@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Builds the @ports registry: one registry-item JSON per port under
+# public/r/<name>.json, and the public/r/registry.json index. Each port
+# lives in registry/items/<name>/: item.yml (name, title, description,
+# type, dependencies, the source it was adapted from) and files/, whose
+# paths are where poetry:add writes them in a host app.
+require "json"
+require "yaml"
+require "fileutils"
+
+ROOT = File.expand_path("..", __dir__)
+OUT = File.join(ROOT, "public/r")
+SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
+
+FileUtils.mkdir_p(OUT)
+items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
+  dir = File.dirname(path)
+  meta = YAML.safe_load_file(path)
+  files = Dir.glob("files/**/*", base: dir).sort.select { |file| File.file?(File.join(dir, file)) }.map do |file|
+    target = file.delete_prefix("files/")
+    {"path" => target, "target" => target, "content" => File.read(File.join(dir, file))}
+  end
+  item = {"$schema" => SCHEMA, "name" => meta.fetch("name"), "type" => meta.fetch("type", "registry:component"),
+          "title" => meta["title"], "description" => meta["description"],
+          "registryDependencies" => Array(meta["registryDependencies"]), "dependencies" => Array(meta["dependencies"]),
+          "files" => files, "docs" => meta["docs"], "css" => meta["css"],
+          "meta" => {"source" => meta.fetch("source")}}.compact
+  File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
+  item
+end
+index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "ports", "homepage" => "https://poetryui.com",
+         "items" => items.map { |item| item.reject { |key, _| %w[$schema files].include?(key) } }}
+File.write(File.join(OUT, "registry.json"), JSON.pretty_generate(index) + "\n")
+puts "#{items.size} items"
