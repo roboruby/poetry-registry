@@ -1,0 +1,34 @@
+<%= element_tag(:article, **root_attributes) do %>
+  <div class="<%= css(:card) %>">
+    <div data-slot="video-card-frame" class="<%= class_names(css(:frame), ratio_class) %>">
+      <%= element_tag(:video, "", src:, poster:, controls: true, playsinline: true, preload: "metadata", autoplay:, muted: true,
+                    class: class_names(css(:video), fit == :contain ? "object-contain" : "object-cover"), **stimulus_attributes_for(:video)) %>
+      <% if overlay? %>
+        <div class="<%= css(:gradient) %>" aria-hidden="true"></div>
+        <div data-slot="video-card-overlay" class="<%= css(:overlay) %>">
+          <div class="<%= css(:title) %>"><%= title %></div>
+          <div class="<%= css(:actions) %>">
+            <% if safe_href %>
+              <%= render(Poetry::Ui::Button::Component.new(href: safe_href, variant: :secondary, size: :sm, target: "_blank", rel: "noopener noreferrer", key: :open)) do %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :"external-link") %> <%= t("ports.video_card.open", default: "Open") %>
+              <% end %>
+            <% end %>
+            <%= render(Poetry::Ui::Button::Component.new(size: :sm, key: :watch, **stimulus_attributes_for(:watch))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :play) %> <%= t("ports.video_card.watch", default: "Watch") %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <% if meta? %>
+      <div data-slot="video-card-meta" class="<%= css(:meta) %>">
+        <% if description.present? %><p class="<%= css(:description) %>"><%= description %></p><% end %>
+        <div class="<%= css(:details) %>">
+          <% if source.present? %><span><%= source %></span><% end %>
+          <% if duration %><span><%= duration %></span><% end %>
+          <% if published %><time datetime="<%= published.iso8601 %>"><%= l(published, format: :long) %></time><% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
