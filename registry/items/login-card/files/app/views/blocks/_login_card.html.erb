@@ -1,0 +1,31 @@
+<%# poetry:block title="Login card" description="A centered sign-in card: email and password through Poetry's form builder, a forgotten-password link, the primary submit, a second provider button and a sign-up line." keywords="login, sign in, auth, session, password, account" %>
+<%# Adapted from Chánh Đại's login-01 (MIT, Copyright (c) 2026 Chánh Đại),
+    https://github.com/ncdai/chanhdai.com, itself shadcn/ui's login-01 block
+    (MIT, Copyright (c) 2023 shadcn), https://github.com/shadcn-ui/ui.
+    Point the form, the links and the provider button at your routes. %>
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <%= poetry_card do |card| %>
+      <% card.with_title { "Login to your account" } %>
+      <% card.with_description { "Enter your email below to login to your account" } %>
+      <%= form_with url: "/session", scope: :session, builder: Poetry::Ui::FormBuilder do |form| %>
+        <%= poetry_field_group do %>
+          <%= form.input :email, placeholder: "name@example.com", autocomplete: "email", required: true %>
+          <div class="space-y-2">
+            <%= form.input :password, autocomplete: "current-password", required: true %>
+            <div class="text-right text-sm">
+              <%= poetry_link(href: "/passwords/new") { "Forgot your password?" } %>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3">
+            <%= poetry_button(type: :submit) { "Login" } %>
+            <%= poetry_button(variant: :outline, href: "/auth/google") { "Login with Google" } %>
+            <p class="text-center text-sm text-muted-foreground">
+              Don&rsquo;t have an account? <%= poetry_link(href: "/registration/new") { "Sign up" } %>
+            </p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
