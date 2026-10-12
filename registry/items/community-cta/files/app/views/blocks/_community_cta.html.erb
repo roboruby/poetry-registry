@@ -1,0 +1,29 @@
+<%# poetry:block title="Community call to action" description="A full-width invitation to join a community: heading and pitch over slowly pulsing concentric rings, with a row of overlapping member avatars." keywords="cta, community, join, newsletter, waitlist, members, marketing" %>
+<%# Adapted from Eldora UI's cta-03 (MIT, Copyright (c) Mudunuri Bhaskara
+    Karthikeya Varma), https://github.com/karthikmudunuri/eldoraui. Change
+    the copy, point the avatars at your members and add your join action. %>
+<% members = (1..6).map { |index| { name: "Member #{index}", image: "https://avatar.vercel.sh/avatar#{index}" } } %>
+<section class="flex w-full justify-center overflow-hidden px-4">
+  <div class="relative mx-auto flex min-h-80 w-full max-w-3xl flex-col justify-center gap-y-8 border-x bg-secondary/80 px-2 py-14 md:px-4 md:py-20 dark:bg-secondary/40">
+    <div class="pointer-events-none absolute -top-px left-1/2 w-screen -translate-x-1/2 border-t" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 select-none [mask-image:linear-gradient(to_bottom,white,transparent)]" aria-hidden="true">
+      <% 8.times do |ring| %>
+        <% size = 210 + (ring * 70) %>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground bg-foreground/25 shadow-xl animate-[ports-community-cta-ripple_2s_ease_infinite] motion-reduce:animate-none"
+             style="<%= "width: #{size}px; height: #{size}px; opacity: #{(0.24 - (ring * 0.03)).round(2)}; animation-delay: #{(ring * 0.06).round(2)}s" %>"></div>
+      <% end %>
+    </div>
+    <div class="relative space-y-1">
+      <h2 class="text-center text-2xl font-semibold tracking-tight md:text-4xl">Join our community</h2>
+      <p class="text-center text-sm text-balance text-muted-foreground md:text-base">
+        Connect with fellow builders, get early access, and stay in the loop with product updates and exclusive events.
+      </p>
+      <ul class="mt-4 flex items-center justify-center -space-x-[0.45rem]" aria-label="Some of our members">
+        <% members.each do |member| %>
+          <li><%= image_tag member[:image], alt: member[:name], width: 24, height: 24, class: "rounded-full ring-1 ring-background" %></li>
+        <% end %>
+      </ul>
+    </div>
+    <div class="pointer-events-none absolute -bottom-px left-1/2 w-screen -translate-x-1/2 border-b" aria-hidden="true"></div>
+  </div>
+</section>
