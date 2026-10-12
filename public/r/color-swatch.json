@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-swatch",
+  "type": "registry:component",
+  "title": "Color swatch",
+  "description": "A small square that shows a color, with a checkerboard behind translucent colors and a slash for no color.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/ports/color_swatch/component.html.erb",
+      "target": "app/components/ports/color_swatch/component.html.erb",
+      "content": "<%= element_tag(:div, \"\", **root_attributes) %>\n"
+    },
+    {
+      "path": "app/components/ports/color_swatch/component.rb",
+      "target": "app/components/ports/color_swatch/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Ports\n  module ColorSwatch\n    # A small bordered square that shows one color, named for assistive\n    # technology. A translucent color sits over a checkerboard so its alpha\n    # reads; no color draws a diagonal slash; a value that is not a CSS\n    # color renders empty.\n    #\n    # Adapted from Dice UI's color-swatch (MIT, Copyright (c) 2024 Sadman\n    # Sakib), https://github.com/sadmann7/diceui.\n    #\n    # @example A brand color\n    #   <%= ports_color_swatch(color: \"oklch(0.62 0.19 260)\") %>\n    class Component < Poetry::Core::Component\n      helper :ports_color_swatch\n\n      SIZES = %i[default sm lg].freeze\n      # What the swatch accepts: a hex color, a color function, or a CSS\n      # color keyword. The browser has the final say; anything else renders\n      # an empty swatch rather than invalid CSS.\n      COLOR = /\\A(?:#\\h{3,4}|#\\h{6}|#\\h{8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\([^();{}<>\"]*\\)|[a-z]+)\\z/i\n      # The colors that let what is behind them show through.\n      ALPHA = [/\\A#(?:\\h{4}|\\h{8})\\z/i, /\\A(?:rgba|hsla)\\(/i, %r{\\([^)]*/\\s*[\\d.]+%?\\s*\\)\\z}, /\\Atransparent\\z/i].freeze\n\n      AGENT_RULES = [\n        \"color: is any CSS color; a swatch with none shows a slash meaning no color.\",\n        \"A swatch is an image of a color, named for screen readers; put the color's name or value in visible text beside it when it matters.\"\n      ].freeze\n\n      style :size, default: :default, required: true, variants: SIZES\n\n      option :color, :string, doc: \"The CSS color shown; none shows a slash.\"\n      option :disabled, :boolean, default: false, doc: \"Dims the swatch and ignores the pointer.\"\n      option :without_transparency, :boolean, default: false, doc: \"Shows a translucent color flat, without the checkerboard.\"\n\n      validates :size, inclusion: { in: SIZES }\n\n      part \"color-swatch\", \"The swatch itself, an image of the color\",\n           states: { \"data-disabled\" => { condition: \"when disabled\" }, \"data-size\" => { condition: \"always\", values: SIZES.map(&:to_s) } }\n\n      # The root markup: an image named for its color, its size, and the\n      # background that draws the color.\n      def root_attributes\n        super(\"role\" => \"img\", \"aria-label\" => label, \"aria-disabled\" => (disabled || nil), \"data-disabled\" => (disabled ? \"\" : nil),\n          \"data-size\" => size, \"style\" => background)\n      end\n\n      # The color, trimmed, or nil.\n      # @api private\n      def value = color.to_s.strip.presence\n\n      # The accessible name.\n      # @api private\n      def label\n        value ? t(\"ports.color_swatch.label\", color: value, default: \"Color swatch: %{color}\") : t(\"ports.color_swatch.none\", default: \"No color selected\")\n      end\n\n      # The inline background: a slash for no color, a checkerboard under a\n      # translucent one, the color itself otherwise.\n      # @api private\n      def background\n        return \"background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--destructive) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) no-repeat; forced-color-adjust: none\" unless value\n        return \"background-color: transparent; forced-color-adjust: none\" unless value.match?(COLOR)\n        return \"background-color: #{value}; forced-color-adjust: none\" if without_transparency || ALPHA.none? { value.match?(it) }\n\n        \"background: linear-gradient(#{value}, #{value}), repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 0% 50% / 10px 10px; forced-color-adjust: none\"\n      end\n\n      private :value, :label, :background\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/ports/color_swatch/preview.rb",
+      "target": "app/components/ports/color_swatch/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Ports\n  module ColorSwatch\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(color: \"oklch(0.62 0.19 260)\")\n      def translucent = render_component(color: \"rgb(220 38 38 / 0.4)\", size: :lg)\n      def none = render_component\n      def disabled = render_component(color: \"#16a34a\", disabled: true)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/ports/color_swatch/style.rb",
+      "target": "app/components/ports/color_swatch/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Ports\n  module ColorSwatch\n    # Style dictionary for the swatch: a bordered, padded-clip square in\n    # three sizes, dimmed and inert when disabled.\n    class Style < Poetry::Core::Style\n      base \"box-border rounded-sm border bg-clip-padding shadow-sm data-disabled:pointer-events-none data-disabled:opacity-50\"\n\n      variant :size, {\n        default: \"size-8\",\n        sm: \"size-6\",\n        lg: \"size-12\"\n      }\n    end\n  end\nend\n"
+    }
+  ],
+  "meta": {
+    "source": {
+      "registry": "@diceui",
+      "item": "color-swatch",
+      "url": "https://diceui.com/r/radix-vega/color-swatch.json",
+      "repository": "sadmann7/diceui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 Sadman Sakib"
+    }
+  }
+}
