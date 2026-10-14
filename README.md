@@ -1,24 +1,39 @@
-# README
+# Poetry community registry
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+The source of Poetry's community items. `bin/rails g poetry:add @poetry/<name>`
+installs one into any Poetry app when the gems ship no item of that name;
+poetryui.com serves them from this repository's build output.
 
-Things you may want to cover:
+## Layout
 
-* Ruby version
+- `registry/items/<name>/item.yml`: the name, title, description, type,
+  dependencies and, for a port, the `source` it was adapted from.
+- `registry/items/<name>/files/`: the files, laid out where `poetry:add`
+  writes them in a host app.
+- `registry/items/<name>/LICENSE`: for a port, the origin's license,
+  copied from its repository. It travels with the item as the notice
+  `poetry:add` writes into the host's `THIRD_PARTY_NOTICES.md`.
+- The app itself is a Poetry host with every item installed; `/` renders
+  them all.
 
-* System dependencies
+## Rules
 
-* Configuration
+- Names are kebab, unique, and never one the Poetry gems ship.
+- Ruby lives under `Community::` in `app/components/community/`, Stimulus
+  controllers under `app/javascript/controllers/community/`, keyframes are
+  prefixed `community-`, and blocks go to `app/views/blocks/`.
+- Items carry text only. SVG has no script, event attributes or external
+  references; images and fonts come in as URLs.
+- A port names its origin in full, under a license on the allowlist (MIT,
+  Apache-2.0, BSD, ISC, Unlicense), read from the repository confirmed to
+  hold the origin's registry. Brand marks are fine; trademarks in a name
+  are renamed. A block re-served from another registry credits both.
+- A maintainer's merge is the license confirmation.
 
-* Database creation
+## Checks
 
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+```sh
+script/build_registry                 # public/r/<name>.json and registry.json
+script/check_registry --install       # the rules, then install all into a scratch host,
+                                      # poetry:check there, and render every item
+```

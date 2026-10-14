@@ -1,0 +1,120 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The community registry's rules, checked against the build output
+# (script/build_registry first). Every failure prints and the script exits
+# non-zero. With --install it also installs every item through poetry:add
+# into a scratch copy of this app, from its file address, then runs
+# poetry:check there and renders the pilot page that shows every item.
+#
+#   script/build_registry && script/check_registry --install
+require "json"
+require "yaml"
+require "fileutils"
+require "open3"
+require "tmpdir"
+
+ROOT = File.expand_path("..", __dir__)
+OUT = File.join(ROOT, "public/r")
+# Where a community item may write: its own namespace, and the blocks.
+ROOTS = %w[app/components/community/ app/javascript/controllers/community/ app/helpers/community/
+           app/assets/images/community/ app/views/blocks/].freeze
+LICENSES = %w[MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense 0BSD].freeze
+SOURCE_FIELDS = %w[registry item url repository license copyright notice].freeze
+
+failures = []
+fail = ->(item, message) { failures << "#{item}: #{message}" }
+
+# The names the installed Poetry gems ship, which a community item may never take.
+shipped, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
+  names = [Poetry::Ui, (Poetry::Charts if defined?(Poetry::Charts)), (Poetry::Motion if defined?(Poetry::Motion))].compact.flat_map do |gem|
+    registry = YAML.safe_load_file(gem.root.join(Poetry::Core::Registry::RELATIVE_PATH))
+    (registry["components"] || {}).keys.map { |path| path.split("/", 3).last.tr("/_", "--") } + (registry["blocks"] || {}).keys
+  end
+  puts names.uniq
+RUBY
+abort "could not read the gems' item names" unless status.success?
+shipped = shipped.split.to_set
+
+items = Dir[File.join(OUT, "*.json")].reject { |path| path.end_with?("/registry.json") }.sort.map { |path| JSON.parse(File.read(path)) }
+abort "no items in public/r - run script/build_registry first" if items.empty?
+
+items.each do |item|
+  name = item["name"]
+  fail.(name, "the name is not kebab") unless name.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/)
+  fail.(name, "the gems ship an item of this name") if shipped.include?(name)
+  fail.(name, "meta.community is not true") unless item.dig("meta", "community") == true
+
+  if (source = item.dig("meta", "source"))
+    missing = SOURCE_FIELDS.reject { |field| source[field].is_a?(String) && !source[field].strip.empty? }
+    fail.(name, "meta.source needs #{missing.join(", ")}") if missing.any?
+    fail.(name, "license #{source["license"]} is not on the allowlist") unless LICENSES.include?(source["license"])
+    fail.(name, "the repository is not a URL") unless source["repository"].to_s.start_with?("https://")
+  end
+
+  item.fetch("files", []).each do |file|
+    target = file["target"] || file["path"]
+    fail.(name, "#{target} is outside #{ROOTS.join(", ")}") unless ROOTS.any? { |root| target.start_with?(root) }
+    fail.(name, "#{target}: only text files") if target.match?(/\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf)\z/)
+    if target.end_with?(".svg") && file["content"].match?(/<script|\son[a-z]+\s*=|(href|src)\s*=\s*["'](https?:|\/\/)/i)
+      fail.(name, "#{target}: the SVG has a script, an event attribute or an external reference")
+    end
+    if target.end_with?(".rb", ".erb") && source && !file["content"].include?("Adapted from")
+      fail.(name, "#{target}: a port's Ruby names its origin (\"Adapted from\")") if target.end_with?("component.rb")
+    end
+  end
+
+  (item["css"] || "").scan(/@keyframes\s+([\w-]+)/).flatten.each do |keyframes|
+    fail.(name, "keyframes #{keyframes} is not prefixed community-") unless keyframes.start_with?("community-")
+  end
+end
+
+if ARGV.include?("--install") && failures.empty?
+  Dir.mktmpdir("poetry-community-install") do |dir|
+    host = File.join(dir, "host")
+    system("rsync", "-a", "--exclude", ".git", "--exclude", "tmp", "--exclude", "log", "--exclude", "public/r",
+           "--exclude", "node_modules", "#{ROOT}/", "#{host}/", exception: true)
+    FileUtils.mkdir_p(%w[tmp log].map { File.join(host, _1) })
+    # Clear what an earlier install left, so the items install from nothing.
+    FileUtils.rm_rf(%w[app/components/community app/javascript/controllers/community app/helpers/community
+                       app/assets/tailwind/poetry/community].map { File.join(host, _1) })
+    blocks = items.flat_map { |item| item["files"].map { _1["target"] } }.select { _1.start_with?("app/views/blocks/") }
+    blocks.each { FileUtils.rm_f(File.join(host, _1)) }
+    entry = File.join(host, "app/assets/tailwind/application.css")
+    File.write(entry, File.read(entry).lines.reject { _1.include?("poetry/community/") }.join)
+    FileUtils.cp_r(OUT, File.join(host, "public/r"))
+
+    run = lambda do |*command|
+      output, result = Open3.capture2e({"RAILS_ENV" => "test"}, *command, chdir: host)
+      [output, result.success?]
+    end
+    output, ok = run.("bin/rails", "g", "poetry:add", *items.map { "./public/r/#{_1["name"]}.json" })
+    failures << "install failed:\n#{output}" unless ok
+    created = output.scan(/^\s+create\s/).size
+    written = items.sum { |item| item["files"].size }
+    if ok && created < written
+      failures << "poetry:add created #{created} files of the #{written} the items carry:\n#{output.lines.last(20).join}"
+      ok = false
+    end
+    output, ok = run.("bin/rails", "poetry:check") if ok
+    failures << "poetry:check failed:\n#{output.lines.last(30).join}" unless ok
+    if ok
+      output, ok = run.("bin/rails", "runner", <<~RUBY)
+        session = ActionDispatch::Integration::Session.new(Rails.application)
+        session.get "/"
+        abort "the pilot page answered \#{session.response.status}" unless session.response.status == 200
+        puts session.response.body.scan(/data-slot="[^"]+"/).size
+      RUBY
+      failures << "the pilot page did not render:\n#{output.lines.last(20).join}" unless ok
+      slots = output.to_s.lines.last.to_i
+      puts "installed #{items.size} items (#{created} files) into a scratch host; poetry:check clean; " \
+           "the pilot page rendered #{slots} slots" if ok
+    end
+  end
+end
+
+if failures.any?
+  puts failures.map { "  #{_1}" }
+  abort "#{failures.size} problem#{"s" unless failures.size == 1} in the community registry"
+end
+puts "#{items.size} items pass the community registry's rules"

@@ -1,11 +1,13 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Builds the @ports registry: one registry-item JSON per port under
-# public/r/<name>.json, and the public/r/registry.json index. Each port
-# lives in registry/items/<name>/: item.yml (name, title, description,
-# type, dependencies, the source it was adapted from) and files/, whose
-# paths are where poetry:add writes them in a host app.
+# Builds the Poetry community registry: one registry-item JSON per item
+# under public/r/<name>.json, and the public/r/registry.json index, which
+# poetryui.com serves as @poetry/<name> for the names the gems do not
+# ship. Each item lives in registry/items/<name>/: item.yml (name, title,
+# description, type, dependencies, and for a port the source it was
+# adapted from), files/ laid out where poetry:add writes them in a host
+# app, and for a port the origin's LICENSE, which travels as the notice.
 require "json"
 require "yaml"
 require "fileutils"
@@ -14,6 +16,19 @@ ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
 SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
 
+# A port's origin as poetry:add records it: the repository as a URL, the
+# license text as the notice.
+def origin(meta, dir)
+  source = meta["source"] or return nil
+  license = File.join(dir, "LICENSE")
+  abort "#{meta["name"]}: a port needs its origin's LICENSE beside item.yml" unless File.file?(license)
+
+  repository = source.fetch("repository")
+  repository = "https://github.com/#{repository}" unless repository.start_with?("https://")
+  source.merge("repository" => repository, "notice" => File.read(license))
+end
+
+FileUtils.rm_rf(OUT)
 FileUtils.mkdir_p(OUT)
 items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
   dir = File.dirname(path)
@@ -26,11 +41,12 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
           "title" => meta["title"], "description" => meta["description"],
           "registryDependencies" => Array(meta["registryDependencies"]), "dependencies" => Array(meta["dependencies"]),
           "files" => files, "docs" => meta["docs"], "css" => meta["css"],
-          "meta" => {"source" => meta.fetch("source")}}.compact
+          "meta" => {"community" => true, "source" => origin(meta, dir)}.compact}.compact
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
   item
 end
-index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "ports", "homepage" => "https://poetryui.com",
+index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "poetry-community",
+         "homepage" => "https://poetryui.com",
          "items" => items.map { |item| item.reject { |key, _| %w[$schema files].include?(key) } }}
 File.write(File.join(OUT, "registry.json"), JSON.pretty_generate(index) + "\n")
 puts "#{items.size} items"
