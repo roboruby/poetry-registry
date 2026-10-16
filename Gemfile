@@ -45,7 +45,15 @@ group :development do
   gem "web-console"
 end
 
-gem "poetry", "~> 0.1.12"
+# The Poetry family from the sibling checkout, so every item proves
+# against the tree that becomes the next release, never a published gem
+# that lags it; the CI checks that tree out beside this repository.
+# POETRY_ROOT points elsewhere when the checkout is not a sibling.
+poetry_root = ENV.fetch("POETRY_ROOT") { File.expand_path("../poetry", __dir__) }
+gem "poetry", path: poetry_root
+%w[poetry-core poetry-lucide poetry-ui poetry-charts poetry-motion poetry-island].each do |name|
+  gem name, path: File.join(poetry_root, "gems", name)
+end
 
 group :development, :test do
   # poetry:check parses ERB with herb

@@ -8,8 +8,17 @@ on:
 jobs:
   registry:
     runs-on: ubuntu-latest
+    env:
+      # The Gemfile takes the Poetry family from this checkout: the branch
+      # that becomes the next release, so the items prove against it.
+      POETRY_ROOT: ${{ github.workspace }}/poetry
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: roboruby/poetry
+          ref: 0.2.0
+          path: poetry
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true

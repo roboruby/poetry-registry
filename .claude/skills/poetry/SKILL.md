@@ -9,7 +9,7 @@ description: >-
 
 # poetry - component usage
 
-Generated from the poetry registry (88 components + 8 blocks). After updating
+Generated from the poetry registry (88 components + 13 chart components + 21 motion effects + 1 island components + 8 app components + 8 blocks). After updating
 poetry gems, regenerate with `bin/rails g poetry:skill`.
 
 ## Guardrails
@@ -69,6 +69,10 @@ lines) for its components:
 - **chat** (`references/chat.md`): attachment, bubble, message, message_scroller
 - **layout** (`references/layout.md`): aspect_ratio, resizable, scroll_area
 - **blocks** (`references/blocks.md`): action-bar, app-shell, data-index, destructive-panel, page-header, section-card, stepper, top-nav
+- **charts** (`references/charts.md`): adapter_chart, area_chart, bar_chart, composed_chart, container, legend_content, line_chart, pie_chart, radar_chart, radial_bar_chart, scatter_chart, tooltip_content, tooltip_layer
+- **motion** (`references/motion.md`): animated_list, background, confetti, dock, draggable, globe, layout_group, magnetic, marquee, number_ticker, parallax, particles, scramble, scroll_progress, shared_element, spotlight_card, swipe_cards, text_reveal, tilt_card, typewriter, word_rotate
+- **islands** (`references/islands.md`): island
+- **app** (`references/app.md`): community_bg_image_texture, community_color_swatch, community_contribution_graph, community_feedback_bar, community_phone_mockup, community_scale_rating, community_terminal_prompt, community_video_card
 
 ## Composing a page? Load poetry-design
 

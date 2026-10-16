@@ -4,3 +4,9 @@ import { eagerLoadControllersFrom } from "@hotwired/stimulus-loading"
 eagerLoadControllersFrom("controllers", application)
 import { registerPoetryControllers } from "@poetry/controllers"
 registerPoetryControllers(application)
+import { registerPoetryChartsControllers } from "@poetry/charts"
+registerPoetryChartsControllers(application)
+import { registerPoetryMotionControllers } from "@poetry/motion"
+registerPoetryMotionControllers(application)
+import { registerPoetryIslandControllers } from "@poetry/island"
+registerPoetryIslandControllers(application)

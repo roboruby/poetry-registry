@@ -1,5 +1,5 @@
 <!-- poetry:agents:begin -->
-## Building UI with poetry (88 components + 8 blocks)
+## Building UI with poetry (123 components + 8 blocks)
 
 - FIRST MOVE on any UI brief: call the poetry MCP `compose` tool with the
   task text, before writing any ERB. It routes to the matching vetted
