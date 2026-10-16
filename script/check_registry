@@ -16,6 +16,9 @@ require "tmpdir"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
+# The Poetry checkout the Gemfile reads the family from; the scratch host
+# copied elsewhere needs it spelled out.
+POETRY_ROOT = ENV.fetch("POETRY_ROOT") { File.expand_path("../poetry", ROOT) }
 # Where a community item may write: its own namespace, and the blocks.
 ROOTS = %w[app/components/community/ app/javascript/controllers/community/ app/helpers/community/
            app/assets/images/community/ app/views/blocks/].freeze
@@ -89,7 +92,7 @@ if ARGV.include?("--install") && failures.empty?
     FileUtils.cp_r(OUT, File.join(host, "public/r"))
 
     run = lambda do |*command|
-      output, result = Open3.capture2e({"RAILS_ENV" => "test"}, *command, chdir: host)
+      output, result = Open3.capture2e({"RAILS_ENV" => "test", "POETRY_ROOT" => POETRY_ROOT}, *command, chdir: host)
       [output, result.success?]
     end
     output, ok = run.("bin/rails", "g", "poetry:add", *items.map { "./public/r/#{_1["name"]}.json" })
