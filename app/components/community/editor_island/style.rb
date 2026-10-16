@@ -2,13 +2,14 @@
 
 module Community
   module EditorIsland
-    # Style dictionary for the editor island: a bordered box the shell and
-    # the mounted editor share, a toolbar row, and room for the content.
+    # Style dictionary for the editor island: the island's bordered box,
+    # which the shell and the mounted editor share, a toolbar row, and room
+    # for the content.
     class Style < Poetry::Core::Style
-      base "relative w-full rounded-xl border bg-card p-3 text-sm"
+      base "w-full"
 
-      element :shell, "grid gap-2"
-      element :toolbar, "flex items-center gap-2"
+      element :island, "rounded-xl border bg-card p-3 text-sm"
+      element :toolbar, "flex items-center gap-2 pb-2"
       element :content, "min-h-24"
     end
   end
