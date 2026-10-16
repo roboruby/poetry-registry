@@ -1,0 +1,23 @@
+name: editor-island
+type: registry:component
+title: Editor island
+description: A rich text editor that runs as a client island over a server-rendered shell; the bundled module mounts on connect and writes its HTML into a hidden input in the form.
+docs: >-
+  Includes the island controller at app/javascript/controllers/community/island_controller.js
+  and the editor module at app/javascript/community/islands/editor.js. The module loads through
+  the importmap: add pin_all_from "app/javascript/community", under: "community" to
+  config/importmap.rb once. Pass input: with the id of a hidden input in the same form; the
+  editor writes its HTML there on every change, and the block is the content the island
+  takes over.
+css: |
+  /* The shell shows until the island's root is in, and in a Turbo preview. */
+  html:not([data-turbo-preview]) [data-community--island-flow-value="true"]:has(> [data-island-root]) > [data-community--island-target="shell"] { display: none; }
+  html:not([data-turbo-preview]) [data-controller~="community--island"]:not([data-community--island-flow-value="true"]):has(> [data-island-root]) > [data-community--island-target="shell"] { visibility: hidden; }
+  html[data-turbo-preview] [data-island-root] { display: none; }
+source:
+  registry: "@tiptap"
+  item: react
+  url: https://www.npmjs.com/package/@tiptap/react
+  repository: ueberdosis/tiptap
+  license: MIT
+  copyright: Copyright (c) 2025, Tiptap GmbH
