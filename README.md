@@ -18,7 +18,10 @@ poetryui.com serves them from this repository's build output.
   file beside item.yml; every one is credited, and the first doubles as
   `source` for older installers.
 - The app itself is a Poetry host with every item installed; `/` renders
-  them all.
+  them all. It runs the Poetry family from the sibling checkout
+  (`../poetry`, or `POETRY_ROOT`), the tree that becomes the next release,
+  so every item proves against that and never against a published gem
+  that lags it; the CI checks the release branch out beside the repository.
 
 ## Rules
 
