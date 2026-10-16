@@ -16,16 +16,30 @@ ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
 SCHEMA = "https://ui.shadcn.com/schema/registry-item.json"
 
-# A port's origin as poetry:add records it: the repository as a URL, the
-# license text as the notice.
-def origin(meta, dir)
-  source = meta["source"] or return nil
-  license = File.join(dir, "LICENSE")
-  abort "#{meta["name"]}: a port needs its origin's LICENSE beside item.yml" unless File.file?(license)
+# A port's origins as poetry:add records them: the repository as a URL,
+# each license text as the notice. `source:` names one origin, whose
+# license is LICENSE beside item.yml; `sources:` names several (a bundle
+# with its libraries inside), each with `notice:` naming its license file.
+def origins(meta, dir)
+  sources = meta["sources"] || (meta["source"] && [meta["source"]]) or return []
+  sources.map do |source|
+    license = File.join(dir, source.fetch("notice", "LICENSE"))
+    unless File.file?(license)
+      abort "#{meta["name"]}: a port needs its origin's license beside item.yml (#{File.basename(license)})"
+    end
 
-  repository = source.fetch("repository")
-  repository = "https://github.com/#{repository}" unless repository.start_with?("https://")
-  source.merge("repository" => repository, "notice" => File.read(license))
+    repository = source.fetch("repository")
+    repository = "https://github.com/#{repository}" unless repository.start_with?("https://")
+    source.merge("repository" => repository, "notice" => File.read(license))
+  end
+end
+
+# The item's meta: community, the first origin as `source` (what every
+# installer reads), and every origin as `sources` when there are several.
+def community_meta(origins)
+  meta = {"community" => true, "source" => origins.first}
+  meta["sources"] = origins if origins.size > 1
+  meta.compact
 end
 
 FileUtils.rm_rf(OUT)
@@ -41,7 +55,7 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
           "title" => meta["title"], "description" => meta["description"],
           "registryDependencies" => Array(meta["registryDependencies"]), "dependencies" => Array(meta["dependencies"]),
           "files" => files, "docs" => meta["docs"], "css" => meta["css"],
-          "meta" => {"community" => true, "source" => origin(meta, dir)}.compact}.compact
+          "meta" => community_meta(origins(meta, dir))}.compact
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
   item
 end

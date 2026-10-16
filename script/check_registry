@@ -45,11 +45,15 @@ items.each do |item|
   fail.(name, "the gems ship an item of this name") if shipped.include?(name)
   fail.(name, "meta.community is not true") unless item.dig("meta", "community") == true
 
-  if (source = item.dig("meta", "source"))
-    missing = SOURCE_FIELDS.reject { |field| source[field].is_a?(String) && !source[field].strip.empty? }
-    fail.(name, "meta.source needs #{missing.join(", ")}") if missing.any?
-    fail.(name, "license #{source["license"]} is not on the allowlist") unless LICENSES.include?(source["license"])
-    fail.(name, "the repository is not a URL") unless source["repository"].to_s.start_with?("https://")
+  source = item.dig("meta", "source")
+  sources = item.dig("meta", "sources")
+  fail.(name, "meta.sources needs meta.source (its first entry) for older installers") if sources && source.nil?
+  Array(sources || [source]).compact.each_with_index do |origin, index|
+    label = sources ? "meta.sources[#{index}]" : "meta.source"
+    missing = SOURCE_FIELDS.reject { |field| origin[field].is_a?(String) && !origin[field].strip.empty? }
+    fail.(name, "#{label} needs #{missing.join(", ")}") if missing.any?
+    fail.(name, "#{label}: license #{origin["license"]} is not on the allowlist") unless LICENSES.include?(origin["license"])
+    fail.(name, "#{label}: the repository is not a URL") unless origin["repository"].to_s.start_with?("https://")
   end
 
   item.fetch("files", []).each do |file|
