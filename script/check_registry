@@ -79,7 +79,7 @@ items.each do |item|
   # its screenshot and, for a component, its facts from the pilot host.
   described = index.fetch(name, {}).fetch("meta", {})
   fail.(name, "no demo (registry/items/#{name}/demo.html.erb)") unless described["demo"].is_a?(String)
-  unless described["screenshot"] && File.file?(File.join(OUT, described["screenshot"]))
+  unless described["screenshot"].is_a?(Hash) && File.file?(File.join(OUT, described["screenshot"]["path"].to_s))
     fail.(name, "no screenshot (script/screenshot_registry #{name}, then script/build_registry)")
   end
   component = item.fetch("files", []).any? { |file| file["target"].to_s.match?(%r{\Aapp/components/.+/component\.rb\z}) }

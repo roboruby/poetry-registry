@@ -85,15 +85,32 @@ def piloted?(item)
         "add it again with --force, or bring the item's files up to date"
 end
 
+# A WebP image's width and height in pixels, read from its header (the
+# lossy, lossless and extended layouts).
+def webp_size(path)
+  head = File.binread(path, 30)
+  case head[12, 4]
+  when "VP8 " then head[26, 4].unpack("vv").map { _1 & 0x3fff }
+  when "VP8L" then head[21, 4].unpack1("V").then { |bits| [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1] }
+  when "VP8X" then [head[24, 3], head[27, 3]].map { "#{_1}\0".unpack1("V") + 1 }
+  else abort "#{path} is not a WebP image"
+  end
+end
+
 # The index's entry: the item without its files' content, and what the
-# pages show of it.
+# pages show of it. The screenshot is taken at twice the page's size, and
+# says its pixels so a page can show it at that size.
 def described(item, dir, facts)
   entry = item.reject { |key, _| key == "$schema" }
   entry["files"] = item["files"].map { |file| file.slice("path", "target") }
   meta = entry["meta"] = item["meta"].dup
   demo = File.join(dir, "demo.html.erb")
   meta["demo"] = File.read(demo).strip if File.file?(demo)
-  meta["screenshot"] = "screenshots/#{item["name"]}.webp" if File.file?(File.join(dir, "screenshot.webp"))
+  screenshot = File.join(dir, "screenshot.webp")
+  if File.file?(screenshot)
+    width, height = webp_size(screenshot)
+    meta["screenshot"] = {"path" => "screenshots/#{item["name"]}.webp", "width" => width, "height" => height}
+  end
   path = item["files"].filter_map { |file| file["target"][%r{\Aapp/components/(.+)/component\.rb\z}, 1] }.first
   meta["component"] = facts.fetch(path) { abort "#{item["name"]}: the pilot host registers no component at #{path}" } if path && facts
   entry
