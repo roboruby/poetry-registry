@@ -12,4 +12,6 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "pilot#index"
+  # One item's demo alone, the page its screenshot is taken from.
+  get "items/:name" => "pilot#show", as: :item, constraints: { name: /[a-z0-9]+(-[a-z0-9]+)*/ }
 end

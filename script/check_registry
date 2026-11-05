@@ -43,6 +43,7 @@ shipped = shipped.split.to_set
 
 items = Dir[File.join(OUT, "*.json")].reject { |path| path.end_with?("/registry.json") }.sort.map { |path| JSON.parse(File.read(path)) }
 abort "no items in public/r - run script/build_registry first" if items.empty?
+index = JSON.parse(File.read(File.join(OUT, "registry.json")))["items"].to_h { |entry| [entry["name"], entry] }
 
 items.each do |item|
   name = item["name"]
@@ -72,6 +73,18 @@ items.each do |item|
     if target.end_with?(".rb", ".erb") && source && !file["content"].include?("Adapted from")
       fail.(name, "#{target}: a port's Ruby names its origin (\"Adapted from\")") if target.end_with?("component.rb")
     end
+  end
+
+  # What the pages show of the item, which the index carries: its demo,
+  # its screenshot and, for a component, its facts from the pilot host.
+  described = index.fetch(name, {}).fetch("meta", {})
+  fail.(name, "no demo (registry/items/#{name}/demo.html.erb)") unless described["demo"].is_a?(String)
+  unless described["screenshot"] && File.file?(File.join(OUT, described["screenshot"]))
+    fail.(name, "no screenshot (script/screenshot_registry #{name}, then script/build_registry)")
+  end
+  component = item.fetch("files", []).any? { |file| file["target"].to_s.match?(%r{\Aapp/components/.+/component\.rb\z}) }
+  if component && !described["component"].is_a?(Hash)
+    fail.(name, "the index lacks its component facts: add it to the pilot host, then script/build_registry")
   end
 
   (item["css"] || "").scan(/@keyframes\s+([\w-]+)/).flatten.each do |keyframes|

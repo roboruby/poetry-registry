@@ -17,6 +17,18 @@ poetryui.com serves them from this repository's build output.
   `sources:` instead of `source:`, each with `notice:` naming its license
   file beside item.yml; every one is credited, and the first doubles as
   `source` for older installers.
+- `registry/items/<name>/demo.html.erb`: the ERB that shows the item,
+  rendered by the pilot host on `/` beside the others and alone on
+  `/items/<name>`. The index carries its source as the item's example.
+- `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
+  renders it, written by `script/screenshot_registry` and copied into the
+  build output. Take it again when the item or its demo changes.
+- The index (`public/r/registry.json`) describes each item for the pages
+  poetryui.com builds from it: the files it writes, the demo, the
+  screenshot and, for a component, the helper, options, style axes, slots
+  and agent rules Poetry's registry reads from the class in the pilot
+  host. The build stops when the pilot host's copy of an item differs
+  from the item.
 - The build states each item's version in `meta.version`: a digest of
   everything the item carries, so it changes when the item does and at no
   other time. `poetry:add` records it in the host's
@@ -44,7 +56,9 @@ poetryui.com serves them from this repository's build output.
 ## Checks
 
 ```sh
-script/build_registry                 # public/r/<name>.json and registry.json
+script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
+                                      # request that fails, and writes the screenshots (--check writes none)
+script/build_registry                 # public/r/<name>.json, registry.json and screenshots/
 script/check_registry --install       # the rules, then install all into a scratch host,
                                       # poetry:check there, and render every item
 ```

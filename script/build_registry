@@ -8,10 +8,19 @@
 # description, type, dependencies, and for a port the source it was
 # adapted from), files/ laid out where poetry:add writes them in a host
 # app, and for a port the origin's LICENSE, which travels as the notice.
+#
+# The index also describes each item for the pages poetryui.com builds
+# from it, which an install has no use for: the files it writes (paths
+# only), its demo (demo.html.erb, the ERB the pilot host renders), its
+# screenshot (screenshot.webp, from script/screenshot_registry, copied to
+# public/r/screenshots/) and, for a component, the helper, options, style
+# axes, slots and agent rules Poetry's own registry reads from the class
+# in the pilot host.
 require "json"
 require "yaml"
 require "fileutils"
 require "digest"
+require "open3"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
@@ -51,8 +60,47 @@ def version(item)
   Digest::SHA256.hexdigest(JSON.generate(item))[0, 12]
 end
 
+# What Poetry's registry says of the pilot host's own components, by path
+# (community/video_card): the facts a page shows before anyone installs.
+def component_facts
+  output, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
+    entries = Poetry::Core::HostComponents.registry(root: Rails.root).entries
+    puts JSON.generate(entries.transform_values { |entry| entry.slice("helper", "options", "styles", "slots", "agent_rules") })
+  RUBY
+  abort "could not read the pilot host's components" unless status.success?
+  JSON.parse(output.lines.last)
+end
+
+# Whether the pilot host holds the item as the item ships it: true, or
+# nil when it holds none of it. A copy that differs stops the build, for
+# the demo, the screenshot and the facts would describe another item.
+def piloted?(item)
+  copies = item["files"].map { |file| File.join(ROOT, file["target"]) }
+  return nil if copies.none? { File.file?(_1) }
+
+  stale = item["files"].reject { |file| File.file?(File.join(ROOT, file["target"])) && File.read(File.join(ROOT, file["target"])) == file["content"] }
+  return true if stale.empty?
+
+  abort "#{item["name"]}: the pilot host's copy differs from the item (#{stale.map { _1["target"] }.join(", ")}); " \
+        "add it again with --force, or bring the item's files up to date"
+end
+
+# The index's entry: the item without its files' content, and what the
+# pages show of it.
+def described(item, dir, facts)
+  entry = item.reject { |key, _| key == "$schema" }
+  entry["files"] = item["files"].map { |file| file.slice("path", "target") }
+  meta = entry["meta"] = item["meta"].dup
+  demo = File.join(dir, "demo.html.erb")
+  meta["demo"] = File.read(demo).strip if File.file?(demo)
+  meta["screenshot"] = "screenshots/#{item["name"]}.webp" if File.file?(File.join(dir, "screenshot.webp"))
+  path = item["files"].filter_map { |file| file["target"][%r{\Aapp/components/(.+)/component\.rb\z}, 1] }.first
+  meta["component"] = facts.fetch(path) { abort "#{item["name"]}: the pilot host registers no component at #{path}" } if path && facts
+  entry
+end
+
 FileUtils.rm_rf(OUT)
-FileUtils.mkdir_p(OUT)
+FileUtils.mkdir_p(File.join(OUT, "screenshots"))
 items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
   dir = File.dirname(path)
   meta = YAML.safe_load_file(path)
@@ -67,10 +115,17 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
           "meta" => community_meta(origins(meta, dir))}.compact
   item["meta"]["version"] = version(item)
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
-  item
+  screenshot = File.join(dir, "screenshot.webp")
+  FileUtils.cp(screenshot, File.join(OUT, "screenshots", "#{item["name"]}.webp")) if File.file?(screenshot)
+  [item, dir]
+end
+facts = component_facts
+entries = items.map do |item, dir|
+  piloted = piloted?(item)
+  puts "#{item["name"]}: not in the pilot host yet; add it (bin/rails g poetry:add ./public/r/#{item["name"]}.json) and build again" if piloted.nil? && item["files"].any?
+  described(item, dir, (facts if piloted))
 end
 index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "poetry-community",
-         "homepage" => "https://poetryui.com",
-         "items" => items.map { |item| item.reject { |key, _| %w[$schema files].include?(key) } }}
+         "homepage" => "https://poetryui.com", "items" => entries}
 File.write(File.join(OUT, "registry.json"), JSON.pretty_generate(index) + "\n")
 puts "#{items.size} items"

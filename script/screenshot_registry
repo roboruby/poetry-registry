@@ -1,0 +1,116 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Takes each item's screenshot, the browser step of the check. It boots
+# the pilot host, opens each demo alone (/items/<name>) in headless
+# Chrome, in the light scheme with motion reduced, and writes
+# registry/items/<name>/screenshot.webp, which script/build_registry
+# copies into the build output. A console error, an uncaught exception,
+# a request that fails, or an image or video that never loads fails the
+# run and names the item.
+#
+#   script/screenshot_registry              # every item
+#   script/screenshot_registry video-card   # the named ones
+#   script/screenshot_registry --check      # open every demo, write nothing
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+require "bundler/setup"
+require "ferrum"
+require "base64"
+require "net/http"
+require "socket"
+
+ROOT = File.expand_path("..", __dir__)
+ITEMS = File.join(ROOT, "registry/items")
+# A desktop window. A demo taller than it is captured past its bottom
+# edge; a taller window would stretch a block that fills the screen.
+WINDOW = [1280, 900].freeze
+# The demo's frame in page coordinates: left, top, width, height.
+FRAME = <<~JS.tr("\n", " ")
+  (() => {
+    const rect = document.getElementById("demo").getBoundingClientRect();
+    return [rect.left + window.scrollX, rect.top + window.scrollY, rect.width, rect.height];
+  })()
+JS
+# Images decoded and videos holding a frame: what "loaded" means here.
+MEDIA_READY = <<~JS.tr("\n", " ")
+  Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0) &&
+  Array.from(document.querySelectorAll("video")).every((video) => video.readyState >= 2)
+JS
+
+check = ARGV.include?("--check")
+known = Dir[File.join(ITEMS, "*/demo.html.erb")].map { File.basename(File.dirname(_1)) }.sort
+names = ARGV.reject { _1.start_with?("--") }
+unknown = names - known
+abort "no demo for #{unknown.join(", ")} (registry/items/<name>/demo.html.erb)" if unknown.any?
+names = known if names.empty?
+
+system("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, exception: true)
+port = TCPServer.open("127.0.0.1", 0) { _1.addr[1] }
+server = spawn({"RAILS_ENV" => "development"}, "bin/rails", "server", "-p", port.to_s, "-b", "127.0.0.1",
+               "-P", "tmp/pids/screenshots.pid", chdir: ROOT, out: File::NULL, err: File::NULL)
+browser = nil
+at_exit do
+  browser&.quit
+  Process.kill("TERM", server)
+  Process.wait(server)
+rescue Errno::ESRCH, Errno::ECHILD
+  nil
+end
+
+up = 60.times.any? do
+  Net::HTTP.get_response(URI("http://127.0.0.1:#{port}/up")).is_a?(Net::HTTPSuccess)
+rescue SystemCallError
+  sleep 0.5
+  false
+end
+abort "the pilot host did not start" unless up
+
+browser = Ferrum::Browser.new(window_size: WINDOW, headless: true, timeout: 30, process_timeout: 30)
+failures = []
+names.each do |name|
+  page = browser.create_page
+  problems = []
+  page.on("Runtime.exceptionThrown") do |params|
+    problems << "uncaught exception: #{params.dig("exceptionDetails", "exception", "description").to_s.lines.first.to_s.strip}"
+  end
+  page.on("Runtime.consoleAPICalled") do |params|
+    next unless params["type"] == "error"
+
+    problems << "console error: #{params["args"].map { _1["value"] || _1["description"] }.join(" ")[0, 200]}"
+  end
+  page.command("Log.enable")
+  page.on("Log.entryAdded") do |params|
+    entry = params["entry"]
+    problems << "#{entry["text"][0, 160]} #{entry["url"]}".strip if entry["level"] == "error"
+  end
+  page.command("Emulation.setEmulatedMedia", features: [{name: "prefers-color-scheme", value: "light"},
+                                                        {name: "prefers-reduced-motion", value: "reduce"}])
+
+  page.go_to("http://127.0.0.1:#{port}/items/#{name}")
+  begin
+    page.network.wait_for_idle(timeout: 20)
+  rescue Ferrum::TimeoutError
+    problems << "the network never went idle"
+  end
+  ready = 40.times.any? { page.evaluate(MEDIA_READY) || (sleep(0.5) && false) }
+  problems << "an image or a video never loaded" unless ready
+  sleep 1.5 # a module's mount, a font's swap, a video's loading mark
+
+  if problems.any?
+    failures << "#{name}: #{problems.uniq.join("; ")}"
+  elsif !check
+    path = File.join(ITEMS, name, "screenshot.webp")
+    left, top, width, height = page.evaluate(FRAME)
+    shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
+                                                  clip: {x: left, y: top, width: width, height: height, scale: 2})
+    File.binwrite(path, Base64.decode64(shot.fetch("data")))
+    puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}"
+  end
+  page.close
+end
+
+if failures.any?
+  puts failures.map { "  #{_1}" }
+  abort "#{failures.size} demo#{"s" unless failures.size == 1} did not load clean"
+end
+puts check ? "#{names.size} demos load clean" : "#{names.size} screenshots written"

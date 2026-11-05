@@ -58,4 +58,6 @@ end
 group :development, :test do
   # poetry:check parses ERB with herb
   gem "herb"
+  # script/screenshot_registry drives headless Chrome
+  gem "ferrum", require: false
 end
