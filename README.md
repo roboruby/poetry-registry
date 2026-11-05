@@ -17,6 +17,10 @@ poetryui.com serves them from this repository's build output.
   `sources:` instead of `source:`, each with `notice:` naming its license
   file beside item.yml; every one is credited, and the first doubles as
   `source` for older installers.
+- The build states each item's version in `meta.version`: a digest of
+  everything the item carries, so it changes when the item does and at no
+  other time. `poetry:add` records it in the host's
+  `config/poetry_components.yml` beside a digest of each file it wrote.
 - The app itself is a Poetry host with every item installed; `/` renders
   them all. It runs the Poetry family from the sibling checkout
   (`../poetry`, or `POETRY_ROOT`), the tree that becomes the next release,

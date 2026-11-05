@@ -11,6 +11,7 @@
 require "json"
 require "yaml"
 require "fileutils"
+require "digest"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
@@ -42,6 +43,14 @@ def community_meta(origins)
   meta.compact
 end
 
+# The item's version: a digest of everything it carries, so it changes
+# when the item does and at no other time. poetry:add records it in the
+# host's manifest beside a digest of each file. It cannot be the commit:
+# the build output is committed, and a commit cannot name itself.
+def version(item)
+  Digest::SHA256.hexdigest(JSON.generate(item))[0, 12]
+end
+
 FileUtils.rm_rf(OUT)
 FileUtils.mkdir_p(OUT)
 items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
@@ -56,6 +65,7 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
           "registryDependencies" => Array(meta["registryDependencies"]), "dependencies" => Array(meta["dependencies"]),
           "files" => files, "docs" => meta["docs"], "css" => meta["css"],
           "meta" => community_meta(origins(meta, dir))}.compact
+  item["meta"]["version"] = version(item)
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
   item
 end

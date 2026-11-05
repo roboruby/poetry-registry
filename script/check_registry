@@ -13,6 +13,8 @@ require "yaml"
 require "fileutils"
 require "open3"
 require "tmpdir"
+require "digest"
+require "date"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
@@ -47,6 +49,7 @@ items.each do |item|
   fail.(name, "the name is not kebab") unless name.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/)
   fail.(name, "the gems ship an item of this name") if shipped.include?(name)
   fail.(name, "meta.community is not true") unless item.dig("meta", "community") == true
+  fail.(name, "meta.version is missing (script/build_registry states it)") unless item.dig("meta", "version").is_a?(String)
 
   source = item.dig("meta", "source")
   sources = item.dig("meta", "sources")
@@ -89,6 +92,9 @@ if ARGV.include?("--install") && failures.empty?
     blocks.each { FileUtils.rm_f(File.join(host, _1)) }
     entry = File.join(host, "app/assets/tailwind/application.css")
     File.write(entry, File.read(entry).lines.reject { _1.include?("poetry/community/") }.join)
+    # And no record of them, so the one read below is this install's.
+    manifest = File.join(host, "config/poetry_components.yml")
+    File.write(manifest, YAML.dump(YAML.safe_load_file(manifest, permitted_classes: [Date]).except("components")))
     FileUtils.cp_r(OUT, File.join(host, "public/r"))
 
     run = lambda do |*command|
@@ -102,6 +108,19 @@ if ARGV.include?("--install") && failures.empty?
     if ok && created < written
       failures << "poetry:add created #{created} files of the #{written} the items carry:\n#{output.lines.last(20).join}"
       ok = false
+    end
+    if ok
+      # The install record names each item's version and a digest of every
+      # file written: what a host's copy started from.
+      record = YAML.safe_load_file(File.join(host, "config/poetry_components.yml"), permitted_classes: [Date])["components"]
+      items.each do |item|
+        entry = record[item["name"]] || {}
+        digests = item["files"].to_h { [_1["target"], Digest::SHA256.hexdigest(_1["content"])] }
+        next if entry["version"] == item.dig("meta", "version") && digests.all? { |target, digest| entry.dig("files", target) == digest }
+
+        failures << "#{item["name"]}: the install record lacks its version or a file's digest"
+        ok = false
+      end
     end
     output, ok = run.("bin/rails", "poetry:check") if ok
     failures << "poetry:check failed:\n#{output.lines.last(30).join}" unless ok
