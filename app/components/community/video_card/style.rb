@@ -6,7 +6,7 @@ module Community
     # at the chosen proportions, a gradient and the overlay faded in on
     # hover and focus, and quiet metadata below.
     class Style < Poetry::Core::Style
-      base "relative w-full min-w-80 max-w-md"
+      base "relative w-full max-w-md"
 
       element :card, "group relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-sm shadow-xs"
       element :frame, "relative w-full overflow-hidden bg-black"

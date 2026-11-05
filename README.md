@@ -23,6 +23,14 @@ poetryui.com serves them from this repository's build output.
 - `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
   renders it, written by `script/screenshot_registry` and copied into the
   build output. Take it again when the item or its demo changes.
+- The saved demos: `script/export_demos` writes each demo as a page a
+  plain file server can serve (`tmp/demos`, or `--out DIR`), with every
+  file the page names. A docs site frames `/items/<name>/` from them, so
+  an item's page shows the demo running with no Rails behind it. The
+  output is a whole site served at the root of an address of its own,
+  apart from the docs site's: the frame lets the demo's scripts run, and
+  the other origin is what keeps them from the docs page. Nothing of it
+  is committed.
 - The index (`public/r/registry.json`) describes each item for the pages
   poetryui.com builds from it: the files it writes, the demo, the
   screenshot and, for a component, the helper, options, style axes, slots
@@ -52,6 +60,13 @@ poetryui.com serves them from this repository's build output.
   hold the origin's registry. Brand marks are fine; trademarks in a name
   are renamed. A block re-served from another registry credits both.
 - A maintainer's merge is the license confirmation.
+- A demo fits the frame a docs page gives it: 340 px wide on a phone,
+  less the demo's own margin. Wrap what cannot shrink in a scroller.
+- A demo of a block that fills the window (`min-h-svh`) renders the block
+  bare. A border or a margin around it makes it taller than any frame it
+  is given, and its height never settles.
+- A saved demo has no server: a form's submit and a link out of the page
+  do nothing there, so a demo shows what it has to show without either.
 
 ## Checks
 
@@ -59,6 +74,10 @@ poetryui.com serves them from this repository's build output.
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
                                       # request that fails, and writes the screenshots (--check writes none)
 script/build_registry                 # public/r/<name>.json, registry.json and screenshots/
+script/export_demos                   # each demo saved as a static page, then framed from another
+                                      # address at a desktop and a phone width: fails on an error,
+                                      # text that is not the pilot host's, a demo wider than its frame,
+                                      # a height that never settles, or a scheme that is not followed
 script/check_registry --install       # the rules, then install all into a scratch host,
                                       # poetry:check there, and render every item
 ```

@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+
+# What the browser steps share (script/screenshot_registry and
+# script/export_demos): the pilot host started on a port of its own, a
+# headless Chrome, and a page that records what goes wrong while it loads.
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+require "bundler/setup"
+require "ferrum"
+require "net/http"
+require "socket"
+
+module Pilot
+  ROOT = File.expand_path("..", __dir__)
+  ITEMS = File.join(ROOT, "registry/items")
+  # A desktop window. A demo taller than it is captured past its bottom
+  # edge; a taller window would stretch a block that fills the screen.
+  WINDOW = [ 1280, 900 ].freeze
+  # Images decoded and videos holding a frame: what "loaded" means here.
+  MEDIA_READY = <<~JS.tr("\n", " ")
+    Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0) &&
+    Array.from(document.querySelectorAll("video")).every((video) => video.readyState >= 2)
+  JS
+
+  module_function
+
+  # The items that carry a demo, by name.
+  def names
+    Dir[File.join(ITEMS, "*/demo.html.erb")].map { File.basename(File.dirname(_1)) }.sort
+  end
+
+  def free_port
+    TCPServer.open("127.0.0.1", 0) { _1.addr[1] }
+  end
+
+  # Builds the stylesheet and starts the pilot host; answers its address.
+  # The host stops when the script exits.
+  def boot
+    system("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, exception: true)
+    port = free_port
+    server = spawn({ "RAILS_ENV" => "development" }, "bin/rails", "server", "-p", port.to_s, "-b", "127.0.0.1",
+                   "-P", "tmp/pids/pilot-#{port}.pid", chdir: ROOT, out: File::NULL, err: File::NULL)
+    at_exit do
+      Process.kill("TERM", server)
+      Process.wait(server)
+    rescue Errno::ESRCH, Errno::ECHILD
+      nil
+    end
+    up = 60.times.any? do
+      Net::HTTP.get_response(URI("http://127.0.0.1:#{port}/up")).is_a?(Net::HTTPSuccess)
+    rescue SystemCallError
+      sleep 0.5
+      false
+    end
+    abort "the pilot host did not start" unless up
+    "http://127.0.0.1:#{port}"
+  end
+
+  # A headless Chrome that quits when the script exits.
+  def browser
+    browser = Ferrum::Browser.new(window_size: WINDOW, headless: true, timeout: 30, process_timeout: 30)
+    at_exit { browser.quit }
+    browser
+  end
+
+  # A new page in the light scheme with motion reduced, and the list its
+  # problems land in: an uncaught exception, a console error, a request
+  # that fails. The frames a page holds report into the same list.
+  def page(browser)
+    page = browser.create_page
+    problems = []
+    page.on("Runtime.exceptionThrown") do |params|
+      problems << "uncaught exception: #{params.dig("exceptionDetails", "exception", "description").to_s.lines.first.to_s.strip}"
+    end
+    page.on("Runtime.consoleAPICalled") do |params|
+      next unless params["type"] == "error"
+
+      problems << "console error: #{params["args"].map { _1["value"] || _1["description"] }.join(" ")[0, 200]}"
+    end
+    page.command("Log.enable")
+    page.on("Log.entryAdded") do |params|
+      entry = params["entry"]
+      problems << "#{entry["text"][0, 160]} #{entry["url"]}".strip if entry["level"] == "error"
+    end
+    page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
+                                                          { name: "prefers-reduced-motion", value: "reduce" } ])
+    [ page, problems ]
+  end
+
+  # Waits until the page is quiet: the network idle, every image and video
+  # of +document+ (the page, or a frame it holds) loaded, then a moment
+  # for a module's mount, a font's swap, a video's loading mark.
+  def settle(page, problems, document: page)
+    begin
+      page.network.wait_for_idle(timeout: 20)
+    rescue Ferrum::TimeoutError
+      problems << "the network never went idle"
+    end
+    ready = 40.times.any? { document.evaluate(MEDIA_READY) || (sleep(0.5) && false) }
+    problems << "an image or a video never loaded" unless ready
+    sleep 1.5
+  end
+end

@@ -1,0 +1,311 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Saves every item's demo as a page a plain file server can serve, so a
+# docs site can show the demo running, in a frame, with no Rails behind
+# it. It boots the pilot host, saves each /items/<name> page with every
+# file the page names, and gives the saved page what a framed demo needs:
+# it takes the scheme its address names (#scheme=dark), reports its
+# height to the page that frames it, takes that page's scheme when it
+# changes, and stays put when a form is submitted or a link is followed,
+# since nothing would answer.
+#
+# Then it proves the output. Each saved page is served as a plain file
+# and framed, sandboxed, by a page at another address, at a desktop and a
+# phone width. A console error, an uncaught exception, a request that
+# fails, a controller that never connects, text that is not the pilot
+# host's, a demo wider than its frame, a height that is never reported or
+# never settles, or a scheme that is not followed fails the run and names
+# the item.
+#
+# The output is a whole site: the pages name their files from the root
+# (/assets/...), so it is served at the root of an address of its own,
+# apart from the docs site, and a demo's page is /items/<name>/.
+#
+#   script/export_demos              # into tmp/demos
+#   script/export_demos --out DIR    # into DIR: new, empty, or an earlier export
+require_relative "pilot"
+require "json"
+require "fileutils"
+require "nokogiri"
+require "rack"
+require "rack/static"
+require "puma"
+
+# The file an export leaves at its root; a directory is overwritten only
+# when it is empty or holds one.
+MANIFEST = "demos.json"
+# How tall a frame may grow, here and on the docs page: a demo that would
+# pass it is one that never settles.
+CEILING = 6000
+# The widths a demo is framed at: the docs page's column for a block, a
+# component's own column, and a phone less the docs page's gutters.
+COLUMN = { "registry:block" => 816, "registry:style" => 816 }.freeze
+GUTTER = 48
+DEVICES = { "desktop" => [1280, 900], "phone" => [390, 844] }.freeze
+DEMO_HEIGHT = "Math.round(document.getElementById('demo').getBoundingClientRect().height)"
+# Every word of the demo, hidden or shown, to hold the saved page against the host's.
+DEMO_TEXT = "document.getElementById('demo').textContent.replace(/\\s+/g, ' ').trim()"
+
+# What the saved page adds to its head, after Poetry's scheme script: the
+# scheme its address names, before first paint, and no scrollbar of its
+# own (the frame is as tall as the demo).
+HEAD_SCRIPT = <<~JS
+  (() => {
+    const scheme = new URLSearchParams(location.hash.slice(1)).get("scheme");
+    if (scheme === "dark" || scheme === "light") window.Poetry.colorScheme.set(scheme);
+    document.documentElement.style.overflowY = "hidden";
+  })();
+JS
+# What it adds after the demo. A demo that follows the window's height
+# (a block that fills the screen) has no height of its own to report, so
+# it never asks for less than the frame it was given. A frame with no
+# width shows nothing, and a demo squeezed into it reports nothing.
+BODY_SCRIPT = <<~JS
+  (() => {
+    const demo = document.getElementById("demo");
+    const follows = %<follows>s;
+    const report = () => {
+      if (parent === window || !window.innerWidth) return;
+      const own = Math.ceil(demo.getBoundingClientRect().height);
+      parent.postMessage({ poetryDemo: "%<name>s", height: follows ? Math.max(own, window.innerHeight) : own }, "*");
+    };
+    new ResizeObserver(report).observe(demo);
+    addEventListener("load", report);
+    addEventListener("resize", report);
+    addEventListener("message", (event) => {
+      const mode = event.source === parent && event.data && event.data.poetryDemoScheme;
+      if (mode === "dark" || mode === "light") window.Poetry.colorScheme.set(mode);
+    });
+    addEventListener("submit", (event) => event.preventDefault(), true);
+    addEventListener("click", (event) => {
+      const link = event.target.closest("a[href]");
+      const here = link && link.origin === location.origin && link.pathname === location.pathname && link.hash;
+      if (link && !here) event.preventDefault();
+    }, true);
+  })();
+JS
+# The page that stands in for the docs page: a bordered box as wide as
+# the docs page gives the demo, holding a sandboxed frame that is sized by
+# what the demo reports. It believes only its own frame, at the demos'
+# address.
+FRAMING = <<~HTML
+  <!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>%<name>s, framed</title>
+    <style>
+      body { margin: 0 auto; max-width: %<width>dpx; }
+      #box { position: relative; box-sizing: border-box; max-width: %<width>dpx; height: %<height>dpx; overflow: hidden; border: 1px solid gray; }
+      iframe { position: absolute; inset: 0; width: 100%%; height: 100%%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="box"><iframe id="frame" title="%<name>s" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div>
+    <script>
+      const ORIGIN = "%<origin>s";
+      const box = document.getElementById("box");
+      const frame = document.getElementById("frame");
+      window.reports = [];
+      addEventListener("message", (event) => {
+        if (event.origin !== ORIGIN || event.source !== frame.contentWindow) return;
+        if (!event.data || typeof event.data.height !== "number") return;
+        window.reports.push(event.data.height);
+        box.style.height = Math.min(event.data.height, %<ceiling>d) + box.offsetHeight - box.clientHeight + "px";
+      });
+      window.scheme = (mode) => frame.contentWindow.postMessage({ poetryDemoScheme: mode }, ORIGIN);
+      frame.src = ORIGIN + "/items/%<name>s/#scheme=light";
+    </script>
+  </body>
+  </html>
+HTML
+# What the framed demo says of itself.
+FRAME_STATE = <<~JS.tr("\n", " ")
+  (() => {
+    const wanted = new Set();
+    document.querySelectorAll("[data-controller]").forEach((element) =>
+      element.getAttribute("data-controller").split(/\\s+/).filter(Boolean).forEach((id) => wanted.add(id)));
+    const connected = new Set((window.Stimulus ? window.Stimulus.controllers : []).map((controller) => controller.identifier));
+    return {
+      dark: document.documentElement.classList.contains("dark"),
+      demo: Math.ceil(document.getElementById("demo").getBoundingClientRect().height),
+      viewport: window.innerHeight,
+      sideways: document.documentElement.scrollWidth - window.innerWidth,
+      missing: Array.from(wanted).filter((id) => !connected.has(id))
+    };
+  })()
+JS
+
+out = File.expand_path("tmp/demos", Pilot::ROOT)
+if (flag = ARGV.index("--out"))
+  named = ARGV[flag + 1]
+  abort "--out takes a directory" if named.nil? || named.start_with?("--")
+  out = File.expand_path(named)
+end
+if Dir.exist?(out) && Dir.children(out).any? && !File.file?(File.join(out, MANIFEST))
+  abort "#{out} holds files that are not an earlier export (no #{MANIFEST}); name an empty directory"
+end
+
+names = Pilot.names
+items = JSON.parse(File.read(File.join(Pilot::ROOT, "public/r/registry.json"))).fetch("items").to_h { [_1["name"], _1] }
+undescribed = names - items.keys
+abort "the index does not describe #{undescribed.join(", ")}; run script/build_registry first" if undescribed.any?
+
+host = Pilot.boot
+browser = Pilot.browser
+
+# A demo follows the window when its height changes with the window's.
+text = {}
+follows = names.to_h do |name|
+  page, problems = Pilot.page(browser)
+  heights = [900, 500].map do |height|
+    page.command("Emulation.setDeviceMetricsOverride", width: Pilot::WINDOW[0], height: height, deviceScaleFactor: 1, mobile: false)
+    if height == 900
+      page.go_to("#{host}/items/#{name}")
+      Pilot.settle(page, problems)
+      text[name] = page.evaluate(DEMO_TEXT)
+    else
+      sleep 0.5
+    end
+    page.evaluate(DEMO_HEIGHT)
+  end
+  page.close
+  [name, (heights.first - heights.last).abs > 1]
+end
+
+FileUtils.rm_rf(out)
+FileUtils.mkdir_p(out)
+File.write(File.join(out, MANIFEST), "#{JSON.pretty_generate("items" => names.to_h { [_1, { "follows_window" => follows[_1] }] })}\n")
+saved = {}
+get = lambda do |path|
+  response = Net::HTTP.get_response(URI("#{host}#{path}"))
+  abort "#{path} answered #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+  response.body
+end
+# Saves a file of the host's once, and whatever a stylesheet or a module names in turn.
+save = lambda do |path|
+  path = path.to_s.sub(/[?#].*\z/, "")
+  next if saved[path] || !path.start_with?("/") || path.start_with?("//")
+
+  saved[path] = true
+  body = get.call(path)
+  target = File.join(out, path)
+  FileUtils.mkdir_p(File.dirname(target))
+  File.binwrite(target, body)
+  body.scan(%r{url\(["']?(/[^)"'\s]+)}).flatten.each { save.call(_1) } if path.end_with?(".css")
+  body.scan(%r{["'](/assets/[^"'\s]+)["']}).flatten.each { save.call(_1) } if path.end_with?(".js")
+end
+
+names.each do |name|
+  doc = Nokogiri::HTML5(get.call("/items/#{name}").force_encoding(Encoding::UTF_8))
+  doc.css("link[href], script[src], img[src], video[src], video[poster], source[src]").each do |node|
+    %w[href src poster].each { |attribute| save.call(node[attribute]) if node[attribute] }
+  end
+  JSON.parse(doc.at_css("script[type=importmap]").text).fetch("imports").each_value { save.call(_1) }
+
+  # The page loads the modules it uses. The host preloads every pin, and
+  # one item's module (an editor, 588 KB) would load with every demo.
+  doc.css("link[rel=modulepreload], meta[name^=csrf]").each(&:remove)
+  doc.xpath("//comment()").each(&:remove)
+  demo = doc.at_css("#demo")
+  # The frame gives the demo its width; a demo that fills the window gets
+  # no margin, or it would always be taller than its frame.
+  demo["class"] = follows[name] ? "w-full bg-background" : "w-full bg-background p-6"
+  body = doc.at_css("body")
+  body.children.each(&:remove)
+  body.add_child(demo)
+  body.add_child(doc.create_element("script", format(BODY_SCRIPT, name: name, follows: follows[name])))
+  doc.at_css("head script").add_next_sibling(doc.create_element("script", HEAD_SCRIPT))
+  # The host names the page's encoding in a header; a file server names none.
+  doc.at_css("head").prepend_child(doc.create_element("meta", charset: "utf-8"))
+
+  FileUtils.mkdir_p(File.join(out, "items", name))
+  File.write(File.join(out, "items", name, "index.html"), doc.to_html)
+end
+
+# The proof: the saved pages from one plain file server, the framing page
+# from another, so the two are apart the way the docs site and the demos are.
+serve = lambda do |app|
+  port = Pilot.free_port
+  server = Puma::Server.new(app, nil, min_threads: 1, max_threads: 8)
+  server.add_tcp_listener("127.0.0.1", port)
+  server.run
+  at_exit { server.stop(true) }
+  "http://127.0.0.1:#{port}"
+end
+missing = ->(_env) { [404, { "content-type" => "text/plain" }, ["not found"]] }
+demos = serve.call(Rack::Static.new(missing, urls: [""], root: out, index: "index.html", cascade: true))
+framing = serve.call(lambda do |env|
+  query = Rack::Utils.parse_query(env["QUERY_STRING"])
+  page = format(FRAMING, name: query["item"], width: query["width"].to_i, height: query["height"].to_i, origin: demos, ceiling: CEILING)
+  [200, { "content-type" => "text/html; charset=utf-8" }, [page]]
+end)
+
+failures = []
+DEVICES.each do |device, (width, height)|
+  names.each do |name|
+    item = items.fetch(name)
+    shot = item.dig("meta", "screenshot") || {}
+    # The box the docs page draws: the screenshot's width at most, and its height at that width.
+    wide = [COLUMN.fetch(item["type"], shot["width"].to_i / 2), width - GUTTER].min
+    tall = shot["width"].to_i.positive? ? (shot["height"].to_i / 2.0 * [1, wide / (shot["width"].to_i / 2.0)].min).round : 400
+
+    page, problems = Pilot.page(browser)
+    page.command("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 1, mobile: device == "phone")
+    page.go_to("#{framing}/?item=#{name}&width=#{wide}&height=#{tall}")
+    frame = nil
+    20.times do
+      frame = page.frames.find { _1.url.to_s.include?("/items/#{name}/") }
+      break if frame
+
+      sleep 0.25
+    end
+    if frame.nil?
+      failures << "#{name} (#{device}): the frame never loaded"
+      page.close
+      next
+    end
+    # A frame apart from its page loads a lazy image only once it is on
+    # screen, so the page is read to its end before the demo is judged.
+    sleep 1
+    (0..page.evaluate("document.documentElement.scrollHeight")).step(600) do |top|
+      page.evaluate("void window.scrollTo(0, #{top})")
+      sleep 0.15
+    end
+    page.evaluate("void window.scrollTo(0, 0)")
+    Pilot.settle(page, problems, document: frame)
+
+    box = -> { page.evaluate("document.getElementById('box').clientHeight") }
+    reports = page.evaluate("window.reports.length")
+    before = box.call
+    sleep 1
+    state = frame.evaluate(FRAME_STATE)
+    problems << "it never reported a height" if reports.zero?
+    problems << "its height never settles (#{before} px, then #{box.call} px)" if box.call != before || page.evaluate("window.reports.length") != reports
+    problems << "its frame is #{state["viewport"]} px tall and the demo #{state["demo"]} px" if (state["viewport"] - state["demo"]).abs > 1
+    problems << "it is #{state["sideways"]} px wider than its frame" if state["sideways"].positive?
+    problems << "controllers never connected: #{state["missing"].join(", ")}" if state["missing"].any?
+    problems << "its text is not the host's: #{frame.evaluate(DEMO_TEXT)[0, 80].inspect}" if frame.evaluate(DEMO_TEXT) != text[name]
+    page.evaluate("window.scheme('dark')")
+    sleep 0.5
+    problems << "it did not follow the page into the dark scheme" unless frame.evaluate("document.documentElement.classList.contains('dark')")
+    page.evaluate("window.scheme('light')")
+    sleep 0.5
+    problems << "it did not follow the page back to the light scheme" if frame.evaluate("document.documentElement.classList.contains('dark')")
+
+    failures << "#{name} (#{device}, #{wide} px): #{problems.uniq.join("; ")}" if problems.any?
+    puts "#{name.ljust(26)} #{device.ljust(8)} #{wide.to_s.rjust(4)} px wide  #{box.call.to_s.rjust(5)} px tall  " \
+         "#{page.network.traffic.size.to_s.rjust(4)} requests#{"  follows the window" if follows[name]}"
+    page.close
+  end
+end
+
+files = Dir[File.join(out, "**/*")].select { File.file?(_1) }
+puts "#{names.size} demos saved into #{out} (#{files.size} files, #{(files.sum { File.size(_1) } / 1024.0 / 1024).round(2)} MB)"
+if failures.any?
+  puts failures.map { "  #{_1}" }
+  abort "#{failures.size} framed demo#{"s" unless failures.size == 1} did not pass"
+end
+puts "every demo runs saved, framed at #{DEVICES.size} widths"
