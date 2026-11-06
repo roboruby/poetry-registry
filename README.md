@@ -31,17 +31,18 @@ poetryui.com serves them from this repository's build output.
   apart from the docs site's: the frame lets the demo's scripts run, and
   the other origin is what keeps them from the docs page. Nothing of it
   is committed.
-- The index (`public/r/registry.json`) is slim: what a list and its
-  filters need of each item, about 550 bytes each. Its name, type, title
-  and description, what it builds on, its origin, its traits, its
-  JavaScript level, a restyle's component, its version and its
-  screenshot's size.
-- An item's detail (`public/r/about/<name>.json`) is what its own page
-  shows beyond that: the files it writes, its notes, its demo, its
-  origins in full and, for a component, the helper, options, style axes,
-  slots and agent rules Poetry's registry reads from the class in the
-  pilot host. The build stops when the pilot host's copy of an item
-  differs from the item.
+- There is no index of the items. An item is two files in the build
+  output, and whatever lists the items reads those: `public/r/<name>.json`
+  is what `poetry:add` installs, and `public/r/about/<name>.json` is what
+  a site shows of it.
+- The second holds what a list and its filters need (its name, type,
+  title and description, what it builds on, its traits, its JavaScript
+  level, a restyle's component, its version and its screenshot's size)
+  and what the item's own page shows beyond that: the files it writes,
+  its notes, its demo, its origins in full and, for a component, the
+  helper, options, style axes, slots and agent rules Poetry's registry
+  reads from the class in the pilot host. The build stops when the pilot
+  host's copy of an item differs from the item.
 - The build works out what an item builds on from its files: each Poetry
   helper and component class they name becomes a `registryDependencies`
   entry when poetry-ui ships it, and names its gem under `dependencies`
@@ -121,7 +122,7 @@ script/item_name @registry item       # a port's names, before a file is written
                                       # begins a helper of Rails or Poetry, and on a name that is taken
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
                                       # request that fails, and writes the screenshots (--check writes none)
-script/build_registry                 # public/r/<name>.json, registry.json and screenshots/
+script/build_registry                 # public/r/<name>.json, about/<name>.json and screenshots/
 script/export_demos                   # each demo saved as a static page, then framed from another
                                       # address at a desktop and a phone width: fails on an error,
                                       # text that is not the pilot host's, a demo wider than its frame,

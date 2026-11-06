@@ -149,9 +149,11 @@ if Dir.exist?(out) && Dir.children(out).any? && !File.file?(File.join(out, MANIF
 end
 
 names = Pilot.names
-items = JSON.parse(File.read(File.join(Pilot::ROOT, "public/r/registry.json"))).fetch("items").to_h { [_1["name"], _1] }
-undescribed = names - items.keys
-abort "the index does not describe #{undescribed.join(", ")}; run script/build_registry first" if undescribed.any?
+# What a site shows of each item (its type, its screenshot's size), from the build.
+about = ->(name) { File.join(Pilot::ROOT, "public/r/about/#{name}.json") }
+unbuilt = names.reject { File.file?(about.(_1)) }
+abort "not built: #{unbuilt.join(", ")}; run script/build_registry first" if unbuilt.any?
+items = names.to_h { [_1, JSON.parse(File.read(about.(_1)))] }
 
 host = Pilot.boot
 browser = Pilot.browser

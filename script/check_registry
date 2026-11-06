@@ -45,9 +45,8 @@ RUBY
 abort "could not read the gems' item names" unless status.success?
 shipped = shipped.split.to_set
 
-items = Dir[File.join(OUT, "*.json")].reject { |path| path.end_with?("/registry.json") }.sort.map { |path| JSON.parse(File.read(path)) }
+items = Dir[File.join(OUT, "*.json")].sort.map { |path| JSON.parse(File.read(path)) }
 abort "no items in public/r - run script/build_registry first" if items.empty?
-index = JSON.parse(File.read(File.join(OUT, "registry.json")))["items"].to_h { |entry| [entry["name"], entry] }
 
 items.each do |item|
   name = item["name"]
@@ -97,20 +96,20 @@ items.each do |item|
     end
   end
 
-  # What the pages show of the item: the index lists it with its
-  # screenshot, and its detail (about/<name>.json) carries its demo and,
-  # for a component, its facts from the pilot host.
-  listed = index.fetch(name, {}).fetch("meta", {})
+  # What a site shows of the item, kept beside it (about/<name>.json):
+  # its screenshot, its demo, the facets a list filters by and, for a
+  # component, its facts from the pilot host.
   detail = File.join(OUT, "about", "#{name}.json")
   described = File.file?(detail) ? JSON.parse(File.read(detail)).fetch("meta", {}) : {}
-  fail.(name, "the index does not list it, or its detail is missing (script/build_registry)") if listed.empty? || !File.file?(detail)
+  listed = described
+  fail.(name, "what a site shows of it is missing (about/#{name}.json; script/build_registry)") unless File.file?(detail)
   fail.(name, "no demo (registry/items/#{name}/demo.html.erb)") unless described["demo"].is_a?(String)
   unless listed["screenshot"].is_a?(Hash) && File.file?(File.join(OUT, listed["screenshot"]["path"].to_s))
     fail.(name, "no screenshot (script/screenshot_registry #{name}, then script/build_registry)")
   end
   component = item.fetch("files", []).any? { |file| file["target"].to_s.match?(%r{\Aapp/components/.+/component\.rb\z}) }
   if component && !described["component"].is_a?(Hash)
-    fail.(name, "the index lacks its component facts: add it to the pilot host, then script/build_registry")
+    fail.(name, "its component facts are missing: add it to the pilot host, then script/build_registry")
   end
   # The helper: a port's is its name, an item made for Poetry carries
   # community_, and neither is a view helper Rails or Poetry has.
@@ -127,7 +126,7 @@ items.each do |item|
   # its stylesheet restyles.
   stray = Array(listed["traits"]) - TRAITS
   fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
-  fail.(name, "the index states no JavaScript level (script/build_registry)") unless %w[none stimulus island].include?(listed["javascript"])
+  fail.(name, "no JavaScript level is stated (script/build_registry)") unless %w[none stimulus island].include?(listed["javascript"])
   target = listed["restyles"]
   if item["type"] == "registry:style"
     if !shipped.include?(target)

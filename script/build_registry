@@ -2,23 +2,24 @@
 # frozen_string_literal: true
 
 # Builds the Poetry community registry: one registry-item JSON per item
-# under public/r/<name>.json, and the public/r/registry.json index, which
-# poetryui.com serves as @poetry/<name> for the names the gems do not
-# ship. Each item lives in registry/items/<name>/: item.yml (name, title,
+# under public/r/<name>.json, which poetryui.com serves as @poetry/<name>
+# for the names the gems do not ship. There is no index of the items:
+# whatever lists them reads the items' own files. Each item lives in
+# registry/items/<name>/: item.yml (name, title,
 # description, type, dependencies, and for a port the source it was
 # adapted from), files/ laid out where poetry:add writes them in a host
 # app, and for a port the origin's LICENSE, which travels as the notice.
 #
-# The index is slim: what a list and its filters need of each item (its
-# name, type, title and description, what it builds on, its origin, its
-# traits, its JavaScript level, a restyle's target, its version and its
-# screenshot's size). What an item's own page shows beyond that is kept
-# per item, in public/r/about/<name>.json: the files it writes (paths
-# only), its notes, its demo (demo.html.erb, the ERB the pilot host
-# renders), every origin with its copyright and, for a component, the
-# helper, options, style axes, slots and agent rules Poetry's own
-# registry reads from the class in the pilot host. An install has no use
-# for either. The screenshot (screenshot.webp, from
+# What a site shows of an item is kept beside it, in
+# public/r/about/<name>.json, which an install has no use for. For a
+# list and its filters: the item's name, type, title and description,
+# what it builds on, its traits, its JavaScript level, a restyle's
+# target, its version and its screenshot's size. For the item's own
+# page: the files it writes (paths only), its notes, its demo
+# (demo.html.erb, the ERB the pilot host renders), every origin with its
+# copyright and, for a component, the helper, options, style axes, slots
+# and agent rules Poetry's own registry reads from the class in the
+# pilot host. The screenshot (screenshot.webp, from
 # script/screenshot_registry) is copied to public/r/screenshots/.
 #
 # The build works out what an item builds on from its files: every
@@ -148,9 +149,9 @@ end
 # An origin as a page names it: everything but the license text.
 def credit(origin) = origin.except("notice")
 
-# The index's entry, slim: what a list and its filters need. The
-# screenshot is taken at twice the page's size, and says its pixels so a
-# page can show it at that size.
+# What a list and its filters need of an item. The screenshot is taken
+# at twice the page's size, and says its pixels so a page can show it at
+# that size.
 def listed(item, dir, declared)
   meta = {"community" => true, "version" => item["meta"]["version"], "javascript" => javascript(item)}
   origin = item["meta"]["source"]
@@ -165,10 +166,10 @@ def listed(item, dir, declared)
   item.slice("name", "type", "title", "description", "registryDependencies", "dependencies").merge("meta" => meta)
 end
 
-# What the item's own page shows beyond the index: the files it writes
+# What the item's own page shows beyond that: the files it writes
 # (paths only), its notes, its demo, every origin in full and, for a
 # component, its facts from the pilot host.
-def about(item, dir, facts)
+def page(item, dir, facts)
   meta = {}
   meta["source"] = credit(item["meta"]["source"]) if item["meta"]["source"]
   meta["sources"] = item["meta"]["sources"].map { credit(_1) } if item["meta"]["sources"]
@@ -204,13 +205,14 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
   FileUtils.cp(screenshot, File.join(OUT, "screenshots", "#{item["name"]}.webp")) if File.file?(screenshot)
   [item, dir, meta]
 end
-entries = items.map do |item, dir, declared|
+items.each do |item, dir, declared|
   piloted = piloted?(item)
   puts "#{item["name"]}: not in the pilot host yet; add it (bin/rails g poetry:add ./public/r/#{item["name"]}.json) and build again" if piloted.nil? && item["files"].any?
-  File.write(File.join(OUT, "about", "#{item["name"]}.json"), JSON.pretty_generate(about(item, dir, (host["components"] if piloted))) + "\n")
-  listed(item, dir, declared)
+  # One file of what a site shows: the list's part, with the page's part
+  # laid over it (the origin in full takes the place of its short form).
+  list = listed(item, dir, declared)
+  detail = page(item, dir, (host["components"] if piloted))
+  about = list.merge(detail).merge("meta" => list["meta"].merge(detail["meta"]))
+  File.write(File.join(OUT, "about", "#{item["name"]}.json"), JSON.pretty_generate(about) + "\n")
 end
-index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "poetry-community",
-         "homepage" => "https://poetryui.com", "items" => entries}
-File.write(File.join(OUT, "registry.json"), JSON.pretty_generate(index) + "\n")
 puts "#{items.size} items"
