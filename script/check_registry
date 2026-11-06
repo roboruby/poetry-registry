@@ -8,6 +8,7 @@
 # poetry:check there and renders the pilot page that shows every item.
 #
 #   script/build_registry && script/check_registry --install
+require_relative "naming"
 require "json"
 require "yaml"
 require "fileutils"
@@ -54,6 +55,17 @@ items.each do |item|
 
   source = item.dig("meta", "source")
   sources = item.dig("meta", "sources")
+  # A port is named for its library and the origin's item (script/naming.rb);
+  # an item made for Poetry picks its own name.
+  if source
+    expected = Naming.name(source["registry"].to_s, source["item"].to_s)
+    if name == expected
+      problem = Naming.key_problem(Naming.key(source["registry"]))
+      fail.(name, problem) if problem
+    else
+      fail.(name, "a port is named for its library and the origin's item: #{expected} (script/item_name #{source["registry"]} #{source["item"]})")
+    end
+  end
   fail.(name, "meta.sources needs meta.source (its first entry) for older installers") if sources && source.nil?
   Array(sources || [source]).compact.each_with_index do |origin, index|
     label = sources ? "meta.sources[#{index}]" : "meta.source"
@@ -65,7 +77,14 @@ items.each do |item|
 
   item.fetch("files", []).each do |file|
     target = file["target"] || file["path"]
-    fail.(name, "#{target} is outside #{ROOTS.join(", ")}") unless ROOTS.any? { |root| target.start_with?(root) }
+    root = ROOTS.find { target.start_with?(_1) }
+    fail.(name, "#{target} is outside #{ROOTS.join(", ")}") unless root
+    # Every file carries its item's name, so no two items write one file.
+    # A component's folder is the one Rails derives from its class.
+    stems = target.start_with?("app/components/") ? [Naming.folder(name)] : [Naming.snake(name), name]
+    if root && stems.none? { |stem| target.delete_prefix(root).match?(%r{\A_?#{Regexp.escape(stem)}(?=[/_.]|\z)}) }
+      fail.(name, "#{target} does not carry the item's name (#{stems.join(" or ")}) after #{root}")
+    end
     fail.(name, "#{target}: only text files") if target.match?(/\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf)\z/)
     if target.end_with?(".svg") && file["content"].match?(/<script|\son[a-z]+\s*=|(href|src)\s*=\s*["'](https?:|\/\/)/i)
       fail.(name, "#{target}: the SVG has a script, an event attribute or an external reference")
@@ -86,9 +105,18 @@ items.each do |item|
   if component && !described["component"].is_a?(Hash)
     fail.(name, "the index lacks its component facts: add it to the pilot host, then script/build_registry")
   end
+  # The helper: a port's is its name, an item made for Poetry carries
+  # community_, and neither is a view helper Rails or Poetry has.
+  if described["component"].is_a?(Hash)
+    helper = described["component"]["helper"]
+    expected = Naming.helper(name, port: !source.nil?)
+    fail.(name, "the helper is #{helper.inspect}, not #{expected}") unless helper == expected
+    problem = helper && Naming.helper_problem(helper)
+    fail.(name, problem) if problem
+  end
 
   (item["css"] || "").scan(/@keyframes\s+([\w-]+)/).flatten.each do |keyframes|
-    fail.(name, "keyframes #{keyframes} is not prefixed community-") unless keyframes.start_with?("community-")
+    fail.(name, "keyframes #{keyframes} is not prefixed community-#{name}-") unless keyframes.start_with?("community-#{name}-")
   end
 end
 

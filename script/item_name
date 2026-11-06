@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The names a port takes, from its library and the origin's name for the
+# item: the first step of a port, before a file is written. It fails
+# when the library's key would begin a view helper of Rails or Poetry,
+# when the helper is one already, or when another item has the name.
+#
+#   script/item_name @kibo-ui contribution-graph
+require_relative "naming"
+
+registry, item = ARGV
+abort "usage: script/item_name @registry item" unless registry.to_s.start_with?("@") && item
+
+key = Naming.key(registry)
+name = Naming.name(registry, item)
+helper = Naming.helper(name, port: true)
+puts <<~TEXT
+  name     #{name}
+  address  @poetry/#{name}
+  helper   #{helper}   (a block has none: app/views/blocks/_#{Naming.snake(name)}.html.erb)
+  class    Community::#{Naming.constant(name)}::Component
+  folder   app/components/community/#{Naming.folder(name)}/
+  slot     #{Naming.slot(name)}
+TEXT
+
+problems = [ Naming.key_problem(key), Naming.helper_problem(helper) ].compact
+existing = File.join(Naming::ROOT, "registry/items", name, "item.yml")
+if File.file?(existing)
+  source = YAML.safe_load_file(existing)["source"] || {}
+  if source.values_at("registry", "item") == [ registry, item ]
+    puts "already in the registry"
+  else
+    problems << "#{name} is the name of the port of #{source["registry"]}'s #{source["item"]}; " \
+                "set a key for one of the two libraries in registry/keys.yml"
+  end
+end
+abort problems.map { "  #{_1}" }.join("\n") if problems.any?

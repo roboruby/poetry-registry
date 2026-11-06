@@ -13,10 +13,10 @@ poetryui.com serves them from this repository's build output.
 - `registry/items/<name>/LICENSE`: for a port, the origin's license,
   copied from its repository. It travels with the item as the notice
   `poetry:add` writes into the host's `THIRD_PARTY_NOTICES.md`. A bundle
-  with several libraries inside (an island's module) lists them under
-  `sources:` instead of `source:`, each with `notice:` naming its license
-  file beside item.yml; every one is credited, and the first doubles as
-  `source` for older installers.
+  with several libraries inside lists them under `sources:` instead of
+  `source:`, each with `notice:` naming its license file beside item.yml;
+  every one is credited, and the first doubles as `source` for older
+  installers.
 - `registry/items/<name>/demo.html.erb`: the ERB that shows the item,
   rendered by the pilot host on `/` beside the others and alone on
   `/items/<name>`. The index carries its source as the item's example.
@@ -47,18 +47,44 @@ poetryui.com serves them from this repository's build output.
   so every item proves against that and never against a published gem
   that lags it; the CI checks the release branch out beside the repository.
 
+## Names
+
+- A port is named for its library and for the item it came from: the
+  library's key, then the origin's own name for the item. `@kibo-ui`'s
+  `contribution-graph` is `kibo-ui-contribution-graph`, installed as
+  `@poetry/kibo-ui-contribution-graph` and rendered by
+  `kibo_ui_contribution_graph`. Nobody picks a name, two libraries' items
+  of one name never meet, and the name says where the item came from.
+- `script/item_name @kibo-ui contribution-graph` prints every name a port
+  takes (the address, the helper, the class, its folder, the root's slot).
+  It is the first step of a port.
+- The key is the namespace the library registered, as it stands: `kibo-ui`,
+  never `kibo`. Leading digits are spelled, since a Ruby name cannot begin
+  with one: `@8bitcn` is `eight-bitcn`. `registry/keys.yml` sets a key by
+  hand where that reads badly, or where two libraries' names would meet
+  (`@paceui` with `gsap-x`, `@paceui-gsap` with `x`).
+- A key may not begin a view helper of Rails or Poetry (`form`, `link`,
+  `poetry`): every helper of a library's items begins with its key. No
+  item's helper may be one of theirs either.
+- An item made for Poetry has no library. It picks its own name, and its
+  helper carries `community_`.
+
 ## Rules
 
 - Names are kebab, unique, and never one the Poetry gems ship.
 - Ruby lives under `Community::` in `app/components/community/`, Stimulus
-  controllers under `app/javascript/controllers/community/`, keyframes are
-  prefixed `community-`, and blocks go to `app/views/blocks/`.
+  controllers under `app/javascript/controllers/community/`, and blocks go
+  to `app/views/blocks/`. Every file carries its item's name, so no two
+  items write one file: the class is the name
+  (`Community::KiboUiContributionGraph::Component`) in the folder Rails
+  derives from it, a controller is `<name>_controller.js`, a block is
+  `_<name>.html.erb`, and keyframes are prefixed `community-<name>-`.
 - Items carry text only. SVG has no script, event attributes or external
   references; images and fonts come in as URLs.
 - A port names its origin in full, under a license on the allowlist (MIT,
   Apache-2.0, BSD, ISC, Unlicense), read from the repository confirmed to
-  hold the origin's registry. Brand marks are fine; trademarks in a name
-  are renamed. A block re-served from another registry credits both.
+  hold the origin's registry. Brand marks and product names stay as the
+  origin has them. A block re-served from another registry credits both.
 - A maintainer's merge is the license confirmation.
 - A demo fits the frame a docs page gives it: 340 px wide on a phone,
   less the demo's own margin. Wrap what cannot shrink in a scroller.
@@ -71,6 +97,8 @@ poetryui.com serves them from this repository's build output.
 ## Checks
 
 ```sh
+script/item_name @registry item       # a port's names, before a file is written: fails on a key that
+                                      # begins a helper of Rails or Poetry, and on a name that is taken
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
                                       # request that fails, and writes the screenshots (--check writes none)
 script/build_registry                 # public/r/<name>.json, registry.json and screenshots/
@@ -78,6 +106,6 @@ script/export_demos                   # each demo saved as a static page, then f
                                       # address at a desktop and a phone width: fails on an error,
                                       # text that is not the pilot host's, a demo wider than its frame,
                                       # a height that never settles, or a scheme that is not followed
-script/check_registry --install       # the rules, then install all into a scratch host,
-                                      # poetry:check there, and render every item
+script/check_registry --install       # the rules and the names, then install all into a scratch
+                                      # host, poetry:check there, and render every item
 ```

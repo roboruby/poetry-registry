@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-iphone",
+  "type": "registry:component",
+  "title": "Phone mockup",
+  "description": "A modern phone's frame around a screenshot or a looping video, for landing pages and product tours.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_iphone/component.html.erb",
+      "target": "app/components/community/magicui_iphone/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(\"style\" => \"aspect-ratio: 433 / 882\")) do %>\n  <% if media? %>\n    <div data-slot=\"magicui-iphone-screen\" class=\"<%= css(:screen) %>\" style=\"left: 4.9076%; top: 2.1825%; width: 89.9538%; height: 95.6349%; border-radius: 14.3132% / 6.6094%\">\n      <% if video_src %>\n        <%= tag.video(src: video_src, class: css(:media), autoplay: true, loop: true, muted: true, playsinline: true, preload: \"metadata\") %>\n      <% else %>\n        <%= image_tag src, alt: \"\", class: css(:image) %>\n      <% end %>\n    </div>\n  <% end %>\n  <svg viewBox=\"0 0 433 882\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" class=\"<%= css(:svg) %>\" aria-hidden=\"true\">\n    <g mask=\"<%= mask_url %>\">\n      <path class=\"<%= css(:frame) %>\" d=\"M2 73C2 32.6832 34.6832 0 75 0H357C397.317 0 430 32.6832 430 73V809C430 849.317 397.317 882 357 882H75C34.6832 882 2 849.317 2 809V73Z\"/>\n      <path class=\"<%= css(:frame) %>\" d=\"M0 171C0 170.448 0.447715 170 1 170H3V204H1C0.447715 204 0 203.552 0 203V171Z\"/>\n      <path class=\"<%= css(:frame) %>\" d=\"M1 234C1 233.448 1.44772 233 2 233H3.5V300H2C1.44772 300 1 299.552 1 299V234Z\"/>\n      <path class=\"<%= css(:frame) %>\" d=\"M1 319C1 318.448 1.44772 318 2 318H3.5V385H2C1.44772 385 1 384.552 1 384V319Z\"/>\n      <path class=\"<%= css(:frame) %>\" d=\"M430 279H432C432.552 279 433 279.448 433 280V384C433 384.552 432.552 385 432 385H430V279Z\"/>\n      <path class=\"<%= css(:bezel) %>\" d=\"M6 74C6 35.3401 37.3401 4 76 4H356C394.66 4 426 35.3401 426 74V808C426 846.66 394.66 878 356 878H76C37.3401 878 6 846.66 6 808V74Z\"/>\n    </g>\n    <path opacity=\"0.5\" class=\"<%= css(:frame) %>\" d=\"M174 5H258V5.5C258 6.60457 257.105 7.5 256 7.5H176C174.895 7.5 174 6.60457 174 5.5V5Z\"/>\n    <path class=\"<%= css(:frame_screen) %>\" stroke-width=\"0.5\" d=\"M21.25 75C21.25 44.2101 46.2101 19.25 77 19.25H355C385.79 19.25 410.75 44.2101 410.75 75V807C410.75 837.79 385.79 862.75 355 862.75H77C46.2101 862.75 21.25 837.79 21.25 807V75Z\" mask=\"<%= mask_url %>\"/>\n    <path class=\"<%= css(:detail) %>\" d=\"M154 48.5C154 38.2827 162.283 30 172.5 30H259.5C269.717 30 278 38.2827 278 48.5C278 58.7173 269.717 67 259.5 67H172.5C162.283 67 154 58.7173 154 48.5Z\"/>\n    <path class=\"<%= css(:detail) %>\" d=\"M249 48.5C249 42.701 253.701 38 259.5 38C265.299 38 270 42.701 270 48.5C270 54.299 265.299 59 259.5 59C253.701 59 249 54.299 249 48.5Z\"/>\n    <path class=\"<%= css(:frame) %>\" d=\"M254 48.5C254 45.4624 256.462 43 259.5 43C262.538 43 265 45.4624 265 48.5C265 51.5376 262.538 54 259.5 54C256.462 54 254 51.5376 254 48.5Z\"/>\n    <defs>\n      <%= tag.mask(id: mask_id, maskUnits: \"userSpaceOnUse\") do %>\n        <rect x=\"0\" y=\"0\" width=\"433\" height=\"882\" fill=\"white\"/>\n        <rect x=\"21.25\" y=\"19.25\" width=\"389.5\" height=\"843.5\" rx=\"55.75\" ry=\"55.75\" fill=\"black\"/>\n      <% end %>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_iphone/component.rb",
+      "target": "app/components/community/magicui_iphone/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiIphone\n    # A modern phone's frame, drawn as one SVG at the phone's proportions,\n    # around a screenshot or a muted looping video clipped to the screen's\n    # rounded corners. Decorative: the frame is hidden from assistive\n    # technology, and the image's description belongs in the caption or\n    # alt text around it.\n    #\n    # Adapted from Magic UI's iphone (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A screenshot in a hero\n    #   <%= magicui_iphone(src: image_path(\"app/home.png\"), class: \"w-72\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_iphone\n\n      AGENT_RULES = [\n        \"src: is a screenshot at the phone's portrait proportions; video_src: a short muted loop. Give one, or neither for a blank screen.\",\n        \"The mockup is decoration: describe what the screen shows in nearby text when it matters.\"\n      ].freeze\n\n      option :src, :string, doc: \"The screenshot shown on the screen.\"\n      option :video_src, :string, doc: \"A muted looping video shown on the screen, in place of src:.\"\n\n      part \"magicui-iphone\", \"The root at the phone's aspect ratio\"\n      part \"magicui-iphone-screen\", \"The rounded screen area holding the image or video\"\n\n      private\n\n      def media? = src.present? || video_src.present?\n\n      # Each instance masks its own screen, so several phones share a page.\n      def mask_id = \"magicui-iphone-screen-#{object_id.to_s(36)}\"\n\n      def mask_url = media? ? \"url(##{mask_id})\" : \"none\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_iphone/preview.rb",
+      "target": "app/components/community/magicui_iphone/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiIphone\n    class Preview < Poetry::Core::Preview::Base\n      def blank = render_component(class: \"w-64\")\n      def screenshot = render_component(src: \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600\", class: \"w-64\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_iphone/style.rb",
+      "target": "app/components/community/magicui_iphone/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiIphone\n    # Style dictionary for the mockup: the frame in the theme's border\n    # color, the bezel and details on its surfaces, the screen media\n    # filling its clipped area.\n    class Style < Poetry::Core::Style\n      base \"relative inline-block w-full align-middle leading-none\"\n\n      element :screen, \"pointer-events-none absolute z-0 overflow-hidden\"\n      element :media, \"block size-full object-cover\"\n      element :image, \"block size-full object-cover object-top\"\n      element :svg, \"absolute inset-0 size-full\"\n      element :frame, \"fill-border\"\n      element :frame_screen, \"fill-border stroke-border\"\n      element :bezel, \"fill-background\"\n      element :detail, \"fill-muted\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass src: for an image or video_src: for a muted looping video; with neither, the frame shows its own blank screen. The frame takes the theme's border and surface colors in light and dark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "iphone",
+      "url": "https://magicui.design/r/iphone",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7996e46e3b94"
+  }
+}

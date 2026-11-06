@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "amicro-mac-terminal",
+  "type": "registry:component",
+  "title": "Terminal prompt",
+  "description": "A shell prompt with a blinking block cursor, as a loading indicator.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/amicro_mac_terminal/component.html.erb",
+      "target": "app/components/community/amicro_mac_terminal/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <span aria-hidden=\"true\"><%= prompt %></span>\n  <span data-slot=\"amicro-mac-terminal-cursor\" aria-hidden=\"true\" class=\"<%= css(:cursor) %>\"></span>\n  <span class=\"sr-only\"><%= label %></span>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/amicro_mac_terminal/component.rb",
+      "target": "app/components/community/amicro_mac_terminal/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AmicroMacTerminal\n    # A shell prompt and a blinking block cursor in the monospace font, as\n    # a quiet loading indicator: a status announced by its label, the\n    # prompt and cursor hidden from assistive technology, the blink a CSS\n    # animation that holds still under reduced motion.\n    #\n    # Adapted from Amicro's mac-terminal (MIT, Copyright (c) 2026 Syed\n    # Subhan Uddin), https://github.com/Subhan-code/Amicro--Micro-transitions-.\n    # The original animates the cursor with a motion library; a keyframe\n    # does the same here.\n    #\n    # @example While a command runs\n    #   <%= amicro_mac_terminal(label: \"Deploying\") %>\n    class Component < Poetry::Core::Component\n      helper :amicro_mac_terminal\n\n      AGENT_RULES = [\n        \"A loading indicator: label: says what is loading, for screen readers; the prompt and cursor are decoration.\",\n        \"Remove it when the work finishes; it never carries the result.\"\n      ].freeze\n\n      option :prompt, :string, default: \"~ %\", doc: \"The prompt text before the cursor.\"\n      option :label, :string, default: \"Loading\", doc: \"What a screen reader announces.\"\n\n      part \"amicro-mac-terminal\", \"The status root in the monospace font\"\n      part \"amicro-mac-terminal-cursor\", \"The blinking block cursor\"\n\n      # The root: a polite status.\n      def root_attributes\n        super(\"role\" => \"status\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/amicro_mac_terminal/preview.rb",
+      "target": "app/components/community/amicro_mac_terminal/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AmicroMacTerminal\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def deploying = render_component(prompt: \"deploy $\", label: \"Deploying\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/amicro_mac_terminal/style.rb",
+      "target": "app/components/community/amicro_mac_terminal/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AmicroMacTerminal\n    # Style dictionary for the prompt: the foreground in the monospace\n    # font, and a block cursor in the same color that blinks once a second.\n    class Style < Poetry::Core::Style\n      base \"flex items-center font-mono text-sm text-foreground\"\n\n      element :cursor, \"ml-1.5 inline-block h-4 w-2 bg-current animate-[community-amicro-mac-terminal-blink_1s_linear_infinite] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "The cursor blinks with a CSS animation from this item's stylesheet, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Amicro's mac-terminal (MIT, Copyright (c) 2026 Syed Subhan\n   Uddin), https://github.com/Subhan-code/Amicro--Micro-transitions-. */\n@keyframes community-amicro-mac-terminal-blink {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@amicro",
+      "item": "mac-terminal",
+      "url": "https://amicro.vercel.app/r/mac-terminal.json",
+      "repository": "https://github.com/Subhan-code/Amicro--Micro-transitions-",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Syed Subhan Uddin",
+      "notice": "MIT License\n\nCopyright (c) 2026 SYED  SUBHAN UDDIN\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "819cf7c28761"
+  }
+}
