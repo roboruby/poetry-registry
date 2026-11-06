@@ -9,13 +9,23 @@
 # adapted from), files/ laid out where poetry:add writes them in a host
 # app, and for a port the origin's LICENSE, which travels as the notice.
 #
-# The index also describes each item for the pages poetryui.com builds
-# from it, which an install has no use for: the files it writes (paths
-# only), its demo (demo.html.erb, the ERB the pilot host renders), its
-# screenshot (screenshot.webp, from script/screenshot_registry, copied to
-# public/r/screenshots/) and, for a component, the helper, options, style
-# axes, slots and agent rules Poetry's own registry reads from the class
-# in the pilot host.
+# The index is slim: what a list and its filters need of each item (its
+# name, type, title and description, what it builds on, its origin, its
+# traits, its JavaScript level, a restyle's target, its version and its
+# screenshot's size). What an item's own page shows beyond that is kept
+# per item, in public/r/about/<name>.json: the files it writes (paths
+# only), its notes, its demo (demo.html.erb, the ERB the pilot host
+# renders), every origin with its copyright and, for a component, the
+# helper, options, style axes, slots and agent rules Poetry's own
+# registry reads from the class in the pilot host. An install has no use
+# for either. The screenshot (screenshot.webp, from
+# script/screenshot_registry) is copied to public/r/screenshots/.
+#
+# The build works out what an item builds on from its files: every
+# Poetry helper and component class they name becomes a
+# registryDependencies entry when poetry-ui ships it, and names its gem
+# under dependencies otherwise, so poetry:add can say what the installed
+# gems provide and which gem is missing.
 require "json"
 require "yaml"
 require "fileutils"
@@ -60,15 +70,53 @@ def version(item)
   Digest::SHA256.hexdigest(JSON.generate(item))[0, 12]
 end
 
-# What Poetry's registry says of the pilot host's own components, by path
-# (community/video_card): the facts a page shows before anyone installs.
-def component_facts
+# What the pilot host knows, read once. "components": what Poetry's
+# registry says of the host's own components, by path
+# (community/tool_ui_video), the facts a page shows before anyone
+# installs. "helpers" and "classes": every view helper and component
+# class the Poetry gems ship, each with its gem and its component.
+def host_facts
   output, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
+    gems = { "poetry-ui" => Poetry::Ui, "poetry-charts" => (Poetry::Charts if defined?(Poetry::Charts)),
+             "poetry-motion" => (Poetry::Motion if defined?(Poetry::Motion)),
+             "poetry-island" => (Poetry::Island if defined?(Poetry::Island)) }.compact
+    helpers = {}
+    classes = {}
+    gems.each do |gem, mod|
+      registry = YAML.safe_load_file(mod.root.join(Poetry::Core::Registry::RELATIVE_PATH))
+      (registry["components"] || {}).each do |path, entry|
+        component = path.split("/")[2].tr("_", "-")
+        helper = Poetry::Core::Registry.helper_for(path, entry || {})
+        helpers[helper] = [gem, component] if helper
+        classes[path.camelize] = [gem, component]
+      end
+    end
     entries = Poetry::Core::HostComponents.registry(root: Rails.root).entries
-    puts JSON.generate(entries.transform_values { |entry| entry.slice("helper", "options", "styles", "slots", "agent_rules") })
+    components = entries.transform_values { |entry| entry.slice("helper", "options", "styles", "slots", "agent_rules") }
+    puts JSON.generate("components" => components, "helpers" => helpers, "classes" => classes)
   RUBY
-  abort "could not read the pilot host's components" unless status.success?
+  abort "could not read the pilot host" unless status.success?
   JSON.parse(output.lines.last)
+end
+
+# What an item builds on, from its files: the Poetry components the
+# files name (by helper or by class) that poetry-ui ships, and the other
+# Poetry gems they need. A restyle builds on the component it restyles.
+def requirements(files, restyles, host)
+  text = files.map { _1["content"] }.join("\n")
+  used = text.scan(/\bpoetry_[a-z0-9_]+\b/).uniq.filter_map { host["helpers"][_1] }
+  used += text.scan(/Poetry::[A-Z]\w+(?:::[A-Z]\w+)+?(?=::Component)/).uniq.filter_map { host["classes"][_1] }
+  components = used.select { |gem, _| gem == "poetry-ui" }.map(&:last) + Array(restyles)
+  [components.uniq.sort, used.map(&:first).uniq.sort - ["poetry-ui"]]
+end
+
+# How much JavaScript of its own an item brings: an island's module, a
+# Stimulus controller, or none.
+def javascript(item)
+  targets = item["files"].map { _1["target"] }
+  return "island" if item["dependencies"].include?("poetry-island") || targets.any? { _1.start_with?("app/javascript/community/") }
+
+  targets.any? { _1.start_with?("app/javascript/controllers/") } ? "stimulus" : "none"
 end
 
 # Whether the pilot host holds the item as the item ships it: true, or
@@ -97,27 +145,45 @@ def webp_size(path)
   end
 end
 
-# The index's entry: the item without its files' content, and what the
-# pages show of it. The screenshot is taken at twice the page's size, and
-# says its pixels so a page can show it at that size.
-def described(item, dir, facts)
-  entry = item.reject { |key, _| key == "$schema" }
-  entry["files"] = item["files"].map { |file| file.slice("path", "target") }
-  meta = entry["meta"] = item["meta"].dup
-  demo = File.join(dir, "demo.html.erb")
-  meta["demo"] = File.read(demo).strip if File.file?(demo)
+# An origin as a page names it: everything but the license text.
+def credit(origin) = origin.except("notice")
+
+# The index's entry, slim: what a list and its filters need. The
+# screenshot is taken at twice the page's size, and says its pixels so a
+# page can show it at that size.
+def listed(item, dir, declared)
+  meta = {"community" => true, "version" => item["meta"]["version"], "javascript" => javascript(item)}
+  origin = item["meta"]["source"]
+  meta["source"] = origin.slice("registry", "item", "license", "repository") if origin
+  meta["traits"] = Array(declared["traits"]) if Array(declared["traits"]).any?
+  meta["restyles"] = declared["restyles"] if declared["restyles"]
   screenshot = File.join(dir, "screenshot.webp")
   if File.file?(screenshot)
     width, height = webp_size(screenshot)
     meta["screenshot"] = {"path" => "screenshots/#{item["name"]}.webp", "width" => width, "height" => height}
   end
-  path = item["files"].filter_map { |file| file["target"][%r{\Aapp/components/(.+)/component\.rb\z}, 1] }.first
-  meta["component"] = facts.fetch(path) { abort "#{item["name"]}: the pilot host registers no component at #{path}" } if path && facts
-  entry
+  item.slice("name", "type", "title", "description", "registryDependencies", "dependencies").merge("meta" => meta)
 end
 
+# What the item's own page shows beyond the index: the files it writes
+# (paths only), its notes, its demo, every origin in full and, for a
+# component, its facts from the pilot host.
+def about(item, dir, facts)
+  meta = {}
+  meta["source"] = credit(item["meta"]["source"]) if item["meta"]["source"]
+  meta["sources"] = item["meta"]["sources"].map { credit(_1) } if item["meta"]["sources"]
+  demo = File.join(dir, "demo.html.erb")
+  meta["demo"] = File.read(demo).strip if File.file?(demo)
+  path = item["files"].filter_map { |file| file["target"][%r{\Aapp/components/(.+)/component\.rb\z}, 1] }.first
+  meta["component"] = facts.fetch(path) { abort "#{item["name"]}: the pilot host registers no component at #{path}" } if path && facts
+  {"name" => item["name"], "files" => item["files"].map { |file| file.slice("path", "target") }, "docs" => item["docs"],
+   "meta" => meta}.compact
+end
+
+host = host_facts
 FileUtils.rm_rf(OUT)
 FileUtils.mkdir_p(File.join(OUT, "screenshots"))
+FileUtils.mkdir_p(File.join(OUT, "about"))
 items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
   dir = File.dirname(path)
   meta = YAML.safe_load_file(path)
@@ -125,22 +191,24 @@ items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
     target = file.delete_prefix("files/")
     {"path" => target, "target" => target, "content" => File.read(File.join(dir, file))}
   end
+  components, gems = requirements(files, meta["restyles"], host)
   item = {"$schema" => SCHEMA, "name" => meta.fetch("name"), "type" => meta.fetch("type", "registry:component"),
           "title" => meta["title"], "description" => meta["description"],
-          "registryDependencies" => Array(meta["registryDependencies"]), "dependencies" => Array(meta["dependencies"]),
+          "registryDependencies" => (Array(meta["registryDependencies"]) + components).uniq,
+          "dependencies" => (Array(meta["dependencies"]) + gems).uniq,
           "files" => files, "docs" => meta["docs"], "css" => meta["css"],
           "meta" => community_meta(origins(meta, dir))}.compact
   item["meta"]["version"] = version(item)
   File.write(File.join(OUT, "#{item["name"]}.json"), JSON.pretty_generate(item) + "\n")
   screenshot = File.join(dir, "screenshot.webp")
   FileUtils.cp(screenshot, File.join(OUT, "screenshots", "#{item["name"]}.webp")) if File.file?(screenshot)
-  [item, dir]
+  [item, dir, meta]
 end
-facts = component_facts
-entries = items.map do |item, dir|
+entries = items.map do |item, dir, declared|
   piloted = piloted?(item)
   puts "#{item["name"]}: not in the pilot host yet; add it (bin/rails g poetry:add ./public/r/#{item["name"]}.json) and build again" if piloted.nil? && item["files"].any?
-  described(item, dir, (facts if piloted))
+  File.write(File.join(OUT, "about", "#{item["name"]}.json"), JSON.pretty_generate(about(item, dir, (host["components"] if piloted))) + "\n")
+  listed(item, dir, declared)
 end
 index = {"$schema" => "https://ui.shadcn.com/schema/registry.json", "name" => "poetry-community",
          "homepage" => "https://poetryui.com", "items" => entries}

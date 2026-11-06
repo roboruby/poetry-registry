@@ -27,6 +27,9 @@ ROOTS = %w[app/components/community/ app/javascript/controllers/community/ app/j
            app/assets/images/community/ app/views/blocks/].freeze
 LICENSES = %w[MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense 0BSD].freeze
 SOURCE_FIELDS = %w[registry item url repository license copyright notice].freeze
+# What a component looks like, whatever theme the app wears: the only
+# words an item's traits may use.
+TRAITS = %w[animated 3d gradient glass device-frame illustration pixel].freeze
 
 failures = []
 fail = ->(item, message) { failures << "#{item}: #{message}" }
@@ -94,11 +97,15 @@ items.each do |item|
     end
   end
 
-  # What the pages show of the item, which the index carries: its demo,
-  # its screenshot and, for a component, its facts from the pilot host.
-  described = index.fetch(name, {}).fetch("meta", {})
+  # What the pages show of the item: the index lists it with its
+  # screenshot, and its detail (about/<name>.json) carries its demo and,
+  # for a component, its facts from the pilot host.
+  listed = index.fetch(name, {}).fetch("meta", {})
+  detail = File.join(OUT, "about", "#{name}.json")
+  described = File.file?(detail) ? JSON.parse(File.read(detail)).fetch("meta", {}) : {}
+  fail.(name, "the index does not list it, or its detail is missing (script/build_registry)") if listed.empty? || !File.file?(detail)
   fail.(name, "no demo (registry/items/#{name}/demo.html.erb)") unless described["demo"].is_a?(String)
-  unless described["screenshot"].is_a?(Hash) && File.file?(File.join(OUT, described["screenshot"]["path"].to_s))
+  unless listed["screenshot"].is_a?(Hash) && File.file?(File.join(OUT, listed["screenshot"]["path"].to_s))
     fail.(name, "no screenshot (script/screenshot_registry #{name}, then script/build_registry)")
   end
   component = item.fetch("files", []).any? { |file| file["target"].to_s.match?(%r{\Aapp/components/.+/component\.rb\z}) }
@@ -113,6 +120,23 @@ items.each do |item|
     fail.(name, "the helper is #{helper.inspect}, not #{expected}") unless helper == expected
     problem = helper && Naming.helper_problem(helper)
     fail.(name, problem) if problem
+  end
+
+  # The facets a list filters by: traits from the list, a JavaScript
+  # level the build worked out, and for a restyle the Poetry component
+  # its stylesheet restyles.
+  stray = Array(listed["traits"]) - TRAITS
+  fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
+  fail.(name, "the index states no JavaScript level (script/build_registry)") unless %w[none stimulus island].include?(listed["javascript"])
+  target = listed["restyles"]
+  if item["type"] == "registry:style"
+    if !shipped.include?(target)
+      fail.(name, "a restyle names the Poetry component it restyles (restyles: card in item.yml), got #{target.inspect}")
+    elsif !item["css"].to_s.include?(%([data-slot="#{target}"]))
+      fail.(name, %(its stylesheet never reaches the component it restyles ([data-slot="#{target}"])))
+    end
+  elsif target
+    fail.(name, "only a restyle (type registry:style) names a component it restyles")
   end
 
   (item["css"] || "").scan(/@keyframes\s+([\w-]+)/).flatten.each do |keyframes|

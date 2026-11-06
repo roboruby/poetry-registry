@@ -31,12 +31,23 @@ poetryui.com serves them from this repository's build output.
   apart from the docs site's: the frame lets the demo's scripts run, and
   the other origin is what keeps them from the docs page. Nothing of it
   is committed.
-- The index (`public/r/registry.json`) describes each item for the pages
-  poetryui.com builds from it: the files it writes, the demo, the
-  screenshot and, for a component, the helper, options, style axes, slots
-  and agent rules Poetry's registry reads from the class in the pilot
-  host. The build stops when the pilot host's copy of an item differs
-  from the item.
+- The index (`public/r/registry.json`) is slim: what a list and its
+  filters need of each item, about 550 bytes each. Its name, type, title
+  and description, what it builds on, its origin, its traits, its
+  JavaScript level, a restyle's component, its version and its
+  screenshot's size.
+- An item's detail (`public/r/about/<name>.json`) is what its own page
+  shows beyond that: the files it writes, its notes, its demo, its
+  origins in full and, for a component, the helper, options, style axes,
+  slots and agent rules Poetry's registry reads from the class in the
+  pilot host. The build stops when the pilot host's copy of an item
+  differs from the item.
+- The build works out what an item builds on from its files: each Poetry
+  helper and component class they name becomes a `registryDependencies`
+  entry when poetry-ui ships it, and names its gem under `dependencies`
+  otherwise. It works out the JavaScript level the same way: `island`
+  for a client island's module, `stimulus` for a controller, else `none`.
+  Neither is written by hand.
 - The build states each item's version in `meta.version`: a digest of
   everything the item carries, so it changes when the item does and at no
   other time. `poetry:add` records it in the host's
@@ -86,6 +97,15 @@ poetryui.com serves them from this repository's build output.
   hold the origin's registry. Brand marks and product names stay as the
   origin has them. A block re-served from another registry credits both.
 - A maintainer's merge is the license confirmation.
+- `traits:` in item.yml says what the item looks like whatever theme the
+  app wears, in words from one list: `animated`, `3d`, `gradient`,
+  `glass`, `device-frame`, `illustration`, `pixel`. Most items have none.
+  A design style (neobrutalist, glass as a whole look) is a library's,
+  not an item's, since a port wears the app's theme.
+- A restyle (`type: registry:style`) is a library's copy of a component
+  Poetry ships with only the styling changed, ported as one stylesheet.
+  It names its component (`restyles: card`), and its rules reach it
+  through `[data-slot="card"]`, scoped to a class named for the item.
 - A demo fits the frame a docs page gives it: 340 px wide on a phone,
   less the demo's own margin. Wrap what cannot shrink in a scroller.
 - A demo of a block that fills the window (`min-h-svh`) renders the block
