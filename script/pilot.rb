@@ -79,7 +79,13 @@ module Pilot
     page.command("Log.enable")
     page.on("Log.entryAdded") do |params|
       entry = params["entry"]
-      problems << "#{entry["text"][0, 160]} #{entry["url"]}".strip if entry["level"] == "error"
+      next unless entry["level"] == "error"
+      # Poetry's dialogs put autofocus on their first control, as the APG
+      # asks. Chrome refuses autofocus inside a cross-origin frame and says
+      # so here; the framed demo is sound, so the message is not a problem.
+      next if entry["text"].to_s.start_with?("Blocked autofocusing")
+
+      problems << "#{entry["text"][0, 160]} #{entry["url"]}".strip
     end
     page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                           { name: "prefers-reduced-motion", value: "reduce" } ])

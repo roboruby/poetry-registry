@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-dock",
+  "type": "registry:component",
+  "title": "Dock",
+  "description": "A frosted macOS-style bar of round icons that swell toward the pointer, the nearest most.",
+  "registryDependencies": [
+    "icon",
+    "separator"
+  ],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/magicui_dock/component.rb",
+      "target": "app/components/community/magicui_dock/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiDock\n    # A macOS-style dock: a frosted rounded bar of round icons that swell\n    # toward the pointer, the nearest most. The bar and its spacing come\n    # from the original; the swell is Poetry's own dock motion, which renders\n    # the items at rest on the server and leaves touch and reduced motion\n    # there. Each direct child is one item and should be a link or button\n    # with an accessible name.\n    #\n    # Adapted from Magic UI's dock (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A launcher\n    #   <%= magicui_dock(label: \"Apps\") do %>\n    #     <a href=\"/mail\" aria-label=\"Mail\" class=\"flex size-10 items-center justify-center rounded-full\"><%= poetry_icon(name: :mail) %></a>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :magicui_dock\n\n      DIRECTIONS = %i[top middle bottom].freeze\n\n      AGENT_RULES = [\n        \"Each direct child is one item: a link or button with an accessible name, about 40px square (size-10). \" \\\n        \"A poetry_separator(orientation: :vertical) between groups is not an item and stays still.\",\n        \"Leave room around the dock for the swell; items scale past their box without moving others.\"\n      ].freeze\n\n      requires_content \"the items, each a direct child\"\n\n      option :label, :string, doc: \"The navigation's accessible name.\"\n      option :direction, :symbol, default: :middle, doc: \"Where items sit on the bar's cross axis: top, middle or bottom.\"\n      option :magnification, :float, default: 1.5, doc: \"The scale of the item under the pointer.\"\n      option :distance, :integer, default: 140, doc: \"How far, in pixels, the swell reaches from the pointer.\"\n      option :animate, :boolean, default: true, doc: \"Turns the swell off; the dock renders the same at rest.\"\n\n      validates :direction, inclusion: { in: DIRECTIONS }\n\n      part \"magicui-dock\", \"The wrapper centering the frosted bar\"\n\n      def before_render\n        ensure_content!\n      end\n\n      def call\n        tag.div(**root_attributes) do\n          render(Poetry::Motion::Dock::Component.new(\n            label:, magnification:, distance:, animate:,\n            class: class_names(css(:bar), css(direction))\n          )) { content }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_dock/preview.rb",
+      "target": "app/components/community/magicui_dock/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiDock\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(label: \"Apps\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_dock/style.rb",
+      "target": "app/components/community/magicui_dock/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiDock\n    # Style dictionary for the dock: a centered wrapper around a frosted\n    # bar, 58px tall, with its items aligned top, middle or bottom.\n    class Style < Poetry::Core::Style\n      base \"mx-auto w-max\"\n\n      element :bar, \"h-[58px] items-center justify-center bg-background/10 backdrop-blur-md\"\n      element :top, \"items-start\"\n      element :middle, \"items-center\"\n      element :bottom, \"items-end\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap the items in the block; each direct child is one link or button with an accessible name, about 40px square (size-10), and a poetry_separator(orientation: :vertical) between groups stays still. Give poetry_button items transition-colors in place of their transition-all, or the swell lags behind the pointer. direction: top, middle or bottom aligns items on the bar; magnification: (the original's iconMagnification over iconSize) and distance: set the swell (default 1.5 and 140px). animate: false keeps the dock at rest.",
+  "css": "/* Adapted from Magic UI's dock (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. The original swells only its\n   DockIcons, so a separator between groups stays still. Poetry's dock\n   scales every direct child from an unlayered rule, which a utility\n   class cannot outrank. */\n[data-slot=\"magicui-dock\"] > [data-slot=\"dock\"] > [data-slot=\"separator\"] {\n  scale: 1;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "dock",
+      "url": "https://magicui.design/r/dock",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "8ad95fceb632"
+  }
+}

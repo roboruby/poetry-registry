@@ -1,0 +1,108 @@
+{
+  "name": "cult-ui-copy-button",
+  "type": "registry:component",
+  "title": "Copy button",
+  "description": "An icon button that copies a value to the clipboard, its copy glyph blurring into a check for two seconds.",
+  "registryDependencies": [
+    "button",
+    "code-block",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7a6f65b4a693",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "copy-button",
+      "url": "https://cult-ui.com/r/copy-button.json",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-copy-button.webp",
+      "width": 1344,
+      "height": 728
+    },
+    "demo": "<%# The original's demo: two copyable rows, a command and a URL, each with a\n    ghost icon-sm copy button in a trailing cell. Below them, the overlay\n    layout in the corner of a code panel. %>\n<% row = \"group relative flex w-full items-stretch overflow-hidden rounded-2xl border border-border/70 bg-linear-to-b from-muted/40 to-muted/20 text-left shadow-xs ring-1 ring-foreground/5 transition-[box-shadow,background-color,border-color] duration-200 ease-out dark:from-muted/25 dark:to-muted/10 [@media(hover:hover)]:hover:border-border [@media(hover:hover)]:hover:shadow-md\" %>\n<% cell = \"flex shrink-0 items-center border-l border-border/60 bg-muted/30 px-1 py-1.5 dark:bg-muted/15 [@media(hover:hover)]:group-hover:bg-muted/45 dark:[@media(hover:hover)]:group-hover:bg-muted/25\" %>\n<% command = \"bin/rails g poetry:add @poetry/cult-ui-copy-button\" %>\n<% url = \"https://poetryui.com/r/cult-ui-copy-button.json\" %>\n<% snippet = \"class CopyButton\\n  def copy(value)\\n    clipboard.write(value)\\n  end\\nend\" %>\n<div class=\"flex w-full max-w-xl flex-col items-center gap-5 py-6 mx-auto\">\n  <div class=\"<%= row %>\">\n    <div class=\"min-w-0 flex-1 px-4 py-3.5 leading-snug\">\n      <code class=\"font-mono text-sm tracking-tight text-foreground antialiased\"><%= command %></code>\n    </div>\n    <div class=\"<%= cell %>\">\n      <%= cult_ui_copy_button(value: command, size: :\"icon-sm\", class: \"text-muted-foreground [@media(hover:hover)]:hover:text-foreground\") %>\n    </div>\n  </div>\n  <div class=\"<%= row %>\">\n    <div class=\"min-w-0 flex-1 px-4 py-3.5 leading-snug\">\n      <span class=\"text-sm leading-relaxed text-pretty wrap-anywhere text-muted-foreground\"><%= url %></span>\n    </div>\n    <div class=\"<%= cell %>\">\n      <%= cult_ui_copy_button(value: url, size: :\"icon-sm\", class: \"text-muted-foreground [@media(hover:hover)]:hover:text-foreground\") %>\n    </div>\n  </div>\n  <div class=\"relative w-full\">\n    <%= poetry_code_block(code: snippet, language: \"ruby\", copy: false, label: \"copy_button.rb\") %>\n    <%= cult_ui_copy_button(value: snippet, layout: :overlay) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_copy_button",
+      "options": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "icon",
+            "icon-xs",
+            "icon-sm",
+            "icon-lg"
+          ],
+          "default": "icon",
+          "description": "The Button icon size: icon, icon-xs, icon-sm or icon-lg."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The text the button copies."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "ghost",
+          "description": "The Button variant: ghost, outline, secondary, default, destructive or link."
+        }
+      ],
+      "styles": [
+        {
+          "name": "layout",
+          "type": "symbol",
+          "variants": [
+            "inline",
+            "overlay"
+          ],
+          "default": "inline",
+          "description": "inline sits in the flow beside text; overlay pins to the top right of a positioned parent."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "value: is the exact text that lands on the clipboard.",
+        "layout: :overlay needs a positioned parent (relative) and sits in its top right corner; :inline sits beside text."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_copy_button/component.html.erb",
+      "target": "app/components/community/cult_ui_copy_button/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_copy_button/component.rb",
+      "target": "app/components/community/cult_ui_copy_button/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_copy_button/preview.rb",
+      "target": "app/components/community/cult_ui_copy_button/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_copy_button/style.rb",
+      "target": "app/components/community/cult_ui_copy_button/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_copy_button_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_copy_button_controller.js"
+    }
+  ],
+  "docs": "Pass value: (the exact text to copy) and, if you like, variant: and size: (the Button's, ghost and icon by default). layout: :inline sits beside text; layout: :overlay pins the button to the top right of a parent you position (relative), such as a code panel. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_copy_button_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). Reduced motion swaps the glyphs without the scale and blur."
+}
