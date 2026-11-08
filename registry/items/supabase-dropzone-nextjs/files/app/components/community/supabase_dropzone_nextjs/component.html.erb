@@ -1,0 +1,15 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if success? %>
+    <%= element_tag(:div, "data-slot": "supabase-dropzone-nextjs-success", class: css(:success)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :"circle-check", class: css(:success_icon)) %>
+      <%= tag.p(success_text, class: css(:success_text)) %>
+    <% end %>
+  <% else %>
+    <%= form_with(url: upload_url, multipart: true, builder: Poetry::Ui::FormBuilder, class: css(:form)) do |f| %>
+      <%= render file_input %>
+      <%= element_tag(:div, "data-slot": "supabase-dropzone-nextjs-actions", class: css(:actions)) do %>
+        <%= f.submit "Upload files", variant: :outline, data: { turbo_submits_with: "Uploading..." } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
