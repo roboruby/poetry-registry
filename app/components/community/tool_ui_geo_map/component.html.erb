@@ -1,0 +1,63 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:frame) %>">
+    <%= render(map_component) do %>
+      <% if title.present? || description.present? %>
+        <div data-slot="tool-ui-geo-map-header" class="<%= css(:header) %>">
+          <% if title.present? %><p class="<%= css(:header_title) %>"><%= title %></p><% end %>
+          <% if description.present? %><p class="<%= css(:header_description) %>"><%= description %></p><% end %>
+        </div>
+      <% end %>
+      <% if show_zoom_control %>
+        <div data-slot="tool-ui-geo-map-zoom" class="<%= css(:zoom) %>">
+          <%= element_tag(:button, type: "button", class: css(:zoom_button), "aria-label": t("community.tool_ui_geo_map.zoom_in", default: "Zoom in"),
+                          disabled: zoom_value >= Community::ToolUiGeoMap::Component::MAX_ZOOM, **stimulus_attributes_for(:zoom_in)) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :plus) %>
+          <% end %>
+          <%= element_tag(:button, type: "button", class: css(:zoom_button), "aria-label": t("community.tool_ui_geo_map.zoom_out", default: "Zoom out"),
+                          disabled: zoom_value <= Community::ToolUiGeoMap::Component::MIN_ZOOM, **stimulus_attributes_for(:zoom_out)) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :minus) %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+  <% placed_markers.each do |marker| %>
+    <%= element_tag(:template, "data-id": marker.id, "data-index": marker.index, "data-lng": marker.lng, "data-lat": marker.lat,
+                    **stimulus_attributes_for(:marker)) do %>
+      <%= tag.div(class: css(:marker), style: marker_style(marker), "data-slot": "tool-ui-geo-map-marker",
+                  "data-id": marker.id, "data-index": marker.index) do %>
+        <%= element_tag(:button, type: "button", class: css(:pin), "aria-label": marker_label(marker),
+                        "aria-expanded": (popup?(marker) ? "false" : nil), **stimulus_attributes_for(:pin)) do %>
+          <% case marker.icon["type"] %>
+          <% when "emoji" %>
+            <%= tag.span(marker.icon["value"], class: css(:emoji), style: emoji_style(marker.icon), "aria-hidden": "true") %>
+          <% when "image" %>
+            <%= tag.span(class: css(:image), style: image_style(marker.icon), "aria-hidden": "true") do %>
+              <%= tag.img(src: marker.icon["url"], alt: "", class: css(:image_tag), draggable: "false") %>
+            <% end %>
+          <% else %>
+            <%= tag.span("", class: css(:dot), style: dot_style(marker.icon), "aria-hidden": "true") %>
+          <% end %>
+        <% end %>
+        <% if marker.tooltip != "none" && tooltip_text(marker) %>
+          <%= tag.span(tooltip_text(marker), class: class_names(css(:tooltip), marker.tooltip == "hover" && css(:tooltip_hover)),
+                       "aria-hidden": "true", "data-slot": "tool-ui-geo-map-tooltip") %>
+        <% end %>
+        <% if popup?(marker) %>
+          <%= tag.div(class: css(:popup), hidden: true, role: "dialog", "aria-label": marker.label || marker.description,
+                      "data-slot": "tool-ui-geo-map-popup") do %>
+            <div class="<%= css(:popup_body) %>">
+              <% if marker.label %><p class="<%= css(:popup_label) %>"><%= marker.label %></p><% end %>
+              <% if marker.description %><p class="<%= css(:popup_description) %>"><%= marker.description %></p><% end %>
+            </div>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", class: css(:popup_close),
+                                                         label: t("community.tool_ui_geo_map.close", default: "Close"),
+                                                         **stimulus_attributes_for(:close))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :x) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
