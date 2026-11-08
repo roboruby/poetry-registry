@@ -1,0 +1,58 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if header? %>
+    <div data-slot="manifest-contact-form-header" class="<%= css(:header) %>">
+      <% if title.present? %><h2 class="<%= css(:title) %>"><%= title %></h2><% end %>
+      <% if subtitle.present? %><p class="<%= css(:subtitle) %>"><%= subtitle %></p><% end %>
+    </div>
+  <% end %>
+  <%= form_with url: url, scope: :contact, namespace: instance, multipart: true, builder: Poetry::Ui::FormBuilder, class: css(:form) do |f| %>
+    <div class="<%= css(:names) %>">
+      <%= f.field :first_name, label: "First Name", placeholder: "John", value: value(:first_name), "aria-required": "true" %>
+      <%= f.field :last_name, label: "Last Name", placeholder: "Doe", value: value(:last_name), "aria-required": "true" %>
+    </div>
+    <div class="<%= css(:contact_row) %>">
+      <div class="<%= css(:phone_field) %>">
+        <%= render(Poetry::Ui::Label::Component.new(for_id: f.field_id(:phone_number))) { "Phone Number" } %>
+        <div data-slot="manifest-contact-form-phone" class="<%= css(:phone) %>">
+          <%= render Poetry::Ui::Combobox::Component.new(id: "#{instance}-manifest-country", name: f.field_name(:country_id),
+                value: country_id, width: css(:country), search_placeholder: "Search country...", "aria-label": "Country code") do |combobox| %>
+            <% combobox.with_empty { "No country found" } %>
+            <% COUNTRIES.each do |country| %>
+              <% combobox.with_item(value: country[:id], text_value: "#{country[:flag]} #{country[:code]}",
+                                    "data-filter-value": country[:name], "data-keywords": country[:code]) do %>
+                <span><%= country[:flag] %></span>
+                <span class="<%= css(:country_name) %>"><%= country[:name] %></span>
+                <span class="<%= css(:country_code) %>"><%= country[:code] %></span>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= f.field :phone_number, label: false, type: "tel", placeholder: "(555) 123-4567", value: value(:phone_number), class: css(:phone_input) %>
+        </div>
+      </div>
+      <%= f.field :email, label: "Email", type: "email", placeholder: "john@example.com", value: value(:email), "aria-required": "true" %>
+    </div>
+    <%= f.field :message, as: :textarea, rows: 4, label: "Tell us about your project",
+                placeholder: "Describe your project, goals, and timeline...", value: value(:message), "aria-required": "true" %>
+    <div data-slot="manifest-contact-form-actions" class="<%= css(:actions) %>">
+      <%= f.file_field :attachment, class: css(:file), tabindex: -1, "aria-hidden": "true",
+                       accept: ".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg", **stimulus_attributes_for(:file) %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: css(:button), **stimulus_attributes_for(:attach))) do |button| %>
+        <% button.with_leading { render Poetry::Ui::Icon::Component.new(name: :paperclip) } %>
+        Attach a file
+      <% end %>
+      <%= element_tag(:div, hidden: true, class: css(:chip), "data-slot": "manifest-contact-form-chip", **stimulus_attributes_for(:chip)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :paperclip, class: css(:chip_icon)) %>
+        <%= element_tag(:span, "", class: css(:chip_name), **stimulus_attributes_for(:chip_name)) %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", label: "Remove attachment", **stimulus_attributes_for(:remove))) { render Poetry::Ui::Icon::Component.new(name: :x, class: css(:chip_icon)) } %>
+      <% end %>
+      <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :sm, loading:, class: css(:button))) do |button| %>
+        <% if loading %>
+          Sending...
+        <% else %>
+          <% button.with_leading { render Poetry::Ui::Icon::Component.new(name: :send) } %>
+          <%= submit_label %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

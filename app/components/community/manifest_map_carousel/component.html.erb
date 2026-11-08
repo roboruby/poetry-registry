@@ -1,0 +1,128 @@
+<% map = capture do %>
+  <%= render(Community::MapcnMap::Component.new(center: map_center, zoom: map_zoom, styles: styles, label: map_label, class: "h-full")) do %>
+    <% places.each do |place| %>
+      <%= tag.template(data: { "#{CTL}-target": "marker", index: place[:index], lat: place[:lat], lng: place[:lng] }) do %>
+        <%= tag.button(marker_text(place), type: "button", class: css(:marker), "aria-label": [ place[:name], marker_text(place) ].compact.uniq.join(", "),
+              data: { slot: "manifest-map-carousel-marker", selected: "false", index: place[:index], "#{CTL}-index-param": place[:index], action: "#{CTL}#pickMarker" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<% if fullscreen? %>
+  <%= element_tag(:div, **mode_root_attributes) do %>
+    <div data-slot="manifest-map-carousel-list" class="<%= css(:list_column) %>">
+      <div class="<%= css(:header) %>">
+        <div class="flex min-w-0 items-center gap-2">
+          <% if title.present? %><span class="truncate font-semibold"><%= title %></span><% end %>
+          <%= tag.span("| #{places.size}", class: "text-xs whitespace-nowrap text-muted-foreground", "aria-live": "polite", data: { "#{CTL}-target": "count" }) %>
+        </div>
+        <% if filters? %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: "shrink-0 gap-2", "aria-haspopup": "dialog", "data-action": "#{CTL}#openFilters", "data-#{CTL}-target": "filterButton")) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :"sliders-horizontal") %>
+            <span class="hidden sm:inline"><%= t("community.manifest_map_carousel.filters", default: "Filters") %></span>
+            <%= tag.span("", class: css(:count_badge), hidden: true, data: { "#{CTL}-target": "appliedBadge" }) %>
+          <% end %>
+        <% end %>
+      </div>
+      <%= tag.div(class: css(:list), data: { "#{CTL}-target": "list" }) do %>
+        <%= tag.div(class: css(:empty), hidden: true, data: { "#{CTL}-target": "empty" }) do %>
+          <p class="text-muted-foreground"><%= t("community.manifest_map_carousel.no_match", default: "No locations match your filters") %></p>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :link, class: "mt-2", "data-action": "#{CTL}#reset")) { t("community.manifest_map_carousel.reset", default: "Reset filters") } %>
+        <% end %>
+        <% places.each do |place| %>
+          <%= tag.button(type: "button", class: css(:row), "aria-pressed": "false", data: card_data(place)) do %>
+            <% if place[:image].present? %>
+              <span class="<%= css(:row_image) %>"><%= tag.img(src: place[:image], alt: place[:name].presence || "Location image", class: "h-full w-full object-cover") %></span>
+            <% end %>
+            <span class="block min-w-0 flex-1">
+              <% unless place[:price].nil? %><span class="block text-sm font-semibold">$<%= amount(place[:price]) %> total</span><% end %>
+              <% if place[:price_subtext].present? %><span class="block text-xs text-muted-foreground"><%= place[:price_subtext] %></span><% end %>
+              <% if place[:name].present? %><span class="mt-1 line-clamp-1 block text-sm font-medium"><%= place[:name] %></span><% end %>
+              <% if place[:subtitle].present? %><span class="mt-0.5 line-clamp-1 block text-xs text-muted-foreground"><%= place[:subtitle] %></span><% end %>
+              <% if place[:rating].present? %><span class="mt-1 flex items-center gap-1"><span class="<%= css(:rating) %>"><%= place[:rating] %></span></span><% end %>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if filters? %>
+        <%= tag.div("", class: css(:backdrop), "aria-hidden": "true", data: { open: "false", "#{CTL}-target": "backdrop", action: "click->#{CTL}#closeFilters" }) %>
+        <%= tag.div(class: css(:panel), role: "dialog", "aria-label": t("community.manifest_map_carousel.filters", default: "Filters"), inert: true,
+              data: { slot: "manifest-map-carousel-filters", open: "false", "#{CTL}-target": "panel",
+                      action: "poetry:checkbox:change->#{CTL}#draft keydown.esc->#{CTL}#closeFilters" }) do %>
+          <div class="flex items-center justify-between border-b px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold"><%= t("community.manifest_map_carousel.filters", default: "Filters") %></span>
+              <%= tag.span("", class: "rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground", hidden: true, data: { "#{CTL}-target": "draftBadge" }) %>
+            </div>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-sm", label: t("community.manifest_map_carousel.close", default: "Close filters"), "data-action": "#{CTL}#closeFilters")) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :x) %>
+            <% end %>
+          </div>
+          <div class="flex-1 space-y-1 overflow-y-auto px-4 py-3">
+            <% sections.each do |section| %>
+              <div class="border-b border-border/50">
+                <%= tag.button(type: "button", class: class_names("group/toggle", css(:section_toggle)), "aria-expanded": "true", data: { action: "#{CTL}#toggleSection" }) do %>
+                  <span><%= section[:title] %></span>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:chevron)) %>
+                <% end %>
+                <div class="<%= css(:section_body) %>" data-open="true">
+                  <div class="overflow-hidden">
+                    <div class="space-y-2 pb-4">
+                      <% section[:options].each_with_index do |option, position| %>
+                        <%= tag.label(class: "group flex cursor-pointer items-center gap-3", hidden: position >= SHOW_LIMIT, data: { extra: position >= SHOW_LIMIT }) do %>
+                          <%= render Poetry::Ui::Checkbox::Component.new(checked: false, label: option, class: "size-4", "data-section-id": section[:id], "data-option": option, "data-#{CTL}-target": "checkbox") %>
+                          <span class="text-sm text-muted-foreground transition-colors group-hover:text-foreground"><%= option %></span>
+                        <% end %>
+                      <% end %>
+                      <% if section[:options].size > SHOW_LIMIT %>
+                        <%= tag.button("View #{section[:options].size - SHOW_LIMIT} more", type: "button", class: "mt-1 text-xs text-primary transition-colors hover:text-primary/80",
+                              data: { action: "#{CTL}#toggleMore", more: "View #{section[:options].size - SHOW_LIMIT} more", less: "Show less" }) %>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          <div class="space-y-2 border-t px-4 py-3">
+            <%= render(Poetry::Ui::Button::Component.new(class: "w-full", "data-action": "#{CTL}#apply")) do %>
+              <%= tag.span("Show #{places.size} locations", data: { "#{CTL}-target": "applyLabel" }) %>
+            <% end %>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: "w-full text-muted-foreground hover:text-foreground", hidden: true, "data-action": "#{CTL}#reset", "data-#{CTL}-target": "resetAll")) { t("community.manifest_map_carousel.reset_all", default: "Reset all filters") } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="relative flex min-w-0 flex-1"><%= map %></div>
+  <% end %>
+<% else %>
+  <%= element_tag(:div, **mode_root_attributes) do %>
+    <div class="<%= css(:expand) %>">
+      <%= render(Poetry::Ui::Button::Component.new(variant: :secondary, size: :"icon-sm", class: css(:expand_button), label: t("community.manifest_map_carousel.expand", default: "Expand to fullscreen"), "data-action": "#{CTL}#expand")) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"maximize-2") %>
+      <% end %>
+    </div>
+    <%= map %>
+    <div class="<%= css(:carousel_wrap) %>">
+      <%= tag.div(class: css(:carousel), data: { slot: "manifest-map-carousel-carousel", dragging: "false", "#{CTL}-target": "carousel",
+            action: "pointerdown->#{CTL}#dragStart pointermove->#{CTL}#dragMove pointerup->#{CTL}#dragEnd pointercancel->#{CTL}#dragEnd lostpointercapture->#{CTL}#dragEnd" }) do %>
+        <% places.each do |place| %>
+          <%= tag.button(type: "button", class: css(:card), "aria-pressed": "false", draggable: "false", data: card_data(place)) do %>
+            <% if place[:rating].present? %><span class="<%= class_names(css(:card_rating), css(:rating)) %>"><%= place[:rating] %></span><% end %>
+            <% if place[:image].present? %>
+              <%= tag.img(src: place[:image], alt: place[:name].presence || "Location image", class: css(:card_image), draggable: "false") %>
+            <% end %>
+            <span class="<%= css(:card_body) %>">
+              <% if place[:name].present? %><span class="<%= css(:card_name) %>"><%= place[:name] %></span><% end %>
+              <% if place[:subtitle].present? %><span class="<%= css(:card_subtitle) %>"><%= place[:subtitle] %></span><% end %>
+              <span class="mt-1.5 block">
+                <% unless place[:price].nil? %><span class="block text-sm font-semibold"><%= card_price(place) %></span><% end %>
+                <% if place[:price_subtext].present? %><span class="block text-[10px] text-muted-foreground"><%= place[:price_subtext] %></span><% end %>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

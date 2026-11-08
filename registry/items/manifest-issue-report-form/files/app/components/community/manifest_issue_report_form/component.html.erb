@@ -1,0 +1,102 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if titled? %>
+    <div class="<%= css(:header) %>"><h2 class="<%= css(:title) %>"><%= title %></h2></div>
+  <% end %>
+  <%= form_with(url: url, scope: SCOPE, namespace: namespace, builder: Poetry::Ui::FormBuilder, class: css(:form)) do |f| %>
+    <div class="<%= css(:pair) %>">
+      <%= f.field :declarant_name, label: "Name", placeholder: "Your name" %>
+      <%= f.field :email, label: "Email", type: "email", placeholder: "your@email.com" %>
+    </div>
+
+    <div class="<%= css(:quad) %>">
+      <div class="<%= css(:cell) %>">
+        <%= f.poetry_select :team, strings(teams), label: "Team", include_blank: "Select", trigger_class: css(:trigger) %>
+      </div>
+      <div class="<%= css(:cell) %>">
+        <%= f.poetry_select :location, strings(locations), label: "Location", include_blank: "Select", trigger_class: css(:trigger) %>
+      </div>
+      <div class="<%= css(:cell) %>" data-issue-report-category>
+        <%= f.poetry_select :category, category_map.keys, label: "Category", include_blank: "Select", trigger_class: css(:trigger) %>
+      </div>
+      <div class="<%= css(:cell) %>">
+        <%= render(Poetry::Ui::Field::Component.new(id: subcategory_id(f), label_text: "Subcategory")) do |field| %>
+          <div class="<%= css(:subcategories) %>">
+            <%= element_tag(:div, "data-slot": "manifest-issue-report-form-subcategory", "data-category": "") do %>
+              <%= render(Poetry::Ui::Select::Component.new(**field.control_attributes.transform_keys(&:to_sym), disabled: true,
+                                                           placeholder: "Pick category", "aria-label": "Subcategory", trigger_class: css(:trigger))) do |select| %>
+                <% select.with_item(value: "none", disabled: true) { "Pick a category first" } %>
+              <% end %>
+            <% end %>
+            <% category_map.each_with_index do |(category, subs), index| %>
+              <%= element_tag(:div, hidden: true, "data-slot": "manifest-issue-report-form-subcategory", "data-category": category) do %>
+                <%= render(Poetry::Ui::Select::Component.new(id: subcategory_id(f, index), name: f.field_name(:subcategory), disabled: true,
+                                                             placeholder: "Select", "aria-label": "Subcategory", trigger_class: css(:trigger))) do |select| %>
+                  <% if subs.empty? %>
+                    <% select.with_item(value: "none", disabled: true) { "No subcategories" } %>
+                  <% end %>
+                  <% subs.each do |sub| %>
+                    <% select.with_item(value: sub) { sub } %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <%= f.field :issue_title, label: "Issue Title", placeholder: "Summarize your issue in a few words" %>
+    <%= f.field :description, as: :textarea, label: "Description", rows: 3, placeholder: "Describe the issue in detail..." %>
+
+    <%= render(Poetry::Ui::Accordion::Component.new(type: :single, collapsible: true, open: %w[details], class: css(:sections))) do |accordion| %>
+      <% accordion.with_item(value: "details", title: "Impact & Urgency", class: css(:section)) do %>
+        <div class="<%= css(:quad) %>">
+          <div class="<%= css(:cell) %>">
+            <%= f.poetry_select :impact, pairs(impacts), label: "Impact", include_blank: "Impact", trigger_class: css(:trigger) %>
+          </div>
+          <div class="<%= css(:cell) %>">
+            <%= f.poetry_select :urgency, pairs(urgencies), label: "Urgency", include_blank: "Urgency", trigger_class: css(:trigger) %>
+          </div>
+          <div class="<%= css(:cell) %>">
+            <%= f.poetry_select :frequency, pairs(frequencies), label: "Frequency", include_blank: "Frequency", trigger_class: css(:trigger) %>
+          </div>
+          <div class="<%= css(:cell) %>">
+            <%= f.field :start_date, label: "Start Date", type: "date" %>
+          </div>
+        </div>
+      <% end %>
+      <% accordion.with_item(value: "context", title: "Additional Context", class: css(:section)) do %>
+        <div class="<%= css(:context) %>">
+          <% if strings(attempted_actions).any? %>
+            <%= render(Poetry::Ui::Fieldset::Component.new(legend: "Actions Already Tried", legend_variant: :label)) do %>
+              <div class="<%= css(:chips) %>">
+                <%= hidden_field_tag(f.field_name(:attempted_actions, multiple: true), "", id: nil) %>
+                <% strings(attempted_actions).each_with_index do |action, index| %>
+                  <%= element_tag(:label, class: css(:chip), for: action_id(f, index), "data-slot": "manifest-issue-report-form-action") do %>
+                    <%= check_box_tag(f.field_name(:attempted_actions, multiple: true), action, false, id: action_id(f, index), class: css(:checkbox)) %>
+                    <%= action %>
+                  <% end %>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+          <div class="<%= css(:pair) %>">
+            <div class="<%= css(:stack) %>">
+              <%= f.field :office, label: "Office / Area", placeholder: "E.g.: Office 3B" %>
+              <%= f.field :workstation, label: "Workstation / Machine", placeholder: "E.g.: PC-DEV-042" %>
+            </div>
+            <%= f.field :additional_comments, as: :textarea, label: "Comments", rows: 4, placeholder: "Additional information..." %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+
+    <div class="<%= css(:actions) %>" data-slot="manifest-issue-report-form-actions">
+      <%= f.file_input :attachments, label: false, variant: :dropzone, multiple: true, prompt: "Attach a file" %>
+      <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :sm, class: css(:submit))) do |button| %>
+        <% button.with_leading { render Poetry::Ui::Icon::Component.new(name: :send) } %>
+        Submit
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

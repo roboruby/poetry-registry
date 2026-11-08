@@ -1,0 +1,71 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:card) %>" data-slot="manifest-event-confirmation">
+    <div class="<%= css(:header) %>">
+      <div class="<%= css(:title_wrap) %>">
+        <span class="<%= css(:badge) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"circle-check", class: "size-6") %></span>
+        <div>
+          <h1 class="<%= css(:heading) %>"><%= t("community.manifest_event_confirmation.thanks", default: "Thanks for your order!") %></h1>
+          <% if order_number.present? %><p class="<%= css(:order) %>"><%= order_number %></p><% end %>
+        </div>
+      </div>
+      <%= render(Poetry::Ui::Button::Component.new(size: :lg, **link_options(view_tickets_url))) { t("community.manifest_event_confirmation.view_tickets", default: "Take me to my tickets") } %>
+    </div>
+
+    <div class="<%= css(:details) %>" data-slot="manifest-event-confirmation-details">
+      <p class="<%= css(:label) %> mb-2"><%= t("community.manifest_event_confirmation.going_to", default: "You're going to") %></p>
+      <% if event_title.present? %><h2 class="<%= css(:event) %>"><%= event_title %></h2><% end %>
+      <div class="<%= css(:grid) %>">
+        <% if recipient_email.present? %>
+          <div>
+            <p class="<%= css(:label) %> mb-1"><%= ticket_count %> <%= t("community.manifest_event_confirmation.ticket_sent", default: "Ticket sent to") %></p>
+            <p class="<%= css(:value) %>"><%= recipient_email %></p>
+          </div>
+        <% end %>
+        <% if event_date.present? %>
+          <div>
+            <p class="<%= css(:label) %> mb-1"><%= t("community.manifest_event_confirmation.date", default: "Date") %></p>
+            <p class="<%= css(:value) %>"><%= event_date %></p>
+          </div>
+        <% end %>
+        <% if event_location.present? %>
+          <div>
+            <p class="<%= css(:label) %> mb-1"><%= t("community.manifest_event_confirmation.location", default: "Location") %></p>
+            <p class="<%= css(:value) %>"><%= event_location %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if (org = organizer_info) %>
+      <div class="<%= css(:organizer) %>" data-slot="manifest-event-confirmation-organizer">
+        <div class="<%= css(:organizer_row) %>">
+          <div class="<%= css(:organizer_who) %>">
+            <% if org[:image].present? %>
+              <%= image_tag org[:image], alt: org[:name], class: css(:avatar) %>
+            <% else %>
+              <span class="<%= css(:initial) %>"><%= org[:name].to_s[0] %></span>
+            <% end %>
+            <div class="min-w-0">
+              <p class="<%= css(:hint) %>"><%= t("community.manifest_event_confirmation.dont_miss", default: "Don't miss out on events from") %></p>
+              <p class="<%= css(:name) %>"><%= org[:name] %></p>
+              <p class="<%= css(:caption) %>"><%= t("community.manifest_event_confirmation.created", default: "Created this event") %></p>
+            </div>
+          </div>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, **link_options(follow_url))) { t("community.manifest_event_confirmation.follow", default: "Follow") } %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="<%= css(:share) %>" data-slot="manifest-event-confirmation-share">
+      <% shares.each do |key, icon, label| %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :icon, label: label, class: css(:share_button), **link_options(share_url(key)))) do %>
+          <% if icon %>
+            <%= render Poetry::Ui::Icon::Component.new(name: icon.to_sym, class: "size-5") %>
+          <% else %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="<%= BRAND_PATHS[key] %>"/></svg>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

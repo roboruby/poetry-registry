@@ -1,0 +1,76 @@
+<%= element_tag(:div, **root_attributes, "data-view": "calendar", "data-has-date": has_date.to_s) do %>
+  <% if heading? %>
+    <h2 class="<%= css(:title) %>"><%= title %></h2>
+  <% end %>
+  <div class="<%= css(:layout) %>">
+    <div class="<%= css(:calendar) %>" data-slot="manifest-date-time-picker-calendar">
+      <div class="<%= css(:month_nav) %>">
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-sm", label: "Previous month", **stimulus_attributes_for(:prev))) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: css(:nav_icon)) %>
+        <% end %>
+        <%= element_tag(:span, month_label, class: css(:month_label), "aria-live": "polite", **stimulus_attributes_for(:month_label)) %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-sm", label: "Next month", **stimulus_attributes_for(:next_month))) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:nav_icon)) %>
+        <% end %>
+      </div>
+      <div class="<%= css(:weekdays) %>" aria-hidden="true">
+        <% day_names.each do |name| %>
+          <div class="<%= css(:weekday) %>"><%= name %></div>
+        <% end %>
+      </div>
+      <div class="<%= css(:grid) %>">
+        <% cells.each_with_index do |date, index| %>
+          <% cell_kind = kind(date) %>
+          <%= element_tag(:button, type: "button", class: css(:day), hidden: index >= used_cells,
+                          disabled: !%w[available selected].include?(cell_kind), "data-kind": cell_kind,
+                          "data-date": date.iso8601, "aria-label": date.strftime("%A, %B %-d, %Y"),
+                          "aria-pressed": (cell_kind == "selected").to_s,
+                          "data-slot": "manifest-date-time-picker-day", **stimulus_attributes_for(:day)) do %>
+            <span data-day-number><%= date.day %></span>
+            <%= element_tag(:span, "", class: css(:today_dot), hidden: !(today?(date) && cell_kind != "selected"), "data-today-dot": true) %>
+          <% end %>
+        <% end %>
+      </div>
+      <% if show_timezone %>
+        <div class="<%= css(:timezone) %>" data-slot="manifest-date-time-picker-timezone">
+          <p class="<%= css(:timezone_heading) %>">Time zone</p>
+          <%= render(Poetry::Ui::Popover::Component.new(align: :start, label: "Select timezone", content_class: css(:zone_panel))) do |popover| %>
+            <% popover.with_trigger(compose: true) do |wiring| %>
+              <%= element_tag(:button, type: "button", class: css(:zone_trigger), "aria-label": "Select timezone", **wiring) do %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :globe, class: "size-4 shrink-0") %>
+                <%= element_tag(:span, zone_label, **stimulus_attributes_for(:zone_label)) %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:zone_chevron)) %>
+              <% end %>
+            <% end %>
+            <%= render(Poetry::Ui::Command::Component.new(placeholder: "Search timezone...", "aria-label": "Search timezone", value: zone[:id], class: css(:zone_command))) do |command| %>
+              <% command.with_empty { "No timezone found" } %>
+              <% TIMEZONES.each do |tz| %>
+                <% command.with_item(value: tz[:id], shortcut: time_in(tz[:iana]), class: css(:zone_item), "data-iana": tz[:iana],
+                                     "data-current": (true if tz[:id] == zone[:id])) { tz[:name] } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="<%= css(:slots) %>" data-slot="manifest-date-time-picker-slots">
+      <div class="<%= css(:slots_inner) %>">
+        <%= element_tag(:button, type: "button", class: css(:back), **stimulus_attributes_for(:back)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"arrow-left", class: "size-4") %>
+          <span>Back to calendar</span>
+        <% end %>
+        <%= element_tag(:p, date_header, class: css(:date_header), **stimulus_attributes_for(:date_header)) %>
+        <div class="<%= css(:slot_list) %>">
+          <% slots.each do |time| %>
+            <div class="<%= css(:slot_row) %>">
+              <%= element_tag(:button, time, type: "button", class: css(:slot), "data-time": time,
+                              "aria-pressed": (time == picked_time).to_s,
+                              "data-slot": "manifest-date-time-picker-slot", **stimulus_attributes_for(:slot)) %>
+              <%= render(Poetry::Ui::Button::Component.new(class: css(:proceed), hidden: time != picked_time, "data-time": time, **stimulus_attributes_for(:proceed))) { "Next" } %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,42 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:inner) %>">
+    <% if logo?(logo1) || logo?(logo2) %>
+      <%= element_tag(:div, class: css(:logos), "data-slot": "manifest-hero-logos") do %>
+        <% [logo1, logo2].each_with_index do |value, index| %>
+          <% if index == 1 && both_logos? %><span class="<%= css(:separator) %>"><%= logo_separator %></span><% end %>
+          <% l = logo(value) %>
+          <% if logo?(value) %>
+            <% if l[:url].present? && l[:url_light].present? %>
+              <img src="<%= l[:url] %>" alt="<%= l[:alt].presence || "Logo" %>" class="<%= css(:logo_light) %>">
+              <img src="<%= l[:url_light] %>" alt="<%= l[:alt].presence || "Logo" %>" class="<%= css(:logo_dark) %>">
+            <% elsif l[:url].present? %>
+              <img src="<%= l[:url] %>" alt="<%= l[:alt].presence || "Logo" %>" class="<%= css(:logo_image) %>">
+            <% else %>
+              <div class="<%= css(:logo_text) %>"><span class="<%= css(:logo_label) %>"><%= l[:text] %></span></div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if title.present? %><h1 class="<%= css(:title) %>"><%= title %></h1><% end %>
+    <% if subtitle.present? %><p class="<%= css(:subtitle) %>"><%= subtitle %></p><% end %>
+    <% if button?(primary_button) || button?(secondary_button) %>
+      <div class="<%= css(:buttons) %>">
+        <%= button_for(primary_button, :outline) if button?(primary_button) %>
+        <%= button_for(secondary_button, :default) if button?(secondary_button) %>
+      </div>
+    <% end %>
+    <% if techs.any? %>
+      <%= element_tag(:div, class: css(:tech), "data-slot": "manifest-hero-tech") do %>
+        <% if tech_logos_label.present? %><p class="<%= css(:tech_label) %>"><%= tech_logos_label %></p><% end %>
+        <div class="<%= css(:tech_row) %>">
+          <% techs.each do |t| %>
+            <div class="<%= css(:tech_item) %>" title="<%= t[:name] %>">
+              <% if t[:url].present? %><img src="<%= t[:url] %>" alt="<%= t[:alt].presence || t[:name].presence || "Tech logo" %>" class="<%= css(:tech_image) %>"><% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

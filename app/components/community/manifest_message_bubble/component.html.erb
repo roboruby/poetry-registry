@@ -1,0 +1,69 @@
+<%= element_tag(:div, **root_attributes("data-own" => own.to_s)) do %>
+  <% if variant == :voice %>
+    <%= element_tag(:audio, "", src: audio_src.presence, preload: "metadata", **stimulus_attributes_for(:audio)) %>
+  <% end %>
+  <% if avatar? %>
+    <%= render(Poetry::Ui::Avatar::Component.new(src: avatar_url.presence, label: author.presence, class: css(:avatar))) { avatar_fallback } %>
+  <% end %>
+  <div class="<%= class_names(css(:column), own && css(:own_column)) %>">
+    <% case variant %>
+    <% when :image %>
+      <% if image.present? %>
+        <div data-slot="manifest-message-bubble-body" class="<%= class_names(css(:image_box), own ? css(:image_mine) : css(:image_theirs)) %>">
+          <%= element_tag(:img, src: image, alt: text.presence || "Shared image in chat", class: css(:image)) %>
+          <% if text.present? %>
+            <div class="<%= class_names(css(:caption), own ? css(:caption_mine) : css(:caption_theirs)) %>">
+              <p class="<%= css(:message) %>"><%= text %></p>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    <% when :voice %>
+      <div data-slot="manifest-message-bubble-body" class="<%= class_names(css(:voice_bubble), own ? css(:mine) : css(:theirs)) %>">
+        <%= element_tag(:button, type: "button", "aria-label": "Play voice message", "data-slot": "manifest-message-bubble-player",
+                       class: class_names(css(:play), own ? css(:play_mine) : css(:play_theirs)), **stimulus_attributes_for(:play)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :play, class: css(:play_icon)) %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :pause, class: css(:pause_icon)) %>
+        <% end %>
+        <div class="<%= css(:track_row) %>">
+          <div class="<%= css(:track) %>">
+            <%= element_tag(:div, "", class: css(:progress), style: "width: 33%", **stimulus_attributes_for(:progress)) %>
+          </div>
+          <%= element_tag(:span, duration.presence || "0:00", class: css(:clock), **stimulus_attributes_for(:clock)) %>
+        </div>
+      </div>
+    <% else %>
+      <% if text.present? %>
+        <div data-slot="manifest-message-bubble-body" class="<%= class_names(css(:bubble), own ? css(:mine) : css(:theirs)) %>">
+          <p class="<%= css(:message) %>"><%= text %></p>
+        </div>
+      <% end %>
+    <% end %>
+    <% if variant == :reactions %>
+      <div data-slot="manifest-message-bubble-reactions" class="<%= class_names(css(:reactions), own && css(:reactions_mine)) %>">
+        <% chips.each do |chip| %>
+          <%= element_tag(:button, type: "button", hidden: chip[:count].zero?, "aria-label": chip_label(chip[:emoji], chip[:count]),
+                         "aria-pressed": "false", "data-emoji": chip[:emoji], class: css(:chip), **stimulus_attributes_for(:reaction)) do %>
+            <%= chip[:emoji] %><span class="<%= css(:chip_count) %>"><%= chip[:count] %></span>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, class: "contents", **stimulus_attributes_for(:picker)) do %>
+          <%= render(Poetry::Ui::DropdownMenu::Component.new(align: :start, content_class: css(:menu))) do |menu| %>
+            <% menu.with_trigger(compose: true) { |wiring| element_tag(:button, render(Poetry::Ui::Icon::Component.new(name: :smile, class: css(:picker_icon))), type: "button", "aria-label": "Add reaction", class: css(:picker), **wiring) } %>
+            <% EMOJIS.each do |emoji| %>
+              <% menu.with_item("aria-label": "React with #{emoji}", "data-emoji": emoji, class: css(:emoji)) do %><%= emoji %><% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if time.present? || tick? %>
+      <div data-slot="manifest-message-bubble-meta" class="<%= class_names(css(:meta), own && css(:meta_mine)) %>">
+        <% if time.present? %><span class="<%= css(:time) %>"><%= time %></span><% end %>
+        <% if tick? && variant != :reactions %>
+          <%= render Poetry::Ui::Icon::Component.new(name: tick_icon, class: status == :read ? css(:tick_read) : css(:tick), label: status.to_s.capitalize) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

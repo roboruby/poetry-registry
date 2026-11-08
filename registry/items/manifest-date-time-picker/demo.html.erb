@@ -1,0 +1,15 @@
+<%
+  first_month = Date.current.beginning_of_month
+  openings = [first_month, first_month.next_month].flat_map do |month|
+    (1..28).step(2).map { month + _1 - 1 }.reject { _1.saturday? || _1.sunday? }
+  end
+  slots = %w[9:00am 10:00am 11:30am 1:00pm 2:30pm 4:00pm]
+  picked = openings.find { _1 >= Date.current } || openings.last
+%>
+<div class="flex w-full min-w-0 flex-col items-stretch gap-8">
+  <%= manifest_date_time_picker(title: "Select a Date & Time", available_dates: openings,
+        available_time_slots: slots, timezone: "Eastern Time - US & Canada") %>
+  <%= manifest_date_time_picker(title: "Book a demo call", available_dates: openings, available_time_slots: slots,
+        timezone: "Paris, Berlin, Amsterdam", week_starts_on: :monday,
+        selected_date: picked, selected_time: "11:30am") %>
+</div>

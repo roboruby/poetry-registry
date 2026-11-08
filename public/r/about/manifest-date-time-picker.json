@@ -1,0 +1,127 @@
+{
+  "name": "manifest-date-time-picker",
+  "type": "registry:component",
+  "title": "Date & Time Picker",
+  "description": "A Calendly-style picker with a month calendar of available dates, a searchable time zone popover, and time slots that slide in once a date is picked.",
+  "registryDependencies": [
+    "button",
+    "command",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "87d392d2df1f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@manifest",
+      "item": "date-time-picker",
+      "url": "https://ui.manifest.build/r/date-time-picker.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-date-time-picker.webp",
+      "width": 1344,
+      "height": 2152
+    },
+    "demo": "<%\n  first_month = Date.current.beginning_of_month\n  openings = [first_month, first_month.next_month].flat_map do |month|\n    (1..28).step(2).map { month + _1 - 1 }.reject { _1.saturday? || _1.sunday? }\n  end\n  slots = %w[9:00am 10:00am 11:30am 1:00pm 2:30pm 4:00pm]\n  picked = openings.find { _1 >= Date.current } || openings.last\n%>\n<div class=\"flex w-full min-w-0 flex-col items-stretch gap-8\">\n  <%= manifest_date_time_picker(title: \"Select a Date & Time\", available_dates: openings,\n        available_time_slots: slots, timezone: \"Eastern Time - US & Canada\") %>\n  <%= manifest_date_time_picker(title: \"Book a demo call\", available_dates: openings, available_time_slots: slots,\n        timezone: \"Paris, Berlin, Amsterdam\", week_starts_on: :monday,\n        selected_date: picked, selected_time: \"11:30am\") %>\n</div>",
+    "component": {
+      "helper": "manifest_date_time_picker",
+      "options": [
+        {
+          "name": "available_dates",
+          "type": null,
+          "default": [],
+          "description": "The days that can be picked: Dates or ISO date strings."
+        },
+        {
+          "name": "available_time_slots",
+          "type": null,
+          "default": [],
+          "description": "The time slots offered for a picked day, such as \"11:30am\"."
+        },
+        {
+          "name": "month",
+          "type": null,
+          "description": "The month shown first (any day in it); the selected date's month, or this month."
+        },
+        {
+          "name": "selected_date",
+          "type": null,
+          "description": "The day picked on first render: a Date or ISO date string."
+        },
+        {
+          "name": "selected_time",
+          "type": "string",
+          "description": "The slot picked on first render; needs selected_date."
+        },
+        {
+          "name": "show_timezone",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the time zone picker under the calendar."
+        },
+        {
+          "name": "show_title",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the title."
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "description": "The time zone shown first, by its name (\"Pacific Time - US & Canada\"); Eastern Time otherwise."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading over the picker."
+        },
+        {
+          "name": "week_starts_on",
+          "type": "symbol",
+          "variants": [
+            "sunday",
+            "monday",
+            "saturday"
+          ],
+          "default": "sunday",
+          "description": "The first day of the week: sunday, monday or saturday."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "available_dates: is a list of Dates (or ISO date strings); only those days can be picked.",
+        "available_time_slots: is a list of strings such as \"11:30am\", offered for every available date.",
+        "Next only dispatches community--manifest-date-time-picker:next with { date, time, timezone }; the host page books the slot."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_date_time_picker/component.html.erb",
+      "target": "app/components/community/manifest_date_time_picker/component.html.erb"
+    },
+    {
+      "path": "app/components/community/manifest_date_time_picker/component.rb",
+      "target": "app/components/community/manifest_date_time_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_date_time_picker/preview.rb",
+      "target": "app/components/community/manifest_date_time_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_date_time_picker/style.rb",
+      "target": "app/components/community/manifest_date_time_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_date_time_picker_controller.js",
+      "target": "app/javascript/controllers/community/manifest_date_time_picker_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_date_time_picker_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass available_dates: (Dates or ISO strings) and available_time_slots: (strings such as \"11:30am\"), and optionally title:, timezone: (a zone's name), week_starts_on: (:sunday, :monday or :saturday), show_title:, show_timezone:, and selected_date:/selected_time: to render a pick from the server. Next dispatches community--manifest-date-time-picker:next with { date, time, timezone } (an ISO date, the slot, an IANA zone) for your page to book."
+}

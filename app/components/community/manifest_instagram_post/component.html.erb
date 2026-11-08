@@ -1,0 +1,66 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if header? %>
+    <div data-slot="manifest-instagram-post-header" class="<%= css(:header) %>">
+      <div class="<%= css(:who) %>">
+        <% if avatar.present? %>
+          <div class="<%= css(:ring) %>">
+            <div class="<%= css(:avatar) %>">
+              <% if avatar_image? %>
+                <%= element_tag(:img, "", src: avatar, alt: author.to_s, width: 32, height: 32, class: css(:avatar_img)) %>
+              <% else %>
+                <%= avatar %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <div class="<%= css(:name_row) %>">
+          <% if author.present? %><span class="<%= css(:name) %>"><%= author %></span><% end %>
+          <% if verified %>
+            <svg class="<%= css(:verified) %>" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Verified"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484z" /></svg>
+          <% end %>
+        </div>
+      </div>
+      <%= render Poetry::Ui::DropdownMenu::Component.new(align: :end) do |menu|
+            menu.with_trigger(variant: :ghost, size: :sm, label: "More options", class: css(:menu_button)) do
+              render Poetry::Ui::Icon::Component.new(name: :"ellipsis", class: "size-5")
+            end
+            MENU.each do |entry|
+              if entry == :separator
+                menu.with_separator
+              else
+                icon, text = entry
+                menu.with_item do
+                  safe_join([render(Poetry::Ui::Icon::Component.new(name: icon, class: "size-4")), text], " ")
+                end
+              end
+            end
+          end %>
+    </div>
+  <% end %>
+  <% if image.present? %>
+    <div data-slot="manifest-instagram-post-media" class="<%= css(:media) %>">
+      <%= element_tag(:img, "", src: image, alt: author.present? ? "Instagram post by #{author}" : "Instagram post", class: css(:photo)) %>
+    </div>
+  <% end %>
+  <% if footer? %>
+    <div class="<%= css(:body) %>">
+      <div data-slot="manifest-instagram-post-actions" class="<%= css(:actions) %>">
+        <div class="<%= css(:group) %>">
+          <% [[:heart, "Like"], [:"message-circle", "Comment"], [:send, "Share"]].each do |icon, label| %>
+            <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, label:, type: :button, class: css(:action)) do
+                  render Poetry::Ui::Icon::Component.new(name: icon, class: "size-6")
+                end %>
+          <% end %>
+        </div>
+        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, label: "Save", type: :button, class: css(:action)) do
+              render Poetry::Ui::Icon::Component.new(name: :bookmark, class: "size-6")
+            end %>
+      </div>
+      <% if likes.present? %><p class="<%= css(:likes) %>"><%= likes %> likes</p><% end %>
+      <% if author.present? || caption.present? %>
+        <p class="<%= css(:caption) %>"><% if author.present? %><span class="<%= css(:strong) %>"><%= author %></span><% end %><%= " " if author.present? && caption.present? %><%= caption %></p>
+      <% end %>
+      <% if time.present? %><p class="<%= css(:time) %>"><%= time %></p><% end %>
+    </div>
+  <% end %>
+<% end %>

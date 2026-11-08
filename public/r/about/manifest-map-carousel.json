@@ -1,0 +1,122 @@
+{
+  "name": "manifest-map-carousel",
+  "type": "registry:component",
+  "title": "Map Carousel",
+  "description": "A map of places with price markers and a card for each, in a draggable carousel over the map or, fullscreen, a filterable list beside it.",
+  "registryDependencies": [
+    "mapcn-map",
+    "button",
+    "checkbox",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ea7cb4f15765",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@manifest",
+      "item": "map-carousel",
+      "url": "https://ui.manifest.build/r/map-carousel.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-map-carousel.webp",
+      "width": 1344,
+      "height": 2372
+    },
+    "demo": "<%\n  hotels = [\n    { name: \"The Embarcadero Grand\", subtitle: \"Embarcadero\", image: \"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400\",\n      price: 329, price_label: \"$329 per night\", price_subtext: \"USD · Includes taxes and fees\", rating: 9.1, coordinates: [ 37.7935, -122.3938 ] },\n    { name: \"Hotel Nob Hill\", subtitle: \"Nob Hill\", image: \"https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400\",\n      price: 275, price_label: \"$275 per night\", price_subtext: \"USD · Includes taxes and fees\", rating: 8.7, coordinates: [ 37.7925, -122.4138 ] },\n    { name: \"Marina Bay Suites\", subtitle: \"Marina District\", image: \"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400\",\n      price: 389, price_label: \"$389 per night\", price_subtext: \"USD · Includes taxes and fees\", rating: 9.4, coordinates: [ 37.8025, -122.4382 ] },\n    { name: \"Mission Street Inn\", subtitle: \"Mission District\", image: \"https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400\",\n      price: 189, price_label: \"$189 per night\", price_subtext: \"USD · Includes taxes and fees\", rating: 8.2, coordinates: [ 37.7599, -122.4148 ] },\n    { name: \"The Hayes Valley Hotel\", subtitle: \"Hayes Valley\", image: \"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400\",\n      price: 245, price_label: \"$245 per night\", price_subtext: \"USD · Includes taxes and fees\", rating: 8.9, coordinates: [ 37.7759, -122.4245 ] }\n  ]\n  bands = { \"Under $250\" => 0...250, \"$250 to $350\" => 250...350, \"$350 and up\" => 350.. }\n  filters = [\n    { id: \"area\", title: \"Neighborhood\", options: hotels.map { _1[:subtitle] }, field: :subtitle },\n    { id: \"price\", title: \"Price per night\", options: bands.keys, match: ->(hotel, option) { bands.fetch(option).cover?(hotel[:price]) } },\n    { id: \"rating\", title: \"Guest rating\", options: [ \"9+ Wonderful\", \"8+ Very good\" ],\n      match: ->(hotel, option) { hotel[:rating] >= (option.start_with?(\"9\") ? 9 : 8) } }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= manifest_map_carousel(locations: hotels, center: [ 37.7749, -122.4194 ], zoom: 12) %>\n  <div class=\"w-full min-w-0 overflow-x-auto rounded-xl border\">\n    <div class=\"h-[600px] min-w-[760px]\">\n      <%= manifest_map_carousel(locations: hotels, center: [ 37.7749, -122.4194 ], zoom: 12, display_mode: :fullscreen,\n            title: \"Hotels in San Francisco\", filters: filters, class: \"h-full\") %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "manifest_map_carousel",
+      "options": [
+        {
+          "name": "center",
+          "type": null,
+          "default": [
+            37.7899,
+            -122.4034
+          ],
+          "description": "[latitude, longitude] the map opens on."
+        },
+        {
+          "name": "display_mode",
+          "type": "symbol",
+          "variants": [
+            "inline",
+            "pip",
+            "fullscreen"
+          ],
+          "default": "inline",
+          "description": "inline (map with a carousel), pip (the same) or fullscreen (list, filters and map side by side)."
+        },
+        {
+          "name": "filters",
+          "type": null,
+          "default": [],
+          "description": "Fullscreen filter sections: { id:, title:, options:, field:, match: }."
+        },
+        {
+          "name": "locations",
+          "type": null,
+          "default": [],
+          "description": "The places: hashes of name, subtitle, image, price, price_label, price_subtext, rating, link and coordinates: [lat, lng]."
+        },
+        {
+          "name": "map_height",
+          "type": "string",
+          "default": "504px",
+          "description": "The height of the inline map, any CSS length."
+        },
+        {
+          "name": "styles",
+          "type": null,
+          "default": {},
+          "description": "{ light:, dark: } MapLibre style URLs for mapcn_map; OpenFreeMap positron and dark by default."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading over the list in fullscreen."
+        },
+        {
+          "name": "zoom",
+          "type": "float",
+          "default": 14.0,
+          "description": "The zoom the map opens at, on Leaflet's scale."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Each location is a hash: name, subtitle, image, price, price_label, price_subtext, rating, link, and coordinates: [latitude, longitude] (required). center: is [latitude, longitude] too, as in the original.",
+        "zoom: is on the original's Leaflet scale (14 is a neighbourhood); the map shows it one MapLibre level lower, the same view.",
+        "filters: (fullscreen) is a list of { id:, title:, options:, field:, match: }. A location passes a section when any checked option matches it: match: ->(location, option) { ... }, or by default the location's field (field:, else id:) equals or includes the option."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_map_carousel/component.html.erb",
+      "target": "app/components/community/manifest_map_carousel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/manifest_map_carousel/component.rb",
+      "target": "app/components/community/manifest_map_carousel/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_map_carousel/preview.rb",
+      "target": "app/components/community/manifest_map_carousel/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_map_carousel/style.rb",
+      "target": "app/components/community/manifest_map_carousel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_map_carousel_controller.js",
+      "target": "app/javascript/controllers/community/manifest_map_carousel_controller.js"
+    }
+  ],
+  "docs": "manifest_map_carousel(locations: [{ name:, subtitle:, image:, price:, price_label:, price_subtext:, rating:, link:, coordinates: [lat, lng] }], center: [lat, lng], zoom: 14). display_mode: :inline (the default; :pip is the same) floats the cards over the foot of a map map_height: tall (\"504px\"); :fullscreen puts a 380px list, with title: and a count, beside the map and fills its parent's height. filters: (fullscreen) is a list of { id:, title:, options:, field:, match: }: a place passes a section when any checked option matches it, by match: ->(place, option) { ... } or else by its field (field:, else id:) equalling or including the option. zoom: keeps the original's Leaflet scale; the map is mapcn-map's MapLibre GL with OpenFreeMap styles that follow the page's .dark class (styles: { light:, dark: } to change them), so mapcn-map's Content Security Policy notes apply. The Stimulus controller community--manifest-map-carousel places the markers, keeps the selection in step, drags the carousel, runs the filter panel, and dispatches community--manifest-map-carousel:select ({ index, link }) on every pick and :expand from the inline expand button; a card with an http(s) link: opens it in a new tab."
+}

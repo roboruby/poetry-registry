@@ -1,0 +1,127 @@
+{
+  "name": "manifest-issue-report-form",
+  "type": "registry:component",
+  "title": "Issue report form",
+  "description": "A compact help-desk form for reporting an issue, with team, location, a category that drives its subcategories, impact and urgency, actions already tried, and file attachments.",
+  "registryDependencies": [
+    "accordion",
+    "button",
+    "field",
+    "fieldset",
+    "icon",
+    "select"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7703b92fce1c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@manifest",
+      "item": "issue-report-form",
+      "url": "https://ui.manifest.build/r/issue-report-form.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-issue-report-form.webp",
+      "width": 1344,
+      "height": 1580
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center\">\n  <div class=\"w-full min-w-0 max-w-3xl\">\n    <%= manifest_issue_report_form(\n          url: \"/issues\",\n          title: \"Report an Issue\",\n          teams: %w[Engineering Product Design Marketing Operations],\n          locations: [ \"New York - HQ\", \"San Francisco\", \"London\", \"Remote\" ],\n          categories: {\n            \"Software\" => [ \"Business App\", \"Email\", \"VPN\", \"Browser\", \"OS\" ],\n            \"Hardware\" => %w[Computer Monitor Keyboard Mouse Printer],\n            \"Network\" => [ \"Wi-Fi\", \"Ethernet\", \"VPN Access\" ],\n            \"Access\" => [ \"Account\", \"Permissions\", \"Password Reset\" ]\n          },\n          impacts: [\n            { value: \"critical\", label: \"Critical - Work stopped\" },\n            { value: \"high\", label: \"High - Major feature broken\" },\n            { value: \"medium\", label: \"Medium - Workaround available\" },\n            { value: \"low\", label: \"Low - Minor inconvenience\" }\n          ],\n          urgencies: [\n            { value: \"immediate\", label: \"Immediate\" },\n            { value: \"today\", label: \"Today\" },\n            { value: \"this-week\", label: \"This week\" },\n            { value: \"no-rush\", label: \"No rush\" }\n          ],\n          frequencies: [\n            { value: \"constant\", label: \"Constant\" },\n            { value: \"frequent\", label: \"Frequent\" },\n            { value: \"occasional\", label: \"Occasional\" },\n            { value: \"once\", label: \"Happened once\" }\n          ],\n          attempted_actions: [\n            \"Restarted the application\",\n            \"Cleared browser cache\",\n            \"Restarted computer\",\n            \"Checked internet connection\",\n            \"Contacted a colleague\"\n          ]\n        ) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "manifest_issue_report_form",
+      "options": [
+        {
+          "name": "attempted_actions",
+          "type": null,
+          "default": [],
+          "description": "Troubleshooting steps a reporter can mark as tried."
+        },
+        {
+          "name": "categories",
+          "type": null,
+          "default": {},
+          "description": "A hash of category name to its subcategory names."
+        },
+        {
+          "name": "frequencies",
+          "type": null,
+          "default": [],
+          "description": "The Frequency choices, { value:, label: } hashes."
+        },
+        {
+          "name": "impacts",
+          "type": null,
+          "default": [],
+          "description": "The Impact choices, { value:, label: } hashes."
+        },
+        {
+          "name": "locations",
+          "type": null,
+          "default": [],
+          "description": "The Location choices, a list of strings."
+        },
+        {
+          "name": "show_title",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the title shows."
+        },
+        {
+          "name": "teams",
+          "type": null,
+          "default": [],
+          "description": "The Team choices, a list of strings."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading over the form."
+        },
+        {
+          "name": "urgencies",
+          "type": null,
+          "default": [],
+          "description": "The Urgency choices, { value:, label: } hashes."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the form posts (defaults to the current page)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "categories: is a hash of category name to its list of subcategory names.",
+        "impacts:, urgencies: and frequencies: are lists of { value:, label: } hashes (a plain string is both).",
+        "The form posts to url: as params[:issue_report]; attempted_actions and attachments arrive as arrays."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_issue_report_form/component.html.erb",
+      "target": "app/components/community/manifest_issue_report_form/component.html.erb"
+    },
+    {
+      "path": "app/components/community/manifest_issue_report_form/component.rb",
+      "target": "app/components/community/manifest_issue_report_form/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_issue_report_form/preview.rb",
+      "target": "app/components/community/manifest_issue_report_form/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_issue_report_form/style.rb",
+      "target": "app/components/community/manifest_issue_report_form/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_issue_report_form_controller.js",
+      "target": "app/javascript/controllers/community/manifest_issue_report_form_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_issue_report_form_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass url: (where the form posts), title:, teams: and locations: (strings), categories: (a hash of category to subcategory names), impacts:, urgencies: and frequencies: (lists of { value:, label: }) and attempted_actions: (strings). The form posts params[:issue_report] with declarant_name, email, team, location, category, subcategory, issue_title, description, impact, urgency, frequency, start_date, office, workstation, additional_comments, attempted_actions[] and attachments[] (multipart). show_title: false hides the heading."
+}
