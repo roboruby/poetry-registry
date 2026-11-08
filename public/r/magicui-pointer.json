@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-pointer",
+  "type": "registry:component",
+  "title": "Pointer",
+  "description": "A custom pointer that replaces the cursor over its parent element, an arrow by default or any content you give it.",
+  "registryDependencies": [
+    "card"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_pointer/component.html.erb",
+      "target": "app/components/community/magicui_pointer/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %><% if content? %><%= content %><% else %><svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"1\" viewBox=\"0 0 16 16\" height=\"24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\" class=\"<%= css(:arrow) %>\"><path d=\"M14.082 2.182a.5.5 0 0 1 .103.557L8.528 15.467a.5.5 0 0 1-.917-.007L5.57 10.694.803 8.652a.5.5 0 0 1-.006-.916l12.728-5.657a.5.5 0 0 1 .556.103z\" /></svg><% end %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_pointer/component.rb",
+      "target": "app/components/community/magicui_pointer/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPointer\n    # A custom pointer: placed as the child of any element, it hides the\n    # system cursor over that element and draws its own in its place, an\n    # arrow by default or whatever the content block gives (an emoji, a\n    # dot, an icon). The pointer grows in when the mouse enters the parent,\n    # follows it, and shrinks away when it leaves. The server renders it\n    # hidden, since no pointer is over anything until the browser says so.\n    #\n    # Adapted from Magic UI's pointer (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example The default arrow over a card\n    #   <div class=\"relative\">\n    #     <%= poetry_card { \"Hover me\" } %>\n    #     <%= magicui_pointer %>\n    #   </div>\n    # @example An emoji pointer\n    #   <%= magicui_pointer { tag.span(\"👆\", class: \"text-2xl\") } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_pointer\n\n      AGENT_RULES = [\n        \"Place it as the last child of the element it covers; that parent loses its system cursor.\",\n        \"The pointer is decoration (aria-hidden): never put information or controls in it.\",\n        \"class: on the pointer recolours the default arrow, text-chart-1 for example.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--magicui-pointer\" do\n            register\n          end\n        end\n      end\n\n      part \"magicui-pointer\", \"The fixed, click-through pointer that follows the mouse | states: data-active (the mouse is over the parent)\"\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_pointer/preview.rb",
+      "target": "app/components/community/magicui_pointer/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPointer\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def emoji = render_component { helpers.tag.span(\"👆\", class: \"text-2xl\") }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_pointer/style.rb",
+      "target": "app/components/community/magicui_pointer/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPointer\n    # Style dictionary: a fixed, click-through layer centred on the mouse\n    # (left/top are written by the controller), hidden at scale 0 until\n    # data-active grows it in. The arrow is the theme's foreground with a\n    # background-coloured outline, tilted -70 degrees as in the original.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none fixed top-0 left-0 z-50 -translate-x-1/2 -translate-y-1/2 text-foreground \" \\\n           \"scale-0 opacity-0 transition-[scale,opacity] duration-200 ease-out \" \\\n           \"data-active:scale-100 data-active:opacity-100 motion-reduce:transition-none\"\n\n      element :arrow, \"block rotate-[-70deg] stroke-background\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_pointer_controller.js",
+      "target": "app/javascript/controllers/community/magicui_pointer_controller.js",
+      "content": "// Pointer: hides the system cursor over the element's parent and moves\n// this element, a fixed layer, to follow the mouse there; data-active\n// grows it in on enter and shrinks it away on leave (CSS transitions,\n// off under reduced motion). Touch is ignored: there is no cursor to\n// replace. A Turbo morph of the parent clears its inline cursor, so it\n// is written again.\n//\n// Adapted from Magic UI's pointer (MIT, Copyright (c) Magic UI),\n// https://github.com/magicuidesign/magicui.\nimport { Controller } from \"@hotwired/stimulus\"\n\nexport default class extends Controller {\n  connect() {\n    this.area = this.element.parentElement\n    if (!this.area) return\n    this.onMove = (event) => this.#follow(event)\n    this.onLeave = () => this.element.removeAttribute(\"data-active\")\n    this.onMorph = (event) => {\n      if (event.target === this.area || event.target.contains?.(this.area)) queueMicrotask(() => this.#hideCursor())\n    }\n    this.area.addEventListener(\"pointerenter\", this.onMove)\n    this.area.addEventListener(\"pointermove\", this.onMove)\n    this.area.addEventListener(\"pointerleave\", this.onLeave)\n    document.addEventListener(\"turbo:morph-element\", this.onMorph)\n    this.#hideCursor()\n  }\n\n  disconnect() {\n    if (!this.area) return\n    this.area.removeEventListener(\"pointerenter\", this.onMove)\n    this.area.removeEventListener(\"pointermove\", this.onMove)\n    this.area.removeEventListener(\"pointerleave\", this.onLeave)\n    document.removeEventListener(\"turbo:morph-element\", this.onMorph)\n    this.area.style.cursor = \"\"\n    this.element.removeAttribute(\"data-active\")\n    this.area = null\n  }\n\n  #hideCursor() {\n    if (this.area) this.area.style.cursor = \"none\"\n  }\n\n  #follow(event) {\n    if (event.pointerType === \"touch\") return\n    this.element.style.left = `${event.clientX}px`\n    this.element.style.top = `${event.clientY}px`\n    this.element.setAttribute(\"data-active\", \"\")\n  }\n}\n"
+    }
+  ],
+  "docs": "Put it as the last child of the element it should cover: <div class=\"relative\"><%= poetry_card { ... } %><%= magicui_pointer %></div>. With no block it draws an arrow in the theme's foreground (class: \"text-chart-1\" recolours it); a block replaces the arrow, for example magicui_pointer { tag.span(\"👆\", class: \"text-2xl\") }. The pointer is aria-hidden decoration and ignores touch. Includes a Stimulus controller at app/javascript/controllers/community/magicui_pointer_controller.js; poetry:add adds it to config/controllers_manifest.json.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "pointer",
+      "url": "https://magicui.design/r/pointer",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "8c43d89fd96a"
+  }
+}

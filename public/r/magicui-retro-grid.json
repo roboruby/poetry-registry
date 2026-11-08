@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-retro-grid",
+  "type": "registry:component",
+  "title": "Retro Grid",
+  "description": "An animated grid floor tilted away into the distance, scrolling toward the viewer like a synthwave horizon.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_retro_grid/component.html.erb",
+      "target": "app/components/community/magicui_retro_grid/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:div, class: css(:projection), \"data-slot\" => \"magicui-retro-grid-projection\") do %>\n    <%= element_tag(:div, class: css(:plane), \"data-slot\" => \"magicui-retro-grid-plane\", style: plane_style) do %>\n      <%= element_tag(:div, \"\", class: css(:lines), \"data-slot\" => \"magicui-retro-grid-lines\") %>\n    <% end %>\n  <% end %>\n  <%= element_tag(:div, \"\", class: css(:fade), \"data-slot\" => \"magicui-retro-grid-fade\") %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_retro_grid/component.rb",
+      "target": "app/components/community/magicui_retro_grid/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRetroGrid\n    # A grid floor laid in perspective and tilted away from the viewer,\n    # scrolling slowly toward them and fading into the page background at\n    # the horizon. Decoration only: hidden from assistive technology and\n    # never catching the pointer. Static markup and a CSS keyframe; under\n    # reduced motion the floor holds still.\n    #\n    # Adapted from Magic UI's retro-grid (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original paints the\n    # floor with a WebGL shader once it mounts and server-renders a CSS\n    # grid until then; this port keeps that CSS grid as the whole effect.\n    #\n    # @example Behind a hero title\n    #   <div class=\"relative h-96 overflow-hidden\">\n    #     <%= magicui_retro_grid %>\n    #     <h2 class=\"relative z-10\">Retro Grid</h2>\n    #   </div>\n    class Component < Poetry::Core::Component\n      helper :magicui_retro_grid\n\n      AGENT_RULES = [\n        \"Decoration: place it inside a relative, overflow-hidden element; it fills that box behind the content, which needs relative or z-10 to sit above it.\",\n        \"light_line_color: and dark_line_color: take any CSS color; leave them to follow the theme.\"\n      ].freeze\n\n      COLOR = /\\A[^;{}<>\"]+\\z/\n\n      option :angle, :float, default: 65, doc: \"How far the floor tilts away, in degrees (1 to 89).\"\n      option :cell_size, :float, default: 60, doc: \"A grid square's side, in pixels.\"\n      option :opacity, :float, default: 0.5, doc: \"The whole layer's opacity, 0 to 1.\"\n      option :light_line_color, :string, default: \"var(--muted-foreground)\", doc: \"The line color in light mode, any CSS color.\"\n      option :dark_line_color, :string, default: \"var(--muted-foreground)\", doc: \"The line color in dark mode, any CSS color.\"\n\n      validates :cell_size, numericality: { greater_than: 0 }\n      validates :opacity, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }\n      validates :light_line_color, :dark_line_color, format: { with: COLOR }\n\n      part \"magicui-retro-grid\", \"The absolute, clipped, non-interactive root filling its parent\"\n      part \"magicui-retro-grid-projection\", \"The layer that sets the perspective\"\n      part \"magicui-retro-grid-plane\", \"The layer tilted away by angle:\"\n      part \"magicui-retro-grid-lines\", \"The oversized grid that scrolls toward the viewer\"\n      part \"magicui-retro-grid-fade\", \"The gradient that fades the floor into the background at the top\"\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\", \"style\" => root_style)\n      end\n\n      private\n\n      def root_style\n        \"opacity: #{number(opacity)}; --magicui-retro-grid-cell: #{number(cell_size)}px; \" \\\n          \"--magicui-retro-grid-light: #{light_line_color}; --magicui-retro-grid-dark: #{dark_line_color};\"\n      end\n\n      def plane_style = \"transform: rotateX(#{number(angle.clamp(1, 89))}deg);\"\n\n      def number(value) = format(\"%g\", value.to_f.round(4))\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_retro_grid/preview.rb",
+      "target": "app/components/community/magicui_retro_grid/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRetroGrid\n    class Preview < Poetry::Core::Preview::Base\n      self.container_class = \"relative h-80 w-full overflow-hidden rounded-lg border bg-background\"\n\n      def default = render_component\n\n      def steep = render_component(angle: 80, cell_size: 40, opacity: 0.7)\n\n      def colored = render_component(light_line_color: \"var(--chart-2)\", dark_line_color: \"var(--chart-3)\", opacity: 0.8)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_retro_grid/style.rb",
+      "target": "app/components/community/magicui_retro_grid/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRetroGrid\n    # Style dictionary: an inert, clipped layer over its parent; a 200px\n    # perspective; a grid six viewports wide and three tall, pivoting on\n    # its top edge and scrolling half its height every 15 seconds; and a\n    # fade from the page background up to transparent.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 size-full overflow-hidden [--magicui-retro-grid-line:var(--magicui-retro-grid-light)] dark:[--magicui-retro-grid-line:var(--magicui-retro-grid-dark)]\"\n\n      element :projection, \"absolute inset-0 perspective-[200px]\"\n\n      element :plane, \"absolute inset-0\"\n\n      element :lines, \"absolute inset-[0%_0px] ml-[-200%] h-[300vh] w-[600vw] origin-[100%_0_0] -translate-y-1/2 animate-[community-magicui-retro-grid-scroll_15s_linear_infinite] motion-reduce:animate-none\"\n\n      element :fade, \"absolute inset-0 bg-linear-to-t from-background to-transparent to-90%\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relative, overflow-hidden container; it fills that box behind the content, which takes relative or z-10 to sit above it. angle: tilts the floor (1 to 89 degrees), cell_size: sets the squares in pixels, opacity: the whole layer. light_line_color: and dark_line_color: take any CSS color and default to the theme's muted foreground. The floor fades into the page background toward the top, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's retro-grid (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-retro-grid-scroll {\n  from { translate: 0 -50%; }\n  to { translate: 0 0; }\n}\n[data-slot=\"magicui-retro-grid-lines\"] {\n  background-image:\n    linear-gradient(to right, var(--magicui-retro-grid-line) 1px, transparent 0),\n    linear-gradient(to bottom, var(--magicui-retro-grid-line) 1px, transparent 0);\n  background-repeat: repeat;\n  background-size: var(--magicui-retro-grid-cell) var(--magicui-retro-grid-cell);\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "retro-grid",
+      "url": "https://magicui.design/r/retro-grid",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1a61939a7ff2"
+  }
+}

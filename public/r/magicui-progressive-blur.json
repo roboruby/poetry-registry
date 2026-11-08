@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-progressive-blur",
+  "type": "registry:component",
+  "title": "Progressive blur",
+  "description": "A stack of masked backdrop blurs that fades scrolling content out at an edge, hinting at more above or below.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_progressive_blur/component.html.erb",
+      "target": "app/components/community/magicui_progressive_blur/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(\"style\" => \"#{edge_style} height: #{root_height};\", \"aria-hidden\" => \"true\")) do %>\n  <% layers.each do |layer_style| %>\n    <%= element_tag(:div, \"\", \"data-slot\": \"magicui-progressive-blur-layer\", class: css(:layer), style: layer_style) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_progressive_blur/component.rb",
+      "target": "app/components/community/magicui_progressive_blur/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiProgressiveBlur\n    # An overlay of stacked backdrop blurs, each masked to a band of the\n    # edge, so content scrolling beneath it blurs more and more toward the\n    # edge. It takes no pointer events. Place it inside a relatively\n    # positioned container.\n    #\n    # Adapted from Magic UI's progressive-blur (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A fade at the bottom of a scroller\n    #   <%= magicui_progressive_blur(position: \"bottom\", height: \"30%\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_progressive_blur\n\n      POSITIONS = %w[top bottom both].freeze\n      DEFAULT_LEVELS = [ 0.5, 1, 2, 4, 8, 16, 32, 64 ].freeze\n      CLEAR = \"rgba(0,0,0,0)\"\n      SOLID = \"rgba(0,0,0,1)\"\n\n      AGENT_RULES = [\n        \"Put it inside a relatively positioned container, after the content it blurs.\",\n        \"blur_levels: needs at least three radii; the original's eight are the default.\"\n      ].freeze\n\n      option :position, :string, default: \"bottom\", doc: \"Edge it sits on: top, bottom or both.\"\n      option :height, :string, default: \"30%\", doc: \"Height of the band (ignored for both, which fills the container).\"\n      option :blur_levels, ActiveModel::Type::Value.new, default: DEFAULT_LEVELS, doc: \"Blur radii in pixels, from the lightest to the heaviest.\"\n\n      part \"magicui-progressive-blur\", \"The pointer-transparent overlay\"\n      part \"magicui-progressive-blur-layer\", \"One masked backdrop-blur band\"\n\n      private\n\n      def edge = POSITIONS.include?(position.to_s) ? position.to_s : \"bottom\"\n\n      def levels = Array(blur_levels).presence || DEFAULT_LEVELS\n\n      def root_height = edge == \"both\" ? \"100%\" : height\n\n      def edge_style = { \"top\" => \"top: 0;\", \"bottom\" => \"bottom: 0;\", \"both\" => \"top: 0; bottom: 0;\" }.fetch(edge)\n\n      def both_mask = \"linear-gradient(#{CLEAR} 0%, #{SOLID} 5%, #{SOLID} 95%, #{CLEAR} 100%)\"\n\n      def direction = edge == \"top\" ? \"to top\" : \"to bottom\"\n\n      def pct(value) = value.to_f.round(4).to_s.sub(/\\.0\\z/, \"\")\n\n      # One [style, blur] pair per level: the first and last bands as the\n      # original's pseudo layers, the middle ones as a sliding window.\n      def layers\n        last = levels.length - 1\n        levels.each_with_index.map do |blur, i|\n          mask =\n            if edge == \"both\"\n              both_mask\n            elsif i.zero?\n              \"linear-gradient(#{direction}, #{CLEAR} 0%, #{SOLID} 12.5%, #{SOLID} 25%, #{CLEAR} 37.5%)\"\n            elsif i == last\n              \"linear-gradient(#{direction}, #{CLEAR} 87.5%, #{SOLID} 100%)\"\n            else\n              s = i * 12.5\n              m = (i + 1) * 12.5\n              e = (i + 2) * 12.5\n              \"linear-gradient(#{direction}, #{CLEAR} #{pct(s)}%, #{SOLID} #{pct(m)}%, #{SOLID} #{pct(e)}%, #{CLEAR} #{pct(e + 12.5)}%)\"\n            end\n          \"z-index: #{i.zero? ? 1 : (i == last ? levels.length : i + 1)}; backdrop-filter: blur(#{pct(blur)}px); -webkit-backdrop-filter: blur(#{pct(blur)}px); mask-image: #{mask}; -webkit-mask-image: #{mask};\"\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_progressive_blur/preview.rb",
+      "target": "app/components/community/magicui_progressive_blur/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiProgressiveBlur\n    class Preview < Poetry::Core::Preview::Base\n      def bottom = render_component(position: \"bottom\")\n      def top = render_component(position: \"top\", height: \"25%\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_progressive_blur/style.rb",
+      "target": "app/components/community/magicui_progressive_blur/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiProgressiveBlur\n    # Style dictionary: the overlay pinned to an edge, and each blur band\n    # filling it.\n    class Style < Poetry::Core::Style\n      base \"gradient-blur pointer-events-none absolute inset-x-0 z-10\"\n\n      element :layer, \"absolute inset-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it inside a relatively positioned, clipped container over the content that scrolls under it. position: is bottom (default), top or both; height: is any CSS length; blur_levels: is the list of blur radii in pixels, eight or more steps for a smooth ramp.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "progressive-blur",
+      "url": "https://magicui.design/r/progressive-blur",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "004d2ad46e03"
+  }
+}

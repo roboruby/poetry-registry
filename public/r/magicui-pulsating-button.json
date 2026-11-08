@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-pulsating-button",
+  "type": "registry:component",
+  "title": "Pulsating Button",
+  "description": "A button that sends a soft pulsing or rippling ring out from behind its face to capture attention.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_pulsating_button/component.html.erb",
+      "target": "app/components/community/magicui_pulsating_button/component.html.erb",
+      "content": "<%= element_tag(:button, **root_attributes) do %>\n  <span data-slot=\"magicui-pulsating-button-label\" class=\"<%= css(:label) %>\"><%= content %></span>\n  <%= element_tag(:span, \"\", **element_attributes(:ring, { \"class\" => ring_class, \"aria-hidden\" => \"true\" })) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_pulsating_button/component.rb",
+      "target": "app/components/community/magicui_pulsating_button/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPulsatingButton\n    # A button that sends out a soft ring from behind its face, to draw the\n    # eye: :pulse breathes a ring out and back, :ripple sends a ring that\n    # fades as it spreads. The ring takes the button's own background (the\n    # theme's primary) unless pulse_color: names another colour. The motion\n    # is a CSS keyframe and holds still under reduced motion.\n    #\n    # Adapted from Magic UI's pulsating-button (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original reads the\n    # button's computed background in JavaScript to colour the ring; here\n    # the ring is the theme token itself, so no script runs.\n    #\n    # @example A call to action\n    #   <%= magicui_pulsating_button { \"Get started\" } %>\n    # @example A green ripple\n    #   <%= magicui_pulsating_button(variant: :ripple, pulse_color: \"var(--chart-2)\") { \"Subscribe\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_pulsating_button\n\n      VARIANTS = %i[pulse ripple].freeze\n      TYPES = %i[button submit reset].freeze\n\n      AGENT_RULES = [\n        \"The visible text is the content block.\",\n        \"pulse_color: is any CSS colour; without it the ring follows the button's primary background.\",\n        \"duration: and distance: take CSS lengths (\\\"1.5s\\\", \\\"8px\\\"). A form submit passes type: :submit.\"\n      ].freeze\n\n      style :variant, default: :pulse, required: true, variants: VARIANTS,\n                      doc: \"pulse breathes a ring out and back; ripple sends a ring that fades as it spreads.\"\n\n      option :pulse_color, :string, doc: \"Any CSS colour for the ring; defaults to the button's primary background.\"\n      option :duration, :string, default: \"1.5s\", doc: \"One cycle of the ring, as a CSS time.\"\n      option :distance, :string, default: \"8px\", doc: \"How far the ring spreads, as a CSS length.\"\n      option :type, :symbol, default: :button, doc: \"The native button type.\"\n      option :disabled, :boolean, default: false, doc: \"Disables the button natively.\"\n\n      validates :type, inclusion: { in: TYPES }\n\n      part \"magicui-pulsating-button\", \"The button; --duration, --distance and --pulse-color ride here as inline custom properties\"\n      part \"magicui-pulsating-button-label\", \"The label above the ring\"\n      part \"magicui-pulsating-button-ring\", \"The decorative layer the ring animates on\"\n\n      # The root: a <button> with its type and the ring's custom properties.\n      def root_attributes\n        vars = [ (\"--pulse-color: #{pulse_color}\" if pulse_color.present?), \"--duration: #{duration}\", \"--distance: #{distance}\" ].compact.join(\"; \")\n        super(\"type\" => type, \"disabled\" => (disabled || nil), \"style\" => vars)\n      end\n\n      # The ring layer's classes for the chosen variant.\n      # @api private\n      def ring_class = css(:\"ring_#{variant}\")\n\n      private :ring_class\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_pulsating_button/preview.rb",
+      "target": "app/components/community/magicui_pulsating_button/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPulsatingButton\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Get started\" }\n      def ripple = render_component(variant: :ripple) { \"Join the waitlist\" }\n      def colored = render_component(pulse_color: \"var(--chart-2)\", duration: \"2s\", distance: \"12px\") { \"Subscribe\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_pulsating_button/style.rb",
+      "target": "app/components/community/magicui_pulsating_button/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiPulsatingButton\n    # Style dictionary for the button: the primary face, and a decorative\n    # layer over it that inherits the face's background and carries the\n    # ring as a box-shadow keyframe from the item's stylesheet. Both\n    # variants hold still under reduced motion.\n    class Style < Poetry::Core::Style\n      base \"relative flex cursor-pointer items-center justify-center rounded-lg bg-primary px-4 py-2 text-center text-primary-foreground \" \\\n           \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50\"\n\n      element :label, \"relative z-10\"\n      element :ring, \"pointer-events-none absolute inset-0 rounded-[inherit] bg-inherit motion-reduce:animate-none\"\n      element :ring_pulse, \"animate-[community-magicui-pulsating-button-pulse_var(--duration)_ease-out_infinite]\"\n      element :ring_ripple, \"animate-[community-magicui-pulsating-button-ripple_var(--duration)_cubic-bezier(0.16,1,0.3,1)_infinite]\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass variant: :pulse or :ripple, and optionally pulse_color:, duration: and distance: as CSS values. The ring follows the theme's primary background unless pulse_color: is given, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's pulsating-button (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-pulsating-button-pulse {\n  0%, 100% { box-shadow: 0 0 0 0 var(--pulse-color, color-mix(in oklab, var(--primary) 50%, transparent)); }\n  50% { box-shadow: 0 0 0 var(--distance) var(--pulse-color, color-mix(in oklab, var(--primary) 50%, transparent)); }\n}\n@keyframes community-magicui-pulsating-button-ripple {\n  0% { box-shadow: 0 0 0 0 var(--pulse-color, var(--primary)); }\n  100% { box-shadow: 0 0 0 var(--distance) color-mix(in oklab, var(--pulse-color, var(--primary)) 0%, transparent); }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "pulsating-button",
+      "url": "https://magicui.design/r/pulsating-button",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "35bbadcbeab5"
+  }
+}

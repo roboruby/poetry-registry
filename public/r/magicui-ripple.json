@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-ripple",
+  "type": "registry:component",
+  "title": "Ripple",
+  "description": "Concentric rings that pulse outward behind an element, fading toward the bottom.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_ripple/component.html.erb",
+      "target": "app/components/community/magicui_ripple/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% rings.each do |ring| %>\n    <%= element_tag(:div, \"\", \"data-slot\": \"magicui-ripple-ring\", class: css(:ring), style: ring[:style]) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_ripple/component.rb",
+      "target": "app/components/community/magicui_ripple/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRipple\n    # Concentric rings centred in a relative container, each pulsing in\n    # turn, with a mask that fades them out toward the bottom.\n    #\n    # Adapted from magicui/ripple (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The rings are rendered on\n    # the server; a CSS keyframe does the pulse.\n    #\n    # @example Behind a heading\n    #   <%= magicui_ripple(size: 210, count: 8) %>\n    class Component < Poetry::Core::Component\n      helper :magicui_ripple\n\n      AGENT_RULES = [\n        \"Decoration only: place it in a relative container; it is aria-hidden and ignores pointer events.\"\n      ].freeze\n\n      option :size, :integer, default: 210, doc: \"Diameter in px of the innermost ring.\"\n      option :opacity, :float, default: 0.24, doc: \"Opacity of the innermost ring; each ring is 0.03 fainter.\"\n      option :count, :integer, default: 8, doc: \"Number of rings.\"\n      option :duration, :string, default: \"2s\", doc: \"Pulse length as a CSS time.\"\n\n      part \"magicui-ripple\", \"The masked layer filling its container\"\n      part \"magicui-ripple-ring\", \"One ring\"\n\n      def rings\n        Array.new(count) do |i|\n          {\n            style: \"width: #{size + i * 70}px; height: #{size + i * 70}px; opacity: #{(opacity - i * 0.03).round(2)}; animation-delay: #{(i * 0.06).round(2)}s; --i: #{i};\"\n          }\n        end\n      end\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\", \"style\" => \"--duration: #{duration};\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_ripple/preview.rb",
+      "target": "app/components/community/magicui_ripple/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRipple\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 120, count: 4, duration: \"3s\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_ripple/style.rb",
+      "target": "app/components/community/magicui_ripple/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiRipple\n    # Style dictionary: a masked layer over its container, and rings\n    # centred with translate classes while a keyframe pulses `scale`.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 select-none mask-[linear-gradient(to_bottom,white,transparent)]\"\n\n      element :ring, \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground bg-foreground/25 shadow-xl animate-[community-magicui-ripple-pulse_var(--duration,2s)_ease_infinite] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relative container; it fills the container, centres the rings and fades them out toward the bottom. Options: size (first ring, px), opacity, count, duration (CSS time). The pulse holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's ripple (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-ripple-pulse {\n  0%, 100% { scale: 1; }\n  50% { scale: 0.9; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "ripple",
+      "url": "https://magicui.design/r/ripple",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "74ee3fb6720b"
+  }
+}
