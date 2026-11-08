@@ -1,0 +1,85 @@
+name: react-aria-css-checkbox
+type: registry:style
+title: React Aria Checkbox
+description: A restyle of Poetry's checkbox after React Aria's CSS Checkbox, with an 18px indicator, a 200ms stroke draw for the check, a filled bar when indeterminate, a muted disabled state and a description indented under the label.
+restyles: checkbox
+registryDependencies:
+  - react-aria-css-form
+  - react-aria-css-checkboxgroup
+docs: >-
+  Add the react-aria-css-checkbox class to an element around poetry_checkbox
+  (or the form_with that holds f.check_box). Put the checkbox in a
+  poetry_field with orientation: :horizontal so the label and hint sit beside
+  it; the hint indents to the label. Markup and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's CSS Checkbox (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_checkbox
+     through its data-slot seam, scoped to .react-aria-css-checkbox. The
+     check is Poetry's lucide glyph; the draw is a stroke-dashoffset
+     transition on it, so no markup changes. */
+  .react-aria-css-checkbox [data-slot="field"][data-orientation="horizontal"] {
+    column-gap: calc(var(--spacing) * 2);
+    row-gap: var(--spacing);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"] {
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--input);
+    box-shadow: none;
+    background: transparent;
+    transition: all 200ms;
+    --checkmark-color: var(--primary-foreground);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"][data-checked],
+  .react-aria-css-checkbox [data-slot="checkbox"][data-indeterminate] {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"] [data-slot="checkbox-indicator"] {
+    width: 100%;
+    height: 100%;
+    color: var(--checkmark-color);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"] svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    stroke-width: 3.5px;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 200ms;
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"][data-checked] svg,
+  .react-aria-css-checkbox [data-slot="checkbox"][data-indeterminate] svg {
+    stroke-dashoffset: 0;
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"]:disabled {
+    opacity: 1;
+    border-color: var(--border);
+    --checkmark-color: var(--muted-foreground);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"]:disabled[data-checked],
+  .react-aria-css-checkbox [data-slot="checkbox"]:disabled[data-indeterminate] {
+    background: var(--muted);
+    border-color: var(--muted);
+  }
+  .react-aria-css-checkbox [data-slot="checkbox"]:disabled ~ [data-slot="field-label"],
+  .react-aria-css-checkbox [data-slot="field"]:has([data-slot="checkbox"]:disabled) [data-slot="field-label"],
+  .react-aria-css-checkbox [data-slot="field"]:has([data-slot="checkbox"]:disabled) [data-slot="field-description"] {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-css-checkbox [data-slot="checkbox"],
+    .react-aria-css-checkbox [data-slot="checkbox"] svg {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-checkbox
+  url: https://react-aria.adobe.com/registry/css-checkbox.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

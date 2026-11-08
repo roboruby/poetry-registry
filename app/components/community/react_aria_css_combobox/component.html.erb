@@ -1,0 +1,27 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="react-aria-css-form">
+    <%= render(Poetry::Ui::Field::Component.new(id: input_id, label_text: label, hint: description, error: error_message)) do |field| %>
+      <%= element_tag(:div, **element_attributes(:field)) do %>
+        <%= element_tag(:input, **input_attributes(field)) %>
+        <%= render(Poetry::Ui::Button::Component.new(**button_attributes)) do %>
+          <%= render(Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:button_icon))) %>
+        <% end %>
+      <% end %>
+      <% if multiple %>
+        <%= element_tag(:span, value_text, **element_attributes(:value, { "data-placeholder" => (selected_labels.empty? ? "" : nil), "data-placeholder-text" => value_placeholder }.compact)) %>
+      <% end %>
+      <%= element_tag(:div, **popover_attributes) do %>
+        <%= element_tag(:div, **list_attributes) do %>
+          <%= safe_join(entries.each_with_index.map { |item, index| item_tag(item, index) }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if name.present? %>
+    <%= element_tag(:span, **element_attributes(:fields, { "hidden" => true, "data-name" => field_name })) do %>
+      <% selected_values.each do |value| %>
+        <%= hidden_field_tag(field_name, value, id: nil) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

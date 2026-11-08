@@ -1,0 +1,126 @@
+{
+  "name": "react-aria-css-colorslider",
+  "type": "registry:component",
+  "title": "Color slider",
+  "description": "A slider for one channel of a colour, its track painted with that channel's range over a checkerboard and its thumb filled with the live colour.",
+  "registryDependencies": [
+    "react-aria-css-colorthumb",
+    "label"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4f318bd85495",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@react-aria",
+      "item": "css-colorslider",
+      "url": "https://react-aria.adobe.com/registry/css-colorslider.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "traits": [
+      "gradient"
+    ],
+    "screenshot": {
+      "path": "screenshots/react-aria-css-colorslider.webp",
+      "width": 1344,
+      "height": 1376
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-6\">\n    <%= react_aria_css_colorslider(value: \"hsl(0, 100%, 50%)\", channel: :hue, name: \"hue\") %>\n    <%= react_aria_css_colorslider(value: \"hsl(219, 79%, 66%)\", channel: :saturation) %>\n    <%= react_aria_css_colorslider(value: \"hsb(219, 58%, 93%)\", channel: :brightness) %>\n    <%= react_aria_css_colorslider(value: \"#f00\", channel: :alpha, label: \"Red opacity\") %>\n    <%= react_aria_css_colorslider(value: \"#7c3aed\", channel: :red) %>\n    <%= react_aria_css_colorslider(value: \"hsl(219, 79%, 66%)\", channel: :lightness, disabled: true) %>\n  </div>\n  <div class=\"flex items-start gap-6\">\n    <%= react_aria_css_colorslider(value: \"hsl(140, 100%, 50%)\", channel: :hue, orientation: :vertical) %>\n    <%= react_aria_css_colorslider(value: \"rgb(255 0 128 / 0.6)\", channel: :alpha, orientation: :vertical) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "react_aria_css_colorslider",
+      "options": [
+        {
+          "name": "channel",
+          "type": "symbol",
+          "variants": [
+            "hue",
+            "saturation",
+            "lightness",
+            "brightness",
+            "alpha",
+            "red",
+            "green",
+            "blue"
+          ],
+          "default": "hue",
+          "description": "The channel the slider moves: hue, saturation, lightness, brightness, alpha, red, green or blue."
+        },
+        {
+          "name": "color_space",
+          "type": "symbol",
+          "variants": [
+            "hsl",
+            "hsb",
+            "rgb"
+          ],
+          "description": "hsl, hsb or rgb; defaults to the value's own space, or the one the channel belongs to."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Greys the track out and ignores the pointer and keys."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The visible label; defaults to the channel's name."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form name the channel's value submits under."
+        },
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": "horizontal (label and value over the track) or vertical (a 200px track alone)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The colour: #rgb(a), #rrggbb(aa), rgb(), hsl() or hsb(), alpha allowed."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the colour, as #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha allowed; there is no default colour.",
+        "channel: picks what the slider moves; color_space: (hsl, hsb, rgb) defaults to the value's own space when it has the channel.",
+        "Listen for community--react-aria-css-colorslider:change and :change-end (detail { channel, value, color }) or submit name: with a form."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/react_aria_css_colorslider/component.html.erb",
+      "target": "app/components/community/react_aria_css_colorslider/component.html.erb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_colorslider/component.rb",
+      "target": "app/components/community/react_aria_css_colorslider/component.rb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_colorslider/preview.rb",
+      "target": "app/components/community/react_aria_css_colorslider/preview.rb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_colorslider/style.rb",
+      "target": "app/components/community/react_aria_css_colorslider/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/react_aria_css_colorslider_controller.js",
+      "target": "app/javascript/controllers/community/react_aria_css_colorslider_controller.js"
+    }
+  ],
+  "docs": "Pass value: (#rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha allowed; there is no default colour) and channel: (hue, the default, saturation, lightness, brightness, alpha, red, green or blue). color_space: (hsl, hsb or rgb) picks the space; by default it is the value's own when that has the channel, else the channel's (brightness hsb, red/green/blue rgb, the rest hsl). label: defaults to the channel's name; name: submits the channel's value (hue 0 to 360, percentages 0 to 100, alpha 0 to 1, rgb 0 to 255) with a form; orientation: :vertical gives a 200px track with no label or value shown; disabled: greys it out. The thumb is the react-aria-css-colorthumb item, holding a hidden range input: arrows step 1 (alpha 0.01), Shift with an arrow and Page Up/Down take the page step (hue 15, percentages 10, alpha 0.1, rgb 17), Home and End go to the ends. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_colorslider_controller.js (poetry:add adds it to config/controllers_manifest.json; a running server restarts). It dispatches community--react-aria-css-colorslider:change while the value moves and :change-end when a drag or key press settles; detail carries channel, value and color (an rgb() string with alpha)."
+}

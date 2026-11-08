@@ -1,0 +1,74 @@
+name: react-aria-css-colorslider
+type: registry:component
+title: Color slider
+description: A slider for one channel of a colour, its track painted with that channel's range over a checkerboard and its thumb filled with the live colour.
+traits:
+  - gradient
+registryDependencies:
+  - react-aria-css-colorthumb
+docs: >-
+  Pass value: (#rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha
+  allowed; there is no default colour) and channel: (hue, the default,
+  saturation, lightness, brightness, alpha, red, green or blue). color_space:
+  (hsl, hsb or rgb) picks the space; by default it is the value's own when
+  that has the channel, else the channel's (brightness hsb, red/green/blue
+  rgb, the rest hsl). label: defaults to the channel's name; name: submits the
+  channel's value (hue 0 to 360, percentages 0 to 100, alpha 0 to 1, rgb 0 to
+  255) with a form; orientation: :vertical gives a 200px track with no label
+  or value shown; disabled: greys it out. The thumb is the
+  react-aria-css-colorthumb item, holding a hidden range input: arrows step 1
+  (alpha 0.01), Shift with an arrow and Page Up/Down take the page step (hue
+  15, percentages 10, alpha 0.1, rgb 17), Home and End go to the ends.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/react_aria_css_colorslider_controller.js
+  (poetry:add adds it to config/controllers_manifest.json; a running server
+  restarts). It dispatches community--react-aria-css-colorslider:change while
+  the value moves and :change-end when a drag or key press settles; detail
+  carries channel, value and color (an rgb() string with alpha).
+css: |
+  /* Adapted from React Aria's css-colorslider (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The channel ramp is colour data;
+     the checkerboard follows the theme (muted/background, as react-aria-css-colorswatch). */
+  .community-react-aria-css-colorslider[data-orientation="horizontal"] {
+    width: 100%;
+    max-width: 300px;
+  }
+  .community-react-aria-css-colorslider-track {
+    background:
+      var(--react-aria-css-colorslider-gradient, transparent),
+      repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 50% / 16px 16px;
+  }
+  .community-react-aria-css-colorslider[data-orientation="horizontal"] .community-react-aria-css-colorslider-track {
+    height: calc(var(--spacing) * 6);
+  }
+  .community-react-aria-css-colorslider[data-orientation="horizontal"] .community-react-aria-css-colorslider-thumb {
+    left: var(--react-aria-css-colorslider-position, 0%);
+    top: 50%;
+  }
+  .community-react-aria-css-colorslider[data-orientation="vertical"] {
+    display: block;
+    width: fit-content;
+    height: 200px;
+  }
+  .community-react-aria-css-colorslider[data-orientation="vertical"] .community-react-aria-css-colorslider-label,
+  .community-react-aria-css-colorslider[data-orientation="vertical"] .community-react-aria-css-colorslider-output {
+    display: none;
+  }
+  .community-react-aria-css-colorslider[data-orientation="vertical"] .community-react-aria-css-colorslider-track {
+    width: calc(var(--spacing) * 6);
+    height: 100%;
+  }
+  .community-react-aria-css-colorslider[data-orientation="vertical"] .community-react-aria-css-colorslider-thumb {
+    left: 50%;
+    top: calc(100% - var(--react-aria-css-colorslider-position, 0%));
+  }
+  .community-react-aria-css-colorslider[data-disabled] .community-react-aria-css-colorslider-track {
+    background: var(--muted-foreground) !important;
+  }
+source:
+  registry: "@react-aria"
+  item: css-colorslider
+  url: https://react-aria.adobe.com/registry/css-colorslider.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

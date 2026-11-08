@@ -1,0 +1,23 @@
+<%
+  event_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :starts_on, :ends_on, :due_on, :reminder_on
+    def self.name = "Event"
+  end
+  event = event_class.new(starts_on: nil, ends_on: Date.new(2026, 11, 8), due_on: Date.new(2026, 12, 1), reminder_on: Date.new(2026, 10, 1))
+  event.errors.add(:reminder_on, "must be in the future")
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: event, as: :event, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-datefield") do |f| %>
+      <%= f.date_field :starts_on, label: "Event date", hint: "Empty, type to fill." %>
+      <%= f.date_field :ends_on, label: "Ends on" %>
+    <% end %>
+  </div>
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: event, as: :event, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-datefield") do |f| %>
+      <%= f.date_field :due_on, label: "Due on", disabled: true %>
+      <%= f.date_field :reminder_on, label: "Reminder", invalid: true %>
+    <% end %>
+  </div>
+</div>

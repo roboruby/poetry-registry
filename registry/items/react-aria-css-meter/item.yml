@@ -1,0 +1,69 @@
+name: react-aria-css-meter
+type: registry:component
+title: React Aria Meter
+description: Poetry's meter after React Aria's CSS Meter, label and value over a rounded inset track whose fill turns from success to warning to destructive as it fills.
+registryDependencies:
+  - react-aria-css-form
+  - react-aria-css-checkboxgroup
+docs: >-
+  Call react_aria_css_meter(value: 25, label: "Storage space"); min: and max:
+  set the range (0 to 100 by default), value_text: replaces the percentage
+  readout ("46 of 50 GB") and show_value: false hides it. The fill is the
+  theme's success token under 70 percent of the range, warning under 90 and
+  destructive from 90 up; the level is computed on the server and rides the
+  root as data-level. Underneath it is poetry_meter, so role=meter and the
+  aria-value attributes are Poetry's.
+css: |
+  /* Adapted from React Aria's css-meter (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. Poetry's meter through its
+     data-slot parts, scoped to the react-aria-css-meter wrapper. */
+  [data-slot="react-aria-css-meter"] {
+    --react-aria-css-meter-fill: var(--success);
+  }
+  [data-slot="react-aria-css-meter"][data-level="medium"] {
+    --react-aria-css-meter-fill: var(--warning);
+  }
+  [data-slot="react-aria-css-meter"][data-level="high"] {
+    --react-aria-css-meter-fill: var(--destructive);
+  }
+  [data-slot="react-aria-css-meter"] [data-slot="meter"] {
+    row-gap: var(--spacing);
+    column-gap: calc(var(--spacing) * 3);
+  }
+  [data-slot="react-aria-css-meter"] [data-slot="meter-value"] {
+    color: var(--foreground);
+  }
+  [data-slot="react-aria-css-meter"] [data-slot="meter-track"] {
+    align-items: flex-start;
+    height: calc(var(--spacing) * 2 + 2px);
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: var(--muted);
+    box-shadow:
+      inset 0 0 0 0.5px var(--border),
+      inset 0 1px 3px rgb(0 0 0 / 0.15);
+    forced-color-adjust: none;
+  }
+  [data-slot="react-aria-css-meter"] [data-slot="meter-indicator"] {
+    height: calc(100% - 2px);
+    margin: 1px 0 0 1px;
+    border-radius: inherit;
+    background: var(--react-aria-css-meter-fill);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 0 color-mix(in oklch, var(--react-aria-css-meter-fill) 70%, black),
+      0 0 0 1px var(--react-aria-css-meter-fill);
+  }
+  @media (forced-colors: active) {
+    [data-slot="react-aria-css-meter"] [data-slot="meter-indicator"] {
+      box-shadow: none;
+      background: Highlight;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-meter
+  url: https://react-aria.adobe.com/registry/css-meter.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
