@@ -1,0 +1,194 @@
+name: react-aria-css-menu
+type: registry:style
+title: React Aria menu
+description: A restyle of Poetry's dropdown menu after React Aria's CSS Menu, with a solid hairline panel and soft drop shadow, full-width section headers, a check column, a filled focus row, boxed shortcut keys and a 200ms slide from the trigger.
+restyles: dropdown-menu
+docs: >-
+  A restyle of poetry_dropdown_menu. The panel and every submenu portal to
+  body while open, so the scope class must sit on html or body (the whole
+  app), or on each panel through content_class: "react-aria-css-menu" on the
+  menu and on every with_sub. Sections are with_group blocks that open with a
+  with_label, which becomes the full-width header; a group holding checkbox or
+  radio items indents its plain items to the check column. The panel sizes to
+  its content (at least 150px and the trigger's width). Slots, options,
+  keyboard and behaviour stay Poetry's.
+css: |
+  /* Adapted from React Aria's CSS Menu (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of
+     poetry_dropdown_menu through its data-slot seam, scoped to
+     .react-aria-css-menu (on an ancestor of body, or on each panel via
+     content_class). The panel frame is React Aria's Popover with the
+     menu's zero padding, carried here because the dropdown's panel is not
+     a poetry_popover. theme.css is not ported: its colours map to tokens. */
+
+  /* The panel: root menu and submenus. */
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu,
+      .react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu) {
+    --community-react-aria-css-menu-x: 0px;
+    --community-react-aria-css-menu-y: 0px;
+    --community-react-aria-css-menu-slide-x: 0px;
+    --community-react-aria-css-menu-slide-y: 0px;
+    @apply rounded-lg border border-border bg-popover p-0 text-sm text-popover-foreground shadow-none;
+    width: max-content;
+    min-width: max(150px, var(--anchor-width, 0px));
+    filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.12));
+    backdrop-filter: none;
+    animation: none;
+    transition: opacity 200ms, translate 200ms;
+    translate: var(--community-react-aria-css-menu-x) var(--community-react-aria-css-menu-y);
+  }
+  .dark :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu,
+      .react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu) {
+    filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.5));
+  }
+  /* The translucent theme layer's frosted backdrop: React Aria's panel is solid. */
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu,
+      .react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu)::before {
+    display: none;
+  }
+  /* React Aria sits the menu 8px off its trigger (Poetry's side_offset is 4)
+     and slides it in from 8px closer; a submenu overlaps its row by 2px and
+     rises 4px so its first item lines up with the row. */
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu)[data-side="bottom"] {
+    --community-react-aria-css-menu-y: 4px;
+    --community-react-aria-css-menu-slide-y: -8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu)[data-side="top"] {
+    --community-react-aria-css-menu-y: -4px;
+    --community-react-aria-css-menu-slide-y: 8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu)[data-side="right"] {
+    --community-react-aria-css-menu-x: 4px;
+    --community-react-aria-css-menu-slide-x: -8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu)[data-side="left"] {
+    --community-react-aria-css-menu-x: -4px;
+    --community-react-aria-css-menu-slide-x: 8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu)[data-side="right"] {
+    --community-react-aria-css-menu-x: -2px;
+    --community-react-aria-css-menu-y: -4px;
+    --community-react-aria-css-menu-slide-x: -8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu)[data-side="left"] {
+    --community-react-aria-css-menu-x: 2px;
+    --community-react-aria-css-menu-y: -4px;
+    --community-react-aria-css-menu-slide-x: 8px;
+  }
+  :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu,
+      .react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu):is([data-starting-style], [data-closed]) {
+    opacity: 0;
+    translate: calc(var(--community-react-aria-css-menu-x) + var(--community-react-aria-css-menu-slide-x))
+               calc(var(--community-react-aria-css-menu-y) + var(--community-react-aria-css-menu-slide-y));
+  }
+
+  /* Rows: items, checkbox and radio items, submenu rows. */
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
+    @apply mx-1 gap-0 rounded-sm px-3 py-1.5 text-sm text-popover-foreground opacity-100;
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) svg {
+    color: currentColor;
+  }
+  /* The check column: 12px start plus a 24px column holding the indicator. */
+  .react-aria-css-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]),
+  .react-aria-css-menu :is([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]):has(> :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-group"]))
+      > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"]) {
+    padding-inline-start: calc(var(--spacing) * 9);
+  }
+  .react-aria-css-menu [data-slot$="-item-indicator"] {
+    @apply size-4;
+    inset-inline-start: calc(var(--spacing) * 3);
+  }
+  .react-aria-css-menu [data-slot="dropdown-menu-checkbox-item-indicator"] svg {
+    stroke-width: 3px;
+  }
+  /* A section's first row sits 4px below its header, its last 4px above the next. */
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub"]):first-child,
+  .react-aria-css-menu [data-slot="dropdown-menu-label"] + :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-sub"]) {
+    margin-top: var(--spacing);
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub"]):last-child {
+    margin-bottom: var(--spacing);
+  }
+  /* Pressed or open rows take the hover wash; the focused row (hover moves
+     focus in Poetry's menus) fills with the primary colour. */
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]):active,
+  .react-aria-css-menu [data-slot="dropdown-menu-sub-trigger"][aria-expanded="true"] {
+    @apply bg-foreground/7 text-popover-foreground;
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]:not([aria-expanded="true"])):is(:focus, [data-highlighted]) {
+    @apply bg-primary text-primary-foreground;
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"])[data-disabled] {
+    @apply bg-transparent text-muted-foreground/60;
+  }
+  .react-aria-css-menu [data-slot="dropdown-menu-sub-trigger"] svg {
+    margin-inline-start: auto;
+  }
+
+  /* Keyboard shortcuts: a small key cap at the row's end. */
+  .react-aria-css-menu [data-slot="dropdown-menu-shortcut"] {
+    @apply ms-auto rounded-sm bg-foreground/7 px-1 text-xs tracking-normal;
+    color: inherit;
+    text-align: end;
+    border: 0.5px solid color-mix(in oklab, var(--foreground) 15%, transparent);
+  }
+  .react-aria-css-menu :has(> [data-slot="dropdown-menu-shortcut"]) {
+    column-gap: calc(var(--spacing) * 4);
+  }
+  .react-aria-css-menu :is(:focus, [data-highlighted]) > [data-slot="dropdown-menu-shortcut"] {
+    @apply bg-primary-foreground/10;
+    border-color: color-mix(in oklab, var(--primary-foreground) 20%, transparent);
+  }
+
+  /* Section headers: full width, small and bold, on a muted band between hairlines. */
+  .react-aria-css-menu [data-slot="dropdown-menu-label"] {
+    @apply mx-0 bg-muted px-3 py-1 text-xs font-semibold text-popover-foreground select-none;
+    border-block: 0.5px solid var(--border);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -4px 8px color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .dark .react-aria-css-menu [data-slot="dropdown-menu-label"] {
+    box-shadow: inset 0 4px 8px color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) > [data-slot="dropdown-menu-group"]:first-child > [data-slot="dropdown-menu-label"]:first-child,
+  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).react-aria-css-menu > [data-slot="dropdown-menu-group"]:first-child > [data-slot="dropdown-menu-label"]:first-child,
+  .react-aria-css-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) > [data-slot="dropdown-menu-label"]:first-child,
+  :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).react-aria-css-menu > [data-slot="dropdown-menu-label"]:first-child {
+    margin-top: -0.5px;
+  }
+
+  /* Separators: a hairline inset 8px, with 4px around it next to rows. */
+  .react-aria-css-menu [data-slot="dropdown-menu-separator"] {
+    @apply bg-transparent;
+    height: auto;
+    margin: 0 calc(var(--spacing) * 2);
+    border-top: 0.5px solid var(--border);
+  }
+  .react-aria-css-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-sub"]) + [data-slot="dropdown-menu-separator"] {
+    margin-top: var(--spacing);
+  }
+  .react-aria-css-menu [data-slot="dropdown-menu-separator"]:has(+ :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-sub"])) {
+    margin-bottom: var(--spacing);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.react-aria-css-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-css-menu,
+        .react-aria-css-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-css-menu) {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-menu
+  url: https://react-aria.adobe.com/registry/css-menu.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

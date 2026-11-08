@@ -1,0 +1,51 @@
+name: react-aria-css-colorarea
+type: registry:component
+title: Color area
+description: A square colour picker painted with every saturation and brightness of one hue, with a thumb you drag or move with the keys.
+traits:
+  - gradient
+registryDependencies:
+  - react-aria-css-colorthumb
+docs: >-
+  Pass value: (#rgb, #rrggbb, rgb(), hsl() or hsb(); there is no default
+  colour) and color_space: :hsb (saturation across, brightness up, the
+  default) or :hsl (saturation by lightness). The thumb is the
+  react-aria-css-colorthumb item, holding two range inputs: arrows step 1,
+  Shift with an arrow, Page Up/Down and Home/End step 10. x_name: and y_name:
+  submit the two channels (0 to 100) with a form; disabled: greys it out.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/react_aria_css_colorarea_controller.js
+  (poetry:add adds it to config/controllers_manifest.json; a running server
+  restarts). It dispatches community--react-aria-css-colorarea:change while
+  the value moves and :change-end when a drag or key press settles; detail
+  carries hue, x, y, saturation, brightness or lightness, value (hsb(...) or
+  hsl(...)) and hex.
+css: |
+  /* Adapted from React Aria's css-colorarea (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The white-to-black ramps are
+     colour math over the hue, not theme colours. */
+  .community-react-aria-css-colorarea {
+    background:
+      linear-gradient(to top, black, transparent),
+      linear-gradient(to right, white, transparent),
+      hsl(var(--react-aria-css-colorarea-hue, 0) 100% 50%);
+  }
+  .community-react-aria-css-colorarea[data-space="hsl"] {
+    background:
+      linear-gradient(to bottom, white, transparent 50%, transparent 50%, black),
+      linear-gradient(to right, hsl(var(--react-aria-css-colorarea-hue, 0) 0% 50%), hsl(var(--react-aria-css-colorarea-hue, 0) 100% 50%));
+  }
+  .community-react-aria-css-colorarea[data-disabled] {
+    background: var(--muted-foreground) !important;
+  }
+  .community-react-aria-css-colorarea-thumb {
+    left: var(--react-aria-css-colorarea-x, 0%);
+    top: var(--react-aria-css-colorarea-y, 0%);
+  }
+source:
+  registry: "@react-aria"
+  item: css-colorarea
+  url: https://react-aria.adobe.com/registry/css-colorarea.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
