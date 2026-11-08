@@ -1,0 +1,150 @@
+{
+  "name": "mapcn-map",
+  "type": "registry:component",
+  "title": "Map",
+  "description": "A MapLibre GL map that fills its box, follows the page's light or dark theme with OpenFreeMap styles, and is the base the other mapcn parts draw on.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "50685ac5cff5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@mapcn",
+      "item": "map",
+      "url": "https://mapcn.dev/r/map.json",
+      "repository": "https://github.com/anmolsaini16/mapcn",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Anmoldeep Singh"
+    },
+    "screenshot": {
+      "path": "screenshots/mapcn-map.webp",
+      "width": 1344,
+      "height": 1560
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= mapcn_map(center: [-74.006, 40.7128], zoom: 11, label: \"New York City\", class: \"h-[420px] rounded-xl border\") %>\n  <div class=\"grid w-full min-w-0 gap-6 sm:grid-cols-2\">\n    <%= mapcn_map(center: [-0.1276, 51.5072], zoom: 12, pitch: 45, bearing: -17, theme: :dark, label: \"London, tilted, in the dark style\", class: \"h-72 rounded-xl border\") %>\n    <%= mapcn_map(blank: true, projection: :globe, zoom: 1.2, center: [10, 25], label: \"A blank globe\", class: \"h-72 rounded-xl border\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "mapcn_map",
+      "options": [
+        {
+          "name": "bearing",
+          "type": "float",
+          "default": 0.0,
+          "description": "Rotation in degrees."
+        },
+        {
+          "name": "blank",
+          "type": "boolean",
+          "default": false,
+          "description": "No basemap: a transparent canvas for your own layers (a tinted sphere on a globe). Ignored when styles: is given."
+        },
+        {
+          "name": "center",
+          "type": null,
+          "default": [
+            0,
+            0
+          ],
+          "description": "[longitude, latitude] the map opens on."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "What the map shows, for a screen reader; \"Map\" by default."
+        },
+        {
+          "name": "library",
+          "type": "string",
+          "default": "https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.mjs",
+          "description": "Where MapLibre GL's ES module is imported from: a URL, or a bare specifier the host's importmap pins (\"maplibre-gl\")."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the loader over the map, for data still on its way."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "default": {},
+          "description": "Further MapLibre MapOptions, with MapLibre's camelCase keys."
+        },
+        {
+          "name": "pitch",
+          "type": "float",
+          "default": 0.0,
+          "description": "Tilt in degrees."
+        },
+        {
+          "name": "projection",
+          "type": "symbol",
+          "variants": [
+            null,
+            "mercator",
+            "globe"
+          ],
+          "description": "mercator (the default) or globe."
+        },
+        {
+          "name": "styles",
+          "type": null,
+          "default": {},
+          "description": "{ light:, dark: }, each a MapLibre style URL or style hash; OpenFreeMap by default."
+        },
+        {
+          "name": "stylesheet",
+          "type": null,
+          "default": "https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css",
+          "description": "MapLibre's stylesheet, linked once per page; false when the host links it itself."
+        },
+        {
+          "name": "theme",
+          "type": "symbol",
+          "variants": [
+            null,
+            "light",
+            "dark"
+          ],
+          "description": "light or dark; by default the .dark class on <html> (not the system preference)."
+        },
+        {
+          "name": "zoom",
+          "type": "float",
+          "default": 0.0,
+          "description": "The zoom level the map opens at."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The map fills its box: give the root a height (class: \"h-96\" or an aspect ratio) or a parent with one.",
+        "center: is [longitude, latitude]. styles: { light:, dark: } takes MapLibre style URLs or style hashes; blank: true draws no basemap, for your own layers.",
+        "Extra MapLibre options (minZoom, maxBounds, interactive, ...) go in options: with MapLibre's camelCase keys."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/mapcn_map/component.html.erb",
+      "target": "app/components/community/mapcn_map/component.html.erb"
+    },
+    {
+      "path": "app/components/community/mapcn_map/component.rb",
+      "target": "app/components/community/mapcn_map/component.rb"
+    },
+    {
+      "path": "app/components/community/mapcn_map/preview.rb",
+      "target": "app/components/community/mapcn_map/preview.rb"
+    },
+    {
+      "path": "app/components/community/mapcn_map/style.rb",
+      "target": "app/components/community/mapcn_map/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/mapcn_map_controller.js",
+      "target": "app/javascript/controllers/community/mapcn_map_controller.js"
+    }
+  ],
+  "docs": "mapcn_map(center: [-74.006, 40.7128], zoom: 11, class: \"h-96\") { parts }. The map fills its box, so give it a height. Options: center: [lng, lat], zoom:, bearing:, pitch:, theme: (light or dark; by default the page's .dark class on <html>; the system preference is not read), styles: { light:, dark: } (MapLibre style URLs or hashes; OpenFreeMap positron and dark by default), blank: true (no basemap, for your own layers), projection: :globe, options: { minZoom: 2, ... } (further MapLibre MapOptions, camelCase), loading: true (keeps the loader up), label:, library: and stylesheet: (see below). The Stimulus controller community--mapcn-map (app/javascript/controllers/community/mapcn_map_controller.js; poetry:add adds it to config/controllers_manifest.json) loads MapLibre GL 6 as an ES module from library: (jsDelivr, maplibre-gl@6.15.0, by default; pin \"maplibre-gl\" in config/importmap.rb and pass library: \"maplibre-gl\" to serve it yourself) and links MapLibre's stylesheet from stylesheet: once per page (false when the layout links it). Content Security Policy must allow that script and stylesheet, the tiles at tiles.openfreemap.org, and a blob: worker. For items built on this one: inside the block, a part's controller gets the map with `import { whenMap } from \"controllers/community/mapcn_map_controller\"` and `const { map, maplibregl } = await whenMap(this.element)`, or listens on the root for community--mapcn-map:load, :style-load (after every style load, theme swaps included: re-add sources and layers there), :move ({ viewport }) and :error. The controller also answers getMap(), whenReady() and isLoaded(). Writing the center, zoom, bearing or pitch value (a morph does) jumps the map there."
+}
