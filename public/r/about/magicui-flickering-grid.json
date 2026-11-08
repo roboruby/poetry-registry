@@ -1,0 +1,105 @@
+{
+  "name": "magicui-flickering-grid",
+  "type": "registry:component",
+  "title": "Flickering grid",
+  "description": "A field of small squares on a canvas that flicker to new opacities, as a background that fills its parent.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "b94bf7c7d42f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "flickering-grid",
+      "url": "https://magicui.design/r/flickering-grid",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-flickering-grid.webp",
+      "width": 1344,
+      "height": 1528
+    },
+    "demo": "<div class=\"flex w-full flex-col gap-8\">\n  <div class=\"relative flex h-[300px] w-full items-center justify-center overflow-hidden rounded-lg border bg-background\">\n    <%= magicui_flickering_grid(square_size: 4, grid_gap: 6, flicker_chance: 0.3, max_opacity: 0.5,\n          class: \"absolute inset-0 [mask-image:radial-gradient(450px_circle_at_center,white,transparent)]\") %>\n    <h2 class=\"relative z-10 text-2xl font-semibold tracking-tight\">Flickering grid</h2>\n  </div>\n  <div class=\"relative flex h-48 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border bg-background p-6 text-center\">\n    <%= magicui_flickering_grid(class: \"absolute inset-0\") %>\n    <h3 class=\"relative z-10 text-xl font-semibold tracking-tight\">The defaults</h3>\n    <p class=\"relative z-10 text-muted-foreground\">Four pixel squares, six pixels apart, up to 30 percent opaque.</p>\n  </div>\n  <div class=\"relative h-40 w-full overflow-hidden rounded-lg border bg-background\">\n    <%= magicui_flickering_grid(square_size: 8, grid_gap: 4, flicker_chance: 0.6, max_opacity: 0.8, color: \"var(--primary)\",\n          class: \"absolute inset-0 [mask-image:linear-gradient(to_bottom,white,transparent)]\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_flickering_grid",
+      "options": [
+        {
+          "name": "color",
+          "type": "string",
+          "description": "Any CSS color for the squares; the text color when left out."
+        },
+        {
+          "name": "flicker_chance",
+          "type": "float",
+          "default": 0.3,
+          "description": "How likely a square is to change in a second, from 0 to 1 and beyond."
+        },
+        {
+          "name": "grid_gap",
+          "type": "float",
+          "default": 6,
+          "description": "The gap between squares, in pixels."
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "description": "A fixed height in pixels; the parent's height when left out."
+        },
+        {
+          "name": "max_opacity",
+          "type": "float",
+          "default": 0.3,
+          "description": "The most opaque a square gets, from 0 to 1."
+        },
+        {
+          "name": "square_size",
+          "type": "float",
+          "default": 4,
+          "description": "A square's side, in pixels."
+        },
+        {
+          "name": "width",
+          "type": "integer",
+          "description": "A fixed width in pixels; the parent's width when left out."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Decoration: it fills the width and height of its parent, so give the parent a size, and position: relative if the content sits over it.",
+        "The squares take the text color; set it with a text-* class or color:. Shape it with class: (a mask-image fade, inset, height)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_flickering_grid/component.html.erb",
+      "target": "app/components/community/magicui_flickering_grid/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_flickering_grid/component.rb",
+      "target": "app/components/community/magicui_flickering_grid/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_flickering_grid/preview.rb",
+      "target": "app/components/community/magicui_flickering_grid/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_flickering_grid/style.rb",
+      "target": "app/components/community/magicui_flickering_grid/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_flickering_grid_controller.js",
+      "target": "app/javascript/controllers/community/magicui_flickering_grid_controller.js"
+    }
+  ],
+  "docs": "Put it in a parent with a size (and overflow-hidden); it fills that box behind the content, which takes relative or z-10 to stay on top. Shape it with class: (a mask-image fade, inset, height) and recolor the squares with a text-* class or color:. square_size:, grid_gap:, flicker_chance: and max_opacity: are the original's props. Includes a Stimulus controller at app/javascript/controllers/community/magicui_flickering_grid_controller.js, built on poetry-motion's canvas pattern: it is paused off screen and draws one still frame for visitors who ask for reduced motion. poetry:add adds the controller to config/controllers_manifest.json. Needs poetry-motion."
+}

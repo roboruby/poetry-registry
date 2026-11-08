@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-border-beam",
+  "type": "registry:component",
+  "title": "Border beam",
+  "description": "An animated beam of light that travels along the border of its container.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_border_beam/component.html.erb",
+      "target": "app/components/community/magicui_border_beam/component.html.erb",
+      "content": "<%= element_tag(:div, \"\", **root_attributes(\"style\" => ring_style, \"aria-hidden\" => \"true\")) do %>\n  <%= element_tag(:div, \"\", \"data-slot\" => \"magicui-border-beam-dot\", \"class\" => css(:dot), \"style\" => dot_style) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_border_beam/component.rb",
+      "target": "app/components/community/magicui_border_beam/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBorderBeam\n    # An animated beam of light that travels along the border of its\n    # container. A masked overlay shows only the border ring; a gradient dot\n    # rides a CSS offset-path around it. Decorative and inert to pointers.\n    #\n    # Adapted from Magic UI's border-beam (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Inside a rounded card\n    #   <div class=\"relative rounded-xl border\"><%= magicui_border_beam(size: 120) %></div>\n    class Component < Poetry::Core::Component\n      helper :magicui_border_beam\n\n      AGENT_RULES = [\n        \"Place inside a relatively positioned container with rounded corners; the beam follows the container's radius.\",\n        \"size: is the beam's length in px, duration: and delay: are seconds, border_width: is px; initial_offset: is 0 to 100.\"\n      ].freeze\n\n      option :size, :integer, default: 50, doc: \"Beam size in px.\"\n      option :duration, :float, default: 6, doc: \"Seconds per lap.\"\n      option :delay, :float, default: 0, doc: \"Seconds the animation starts ahead by.\"\n      option :color_from, :string, default: \"var(--chart-1)\", doc: \"Gradient head color, any CSS color.\"\n      option :color_to, :string, default: \"var(--chart-4)\", doc: \"Gradient middle color, any CSS color.\"\n      option :reverse, :boolean, default: false, doc: \"Travel the opposite way.\"\n      option :initial_offset, :float, default: 0, doc: \"Start position, 0 to 100.\"\n      option :border_width, :float, default: 1, doc: \"Ring width in px.\"\n\n      part \"magicui-border-beam\", \"The masked ring overlay\"\n      part \"magicui-border-beam-dot\", \"The traveling gradient\"\n\n      private\n\n      def ring_style = \"--border-beam-width: #{border_width}px\"\n\n      def dot_style\n        from, to = reverse ? [ 100 - initial_offset, -initial_offset ] : [ initial_offset, 100 + initial_offset ]\n        \"width: #{size}px; offset-path: rect(0 auto auto 0 round #{size}px); \" \\\n          \"--color-from: #{color_from}; --color-to: #{color_to}; \" \\\n          \"--beam-from: #{from}%; --beam-to: #{to}%; --beam-duration: #{duration}s; --beam-delay: -#{delay}s\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_border_beam/preview.rb",
+      "target": "app/components/community/magicui_border_beam/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBorderBeam\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(size: 100)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_border_beam/style.rb",
+      "target": "app/components/community/magicui_border_beam/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBorderBeam\n    # Style dictionary: the masked border ring and the gradient dot.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 rounded-[inherit] border-(length:--border-beam-width) border-transparent mask-[linear-gradient(transparent,transparent),linear-gradient(#000,#000)] mask-intersect [mask-clip:padding-box,border-box]\"\n\n      element :dot, \"community-magicui-border-beam-dot absolute aspect-square bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it inside a relatively positioned container with rounded corners; it fills the container and follows its radius. Options: size:, duration:, delay:, color_from:, color_to:, reverse:, initial_offset:, border_width:. The colors default to the theme's chart-1 and chart-4 and take any CSS color (the original's are #ffaa40 and #9c40ff). The beam holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's border-beam (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-border-beam-travel {\n  from { offset-distance: var(--beam-from); }\n  to { offset-distance: var(--beam-to); }\n}\n.community-magicui-border-beam-dot {\n  offset-distance: var(--beam-from);\n  animation: community-magicui-border-beam-travel var(--beam-duration) linear var(--beam-delay) infinite;\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-magicui-border-beam-dot { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "border-beam",
+      "url": "https://magicui.design/r/border-beam",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c04459198c03"
+  }
+}

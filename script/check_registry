@@ -94,6 +94,14 @@ items.each do |item|
     if target.end_with?(".rb", ".erb") && source && !file["content"].include?("Adapted from")
       fail.(name, "#{target}: a port's Ruby names its origin (\"Adapted from\")") if target.end_with?("component.rb")
     end
+    # An option's default is never a raw colour: tokens are the default and the option takes any
+    # CSS colour. Instance ids come from poetry_instance_id, stable across a morph; object_id is not.
+    if target.end_with?(".rb")
+      if file["content"].match?(/default:\s*"(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()/)
+        fail.(name, "#{target}: an option's default is a raw colour; default to tokens and let the option take any CSS colour")
+      end
+      fail.(name, "#{target}: an id from object_id; use poetry_instance_id") if file["content"].include?("object_id")
+    end
   end
 
   # What a site shows of the item, kept beside it (about/<name>.json):

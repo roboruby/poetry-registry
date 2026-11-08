@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-animated-gradient-text",
+  "type": "registry:component",
+  "title": "Animated gradient text",
+  "description": "Inline text filled with a gradient that slides endlessly between two colors.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_animated_gradient_text/component.html.erb",
+      "target": "app/components/community/magicui_animated_gradient_text/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %><%= content %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_gradient_text/component.rb",
+      "target": "app/components/community/magicui_animated_gradient_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedGradientText\n    # Inline text filled with a gradient that slides between two colors\n    # and back, so a word or phrase shimmers inside a sentence or badge.\n    # The gradient is a clipped background; the text stays real text.\n    #\n    # Adapted from Magic UI's animated-gradient-text (MIT, Copyright (c)\n    # Magic UI), https://github.com/magicuidesign/magicui. The original's\n    # orange and purple become the theme's chart ramp (chart-1 to chart-4,\n    # two tones that never coincide, where primary and accent-foreground\n    # are one color in the default theme); the two options take any CSS\n    # color, the original's hex included.\n    #\n    # @example A highlighted phrase\n    #   <%= magicui_animated_gradient_text { \"Introducing Poetry\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_animated_gradient_text\n\n      AGENT_RULES = [\n        \"Wrap a short phrase; the gradient is the text fill, so keep it to a few words.\",\n        \"color_from: and color_to: take any CSS color and default to the theme's chart-1 and chart-4; pick two that differ in every theme. speed: higher is faster (the gradient also widens).\"\n      ].freeze\n\n      option :speed, :float, default: 1.0, doc: \"Scales the background size; higher slides faster.\"\n      option :color_from, :string, default: \"var(--chart-1)\", doc: \"The gradient's start and end color, any CSS color.\"\n      option :color_to, :string, default: \"var(--chart-4)\", doc: \"The gradient's middle color, any CSS color.\"\n\n      part \"magicui-animated-gradient-text\", \"The inline text span with the sliding gradient fill\"\n\n      def root_attributes\n        super(\"style\" => \"--bg-size: #{(speed.to_f * 300).round(2).to_s.sub(/\\.0\\z/, \"\")}%; --color-from: #{color_from}; --color-to: #{color_to}\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_gradient_text/preview.rb",
+      "target": "app/components/community/magicui_animated_gradient_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedGradientText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Introducing Poetry\" }\n      def fast = render_component(speed: 2, color_from: \"#ffaa40\", color_to: \"#9c40ff\") { \"Ship faster\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_gradient_text/style.rb",
+      "target": "app/components/community/magicui_animated_gradient_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedGradientText\n    # Style dictionary: a clipped, transparent-text gradient three times\n    # the width of the text that slides along it.\n    class Style < Poetry::Core::Style\n      base \"inline bg-linear-to-r from-(--color-from) via-(--color-to) to-(--color-from) bg-size-[var(--bg-size)_100%] bg-clip-text text-transparent animate-[community-magicui-animated-gradient-text-slide_8s_linear_infinite] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap a phrase in it: magicui_animated_gradient_text { \"Introducing Poetry\" }. speed: scales the slide (higher is faster), color_from: and color_to: take any CSS color and default to the theme's chart-1 and chart-4 (the original's orange and purple are #ffaa40 and #9c40ff). The gradient holds still under reduced motion.",
+  "css": "/* Adapted from Magic UI's animated-gradient-text (MIT, Copyright (c) Magic\n   UI), https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-animated-gradient-text-slide {\n  to { background-position: var(--bg-size, 300%) 0; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "animated-gradient-text",
+      "url": "https://magicui.design/r/animated-gradient-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "214a019b6fa3"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "magicui-animated-list",
+  "type": "registry:component",
+  "title": "Animated list",
+  "description": "A list that reveals its items one at a time, a delay apart, each new one springing in on top and pushing the rest down.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "3ca016194efb",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "animated-list",
+      "url": "https://magicui.design/r/animated-list",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-animated-list.webp",
+      "width": 1344,
+      "height": 1096
+    },
+    "demo": "<% notifications = [\n     { name: \"Payment received\", time: \"15m ago\", icon: :banknote, tone: \"bg-success\" },\n     { name: \"User signed up\", time: \"10m ago\", icon: :\"user-plus\", tone: \"bg-warning\" },\n     { name: \"New message\", time: \"5m ago\", icon: :\"message-circle\", tone: \"bg-destructive\" },\n     { name: \"New event\", time: \"2m ago\", icon: :newspaper, tone: \"bg-info\" }\n   ] * 10 %>\n<div class=\"relative flex h-125 w-full flex-col overflow-hidden p-2\">\n  <%= magicui_animated_list(id: \"notifications\") do |list| %>\n    <% notifications.each_with_index do |notification, index| %>\n      <% list.with_item(id: \"notification-#{index + 1}\") do %>\n        <figure class=\"relative mx-auto w-full max-w-100 cursor-pointer overflow-hidden rounded-2xl bg-card p-4 text-card-foreground shadow-md ring-1 ring-foreground/5 transition-all duration-200 ease-in-out hover:scale-[103%]\">\n          <div class=\"flex flex-row items-center gap-3\">\n            <div class=\"<%= class_names(\"flex size-10 shrink-0 items-center justify-center rounded-2xl text-background\", notification[:tone]) %>\">\n              <%= poetry_icon(name: notification[:icon], class: \"size-5\") %>\n            </div>\n            <div class=\"flex flex-col overflow-hidden\">\n              <figcaption class=\"flex flex-row items-center whitespace-pre text-lg font-medium\">\n                <span class=\"text-sm sm:text-lg\"><%= notification[:name] %></span>\n                <span class=\"mx-1\">·</span>\n                <span class=\"text-xs text-muted-foreground\"><%= notification[:time] %></span>\n              </figcaption>\n              <p class=\"text-sm font-normal text-muted-foreground\">Magic UI</p>\n            </div>\n          </div>\n        </figure>\n      <% end %>\n    <% end %>\n  <% end %>\n  <div class=\"pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-background\"></div>\n</div>",
+    "component": {
+      "helper": "magicui_animated_list",
+      "options": [
+        {
+          "name": "delay",
+          "type": "integer",
+          "default": 1000,
+          "description": "Milliseconds between one item's arrival and the next."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One item of the list, as the block. Declare them in the order they arrive; the list shows the last on top. id: names the item (the React key), so a Turbo Stream can replace or remove it and a morph keeps it.",
+          "setter_args": {
+            "item": 0
+          },
+          "setter_kwargs": {
+            "item": [
+              "id"
+            ]
+          },
+          "yieldless": [
+            "item"
+          ],
+          "required_content": {
+            "item": "the item's content"
+          }
+        }
+      ],
+      "agent_rules": [
+        "Declare the items in the order they arrive: the first with_item shows at once at the bottom, each later one a delay: after the last, on top.",
+        "It plays once per page load, so keep the total (items x delay) to what a visitor will watch.",
+        "For live items give the list an id: and turbo_stream.prepend one element to it (poetry_animated_list animates it in); give each with_item an id: so a stream can remove it and a morph keeps it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_animated_list/component.html.erb",
+      "target": "app/components/community/magicui_animated_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_list/component.rb",
+      "target": "app/components/community/magicui_animated_list/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_list/preview.rb",
+      "target": "app/components/community/magicui_animated_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_list/style.rb",
+      "target": "app/components/community/magicui_animated_list/style.rb"
+    }
+  ],
+  "docs": "Declare the items in the order they arrive: magicui_animated_list(delay: 1000) { |list| list.with_item(id: \"event-1\") { ... } }. The first shows at once, each later one delay: milliseconds after the last, on top, so the finished list reads newest first; the server renders that finished list. The sequence is a CSS keyframe from this item's stylesheet, eased by the original's spring and played once per page load; reduced motion (or data-motion=\"reduce\" on html) shows the finished list at once. The list is a poetry_animated_list (poetry-motion), so with an id: on the list a turbo_stream.prepend of one new element (give it w-full) animates in, and a turbo_stream.remove of an item's id: animates out. Space the items with the --magicui-animated-list-gap variable (1rem), and give a long feed a parent with a fixed height and overflow-hidden."
+}

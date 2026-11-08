@@ -1,0 +1,171 @@
+{
+  "name": "magicui-animated-beam",
+  "type": "registry:component",
+  "title": "Animated beam",
+  "description": "A beam of light that runs along a faint curved line between two elements, for showing how integrations connect.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bd18fbccca7b",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "animated-beam",
+      "url": "https://magicui.design/r/animated-beam",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated",
+      "gradient"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-animated-beam.webp",
+      "width": 1344,
+      "height": 1432
+    },
+    "demo": "<% node = lambda do |id, icon, label, size = \"size-12\"|\n     content_tag(:div, poetry_icon(name: icon, label: label, class: \"size-full\"), id: id,\n                 class: \"z-10 flex #{size} items-center justify-center rounded-full border-2 bg-background p-3 shadow-[0_0_20px_-12px_var(--color-foreground)]\")\n   end %>\n<div class=\"flex w-full flex-col gap-10\">\n  <div class=\"relative flex h-[500px] w-full items-center justify-center overflow-hidden p-10\">\n    <div class=\"flex size-full max-h-[200px] max-w-lg flex-col items-stretch justify-between gap-10\">\n      <div class=\"flex flex-row items-center justify-between\">\n        <%= node.call(\"beam-demo-drive\", :\"hard-drive\", \"Google Drive\") %>\n        <%= node.call(\"beam-demo-docs\", :\"file-text\", \"Google Docs\") %>\n      </div>\n      <div class=\"flex flex-row items-center justify-between\">\n        <%= node.call(\"beam-demo-notion\", :notebook, \"Notion\") %>\n        <%= node.call(\"beam-demo-openai\", :sparkles, \"OpenAI\", \"size-16\") %>\n        <%= node.call(\"beam-demo-zapier\", :zap, \"Zapier\") %>\n      </div>\n      <div class=\"flex flex-row items-center justify-between\">\n        <%= node.call(\"beam-demo-whatsapp\", :\"message-circle\", \"WhatsApp\") %>\n        <%= node.call(\"beam-demo-messenger\", :\"messages-square\", \"Messenger\") %>\n      </div>\n    </div>\n\n    <% original = { gradient_start_color: \"#ffaa40\", gradient_stop_color: \"#9c40ff\" } %>\n    <%= magicui_animated_beam(from: \"beam-demo-drive\", to: \"beam-demo-openai\", curvature: -75, end_y_offset: -10, **original) %>\n    <%= magicui_animated_beam(from: \"beam-demo-notion\", to: \"beam-demo-openai\", **original) %>\n    <%= magicui_animated_beam(from: \"beam-demo-whatsapp\", to: \"beam-demo-openai\", curvature: 75, end_y_offset: 10, **original) %>\n    <%= magicui_animated_beam(from: \"beam-demo-docs\", to: \"beam-demo-openai\", curvature: -75, end_y_offset: -10, reverse: true, **original) %>\n    <%= magicui_animated_beam(from: \"beam-demo-zapier\", to: \"beam-demo-openai\", reverse: true, **original) %>\n    <%= magicui_animated_beam(from: \"beam-demo-messenger\", to: \"beam-demo-openai\", curvature: 75, end_y_offset: 10, reverse: true, **original) %>\n  </div>\n\n  <div class=\"relative mx-auto flex w-full max-w-[500px] items-center justify-center overflow-hidden p-10\">\n    <div class=\"flex w-full flex-row items-center justify-between\">\n      <%= node.call(\"beam-demo-user\", :user, \"You\") %>\n      <%= node.call(\"beam-demo-assistant\", :sparkles, \"Assistant\") %>\n    </div>\n\n    <%= magicui_animated_beam(from: \"beam-demo-user\", to: \"beam-demo-assistant\", start_y_offset: 10, end_y_offset: 10, curvature: -20) %>\n    <%= magicui_animated_beam(from: \"beam-demo-user\", to: \"beam-demo-assistant\", start_y_offset: -10, end_y_offset: -10, curvature: 20, reverse: true,\n          duration: 3, repeat_delay: 1, gradient_start_color: \"var(--color-chart-1)\", gradient_stop_color: \"var(--color-chart-4)\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_animated_beam",
+      "options": [
+        {
+          "name": "curvature",
+          "type": "float",
+          "default": 0,
+          "description": "Bends the line: its control point sits this many pixels above the start, below when negative."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "default": 0,
+          "description": "Seconds before the first crossing."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 5,
+          "description": "Seconds the light takes to cross the container."
+        },
+        {
+          "name": "end_x_offset",
+          "type": "float",
+          "default": 0,
+          "description": "Moves the end right of its element's center, in pixels."
+        },
+        {
+          "name": "end_y_offset",
+          "type": "float",
+          "default": 0,
+          "description": "Moves the end below its element's center, in pixels."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "required": true,
+          "description": "The id of the element the beam starts at, inside the same container."
+        },
+        {
+          "name": "gradient_start_color",
+          "type": "string",
+          "default": "var(--chart-1)",
+          "description": "The light's head color, any CSS color."
+        },
+        {
+          "name": "gradient_stop_color",
+          "type": "string",
+          "default": "var(--chart-4)",
+          "description": "The light's tail color, any CSS color."
+        },
+        {
+          "name": "path_color",
+          "type": "string",
+          "description": "The faint line's color, any CSS color; the muted foreground token when nil."
+        },
+        {
+          "name": "path_opacity",
+          "type": "float",
+          "default": 0.2,
+          "description": "The faint line's opacity, from 0 to 1."
+        },
+        {
+          "name": "path_width",
+          "type": "float",
+          "default": 2,
+          "description": "The line's width, in pixels."
+        },
+        {
+          "name": "repeat",
+          "type": "integer",
+          "description": "Crossings after the first; nil repeats forever."
+        },
+        {
+          "name": "repeat_delay",
+          "type": "float",
+          "default": 0,
+          "description": "Seconds between crossings."
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "default": false,
+          "description": "Runs the light from right to left across the container."
+        },
+        {
+          "name": "start_x_offset",
+          "type": "float",
+          "default": 0,
+          "description": "Moves the start right of its element's center, in pixels."
+        },
+        {
+          "name": "start_y_offset",
+          "type": "float",
+          "default": 0,
+          "description": "Moves the start below its element's center, in pixels."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": true,
+          "description": "The id of the element the beam ends at, inside the same container."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Place it inside the relative container that holds both ends; from: and to: are their ids, and the ends take z-10 to sit over the line.",
+        "One beam per connection: reverse: runs the light right to left, curvature: bends the line, the offsets move its ends off center."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_animated_beam/component.html.erb",
+      "target": "app/components/community/magicui_animated_beam/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_beam/component.rb",
+      "target": "app/components/community/magicui_animated_beam/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_beam/preview.rb",
+      "target": "app/components/community/magicui_animated_beam/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_beam/previews/default.html.erb",
+      "target": "app/components/community/magicui_animated_beam/previews/default.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_animated_beam/style.rb",
+      "target": "app/components/community/magicui_animated_beam/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_animated_beam_controller.js",
+      "target": "app/javascript/controllers/community/magicui_animated_beam_controller.js"
+    }
+  ],
+  "docs": "Put the beams inside the relative container that holds the elements they join, and give each element an id and z-10 so it sits over the line: magicui_animated_beam(from: \"drive\", to: \"hub\", curvature: -75, end_y_offset: -10). Each call is one beam; reverse: runs its light right to left across the container, curvature: bends the line, and the four offsets move its ends off center. duration:, delay:, repeat: and repeat_delay: time the light; path_color:, path_width: and path_opacity: shape the faint line, which takes the muted foreground token by default; gradient_start_color: and gradient_stop_color: take any CSS color and default to the theme's chart-1 and chart-4 (the original's orange and purple are #ffaa40 and #9c40ff). Includes a Stimulus controller at app/javascript/controllers/community/magicui_animated_beam_controller.js, which draws the line between the two ends and again when they or the container change size; poetry:add adds it to config/controllers_manifest.json. The light is a CSS keyframe from this item's stylesheet; for visitors who ask for reduced motion it stays out of sight and the faint line remains."
+}

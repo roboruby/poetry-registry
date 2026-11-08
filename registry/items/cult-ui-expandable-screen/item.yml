@@ -1,0 +1,44 @@
+name: cult-ui-expandable-screen
+type: registry:component
+title: Expandable screen
+description: A trigger that grows into a full-screen panel, its corners easing from the trigger's to the panel's, and shrinks back into it on close.
+traits:
+  - animated
+registryDependencies:
+  - button
+  - icon
+dependencies:
+  - poetry-motion
+docs: >-
+  Pass label: (the screen's accessible name) and a trigger; the block is the
+  expanded screen: cult_ui_expandable_screen(label: "Contact sales") do
+  |screen| screen.with_trigger { "Contact sales" } ... end. with_trigger takes
+  Button props, or compose: true to splat the wiring onto a control of your
+  own. The panel is a modal <dialog>: Escape, the corner close button, a form
+  with method="dialog" and any control inside wired to
+  community--cult-ui-expandable-screen#collapse close it, and each change
+  dispatches community--cult-ui-expandable-screen:expand or :collapse.
+  content_class: colors the panel (bg-primary text-primary-foreground by
+  default), content_radius: rounds it, trigger_radius: sets the corner it
+  grows from (the trigger's own by default), animation_duration: times the
+  grow, default_expanded: renders it open and lock_scroll: false leaves the
+  page scrollable. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_expandable_screen_controller.js
+  that morphs through poetry-motion's engine; poetry:add adds it to
+  config/controllers_manifest.json, and a running server restarts. Reduced
+  motion opens and closes at once.
+css: |
+  /* Adapted from cult-ui's expandable-screen (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The panel's
+     content fades in after the panel starts to grow; the keyframe ends at
+     its own style and replays each time the dialog opens. */
+  @keyframes community-cult-ui-expandable-screen-fade-in {
+    from { opacity: 0; }
+  }
+source:
+  registry: "@cult-ui"
+  item: expandable-screen
+  url: https://cult-ui.com/r/expandable-screen.json
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

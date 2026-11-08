@@ -32,7 +32,7 @@ module Community
       def media? = src.present? || video_src.present?
 
       # Each instance masks its own screen, so several phones share a page.
-      def mask_id = "magicui-iphone-screen-#{object_id.to_s(36)}"
+      def mask_id = "#{poetry_instance_id("magicui-iphone")}-screen"
 
       def mask_url = media? ? "url(##{mask_id})" : "none"
     end

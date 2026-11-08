@@ -47,7 +47,7 @@ module Community
       private
 
       # The id the ends' labels share, so each radio names its scale.
-      def ends_id = "#{object_id.to_s(36)}-ends"
+      def ends_id = "#{poetry_instance_id("shadcn-space-rating-03")}-ends"
     end
   end
 end

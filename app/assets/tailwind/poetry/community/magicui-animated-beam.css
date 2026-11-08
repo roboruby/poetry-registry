@@ -1,0 +1,36 @@
+/* magicui-animated-beam - installed by bin/rails g poetry:add */
+/* Adapted from Magic UI's animated-beam (MIT, Copyright (c) Magic UI),
+   https://github.com/magicuidesign/magicui. The original moves the
+   gradient's x1 and x2 from 0%-10% to 100%-110% of the container (90%-100%
+   to -10%-0% in reverse); here the band is a rect a tenth of the container
+   wide, so with transform-box: fill-box each 100% of translate is a tenth
+   of the container. It animates translate, not transform. */
+@keyframes community-magicui-animated-beam-travel {
+  from { translate: 100% 0; }
+  to { translate: 1100% 0; }
+}
+@keyframes community-magicui-animated-beam-travel-reverse {
+  from { translate: -100% 0; }
+  to { translate: -1100% 0; }
+}
+[data-slot="magicui-animated-beam-light"] {
+  transform-box: fill-box;
+  animation-name: community-magicui-animated-beam-travel;
+  animation-duration: var(--magicui-animated-beam-duration, 5s);
+  animation-delay: var(--magicui-animated-beam-delay, 0s);
+  animation-timing-function: var(--magicui-animated-beam-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  animation-iteration-count: var(--magicui-animated-beam-repeat, infinite);
+  animation-fill-mode: forwards;
+}
+[data-slot="magicui-animated-beam-light"][data-reverse] {
+  animation-name: community-magicui-animated-beam-travel-reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="magicui-animated-beam-light"] {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="magicui-animated-beam-light"] {
+  animation: none;
+}
+

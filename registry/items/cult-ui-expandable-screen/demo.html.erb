@@ -1,0 +1,77 @@
+<div class="mx-auto flex w-full max-w-2xl flex-col items-center gap-16 py-10">
+  <section class="flex w-full flex-col items-center gap-6">
+    <div class="flex flex-col gap-2 text-center">
+      <h1 class="text-3xl font-semibold tracking-tight">Ship your next release with us</h1>
+      <p class="text-muted-foreground">Plans for teams of every size, with onboarding from our engineers.</p>
+    </div>
+    <%= cult_ui_expandable_screen(label: "Talk to our sales team") do |screen| %>
+      <% screen.with_trigger(size: :lg) { "Contact sales" } %>
+      <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-10 p-6 pt-20 sm:p-10 sm:pt-20 lg:flex-row lg:items-center lg:gap-16 lg:p-16">
+        <div class="flex flex-1 flex-col gap-6">
+          <h2 class="text-4xl font-medium tracking-tight sm:text-5xl">Talk to our sales team</h2>
+          <p class="text-primary-foreground/80">See how teams ship faster with a plan built around their size, their security review and their deadlines.</p>
+          <ul class="flex flex-col gap-4">
+            <% [[:zap, "Onboarding in days, with an engineer on your team's channel."],
+                [:"shield-check", "SSO, audit logs and a security review on request."],
+                [:users, "Volume pricing from fifty seats."]].each do |icon, text| %>
+              <li class="flex items-start gap-3">
+                <%= poetry_icon(name: icon, class: "mt-0.5 size-5 shrink-0") %>
+                <span><%= text %></span>
+              </li>
+            <% end %>
+          </ul>
+          <figure class="flex flex-col gap-3 border-t border-primary-foreground/20 pt-6">
+            <blockquote class="text-lg">&ldquo;We went from a release every two weeks to one every day, and the team stopped dreading Fridays.&rdquo;</blockquote>
+            <figcaption class="text-primary-foreground/70">Priya Raman, VP of Engineering at Northwind</figcaption>
+          </figure>
+        </div>
+        <div class="flex-1">
+          <%= poetry_card(title_tag: :h3) do |card| %>
+            <% card.with_title { "Request a demo" } %>
+            <% card.with_description { "We reply within one business day." } %>
+            <%= form_with(url: "/sales/demo_requests", scope: :demo_request, builder: Poetry::Ui::FormBuilder, class: "flex flex-col gap-4") do |f| %>
+              <%= f.input :full_name %>
+              <%= f.input :work_email, as: :email %>
+              <%= f.input :company %>
+              <%= f.input :message, as: :text, placeholder: "What are you building?" %>
+              <%= f.submit "Request a demo", formmethod: "dialog" %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="flex w-full flex-col items-center gap-4">
+    <h2 class="font-semibold">Latest release</h2>
+    <%= cult_ui_expandable_screen(label: "What's new in 4.0", content_class: "border bg-card text-card-foreground shadow-lg",
+                                  content_radius: "16px", class: "w-full max-w-sm") do |screen| %>
+      <% screen.with_trigger(compose: true) do |wiring| %>
+        <%= tag.button(type: "button", class: "flex w-full items-start gap-3 rounded-xl border bg-card p-4 text-left text-card-foreground shadow-xs transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", **wiring) do %>
+          <%= poetry_icon(name: :sparkles, class: "mt-0.5 size-5 shrink-0 text-muted-foreground") %>
+          <span class="flex flex-col gap-1">
+            <span class="font-medium">What's new in 4.0</span>
+            <span class="text-muted-foreground">Faster builds, a new editor and twelve fixes.</span>
+          </span>
+        <% end %>
+      <% end %>
+      <article class="mx-auto flex w-full max-w-2xl flex-col gap-8 p-6 pt-20 sm:p-12 sm:pt-20">
+        <header class="flex flex-col gap-2">
+          <%= poetry_badge(variant: :secondary) { "November 2026" } %>
+          <h2 class="text-3xl font-semibold tracking-tight">What's new in 4.0</h2>
+          <p class="text-muted-foreground">The biggest release of the year, in three parts.</p>
+        </header>
+        <% [["Builds", ["Incremental builds reuse the last run's cache, so a one-line change rebuilds in seconds.", "Build logs stream as they run."]],
+            ["Editor", ["A new editor with split panes and inline previews.", "Find and replace across every file in a project."]],
+            ["Fixes", ["Twelve fixes, among them the deploy button that stayed disabled after a failed build."]]].each do |title, items| %>
+          <section class="flex flex-col gap-3">
+            <h3 class="font-semibold"><%= title %></h3>
+            <ul class="flex list-disc flex-col gap-2 ps-5 text-muted-foreground">
+              <% items.each do |item| %><li><%= item %></li><% end %>
+            </ul>
+          </section>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+</div>

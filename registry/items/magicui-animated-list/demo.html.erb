@@ -1,0 +1,30 @@
+<% notifications = [
+     { name: "Payment received", time: "15m ago", icon: :banknote, tone: "bg-success" },
+     { name: "User signed up", time: "10m ago", icon: :"user-plus", tone: "bg-warning" },
+     { name: "New message", time: "5m ago", icon: :"message-circle", tone: "bg-destructive" },
+     { name: "New event", time: "2m ago", icon: :newspaper, tone: "bg-info" }
+   ] * 10 %>
+<div class="relative flex h-125 w-full flex-col overflow-hidden p-2">
+  <%= magicui_animated_list(id: "notifications") do |list| %>
+    <% notifications.each_with_index do |notification, index| %>
+      <% list.with_item(id: "notification-#{index + 1}") do %>
+        <figure class="relative mx-auto w-full max-w-100 cursor-pointer overflow-hidden rounded-2xl bg-card p-4 text-card-foreground shadow-md ring-1 ring-foreground/5 transition-all duration-200 ease-in-out hover:scale-[103%]">
+          <div class="flex flex-row items-center gap-3">
+            <div class="<%= class_names("flex size-10 shrink-0 items-center justify-center rounded-2xl text-background", notification[:tone]) %>">
+              <%= poetry_icon(name: notification[:icon], class: "size-5") %>
+            </div>
+            <div class="flex flex-col overflow-hidden">
+              <figcaption class="flex flex-row items-center whitespace-pre text-lg font-medium">
+                <span class="text-sm sm:text-lg"><%= notification[:name] %></span>
+                <span class="mx-1">·</span>
+                <span class="text-xs text-muted-foreground"><%= notification[:time] %></span>
+              </figcaption>
+              <p class="text-sm font-normal text-muted-foreground">Magic UI</p>
+            </div>
+          </div>
+        </figure>
+      <% end %>
+    <% end %>
+  <% end %>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-background"></div>
+</div>

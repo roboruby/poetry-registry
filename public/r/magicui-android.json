@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-android",
+  "type": "registry:component",
+  "title": "Android phone mockup",
+  "description": "An Android phone's frame around a screenshot or a looping video, for landing pages and product tours.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_android/component.html.erb",
+      "target": "app/components/community/magicui_android/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(\"style\" => \"aspect-ratio: 433 / 882\")) do %>\n  <% if media? %>\n    <div data-slot=\"magicui-android-screen\" class=\"<%= css(:screen) %>\" style=\"left: 2.0785%; top: 1.5873%; width: 83.1409%; height: 90.7029%; border-radius: 9.1667% / 3.125%\">\n      <% if video_src %>\n        <%= tag.video(src: video_src, class: css(:media), autoplay: true, loop: true, muted: true, playsinline: true, preload: \"metadata\") %>\n      <% else %>\n        <%= image_tag src, alt: \"\", class: css(:image) %>\n      <% end %>\n    </div>\n  <% end %>\n  <svg viewBox=\"0 0 433 882\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" class=\"<%= css(:svg) %>\" aria-hidden=\"true\">\n    <path class=\"<%= css(:frame) %>\" d=\"M376 153H378C379.105 153 380 153.895 380 155V249C380 250.105 379.105 251 378 251H376V153Z\"/>\n    <path class=\"<%= css(:frame) %>\" d=\"M376 301H378C379.105 301 380 301.895 380 303V351C380 352.105 379.105 353 378 353H376V301Z\"/>\n    <g mask=\"<%= mask_url %>\">\n    <path class=\"<%= css(:frame) %>\" d=\"M0 42C0 18.8041 18.804 0 42 0H336C359.196 0 378 18.804 378 42V788C378 811.196 359.196 830 336 830H42C18.804 830 0 811.196 0 788V42Z\"/>\n    <path class=\"<%= css(:bezel) %>\" d=\"M2 43C2 22.0132 19.0132 5 40 5H338C358.987 5 376 22.0132 376 43V787C376 807.987 358.987 825 338 825H40C19.0132 825 2 807.987 2 787V43Z\"/>\n    <path class=\"<%= css(:screen_edge) %>\" stroke-width=\"0.5\" d=\"M9.25 48C9.25 29.3604 24.3604 14.25 43 14.25H335C353.64 14.25 368.75 29.3604 368.75 48V780C368.75 798.64 353.64 813.75 335 813.75H43C24.3604 813.75 9.25 798.64 9.25 780V48Z\"/>\n    </g>\n    <circle class=\"<%= css(:bezel) %>\" cx=\"189\" cy=\"28\" r=\"9\"/>\n    <circle class=\"<%= css(:frame) %>\" cx=\"189\" cy=\"28\" r=\"4\"/>\n    <defs>\n      <%= tag.mask(id: mask_id, maskUnits: \"userSpaceOnUse\") do %>\n        <rect x=\"0\" y=\"0\" width=\"433\" height=\"882\" fill=\"white\"/>\n        <rect x=\"9\" y=\"14\" width=\"360\" height=\"800\" rx=\"33\" ry=\"25\" fill=\"black\"/>\n      <% end %>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_android/component.rb",
+      "target": "app/components/community/magicui_android/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAndroid\n    # An Android phone's frame, drawn as one SVG at the phone's proportions\n    # with side buttons and a punch-hole camera, around a screenshot or a\n    # muted looping video clipped to the screen's rounded corners.\n    # Decorative: the frame is hidden from assistive technology, and the\n    # image's description belongs in the caption or alt text around it.\n    #\n    # Adapted from Magic UI's android (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A screenshot in a hero\n    #   <%= magicui_android(src: image_path(\"app/home.png\"), class: \"w-72\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_android\n\n      AGENT_RULES = [\n        \"src: is a screenshot at the phone's portrait proportions; video_src: a short muted loop. Give one, or neither for a blank screen.\",\n        \"The mockup is decoration: describe what the screen shows in nearby text when it matters.\"\n      ].freeze\n\n      option :src, :string, doc: \"The screenshot shown on the screen.\"\n      option :video_src, :string, doc: \"A muted looping video shown on the screen, in place of src:.\"\n\n      part \"magicui-android\", \"The root at the phone's aspect ratio\"\n      part \"magicui-android-screen\", \"The rounded screen area holding the image or video\"\n\n      private\n\n      def media? = src.present? || video_src.present?\n\n      # Each instance masks its own screen, so several phones share a page;\n      # the id is the instance's, stable across a Turbo morph.\n      def mask_id = \"#{poetry_instance_id(\"magicui-android\")}-screen\"\n\n      def mask_url = media? ? \"url(##{mask_id})\" : \"none\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_android/preview.rb",
+      "target": "app/components/community/magicui_android/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAndroid\n    class Preview < Poetry::Core::Preview::Base\n      def blank = render_component(class: \"w-64\")\n      def screenshot = render_component(src: \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600\", class: \"w-64\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_android/style.rb",
+      "target": "app/components/community/magicui_android/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAndroid\n    # Style dictionary for the mockup: the frame in the theme's border\n    # color, the bezel and camera ring on its surface, the screen media\n    # filling its clipped area.\n    class Style < Poetry::Core::Style\n      base \"relative inline-block w-full align-middle leading-none\"\n\n      element :screen, \"pointer-events-none absolute z-0 overflow-hidden\"\n      element :media, \"block size-full object-cover\"\n      element :image, \"block size-full object-cover\"\n      element :svg, \"absolute inset-0 size-full\"\n      element :frame, \"fill-border\"\n      element :screen_edge, \"fill-border stroke-border\"\n      element :bezel, \"fill-background\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass src: for an image or video_src: for a muted looping video; with neither, the frame shows its own blank screen. The frame takes the theme's border and surface colors in light and dark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "android",
+      "url": "https://magicui.design/r/android",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "eaf87230c383"
+  }
+}

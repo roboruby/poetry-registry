@@ -1,0 +1,135 @@
+{
+  "name": "cult-ui-expandable-screen",
+  "type": "registry:component",
+  "title": "Expandable screen",
+  "description": "A trigger that grows into a full-screen panel, its corners easing from the trigger's to the panel's, and shrinks back into it on close.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "4c22199be93f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "expandable-screen",
+      "url": "https://cult-ui.com/r/expandable-screen.json",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-expandable-screen.webp",
+      "width": 1344,
+      "height": 900
+    },
+    "demo": "<div class=\"mx-auto flex w-full max-w-2xl flex-col items-center gap-16 py-10\">\n  <section class=\"flex w-full flex-col items-center gap-6\">\n    <div class=\"flex flex-col gap-2 text-center\">\n      <h1 class=\"text-3xl font-semibold tracking-tight\">Ship your next release with us</h1>\n      <p class=\"text-muted-foreground\">Plans for teams of every size, with onboarding from our engineers.</p>\n    </div>\n    <%= cult_ui_expandable_screen(label: \"Talk to our sales team\") do |screen| %>\n      <% screen.with_trigger(size: :lg) { \"Contact sales\" } %>\n      <div class=\"mx-auto flex min-h-full w-full max-w-5xl flex-col gap-10 p-6 pt-20 sm:p-10 sm:pt-20 lg:flex-row lg:items-center lg:gap-16 lg:p-16\">\n        <div class=\"flex flex-1 flex-col gap-6\">\n          <h2 class=\"text-4xl font-medium tracking-tight sm:text-5xl\">Talk to our sales team</h2>\n          <p class=\"text-primary-foreground/80\">See how teams ship faster with a plan built around their size, their security review and their deadlines.</p>\n          <ul class=\"flex flex-col gap-4\">\n            <% [[:zap, \"Onboarding in days, with an engineer on your team's channel.\"],\n                [:\"shield-check\", \"SSO, audit logs and a security review on request.\"],\n                [:users, \"Volume pricing from fifty seats.\"]].each do |icon, text| %>\n              <li class=\"flex items-start gap-3\">\n                <%= poetry_icon(name: icon, class: \"mt-0.5 size-5 shrink-0\") %>\n                <span><%= text %></span>\n              </li>\n            <% end %>\n          </ul>\n          <figure class=\"flex flex-col gap-3 border-t border-primary-foreground/20 pt-6\">\n            <blockquote class=\"text-lg\">&ldquo;We went from a release every two weeks to one every day, and the team stopped dreading Fridays.&rdquo;</blockquote>\n            <figcaption class=\"text-primary-foreground/70\">Priya Raman, VP of Engineering at Northwind</figcaption>\n          </figure>\n        </div>\n        <div class=\"flex-1\">\n          <%= poetry_card(title_tag: :h3) do |card| %>\n            <% card.with_title { \"Request a demo\" } %>\n            <% card.with_description { \"We reply within one business day.\" } %>\n            <%= form_with(url: \"/sales/demo_requests\", scope: :demo_request, builder: Poetry::Ui::FormBuilder, class: \"flex flex-col gap-4\") do |f| %>\n              <%= f.input :full_name %>\n              <%= f.input :work_email, as: :email %>\n              <%= f.input :company %>\n              <%= f.input :message, as: :text, placeholder: \"What are you building?\" %>\n              <%= f.submit \"Request a demo\", formmethod: \"dialog\" %>\n            <% end %>\n          <% end %>\n        </div>\n      </div>\n    <% end %>\n  </section>\n\n  <section class=\"flex w-full flex-col items-center gap-4\">\n    <h2 class=\"font-semibold\">Latest release</h2>\n    <%= cult_ui_expandable_screen(label: \"What's new in 4.0\", content_class: \"border bg-card text-card-foreground shadow-lg\",\n                                  content_radius: \"16px\", class: \"w-full max-w-sm\") do |screen| %>\n      <% screen.with_trigger(compose: true) do |wiring| %>\n        <%= tag.button(type: \"button\", class: \"flex w-full items-start gap-3 rounded-xl border bg-card p-4 text-left text-card-foreground shadow-xs transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none\", **wiring) do %>\n          <%= poetry_icon(name: :sparkles, class: \"mt-0.5 size-5 shrink-0 text-muted-foreground\") %>\n          <span class=\"flex flex-col gap-1\">\n            <span class=\"font-medium\">What's new in 4.0</span>\n            <span class=\"text-muted-foreground\">Faster builds, a new editor and twelve fixes.</span>\n          </span>\n        <% end %>\n      <% end %>\n      <article class=\"mx-auto flex w-full max-w-2xl flex-col gap-8 p-6 pt-20 sm:p-12 sm:pt-20\">\n        <header class=\"flex flex-col gap-2\">\n          <%= poetry_badge(variant: :secondary) { \"November 2026\" } %>\n          <h2 class=\"text-3xl font-semibold tracking-tight\">What's new in 4.0</h2>\n          <p class=\"text-muted-foreground\">The biggest release of the year, in three parts.</p>\n        </header>\n        <% [[\"Builds\", [\"Incremental builds reuse the last run's cache, so a one-line change rebuilds in seconds.\", \"Build logs stream as they run.\"]],\n            [\"Editor\", [\"A new editor with split panes and inline previews.\", \"Find and replace across every file in a project.\"]],\n            [\"Fixes\", [\"Twelve fixes, among them the deploy button that stayed disabled after a failed build.\"]]].each do |title, items| %>\n          <section class=\"flex flex-col gap-3\">\n            <h3 class=\"font-semibold\"><%= title %></h3>\n            <ul class=\"flex list-disc flex-col gap-2 ps-5 text-muted-foreground\">\n              <% items.each do |item| %><li><%= item %></li><% end %>\n            </ul>\n          </section>\n        <% end %>\n      </article>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "cult_ui_expandable_screen",
+      "options": [
+        {
+          "name": "animation_duration",
+          "type": "float",
+          "default": 0.3,
+          "description": "Seconds the panel takes to grow to full screen."
+        },
+        {
+          "name": "close_button_class",
+          "type": "string",
+          "description": "Classes merged onto the close button, which takes the panel's text color."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes merged onto the panel; bg-primary text-primary-foreground by default."
+        },
+        {
+          "name": "content_radius",
+          "type": "string",
+          "default": "24px",
+          "description": "The expanded panel's corner radius, a CSS length."
+        },
+        {
+          "name": "default_expanded",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the screen already expanded."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The expanded screen's accessible name, announced when it opens."
+        },
+        {
+          "name": "lock_scroll",
+          "type": "boolean",
+          "default": true,
+          "description": "Stops the page behind from scrolling while it is expanded."
+        },
+        {
+          "name": "show_close_button",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders the round close button in the panel's corner."
+        },
+        {
+          "name": "trigger_radius",
+          "type": "string",
+          "description": "The corner the panel grows from and shrinks back to, a CSS length; the trigger's own corner when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The control that expands the screen - a composed Button (keywords are Button props), wired for you (aria-expanded, aria-controls); compose: true yields the wiring for your own control.",
+          "component": "poetry/ui/button",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "with_trigger(compose: true) { |wiring| ... } composes YOUR control as the trigger: the block is yielded the trigger wiring (the Stimulus behavior the overlay needs; poppers add id/aria and their trigger slot, modals hand only the open action) - splat it onto a wiring-free control (poetry_sidebar_menu_button, a plain tag); without compose: the classic composed Button renders.",
+        "label: is the expanded screen's accessible name; with_trigger takes Button props and opens it.",
+        "The content block is the whole screen: lay it out to fill the panel and scroll, and leave the top right corner to the close button.",
+        "Close it from inside with Escape, the close button, a form with method=\"dialog\", or any control wired to community--cult-ui-expandable-screen#collapse."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_expandable_screen/component.html.erb",
+      "target": "app/components/community/cult_ui_expandable_screen/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable_screen/component.rb",
+      "target": "app/components/community/cult_ui_expandable_screen/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable_screen/preview.rb",
+      "target": "app/components/community/cult_ui_expandable_screen/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable_screen/style.rb",
+      "target": "app/components/community/cult_ui_expandable_screen/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_expandable_screen_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_expandable_screen_controller.js"
+    }
+  ],
+  "docs": "Pass label: (the screen's accessible name) and a trigger; the block is the expanded screen: cult_ui_expandable_screen(label: \"Contact sales\") do |screen| screen.with_trigger { \"Contact sales\" } ... end. with_trigger takes Button props, or compose: true to splat the wiring onto a control of your own. The panel is a modal <dialog>: Escape, the corner close button, a form with method=\"dialog\" and any control inside wired to community--cult-ui-expandable-screen#collapse close it, and each change dispatches community--cult-ui-expandable-screen:expand or :collapse. content_class: colors the panel (bg-primary text-primary-foreground by default), content_radius: rounds it, trigger_radius: sets the corner it grows from (the trigger's own by default), animation_duration: times the grow, default_expanded: renders it open and lock_scroll: false leaves the page scrollable. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_expandable_screen_controller.js that morphs through poetry-motion's engine; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion opens and closes at once."
+}
