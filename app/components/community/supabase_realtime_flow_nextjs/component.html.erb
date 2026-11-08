@@ -1,0 +1,65 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:pane, { "style" => pane_style })) do %>
+    <%= element_tag(:div, **element_attributes(:viewport, { "style" => viewport_style })) do %>
+      <%= element_tag(:svg, **element_attributes(:edges, { "width" => 1, "height" => 1 })) do %>
+        <%= element_tag(:path, "", **element_attributes({ "data-connection" => "", "class" => css(:connection), "d" => "", "hidden" => true })) %>
+        <% flow_edges.each do |edge| %>
+          <% d, _mid = curve(edge) %>
+          <%= element_tag(:g, **edge_attributes(edge)) do %>
+            <%= element_tag(:path, "", d:, "data-path" => "visible", class: css(:edge_path)) %>
+            <%= element_tag(:path, "", d:, "data-path" => "hit", class: css(:edge_hit)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, "data-labels" => "", class: css(:labels)) do %>
+        <% flow_edges.each do |edge| %>
+          <% next unless edge[:label] %>
+          <% _d, mid = curve(edge) %>
+          <%= element_tag(:div, edge[:label], "data-edge-label" => edge[:id], class: css(:edge_label), style: "left: #{fmt mid[0]}px; top: #{fmt mid[1]}px") %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:nodes)) do %>
+        <% flow_nodes.each do |node| %>
+          <%= element_tag(:div, **node_attributes(node)) do %>
+            <% handles_for(node[:type]).each do |kind| %>
+              <%= element_tag(:div, "", **handle_attributes(kind)) %>
+            <% end %>
+            <span data-label><%= node[:label] %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:controls, { "role" => "toolbar", "aria-label" => control_label(:controls, "Flow controls") })) do %>
+    <%= element_tag(:button, **control_attributes(:zoom_in, "zoom in")) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :plus) %>
+    <% end %>
+    <%= element_tag(:button, **control_attributes(:zoom_out, "zoom out")) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :minus) %>
+    <% end %>
+    <%= element_tag(:button, **control_attributes(:fit, "fit view")) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :maximize) %>
+    <% end %>
+    <%= element_tag(:button, **control_attributes(:lock, "toggle interactivity")) do %>
+      <%= element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :"lock-open")), class: css(:unlocked_icon)) %>
+      <%= element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :lock)), class: css(:locked_icon)) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:overlay, { "hidden" => synced? })) do %>
+    <%= element_tag(:span, overlay_text, "data-status" => status_name, class: css(:overlay_text)) %>
+  <% end %>
+  <%= element_tag(:template, **element_attributes({}, stimulus: :template)) do %>
+    <%= element_tag(:div, **node_attributes({ id: "", label: "", type: "default", x: 0, y: 0, width: NODE_WIDTH })) do %>
+      <%= element_tag(:div, "", **handle_attributes("target")) %>
+      <%= element_tag(:div, "", **handle_attributes("source")) %>
+      <span data-label></span>
+    <% end %>
+    <%= element_tag(:svg) do %>
+      <%= element_tag(:g, **element_attributes(:edge, { "tabindex" => 0, "role" => "group", "aria-roledescription" => "edge" })) do %>
+        <%= element_tag(:path, "", "data-path" => "visible", class: css(:edge_path)) %>
+        <%= element_tag(:path, "", "data-path" => "hit", class: css(:edge_hit)) %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, "data-edge-label" => "", class: css(:edge_label)) %>
+  <% end %>
+<% end %>

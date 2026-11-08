@@ -1,0 +1,23 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, "data-slot": "supabase-realtime-chat-nextjs-messages", class: css(:messages), **stimulus_attributes_for(:messages)) do %>
+    <%= element_tag(:div, empty_text, "data-slot": "supabase-realtime-chat-nextjs-empty", hidden: rows.any?, class: css(:empty), **stimulus_attributes_for(:empty)) %>
+    <%= element_tag(:div, class: css(:list), "aria-live": "polite", **stimulus_attributes_for(:list)) do %>
+      <% rows.each_with_index do |message, index| %>
+        <%= message_row(message, header: header?(index)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:template, **stimulus_attributes_for(:template)) do %><%= template_row %><% end %>
+  <%= form_with(url: "#", scope: :chat, namespace: form_namespace, builder: Poetry::Ui::FormBuilder, autocomplete: "off",
+                html: { "data-slot": "supabase-realtime-chat-nextjs-form", **stimulus_attributes_for(:form) }, class: css(:form)) do |f| %>
+    <%= element_tag(:div, class: css(:field), "data-ready": "false", **stimulus_attributes_for(:field)) do %>
+      <%= f.field(:content, label: false, aria_label: message_label, placeholder: placeholder_text, autocomplete: "off",
+                  disabled: live?, class: css(:input), **stimulus_attributes_for(:input)) %>
+    <% end %>
+    <%= element_tag(:span, "data-slot": "supabase-realtime-chat-nextjs-send", hidden: true, class: css(:send), **stimulus_attributes_for(:send)) do %>
+      <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :icon, label: send_label, class: css(:send_button))) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :send) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

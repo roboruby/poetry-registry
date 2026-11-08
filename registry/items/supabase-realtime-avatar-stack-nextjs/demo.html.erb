@@ -1,0 +1,28 @@
+<% photo = ->(fill) { "data:image/svg+xml;base64," + Base64.strict_encode64(%(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#{fill}"/><circle cx="32" cy="25" r="10" fill="#fff"/><path d="M12 64c2-13 10-19 20-19s18 6 20 19z" fill="#fff"/></svg>)) } %>
+<% room = [
+  { name: "Ada Lovelace", image: photo.("#6366f1") },
+  { name: "Grace Hopper", image: photo.("#0ea5e9") },
+  { name: "Alan Turing" },
+  { name: "Katherine Johnson", image: photo.("#10b981") },
+  { name: "Linus Torvalds" }
+] %>
+<div class="flex w-full min-w-0 flex-col gap-8 p-4">
+  <div class="flex flex-col gap-2">
+    <p class="text-sm text-muted-foreground">Five in the room, three shown</p>
+    <%= supabase_realtime_avatar_stack_nextjs(avatars: room) %>
+  </div>
+  <div class="flex flex-wrap items-start gap-10">
+    <div class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">Horizontal</p>
+      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.first(4), orientation: :horizontal) %>
+    </div>
+    <div class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">Just you</p>
+      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.first(1)) %>
+    </div>
+    <div class="flex flex-col gap-2">
+      <p class="text-sm text-muted-foreground">Exactly three</p>
+      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.drop(2)) %>
+    </div>
+  </div>
+</div>

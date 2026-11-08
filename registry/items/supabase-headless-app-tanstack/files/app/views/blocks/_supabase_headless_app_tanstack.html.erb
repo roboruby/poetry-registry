@@ -1,0 +1,89 @@
+<%# poetry:block title="Connected agents" description="The headless app's agents page: the MCP server URL with Copy prompt and Copy URL, the authorized agents with Revoke access, and the empty, loading and error states." keywords="mcp, agents, oauth, grants, revoke, supabase, headless" %>
+<%# Adapted from supabase/headless-app-tanstack (Apache-2.0), https://github.com/supabase/supabase.
+    Sample grants and routes are locals: load the signed-in user's OAuth grants on the server and
+    point the routes at your actions. Revoke posts the client id (CSRF included); Refresh reloads
+    the list; Turbo shows the pending labels. Copying happens in the browser. %>
+<%
+  product_name = local_assigns.fetch(:product_name, "Your product")
+  mcp_server_url = local_assigns.fetch(:mcp_server_url, "https://your-project.supabase.co/functions/v1/mcp")
+  grants = local_assigns.fetch(:grants, [
+    { client_id: "claude-code", client_name: "Claude Code", granted_at: Date.new(2026, 11, 2), scopes: %w[openid email profile] },
+    { client_id: "cursor", client_name: "Cursor", granted_at: Date.new(2026, 10, 18), scopes: %w[openid email] },
+    { client_id: "chatgpt", client_name: "ChatGPT", granted_at: Date.new(2026, 9, 27), scopes: [] }
+  ])
+  loading = local_assigns.fetch(:loading, false)
+  error = local_assigns.fetch(:error, nil)
+  routes = local_assigns.fetch(:routes, { revoke: "/agents/revoke", refresh: "/agents" })
+  prompt = "Connect to #{product_name} using this MCP server:\n\n#{mcp_server_url}\n\nUse your MCP connection setup to authorize access in my browser. Then call whoami to verify the connection and list the available tools."
+  controller = "community--supabase-headless-app-tanstack"
+  copy_data = ->(kind, text) { { action: "#{controller}#copy", "#{controller}-kind-param": kind, "#{controller}-text-param": text } }
+%>
+<%= tag.div(class: "group/agents mx-auto flex w-full min-w-0 max-w-lg flex-col gap-6",
+            data: { controller: controller, action: "turbo:submit-start->#{controller}#busy turbo:submit-end->#{controller}#idle" }) do %>
+  <div class="flex flex-col space-y-1.5">
+    <h1 class="text-2xl font-semibold leading-none tracking-tight">Connected agents</h1>
+    <p class="text-sm text-muted-foreground">Authorize agents to use <%= product_name %> on your behalf.</p>
+  </div>
+
+  <section class="flex flex-col gap-3" aria-label="Connect an agent">
+    <h2 class="font-medium">Connect an agent</h2>
+    <p class="text-sm text-muted-foreground">Add this server URL in your agent’s MCP settings, then sign in and approve access.</p>
+    <div class="overflow-hidden rounded-lg border bg-muted">
+      <pre class="overflow-x-auto whitespace-pre-wrap break-all p-4 font-mono text-sm"><%= mcp_server_url %></pre>
+      <div class="flex flex-wrap justify-end gap-2 border-t p-2">
+        <%= poetry_button(size: :sm, variant: :outline, data: copy_data.("prompt", prompt)) do %>
+          <span class="group-data-[copied=prompt]/agents:hidden">Copy prompt</span>
+          <span class="hidden group-data-[copied=prompt]/agents:inline">Prompt copied</span>
+        <% end %>
+        <%= poetry_button(size: :sm, variant: :outline, data: copy_data.("url", mcp_server_url)) do %>
+          <%= poetry_icon(name: :copy, class: "size-4 group-data-[copied=url]/agents:hidden", aria: { hidden: true }) %>
+          <%= poetry_icon(name: :check, class: "hidden size-4 group-data-[copied=url]/agents:block", aria: { hidden: true }) %>
+          <span class="group-data-[copied=url]/agents:hidden">Copy URL</span>
+          <span class="hidden group-data-[copied=url]/agents:inline">URL copied</span>
+        <% end %>
+      </div>
+    </div>
+    <p class="text-xs text-muted-foreground">Use the prompt if your agent supports adding MCP servers through chat.</p>
+    <%# Always mounted so screen readers announce the change. %>
+    <%= tag.span("", role: "status", class: "sr-only", data: { "#{controller}-target": "status" }) %>
+    <%= tag.p("Unable to copy. Select and copy the server URL above.", role: "alert", hidden: true,
+              class: "text-sm text-destructive", data: { "#{controller}-target": "error" }) %>
+  </section>
+
+  <section class="flex flex-col gap-3" aria-label="Authorized agents">
+    <div class="flex items-center justify-between gap-4">
+      <h2 class="font-medium">Authorized agents</h2>
+      <%= form_with url: routes[:refresh], method: :get, class: "contents" do %>
+        <%= poetry_button(type: :submit, size: :sm, variant: :outline, disabled: loading,
+                          data: { turbo_submits_with: "Refreshing...", "#{controller}-target": "control" }) { loading ? "Refreshing..." : "Refresh" } %>
+      <% end %>
+    </div>
+    <%# Always mounted so screen readers announce the change. %>
+    <p role="status" class="text-sm text-muted-foreground empty:hidden"><%= "Loading connected agents..." if loading %></p>
+    <% if grants.any? %>
+      <ul class="divide-y rounded-lg border bg-muted text-sm">
+        <% grants.each do |grant| %>
+          <li class="flex items-center gap-4 p-4">
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <span class="truncate font-medium"><%= grant[:client_name] %></span>
+              <span class="truncate text-muted-foreground">Authorized <%= grant[:granted_at].strftime("%b %-d, %Y") %><%= " · #{grant[:scopes].join(", ")}" if grant[:scopes].any? %></span>
+            </div>
+            <%= form_with url: routes[:revoke], method: :post, class: "contents" do %>
+              <%= hidden_field_tag :client_id, grant[:client_id], id: nil %>
+              <%= poetry_button(type: :submit, size: :sm, variant: :outline, disabled: loading,
+                                data: { turbo_submits_with: "Revoking access...", "#{controller}-target": "control" }) { "Revoke access" } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% elsif !loading && !error %>
+      <p class="text-sm text-muted-foreground">No agents authorized yet. Connect an agent using the server URL above.</p>
+    <% end %>
+    <% if error %>
+      <p role="alert" class="text-sm text-destructive"><%= error %></p>
+    <% end %>
+    <% if grants.any? %>
+      <p class="text-xs text-muted-foreground">Revoking access prevents an agent from renewing its session. Its current access token may work until it expires.</p>
+    <% end %>
+  </section>
+<% end %>

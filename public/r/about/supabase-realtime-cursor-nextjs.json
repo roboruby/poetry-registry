@@ -1,0 +1,99 @@
+{
+  "name": "supabase-realtime-cursor-nextjs",
+  "type": "registry:component",
+  "title": "Realtime Cursor",
+  "description": "Other people's cursors in a shared room, each an arrow with a name pill in that person's colour, live over Supabase Realtime.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e0410da9ac2a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@supabase",
+      "item": "realtime-cursor-nextjs",
+      "url": "https://supabase.com/ui/r/realtime-cursor-nextjs.json",
+      "repository": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/supabase-realtime-cursor-nextjs.webp",
+      "width": 1344,
+      "height": 736
+    },
+    "demo": "<%# A still: no project URL or key, so no connection opens; the remote cursors are rendered on the server.\n    transform-gpu makes the frame the cursors' containing block, so the fixed cursors land inside it. %>\n<div class=\"w-full min-w-0 transform-gpu\">\n  <%= supabase_realtime_cursor_nextjs(\n        room_name: \"demo-room\", username: \"Ada\",\n        cursors: [\n          { name: \"Grace\", color: \"hsl(199, 100%, 70%)\", x: 36, y: 64 },\n          { name: \"Linus\", color: \"hsl(330, 100%, 70%)\", x: 178, y: 128 },\n          { name: \"Margaret\", color: \"hsl(48, 100%, 70%)\", x: 92, y: 206 }\n        ]) do %>\n    <div class=\"flex h-80 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-center\">\n      <p class=\"font-medium\">demo-room</p>\n      <p class=\"text-sm text-muted-foreground\">Open this page in another tab and move your mouse.</p>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "supabase_realtime_cursor_nextjs",
+      "options": [
+        {
+          "name": "cursors",
+          "type": null,
+          "default": [],
+          "description": "Remote cursors to render on the server: an array of { name:, color:, x:, y: } hashes (x, y in viewport pixels)."
+        },
+        {
+          "name": "publishable_key",
+          "type": "string",
+          "description": "The project's publishable (anon) key."
+        },
+        {
+          "name": "room_name",
+          "type": "string",
+          "required": true,
+          "description": "The Realtime channel everyone in the room joins."
+        },
+        {
+          "name": "throttle_ms",
+          "type": "integer",
+          "default": 50,
+          "description": "The least time between two broadcasts of your pointer, in milliseconds."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "The Supabase project URL, https://<project>.supabase.co."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "required": true,
+          "description": "The name on your cursor, from the host's current user."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "username: comes from the host's current user on the server; room_name: names the channel everyone shares.",
+        "url: and publishable_key: are the Supabase project URL and its publishable (anon) key; without both no connection opens.",
+        "cursors: is server-rendered remote cursors, an array of { name:, color:, x:, y: } with x and y in viewport pixels.",
+        "The cursors are aria-hidden decoration and never take pointer events."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/supabase_realtime_cursor_nextjs/component.html.erb",
+      "target": "app/components/community/supabase_realtime_cursor_nextjs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_cursor_nextjs/component.rb",
+      "target": "app/components/community/supabase_realtime_cursor_nextjs/component.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_cursor_nextjs/preview.rb",
+      "target": "app/components/community/supabase_realtime_cursor_nextjs/preview.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_cursor_nextjs/style.rb",
+      "target": "app/components/community/supabase_realtime_cursor_nextjs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/supabase_realtime_cursor_nextjs_controller.js",
+      "target": "app/javascript/controllers/community/supabase_realtime_cursor_nextjs_controller.js"
+    }
+  ],
+  "docs": "Wrap the shared content (or render it alone): supabase_realtime_cursor_nextjs(room_name: \"board-1\", username: current_user.name, url: ENV[\"SUPABASE_URL\"], publishable_key: ENV[\"SUPABASE_PUBLISHABLE_KEY\"]) { ... }. Everyone on the same room_name sees each other's pointer, fixed to the viewport, broadcast at most every throttle_ms (50); a cursor goes when its user leaves. The browser speaks Realtime's websocket directly, with no Supabase JS client, and without url: and publishable_key: it opens no connection. cursors: renders remote cursors on the server ([{ name:, color:, x:, y: }]). To drive it from your own code, dispatch supabase-realtime-cursor-nextjs:receive (detail: { user: { id, name }, color, position: { x, y } }) or supabase-realtime-cursor-nextjs:leave (detail: { id }) on the element. Includes a Stimulus controller at app/javascript/controllers/community/supabase_realtime_cursor_nextjs_controller.js."
+}

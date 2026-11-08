@@ -1,0 +1,46 @@
+name: supabase-realtime-chat-nextjs
+type: registry:component
+title: Realtime Chat
+description: A chat room that renders the stored history grouped by sender and sends and receives new messages live over a Supabase Realtime broadcast channel.
+docs: >-
+  Pass room_name:, username: (the host's current user's name, read on the
+  server) and messages: (the stored history, hashes of id, content, user: {
+  name: } and created_at). Pass project_url: and publishable_key: to go live:
+  the controller joins the room's Realtime broadcast channel over its
+  websocket from the browser, with no Supabase JS client. Without them no
+  connection opens and sent messages stay on the page. To store messages,
+  listen for community--supabase-realtime-chat-nextjs:message (event.detail
+  has message and own) and post the own ones to a host route. Give the chat a
+  height (h-96, or a flex parent's). Includes a Stimulus controller at
+  app/javascript/controllers/community/supabase_realtime_chat_nextjs_controller.js;
+  poetry:add adds it to config/controllers_manifest.json.
+css: |
+  /* Adapted from Supabase UI's realtime-chat-nextjs (Apache-2.0, Copyright
+     Supabase), https://github.com/supabase/supabase. */
+  /* animate-in fade-in slide-in-from-bottom-4 on each message,
+     slide-in-from-right-4 on the send button, 300ms. */
+  @keyframes community-supabase-realtime-chat-nextjs-rise {
+    from { opacity: 0; translate: 0 1rem; }
+  }
+  @keyframes community-supabase-realtime-chat-nextjs-enter {
+    from { opacity: 0; translate: 1rem 0; }
+  }
+  [data-slot=supabase-realtime-chat-nextjs-message] {
+    animation: community-supabase-realtime-chat-nextjs-rise 300ms ease-out;
+  }
+  [data-slot=supabase-realtime-chat-nextjs-send]:not([hidden]) {
+    animation: community-supabase-realtime-chat-nextjs-enter 300ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot=supabase-realtime-chat-nextjs-message],
+    [data-slot=supabase-realtime-chat-nextjs-send] {
+      animation: none;
+    }
+  }
+source:
+  registry: "@supabase"
+  item: realtime-chat-nextjs
+  url: https://supabase.com/ui/r/realtime-chat-nextjs.json
+  repository: supabase/supabase
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

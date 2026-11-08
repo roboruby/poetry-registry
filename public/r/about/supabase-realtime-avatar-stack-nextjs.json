@@ -1,0 +1,109 @@
+{
+  "name": "supabase-realtime-avatar-stack-nextjs",
+  "type": "registry:component",
+  "title": "Avatar Stack with Realtime Presence",
+  "description": "An overlapping stack of the people in a room, each named in a tooltip, with a \"+N\" avatar for the rest and live updates from Supabase Realtime presence.",
+  "registryDependencies": [
+    "supabase-current-user-avatar-nextjs",
+    "avatar",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "17358c75643f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@supabase",
+      "item": "realtime-avatar-stack-nextjs",
+      "url": "https://supabase.com/ui/r/realtime-avatar-stack-nextjs.json",
+      "repository": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/supabase-realtime-avatar-stack-nextjs.webp",
+      "width": 1344,
+      "height": 640
+    },
+    "demo": "<% photo = ->(fill) { \"data:image/svg+xml;base64,\" + Base64.strict_encode64(%(<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" fill=\"#{fill}\"/><circle cx=\"32\" cy=\"25\" r=\"10\" fill=\"#fff\"/><path d=\"M12 64c2-13 10-19 20-19s18 6 20 19z\" fill=\"#fff\"/></svg>)) } %>\n<% room = [\n  { name: \"Ada Lovelace\", image: photo.(\"#6366f1\") },\n  { name: \"Grace Hopper\", image: photo.(\"#0ea5e9\") },\n  { name: \"Alan Turing\" },\n  { name: \"Katherine Johnson\", image: photo.(\"#10b981\") },\n  { name: \"Linus Torvalds\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8 p-4\">\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Five in the room, three shown</p>\n    <%= supabase_realtime_avatar_stack_nextjs(avatars: room) %>\n  </div>\n  <div class=\"flex flex-wrap items-start gap-10\">\n    <div class=\"flex flex-col gap-2\">\n      <p class=\"text-sm text-muted-foreground\">Horizontal</p>\n      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.first(4), orientation: :horizontal) %>\n    </div>\n    <div class=\"flex flex-col gap-2\">\n      <p class=\"text-sm text-muted-foreground\">Just you</p>\n      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.first(1)) %>\n    </div>\n    <div class=\"flex flex-col gap-2\">\n      <p class=\"text-sm text-muted-foreground\">Exactly three</p>\n      <%= supabase_realtime_avatar_stack_nextjs(avatars: room.drop(2)) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "supabase_realtime_avatar_stack_nextjs",
+      "options": [
+        {
+          "name": "avatars",
+          "type": null,
+          "default": [],
+          "description": "The people in the room, current user first: hashes with name: and image:."
+        },
+        {
+          "name": "max_avatars",
+          "type": "integer",
+          "default": 3,
+          "description": "How many avatars show before the \"+N\" avatar."
+        },
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "vertical",
+            "horizontal"
+          ],
+          "default": "vertical",
+          "description": "vertical lays the stack out in a row, horizontal in a column (the original's naming)."
+        },
+        {
+          "name": "room_name",
+          "type": "string",
+          "description": "The Realtime channel the presence room joins."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "default": "lg",
+          "description": "Each avatar's diameter: lg (the original's 40px, which its -space-x-4 overlap is set for), default or sm."
+        },
+        {
+          "name": "supabase_key",
+          "type": "string",
+          "description": "The project's publishable (anon) key; turns presence on."
+        },
+        {
+          "name": "supabase_url",
+          "type": "string",
+          "description": "The project URL, https://<project>.supabase.co; turns presence on."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "avatars: are hashes with name: and image:, the current user first; the server renders them.",
+        "orientation: keeps the original's naming: vertical lays the stack out in a row, horizontal in a column.",
+        "Presence needs all of supabase_url:, supabase_key: (the publishable key) and room_name:; without them no connection opens."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/supabase_realtime_avatar_stack_nextjs/component.html.erb",
+      "target": "app/components/community/supabase_realtime_avatar_stack_nextjs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_avatar_stack_nextjs/component.rb",
+      "target": "app/components/community/supabase_realtime_avatar_stack_nextjs/component.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_avatar_stack_nextjs/preview.rb",
+      "target": "app/components/community/supabase_realtime_avatar_stack_nextjs/preview.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_avatar_stack_nextjs/style.rb",
+      "target": "app/components/community/supabase_realtime_avatar_stack_nextjs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/supabase_realtime_avatar_stack_nextjs_controller.js",
+      "target": "app/javascript/controllers/community/supabase_realtime_avatar_stack_nextjs_controller.js"
+    }
+  ],
+  "docs": "Pass avatars: as hashes with name: and image:, your current user first and then the room's known members; the server renders the stack. max_avatars: (default 3) sets how many show before the \"+N\" avatar, whose tooltip lists the rest. orientation: :vertical (the default) lays the stack out in a row and :horizontal in a column, as the original names them. For live presence pass supabase_url:, supabase_key: (the publishable key) and room_name:: the controller at app/javascript/controllers/community/supabase_realtime_avatar_stack_nextjs_controller.js joins that Realtime channel over its websocket, tracks the first avatar as the current user and re-renders on every sync. poetry:add adds it to config/controllers_manifest.json. Without all three no connection opens. It ships no Supabase JS client."
+}

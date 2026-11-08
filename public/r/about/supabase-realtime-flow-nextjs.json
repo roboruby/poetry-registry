@@ -1,0 +1,118 @@
+{
+  "name": "supabase-realtime-flow-nextjs",
+  "type": "registry:component",
+  "title": "Realtime Flow",
+  "description": "A flow diagram editor on a dotted canvas, with draggable nodes, curved edges, zoom and fit controls, and live sharing over a Supabase Realtime channel.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5cc1a5dd7031",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@supabase",
+      "item": "realtime-flow-nextjs",
+      "url": "https://supabase.com/ui/r/realtime-flow-nextjs.json",
+      "repository": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/supabase-realtime-flow-nextjs.webp",
+      "width": 1344,
+      "height": 1644
+    },
+    "demo": "<%\n  nodes = [\n    { id: \"opened\", type: \"input\", label: \"Pull request opened\", x: 150, y: 0 },\n    { id: \"tests\", label: \"Run tests\", x: 0, y: 110 },\n    { id: \"preview\", label: \"Preview deploy\", x: 300, y: 110 },\n    { id: \"review\", label: \"Code review\", x: 150, y: 220 },\n    { id: \"merge\", type: \"output\", label: \"Merge to main\", x: 150, y: 330 }\n  ]\n  edges = [\n    { id: \"opened-tests\", source: \"opened\", target: \"tests\" },\n    { id: \"opened-preview\", source: \"opened\", target: \"preview\", animated: true },\n    { id: \"tests-review\", source: \"tests\", target: \"review\" },\n    { id: \"preview-review\", source: \"preview\", target: \"review\" },\n    { id: \"review-merge\", source: \"review\", target: \"merge\", label: \"approved\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= supabase_realtime_flow_nextjs(nodes:, edges:, channel: \"release-flow\", label: \"Release flow\", class: \"rounded-lg border\") %>\n  <div class=\"grid w-full min-w-0 items-start gap-6 sm:grid-cols-2\">\n    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :syncing, label: \"Release flow, syncing\", class: \"rounded-lg border\") %>\n    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :error, error_message: \"Channel join timed out\", label: \"Release flow, sync failed\", class: \"rounded-lg border\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "supabase_realtime_flow_nextjs",
+      "options": [
+        {
+          "name": "channel",
+          "type": "string",
+          "description": "The Realtime channel the diagram is shared on."
+        },
+        {
+          "name": "edges",
+          "type": null,
+          "default": [],
+          "description": "The edges: { id:, source:, target: } hashes, with optional animated: and label:."
+        },
+        {
+          "name": "error_message",
+          "type": "string",
+          "description": "The error overlay's text; \"Failed to sync flow\" when blank."
+        },
+        {
+          "name": "height",
+          "type": null,
+          "default": 550,
+          "description": "The canvas height: pixels, or any CSS length."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The diagram's accessible name; \"Flow diagram\" when blank."
+        },
+        {
+          "name": "nodes",
+          "type": null,
+          "default": [],
+          "description": "The nodes: { id:, label:, x:, y: } hashes, with optional type: (default, input or output) and width:."
+        },
+        {
+          "name": "publishable_key",
+          "type": "string",
+          "description": "The project's publishable (anon) key, for Realtime."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "synced",
+            "syncing",
+            "error"
+          ],
+          "default": "synced",
+          "description": "synced shows the diagram; syncing and error show the overlay over an empty canvas."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "The Supabase project URL, for Realtime."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "nodes: are { id:, label:, x:, y: } hashes (type: input has no target handle, output no source handle); edges: are { id:, source:, target: } with optional animated: and label:.",
+        "Without url:, publishable_key: and channel: nothing connects; the diagram is still editable in the page.",
+        "status: :syncing shows the overlay until the channel joins; the diagram stays the server's until then."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/supabase_realtime_flow_nextjs/component.html.erb",
+      "target": "app/components/community/supabase_realtime_flow_nextjs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_flow_nextjs/component.rb",
+      "target": "app/components/community/supabase_realtime_flow_nextjs/component.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_flow_nextjs/preview.rb",
+      "target": "app/components/community/supabase_realtime_flow_nextjs/preview.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_flow_nextjs/style.rb",
+      "target": "app/components/community/supabase_realtime_flow_nextjs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/supabase_realtime_flow_nextjs_controller.js",
+      "target": "app/javascript/controllers/community/supabase_realtime_flow_nextjs_controller.js"
+    }
+  ],
+  "docs": "Pass nodes: ({ id:, label:, x:, y: }, type: input or output for a one-handle node) and edges: ({ id:, source:, target: }, animated: and label: optional); the server renders the finished diagram and the controller fits it to the canvas. Drag nodes, drag the pane to pan, use the wheel or the controls to zoom, drag from a handle to another node's handle to connect, and press Delete to remove the selected node or edge. Each finished change dispatches community--supabase-realtime-flow-nextjs:change with { nodes, edges } for the host to save. To share the diagram live, pass url:, publishable_key: and channel: (and status: :syncing to show the overlay until the channel joins); without them no connection opens. The controller is added to config/controllers_manifest.json by poetry:add. It ships no Supabase client and no Yjs: peers exchange whole-diagram snapshots, the last writer winning."
+}

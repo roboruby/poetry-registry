@@ -1,0 +1,36 @@
+name: supabase-realtime-cursor-nextjs
+type: registry:component
+title: Realtime Cursor
+description: Other people's cursors in a shared room, each an arrow with a name pill in that person's colour, live over Supabase Realtime.
+docs: >-
+  Wrap the shared content (or render it alone):
+  supabase_realtime_cursor_nextjs(room_name: "board-1", username:
+  current_user.name, url: ENV["SUPABASE_URL"], publishable_key:
+  ENV["SUPABASE_PUBLISHABLE_KEY"]) { ... }. Everyone on the same room_name
+  sees each other's pointer, fixed to the viewport, broadcast at most every
+  throttle_ms (50); a cursor goes when its user leaves. The browser speaks
+  Realtime's websocket directly, with no Supabase JS client, and without url:
+  and publishable_key: it opens no connection. cursors: renders remote cursors
+  on the server ([{ name:, color:, x:, y: }]). To drive it from your own code,
+  dispatch supabase-realtime-cursor-nextjs:receive (detail: { user: { id, name
+  }, color, position: { x, y } }) or supabase-realtime-cursor-nextjs:leave
+  (detail: { id }) on the element. Includes a Stimulus controller at
+  app/javascript/controllers/community/supabase_realtime_cursor_nextjs_controller.js.
+css: |
+  /* Adapted from Supabase UI's realtime-cursor-nextjs (Apache-2.0, Copyright Supabase),
+     https://github.com/supabase/supabase. Each cursor wears its user's colour, data
+     from that user, so it is a custom property and not a theme token. */
+  [data-slot="supabase-realtime-cursor-nextjs-cursor"] {
+    color: var(--supabase-realtime-cursor-nextjs-color, var(--chart-2));
+  }
+  [data-slot="supabase-realtime-cursor-nextjs-name"] {
+    background-color: var(--supabase-realtime-cursor-nextjs-color, var(--chart-2));
+    color: white;
+  }
+source:
+  registry: "@supabase"
+  item: realtime-cursor-nextjs
+  url: https://supabase.com/ui/r/realtime-cursor-nextjs.json
+  repository: supabase/supabase
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

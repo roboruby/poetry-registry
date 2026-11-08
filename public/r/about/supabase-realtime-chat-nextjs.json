@@ -1,0 +1,94 @@
+{
+  "name": "supabase-realtime-chat-nextjs",
+  "type": "registry:component",
+  "title": "Realtime Chat",
+  "description": "A chat room that renders the stored history grouped by sender and sends and receives new messages live over a Supabase Realtime broadcast channel.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "815fde68a42a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@supabase",
+      "item": "realtime-chat-nextjs",
+      "url": "https://supabase.com/ui/r/realtime-chat-nextjs.json",
+      "repository": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/supabase-realtime-chat-nextjs.webp",
+      "width": 1344,
+      "height": 1552
+    },
+    "demo": "<% history = [\n     { id: \"m1\", content: \"Morning! Is the launch still on for today?\", user: { name: \"Sam Rivera\" }, created_at: \"2026-11-08T09:02:00Z\" },\n     { id: \"m2\", content: \"Checklist is green on my side.\", user: { name: \"Sam Rivera\" }, created_at: \"2026-11-08T09:02:30Z\" },\n     { id: \"m3\", content: \"Yes, at noon. I'm finishing the release notes now.\", user: { name: \"Ada Lovelace\" }, created_at: \"2026-11-08T09:04:00Z\" },\n     { id: \"m4\", content: \"I'll post them here when they're done.\", user: { name: \"Ada Lovelace\" }, created_at: \"2026-11-08T09:04:20Z\" },\n     { id: \"m5\", content: \"Great. I can handle the announcement email.\", user: { name: \"Priya Shah\" }, created_at: \"2026-11-08T09:06:00Z\" },\n     { id: \"m6\", content: \"Perfect, thank you both!\", user: { name: \"Ada Lovelace\" }, created_at: \"2026-11-08T09:07:00Z\" }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6 p-4\">\n  <div class=\"h-[28rem] w-full max-w-md overflow-hidden rounded-lg border\">\n    <%= supabase_realtime_chat_nextjs(room_name: \"launch\", username: \"Ada Lovelace\", messages: history) %>\n  </div>\n  <div class=\"h-56 w-full max-w-md overflow-hidden rounded-lg border\">\n    <%= supabase_realtime_chat_nextjs(room_name: \"general\", username: \"Ada Lovelace\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "supabase_realtime_chat_nextjs",
+      "options": [
+        {
+          "name": "messages",
+          "type": null,
+          "default": [],
+          "description": "The stored history: hashes of id, content, user: { name: } and created_at."
+        },
+        {
+          "name": "project_url",
+          "type": "string",
+          "description": "The Supabase project URL (https://<ref>.supabase.co); with publishable_key:, the chat goes live."
+        },
+        {
+          "name": "publishable_key",
+          "type": "string",
+          "description": "The project's publishable (anon) key, sent to Realtime from the browser."
+        },
+        {
+          "name": "room_name",
+          "type": "string",
+          "required": true,
+          "description": "The room to join; each room is a separate chat (the Realtime channel name)."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "required": true,
+          "description": "The current user's name, from the host's session."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "username: is the host's current user's name, read on the server; messages whose user name equals it render as own messages.",
+        "messages: are hashes of id, content, user: { name: } and created_at (or createdAt), an ISO 8601 string or a Time.",
+        "project_url: and publishable_key: are the Supabase project's URL and publishable (anon) key; without both, no connection opens.",
+        "Store messages by listening for community--supabase-realtime-chat-nextjs:message (event.detail.message) and posting them to a host route."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/supabase_realtime_chat_nextjs/component.html.erb",
+      "target": "app/components/community/supabase_realtime_chat_nextjs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_chat_nextjs/component.rb",
+      "target": "app/components/community/supabase_realtime_chat_nextjs/component.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_chat_nextjs/preview.rb",
+      "target": "app/components/community/supabase_realtime_chat_nextjs/preview.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_chat_nextjs/style.rb",
+      "target": "app/components/community/supabase_realtime_chat_nextjs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/supabase_realtime_chat_nextjs_controller.js",
+      "target": "app/javascript/controllers/community/supabase_realtime_chat_nextjs_controller.js"
+    }
+  ],
+  "docs": "Pass room_name:, username: (the host's current user's name, read on the server) and messages: (the stored history, hashes of id, content, user: { name: } and created_at). Pass project_url: and publishable_key: to go live: the controller joins the room's Realtime broadcast channel over its websocket from the browser, with no Supabase JS client. Without them no connection opens and sent messages stay on the page. To store messages, listen for community--supabase-realtime-chat-nextjs:message (event.detail has message and own) and post the own ones to a host route. Give the chat a height (h-96, or a flex parent's). Includes a Stimulus controller at app/javascript/controllers/community/supabase_realtime_chat_nextjs_controller.js; poetry:add adds it to config/controllers_manifest.json."
+}

@@ -1,0 +1,48 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:"list_#{orientation}"), "data-slot": "supabase-realtime-avatar-stack-nextjs-list", **stimulus_attributes_for(:list)) do %>
+    <% shown.each do |person| %>
+      <%= render(Poetry::Ui::Tooltip::Component.new) do |tooltip| %>
+        <% tooltip.with_trigger(compose: true) do |wiring| %>
+          <%= element_tag(:span, class: css(:avatar), tabindex: 0, **wiring) do %>
+            <%= render Community::SupabaseCurrentUserAvatarNextjs::Component.new(name: person[:name], src: person[:image], size:) %>
+          <% end %>
+        <% end %>
+        <%= tag.p(person[:name]) %>
+      <% end %>
+    <% end %>
+    <% if hidden.any? %>
+      <%= render(Poetry::Ui::Tooltip::Component.new) do |tooltip| %>
+        <% tooltip.with_trigger(compose: true) do |wiring| %>
+          <%= element_tag(:span, class: css(:avatar), tabindex: 0, "data-overflow": "true", **wiring) do %>
+            <%= render(Poetry::Ui::Avatar::Component.new(label: overflow_label(hidden.size), size:)) { "+#{hidden.size}" } %>
+          <% end %>
+        <% end %>
+        <% hidden.each do |person| %>
+          <%= tag.p(person[:name]) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if realtime? %>
+    <%= element_tag(:template, **stimulus_attributes_for(:avatar_template)) do %>
+      <%= render(Poetry::Ui::Tooltip::Component.new) do |tooltip| %>
+        <% tooltip.with_trigger(compose: true) do |wiring| %>
+          <%= element_tag(:span, class: css(:avatar), tabindex: 0, **wiring) do %>
+            <%= render Community::SupabaseCurrentUserAvatarNextjs::Component.new(name: "?", src: "about:blank", size:) %>
+          <% end %>
+        <% end %>
+        <%= tag.p("") %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:template, **stimulus_attributes_for(:overflow_template)) do %>
+      <%= render(Poetry::Ui::Tooltip::Component.new) do |tooltip| %>
+        <% tooltip.with_trigger(compose: true) do |wiring| %>
+          <%= element_tag(:span, class: css(:avatar), tabindex: 0, "data-overflow": "true", **wiring) do %>
+            <%= render(Poetry::Ui::Avatar::Component.new(label: overflow_label(0), size:)) { "+0" } %>
+          <% end %>
+        <% end %>
+        <%= tag.p("") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

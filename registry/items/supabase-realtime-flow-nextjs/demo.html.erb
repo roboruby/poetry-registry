@@ -1,0 +1,23 @@
+<%
+  nodes = [
+    { id: "opened", type: "input", label: "Pull request opened", x: 150, y: 0 },
+    { id: "tests", label: "Run tests", x: 0, y: 110 },
+    { id: "preview", label: "Preview deploy", x: 300, y: 110 },
+    { id: "review", label: "Code review", x: 150, y: 220 },
+    { id: "merge", type: "output", label: "Merge to main", x: 150, y: 330 }
+  ]
+  edges = [
+    { id: "opened-tests", source: "opened", target: "tests" },
+    { id: "opened-preview", source: "opened", target: "preview", animated: true },
+    { id: "tests-review", source: "tests", target: "review" },
+    { id: "preview-review", source: "preview", target: "review" },
+    { id: "review-merge", source: "review", target: "merge", label: "approved" }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col gap-6">
+  <%= supabase_realtime_flow_nextjs(nodes:, edges:, channel: "release-flow", label: "Release flow", class: "rounded-lg border") %>
+  <div class="grid w-full min-w-0 items-start gap-6 sm:grid-cols-2">
+    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :syncing, label: "Release flow, syncing", class: "rounded-lg border") %>
+    <%= supabase_realtime_flow_nextjs(nodes:, edges:, height: 200, status: :error, error_message: "Channel join timed out", label: "Release flow, sync failed", class: "rounded-lg border") %>
+  </div>
+</div>
