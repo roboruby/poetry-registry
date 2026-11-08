@@ -1,0 +1,99 @@
+{
+  "name": "magicui-scroll-based-velocity",
+  "type": "registry:component",
+  "title": "Scroll Based Velocity",
+  "description": "Rows of text that loop sideways and run faster, and turn around, as the page scrolls.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "921d160d8ce7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "scroll-based-velocity",
+      "url": "https://magicui.design/r/scroll-based-velocity",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-scroll-based-velocity.webp",
+      "width": 1344,
+      "height": 736
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-10\">\n  <div class=\"relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden\">\n    <%= magicui_scroll_based_velocity(class: \"text-4xl font-bold tracking-[-0.02em] md:text-7xl md:leading-[5rem]\") do |velocity| %>\n      <% velocity.with_row(base_velocity: 20, direction: 1, label: \"Velocity Scroll\") do %><span class=\"px-2\">Velocity Scroll</span><% end %>\n      <% velocity.with_row(base_velocity: 20, direction: -1, label: \"Velocity Scroll, reversed\") do %><span class=\"px-2\">Velocity Scroll</span><% end %>\n    <% end %>\n    <div class=\"pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-background\"></div>\n    <div class=\"pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l from-background\"></div>\n  </div>\n\n  <div class=\"relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden\">\n    <%= magicui_scroll_based_velocity(class: \"text-xl font-medium text-muted-foreground\") do |velocity| %>\n      <% velocity.with_row(base_velocity: 4, label: \"Stack\") do %>\n        <% %w[Rails Hotwire Stimulus Turbo Tailwind ViewComponent].each do |word| %><span class=\"px-4\"><%= word %></span><% end %>\n      <% end %>\n      <% velocity.with_row(base_velocity: 4, direction: -1, scroll_reactivity: false, label: \"Stack, steady\") do %>\n        <% %w[Postgres Redis Sidekiq Kamal Puma Propshaft].each do |word| %><span class=\"px-4\"><%= word %></span><% end %>\n      <% end %>\n    <% end %>\n    <div class=\"pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-background\"></div>\n    <div class=\"pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l from-background\"></div>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_scroll_based_velocity",
+      "options": [
+        {
+          "name": "pause_label",
+          "type": "string",
+          "description": "The pause button's accessible name; defaults to \"Pause animation\"."
+        },
+        {
+          "name": "play_label",
+          "type": "string",
+          "description": "The same button's name while paused; defaults to \"Play animation\"."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "rows",
+          "many": true,
+          "description": "One looping row, its content as the block. base_velocity: (5) is the percent of the row's width it travels each second, direction: 1 runs left and -1 right, scroll_reactivity: false keeps it at its base speed, repeat: (6, 2 to 6) the copies the server renders, label: the row's accessible name.",
+          "setter_args": {
+            "row": 0
+          },
+          "setter_kwargs": {
+            "row": [
+              "base_velocity",
+              "direction",
+              "scroll_reactivity",
+              "repeat",
+              "label"
+            ]
+          },
+          "yieldless": [
+            "row"
+          ],
+          "required_content": {
+            "row": "the row's content"
+          }
+        }
+      ],
+      "agent_rules": [
+        "Each with_row block is one row's content, repeated end to end with no gap: give it its own spacing (a trailing px-4 or mx-2 on the items) and no ids or controls a reader needs.",
+        "base_velocity: is the share of the row's own width it travels per second at rest (5 = 5%); direction: -1 runs it the other way."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_scroll_based_velocity/component.rb",
+      "target": "app/components/community/magicui_scroll_based_velocity/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_scroll_based_velocity/preview.rb",
+      "target": "app/components/community/magicui_scroll_based_velocity/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_scroll_based_velocity/style.rb",
+      "target": "app/components/community/magicui_scroll_based_velocity/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_scroll_based_velocity_controller.js",
+      "target": "app/javascript/controllers/community/magicui_scroll_based_velocity_controller.js"
+    }
+  ],
+  "docs": "magicui_scroll_based_velocity(class: \"text-4xl font-bold\") { |v| v.with_row(base_velocity: 20) { ... }; v.with_row(base_velocity: 20, direction: -1) { ... } }. Each row is a poetry_marquee (poetry-motion): base_velocity: is the percent of the row's own width it travels each second (5), direction: -1 runs it right, scroll_reactivity: false keeps it at its base speed, repeat: (6) the copies the server renders (the controller adds more when a row is short), label: the row's name. The copies sit end to end with no gap, so give the items their own spacing. Includes a Stimulus controller at app/javascript/controllers/community/magicui_scroll_based_velocity_controller.js; poetry:add adds it to config/controllers_manifest.json. One button under the rows pauses them all; reduced motion stops them on the first copy. Fade the edges with an absolutely placed bg-linear-to-r from-background over each end, as the demo does."
+}

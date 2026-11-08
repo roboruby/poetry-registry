@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-shiny-button",
+  "type": "registry:component",
+  "title": "Shiny Button",
+  "description": "A bordered button whose uppercase label and outline catch a slow sweep of light, with a soft glow in dark mode.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_shiny_button/component.html.erb",
+      "target": "app/components/community/magicui_shiny_button/component.html.erb",
+      "content": "<%= element_tag(:button, **root_attributes) do %>\n  <span data-slot=\"magicui-shiny-button-label\" class=\"<%= css(:label) %>\"><%= content %></span>\n  <%= element_tag(:span, \"\", **element_attributes(:outline, { \"aria-hidden\" => \"true\" })) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_shiny_button/component.rb",
+      "target": "app/components/community/magicui_shiny_button/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShinyButton\n    # A bordered, uppercase button that a slow band of light sweeps across\n    # every few seconds: the label fades through a gap in its mask and the\n    # outline brightens as the band passes. In dark mode the face carries a\n    # faint primary glow from the top edge. It pops in once on load and\n    # sinks a little while pressed. All of it is CSS: a registered custom\n    # property drives both masks, so no script runs, and under reduced\n    # motion the button rests with its label fully shown.\n    #\n    # Adapted from Magic UI's shiny-button (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original springs a\n    # motion value in React; here the spring is a keyframe with an\n    # ease-out curve and the one-second rest the original repeats with.\n    #\n    # @example A call to action\n    #   <%= magicui_shiny_button { \"Get started\" } %>\n    # @example Inside a form\n    #   <%= magicui_shiny_button(type: :submit) { \"Subscribe\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_shiny_button\n\n      TYPES = %i[button submit reset].freeze\n\n      AGENT_RULES = [\n        \"The visible text is the content block; it renders uppercase.\",\n        \"A form submit passes type: :submit. Colours follow the theme's primary and foreground tokens.\"\n      ].freeze\n\n      option :type, :symbol, default: :button, doc: \"The native button type.\"\n      option :disabled, :boolean, default: false, doc: \"Disables the button natively.\"\n\n      validates :type, inclusion: { in: TYPES }\n\n      part \"magicui-shiny-button\", \"The button; it runs the sweep and the pop-in\"\n      part \"magicui-shiny-button-label\", \"The uppercase label, masked by the sweep\"\n      part \"magicui-shiny-button-outline\", \"The decorative one-pixel outline the sweep brightens\"\n\n      # The root: a <button> with its type.\n      def root_attributes\n        super(\"type\" => type, \"disabled\" => (disabled || nil))\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_shiny_button/preview.rb",
+      "target": "app/components/community/magicui_shiny_button/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShinyButton\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Shiny Button\" }\n      def submit = render_component(type: :submit) { \"Subscribe\" }\n      def disabled = render_component(disabled: true) { \"Sold out\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_shiny_button/style.rb",
+      "target": "app/components/community/magicui_shiny_button/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShinyButton\n    # Style dictionary for the button: a bordered face with a backdrop blur,\n    # a dark-mode glow from the top, the sweep and pop-in keyframes from the\n    # item's stylesheet, and a press that sinks the button. Motion stops\n    # under reduced motion.\n    class Style < Poetry::Core::Style\n      base \"relative cursor-pointer rounded-lg border px-6 py-2 font-medium backdrop-blur-xl \" \\\n           \"transition-[box-shadow,scale] duration-300 ease-in-out hover:shadow active:scale-95 \" \\\n           \"dark:bg-[radial-gradient(circle_at_50%_0%,color-mix(in_oklab,var(--primary)_10%,transparent)_0%,transparent_60%)] \" \\\n           \"dark:hover:shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_10%,transparent)] \" \\\n           \"animate-[community-magicui-shiny-button-sweep_3.4s_linear_infinite,community-magicui-shiny-button-pop_0.7s_ease-out_backwards] \" \\\n           \"motion-reduce:animate-none \" \\\n           \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50\"\n\n      element :label, \"relative block size-full text-sm tracking-wide text-foreground/65 uppercase dark:font-light dark:text-foreground/90\"\n      element :outline, \"pointer-events-none absolute inset-0 z-10 block rounded-[inherit] p-px\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the label as the block: magicui_shiny_button { \"Get started\" }. A form submit passes type: :submit. The sweep and the outline follow the theme's primary token; the button pops in once on load, sinks a little when pressed, and holds still, label fully shown, for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's shiny-button (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@property --community-magicui-shiny-button-x {\n  syntax: \"<percentage>\";\n  inherits: true;\n  initial-value: -100%;\n}\n@keyframes community-magicui-shiny-button-sweep {\n  0% { --community-magicui-shiny-button-x: 100%; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }\n  70%, 100% { --community-magicui-shiny-button-x: -100%; }\n}\n@keyframes community-magicui-shiny-button-pop {\n  0% { scale: 0.8; }\n  35% { scale: 1.05; }\n  55% { scale: 0.98; }\n  75% { scale: 1.01; }\n  100% { scale: 1; }\n}\n[data-slot=\"magicui-shiny-button-label\"] {\n  mask-image: linear-gradient(-75deg, #000 calc(var(--community-magicui-shiny-button-x) + 20%), transparent calc(var(--community-magicui-shiny-button-x) + 30%), #000 calc(var(--community-magicui-shiny-button-x) + 100%));\n}\n[data-slot=\"magicui-shiny-button-outline\"] {\n  -webkit-mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);\n  mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);\n  background-image: linear-gradient(-75deg, color-mix(in oklab, var(--primary) 10%, transparent) calc(var(--community-magicui-shiny-button-x) + 20%), color-mix(in oklab, var(--primary) 50%, transparent) calc(var(--community-magicui-shiny-button-x) + 25%), color-mix(in oklab, var(--primary) 10%, transparent) calc(var(--community-magicui-shiny-button-x) + 100%));\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "shiny-button",
+      "url": "https://magicui.design/r/shiny-button",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c9d4893a5f54"
+  }
+}

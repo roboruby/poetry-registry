@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-shine-border",
+  "type": "registry:component",
+  "title": "Shine border",
+  "description": "An animated gradient border that sweeps around a rounded container.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_shine_border/component.html.erb",
+      "target": "app/components/community/magicui_shine_border/component.html.erb",
+      "content": "<%= element_tag(:div, \"\", **root_attributes) %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_shine_border/component.rb",
+      "target": "app/components/community/magicui_shine_border/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShineBorder\n    # An animated border: a radial gradient sweeps around the edge of its\n    # container, masked down to a thin ring. Place it inside a relatively\n    # positioned container; it fills it, follows its corner radius and\n    # never takes pointer events. Decorative, so hidden from assistive\n    # technology. The sweep stops under reduced motion.\n    #\n    # Adapted from Magic UI's shine-border (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A card with a two-color shine\n    #   <div class=\"relative rounded-xl border p-6\">\n    #     <%= magicui_shine_border(shine_color: [\"#A07CFE\", \"#FE8FB5\"], border_width: 2) %>\n    #     Content\n    #   </div>\n    class Component < Poetry::Core::Component\n      helper :magicui_shine_border\n\n      AGENT_RULES = [\n        \"The parent must be position: relative with a border radius; the shine fills it and copies the radius.\",\n        \"shine_color: takes one CSS color or a list; the default follows the theme's foreground.\"\n      ].freeze\n\n      option :border_width, :integer, default: 1, doc: \"Width of the border in pixels.\"\n      option :duration, :integer, default: 14, doc: \"Seconds for one sweep.\"\n      option :shine_color, ActiveModel::Type::Value.new, default: \"var(--foreground)\", doc: \"A CSS color, or a list of colors.\"\n\n      part \"magicui-shine-border\", \"The masked gradient ring filling its container\"\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\", \"style\" => inline_style)\n      end\n\n      private\n\n      def colors = Array(shine_color).join(\",\")\n\n      def inline_style\n        [\n          \"--border-width: #{border_width.to_i}px\",\n          \"--duration: #{duration}s\",\n          \"background-image: radial-gradient(transparent,transparent,#{colors},transparent,transparent)\",\n          \"background-size: 300% 300%\",\n          \"mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)\",\n          \"-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)\",\n          \"-webkit-mask-composite: xor\",\n          \"mask-composite: exclude\",\n          \"padding: var(--border-width)\"\n        ].join(\"; \")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_shine_border/preview.rb",
+      "target": "app/components/community/magicui_shine_border/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShineBorder\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def gradient = render_component(shine_color: [ \"#A07CFE\", \"#FE8FB5\", \"#FFBE7B\" ], border_width: 2, duration: 8)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_shine_border/style.rb",
+      "target": "app/components/community/magicui_shine_border/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiShineBorder\n    # Style dictionary for the shine: an absolute, click-through overlay\n    # that copies its container's radius and runs the sweep keyframe.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 size-full rounded-[inherit] will-change-[background-position] animate-[community-magicui-shine-border-shine_var(--duration)_linear_infinite] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relatively positioned, rounded container; it fills the container and inherits its radius. Options: border_width: (px), duration: (seconds), shine_color: (any CSS color, or a list of them). The sweep is a CSS animation that holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's shine-border (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-shine-border-shine {\n  0% { background-position: 0% 0%; }\n  50% { background-position: 100% 100%; }\n  100% { background-position: 0% 0%; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "shine-border",
+      "url": "https://magicui.design/r/shine-border",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "5c15c994b67a"
+  }
+}

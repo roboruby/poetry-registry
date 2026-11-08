@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-striped-pattern",
+  "type": "registry:component",
+  "title": "Striped pattern",
+  "description": "A diagonal-line SVG pattern that fills its parent, for backgrounds and decorative panels.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_striped_pattern/component.html.erb",
+      "target": "app/components/community/magicui_striped_pattern/component.html.erb",
+      "content": "<%= element_tag(:svg, **root_attributes(\"aria-hidden\" => \"true\", \"xmlns\" => \"http://www.w3.org/2000/svg\")) do %>\n  <defs>\n    <%= tag.pattern(id: pattern_id, width: width, height: height, patternUnits: \"userSpaceOnUse\") do %>\n      <% lines.each do |x1, y1, x2, y2| %>\n        <%= tag.line(x1: x1, y1: y1, x2: x2, y2: y2, stroke: \"currentColor\") %>\n      <% end %>\n    <% end %>\n  </defs>\n  <rect width=\"100%\" height=\"100%\" fill=\"url(#<%= pattern_id %>)\"></rect>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_striped_pattern/component.rb",
+      "target": "app/components/community/magicui_striped_pattern/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiStripedPattern\n    # A tiled pattern of diagonal hairlines drawn as one SVG that fills its\n    # positioned parent. The lines take the current text color, so a text\n    # utility class tints them. Decorative: hidden from assistive technology\n    # and transparent to the pointer.\n    #\n    # Adapted from Magic UI's striped-pattern (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Stripes behind a card\n    #   <div class=\"relative h-48 overflow-hidden rounded-lg border\">\n    #     <%= magicui_striped_pattern(direction: :right, class: \"text-muted-foreground/40\") %>\n    #   </div>\n    class Component < Poetry::Core::Component\n      helper :magicui_striped_pattern\n\n      AGENT_RULES = [\n        \"Place it inside a parent with position relative (and overflow-hidden for rounded corners); it fills the parent.\",\n        \"Tint it with a text color class; width: and height: set the tile size in pixels.\"\n      ].freeze\n\n      option :direction, :string, default: \"left\", doc: \"Which way the stripes lean: left or right.\"\n      option :width, :integer, default: 10, doc: \"The tile's width, in pixels.\"\n      option :height, :integer, default: 10, doc: \"The tile's height, in pixels.\"\n\n      validates :direction, inclusion: { in: %w[left right] }\n      validates :width, :height, numericality: { greater_than: 0 }\n\n      part \"magicui-striped-pattern\", \"The SVG that fills its parent\"\n\n      private\n\n      def pattern_id = @pattern_id ||= poetry_instance_id(\"magicui-striped-pattern\")\n\n      # [x1, y1, x2, y2] for the three lines that tile seamlessly.\n      def lines\n        if direction == \"left\"\n          [ [ 0, height, width, 0 ], [ -width, height, 0, 0 ], [ width, height, width * 2, 0 ] ]\n        else\n          [ [ 0, 0, width, height ], [ -width, 0, 0, height ], [ width, 0, width * 2, height ] ]\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_striped_pattern/preview.rb",
+      "target": "app/components/community/magicui_striped_pattern/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiStripedPattern\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(class: \"text-muted-foreground/50\")\n      def right = render_component(direction: \"right\", class: \"text-muted-foreground/50\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_striped_pattern/style.rb",
+      "target": "app/components/community/magicui_striped_pattern/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiStripedPattern\n    # Style dictionary for the pattern: an SVG laid over its parent, half a\n    # pixel of stroke, never catching the pointer.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 z-10 h-full w-full stroke-[0.5]\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relatively positioned parent; it fills it and sits above the content without catching pointer events. Set direction: left or right, tile size with width: and height:, and color with a text color class.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "striped-pattern",
+      "url": "https://magicui.design/r/striped-pattern",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f8a5abe214a4"
+  }
+}

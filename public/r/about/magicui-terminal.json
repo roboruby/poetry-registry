@@ -1,0 +1,103 @@
+{
+  "name": "magicui-terminal",
+  "type": "registry:component",
+  "title": "Terminal",
+  "description": "A terminal window whose lines type themselves out and fade in one after another when it scrolls into view.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "581e81a9f6f1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "terminal",
+      "url": "https://magicui.design/r/terminal",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-terminal.webp",
+      "width": 1344,
+      "height": 1246
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8\">\n  <%= magicui_terminal do |terminal| %>\n    <% terminal.with_typing_animation(\"> pnpm dlx shadcn@latest init\") %>\n    <% [\"Preflight checks.\", \"Verifying framework. Found Next.js.\", \"Validating Tailwind CSS.\",\n        \"Validating import alias.\", \"Writing components.json.\", \"Checking registry.\",\n        \"Updating tailwind.config.ts\", \"Updating app/globals.css\", \"Installing dependencies.\"].each do |step| %>\n      <% terminal.with_animated_span(class: \"text-success\") { \"✔ #{step}\" } %>\n    <% end %>\n    <% terminal.with_animated_span(class: \"text-info\") do %>\n      <span>ℹ Updated 1 file:</span>\n      <span class=\"pl-2\">- lib/utils.ts</span>\n    <% end %>\n    <% terminal.with_typing_animation(\"Success! Project initialization completed.\", class: \"text-muted-foreground\") %>\n    <% terminal.with_typing_animation(\"You may now add components.\", class: \"text-muted-foreground\") %>\n  <% end %>\n\n  <%= magicui_terminal(sequence: false) do |terminal| %>\n    <% terminal.with_typing_animation(\"> bundle exec rails new blog\") %>\n    <% terminal.with_animated_span(delay: 1800, class: \"text-success\") { \"✔ Created 84 files.\" } %>\n    <% terminal.with_typing_animation(\"Done in 3.2s.\", delay: 2400, class: \"text-muted-foreground\") %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "magicui_terminal",
+      "options": [
+        {
+          "name": "animate",
+          "type": "boolean",
+          "default": true,
+          "description": "false shows the finished session with no motion."
+        },
+        {
+          "name": "sequence",
+          "type": "boolean",
+          "default": true,
+          "description": "Plays the lines one after another; false plays each on its own delay."
+        },
+        {
+          "name": "start_on_view",
+          "type": "boolean",
+          "default": true,
+          "description": "Waits for the terminal to scroll into view before the sequence starts."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "typing_animations",
+          "many": true,
+          "description": "A line typed out a character at a time: the text (plain), duration: (ms per character, 60), delay: (ms, outside a sequence), start_on_view: (true), as: (span) and class:.",
+          "setter_args": {
+            "typing_animation": 1
+          }
+        },
+        {
+          "name": "animated_spans",
+          "many": true,
+          "description": "A block that fades in from just above: delay: (ms, outside a sequence), start_on_view: (false) and class:; the block is its content.",
+          "setter_args": {
+            "animated_span": 0
+          },
+          "yieldless": [
+            "animated_span"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Lines play in the order they are declared: with_typing_animation(text) types a plain-text line; with_animated_span { ... } fades in a block (markup allowed).",
+        "In a sequence (the default) each line starts when the one before it ends and delay: is ignored; sequence: false lets each line keep its own delay: and start_on_view:.",
+        "Colour a line with a token class (text-success, text-info, text-muted-foreground), never a raw palette class."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_terminal/component.html.erb",
+      "target": "app/components/community/magicui_terminal/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_terminal/component.rb",
+      "target": "app/components/community/magicui_terminal/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_terminal/preview.rb",
+      "target": "app/components/community/magicui_terminal/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_terminal/style.rb",
+      "target": "app/components/community/magicui_terminal/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_terminal_controller.js",
+      "target": "app/javascript/controllers/community/magicui_terminal_controller.js"
+    }
+  ],
+  "docs": "Declare the lines in order: with_typing_animation(\"> command\") types a plain-text line (duration: is milliseconds per character, 60 by default); with_animated_span(class: \"text-success\") { ... } fades in a block. In a sequence (the default) each line starts when the one before it ends, once the terminal is in view; sequence: false gives each line its own delay: and start_on_view:. The server renders the finished session; a Stimulus controller at app/javascript/controllers/community/magicui_terminal_controller.js (poetry:add adds it to config/controllers_manifest.json) plays it back. Reduced motion and animate: false show the finished session."
+}

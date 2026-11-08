@@ -1,0 +1,11 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:header)) do %>
+    <%= tag.div(class: css(:dots), "aria-hidden": "true") do %>
+      <% DOTS.each do |dot| %>
+        <%= element_tag(:div, "", **element_attributes(:dot, { "class" => css(dot) })) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%# A pre keeps whitespace: nothing may sit between it, the code and the lines. %>
+  <%= element_tag(:pre, **element_attributes(:body)) do %><%= element_tag(:code, **element_attributes(:code)) do %><% lines.each do |line| %><% if line[:kind] == :typing %><%= element_tag(line[:as], **line_attributes(line, :typing)) do %><%= tag.span(line[:text], class: css(:reader)) %><%= element_tag(:span, line[:text], **element_attributes(:typing_display, { "aria-hidden" => "true" })) %><% end %><% else %><%= element_tag(:div, **line_attributes(line, :span)) do %><%= capture(&line[:block]) %><% end %><% end %><% end %><% end %><% end %>
+<% end %>

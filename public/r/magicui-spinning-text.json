@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-spinning-text",
+  "type": "registry:component",
+  "title": "Spinning text",
+  "description": "Text set around a circle that turns slowly, with a settable speed, direction and radius.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_spinning_text/component.html.erb",
+      "target": "app/components/community/magicui_spinning_text/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% letters.each_with_index do |letter, index| %>\n    <%= element_tag(:span, letter, class: css(:letter), style: letter_style(index), \"aria-hidden\": \"true\", \"data-slot\": \"magicui-spinning-text-letter\") %>\n  <% end %>\n  <span class=\"sr-only\"><%= text %></span>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_spinning_text/component.rb",
+      "target": "app/components/community/magicui_spinning_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiSpinningText\n    # Text laid out letter by letter around a circle, the whole ring turning\n    # forever. The letters are decoration (hidden from assistive technology)\n    # and a screen-reader-only copy carries the text. The turn is a CSS\n    # keyframe on the ring, so it needs no script and stops under reduced\n    # motion.\n    #\n    # Adapted from Magic UI's spinning-text (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original turns the ring\n    # with a motion library; a keyframe does the same here.\n    #\n    # @example A badge ring\n    #   <%= magicui_spinning_text(text: \"learn more • read the docs • \", class: \"size-40\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_spinning_text\n\n      AGENT_RULES = [\n        \"text: is one string; a trailing space is added so the ring closes. Put a separator like a bullet at the end for a clean seam.\",\n        \"The ring has no size of its own: give it a width and height with class:, and the radius in ch units sets how far the letters sit from the centre.\"\n      ].freeze\n\n      option :text, :string, doc: \"The text set around the circle.\"\n      option :duration, :integer, default: 10, doc: \"Seconds per full turn.\"\n      option :reverse, :boolean, default: false, doc: \"Turn counter-clockwise.\"\n      option :radius, :integer, default: 5, doc: \"Distance of the letters from the centre, in ch units.\"\n\n      part \"magicui-spinning-text\", \"The turning ring\"\n      part \"magicui-spinning-text-letter\", \"One letter, placed on the circle\"\n\n      def root_attributes\n        super(\"style\" => \"--spin-duration: #{duration}s; --spin-to: #{reverse ? -360 : 360}deg;\")\n      end\n\n      private\n\n      # The text's letters plus the closing space, as in the original.\n      def letters = (text.to_s.chars + [ \" \" ])\n\n      def letter_style(index)\n        \"--index: #{index}; --total: #{letters.size}; --radius: #{radius};\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_spinning_text/preview.rb",
+      "target": "app/components/community/magicui_spinning_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiSpinningText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"learn more • read the docs • \", class: \"size-40\")\n      def reverse = render_component(text: \"learn more • read the docs • \", reverse: true, duration: 20, class: \"size-40\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_spinning_text/style.rb",
+      "target": "app/components/community/magicui_spinning_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiSpinningText\n    # Style dictionary: a relative ring that turns, and letters that sit at\n    # its centre and are rotated out to their place on the circle.\n    class Style < Poetry::Core::Style\n      base \"relative animate-[community-magicui-spinning-text-turn_var(--spin-duration)_linear_infinite] motion-reduce:animate-none\"\n\n      element :letter, \"absolute top-1/2 left-1/2 inline-block origin-center [transform:translate(-50%,-50%)_rotate(calc(360deg/var(--total)*var(--index)))_translateY(calc(var(--radius,5)*-1ch))]\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the text as text:. duration: is seconds per turn, radius: is in ch units, reverse: turns it counter-clockwise. Give the root a size and a text size with class:. The turn is a CSS animation that stops under reduced motion.",
+  "css": "/* Adapted from Magic UI's spinning-text (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-spinning-text-turn {\n  to { rotate: var(--spin-to, 360deg); }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "spinning-text",
+      "url": "https://magicui.design/r/spinning-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "08427bdd9420"
+  }
+}
