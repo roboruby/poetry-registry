@@ -1,0 +1,73 @@
+<% marker = proc do |status| %>
+  <span class="<%= css(:marker) %>">
+    <% case status %>
+    <% when "in-progress" %>
+      <span class="<%= css(:icon_in_progress) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spinner)) %></span>
+    <% when "completed" %>
+      <span class="<%= css(:icon_completed) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:glyph)) %></span>
+    <% when "failed" %>
+      <span class="<%= css(:icon_failed) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:glyph)) %></span>
+    <% else %>
+      <span class="<%= css(:icon_pending) %>" aria-hidden="true"></span>
+    <% end %>
+  </span>
+<% end %>
+<% elapsed = proc do %>
+  <% if show_elapsed? %>
+    <div class="<%= css(:elapsed) %>">
+      <%= render Poetry::Ui::Icon::Component.new(name: :timer, class: css(:timer)) %>
+      <%= element_tag(:time, elapsed_label, datetime: elapsed_datetime) %>
+    </div>
+  <% end %>
+<% end %>
+<% if receipt? %>
+  <%= element_tag(:div, class: css(:receipt), **root_attributes) do %>
+    <div class="<%= css(:card_receipt) %>">
+      <div class="<%= css(:header) %>">
+        <%= capture(&elapsed) %>
+        <span class="<%= css(:summary) %> <%= receipt_tone %>">
+          <%= render Poetry::Ui::Icon::Component.new(name: receipt_icon, class: css(:summary_icon)) %>
+          <%= receipt[:summary] %>
+        </span>
+      </div>
+      <ol class="<%= css(:list_receipt) %>">
+        <% items.each_with_index do |step, index| %>
+          <%= element_tag(:li, class: css(:step_receipt), "data-slot": "tool-ui-progress-tracker-step", "data-status": step[:status]) do %>
+            <% if index < items.size - 1 %><%= element_tag(:div, "", class: css(:connector_receipt), "aria-hidden": "true") %><% end %>
+            <%= capture(step[:status], &marker) %>
+            <div class="<%= css(:body_receipt) %>">
+              <span class="<%= css(:label) %>"><%= step[:label] %></span>
+              <% if step[:description] %><span class="<%= css(:description_receipt) %>"><%= step[:description] %></span><% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </ol>
+    </div>
+  <% end %>
+<% else %>
+  <%= element_tag(:article, **root_attributes) do %>
+    <div class="<%= css(:card) %>">
+      <%= capture(&elapsed) %>
+      <ol class="<%= css(:list) %>">
+        <% items.each_with_index do |step, index| %>
+          <% current = step[:id] == current_step_id %>
+          <% open = %w[in-progress failed].include?(step[:status]) %>
+          <%= element_tag(:li, class: css(:step), "aria-current": (current ? "step" : nil), "data-slot": "tool-ui-progress-tracker-step", "data-status": step[:status]) do %>
+            <% if index < items.size - 1 %><%= element_tag(:div, "", class: css(:connector), "aria-hidden": "true") %><% end %>
+            <div class="<%= css(:row) %> <%= css(:row_current) if current %>">
+              <%= capture(step[:status], &marker) %>
+              <div class="<%= css(:body) %>">
+                <span class="<%= label_class(step[:status]) %>"><%= step[:label] %></span>
+                <% if step[:description] %>
+                  <%= element_tag(:div, class: css(open ? :reveal_open : :reveal), "aria-hidden": (!open).to_s) do %>
+                    <div class="overflow-hidden"><span class="<%= css(:description) %>"><%= step[:description] %></span></div>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </ol>
+    </div>
+  <% end %>
+<% end %>

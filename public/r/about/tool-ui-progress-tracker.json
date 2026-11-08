@@ -1,0 +1,81 @@
+{
+  "name": "tool-ui-progress-tracker",
+  "type": "registry:component",
+  "title": "Progress Tracker",
+  "description": "Status feedback for a multi-step operation, a card of steps joined by a connector line with elapsed time, or a receipt once the work has ended.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d02b77a8855c",
+    "javascript": "none",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "progress-tracker",
+      "url": "https://www.tool-ui.com/r/progress-tracker.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-progress-tracker.webp",
+      "width": 1344,
+      "height": 2128
+    },
+    "demo": "<div class=\"mx-auto flex w-full min-w-0 max-w-md flex-col gap-6\">\n  <%= tool_ui_progress_tracker(\n        id: \"pt-live\",\n        elapsed_time: 12_400,\n        steps: [\n          { id: \"fetch\", label: \"Fetch the sources\", status: \"completed\" },\n          { id: \"parse\", label: \"Parse the pages\", status: \"in-progress\", description: \"Reading 12 of 40 pages.\" },\n          { id: \"index\", label: \"Build the index\", status: \"pending\", description: \"Waits for the parse.\" },\n          { id: \"publish\", label: \"Publish the results\", status: \"pending\" }\n        ]) %>\n  <%= tool_ui_progress_tracker(\n        id: \"pt-failed\",\n        elapsed_time: 83_000,\n        steps: [\n          { id: \"build\", label: \"Build the image\", status: \"completed\" },\n          { id: \"test\", label: \"Run the tests\", status: \"failed\", description: \"3 failures in billing_test.rb.\" },\n          { id: \"ship\", label: \"Ship to production\", status: \"pending\" }\n        ]) %>\n  <%= tool_ui_progress_tracker(\n        id: \"pt-receipt\",\n        elapsed_time: 9_600,\n        choice: { outcome: \"success\", summary: \"Deployed to production\" },\n        steps: [\n          { id: \"build\", label: \"Build the image\", status: \"completed\", description: \"Cached layers reused.\" },\n          { id: \"test\", label: \"Run the tests\", status: \"completed\" },\n          { id: \"ship\", label: \"Ship to production\", status: \"completed\" }\n        ]) %>\n  <%= tool_ui_progress_tracker(\n        id: \"pt-partial\",\n        choice: { outcome: \"partial\", summary: \"2 of 3 regions updated\" },\n        steps: [\n          { id: \"us\", label: \"Update us-east\", status: \"completed\" },\n          { id: \"eu\", label: \"Update eu-west\", status: \"completed\" },\n          { id: \"ap\", label: \"Update ap-south\", status: \"failed\", description: \"Timed out.\" }\n        ]) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_progress_tracker",
+      "options": [
+        {
+          "name": "choice",
+          "type": null,
+          "description": "A receipt: { outcome:, summary: }. When set the card renders as a receipt."
+        },
+        {
+          "name": "elapsed_time",
+          "type": "integer",
+          "description": "Milliseconds elapsed; shown as a badge when above zero."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "A stable id for the payload, stamped as data-tool-ui-id."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "required": true,
+          "description": "The steps: an array of hashes with id:, label:, status: and an optional description:."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is an array of hashes with id:, label:, status: (pending, in-progress, completed or failed) and an optional description:.",
+        "choice: { outcome:, summary: } switches to the receipt; outcome is success, partial, failed or cancelled."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_progress_tracker/component.html.erb",
+      "target": "app/components/community/tool_ui_progress_tracker/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_progress_tracker/component.rb",
+      "target": "app/components/community/tool_ui_progress_tracker/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_progress_tracker/preview.rb",
+      "target": "app/components/community/tool_ui_progress_tracker/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_progress_tracker/style.rb",
+      "target": "app/components/community/tool_ui_progress_tracker/style.rb"
+    }
+  ],
+  "docs": "Pass id:, steps: ([{ id:, label:, status:, description: }], status one of pending, in-progress, completed, failed) and an optional elapsed_time: in milliseconds. Re-render as statuses change; the active step shimmers and failed or active steps reveal their description. Pass choice: { outcome:, summary: } (outcome success, partial, failed or cancelled) for the receipt state. Motion is CSS and stops for visitors who ask for reduced motion."
+}

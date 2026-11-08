@@ -1,0 +1,50 @@
+<%= element_tag(:article, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:card), data: { slot: "tool-ui-weather-widget-card", scene:, phase: }) do %>
+    <% if effects %>
+      <%= element_tag(:div, class: css(:scene), style: scene_style, "aria-hidden": "true", data: { slot: "tool-ui-weather-widget-scene" }) do %>
+        <div class="community-tool-ui-weather-widget-sky absolute inset-0"></div>
+        <div class="community-tool-ui-weather-widget-celestial absolute"></div>
+        <div class="community-tool-ui-weather-widget-clouds absolute inset-0"></div>
+        <% if rain? %><div class="community-tool-ui-weather-widget-rain absolute inset-0"></div><% end %>
+        <% if snow? %><div class="community-tool-ui-weather-widget-snow absolute inset-0"></div><% end %>
+      <% end %>
+    <% end %>
+    <div class="<%= class_names(css(:overlay), dark? ? "text-white" : "text-black") %>">
+      <div data-slot="tool-ui-weather-widget-current" class="<%= css(:current) %>">
+        <h2 class="<%= class_names(css(:location), dark? ? "text-white/80" : "text-black/80") %>"><%= location %></h2>
+        <div class="<%= css(:reading) %>">
+          <span class="<%= class_names(css(:temperature), dark? ? "text-white/90" : "text-black/85") %>" aria-hidden="true"><%= temperature.round %></span>
+          <span class="<%= class_names(css(:degree), dark? ? "text-white/80" : "text-black/80") %>" aria-hidden="true">°<%= unit_symbol %></span>
+          <span class="sr-only"><%= temperature.round %> degrees <%= spoken_unit %></span>
+        </div>
+        <div class="<%= css(:range) %>">
+          <span><span class="<%= dark? ? "text-white/40" : "text-black/40" %>">H </span><span><%= temp_max.round %>°</span></span>
+          <span><span class="<%= dark? ? "text-white/40" : "text-black/40" %>">L </span><span><%= temp_min.round %>°</span></span>
+        </div>
+      </div>
+      <div class="flex-1"></div>
+      <% if days.any? %>
+        <div data-slot="tool-ui-weather-widget-forecast" class="<%= css(:forecast) %>">
+          <%= element_tag(:div, class: css(:strip), **stimulus_attributes_for(:strip)) do %>
+            <div class="<%= css(:shine) %>"></div>
+            <%= element_tag(:div, class: css(:glass), style: strip_style) do %>
+              <div class="<%= css(:glow) %>"></div>
+              <div class="<%= css(:days) %>">
+                <% days.each_with_index do |day, index| %>
+                  <%= element_tag(:div, class: css(:day), style: day_style) do %>
+                    <span class="<%= class_names(css(:label), index.zero? ? "font-semibold" : "font-medium") %>"><%= day[:label] %></span>
+                    <%= render Poetry::Ui::Icon::Component.new(name: icon_for(day[:condition]), class: class_names(css(:icon), index.zero? ? "opacity-100" : "opacity-70")) %>
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="<%= class_names(css(:high), index.zero? ? "font-semibold" : "font-medium") %>"><%= day[:temp_max] %>°</span>
+                      <span class="<%= css(:low) %>"><%= day[:temp_min] %>°</span>
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

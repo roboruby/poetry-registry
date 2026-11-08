@@ -1,0 +1,58 @@
+name: tool-ui-question-flow
+type: registry:component
+title: Question flow
+description: A guided multi-step question card with single and multi choice steps, a segmented progress bar, Back and Next, and a receipt of the finished answers.
+docs: >-
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/tool_ui_question_flow_controller.js;
+  poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and
+  later; before that, run bin/rails poetry:stimulus:manifest), and a running
+  server restarts. Three modes. Upfront: pass steps: as { id:, title:,
+  description:, selection_mode:, items: [{ id:, label:, description:,
+  disabled: }] } hashes; the browser walks them and dispatches
+  community--tool-ui-question-flow:step-change { stepId } and, on Complete,
+  :complete { answers } (step id to option ids). Progressive: pass step:,
+  title:, description:, items:, selection_mode:, default_value: and back:;
+  Next dispatches :select { value } and Back dispatches :back, so the host
+  renders the next branch. Receipt: pass choice: { title:, summary: [{ label:,
+  value: }] } to show the finished flow from the server.
+css: |
+  /* Adapted from tool-ui's question-flow (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. Steps
+     slide and blur in and out, a chosen indicator pops in, and the receipt
+     and its rows fade up. */
+  @keyframes community-tool-ui-question-flow-in-forward {
+    from { opacity: 0; filter: blur(4px); translate: 1rem 0; }
+    to { opacity: 1; filter: blur(0); translate: 0 0; }
+  }
+  @keyframes community-tool-ui-question-flow-in-backward {
+    from { opacity: 0; filter: blur(4px); translate: -1rem 0; }
+    to { opacity: 1; filter: blur(0); translate: 0 0; }
+  }
+  @keyframes community-tool-ui-question-flow-out-forward {
+    from { opacity: 1; filter: blur(0); translate: 0 0; }
+    to { opacity: 0; filter: blur(4px); translate: -1rem 0; }
+  }
+  @keyframes community-tool-ui-question-flow-out-backward {
+    from { opacity: 1; filter: blur(0); translate: 0 0; }
+    to { opacity: 0; filter: blur(4px); translate: 1rem 0; }
+  }
+  @keyframes community-tool-ui-question-flow-pop {
+    from { opacity: 0; scale: 0.75; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes community-tool-ui-question-flow-receipt {
+    from { opacity: 0; filter: blur(4px); scale: 0.95; }
+    to { opacity: 1; filter: blur(0); scale: 1; }
+  }
+  @keyframes community-tool-ui-question-flow-row {
+    from { opacity: 0; filter: blur(4px); translate: 0 0.25rem; }
+    to { opacity: 1; filter: blur(0); translate: 0 0; }
+  }
+source:
+  registry: "@tool-ui"
+  item: question-flow
+  url: https://www.tool-ui.com/r/question-flow.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

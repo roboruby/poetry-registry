@@ -1,0 +1,120 @@
+{
+  "name": "tool-ui-question-flow",
+  "type": "registry:component",
+  "title": "Question flow",
+  "description": "A guided multi-step question card with single and multi choice steps, a segmented progress bar, Back and Next, and a receipt of the finished answers.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "187b6e01ec99",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "question-flow",
+      "url": "https://www.tool-ui.com/r/question-flow.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-question-flow.webp",
+      "width": 1344,
+      "height": 2238
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_question_flow(steps: [\n        { id: \"use-case\", title: \"What are you building?\", description: \"Pick the one closest to your project.\", items: [\n          { id: \"saas\", label: \"A SaaS product\", description: \"Accounts, billing and a dashboard\" },\n          { id: \"api\", label: \"An API\", description: \"JSON endpoints for a mobile or web client\" },\n          { id: \"internal\", label: \"An internal tool\", description: \"Admin screens for your team\" }\n        ] },\n        { id: \"features\", title: \"Which features do you need?\", description: \"Choose as many as apply.\", selection_mode: :multi, items: [\n          { id: \"auth\", label: \"Authentication\" },\n          { id: \"payments\", label: \"Payments\" },\n          { id: \"jobs\", label: \"Background jobs\" },\n          { id: \"realtime\", label: \"Realtime updates\", disabled: true }\n        ] },\n        { id: \"deploy\", title: \"Where will it run?\", items: [\n          { id: \"cloud\", label: \"A managed cloud\" },\n          { id: \"vps\", label: \"Your own server\" }\n        ] }\n      ]) %>\n  <%= tool_ui_question_flow(step: 2, back: true, title: \"Which database?\", description: \"We'll set up the adapter for you.\",\n        selection_mode: :single, default_value: [\"postgres\"], items: [\n          { id: \"postgres\", label: \"PostgreSQL\", description: \"The default for most apps\" },\n          { id: \"mysql\", label: \"MySQL\" },\n          { id: \"sqlite\", label: \"SQLite\", description: \"One file, no server\" }\n        ]) %>\n  <%= tool_ui_question_flow(choice: { title: \"Project configured\", summary: [\n        { label: \"Building\", value: \"A SaaS product\" },\n        { label: \"Features\", value: \"Authentication, Payments\" },\n        { label: \"Runs on\", value: \"A managed cloud\" }\n      ] }) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_question_flow",
+      "options": [
+        {
+          "name": "back",
+          "type": "boolean",
+          "default": false,
+          "description": "Progressive mode: show Back (from step 2), which dispatches :back."
+        },
+        {
+          "name": "choice",
+          "type": null,
+          "description": "Receipt mode: { title:, summary: [{ label:, value: }] }."
+        },
+        {
+          "name": "default_value",
+          "type": null,
+          "description": "Progressive mode: the ids selected on first render."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Progressive mode: a line under the question."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "Progressive mode: the options as { id:, label:, description:, disabled: } hashes."
+        },
+        {
+          "name": "selection_mode",
+          "type": "symbol",
+          "variants": [
+            "single",
+            "multi"
+          ],
+          "default": "single",
+          "description": "Progressive mode: single or multi."
+        },
+        {
+          "name": "step",
+          "type": "integer",
+          "default": 1,
+          "description": "Progressive mode: this step's number (from 1)."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "description": "Upfront mode: a list of { id:, title:, description:, selection_mode:, items: } steps walked in the browser."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Progressive mode: the question."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Upfront: steps: is a list of { id:, title:, description:, selection_mode:, items: [{ id:, label:, description:, disabled: }] }.",
+        "Progressive: step:, title:, description:, items:, selection_mode:, default_value:, back:; Next dispatches :select with { value }.",
+        "Receipt: choice: { title:, summary: [{ label:, value: }] } renders the finished summary from the server.",
+        "The component only dispatches community--tool-ui-question-flow:select, :back, :step-change and :complete; the host page posts them."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_question_flow/component.html.erb",
+      "target": "app/components/community/tool_ui_question_flow/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_question_flow/component.rb",
+      "target": "app/components/community/tool_ui_question_flow/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_question_flow/preview.rb",
+      "target": "app/components/community/tool_ui_question_flow/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_question_flow/style.rb",
+      "target": "app/components/community/tool_ui_question_flow/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_question_flow_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_question_flow_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_question_flow_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Three modes. Upfront: pass steps: as { id:, title:, description:, selection_mode:, items: [{ id:, label:, description:, disabled: }] } hashes; the browser walks them and dispatches community--tool-ui-question-flow:step-change { stepId } and, on Complete, :complete { answers } (step id to option ids). Progressive: pass step:, title:, description:, items:, selection_mode:, default_value: and back:; Next dispatches :select { value } and Back dispatches :back, so the host renders the next branch. Receipt: pass choice: { title:, summary: [{ label:, value: }] } to show the finished flow from the server."
+}

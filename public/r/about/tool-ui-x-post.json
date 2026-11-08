@@ -1,0 +1,132 @@
+{
+  "name": "tool-ui-x-post",
+  "type": "registry:component",
+  "title": "X post",
+  "description": "An X (Twitter) post card with the author, text, media, a quoted post or link preview, and like and share buttons.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7bfcfe973686",
+    "javascript": "none",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "x-post",
+      "url": "https://www.tool-ui.com/r/x-post.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-x-post.webp",
+      "width": 1344,
+      "height": 1835
+    },
+    "demo": "<% photo = \"https://interactive-examples.mdn.mozilla.net/media/examples/plumeria.jpg\" %>\n<% fruit = \"https://interactive-examples.mdn.mozilla.net/media/cc0-images/grapefruit-slice-332-332.jpg\" %>\n<div class=\"grid w-full min-w-0 gap-6 sm:grid-cols-2\">\n  <%= tool_ui_x_post(id: \"x1\", author_name: \"Plumeria Garden\", handle: \"plumeria\", avatar_url: photo, verified: true, text: \"First blooms of the season. The branch was bare a week ago.\", media: { type: \"image\", url: photo, alt: \"Red plumeria flowers\", aspect_ratio: \"16:9\" }, likes: 1280, liked: true, created_at: 3.hours.ago, action_url: \"/\") %>\n  <%= tool_ui_x_post(id: \"x2\", author_name: \"Field Notes\", handle: \"fieldnotes\", avatar_url: fruit, text: \"Worth a read on how small teams ship.\", link_preview: { url: \"https://www.example.com/articles/small-teams\", title: \"How small teams ship\", description: \"A look at the habits that let a handful of people move faster than a hundred.\", image_url: photo }, likes: 42, created_at: 2.days.ago) %>\n  <%= tool_ui_x_post(id: \"x3\", author_name: \"Ada\", handle: \"ada\", avatar_url: fruit, verified: true, text: \"This is exactly right.\", quoted_post: { author_name: \"Plumeria Garden\", handle: \"plumeria\", avatar_url: photo, verified: true, text: \"Blooms are early this year.\", created_at: 5.days.ago, media: { url: fruit, alt: \"Grapefruit slice\" } }, likes: 2_400_000, created_at: 45.seconds.ago) %>\n  <%= tool_ui_x_post(id: \"x4\", author_name: \"Field Notes\", handle: \"fieldnotes\", avatar_url: fruit, text: \"Just text.\\nTwo lines.\", created_at: 2.weeks.ago) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_x_post",
+      "options": [
+        {
+          "name": "action_url",
+          "type": "string",
+          "description": "Where the like and share buttons post; without it they are plain buttons."
+        },
+        {
+          "name": "author_name",
+          "type": "string",
+          "required": true,
+          "description": "The author's name."
+        },
+        {
+          "name": "avatar_url",
+          "type": "string",
+          "required": true,
+          "description": "The avatar image address."
+        },
+        {
+          "name": "created_at",
+          "type": null,
+          "description": "A Time or an ISO 8601 string, shown as 3h, 2d, 1w."
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "required": true,
+          "description": "The author's handle, without the @."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The post's id, written to data-tool-ui-id."
+        },
+        {
+          "name": "liked",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the like button filled."
+        },
+        {
+          "name": "likes",
+          "type": "integer",
+          "description": "The like count; omit to show none."
+        },
+        {
+          "name": "link_preview",
+          "type": null,
+          "description": "A hash with url, title, description, image_url and domain."
+        },
+        {
+          "name": "media",
+          "type": null,
+          "description": "A hash with type (image or video), url, alt and aspect_ratio."
+        },
+        {
+          "name": "quoted_post",
+          "type": null,
+          "description": "A hash for a quoted post: author_name, handle, avatar_url, verified, text, created_at, media."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The post text."
+        },
+        {
+          "name": "verified",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the verified badge."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "media: is a hash with type (image or video), url, alt and optional aspect_ratio (1:1, 4:3, 16:9).",
+        "quoted_post: is a hash with author_name, handle, avatar_url, verified, text, created_at and media (url, alt); when present the link preview is not shown.",
+        "link_preview: and action_url: must be http, https or a relative path; the buttons post action=like or action=share to action_url."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_x_post/component.html.erb",
+      "target": "app/components/community/tool_ui_x_post/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_x_post/component.rb",
+      "target": "app/components/community/tool_ui_x_post/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_x_post/preview.rb",
+      "target": "app/components/community/tool_ui_x_post/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_x_post/style.rb",
+      "target": "app/components/community/tool_ui_x_post/style.rb"
+    }
+  ],
+  "docs": "Pure server markup, no JavaScript. Pass author_name:, handle:, avatar_url:, verified:, text:, created_at:, media: (a hash with type, url, alt and aspect_ratio), quoted_post: (a hash with author_name, handle, avatar_url, verified, text, created_at, media) or link_preview: (a hash with url, title, description, image_url, domain), likes: and liked:. Give action_url: and the like and share buttons post an action field (like or share) to it."
+}

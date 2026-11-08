@@ -1,0 +1,49 @@
+<%= element_tag(:article, **root_attributes.except(:class, "class"), class: class_names(css, article_width), "data-tool-ui-id": id) do %>
+  <div class="<%= css(:card) %>" data-slot="tool-ui-stats-display-card">
+    <% if header? %>
+      <div class="<%= css(:header) %>">
+        <% if title.present? %><h3 class="<%= css(:title) %>"><%= title %></h3><% end %>
+        <% if description.present? %><p class="<%= css(:description) %>"><%= description %></p><% end %>
+      </div>
+    <% end %>
+    <div class="<%= css(:content) %>">
+      <div class="<%= css(:grid) %>" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+        <% items.each_with_index do |stat, index| %>
+          <% text, suffix, spoken = formatted(stat) %>
+          <% sp = spark(stat) %>
+          <div class="<%= cell_classes(index) %>">
+            <div class="<%= stat_classes %>">
+              <% if sp %>
+                <svg viewBox="0 0 64 24" preserveAspectRatio="none" aria-hidden="true" class="<%= class_names(css(:spark), "community-tool-ui-stats-display-in") %>" style="<%= delay(index, 0) %>">
+                  <defs>
+                    <linearGradient id="<%= gradient_id(index) %>" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="<%= sp[:color] %>" stop-opacity="0.09" />
+                      <stop offset="100%" stop-color="<%= sp[:color] %>" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="<%= sp[:area] %>" fill="url(#<%= gradient_id(index) %>)" />
+                  <polyline points="<%= sp[:line] %>" fill="none" stroke="<%= sp[:color] %>" stroke-width="1" stroke-opacity="0.15" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                  <polyline points="<%= sp[:line] %>" fill="none" stroke="<%= sp[:color] %>" stroke-width="0.75" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="0.24 0.76" />
+                </svg>
+              <% end %>
+              <span class="<%= class_names(css(:label), "community-tool-ui-stats-display-in") %>" style="<%= delay(index, 75) %>"><%= stat[:label] %></span>
+              <div class="<%= class_names(css(:row), "community-tool-ui-stats-display-in") %>" style="<%= delay(index, 150) %>">
+                <span class="<%= class_names("font-light tracking-normal", value_size) %>">
+                  <%= tag.span(class: css(:value), "aria-label": spoken.presence) do %><%= text %><% if suffix %><span class="<%= css(:suffix) %>" aria-hidden="true"><%= suffix %></span><% end %><% end %>
+                </span>
+                <% if stat[:diff].present? %>
+                  <% d = delta(stat[:diff]) %>
+                  <span class="<%= class_names(css(:delta), d[:tone]) %>">
+                    <% if d[:arrow] %><span class="text-[0.9em]"><%= d[:arrow] %></span><% end %>
+                    <%= d[:text] %>
+                    <% if d[:label] %><span class="<%= css(:delta_label) %>"><%= d[:label] %></span><% end %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

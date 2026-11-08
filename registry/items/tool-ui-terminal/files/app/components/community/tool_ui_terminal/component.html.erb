@@ -1,0 +1,52 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:card) %>">
+    <div data-slot="tool-ui-terminal-header" class="<%= css(:header) %>">
+      <div class="<%= css(:heading) %>">
+        <%= render Poetry::Ui::Icon::Component.new(name: :terminal, class: css(:icon)) %>
+        <code class="<%= css(:command) %>"><% if cwd.present? %><span class="<%= css(:cwd) %>"><%= cwd %>$ </span><% end %><%= command %></code>
+      </div>
+      <div class="<%= css(:meta) %>">
+        <% if formatted_duration %>
+          <span class="<%= css(:duration) %>"><%= formatted_duration %></span>
+        <% end %>
+        <%= element_tag(:span, exit_code.to_s, class: css(:exit_code), "data-slot" => "tool-ui-terminal-exit-code", "data-failed" => (failed? ? "" : nil)) %>
+        <%= render(Poetry::Ui::Button::Component.new(**copy_attributes)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :copy, class: css(:copy_icon)) %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check_icon)) %>
+        <% end %>
+      </div>
+    </div>
+    <% if output? %>
+      <div data-slot="tool-ui-terminal-output" class="<%= css(:output) %>">
+        <div class="<%= css(:scroller) %>">
+          <% if stdout.present? %>
+            <%= element_tag(:div, ansi(stdout), class: css(:stdout), **stimulus_attributes_for(:stdout)) %>
+          <% end %>
+          <% if stderr.present? %>
+            <%= element_tag(:div, ansi(stderr), class: css(:stderr), **stimulus_attributes_for(:stderr)) %>
+          <% end %>
+          <% if truncated %>
+            <div class="<%= css(:truncated) %>"><%= t("community.tool_ui_terminal.truncated", default: "Output truncated...") %></div>
+          <% end %>
+        </div>
+        <% if collapsible? %>
+          <%= element_tag(:div, "", class: css(:fade), "aria-hidden" => "true") %>
+        <% end %>
+      </div>
+      <% if collapsible? %>
+        <%= render(Poetry::Ui::Button::Component.new(**toggle_attributes)) do %>
+          <span class="<%= css(:expand_label) %>">
+            <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down") %>
+            <%= t("community.tool_ui_terminal.show_all", count: line_count, default: "Show all %{count} lines") %>
+          </span>
+          <span class="<%= css(:collapse_label) %>">
+            <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-up") %>
+            <%= t("community.tool_ui_terminal.collapse", default: "Collapse") %>
+          </span>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div data-slot="tool-ui-terminal-empty" class="<%= css(:empty) %>"><%= t("community.tool_ui_terminal.empty", default: "No output") %></div>
+    <% end %>
+  </div>
+<% end %>

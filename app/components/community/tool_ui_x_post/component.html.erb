@@ -1,0 +1,90 @@
+<%= element_tag(:div, **root_attributes, "data-tool-ui-id": id) do %>
+  <article class="<%= css(:card) %>">
+    <div class="<%= css(:row) %>">
+      <%= element_tag(:img, "", src: avatar_url, alt: "#{author_name} avatar", width: 40, height: 40, class: css(:avatar)) %>
+      <div class="<%= css(:main) %>">
+        <div class="<%= css(:top) %>">
+          <div class="<%= css(:author) %>">
+            <span class="<%= css(:name) %>"><%= author_name %></span>
+            <% if verified %><%= render Poetry::Ui::Icon::Component.new(name: :"badge-check", label: "Verified account", class: css(:verified)) %><% end %>
+            <span class="<%= css(:muted) %>">@<%= handle %></span>
+            <% if age(created_at) %>
+              <span class="text-muted-foreground">·</span>
+              <time datetime="<%= parse_time(created_at).iso8601 %>" class="text-muted-foreground"><%= age(created_at) %></time>
+            <% end %>
+          </div>
+          <svg viewBox="0 0 300 271" class="<%= css(:logo) %>" role="img" aria-label="X (formerly Twitter) logo">
+            <path fill="currentColor" d="m236 0h46l-101 115 118 156h-92.6l-72.5-94.8-83 94.8h-46l107-123-113-148h94.9l65.5 86.6zm-16.1 244h25.5l-165-218h-27.4z" />
+          </svg>
+        </div>
+
+        <% if text.present? %><p class="<%= css(:body) %>"><%= text %></p><% end %>
+
+        <% if (m = media_hash) %>
+          <%= element_tag(:div, "data-slot": "tool-ui-x-post-media", class: css(:media), style: "aspect-ratio: #{aspect(m[:aspect_ratio])}") do %>
+            <% if m[:type].to_s == "video" %>
+              <%= element_tag(:video, "", src: m[:url], controls: true, playsinline: true, "aria-label": m[:alt], class: css(:video)) %>
+            <% else %>
+              <%= element_tag(:img, "", src: m[:url], alt: m[:alt].to_s, loading: "lazy", class: css(:media_item)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <% if (q = quote) %>
+          <div class="<%= css(:quote) %>">
+            <div class="<%= css(:quote_head) %>">
+              <%= element_tag(:img, "", src: q[:avatar_url], alt: "#{q[:author_name]} avatar", width: 16, height: 16, class: css(:quote_avatar)) %>
+              <span class="<%= css(:name) %>"><%= q[:author_name] %></span>
+              <% if q[:verified] %><%= render Poetry::Ui::Icon::Component.new(name: :"badge-check", label: "Verified account", class: css(:quote_verified)) %><% end %>
+              <span class="<%= css(:muted) %>">@<%= q[:handle] %></span>
+              <% if age(q[:created_at]) %>
+                <span class="<%= css(:fixed_muted) %>">·</span>
+                <time datetime="<%= parse_time(q[:created_at]).iso8601 %>" class="<%= css(:fixed_muted) %>"><%= age(q[:created_at]) %></time>
+              <% end %>
+            </div>
+            <% if q[:text].present? %><p class="<%= css(:quote_text) %>"><%= q[:text] %></p><% end %>
+            <% if q[:media].present? %><%= element_tag(:img, "", src: q[:media][:url], alt: q[:media][:alt].to_s, class: css(:quote_media)) %><% end %>
+          </div>
+        <% elsif (p = preview) %>
+          <% href = safe_url(p[:url]) %>
+          <% domain = p[:domain].presence || domain_of(p[:url]) %>
+          <% inner = capture do %>
+            <% if p[:image_url].present? %><%= element_tag(:img, "", src: p[:image_url], alt: "", loading: "lazy", class: css(:preview_image)) %><% end %>
+            <div class="<%= css(:preview_body) %>">
+              <% if domain.present? %><div class="<%= css(:domain) %>"><%= domain %></div><% end %>
+              <% if p[:title].present? %><div class="<%= css(:title) %>"><%= p[:title] %></div><% end %>
+              <% if p[:description].present? %><div class="<%= css(:description) %>"><%= p[:description] %></div><% end %>
+            </div>
+          <% end %>
+          <% if href %>
+            <%= element_tag(:a, href:, target: "_blank", rel: "noopener noreferrer", class: class_names(css(:preview), css(:preview_link))) { inner } %>
+          <% else %>
+            <%= element_tag(:div, class: css(:preview)) { inner } %>
+          <% end %>
+        <% end %>
+
+        <div data-slot="tool-ui-x-post-actions" class="<%= css(:actions) %>">
+          <% [["like", "Like", :heart, likes], ["share", "Share", :share, nil]].each do |action, label, icon, count| %>
+            <% active = action == "like" && liked %>
+            <% tip = render(Poetry::Ui::Tooltip::Component.new(delay_duration: 300)) do |t|
+                 t.with_trigger(compose: true) do |wiring|
+                   render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, label:, type: (safe_action_url ? :submit : :button), **Poetry::Core::HTML::Attributes.merged({ class: class_names(css(:action), css(action.to_sym), active && css(:liked)), name: (safe_action_url ? "action" : nil), value: (safe_action_url ? action : nil), "aria-pressed": (action == "like" ? liked.to_s : nil) }.compact, wiring).symbolize_keys)) do
+                     safe_join([
+                       render(Poetry::Ui::Icon::Component.new(name: icon, class: class_names("size-4", active && "fill-current"))),
+                       (count ? element_tag(:span, count_text(count), class: "text-sm") : nil)
+                     ].compact)
+                   end
+                 end
+                 label
+               end %>
+            <% if safe_action_url %>
+              <%= form_tag(safe_action_url, method: :post, class: "contents") { tip } %>
+            <% else %>
+              <%= tip %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </article>
+<% end %>

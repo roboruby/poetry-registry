@@ -1,0 +1,151 @@
+{
+  "name": "tool-ui-weather-widget",
+  "type": "registry:component",
+  "title": "Weather widget",
+  "description": "Current weather for a place, its high and low and a five-day forecast on a glass strip, over a sky drawn for the condition and time of day.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5516f537f668",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "weather-widget",
+      "url": "https://www.tool-ui.com/r/weather-widget.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass"
+    ],
+    "screenshot": {
+      "path": "screenshots/tool-ui-weather-widget.webp",
+      "width": 1344,
+      "height": 2208
+    },
+    "demo": "<% forecast = [\n  { label: \"Today\", condition: \"partly-cloudy\", temp_max: 68, temp_min: 54 },\n  { label: \"Mon\", condition: \"clear\", temp_max: 71, temp_min: 55 },\n  { label: \"Tue\", condition: \"cloudy\", temp_max: 66, temp_min: 53 },\n  { label: \"Wed\", condition: \"rain\", temp_max: 61, temp_min: 50 },\n  { label: \"Thu\", condition: \"drizzle\", temp_max: 63, temp_min: 51 }\n] %>\n<div class=\"grid w-full min-w-0 max-w-md gap-6\">\n  <%= tool_ui_weather_widget(location: \"San Francisco\", condition: \"partly-cloudy\", temperature: 64, temp_max: 68, temp_min: 54,\n        local_time_of_day: 0.5, forecast:) %>\n  <%= tool_ui_weather_widget(location: \"Seattle\", condition: \"rain\", temperature: 48, temp_max: 52, temp_min: 44, time_bucket: 0,\n        forecast: [{ label: \"Today\", condition: \"rain\", temp_max: 52, temp_min: 44 }, { label: \"Mon\", condition: \"heavy-rain\", temp_max: 50, temp_min: 43 },\n                   { label: \"Tue\", condition: \"overcast\", temp_max: 53, temp_min: 45 }, { label: \"Wed\", condition: \"drizzle\", temp_max: 54, temp_min: 46 },\n                   { label: \"Thu\", condition: \"cloudy\", temp_max: 56, temp_min: 47 }]) %>\n  <%= tool_ui_weather_widget(location: \"Zermatt\", condition: \"snow\", temperature: -3.4, temp_max: -1, temp_min: -8, unit: :celsius,\n        local_time_of_day: 0.75,\n        forecast: [{ label: \"Today\", condition: \"snow\", temp_max: -1, temp_min: -8 }, { label: \"Mon\", condition: \"sleet\", temp_max: 1, temp_min: -5 },\n                   { label: \"Tue\", condition: \"clear\", temp_max: 2, temp_min: -6 }, { label: \"Wed\", condition: \"windy\", temp_max: 0, temp_min: -7 },\n                   { label: \"Thu\", condition: \"fog\", temp_max: -2, temp_min: -9 }]) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_weather_widget",
+      "options": [
+        {
+          "name": "condition",
+          "type": "string",
+          "variants": [
+            "clear",
+            "partly-cloudy",
+            "cloudy",
+            "overcast",
+            "fog",
+            "drizzle",
+            "rain",
+            "heavy-rain",
+            "thunderstorm",
+            "snow",
+            "sleet",
+            "hail",
+            "windy"
+          ],
+          "default": "clear",
+          "description": "The current condition, such as clear, rain or snow."
+        },
+        {
+          "name": "effects",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the sky, clouds, rain and snow behind the readings."
+        },
+        {
+          "name": "forecast",
+          "type": null,
+          "default": [],
+          "description": "Up to five days, as { label:, condition:, temp_max:, temp_min: } hashes."
+        },
+        {
+          "name": "local_time_of_day",
+          "type": "float",
+          "description": "The local time as a fraction of the day, 0 to 1."
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "required": true,
+          "description": "The place's name."
+        },
+        {
+          "name": "temp_max",
+          "type": "float",
+          "required": true,
+          "description": "Today's high."
+        },
+        {
+          "name": "temp_min",
+          "type": "float",
+          "required": true,
+          "description": "Today's low."
+        },
+        {
+          "name": "temperature",
+          "type": "float",
+          "required": true,
+          "description": "The current temperature."
+        },
+        {
+          "name": "time_bucket",
+          "type": "integer",
+          "description": "The local time as a two-hour bucket, 0 (midnight) to 11."
+        },
+        {
+          "name": "unit",
+          "type": "symbol",
+          "variants": [
+            "fahrenheit",
+            "celsius"
+          ],
+          "default": "fahrenheit",
+          "description": "The temperature unit: fahrenheit or celsius."
+        },
+        {
+          "name": "updated_at",
+          "type": null,
+          "description": "When the reading was taken, a Time or ISO 8601 string; its UTC hour sets the time of day when neither of the above is given."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "condition: and each forecast day's condition: is one of clear, partly-cloudy, cloudy, overcast, fog, drizzle, rain, heavy-rain, thunderstorm, snow, sleet, hail, windy.",
+        "forecast: is up to five { label:, condition:, temp_max:, temp_min: } hashes; the first is today.",
+        "The time of day comes from time_bucket: (0 to 11, two hours each from midnight), else local_time_of_day: (0 to 1), else updated_at:'s UTC hour, else noon."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_weather_widget/component.html.erb",
+      "target": "app/components/community/tool_ui_weather_widget/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_weather_widget/component.rb",
+      "target": "app/components/community/tool_ui_weather_widget/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_weather_widget/preview.rb",
+      "target": "app/components/community/tool_ui_weather_widget/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_weather_widget/style.rb",
+      "target": "app/components/community/tool_ui_weather_widget/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_weather_widget_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_weather_widget_controller.js"
+    }
+  ],
+  "docs": "Pass the reading as options: location:, condition:, temperature:, temp_max:, temp_min:, forecast: (up to five { label:, condition:, temp_max:, temp_min: } hashes), unit: (:fahrenheit or :celsius) and the time as time_bucket:, local_time_of_day: or updated_at:. Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_weather_widget_controller.js for the strip's pointer glow; poetry:add adds it to config/controllers_manifest.json. effects: false drops the drawn sky for the plain gradient."
+}

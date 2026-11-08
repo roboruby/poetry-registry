@@ -1,0 +1,87 @@
+<% if receipt? %>
+  <%= element_tag(:div, **root_attributes.merge(role: "status", "aria-label": receipt[:title], "data-receipt": "true")) do %>
+    <div class="<%= css(:receipt_card) %>" data-slot="tool-ui-question-flow-receipt">
+      <div class="<%= css(:receipt_header) %>">
+        <span class="<%= css(:receipt_title) %>"><%= receipt[:title] %></span>
+        <span class="<%= css(:complete) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3.5") %>Complete</span>
+      </div>
+      <div class="<%= css(:summary) %>">
+        <% receipt[:summary].each_with_index do |item, index| %>
+          <% if index.positive? %><%= render Poetry::Ui::Separator::Component.new(class: "my-2") %><% end %>
+          <%= element_tag(:div, class: css(:summary_item), style: "animation-delay: #{150 + index * 75}ms") do %>
+            <span class="<%= css(:summary_label) %>"><%= item[:label] %></span>
+            <span class="<%= css(:summary_value) %>"><%= item[:value] %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <%= element_tag(:div, **root_attributes.merge(role: "form", "aria-labelledby": "#{flow_steps.first[:dom_id]}-title",
+                  "aria-describedby": (flow_steps.first[:description] ? "#{flow_steps.first[:dom_id]}-description" : nil))) do %>
+    <div class="<%= css(:card) %>">
+      <div class="<%= css(:header) %>">
+        <%= element_tag(:span, step_text, class: css(:step_label), "aria-label": step_text, **stimulus_attributes_for(:step_label)) %>
+        <% if upfront? %>
+          <%= element_tag(:div, class: css(:progress), role: "progressbar", "aria-valuenow": 1, "aria-valuemin": 1, "aria-valuemax": total_steps,
+                          **stimulus_attributes_for(:progress)) do %>
+            <% total_steps.times do |index| %>
+              <div class="<%= css(:segment) %>">
+                <%= element_tag(:div, "", class: css(:segment_fill), "data-filled": (true if index.zero?), **stimulus_attributes_for(:segment_fill)) %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="<%= css(:body) %>">
+        <% flow_steps.each_with_index do |flow_step, step_index| %>
+          <%= element_tag(:div, class: css(:step), hidden: step_index.positive?, "aria-hidden": (true if step_index.positive?),
+                          "data-step-id": flow_step[:id], "data-mode": flow_step[:mode], "data-title-id": "#{flow_step[:dom_id]}-title",
+                          "data-description-id": ("#{flow_step[:dom_id]}-description" if flow_step[:description]),
+                          "data-slot": "tool-ui-question-flow-step", **stimulus_attributes_for(:step)) do %>
+            <div class="<%= css(:heading) %>">
+              <%= element_tag(:h2, flow_step[:title], id: "#{flow_step[:dom_id]}-title", class: css(:title)) %>
+              <% if flow_step[:description] %>
+                <%= element_tag(:p, flow_step[:description], id: "#{flow_step[:dom_id]}-description", class: css(:description)) %>
+              <% end %>
+            </div>
+            <%= element_tag(:div, class: css(:listbox), role: "listbox", "aria-labelledby": "#{flow_step[:dom_id]}-title",
+                            "aria-multiselectable": (flow_step[:mode] == :multi).to_s, **stimulus_attributes_for(:listbox)) do %>
+              <% flow_step[:rows].each_with_index do |row, index| %>
+                <% if index.positive? %>
+                  <%= render Poetry::Ui::Separator::Component.new(class: css(:separator)) %>
+                <% end %>
+                <% selected = flow_step[:selected].include?(row[:id].to_s) %>
+                <%= element_tag(:div, class: option_class(index, flow_step[:rows].size), role: "option",
+                                tabindex: (index == flow_step[:active] ? 0 : -1), "aria-selected": selected.to_s,
+                                "aria-disabled": row[:disabled].present?.to_s, "data-id": row[:id],
+                                "data-slot": "tool-ui-question-flow-option", **stimulus_attributes_for(:option)) do %>
+                  <span class="<%= css(:highlight) %>" aria-hidden="true"></span>
+                  <span class="<%= css(:option_body) %>">
+                    <span class="<%= css(:slot) %>">
+                      <span class="<%= class_names(css(:indicator), flow_step[:mode] == :single ? "rounded-full" : "rounded") %>">
+                        <% if flow_step[:mode] == :single %>
+                          <span class="<%= css(:dot) %>"></span>
+                        <% else %>
+                          <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick), "stroke-width": 3) %>
+                        <% end %>
+                      </span>
+                    </span>
+                    <span class="<%= css(:text) %>">
+                      <span class="<%= css(:label) %>"><%= row[:label] %></span>
+                      <% if row[:description].present? %><span class="<%= css(:option_description) %>"><%= row[:description] %></span><% end %>
+                    </span>
+                  </span>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="<%= css(:footer) %>">
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: css(:back), hidden: !show_back?, **stimulus_attributes_for(:back))) do %><%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: "size-4") %>Back<% end %>
+        <%= render(Poetry::Ui::Button::Component.new(class: css(:next), disabled: !first_selected?, **stimulus_attributes_for(:next))) do %><%= element_tag(:span, next_text, **stimulus_attributes_for(:next_label)) %><% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
