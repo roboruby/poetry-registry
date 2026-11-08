@@ -1,0 +1,69 @@
+name: motion-primitives-transition-panel
+type: registry:component
+title: Transition Panel
+description: A stack of panels that shows one at a time, the current one fading, sliding and blurring out as the next comes in.
+traits:
+  - animated
+docs: >-
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/motion_primitives_transition_panel_controller.js.
+  <%= motion_primitives_transition_panel(viewport_class: "overflow-hidden
+  border-t") do |tp| %> <% tp.with_trigger(to: 0, class: "rounded-md px-3 py-1
+  data-[active=true]:bg-muted") { "One" } %> <% tp.with_panel { ... } %> <%
+  end %>. Each with_panel is one panel, in order; active_index: is the one the
+  server renders. with_trigger(to:) takes an index (aria-pressed and
+  data-active on the shown one) or :next / :previous (disabled at the ends);
+  the triggers share one row placed controls: :before or :after the panels,
+  styled by controls_class:. enter_from: and exit_to: are CSS translate values
+  (default "0 -50px" and "0 50px"), blur: the blur at both ends (default 4px),
+  duration: and easing: the motion tokens or milliseconds; directional: true
+  swaps enter_from and exit_to when the index goes back. Reduced motion and
+  animate: false swap at once. Each change dispatches
+  community--motion-primitives-transition-panel:change with { index }.
+css: |
+  /* Adapted from motion-primitives's transition-panel (MIT, Copyright (c)
+     2024 ibelick), https://github.com/ibelick/motion-primitives. The
+     original's enter and exit variants: an entering panel comes from
+     --enter, an exiting one leaves for --exit, both blurred and faded;
+     going back on a directional panel swaps the two. */
+  [data-slot="motion-primitives-transition-panel"] {
+    --community-motion-primitives-transition-panel-from: var(--community-motion-primitives-transition-panel-enter);
+    --community-motion-primitives-transition-panel-to: var(--community-motion-primitives-transition-panel-exit);
+  }
+  [data-slot="motion-primitives-transition-panel"][data-directional="true"][data-direction="backward"] {
+    --community-motion-primitives-transition-panel-from: var(--community-motion-primitives-transition-panel-exit);
+    --community-motion-primitives-transition-panel-to: var(--community-motion-primitives-transition-panel-enter);
+  }
+  @keyframes community-motion-primitives-transition-panel-enter {
+    from {
+      opacity: 0;
+      translate: var(--community-motion-primitives-transition-panel-from);
+      filter: blur(var(--community-motion-primitives-transition-panel-blur));
+    }
+  }
+  @keyframes community-motion-primitives-transition-panel-exit {
+    to {
+      opacity: 0;
+      translate: var(--community-motion-primitives-transition-panel-to);
+      filter: blur(var(--community-motion-primitives-transition-panel-blur));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="motion-primitives-transition-panel-panel"][data-entering] {
+      animation: community-motion-primitives-transition-panel-enter
+        var(--community-motion-primitives-transition-panel-duration)
+        var(--community-motion-primitives-transition-panel-easing) both;
+    }
+    [data-slot="motion-primitives-transition-panel-panel"][data-exiting] {
+      animation: community-motion-primitives-transition-panel-exit
+        var(--community-motion-primitives-transition-panel-duration)
+        var(--community-motion-primitives-transition-panel-easing) both;
+    }
+  }
+source:
+  registry: "@motion-primitives"
+  item: transition-panel
+  url: https://motion-primitives.com/c/transition-panel.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

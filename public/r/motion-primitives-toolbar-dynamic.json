@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-toolbar-dynamic",
+  "type": "registry:component",
+  "title": "Dynamic toolbar",
+  "description": "A two-button toolbar that widens in place into a back button and a search field.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "input"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_toolbar_dynamic/component.html.erb",
+      "target": "app/components/community/motion_primitives_toolbar_dynamic/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes, data: { open: (open || nil) }) do %>\n  <div data-slot=\"motion-primitives-toolbar-dynamic-bar\" class=\"<%= css(:bar) %>\">\n    <div class=\"<%= css(:inner) %>\">\n      <%= element_tag(:div, data: { slot: \"motion-primitives-toolbar-dynamic-folded\" }, class: css(:row), hidden: open, **stimulus_attributes_for(:folded)) do %>\n        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, disabled: true, label: t(\"community.motion_primitives_toolbar_dynamic.profile\", default: \"User profile\")) do %>\n          <%= render Poetry::Ui::Icon::Component.new(name: :user) %>\n        <% end %>\n        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: placeholder, key: :search, **stimulus_attributes_for(:search)) do %>\n          <%= render Poetry::Ui::Icon::Component.new(name: :search) %>\n        <% end %>\n      <% end %>\n      <%= element_tag(:div, data: { slot: \"motion-primitives-toolbar-dynamic-unfolded\" }, class: css(:row), hidden: !open, **stimulus_attributes_for(:unfolded)) do %>\n        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: t(\"community.motion_primitives_toolbar_dynamic.back\", default: \"Back\"), key: :back, **stimulus_attributes_for(:back)) do %>\n          <%= render Poetry::Ui::Icon::Component.new(name: :\"arrow-left\") %>\n        <% end %>\n        <div class=\"<%= css(:field) %>\">\n          <%= render Poetry::Ui::Input::Component.new(placeholder:, key: :input, **stimulus_attributes_for(:input)) %>\n        </div>\n      <% end %>\n    </div>\n  </div>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_dynamic/component.rb",
+      "target": "app/components/community/motion_primitives_toolbar_dynamic/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesToolbarDynamic\n    # A small toolbar that widens in place: a disabled profile button and a\n    # search button, which open into a back button and a search field.\n    # Outside clicks and Back fold it away again. The server renders the\n    # folded toolbar; the controller opens it and CSS animates the width.\n    #\n    # Adapted from motion-primitives/toolbar-dynamic (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives.\n    #\n    # @example\n    #   <%= motion_primitives_toolbar_dynamic(placeholder: \"Search notes\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_toolbar_dynamic\n\n      use_stimulus do\n        on :root do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            register\n          end\n        end\n        on :search do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            target :search\n            action :open, on: :click\n          end\n        end\n        on :back do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            action :close, on: :click\n          end\n        end\n        on :input do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            target :input\n          end\n        end\n        on :folded do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            target :folded\n          end\n        end\n        on :unfolded do\n          controller :\"community--motion-primitives-toolbar-dynamic\" do\n            target :unfolded\n          end\n        end\n      end\n\n      option :placeholder, :string, default: \"Search notes\", doc: \"The search field's placeholder, also the search button's name.\"\n      option :open, :boolean, default: false, doc: \"Renders the toolbar already open.\"\n\n      part \"motion-primitives-toolbar-dynamic\", \"The toolbar root; data-open is set while it is open\"\n      part \"motion-primitives-toolbar-dynamic-bar\", \"The bordered bar that changes width\"\n      part \"motion-primitives-toolbar-dynamic-folded\", \"The profile and search buttons\"\n      part \"motion-primitives-toolbar-dynamic-unfolded\", \"The back button and the search field\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_dynamic/preview.rb",
+      "target": "app/components/community/motion_primitives_toolbar_dynamic/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesToolbarDynamic\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component\n      end\n\n      def open\n        render_component(open: true)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_dynamic/style.rb",
+      "target": "app/components/community/motion_primitives_toolbar_dynamic/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesToolbarDynamic\n    # Style dictionary: a bordered bar 98px wide folded and 300px open, the\n    # width eased by a short transition that stops under reduced motion.\n    class Style < Poetry::Core::Style\n      base \"group relative inline-block\"\n\n      element :bar, \"rounded-xl border bg-background\"\n      element :inner, \"w-24.5 overflow-hidden p-2 transition-[width] duration-200 ease-out motion-reduce:transition-none \" \\\n                      \"group-data-[open]:w-75\"\n      element :row, \"flex gap-2\"\n      element :field, \"relative w-full min-w-0\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_toolbar_dynamic_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_toolbar_dynamic_controller.js",
+      "content": "// The dynamic toolbar: Search opens it and focuses the field; Back or a\n// press outside folds it and returns focus to Search. CSS animates the\n// width off the root's data-open.\n//\n// Adapted from motion-primitives/toolbar-dynamic (MIT, Copyright (c) 2024\n// ibelick), https://github.com/ibelick/motion-primitives.\nimport { Controller } from \"@hotwired/stimulus\"\n\nexport default class extends Controller {\n  static targets = [\"search\", \"input\", \"folded\", \"unfolded\"]\n\n  connect() {\n    this.expanded = this.element.hasAttribute(\"data-open\")\n    this.outside = (event) => {\n      if (this.expanded && !event.composedPath().includes(this.element)) this.#set(false, false)\n    }\n    this.reapply = () => this.#reflect()\n    document.addEventListener(\"mousedown\", this.outside)\n    document.addEventListener(\"touchstart\", this.outside)\n    this.element.addEventListener(\"turbo:morph-element\", this.reapply)\n  }\n\n  disconnect() {\n    document.removeEventListener(\"mousedown\", this.outside)\n    document.removeEventListener(\"touchstart\", this.outside)\n    this.element.removeEventListener(\"turbo:morph-element\", this.reapply)\n  }\n\n  open() {\n    this.#set(true, true)\n  }\n\n  close() {\n    this.#set(false, true)\n  }\n\n  #set(open, moveFocus) {\n    this.expanded = open\n    this.#reflect()\n    if (!moveFocus) return\n    if (open) this.inputTarget.focus()\n    else this.searchTarget.focus()\n  }\n\n  #reflect() {\n    this.element.toggleAttribute(\"data-open\", this.expanded)\n    this.foldedTarget.hidden = this.expanded\n    this.unfoldedTarget.hidden = !this.expanded\n  }\n}\n"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_toolbar_dynamic_controller.js; poetry:add adds it to config/controllers_manifest.json. open: true renders it open. A press outside or Back folds it.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "toolbar-dynamic",
+      "url": "https://motion-primitives.com/c/toolbar-dynamic.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1dc4a7395975"
+  }
+}

@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes, data: { open: (open || nil) }) do %>
+  <div data-slot="motion-primitives-toolbar-dynamic-bar" class="<%= css(:bar) %>">
+    <div class="<%= css(:inner) %>">
+      <%= element_tag(:div, data: { slot: "motion-primitives-toolbar-dynamic-folded" }, class: css(:row), hidden: open, **stimulus_attributes_for(:folded)) do %>
+        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, disabled: true, label: t("community.motion_primitives_toolbar_dynamic.profile", default: "User profile")) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :user) %>
+        <% end %>
+        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: placeholder, key: :search, **stimulus_attributes_for(:search)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :search) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, data: { slot: "motion-primitives-toolbar-dynamic-unfolded" }, class: css(:row), hidden: !open, **stimulus_attributes_for(:unfolded)) do %>
+        <%= render Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: t("community.motion_primitives_toolbar_dynamic.back", default: "Back"), key: :back, **stimulus_attributes_for(:back)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"arrow-left") %>
+        <% end %>
+        <div class="<%= css(:field) %>">
+          <%= render Poetry::Ui::Input::Component.new(placeholder:, key: :input, **stimulus_attributes_for(:input)) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

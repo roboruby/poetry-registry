@@ -1,0 +1,157 @@
+{
+  "name": "motion-primitives-transition-panel",
+  "type": "registry:component",
+  "title": "Transition Panel",
+  "description": "A stack of panels that shows one at a time, the current one fading, sliding and blurring out as the next comes in.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f6f02c2f1251",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "transition-panel",
+      "url": "https://motion-primitives.com/c/transition-panel.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-transition-panel.webp",
+      "width": 1344,
+      "height": 1016
+    },
+    "demo": "<%# motion-primitives's transition-panel demos: tabs whose panel blurs down\n    and out as the next drops in, and a step card whose panels slide left or\n    right with the direction of travel. The original's zinc greys are the\n    theme's muted tokens here. %>\n<% topics = [\n  [\"Aesthetics\", \"Explore the nature of beauty, art, and taste, and how we create and appreciate them.\"],\n  [\"Epistemology\", \"Study what knowledge is, how belief is justified, and where understanding reaches its limits.\"],\n  [\"Ethics\", \"Ask what is right and wrong, what a good life looks like, and what we owe one another.\"],\n  [\"Metaphysics\", \"Look at the nature of reality: being, time, space, cause and the mind.\"]\n] %>\n<% steps = [\n  [\"Discover the features\", \"Every component ships with sensible defaults, so the first screen is ready before you change a thing.\"],\n  [\"Make it yours\", \"Swap the theme tokens and the whole set follows: colours, radii and type in one place.\"],\n  [\"Ship it\", \"Render on the server, enhance in the browser, and keep the page fast on every device.\"]\n] %>\n<% tab = \"rounded-md bg-muted/60 px-3 py-1 text-sm font-medium text-muted-foreground transition-colors duration-300 data-[active=true]:bg-muted data-[active=true]:text-foreground\" %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-12 py-6\">\n  <div class=\"w-full max-w-[400px]\">\n    <%= motion_primitives_transition_panel(controls_class: \"mb-1 flex flex-wrap gap-2\",\n          viewport_class: \"overflow-hidden border-t\", duration: 200) do |panel| %>\n      <% topics.each_with_index do |(title, body), index| %>\n        <% panel.with_trigger(to: index, class: tab) { title } %>\n        <% panel.with_panel do %>\n          <div class=\"py-2\">\n            <h3 class=\"mb-2 font-medium text-foreground\"><%= title %></h3>\n            <p class=\"text-muted-foreground\"><%= body %></p>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <div class=\"w-full max-w-[364px] overflow-hidden rounded-xl border bg-card text-card-foreground\">\n    <%= motion_primitives_transition_panel(controls: :after, directional: true, enter_from: \"100% 0\",\n          exit_to: \"-100% 0\", blur: \"0px\", duration: 400,\n          class: \"gap-0\", controls_class: \"flex justify-between border-t px-4 py-3\",\n          viewport_class: \"overflow-hidden\") do |panel| %>\n      <% steps.each_with_index do |(title, body), index| %>\n        <% panel.with_panel do %>\n          <div class=\"px-4 pt-4 pb-6\">\n            <p class=\"mb-1 text-xs text-muted-foreground\">Step <%= index + 1 %> of <%= steps.size %></p>\n            <h3 class=\"mb-2 font-medium text-foreground\"><%= title %></h3>\n            <p class=\"text-sm text-muted-foreground\"><%= body %></p>\n          </div>\n        <% end %>\n      <% end %>\n      <% panel.with_trigger(to: :previous, class: \"rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground\") { \"Previous\" } %>\n      <% panel.with_trigger(to: :next, class: \"rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground\") { \"Next\" } %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_transition_panel",
+      "options": [
+        {
+          "name": "active_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The panel shown on first render (zero-based)."
+        },
+        {
+          "name": "animate",
+          "type": "boolean",
+          "default": true,
+          "description": "Turns the motion off; the effect renders its finished state either way."
+        },
+        {
+          "name": "blur",
+          "type": "string",
+          "default": "4px",
+          "description": "The blur at both ends of the move (0px for none)."
+        },
+        {
+          "name": "controls",
+          "type": "symbol",
+          "variants": [
+            "before",
+            "after"
+          ],
+          "default": "before",
+          "description": "Where the triggers' row sits: before or after the panels."
+        },
+        {
+          "name": "controls_class",
+          "type": "string",
+          "description": "Classes for the triggers' row (flex gap-2 by default)."
+        },
+        {
+          "name": "directional",
+          "type": "boolean",
+          "default": false,
+          "description": "Going back swaps enter_from and exit_to, so the panels slide the other way."
+        },
+        {
+          "name": "duration",
+          "type": null,
+          "default": "normal",
+          "description": "How long the motion runs: a duration token (fast, normal, slow) or milliseconds."
+        },
+        {
+          "name": "easing",
+          "type": "symbol",
+          "variants": [
+            "standard",
+            "emphasized",
+            "exit"
+          ],
+          "default": "standard",
+          "description": "The easing token: standard, emphasized, exit."
+        },
+        {
+          "name": "enter_from",
+          "type": "string",
+          "default": "0 -50px",
+          "description": "Where an entering panel starts, a CSS translate value."
+        },
+        {
+          "name": "exit_to",
+          "type": "string",
+          "default": "0 50px",
+          "description": "Where an exiting panel ends, a CSS translate value."
+        },
+        {
+          "name": "viewport_class",
+          "type": "string",
+          "description": "Classes for the panels' box (the original's className), e.g. overflow-hidden border-t."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "panels",
+          "many": true,
+          "description": "One panel, the block its content; class: and other attributes go on it.",
+          "setter_args": {
+            "panel": 0
+          },
+          "yieldless": [
+            "panel"
+          ]
+        },
+        {
+          "name": "triggers",
+          "many": true,
+          "description": "A button in the controls row: to: an index, :next or :previous; the block is its label.",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_panel block is one panel, in order; active_index: picks the one rendered (zero-based).",
+        "with_trigger(to:) is a button: to: an index shows that panel (aria-pressed), :next and :previous step (disabled at the ends). Triggers sit together in the controls row, before or after the panels (controls:).",
+        "enter_from: and exit_to: are CSS translate values (\"0 -50px\", \"100% 0\"), the original's variants. Each change dispatches community--motion-primitives-transition-panel:change with { index }."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_transition_panel/component.rb",
+      "target": "app/components/community/motion_primitives_transition_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_transition_panel/preview.rb",
+      "target": "app/components/community/motion_primitives_transition_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_transition_panel/style.rb",
+      "target": "app/components/community/motion_primitives_transition_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_transition_panel_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_transition_panel_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_transition_panel_controller.js. <%= motion_primitives_transition_panel(viewport_class: \"overflow-hidden border-t\") do |tp| %> <% tp.with_trigger(to: 0, class: \"rounded-md px-3 py-1 data-[active=true]:bg-muted\") { \"One\" } %> <% tp.with_panel { ... } %> <% end %>. Each with_panel is one panel, in order; active_index: is the one the server renders. with_trigger(to:) takes an index (aria-pressed and data-active on the shown one) or :next / :previous (disabled at the ends); the triggers share one row placed controls: :before or :after the panels, styled by controls_class:. enter_from: and exit_to: are CSS translate values (default \"0 -50px\" and \"0 50px\"), blur: the blur at both ends (default 4px), duration: and easing: the motion tokens or milliseconds; directional: true swaps enter_from and exit_to when the index goes back. Reduced motion and animate: false swap at once. Each change dispatches community--motion-primitives-transition-panel:change with { index }."
+}

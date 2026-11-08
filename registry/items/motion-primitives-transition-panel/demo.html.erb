@@ -1,0 +1,51 @@
+<%# motion-primitives's transition-panel demos: tabs whose panel blurs down
+    and out as the next drops in, and a step card whose panels slide left or
+    right with the direction of travel. The original's zinc greys are the
+    theme's muted tokens here. %>
+<% topics = [
+  ["Aesthetics", "Explore the nature of beauty, art, and taste, and how we create and appreciate them."],
+  ["Epistemology", "Study what knowledge is, how belief is justified, and where understanding reaches its limits."],
+  ["Ethics", "Ask what is right and wrong, what a good life looks like, and what we owe one another."],
+  ["Metaphysics", "Look at the nature of reality: being, time, space, cause and the mind."]
+] %>
+<% steps = [
+  ["Discover the features", "Every component ships with sensible defaults, so the first screen is ready before you change a thing."],
+  ["Make it yours", "Swap the theme tokens and the whole set follows: colours, radii and type in one place."],
+  ["Ship it", "Render on the server, enhance in the browser, and keep the page fast on every device."]
+] %>
+<% tab = "rounded-md bg-muted/60 px-3 py-1 text-sm font-medium text-muted-foreground transition-colors duration-300 data-[active=true]:bg-muted data-[active=true]:text-foreground" %>
+<div class="flex w-full min-w-0 flex-col items-center gap-12 py-6">
+  <div class="w-full max-w-[400px]">
+    <%= motion_primitives_transition_panel(controls_class: "mb-1 flex flex-wrap gap-2",
+          viewport_class: "overflow-hidden border-t", duration: 200) do |panel| %>
+      <% topics.each_with_index do |(title, body), index| %>
+        <% panel.with_trigger(to: index, class: tab) { title } %>
+        <% panel.with_panel do %>
+          <div class="py-2">
+            <h3 class="mb-2 font-medium text-foreground"><%= title %></h3>
+            <p class="text-muted-foreground"><%= body %></p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="w-full max-w-[364px] overflow-hidden rounded-xl border bg-card text-card-foreground">
+    <%= motion_primitives_transition_panel(controls: :after, directional: true, enter_from: "100% 0",
+          exit_to: "-100% 0", blur: "0px", duration: 400,
+          class: "gap-0", controls_class: "flex justify-between border-t px-4 py-3",
+          viewport_class: "overflow-hidden") do |panel| %>
+      <% steps.each_with_index do |(title, body), index| %>
+        <% panel.with_panel do %>
+          <div class="px-4 pt-4 pb-6">
+            <p class="mb-1 text-xs text-muted-foreground">Step <%= index + 1 %> of <%= steps.size %></p>
+            <h3 class="mb-2 font-medium text-foreground"><%= title %></h3>
+            <p class="text-sm text-muted-foreground"><%= body %></p>
+          </div>
+        <% end %>
+      <% end %>
+      <% panel.with_trigger(to: :previous, class: "rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground") { "Previous" } %>
+      <% panel.with_trigger(to: :next, class: "rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground") { "Next" } %>
+    <% end %>
+  </div>
+</div>

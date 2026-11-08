@@ -1,0 +1,41 @@
+/* motion-primitives-transition-panel - installed by bin/rails g poetry:add */
+/* Adapted from motion-primitives's transition-panel (MIT, Copyright (c)
+   2024 ibelick), https://github.com/ibelick/motion-primitives. The
+   original's enter and exit variants: an entering panel comes from
+   --enter, an exiting one leaves for --exit, both blurred and faded;
+   going back on a directional panel swaps the two. */
+[data-slot="motion-primitives-transition-panel"] {
+  --community-motion-primitives-transition-panel-from: var(--community-motion-primitives-transition-panel-enter);
+  --community-motion-primitives-transition-panel-to: var(--community-motion-primitives-transition-panel-exit);
+}
+[data-slot="motion-primitives-transition-panel"][data-directional="true"][data-direction="backward"] {
+  --community-motion-primitives-transition-panel-from: var(--community-motion-primitives-transition-panel-exit);
+  --community-motion-primitives-transition-panel-to: var(--community-motion-primitives-transition-panel-enter);
+}
+@keyframes community-motion-primitives-transition-panel-enter {
+  from {
+    opacity: 0;
+    translate: var(--community-motion-primitives-transition-panel-from);
+    filter: blur(var(--community-motion-primitives-transition-panel-blur));
+  }
+}
+@keyframes community-motion-primitives-transition-panel-exit {
+  to {
+    opacity: 0;
+    translate: var(--community-motion-primitives-transition-panel-to);
+    filter: blur(var(--community-motion-primitives-transition-panel-blur));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="motion-primitives-transition-panel-panel"][data-entering] {
+    animation: community-motion-primitives-transition-panel-enter
+      var(--community-motion-primitives-transition-panel-duration)
+      var(--community-motion-primitives-transition-panel-easing) both;
+  }
+  [data-slot="motion-primitives-transition-panel-panel"][data-exiting] {
+    animation: community-motion-primitives-transition-panel-exit
+      var(--community-motion-primitives-transition-panel-duration)
+      var(--community-motion-primitives-transition-panel-easing) both;
+  }
+}
+

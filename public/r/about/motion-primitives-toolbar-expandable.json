@@ -1,0 +1,91 @@
+{
+  "name": "motion-primitives-toolbar-expandable",
+  "type": "registry:component",
+  "title": "Toolbar expandable",
+  "description": "A row of icon buttons whose panel grows up out of the toolbar, easing to each button's content and shrinking shut on a second press, Escape or a press outside.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "168b34f190ef",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "toolbar-expandable",
+      "url": "https://motion-primitives.com/c/toolbar-expandable.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-toolbar-expandable.webp",
+      "width": 1344,
+      "height": 1656
+    },
+    "demo": "<% toolbar_items = lambda do |toolbar| %>\n  <% toolbar.with_item(label: \"User\", icon: :user) do %>\n    <div class=\"flex flex-col gap-4\">\n      <div class=\"flex flex-col gap-1 text-foreground\">\n        <div class=\"size-8 rounded-full bg-linear-to-br from-chart-3 to-chart-1\"></div>\n        <span>Ibelick</span>\n      </div>\n      <%= poetry_button(variant: :outline, size: :sm, class: \"w-full rounded-lg text-muted-foreground\") { \"Edit Profile\" } %>\n    </div>\n  <% end %>\n  <% toolbar.with_item(label: \"Messages\", icon: :\"message-circle\") do %>\n    <div class=\"flex flex-col gap-4\">\n      <div class=\"text-foreground\">You have 3 new messages.</div>\n      <%= poetry_button(variant: :outline, size: :sm, class: \"w-full rounded-lg text-muted-foreground\") { \"View more\" } %>\n    </div>\n  <% end %>\n  <% toolbar.with_item(label: \"Documents\", icon: :folder) do %>\n    <div class=\"flex flex-col gap-4\">\n      <div class=\"flex flex-col gap-1 text-foreground\">\n        <div>Project_Proposal.pdf</div>\n        <div>Meeting_Notes.docx</div>\n        <div>Financial_Report.xls</div>\n      </div>\n      <%= poetry_button(variant: :outline, size: :sm, class: \"w-full rounded-lg text-muted-foreground\") { \"Manage documents\" } %>\n    </div>\n  <% end %>\n  <% toolbar.with_item(label: \"Wallet\", icon: :\"wallet-cards\") do %>\n    <div class=\"flex flex-col gap-4\">\n      <div class=\"flex flex-col text-foreground\">\n        <span>Current Balance</span>\n        <span>$1,250.32</span>\n      </div>\n      <%= poetry_button(variant: :outline, size: :sm, class: \"w-full rounded-lg text-muted-foreground\") { \"View Transactions\" } %>\n    </div>\n  <% end %>\n<% end %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-8 py-6\">\n  <div class=\"relative flex h-[350px] w-full max-w-[300px] shrink-0 justify-center overflow-hidden rounded-xl bg-muted\">\n    <%= motion_primitives_toolbar_expandable(class: \"absolute bottom-8\", &toolbar_items) %>\n  </div>\n  <div class=\"relative flex h-[350px] w-full max-w-[300px] shrink-0 justify-center overflow-hidden rounded-xl bg-muted\">\n    <%= motion_primitives_toolbar_expandable(active: \"Documents\", class: \"absolute bottom-8\", &toolbar_items) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_toolbar_expandable",
+      "options": [
+        {
+          "name": "active",
+          "type": "string",
+          "description": "The label of the item rendered open; blank renders the toolbar closed."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One toolbar button: label: (its accessible name), icon: (a lucide name); the block is the panel it opens.",
+          "setter_args": {
+            "item": 0
+          },
+          "setter_kwargs": {
+            "item": [
+              "label",
+              "icon"
+            ]
+          },
+          "yieldless": [
+            "item"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_item takes label: (the button's accessible name), icon: (a lucide name) and a block, the panel shown above the toolbar while that button is active.",
+        "active: names the item (its label) the server renders open; the toolbar is closed otherwise.",
+        "Position the toolbar with class: (absolute bottom-8, fixed, ...); the panel always matches the button row's width."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_toolbar_expandable/component.html.erb",
+      "target": "app/components/community/motion_primitives_toolbar_expandable/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_expandable/component.rb",
+      "target": "app/components/community/motion_primitives_toolbar_expandable/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_expandable/preview.rb",
+      "target": "app/components/community/motion_primitives_toolbar_expandable/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_toolbar_expandable/style.rb",
+      "target": "app/components/community/motion_primitives_toolbar_expandable/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_toolbar_expandable_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_toolbar_expandable_controller.js"
+    }
+  ],
+  "docs": "motion_primitives_toolbar_expandable(class: \"absolute bottom-8\") do |toolbar| toolbar.with_item(label: \"User\", icon: :user) { ...panel... } end. Each with_item is one ghost icon button (label: is its accessible name, icon: a lucide name) and its block the panel it opens above the row; the panel is always as wide as the button row. active: \"User\" renders that panel open. Each change dispatches community--motion-primitives-toolbar-expandable:open or :close. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_toolbar_expandable_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion opens and closes at once."
+}

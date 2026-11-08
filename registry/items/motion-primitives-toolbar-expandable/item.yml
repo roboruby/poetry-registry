@@ -1,0 +1,39 @@
+name: motion-primitives-toolbar-expandable
+type: registry:component
+title: Toolbar expandable
+description: A row of icon buttons whose panel grows up out of the toolbar, easing to each button's content and shrinking shut on a second press, Escape or a press outside.
+traits:
+  - animated
+docs: >-
+  motion_primitives_toolbar_expandable(class: "absolute bottom-8") do
+  |toolbar| toolbar.with_item(label: "User", icon: :user) { ...panel... } end.
+  Each with_item is one ghost icon button (label: is its accessible name,
+  icon: a lucide name) and its block the panel it opens above the row; the
+  panel is always as wide as the button row. active: "User" renders that panel
+  open. Each change dispatches
+  community--motion-primitives-toolbar-expandable:open or :close. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/motion_primitives_toolbar_expandable_controller.js;
+  poetry:add adds it to config/controllers_manifest.json, and a running server
+  restarts. Reduced motion opens and closes at once.
+css: |
+  /* Adapted from motion-primitives/toolbar-expandable (MIT, Copyright (c)
+     2024 ibelick), https://github.com/ibelick/motion-primitives. The shown
+     item's content fades in, as the original's opacity variant does. */
+  @keyframes community-motion-primitives-toolbar-expandable-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  [data-slot="motion-primitives-toolbar-expandable-content"]:not([hidden]) {
+    animation: community-motion-primitives-toolbar-expandable-fade 250ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-toolbar-expandable-content"] { animation: none; }
+  }
+source:
+  registry: "@motion-primitives"
+  item: toolbar-expandable
+  url: https://motion-primitives.com/c/toolbar-expandable.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick
