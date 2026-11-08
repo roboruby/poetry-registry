@@ -1,0 +1,52 @@
+<%= element_tag(:article, **root_attributes, "aria-labelledby": title_id, "data-tool-ui-id": id) do %>
+  <% if !valid? %>
+    <div class="<%= class_names(css(:card), "bg-card p-4") %>" data-slot="tool-ui-order-summary-card">
+      <h2 id="<%= title_id %>" class="text-base font-semibold"><%= title %></h2>
+      <p class="<%= class_names(css(:sub), "mt-2") %>">Unable to render order summary</p>
+    </div>
+  <% else %>
+    <div class="<%= class_names(css(:card), receipt? ? "bg-card/60" : "bg-card") %>" data-slot="tool-ui-order-summary-card">
+      <div class="<%= class_names(css(:body), ("opacity-95" if receipt?)) %>">
+        <div>
+          <h2 id="<%= title_id %>" class="<%= css(:title) %>">
+            <% if receipt? %><%= render Poetry::Ui::Icon::Component.new(name: :"circle-check", class: css(:check), "aria-hidden": "true") %><% end %>
+            <%= title %>
+          </h2>
+          <% if receipt? && receipt_line.present? %><p class="<%= css(:sub) %>"><%= receipt_line %></p><% end %>
+        </div>
+        <div class="<%= css(:items) %>">
+          <% rows.each do |item| %>
+            <div class="<%= css(:item) %>">
+              <% if item[:image_url].present? %>
+                <%= tag.img(src: item[:image_url], alt: item[:name], width: 48, height: 48, class: css(:thumb)) %>
+              <% else %>
+                <div class="<%= css(:placeholder) %>"><%= render Poetry::Ui::Icon::Component.new(name: :package, class: css(:package), "aria-hidden": "true") %></div>
+              <% end %>
+              <div class="<%= css(:info) %>">
+                <div class="<%= css(:line) %>">
+                  <span class="<%= css(:name) %>"><%= item[:name] %></span>
+                  <span class="<%= css(:amount) %>"><%= line_total(item) %></span>
+                </div>
+                <% if detail(item).present? %><div class="<%= css(:detail) %>"><%= detail(item) %></div><% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <%= render Poetry::Ui::Separator::Component.new %>
+        <dl class="<%= css(:list) %>">
+          <div class="<%= css(:row) %>"><dt class="<%= css(:muted) %>">Subtotal</dt><dd class="<%= css(:tabular) %>"><%= money(price[:subtotal]) %></dd></div>
+          <% if price[:discount].to_f > 0 %>
+            <div class="<%= class_names(css(:row), css(:saving)) %>"><dt><%= price[:discount_label].presence || "Discount" %></dt><dd class="<%= css(:tabular) %>">-<%= money(price[:discount]) %></dd></div>
+          <% end %>
+          <% if shown?(:shipping) %>
+            <div class="<%= css(:row) %>"><dt class="<%= css(:muted) %>">Shipping</dt><dd class="<%= css(:tabular) %>"><%= price[:shipping].to_f.zero? ? "Free" : money(price[:shipping]) %></dd></div>
+          <% end %>
+          <% if shown?(:tax) %>
+            <div class="<%= css(:row) %>"><dt class="<%= css(:muted) %>"><%= price[:tax_label].presence || "Tax" %></dt><dd class="<%= css(:tabular) %>"><%= money(price[:tax]) %></dd></div>
+          <% end %>
+          <div class="<%= css(:row) %>"><dt class="font-medium">Total</dt><dd class="font-semibold <%= css(:tabular) %>"><%= money(price[:total]) %></dd></div>
+        </dl>
+      </div>
+    </div>
+  <% end %>
+<% end %>

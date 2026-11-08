@@ -1,0 +1,56 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if entries.empty? %>
+    <div class="<%= css(:empty) %>">
+      <p class="<%= css(:empty_text) %>"><%= t("community.tool_ui_item_carousel.empty", default: "No items to display") %></p>
+    </div>
+  <% else %>
+    <% if header? %>
+      <div data-slot="tool-ui-item-carousel-header" class="<%= css(:header) %>">
+        <% if title.present? %><h3 class="<%= css(:title) %>"><%= title %></h3><% end %>
+        <% if description.present? %><p class="<%= css(:description) %>"><%= description %></p><% end %>
+      </div>
+    <% end %>
+    <div class="<%= css(:stage) %>">
+      <% { previous: [:"chevron-left", t("community.tool_ui_item_carousel.previous", default: "Scroll left")],
+           next: [:"chevron-right", t("community.tool_ui_item_carousel.next", default: "Scroll right")] }.each do |direction, (icon, label)| %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :secondary, size: :"icon-sm", label: label, class: class_names(css(:nav), css(direction)),
+                                                     "data-slot" => "tool-ui-item-carousel-#{direction}", **nav_attributes(direction))) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: icon, class: "size-4") %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:viewport, { "role" => "list" })) do %>
+        <% entries.each do |item| %>
+          <%= element_tag(:div, **element_attributes(:item, { "role" => "listitem", "data-item-id" => item.id })) do %>
+            <%= render(Poetry::Ui::Card::Component.new(class: class_names(css(:card), (css(:card_interactive) if clickable)), content_class: css(:card_body),
+                                                       "data-slot" => "tool-ui-item-carousel-card")) do %>
+              <% if clickable %><%= element_tag(:button, "", **element_attributes(:open, open_attributes(item))) %><% end %>
+              <div data-slot="tool-ui-item-carousel-media" class="<%= css(:media) %>">
+                <% if item.image %>
+                  <%= element_tag(:img, src: item.image, alt: item.name, decoding: "async", draggable: "false", class: class_names(css(:image), (css(:zoom) if clickable))) %>
+                <% else %>
+                  <%= element_tag(:div, "", **swatch_attributes(item)) %>
+                <% end %>
+              </div>
+              <div class="<%= css(:text) %>">
+                <div class="<%= css(:copy) %>">
+                  <h3 class="<%= css(:name) %>"><%= item.name %></h3>
+                  <% if item.subtitle %><p class="<%= css(:subtitle) %>"><%= item.subtitle %></p><% end %>
+                </div>
+                <% if item.actions.any? %>
+                  <div data-slot="tool-ui-item-carousel-actions" class="<%= css(:actions) %>">
+                    <% item.actions.each do |action| %>
+                      <%= render(Poetry::Ui::Button::Component.new(variant: action.variant, size: :sm, disabled: action.disabled, class: css(:action),
+                                                                   **action_attributes(item, action), **stimulus_attributes_for(:item_action))) do %>
+                        <% if action.icon %><%= render Poetry::Ui::Icon::Component.new(name: action.icon.to_sym) %><% end %><%= action.label %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

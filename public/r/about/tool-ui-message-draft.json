@@ -1,0 +1,134 @@
+{
+  "name": "tool-ui-message-draft",
+  "type": "registry:component",
+  "title": "Message draft",
+  "description": "An email or Slack message an assistant drafted, shown for review with its recipients, a clamped body with Read more, and Cancel and Send with an undo countdown before it goes out.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a74661a36b87",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "message-draft",
+      "url": "https://www.tool-ui.com/r/message-draft.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-message-draft.webp",
+      "width": 1344,
+      "height": 2214
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_message_draft(subject: \"Q3 planning sync\", from: \"alex@acme.com\",\n        to: [\"sam@acme.com\", \"jordan@acme.com\", \"priya@acme.com\", \"lee@acme.com\"], cc: [\"ops@acme.com\"], bcc: [\"archive@acme.com\"],\n        body: \"Hi all,\\n\\nCan we meet Thursday at 2pm to go over the Q3 plan? I'd like to settle the hiring numbers and the launch date before the board deck goes out.\\n\\nThanks,\\nAlex\") %>\n  <%= tool_ui_message_draft(channel: :slack, target: { type: \"channel\", name: \"engineering\", member_count: 1243 },\n        body: \"Heads up: the deploy is done and the dashboards look healthy.\\n\\n\" + (1..12).map { |n| \"#{n}. Service #{n} is back to normal latency after the cache warmed up.\" }.join(\"\\n\") + \"\\n\\nThanks everyone for staying on late.\") %>\n  <%= tool_ui_message_draft(channel: :slack, target: { type: \"dm\", name: \"sam\" }, body: \"On my way, see you in ten.\", outcome: \"sent\",\n        sent_at: Time.zone.local(2026, 11, 8, 15, 42)) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_message_draft",
+      "options": [
+        {
+          "name": "bcc",
+          "type": null,
+          "default": [],
+          "description": "Bcc recipients, a list of strings, shown muted."
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": true,
+          "description": "The message text; line breaks are kept."
+        },
+        {
+          "name": "cc",
+          "type": null,
+          "default": [],
+          "description": "Cc recipients, a list of strings."
+        },
+        {
+          "name": "channel",
+          "type": "symbol",
+          "variants": [
+            "email",
+            "slack"
+          ],
+          "default": "email",
+          "description": "email or slack."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "description": "The email's sender."
+        },
+        {
+          "name": "outcome",
+          "type": "string",
+          "variants": [
+            "sent",
+            "cancelled"
+          ],
+          "description": "sent renders the sent receipt; cancelled renders nothing."
+        },
+        {
+          "name": "sent_at",
+          "type": null,
+          "description": "When it was sent, a Time, for the receipt; now by default."
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "description": "The email's subject, its title."
+        },
+        {
+          "name": "target",
+          "type": null,
+          "default": {},
+          "description": "The Slack destination: { type: \"channel\" or \"dm\", name:, member_count: }."
+        },
+        {
+          "name": "to",
+          "type": null,
+          "default": [],
+          "description": "The email's recipients, a list of strings; three show, then +n more."
+        },
+        {
+          "name": "undo_grace_period",
+          "type": "integer",
+          "default": 5000,
+          "description": "Milliseconds Undo stays open after Send."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Send only dispatches community--tool-ui-message-draft:send once the undo countdown ends; the host page delivers the message.",
+        "channel: :email needs subject: and to:; channel: :slack needs target: { type: \"channel\" or \"dm\", name:, member_count: }."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_message_draft/component.html.erb",
+      "target": "app/components/community/tool_ui_message_draft/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_message_draft/component.rb",
+      "target": "app/components/community/tool_ui_message_draft/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_message_draft/preview.rb",
+      "target": "app/components/community/tool_ui_message_draft/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_message_draft/style.rb",
+      "target": "app/components/community/tool_ui_message_draft/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_message_draft_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_message_draft_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_message_draft_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Send shows \"Sending in 5s\" with Undo at once; when the countdown (undo_grace_period:, in milliseconds) runs out the draft shows \"Sent at ...\" and dispatches community--tool-ui-message-draft:send, so your page delivers the message then. Undo dispatches :undo; Cancel and Escape remove the draft and dispatch :cancel. Pass channel: :slack with target: for a Slack message, and outcome: \"sent\" (with sent_at:) to render the receipt from the server."
+}

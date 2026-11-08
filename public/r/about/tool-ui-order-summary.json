@@ -1,0 +1,88 @@
+{
+  "name": "tool-ui-order-summary",
+  "type": "registry:component",
+  "title": "Order summary",
+  "description": "A card listing an order's items with their images, quantities and line totals, and a pricing breakdown, which becomes a receipt once confirmed.",
+  "registryDependencies": [
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "81d25c458498",
+    "javascript": "none",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "order-summary",
+      "url": "https://www.tool-ui.com/r/order-summary.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-order-summary.webp",
+      "width": 1344,
+      "height": 1660
+    },
+    "demo": "<% items = [\n  { id: \"mug\", name: \"Ceramic mug\", description: \"Matte white\", quantity: 2, unit_price: 14.5 },\n  { id: \"tote\", name: \"Canvas tote\", description: \"Natural\", unit_price: 22 },\n  { id: \"card\", name: \"Gift card\", unit_price: 25 }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_order_summary(id: \"order-1\", items: items,\n        pricing: { subtotal: 76, discount: 7.6, discount_label: \"Welcome 10%\", shipping: 0, tax: 5.47, total: 73.87 }) %>\n  <%= tool_ui_order_summary(id: \"order-2\", title: \"Order confirmed\", items: items.first(2),\n        pricing: { subtotal: 51, shipping: 4.99, tax: 4.08, taxLabel: \"Sales tax\", tax_label: \"Sales tax\", total: 60.07 },\n        choice: { order_id: \"10482\", confirmed_at: \"2026-11-08T10:00:00Z\" }) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_order_summary",
+      "options": [
+        {
+          "name": "choice",
+          "type": null,
+          "description": "{ order_id:, confirmed_at: } renders the receipt."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "A stable id for the card."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "Items as { id:, name:, unit_price: } hashes, with optional description:, image_url:, quantity:."
+        },
+        {
+          "name": "pricing",
+          "type": null,
+          "description": "Pricing as a hash: subtotal:, total:, optional tax:, tax_label:, shipping:, discount:, discount_label:, currency:."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "Order Summary",
+          "description": "The heading."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is a list of { id:, name:, unit_price: } hashes with optional description:, image_url:, quantity:; pricing: is a hash with subtotal: and total:.",
+        "choice: { order_id:, confirmed_at: } renders the receipt; leave it out for the summary."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_order_summary/component.html.erb",
+      "target": "app/components/community/tool_ui_order_summary/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_order_summary/component.rb",
+      "target": "app/components/community/tool_ui_order_summary/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_order_summary/preview.rb",
+      "target": "app/components/community/tool_ui_order_summary/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_order_summary/style.rb",
+      "target": "app/components/community/tool_ui_order_summary/style.rb"
+    }
+  ],
+  "docs": "Pass items: as a list of { id:, name:, unit_price: } hashes (optional description:, image_url:, quantity:) and pricing: as a hash with subtotal: and total: (optional tax:, tax_label:, shipping:, discount:, discount_label:, currency:). Pass choice: { order_id:, confirmed_at: } to render the receipt."
+}

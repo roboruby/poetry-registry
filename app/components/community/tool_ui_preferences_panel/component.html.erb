@@ -1,0 +1,90 @@
+<% titled = title.present? %>
+<%= element_tag(:article, **root_attributes, role: (receipt? ? "status" : "form"), "data-receipt": (receipt? ? "true" : nil),
+                "aria-label": (if receipt? then errors? ? "Preferences with errors" : "Confirmed preferences" end)) do %>
+  <div class="<%= receipt? ? css(:receipt_card) : css(:card) %>">
+    <% if titled %>
+      <div class="<%= css(:header) %>">
+        <h2 class="<%= css(:title) %>"><%= title %></h2>
+        <% if receipt? %>
+          <% if errors? %>
+            <span class="<%= css(:failed) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"circle-alert", class: "size-3.5") %>Error</span>
+          <% else %>
+            <span class="<%= css(:saved) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3.5") %>Saved</span>
+          <% end %>
+        <% end %>
+      </div>
+      <%= render Poetry::Ui::Separator::Component.new %>
+    <% end %>
+    <div class="<%= class_names(css(:body), titled ? css(:body_titled) : css(:body_bare)) %>">
+      <% section_list.each do |section| %>
+        <%= element_tag(section[:heading] ? :fieldset : :div, class: css(:fieldset)) do %>
+          <% if section[:heading] %><legend class="<%= css(:legend) %>"><%= section[:heading] %></legend><% end %>
+          <div class="<%= css(:list) %>">
+            <% section[:items].each_with_index do |item, index| %>
+              <% if index.positive? %><%= render Poetry::Ui::Separator::Component.new(class: css(:separator)) %><% end %>
+              <% flush = index.zero? && section[:heading].nil? && titled %>
+              <% message = errors[item[:id].to_s] if receipt? %>
+              <%= element_tag(:div, class: class_names(css(:row), flush ? css(:row_flush) : css(:row_pad), (css(:row_stack) if stack?(item))),
+                              "data-slot": "tool-ui-preferences-panel-row", "data-preference-id": item[:id], "data-preference-type": item[:type]) do %>
+                <div class="<%= css(:text) %>">
+                  <% if receipt? %>
+                    <span class="<%= css(:receipt_label) %>"><%= item[:label] %></span>
+                    <% if message %>
+                      <span class="<%= css(:row_error) %>"><%= message %></span>
+                    <% elsif item[:description].present? %>
+                      <span class="<%= css(:description) %>"><%= item[:description] %></span>
+                    <% end %>
+                  <% else %>
+                    <%= render(Poetry::Ui::Label::Component.new(for_id: (control_id(item) unless item[:type].to_s == "toggle"), class: css(:label))) { item[:label] } %>
+                    <% if item[:description].present? %><p class="<%= css(:description) %>"><%= item[:description] %></p><% end %>
+                  <% end %>
+                </div>
+                <% if receipt? %>
+                  <div class="<%= css(:value) %>">
+                    <span class="<%= css(:value_text) %>"><%= display_value(item) %></span>
+                    <% if message %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :"circle-alert", class: css(:value_error)) %>
+                    <% elsif errors? %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:value_ok)) %>
+                    <% end %>
+                  </div>
+                <% else %>
+                  <div class="<%= css(:control) %>">
+                    <% case item[:type].to_s %>
+                    <% when "switch" %>
+                      <%= render Poetry::Ui::Switch::Component.new(id: control_id(item), checked: initial_value(item), label: item[:label]) %>
+                    <% when "toggle" %>
+                      <%= render(Poetry::Ui::ToggleGroup::Component.new(type: :single, value: initial_value(item), label: item[:label], spacing: 1, class: css(:toggles))) do |group| %>
+                        <% option_list(item).each do |opt| %>
+                          <% group.with_item(value: opt[:value].to_s, label: opt[:label], class: css(:toggle)) { opt[:label] } %>
+                        <% end %>
+                      <% end %>
+                    <% else %>
+                      <%= render(Poetry::Ui::Select::Component.new(id: control_id(item), value: initial_value(item), placeholder: "Select...",
+                                                                   "aria-label": item[:label], trigger_class: css(:select))) do |select| %>
+                        <% option_list(item).each do |opt| %>
+                          <% select.with_item(value: opt[:value].to_s) { opt[:label] } %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  <% unless receipt? %>
+    <div class="<%= css(:actions) %>" data-slot="tool-ui-preferences-panel-actions">
+      <div class="<%= class_names(css(:buttons), css(:"align_#{align}")) %>">
+        <% action_list.each do |action| %>
+          <% save = action[:id].to_s == "save" %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: action[:variant], class: css(:button), disabled: action[:disabled] == true || save,
+                                                       "data-action-id": action[:id], "data-locked": (true if action[:disabled] == true), **stimulus_attributes_for(save ? :save : :action))) { action[:label] } %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

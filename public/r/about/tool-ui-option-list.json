@@ -1,0 +1,115 @@
+{
+  "name": "tool-ui-option-list",
+  "type": "registry:component",
+  "title": "Option list",
+  "description": "A card of options a person picks one or several of, with descriptions, icons, disabled rows, Clear and Confirm buttons, and a receipt of the confirmed choice.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a70d8c21e97a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "option-list",
+      "url": "https://www.tool-ui.com/r/option-list.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-option-list.webp",
+      "width": 1344,
+      "height": 2124
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_option_list(default_value: %w[email slack], max_selections: 3, items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" },\n        { id: \"sms\", label: \"SMS\", description: \"Text messages are not available on this plan\", icon: \"smartphone\", disabled: true }\n      ]) %>\n  <%= tool_ui_option_list(selection_mode: :single, default_value: \"staging\", items: [\n        { id: \"preview\", label: \"Preview\", description: \"A throwaway environment for this branch\" },\n        { id: \"staging\", label: \"Staging\", description: \"Shared with the team before release\" },\n        { id: \"production\", label: \"Production\", description: \"Every customer sees it\" }\n      ]) %>\n  <%= tool_ui_option_list(items: [\n        { id: \"csv\", label: \"CSV\" }, { id: \"json\", label: \"JSON\" }, { id: \"parquet\", label: \"Parquet\" }\n      ]) %>\n  <%= tool_ui_option_list(choice: %w[email webhook], items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" }\n      ]) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_option_list",
+      "options": [
+        {
+          "name": "choice",
+          "type": null,
+          "description": "The confirmed id (or ids): renders the receipt instead of the list."
+        },
+        {
+          "name": "clear_label",
+          "type": "string",
+          "default": "Clear",
+          "description": "The clear button's text."
+        },
+        {
+          "name": "confirm_label",
+          "type": "string",
+          "default": "Confirm",
+          "description": "The confirm button's text; a multi list adds the count."
+        },
+        {
+          "name": "default_value",
+          "type": null,
+          "description": "The id (or ids) selected on first render."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The options as a list of { id:, label:, description:, icon:, disabled: } hashes."
+        },
+        {
+          "name": "max_selections",
+          "type": "integer",
+          "description": "The most options a multi list accepts; the rest lock once reached."
+        },
+        {
+          "name": "min_selections",
+          "type": "integer",
+          "default": 1,
+          "description": "The fewest options Confirm accepts."
+        },
+        {
+          "name": "selection_mode",
+          "type": "symbol",
+          "variants": [
+            "multi",
+            "single"
+          ],
+          "default": "multi",
+          "description": "multi or single."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is a list of { id:, label:, description:, icon:, disabled: } hashes; icon: is a lucide name.",
+        "Clear and Confirm only dispatch community--tool-ui-option-list:cancel and :confirm with { value }; the host page posts the choice.",
+        "Render with choice: (an id, or a list of ids) to show the confirmed receipt from the server."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_option_list/component.html.erb",
+      "target": "app/components/community/tool_ui_option_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_option_list/component.rb",
+      "target": "app/components/community/tool_ui_option_list/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_option_list/preview.rb",
+      "target": "app/components/community/tool_ui_option_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_option_list/style.rb",
+      "target": "app/components/community/tool_ui_option_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_option_list_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_option_list_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_option_list_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass items: as { id:, label:, description:, icon:, disabled: } hashes, selection_mode: :single or :multi, and optionally default_value:, min_selections: and max_selections:. Selecting dispatches community--tool-ui-option-list:change, Clear dispatches :cancel, and Confirm swaps in the receipt at once and dispatches :confirm, each with { value } (an id in single mode, a list of ids in multi), so your page can post the choice. Render with choice: to show the receipt from the server."
+}

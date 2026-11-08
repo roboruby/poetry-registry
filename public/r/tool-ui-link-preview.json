@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-ui-link-preview",
+  "type": "registry:component",
+  "title": "Link preview",
+  "description": "A bordered card previewing a link with its image, site and favicon, title and description, which opens the page when pressed.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_link_preview/component.html.erb",
+      "target": "app/components/community/tool_ui_link_preview/component.html.erb",
+      "content": "<%= element_tag(:article, lang: locale, **root_attributes) do %>\n  <%= element_tag(card_tag, **card_attributes) do %>\n    <% if image.present? %>\n      <div data-slot=\"tool-ui-link-preview-image\" class=\"<%= class_names(css(:frame), ratio_class) %>\">\n        <%= element_tag(:img, \"\", src: image, alt: \"\", loading: \"lazy\", decoding: \"async\", class: class_names(css(:image), fit == :contain ? \"object-contain\" : \"object-cover\")) %>\n      </div>\n    <% end %>\n    <div data-slot=\"tool-ui-link-preview-body\" class=\"<%= css(:body) %>\">\n      <% if domain.present? %>\n        <div class=\"<%= css(:site) %>\">\n          <% if favicon_src %>\n            <%= element_tag(:img, \"\", src: favicon_src, alt: \"\", \"aria-hidden\": \"true\", width: 16, height: 16, loading: \"lazy\", decoding: \"async\", class: css(:favicon)) %>\n          <% else %>\n            <div class=\"<%= css(:globe) %>\"><%= render Poetry::Ui::Icon::Component.new(name: :globe, class: \"size-2.5\") %></div>\n          <% end %>\n          <span><%= domain %></span>\n        </div>\n      <% end %>\n      <% if title.present? %><h3 class=\"<%= css(:title) %>\"><span class=\"line-clamp-2\"><%= title %></span></h3><% end %>\n      <% if description.present? %><p class=\"<%= css(:description) %>\"><span class=\"line-clamp-2\"><%= description %></span></p><% end %>\n    </div>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/tool_ui_link_preview/component.rb",
+      "target": "app/components/community/tool_ui_link_preview/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ToolUiLinkPreview\n    # A link preview in a bordered card: an optional image at the chosen\n    # proportions, then the site (a round favicon, or a globe, and its\n    # domain), a title and a description, each held to two lines. The whole\n    # card is the link; only http, https and relative links are followed.\n    #\n    # Adapted from tool-ui's link-preview (MIT, Copyright (c) 2026 AgentbaseAI\n    # Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A page an assistant found\n    #   <%= tool_ui_link_preview(href: page.url, title: page.title, description: page.summary,\n    #                            image: page.og_image, domain: \"example.com\") %>\n    class Component < Poetry::Core::Component\n      helper :tool_ui_link_preview\n\n      RATIOS = { \"auto\" => \"aspect-[5/3]\", \"1:1\" => \"aspect-square\", \"4:3\" => \"aspect-[4/3]\", \"16:9\" => \"aspect-video\", \"9:16\" => \"aspect-[9/16]\" }.freeze\n      FITS = %i[cover contain].freeze\n\n      AGENT_RULES = [\n        \"href: is required and must be http, https or a relative path; anything else leaves the card unlinked.\",\n        \"image: and favicon: are addresses; the card bundles no pictures.\"\n      ].freeze\n\n      option :href, :string, required: true, doc: \"Where the card links to.\"\n      option :title, :string, doc: \"The page's title.\"\n      option :description, :string, doc: \"A line or two about the page.\"\n      option :image, :string, doc: \"The preview image address.\"\n      option :domain, :string, doc: \"The site, such as its domain.\"\n      option :favicon, :string, doc: \"A small round icon address for the site.\"\n      option :ratio, :string, default: \"16:9\", doc: \"The image's proportions: auto, 1:1, 4:3, 16:9 or 9:16.\"\n      option :fit, :symbol, default: :cover, doc: \"How the image fills its frame: cover or contain.\"\n      option :locale, :string, default: \"en-US\", doc: \"The language of the card's text.\"\n\n      validates :ratio, inclusion: { in: RATIOS.keys }\n      validates :fit, inclusion: { in: FITS }\n\n      part \"tool-ui-link-preview\", \"The article root\"\n      part \"tool-ui-link-preview-image\", \"The frame holding the image\"\n      part \"tool-ui-link-preview-body\", \"The site, title and description\"\n\n      private\n\n      def ratio_class = RATIOS.fetch(ratio)\n\n      # http, https and relative links only.\n      def safe(url)\n        candidate = url.to_s.strip\n        return if candidate.empty? || candidate.match?(/[\\u0000-\\u001F\\u007F]/) || candidate.start_with?(\"//\")\n        return candidate if candidate.start_with?(\"/\", \"./\", \"../\", \"?\", \"#\")\n\n        uri = URI.parse(candidate)\n        candidate if uri.is_a?(URI::HTTP) && uri.host.present?\n      rescue URI::InvalidURIError\n        nil\n      end\n\n      def page_href = safe(href)\n\n      def favicon_src = safe(favicon)\n\n      def card_tag = page_href ? :a : :div\n\n      def card_attributes\n        page_href ? { href: page_href, target: \"_blank\", rel: \"noopener noreferrer\", class: class_names(css(:card), css(:link)) } : { class: css(:card) }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/tool_ui_link_preview/preview.rb",
+      "target": "app/components/community/tool_ui_link_preview/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ToolUiLinkPreview\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(href: \"https://developer.mozilla.org\", title: \"MDN Web Docs\",\n          description: \"Resources for developers, by developers.\", domain: \"developer.mozilla.org\",\n          image: \"https://interactive-examples.mdn.mozilla.net/media/examples/plumeria.jpg\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/tool_ui_link_preview/style.rb",
+      "target": "app/components/community/tool_ui_link_preview/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ToolUiLinkPreview\n    # Style dictionary for the link preview: a bordered card with the image\n    # nudging up on hover, and a quiet site row above the title.\n    class Style < Poetry::Core::Style\n      base \"relative w-full min-w-0 max-w-md\"\n\n      element :card, \"group relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-sm shadow-xs\"\n      element :link, \"cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50\"\n      element :frame, \"relative w-full overflow-hidden bg-muted\"\n      element :image, \"absolute inset-0 size-full object-center transition-transform duration-200 group-hover:scale-[1.01] motion-reduce:transition-none\"\n      element :body, \"flex flex-col gap-2 px-5 py-4\"\n      element :site, \"flex items-center gap-2 text-xs text-muted-foreground\"\n      element :favicon, \"size-4 rounded-full object-cover\"\n      element :globe, \"flex size-4 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted\"\n      element :title, \"text-base font-medium text-pretty text-foreground\"\n      element :description, \"leading-snug text-pretty text-muted-foreground\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass href: and whatever of title:, description:, image:, domain: and favicon: you have. Only http, https and relative links are followed; with no usable href the card is not a link.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@tool-ui",
+      "item": "link-preview",
+      "url": "https://www.tool-ui.com/r/link-preview.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "6dc49379cf59"
+  }
+}

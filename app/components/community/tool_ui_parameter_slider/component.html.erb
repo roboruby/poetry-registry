@@ -1,0 +1,38 @@
+<%= element_tag(:article, **root_attributes, "data-tool-ui-id": id) do %>
+  <div class="<%= css(:card) %>">
+    <% rows.each do |row| %>
+      <div class="<%= css(:row_wrap) %>">
+        <%= element_tag(:div, **row_attributes(row)) do %>
+          <div class="<%= class_names(css(:track), row[:track_class] || track_class || css(:track_surface)) %>">
+            <%= element_tag(:div, "", class: class_names(css(:fill), row[:fill_class] || fill_class || css(:fill_surface)),
+                            "data-slot": "tool-ui-parameter-slider-fill",
+                            style: "mask-image: #{fill_mask(row)}; -webkit-mask-image: #{fill_mask(row)}; clip-path: #{fill_clip(row)};") %>
+            <% ticks(row).each do |tick| %>
+              <%= element_tag(:span, "", class: class_names(css(:tick), tick_class(tick[:kind])), style: tick_left(tick[:pct])) %>
+            <% end %>
+          </div>
+          <%= element_tag(:div, "", class: css(:reflection), "data-slot": "tool-ui-parameter-slider-reflection") %>
+          <span class="<%= css(:handle) %>" data-slot="tool-ui-parameter-slider-handle">
+            <%= element_tag(:span, "", class: class_names(css(:bar), css(:bar_top), row[:handle_class] || handle_class || css(:bar_surface)),
+                            "data-slot": "tool-ui-parameter-slider-bar-top") %>
+            <%= element_tag(:span, "", class: class_names(css(:bar), css(:bar_bottom), row[:handle_class] || handle_class || css(:bar_surface)),
+                            "data-slot": "tool-ui-parameter-slider-bar-bottom") %>
+          </span>
+          <div class="<%= css(:text) %>">
+            <%= element_tag(:span, row[:label], id: label_id(row), class: css(:label), "data-slot": "tool-ui-parameter-slider-label") %>
+            <%= element_tag(:span, display_value(row), class: css(:value), "data-slot": "tool-ui-parameter-slider-value") %>
+          </div>
+          <%= render slider_for(row) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <div class="<%= css(:actions) %>">
+    <%= element_tag(:div, class: class_names(css(:buttons), css(:"align_#{align}")), "data-slot": "tool-ui-parameter-slider-actions") do %>
+      <% buttons.each do |button| %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: button[:variant], class: css(:button), "data-action-id": button[:id],
+                                                     **stimulus_attributes_for(:button))) { button[:label] } %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

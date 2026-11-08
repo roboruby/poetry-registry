@@ -1,0 +1,107 @@
+{
+  "name": "tool-ui-parameter-slider",
+  "type": "registry:component",
+  "title": "Parameter slider",
+  "description": "A card of tall labelled sliders for tuning numeric parameters, with a tinted fill, ticks, a handle that parts around the text it crosses, and Reset and Apply buttons.",
+  "registryDependencies": [
+    "button",
+    "slider"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8cc3b14081b9",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "parameter-slider",
+      "url": "https://www.tool-ui.com/r/parameter-slider.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-parameter-slider.webp",
+      "width": 1344,
+      "height": 1480
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8\">\n  <%= tool_ui_parameter_slider(id: \"audio-eq\", sliders: [\n        { id: \"bass\", label: \"Bass\", min: -12, max: 12, step: 0.5, value: 3, unit: \"dB\", precision: 1 },\n        { id: \"mid\", label: \"Mid\", min: -12, max: 12, step: 0.5, value: -2.5, unit: \"dB\", precision: 1 },\n        { id: \"treble\", label: \"Treble\", min: -12, max: 12, step: 0.5, value: 0, unit: \"dB\", precision: 1 },\n        { id: \"volume\", label: \"Volume\", min: 0, max: 100, value: 100, unit: \"%\" }\n      ]) %>\n  <%= tool_ui_parameter_slider(id: \"model-settings\", sliders: [\n        { id: \"temperature\", label: \"Temperature\", min: 0, max: 2, step: 0.1, value: 0.7, precision: 1 },\n        { id: \"top_p\", label: \"Top P\", min: 0, max: 1, step: 0.05, value: 0.9, precision: 2 },\n        { id: \"max_tokens\", label: \"Max tokens\", min: 256, max: 8192, step: 256, value: 2048 },\n        { id: \"seed\", label: \"Seed\", min: 0, max: 100, value: 42, disabled: true }\n      ], actions: [ { id: \"reset\", label: \"Reset\", variant: :ghost }, { id: \"apply\", label: \"Run again\" } ]) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_parameter_slider",
+      "options": [
+        {
+          "name": "actions",
+          "type": null,
+          "description": "The buttons, a list of { id:, label:, variant: }; defaults to Reset (ghost) and Apply. An id of reset restores the values."
+        },
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "center",
+            "right"
+          ],
+          "default": "right",
+          "description": "Where the buttons sit from the sm container width up: left, center or right."
+        },
+        {
+          "name": "fill_class",
+          "type": "string",
+          "description": "Classes for every fill (default bg-primary/30, dark:bg-primary/40)."
+        },
+        {
+          "name": "handle_class",
+          "type": "string",
+          "description": "Classes for every handle's bars (default bg-primary)."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "A stable id for the payload (data-tool-ui-id)."
+        },
+        {
+          "name": "sliders",
+          "type": null,
+          "required": true,
+          "description": "The sliders, a list of { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes; track_class:, fill_class: and handle_class: on one slider win over the component's."
+        },
+        {
+          "name": "track_class",
+          "type": "string",
+          "description": "Classes for every track's surface (default bg-muted)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "sliders: is a list of { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes; ids are unique and min < value range < max.",
+        "Buttons only dispatch community--tool-ui-parameter-slider:action with { id, values }; an action with id reset also restores the payload's values. The host page applies them.",
+        "Each slider submits its value under its id inside a form."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_parameter_slider/component.html.erb",
+      "target": "app/components/community/tool_ui_parameter_slider/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_parameter_slider/component.rb",
+      "target": "app/components/community/tool_ui_parameter_slider/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_parameter_slider/preview.rb",
+      "target": "app/components/community/tool_ui_parameter_slider/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_parameter_slider/style.rb",
+      "target": "app/components/community/tool_ui_parameter_slider/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_parameter_slider_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_parameter_slider_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_parameter_slider_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass sliders: as { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes. Each one is a Poetry Slider, so the arrow keys, Home and End and pointer drags work, and inside a form each submits its value under its id. Moves dispatch community--tool-ui-parameter-slider:change with { values }; every button dispatches :action with { id, values }, and Reset puts the payload's values back first. actions: replaces the buttons ({ id:, label:, variant: })."
+}

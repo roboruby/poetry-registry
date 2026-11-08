@@ -1,0 +1,64 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:list), hidden: receipt?, role: "group", "aria-label": "Option list",
+                  "data-slot": "tool-ui-option-list-list", **stimulus_attributes_for(:list)) do %>
+    <%= element_tag(:div, class: css(:listbox), role: "listbox", "aria-multiselectable": (!single?).to_s, **stimulus_attributes_for(:listbox)) do %>
+      <% rows.each_with_index do |row, index| %>
+        <% if index.positive? %>
+          <%= render Poetry::Ui::Separator::Component.new(class: css(:separator)) %>
+        <% end %>
+        <%= element_tag(:div, class: option_class(index), role: "option", tabindex: (index == active_index ? 0 : -1),
+                        "aria-selected": selected?(row).to_s, "aria-disabled": disabled?(row).to_s,
+                        "data-id": row[:id], "data-option-disabled": (true if row[:disabled].present?),
+                        "data-slot": "tool-ui-option-list-option", **stimulus_attributes_for(:option)) do %>
+          <span class="<%= css(:highlight) %>" aria-hidden="true"></span>
+          <span class="<%= css(:option_body) %>">
+            <span class="<%= css(:slot) %>">
+              <span class="<%= class_names(css(:indicator), single? ? "rounded-full" : "rounded", "opacity-50" => row[:disabled].present?) %>">
+                <% if single? %>
+                  <span class="<%= css(:dot) %>"></span>
+                <% else %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %>
+                <% end %>
+              </span>
+            </span>
+            <% if row[:icon].present? %>
+              <span class="<%= css(:slot) %>"><%= render Poetry::Ui::Icon::Component.new(name: row[:icon].to_sym, class: "size-4") %></span>
+            <% end %>
+            <span class="<%= css(:text) %>">
+              <span class="<%= css(:label) %>"><%= row[:label] %></span>
+              <% if row[:description].present? %><span class="<%= css(:description) %>"><%= row[:description] %></span><% end %>
+            </span>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+    <div class="<%= css(:actions) %>">
+      <div class="<%= css(:buttons) %>">
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: css(:button), disabled: selected_ids.empty?, **stimulus_attributes_for(:clear))) { clear_label } %>
+        <%= render(Poetry::Ui::Button::Component.new(class: css(:button), disabled: confirm_disabled?, **stimulus_attributes_for(:confirm))) do %><%= confirm_label %><%= element_tag(:span, count_text, **stimulus_attributes_for(:count)) %><% end %>
+      </div>
+    </div>
+  <% end %>
+  <%= element_tag(:div, class: css(:receipt), hidden: !receipt?, role: "status", "aria-label": "Confirmed selection",
+                  "data-receipt": "true", "data-slot": "tool-ui-option-list-receipt", **stimulus_attributes_for(:receipt)) do %>
+    <div class="<%= css(:receipt_panel) %>">
+      <% rows.each_with_index do |row, index| %>
+        <%= element_tag(:div, hidden: !(receipt? && selected?(row)), "data-id": row[:id], **stimulus_attributes_for(:row)) do %>
+          <%= element_tag(:div, hidden: !(receipt? && selected?(row) && receipt_shown_before?(index)), "data-tool-ui-option-list-separator": true) do %>
+            <%= render Poetry::Ui::Separator::Component.new(class: "my-1.5") %>
+          <% end %>
+          <div class="<%= css(:receipt_row) %>">
+            <span class="<%= css(:slot) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-4 shrink-0 text-primary") %></span>
+            <% if row[:icon].present? %>
+              <span class="<%= css(:slot) %>"><%= render Poetry::Ui::Icon::Component.new(name: row[:icon].to_sym, class: "size-4") %></span>
+            <% end %>
+            <span class="<%= css(:text) %>">
+              <span class="<%= css(:receipt_label) %>"><%= row[:label] %></span>
+              <% if row[:description].present? %><span class="<%= css(:description) %>"><%= row[:description] %></span><% end %>
+            </span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,59 @@
+<%= element_tag(:article, **root_attributes, "data-state": state, "aria-labelledby": title_id) do %>
+  <div class="<%= css(:card) %>" data-slot="tool-ui-message-draft-card">
+    <% if email? %>
+      <h2 id="<%= title_id %>" class="<%= css(:subject) %>"><%= subject %></h2>
+      <table class="<%= css(:fields) %>">
+        <tbody>
+          <% if from.present? %>
+            <tr class="<%= css(:field) %>">
+              <td class="<%= css(:label) %>">From</td>
+              <td class="<%= css(:value) %>"><%= from %></td>
+            </tr>
+          <% end %>
+          <% recipient_rows.each do |label, shown, overflow, muted| %>
+            <tr class="<%= css(:field) %>">
+              <td class="<%= css(:label) %>"><%= label %></td>
+              <td class="<%= class_names(css(:value), muted && css(:muted)) %>"><%= shown %><% if overflow.positive? %><span class="<%= css(:muted) %>"> +<%= overflow %> more</span><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div id="<%= title_id %>" class="<%= css(:slack) %>">
+        <svg class="<%= css(:logo) %>" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#E01E5A" d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z"/>
+          <path fill="#36C5F0" d="M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z"/>
+          <path fill="#2EB67D" d="M18.958 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.52 2.521h-2.522V8.834zm-1.271 0a2.528 2.528 0 0 1-2.521 2.521 2.528 2.528 0 0 1-2.521-2.521V2.522A2.528 2.528 0 0 1 15.165 0a2.528 2.528 0 0 1 2.522 2.522v6.312z"/>
+          <path fill="#ECB22E" d="M15.165 18.958a2.528 2.528 0 0 1 2.522 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.521-2.52v-2.522h2.521zm0-1.271a2.527 2.527 0 0 1-2.521-2.521 2.526 2.526 0 0 1 2.521-2.521h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.521h-6.313z"/>
+        </svg>
+        <span><%= slack_label %></span>
+        <% if member_count %><span class="<%= css(:members) %>"><%= member_count %> members</span><% end %>
+      </div>
+    <% end %>
+    <div class="<%= css(:rule) %>" role="separator"></div>
+    <div class="<%= css(:body_wrap) %>">
+      <%= element_tag(:div, class: css(:body), style: ("max-height: #{COLLAPSED_HEIGHT}px" if collapsible?), "data-slot": "tool-ui-message-draft-body", **stimulus_attributes_for(:body)) do %>
+        <p class="<%= css(:text) %>"><%= body %></p>
+      <% end %>
+      <%= element_tag(:div, "", class: css(:fade), hidden: !collapsible?, **stimulus_attributes_for(:fade)) %>
+    </div>
+    <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, class: css(:expand), hidden: !collapsible?, "aria-expanded": "false", **stimulus_attributes_for(:expand))) do %>
+      <%= element_tag(:span, "Read more", **stimulus_attributes_for(:more)) %><%= element_tag(:span, "Show less", hidden: true, **stimulus_attributes_for(:less)) %>
+      <%= element_tag(:span, class: css(:chevron), **stimulus_attributes_for(:chevron)) do %><%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: "size-3") %><% end %>
+    <% end %>
+  </div>
+  <div class="<%= css(:actions) %>" data-slot="tool-ui-message-draft-actions">
+    <%= element_tag(:div, class: css(:buttons), hidden: sent?, **stimulus_attributes_for(:review)) do %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: css(:button), **stimulus_attributes_for(:cancel))) { "Cancel" } %>
+      <%= render(Poetry::Ui::Button::Component.new(class: css(:button), **stimulus_attributes_for(:send_button))) { "Send" } %>
+    <% end %>
+    <%= element_tag(:div, class: css(:sending), hidden: true, "aria-live": "polite", **stimulus_attributes_for(:sending)) do %>
+      <span class="text-sm text-muted-foreground">Sending in <%= element_tag(:span, grace_seconds.to_s, "data-seconds": grace_seconds, **stimulus_attributes_for(:countdown)) %>s</span>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: css(:undo), **stimulus_attributes_for(:undo))) { "Undo" } %>
+    <% end %>
+    <%= element_tag(:div, class: css(:status), hidden: !sent?, role: "status", "aria-label": "Message sent", **stimulus_attributes_for(:sent)) do %>
+      <span class="text-muted-foreground">Sent at <%= element_tag(:span, sent_time, **stimulus_attributes_for(:sent_time)) %></span>
+      <span class="<%= css(:check) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3.5") %></span>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,56 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <article data-slot="tool-ui-linkedin-post-card" class="<%= css(:card) %>">
+    <header class="<%= css(:header) %>">
+      <% if author.avatar_url %>
+        <%= tag.img(src: author.avatar_url, alt: "#{author.name} avatar", width: 48, height: 48, class: css(:avatar)) %>
+      <% end %>
+      <div class="<%= css(:who) %>">
+        <span class="<%= css(:name) %>"><%= author.name %></span>
+        <% if author.headline %><span class="<%= css(:headline) %>"><%= author.headline %></span><% end %>
+        <% if posted_ago %>
+          <div class="<%= css(:when) %>"><span><%= posted_ago %></span><span>·</span><span><%= t("community.tool_ui_linkedin_post.edited", default: "Edited") %></span></div>
+        <% end %>
+      </div>
+      <svg viewBox="0 0 72 72" class="<%= css(:logo) %>" role="img" aria-label="LinkedIn logo"><path d="M8 72h56c4.42 0 8-3.58 8-8V8c0-4.42-3.58-8-8-8H8C3.58 0 0 3.58 0 8v56c0 4.42 3.58 8 8 8z" fill="currentColor"/><path d="M62 62H51.3V43.8c0-4.98-1.9-7.78-5.83-7.78-4.3 0-6.54 2.9-6.54 7.78V62H28.63V27.33h10.3v4.67c0 0 3.1-5.73 10.45-5.73 7.36 0 12.62 4.5 12.62 13.8V62zM16.35 22.8c-3.5 0-6.35-2.86-6.35-6.4 0-3.52 2.85-6.4 6.35-6.4 3.5 0 6.35 2.88 6.35 6.4 0 3.54-2.85 6.4-6.35 6.4zM11.03 62h10.74V27.33H11.03V62z" fill="var(--card)"/></svg>
+    </header>
+
+    <% if text %>
+      <% if truncated? %>
+        <div class="<%= css(:body) %>"><%= element_tag(:span, short_text, **stimulus_attributes_for(:preview_text)) %><%= element_tag(:button, t("community.tool_ui_linkedin_post.see_more", default: "see more"), type: "button", class: css(:more), **stimulus_attributes_for(:more)) %><%= element_tag(:span, text, hidden: true, **stimulus_attributes_for(:full)) %></div>
+      <% else %>
+        <div class="<%= css(:body) %>"><%= text %></div>
+      <% end %>
+    <% end %>
+
+    <% if media %>
+      <div class="<%= css(:media) %>">
+        <% if media.type == "video" %>
+          <%= element_tag(:video, "", src: media.url, controls: true, playsinline: true, class: css(:video)) %>
+        <% else %>
+          <%= tag.img(src: media.url, alt: media.alt, loading: "lazy", class: css(:image)) %>
+        <% end %>
+      </div>
+    <% elsif preview %>
+      <%= element_tag(preview.href ? :a : :div, class: class_names(css(:preview), preview.href && css(:preview_link)),
+                      **(preview.href ? { href: preview.href, target: "_blank", rel: "noopener noreferrer" } : {})) do %>
+        <% if preview.image_url %><%= tag.img(src: preview.image_url, alt: "", loading: "lazy", class: css(:preview_image)) %><% end %>
+        <div class="<%= css(:preview_body) %>">
+          <% if preview.title %><div class="<%= css(:preview_title) %>"><%= preview.title %></div><% end %>
+          <% if preview.domain.present? %><div class="<%= css(:preview_domain) %>"><%= preview.domain %></div><% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <div data-slot="tool-ui-linkedin-post-actions" class="<%= css(:actions) %>">
+      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: :like, class: css(:action), "aria-pressed": liked?.to_s,
+                                                   **stimulus_attributes_for(:like))) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"thumbs-up", class: "size-4") %>
+        <span class="<%= css(:action_label) %>"><%= t("community.tool_ui_linkedin_post.like", default: "Like") %></span>
+      <% end %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: :share, class: css(:action), **stimulus_attributes_for(:share))) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :share, class: "size-4") %>
+        <span class="<%= css(:action_label) %>"><%= t("community.tool_ui_linkedin_post.share", default: "Share") %></span>
+      <% end %>
+    </div>
+  </article>
+<% end %>

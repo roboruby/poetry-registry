@@ -1,0 +1,74 @@
+<% marker = proc do |status| %>
+  <span class="<%= css(:marker) %>">
+    <% case status %>
+    <% when "in_progress" %>
+      <span class="<%= css(:icon_in_progress) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spinner)) %></span>
+    <% when "completed" %>
+      <span class="<%= css(:icon_completed) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check)) %></span>
+    <% when "cancelled" %>
+      <span class="<%= css(:icon_cancelled) %>" aria-hidden="true"><%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:cross)) %></span>
+    <% else %>
+      <span class="<%= css(:icon_pending) %>" aria-hidden="true"></span>
+    <% end %>
+  </span>
+<% end %>
+<% todo_list = proc do |list| %>
+  <% list.each_with_index do |todo, index| %>
+    <%= element_tag(:li, class: css(todo[:description] ? :todo_detail : :todo), style: "animation-delay: #{index * 50}ms",
+                    "data-slot": "tool-ui-plan-todo", "data-status": todo[:status], "data-todo-id": todo[:id]) do %>
+      <% if index < list.size - 1 %><%= element_tag(:div, "", class: css(:connector), "aria-hidden": "true") %><% end %>
+      <% if todo[:description] %>
+        <%= render(Poetry::Ui::Collapsible::Component.new(class: css(:disclosure), content_class: css(:panel_body))) do |disclosure| %>
+          <% disclosure.with_trigger(compose: true) do |wiring| %>
+            <%= element_tag(:button, type: "button", class: css(:trigger), **wiring) do %>
+              <%= capture(todo[:status], &marker) %>
+              <span class="<%= css(:body) %>"><span class="<%= label_class(todo[:status]) %>"><%= todo[:label] %></span></span>
+              <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:chevron)) %>
+            <% end %>
+          <% end %>
+          <p class="<%= css(:description) %>"><%= todo[:description] %></p>
+        <% end %>
+      <% else %>
+        <%= capture(todo[:status], &marker) %>
+        <div class="<%= css(:body) %>"><span class="<%= label_class(todo[:status]) %>"><%= todo[:label] %></span></div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Card::Component.new(class: css(:card))) do |card| %>
+    <% unless compact %>
+      <% card.with_title(class: css(:title)) { title } %>
+      <% if description.present? %><% card.with_description { description } %><% end %>
+      <% if all_complete? %>
+        <% card.with_action do %><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:done), label: t("community.tool_ui_plan.complete", default: "Plan complete")) %><% end %>
+      <% end %>
+    <% end %>
+    <div class="<%= css(compact ? :panel_compact : :panel) %>">
+      <% unless compact %>
+        <div class="<%= css(:count) %>"><%= t("community.tool_ui_plan.count", default: "%{done} of %{total} complete", done: completed_count, total: items.size) %></div>
+        <%= element_tag(:div, class: css(:bar), role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": progress,
+                        "aria-label": title, "data-slot": "tool-ui-plan-progress", "data-complete": (all_complete? ? "" : nil)) do %>
+          <%= element_tag(:div, "", class: css(all_complete? ? :fill_done : :fill), style: "width: #{progress}%") %>
+          <% if all_complete? %><%= element_tag(:div, "", class: css(:glow), "aria-hidden": "true") %><% end %>
+        <% end %>
+      <% end %>
+      <ul class="<%= css(compact ? :list_compact : :list) %>">
+        <%= capture(visible_todos, &todo_list) %>
+        <% if hidden_todos.any? %>
+          <li class="<%= css(:more) %>" data-slot="tool-ui-plan-more">
+            <%= render(Poetry::Ui::Collapsible::Component.new(content_class: css(:panel_body))) do |more| %>
+              <% more.with_trigger(compose: true) do |wiring| %>
+                <%= element_tag(:button, type: "button", class: css(:more_trigger), **wiring) do %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :ellipsis, class: css(:more_icon)) %>
+                  <span><%= t("community.tool_ui_plan.more", default: "%{count} more", count: hidden_todos.size) %></span>
+                <% end %>
+              <% end %>
+              <ul class="<%= css(:more_list) %>"><%= capture(hidden_todos, &todo_list) %></ul>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

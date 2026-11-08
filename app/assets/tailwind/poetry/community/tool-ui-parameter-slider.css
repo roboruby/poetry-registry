@@ -1,0 +1,97 @@
+/* tool-ui-parameter-slider - installed by bin/rails g poetry:add */
+/* Adapted from tool-ui's parameter-slider (MIT, Copyright (c) 2026
+   AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+   The states: active is hover, keyboard focus or a drag; the original's
+   glint is white light in overlay blend, so it reads on any theme. */
+[data-slot="tool-ui-parameter-slider-row"] {
+  --tool-ui-parameter-slider-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tool-ui-parameter-slider-spread: 10%;
+}
+[data-slot="tool-ui-parameter-slider-row"][data-edge]:not(:has([data-slot="slider"][data-dragging])) {
+  --tool-ui-parameter-slider-spread: 6.5%;
+}
+[data-slot="tool-ui-parameter-slider-row"] [data-slot="slider-track"] {
+  height: 3rem;
+  background: transparent;
+  border-radius: 0;
+}
+[data-slot="tool-ui-parameter-slider-row"] [data-slot="slider-range"] {
+  background: transparent;
+}
+[data-slot="tool-ui-parameter-slider-row"] [data-slot="slider-thumb"] {
+  width: 1rem;
+  height: 3rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  cursor: inherit;
+}
+[data-slot="tool-ui-parameter-slider-fill"] {
+  transition: clip-path 90ms var(--tool-ui-parameter-slider-ease);
+  will-change: clip-path;
+}
+[data-slot="tool-ui-parameter-slider-handle"] {
+  left: var(--tool-ui-parameter-slider-pos);
+  height: 3rem;
+  transition: left 90ms var(--tool-ui-parameter-slider-ease), height 150ms ease-in-out;
+}
+[data-slot="tool-ui-parameter-slider-reflection"] {
+  background: linear-gradient(to right,
+    transparent clamp(0%, calc(var(--tool-ui-parameter-slider-pos) - var(--tool-ui-parameter-slider-spread)), 100%),
+    white var(--tool-ui-parameter-slider-pos),
+    transparent clamp(0%, calc(var(--tool-ui-parameter-slider-pos) + var(--tool-ui-parameter-slider-spread)), 100%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+  opacity: 0;
+  filter: blur(1px);
+  mix-blend-mode: overlay;
+  transition: opacity 90ms var(--tool-ui-parameter-slider-ease);
+}
+[data-slot="tool-ui-parameter-slider-bar-top"],
+[data-slot="tool-ui-parameter-slider-bar-bottom"] {
+  width: 1px;
+  height: 50%;
+  opacity: 0.25;
+  transition: all 100ms ease-in-out;
+}
+[data-slot="tool-ui-parameter-slider-bar-top"] { border-radius: var(--radius-sm, 0.25rem) var(--radius-sm, 0.25rem) 0 0; }
+[data-slot="tool-ui-parameter-slider-bar-bottom"] { border-radius: 0 0 var(--radius-sm, 0.25rem) var(--radius-sm, 0.25rem); }
+[data-slot="tool-ui-parameter-slider-row"][data-edge] [data-slot^="tool-ui-parameter-slider-bar-"] { opacity: 0; }
+
+[data-slot="tool-ui-parameter-slider-row"]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot="tool-ui-parameter-slider-handle"] { height: 54px; }
+[data-slot="tool-ui-parameter-slider-row"]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot="tool-ui-parameter-slider-reflection"] { opacity: 0.6; }
+[data-slot="tool-ui-parameter-slider-row"][data-edge] [data-slot="tool-ui-parameter-slider-reflection"] { opacity: 1; }
+[data-slot="tool-ui-parameter-slider-row"]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot^="tool-ui-parameter-slider-bar-"] {
+  width: 0.375rem;
+  opacity: 1;
+}
+[data-slot="tool-ui-parameter-slider-row"]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot="tool-ui-parameter-slider-bar-top"] {
+  height: calc(50% - var(--tool-ui-parameter-slider-cut-top));
+  border-radius: 9999px 9999px 0 0;
+}
+[data-slot="tool-ui-parameter-slider-row"]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot="tool-ui-parameter-slider-bar-bottom"] {
+  height: calc(50% - var(--tool-ui-parameter-slider-cut-bottom));
+  border-radius: 0 0 9999px 9999px;
+}
+[data-slot="tool-ui-parameter-slider-row"][data-split]:is(:hover, :has(:focus-visible), :has([data-dragging])) [data-slot^="tool-ui-parameter-slider-bar-"] { border-radius: 9999px; }
+[data-slot="tool-ui-parameter-slider-row"]:has(:focus-visible) [data-slot="tool-ui-parameter-slider-handle"] {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+[data-slot="tool-ui-parameter-slider-row"]:has([data-dragging]) [data-slot="tool-ui-parameter-slider-handle"] {
+  height: 56px;
+  transition: left 45ms linear, height 150ms ease-in-out;
+}
+[data-slot="tool-ui-parameter-slider-row"]:has([data-dragging]) [data-slot="tool-ui-parameter-slider-fill"] { transition: clip-path 45ms linear; }
+[data-slot="tool-ui-parameter-slider-row"]:has([data-dragging]) [data-slot="tool-ui-parameter-slider-reflection"] { opacity: 1; transition: opacity 45ms linear; }
+[data-slot="tool-ui-parameter-slider-row"]:has([data-dragging]) [data-slot^="tool-ui-parameter-slider-bar-"] { width: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tool-ui-parameter-slider-row"] *,
+  [data-slot="tool-ui-parameter-slider-row"]:has([data-dragging]) * { transition: none !important; }
+}
+

@@ -1,0 +1,107 @@
+{
+  "name": "tool-ui-preferences-panel",
+  "type": "registry:component",
+  "title": "Preferences panel",
+  "description": "A compact settings card of switch, pill toggle and select rows in headed sections, with Cancel and Save Changes, which reads back as a receipt once saved.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "label",
+    "select",
+    "separator",
+    "switch",
+    "toggle-group"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1fe962f0b8ff",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "preferences-panel",
+      "url": "https://www.tool-ui.com/r/preferences-panel.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-preferences-panel.webp",
+      "width": 1344,
+      "height": 3116
+    },
+    "demo": "<% sections = [\n     { items: [\n       { id: \"theme\", type: \"toggle\", label: \"Theme\", options: [{ value: \"light\", label: \"Light\" }, { value: \"dark\", label: \"Dark\" }, { value: \"system\", label: \"System\" }], default_value: \"system\" },\n       { id: \"language\", type: \"select\", label: \"Language\", description: \"Used across the app and in emails.\",\n         select_options: [{ value: \"en\", label: \"English\" }, { value: \"es\", label: \"Español\" }, { value: \"fr\", label: \"Français\" }, { value: \"de\", label: \"Deutsch\" }, { value: \"ja\", label: \"日本語\" }],\n         default_selected: \"en\" }\n     ] },\n     { heading: \"Notifications\", items: [\n       { id: \"email\", type: \"switch\", label: \"Email notifications\", description: \"Get a message when a task finishes.\", default_checked: true },\n       { id: \"push\", type: \"switch\", label: \"Push notifications\", default_checked: false },\n       { id: \"digest\", type: \"toggle\", label: \"Summary digest\", options: [{ value: \"daily\", label: \"Daily\" }, { value: \"weekly\", label: \"Weekly\" }, { value: \"never\", label: \"Never\" }], default_value: \"weekly\" }\n     ] }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-10\">\n  <%= tool_ui_preferences_panel(title: \"Preferences\", sections: sections) %>\n  <%= tool_ui_preferences_panel(title: \"Preferences\", sections: sections,\n        choice: { \"theme\" => \"dark\", \"language\" => \"fr\", \"email\" => true, \"push\" => true, \"digest\" => \"daily\" }) %>\n  <%= tool_ui_preferences_panel(title: \"Preferences\", sections: sections,\n        choice: { \"theme\" => \"dark\", \"language\" => \"fr\", \"email\" => true, \"push\" => true, \"digest\" => \"daily\" },\n        error: { \"push\" => \"Push needs the mobile app installed.\" }) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_preferences_panel",
+      "options": [
+        {
+          "name": "actions",
+          "type": null,
+          "description": "A list of { id:, label:, variant:, disabled: } hashes; default Cancel and Save Changes."
+        },
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "center",
+            "right"
+          ],
+          "default": "right",
+          "description": "left, center or right: where the actions sit."
+        },
+        {
+          "name": "choice",
+          "type": null,
+          "description": "A hash of item id to the saved value: renders the read-only receipt."
+        },
+        {
+          "name": "error",
+          "type": null,
+          "description": "With choice:, a hash of item id to an error message."
+        },
+        {
+          "name": "sections",
+          "type": null,
+          "default": [],
+          "description": "A list of { heading:, items: } hashes; see the agent rules for an item."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading over the panel."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "sections: is a list of { heading:, items: [...] }; an item is { id:, type: switch|toggle|select, label:, description: }.",
+        "A switch takes default_checked:; a toggle takes options: [{ value:, label: }] and default_value:; a select takes select_options: [{ value:, label: }] and default_selected:.",
+        "Actions only dispatch community--tool-ui-preferences-panel:action with { id, value }; the host page saves."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_preferences_panel/component.html.erb",
+      "target": "app/components/community/tool_ui_preferences_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_preferences_panel/component.rb",
+      "target": "app/components/community/tool_ui_preferences_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_preferences_panel/preview.rb",
+      "target": "app/components/community/tool_ui_preferences_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_preferences_panel/style.rb",
+      "target": "app/components/community/tool_ui_preferences_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_preferences_panel_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_preferences_panel_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_preferences_panel_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass sections: as a list of { heading:, items: }, each item { id:, type: \"switch\" | \"toggle\" | \"select\", label:, description: } with default_checked:, options: and default_value:, or select_options: and default_selected:. Save Changes enables once a value differs from its default; Cancel restores the defaults. Every action dispatches community--tool-ui-preferences-panel:action with { id, value } so your page can save; render again with choice: (and error:) to show the receipt."
+}

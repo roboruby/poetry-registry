@@ -1,0 +1,23 @@
+<%= element_tag(:article, lang: locale, **root_attributes) do %>
+  <%= element_tag(card_tag, **card_attributes) do %>
+    <% if image.present? %>
+      <div data-slot="tool-ui-link-preview-image" class="<%= class_names(css(:frame), ratio_class) %>">
+        <%= element_tag(:img, "", src: image, alt: "", loading: "lazy", decoding: "async", class: class_names(css(:image), fit == :contain ? "object-contain" : "object-cover")) %>
+      </div>
+    <% end %>
+    <div data-slot="tool-ui-link-preview-body" class="<%= css(:body) %>">
+      <% if domain.present? %>
+        <div class="<%= css(:site) %>">
+          <% if favicon_src %>
+            <%= element_tag(:img, "", src: favicon_src, alt: "", "aria-hidden": "true", width: 16, height: 16, loading: "lazy", decoding: "async", class: css(:favicon)) %>
+          <% else %>
+            <div class="<%= css(:globe) %>"><%= render Poetry::Ui::Icon::Component.new(name: :globe, class: "size-2.5") %></div>
+          <% end %>
+          <span><%= domain %></span>
+        </div>
+      <% end %>
+      <% if title.present? %><h3 class="<%= css(:title) %>"><span class="line-clamp-2"><%= title %></span></h3><% end %>
+      <% if description.present? %><p class="<%= css(:description) %>"><span class="line-clamp-2"><%= description %></span></p><% end %>
+    </div>
+  <% end %>
+<% end %>
