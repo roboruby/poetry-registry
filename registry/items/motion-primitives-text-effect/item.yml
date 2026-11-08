@@ -1,0 +1,41 @@
+name: motion-primitives-text-effect
+type: registry:component
+title: Text effect
+description: Text that enters word by word, character by character or line by line with a fade, blur, fade-in-blur, scale or slide preset.
+traits:
+  - animated
+docs: >-
+  Pass text: and pick how to split it (per: :word, :char or :line) and a
+  preset (:fade, :blur, :fade_in_blur, :scale or :slide); tag: sets the
+  element (p by default), delay: the wait before the first piece,
+  speed_reveal: divides the step between pieces and speed_segment: each
+  piece's 0.3 s, and segment_wrapper_class: wraps every segment in a span
+  (overflow-hidden makes a slide rise from a mask). The server renders the
+  finished text with the whole string once for assistive technology; the
+  motion is a CSS keyframe from this item's stylesheet that plays on load,
+  with no JavaScript, and holds still for reduced motion. To replay it, render
+  it again (a Turbo Stream replace or frame reload restarts it).
+css: |
+  /* Adapted from motion-primitives/text-effect (MIT, Copyright (c) 2024
+     ibelick), https://github.com/ibelick/motion-primitives. The original
+     animates motion variants; this keyframe starts from a preset's hidden
+     look (set on the root as custom properties) and ends at each piece's
+     own style, a 0.3 s ease-in-out tween as motion runs it. */
+  @keyframes community-motion-primitives-text-effect-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-primitives-text-effect-y);
+      scale: var(--motion-primitives-text-effect-scale);
+      filter: blur(var(--motion-primitives-text-effect-blur));
+    }
+  }
+  @keyframes community-motion-primitives-text-effect-fade {
+    from { opacity: 0; }
+  }
+source:
+  registry: "@motion-primitives"
+  item: text-effect
+  url: https://motion-primitives.com/c/text-effect.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

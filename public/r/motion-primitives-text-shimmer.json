@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-text-shimmer",
+  "type": "registry:component",
+  "title": "Text Shimmer",
+  "description": "A line of text with a soft highlight that sweeps across it in a loop.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer/component.html.erb",
+      "target": "app/components/community/motion_primitives_text_shimmer/component.html.erb",
+      "content": "<%= element_tag(tag.to_sym, **root_attributes) { text } %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer/component.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmer\n    # A line of text in a muted color with a lighter band that sweeps across\n    # it forever: a clipped two-layer gradient background whose position a\n    # CSS keyframe moves. The band's width grows with the text length.\n    #\n    # Adapted from motion-primitives text-shimmer (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The original\n    # drives the background position with a motion library; a keyframe does\n    # the same here, and the colors follow the theme.\n    #\n    # @example A loading line\n    #   <%= motion_primitives_text_shimmer(text: \"Generating code...\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_text_shimmer\n\n      AGENT_RULES = [\n        \"Decoration for a short line of text such as a loading message; the text stays readable without the animation.\",\n        \"tag: is the element that holds the text (p by default); spread: widens the highlight, duration: is seconds per sweep.\"\n      ].freeze\n\n      option :text, :string, required: true, doc: \"The words to shimmer.\"\n      option :tag, :string, default: \"p\", doc: \"The element that holds the text.\"\n      option :duration, :float, default: 2, doc: \"Seconds for one sweep.\"\n      option :spread, :float, default: 2, doc: \"Highlight half-width in pixels per character.\"\n\n      part \"motion-primitives-text-shimmer\", \"The shimmering text\"\n\n      def root_attributes\n        super(\"style\" => \"--spread: #{(text.to_s.length * spread).round(2)}px; --shimmer-duration: #{duration.round(2)}s\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer/preview.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmer\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"Generating code...\")\n      def slow = render_component(text: \"Thinking it over\", duration: 4, spread: 4)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer/style.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmer\n    # Style dictionary: transparent text over a two-layer background (the\n    # sweeping band over the muted base), clipped to the glyphs.\n    class Style < Poetry::Core::Style\n      base [\n        \"relative inline-block bg-[length:250%_100%,auto] bg-clip-text text-transparent\",\n        \"[background-repeat:no-repeat,padding-box]\",\n        \"[--base-color:var(--muted-foreground)] [--base-gradient-color:var(--foreground)]\",\n        \"animate-[community-motion-primitives-text-shimmer-sweep_var(--shimmer-duration)_linear_infinite] motion-reduce:animate-none\"\n      ].join(\" \")\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the words as text:, and spread: and duration: to tune the sweep. The highlight is a CSS animation from this item's stylesheet; it holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from motion-primitives text-shimmer (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. */\n[data-slot=\"motion-primitives-text-shimmer\"] {\n  background-image: linear-gradient(90deg, transparent calc(50% - var(--spread)), var(--base-gradient-color), transparent calc(50% + var(--spread))), linear-gradient(var(--base-color), var(--base-color));\n}\n@keyframes community-motion-primitives-text-shimmer-sweep {\n  from { background-position: 100% center; }\n  to { background-position: 0% center; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "text-shimmer",
+      "url": "https://motion-primitives.com/c/text-shimmer.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "214f3f97401e"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-text-shimmer-wave",
+  "type": "registry:component",
+  "title": "Text shimmer wave",
+  "description": "Text whose letters take turns lifting, leaning and darkening in a wave that sweeps along the line on a loop.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer_wave/component.html.erb",
+      "target": "app/components/community/motion_primitives_text_shimmer_wave/component.html.erb",
+      "content": "<%= element_tag(as, **root_attributes) do %><span class=\"sr-only\"><%= text %></span><% chars.each_with_index do |char, index| %><%= element_tag(:span, char, class: css(:char), style: char_style(index), aria: { hidden: \"true\" }, data: { slot: \"motion-primitives-text-shimmer-wave-char\" }) %><% end %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer_wave/component.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer_wave/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmerWave\n    # Text whose letters take turns lifting, leaning and darkening in a wave\n    # that sweeps from the first letter to the last, then rests and starts\n    # again. Pure CSS: each letter runs one animation of a progress number\n    # that this item's stylesheet turns into its offset, scale, turn and\n    # colour, delayed by its position. The server renders the text at rest\n    # and the motion holds still under reduced motion.\n    #\n    # Adapted from @motion-primitives/text-shimmer-wave (MIT, Copyright (c)\n    # 2024 ibelick), https://github.com/ibelick/motion-primitives.\n    #\n    # @example A waving headline\n    #   <%= motion_primitives_text_shimmer_wave(text: \"Creating your workspace\", duration: 1.5) %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_text_shimmer_wave\n\n      AGENT_RULES = [\n        \"text: is the real text, read whole by screen readers; the letters are decoration.\",\n        \"Keep it to a short line; spread: above 1 makes several letters move at once.\"\n      ].freeze\n\n      option :text, :string, required: true, doc: \"The text to animate.\"\n      option :as, :symbol, default: :p, doc: \"The element: div, h1 to h6, p or span.\"\n      option :duration, :float, default: 1.0, doc: \"Seconds each letter takes to wave.\"\n      option :z_distance, :float, default: 10, doc: \"How far a letter lifts toward the viewer, in px.\"\n      option :x_distance, :float, default: 2, doc: \"How far a letter moves right, in px.\"\n      option :y_distance, :float, default: -2, doc: \"How far a letter moves down (negative is up), in px.\"\n      option :spread, :float, default: 1.0, doc: \"How many letters wave at once; higher is a tighter wave.\"\n      option :scale_distance, :float, default: 1.1, doc: \"Peak scale of a letter.\"\n      option :rotate_y_distance, :float, default: 10, doc: \"Peak turn of a letter around its vertical axis, in degrees.\"\n\n      part \"motion-primitives-text-shimmer-wave\", \"The text element\"\n      part \"motion-primitives-text-shimmer-wave-char\", \"One letter, the element that waves\"\n\n      def root_attributes\n        super(\n          \"style\" => [\n            \"--tsw-ratio: #{ratio.round(4)}\",\n            \"--tsw-cycle: #{cycle.round(3)}s\",\n            \"--tsw-z: #{z_distance}px\",\n            \"--tsw-x: #{x_distance}px\",\n            \"--tsw-y: #{y_distance}px\",\n            \"--tsw-scale: #{scale_distance}\",\n            \"--tsw-rotate: #{rotate_y_distance}deg\"\n          ].join(\"; \")\n        )\n      end\n\n      def chars = text.to_s.grapheme_clusters\n\n      def char_style(index)\n        \"animation-delay: #{(index * duration / spread_value / [ chars.size, 1 ].max).round(3)}s\"\n      end\n\n      private\n\n      def spread_value = spread.to_f.positive? ? spread.to_f : 1.0\n\n      # Seconds of rest between two passes, as in the original.\n      def rest = chars.size * 0.05 / spread_value\n\n      def cycle = duration.to_f + rest\n\n      def ratio = duration.to_f / cycle\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer_wave/preview.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer_wave/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmerWave\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"Creating your workspace\")\n      def slow = render_component(text: \"Text Shimmer Wave\", as: :h2, duration: 2, spread: 2, z_distance: 20)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_shimmer_wave/style.rb",
+      "target": "app/components/community/motion_primitives_text_shimmer_wave/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextShimmerWave\n    # Style dictionary: a muted inline block with perspective, and letters\n    # that keep their 3D space and their spaces. The wave itself (offset,\n    # scale, turn, colour from a progress number) is in this item's\n    # stylesheet, keyed on the letter's data-slot.\n    class Style < Poetry::Core::Style\n      base \"relative inline-block text-muted-foreground [perspective:500px] [--tsw-base:var(--color-muted-foreground)] [--tsw-peak:var(--color-foreground)]\"\n\n      element :char, \"inline-block whitespace-pre [transform-style:preserve-3d] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass text:; duration:, spread:, x_distance:, y_distance:, z_distance:, scale_distance: and rotate_y_distance: shape the wave, as: picks the element. The motion is CSS from this item's stylesheet and stops for visitors who ask for reduced motion.",
+  "css": "/* Adapted from @motion-primitives/text-shimmer-wave (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. */\n@property --tsw-p { syntax: \"<number>\"; inherits: false; initial-value: 0; }\n@keyframes community-motion-primitives-text-shimmer-wave-run {\n  from { --tsw-p: 0; }\n  to { --tsw-p: 1; }\n}\n[data-slot=\"motion-primitives-text-shimmer-wave-char\"] {\n  /* w rises 0 to 1 and back over the wave's share of the cycle, then rests at 0 */\n  --tsw-w: calc((1 - cos(clamp(0, var(--tsw-p) / var(--tsw-ratio), 1) * 360deg)) / 2);\n  color: color-mix(in srgb, var(--tsw-peak) calc(var(--tsw-w) * 100%), var(--tsw-base));\n  transform: translate3d(calc(var(--tsw-x) * var(--tsw-w)), calc(var(--tsw-y) * var(--tsw-w)), calc(var(--tsw-z) * var(--tsw-w)))\n    scale(calc(1 + (var(--tsw-scale) - 1) * var(--tsw-w)))\n    rotateY(calc(var(--tsw-rotate) * var(--tsw-w)));\n  animation: community-motion-primitives-text-shimmer-wave-run var(--tsw-cycle) linear infinite;\n}\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"motion-primitives-text-shimmer-wave-char\"] { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "text-shimmer-wave",
+      "url": "https://motion-primitives.com/c/text-shimmer-wave.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4691d11ebb43"
+  }
+}

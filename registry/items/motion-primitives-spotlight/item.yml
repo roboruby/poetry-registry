@@ -1,0 +1,42 @@
+name: motion-primitives-spotlight
+type: registry:component
+title: Spotlight
+description: A soft, blurred circle of light that springs after the pointer while it is over the element the spotlight sits in.
+traits:
+  - animated
+  - gradient
+docs: >-
+  Render it inside any element, first or last; that parent takes `relative
+  overflow-hidden` (the controller adds both if the parent has neither, as the
+  original does), and the content beside it takes `relative` to paint above
+  the light. size: is the circle's diameter in pixels (default 200); colors:
+  takes three CSS colours for the centre, middle and edge of the gradient
+  (default the theme's foreground, faint in light and bright in dark); spring:
+  is gentle (default, no bounce), snappy or bouncy. The light shows only while
+  a fine pointer is over the parent; touch and reduced motion leave it hidden,
+  and the parent reads the same without it. Includes a Stimulus controller at
+  app/javascript/controllers/community/motion_primitives_spotlight_controller.js.
+css: |
+  /* Adapted from Motion-Primitives' spotlight (MIT, Copyright (c) 2024
+     ibelick), https://github.com/ibelick/motion-primitives. The springs
+     write --spotlight-x and --spotlight-y, the pointer's place in the parent. */
+  [data-slot="motion-primitives-spotlight"] {
+    --spotlight-from: color-mix(in oklab, var(--foreground) 4%, transparent);
+    --spotlight-via: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --spotlight-to: color-mix(in oklab, var(--foreground) 32%, transparent);
+    left: calc(var(--spotlight-x, 0px) - var(--spotlight-size) / 2);
+    top: calc(var(--spotlight-y, 0px) - var(--spotlight-size) / 2);
+    background: radial-gradient(circle at center, var(--spotlight-from), var(--spotlight-via), var(--spotlight-to), transparent 80%);
+  }
+  .dark [data-slot="motion-primitives-spotlight"] {
+    --spotlight-from: color-mix(in oklab, var(--foreground) 95%, transparent);
+    --spotlight-via: color-mix(in oklab, var(--foreground) 85%, transparent);
+    --spotlight-to: color-mix(in oklab, var(--foreground) 70%, transparent);
+  }
+source:
+  registry: "@motion-primitives"
+  item: spotlight
+  url: https://motion-primitives.com/c/spotlight.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

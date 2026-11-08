@@ -1,0 +1,117 @@
+# frozen_string_literal: true
+
+module Community
+  module MotionPrimitivesTextEffect
+    # Text that enters piece by piece: split by word (the default),
+    # character or line, each piece fades, blurs, scales or slides in a
+    # step after the one before it. The server renders the finished text;
+    # the motion is one CSS keyframe per piece from the preset's hidden
+    # look to the piece's own style, played on load with no JavaScript and
+    # held still under reduced motion.
+    #
+    # Adapted from motion-primitives/text-effect (MIT, Copyright (c) 2024
+    # ibelick), https://github.com/ibelick/motion-primitives. The presets
+    # keep its values (12 px blur, 20 px of travel, scale from 0), its
+    # 0.3 s per piece divided by speed_segment, and its stagger (0.03 s a
+    # character, 0.05 s a word, 0.1 s a line) divided by speed_reveal.
+    #
+    # @example A heading that blurs in word by word
+    #   <%= motion_primitives_text_effect(text: "Animate your ideas", preset: :blur, tag: :h3, class: "text-2xl") %>
+    class Component < Poetry::Core::Component
+      helper :motion_primitives_text_effect
+
+      TAGS = %i[article div h1 h2 h3 h4 h5 h6 li p section span].freeze
+      PERS = %i[word char line].freeze
+
+      # Each preset's hidden look, from the original's item variants.
+      PRESETS = {
+        fade: {},
+        blur: { blur: 12 },
+        fade_in_blur: { y: 20, blur: 12 },
+        scale: { scale: 0 },
+        slide: { y: 20 }
+      }.freeze
+
+      # Seconds between one piece and the next, before speed_reveal.
+      STAGGER = { char: 0.03, word: 0.05, line: 0.1 }.freeze
+
+      AGENT_RULES = [
+        "An entrance for text already on the page: the finished text renders on the server and reads the same without motion.",
+        "Split by line only for text: with newlines in it; each line becomes one block."
+      ].freeze
+
+      option :text, :string, doc: "The text to animate, a plain string."
+      option :per, :symbol, default: :word, doc: "How to split it: word, char or line."
+      option :tag, :symbol, default: :p, doc: "The element: article, div, h1 to h6, li, p, section or span."
+      option :preset, :symbol, default: :fade, doc: "The look pieces start from: fade, blur, fade_in_blur, scale or slide."
+      option :delay, :float, default: 0.0, doc: "Seconds before the first piece starts."
+      option :speed_reveal, :float, default: 1.0, doc: "Divides the step between pieces; higher reveals faster."
+      option :speed_segment, :float, default: 1.0, doc: "Divides each piece's 0.3 s; higher moves each piece faster."
+      option :segment_wrapper_class, :string, doc: "Wraps every segment in a span with these classes."
+
+      validates :text, presence: true
+      validates :per, inclusion: { in: PERS }
+      validates :tag, inclusion: { in: TAGS }
+      validates :preset, inclusion: { in: PRESETS.keys }
+      validates :delay, numericality: { greater_than_or_equal_to: 0 }
+      validates :speed_reveal, :speed_segment, numericality: { greater_than: 0 }
+
+      part "motion-primitives-text-effect", "The text element; class: and other attributes land here",
+           vars: { "--motion-primitives-text-effect-y" => "the pieces' starting vertical offset",
+                   "--motion-primitives-text-effect-scale" => "the pieces' starting scale",
+                   "--motion-primitives-text-effect-blur" => "the pieces' starting blur",
+                   "--motion-primitives-text-effect-duration" => "how long each piece takes" }
+      part "motion-primitives-text-effect-segment", "One animated piece: a line, a word, a space or a character",
+           vars: { "--motion-primitives-text-effect-at" => "when this piece starts" }
+      part "motion-primitives-text-effect-wrapper", "A word (per: :char) or segment_wrapper_class span around a segment"
+
+      # @api private
+      def call
+        @index = 0
+        body = safe_join(segments.map { |segment| segment_markup(segment) })
+        body = safe_join([ element_tag(:span, text, class: "sr-only"), body ]) unless per == :line
+        element_tag(tag, body, **root_attributes("style" => motion_style))
+      end
+
+      private
+
+      def segments
+        per == :line ? text.split("\n") : text.split(/(\s+)/)
+      end
+
+      def segment_markup(segment)
+        content =
+          if per == :char
+            chars = safe_join(segment.chars.map { |char| piece(char, :segment, hidden: true) })
+            element_tag(:span, chars, **element_attributes(:wrapper, { "class" => css(:word) }))
+          else
+            piece(segment, per == :line ? :line : :segment, hidden: per == :word)
+          end
+        return content if segment_wrapper_class.blank?
+
+        wrapper = [ per == :line ? "block" : "inline-block", segment_wrapper_class ].join(" ")
+        element_tag(:span, content, **element_attributes(:wrapper, { "class" => wrapper }))
+      end
+
+      def piece(value, style, hidden:)
+        at = delay + (@index * STAGGER.fetch(per) / speed_reveal)
+        @index += 1
+        element_tag(:span, value, **element_attributes(:segment, {
+          "class" => css(style),
+          "style" => "--motion-primitives-text-effect-at: #{seconds(at)}",
+          "aria-hidden" => hidden ? "true" : nil
+        }.compact))
+      end
+
+      def motion_style
+        look = PRESETS.fetch(preset, {})
+        {
+          y: "#{look.fetch(:y, 0)}px", scale: look.fetch(:scale, 1), blur: "#{look.fetch(:blur, 0)}px",
+          duration: seconds(0.3 / speed_segment)
+        }.map { |name, value| "--motion-primitives-text-effect-#{name}: #{value}" }.join("; ")
+      end
+
+      def seconds(value) = "#{format('%g', value.to_f.round(3) + 0.0)}s"
+    end
+  end
+end

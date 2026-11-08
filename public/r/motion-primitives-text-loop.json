@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-text-loop",
+  "type": "registry:component",
+  "title": "Text Loop",
+  "description": "A line of text that swaps through a list of phrases in place, each sliding up and fading as the next arrives.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_text_loop/component.html.erb",
+      "target": "app/components/community/motion_primitives_text_loop/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %><%= rotating_items %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_loop/component.rb",
+      "target": "app/components/community/motion_primitives_text_loop/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextLoop\n    # A line of text that swaps through a list of phrases in place. The\n    # items are server-rendered and stacked in one cell by poetry_word_rotate,\n    # so the first shows before any script runs and the line never reflows.\n    #\n    # Adapted from motion-primitives/text-loop (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The original\n    # swaps one child through motion's AnimatePresence; this composes\n    # poetry-motion's word rotate, which slides the items with CSS.\n    #\n    # @example\n    #   <%= motion_primitives_text_loop(items: [\"Fast\", \"Simple\"], class: \"font-medium\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_text_loop\n\n      AGENT_RULES = [\n        \"The first item is what renders and what a screen reader hears; order the items so the page reads right with only it.\",\n        \"It loops forever, so use it as decoration, never for content a reader must catch.\"\n      ].freeze\n\n      option :items, :list, required: true, doc: \"The phrases, the first one first (at least two).\"\n      option :interval, :float, default: 2, doc: \"Seconds each phrase shows.\"\n\n      part \"motion-primitives-text-loop\", \"The inline wrapper\"\n\n      def rotating_items\n        render Poetry::Motion::WordRotate::Component.new(words: items, interval: (interval * 1000).round, rounds: 0)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_loop/preview.rb",
+      "target": "app/components/community/motion_primitives_text_loop/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextLoop\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(items: [ \"Fast\", \"Simple\", \"Yours\" ])\n      def slow = render_component(items: [ \"Design\", \"Build\", \"Ship\" ], interval: 4, class: \"font-semibold\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_loop/style.rb",
+      "target": "app/components/community/motion_primitives_text_loop/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextLoop\n    # Style dictionary: the original's relative, inline, unwrapped box.\n    class Style < Poetry::Core::Style\n      base \"relative inline-block whitespace-nowrap\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "motion_primitives_text_loop(items: [\"Fast\", \"Simple\", \"Yours\"], interval: 2) renders the first item and turns through the others every interval seconds, forever. It composes poetry_word_rotate (poetry-motion): the items are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first item showing. Pass class: to style the line.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "text-loop",
+      "url": "https://motion-primitives.com/c/text-loop.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "84db74d6ae2b"
+  }
+}

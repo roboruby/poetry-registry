@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-tilt",
+  "type": "registry:component",
+  "title": "Tilt",
+  "description": "A wrapper that leans its content in 3D with the pointer and springs it back flat when the pointer leaves.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_tilt/component.rb",
+      "target": "app/components/community/motion_primitives_tilt/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTilt\n    # A wrapper that leans its content in 3D toward a fine pointer, by up to\n    # rotation_factor degrees on each axis, and springs it back flat when the\n    # pointer leaves. reverse: flips the lean. The lean is Poetry's own tilt\n    # card motion; the server renders the content flat, and touch, coarse\n    # pointers and reduced motion leave it that way.\n    #\n    # Adapted from Motion-Primitives' tilt (MIT, Copyright (c) 2024 ibelick),\n    # https://github.com/ibelick/motion-primitives.\n    #\n    # @example A tilting card\n    #   <%= motion_primitives_tilt(rotation_factor: 8, reverse: true) do %>\n    #     <div class=\"rounded-xl border bg-card p-4\">...</div>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_tilt\n\n      SPRINGS = %i[gentle snappy bouncy].freeze\n\n      AGENT_RULES = [\n        \"Never put a popover, menu, select, combobox, tooltip or hover card trigger inside a tilt: \" \\\n        \"the tilted layer becomes the containing block for their fixed-position panels.\",\n        \"The lean is decoration: nothing inside may depend on it, and the content reads the same flat.\"\n      ].freeze\n\n      requires_content \"the surface that tilts, a card most often\"\n\n      option :rotation_factor, :integer, default: 15, doc: \"The largest lean on each axis, in degrees (1 to 30).\"\n      option :reverse, :boolean, default: false, doc: \"Leans the other way: toward the pointer instead of away.\"\n      option :spring, :symbol, default: :bouncy, doc: \"The spring the lean follows: gentle, snappy or bouncy.\"\n      option :animate, :boolean, default: true, doc: \"Turns the lean off; the content renders the same flat.\"\n\n      validates :spring, inclusion: { in: SPRINGS }\n\n      part \"motion-primitives-tilt\", \"The wrapper; data-reverse flips the lean of the tilt card inside\",\n           states: { \"data-reverse\" => \"the lean is reversed\" }\n\n      def before_render\n        ensure_content!\n      end\n\n      def call\n        tag.div(**root_attributes, \"data-reverse\" => (reverse ? \"true\" : nil)) do\n          render(Poetry::Motion::TiltCard::Component.new(max: rotation_factor, spring:, animate:)) { content }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_tilt/preview.rb",
+      "target": "app/components/community/motion_primitives_tilt/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTilt\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(class: \"max-w-xs\") do\n          tag.div(\"Hover me\", class: \"rounded-xl border bg-card p-6 text-card-foreground\")\n        end\n      end\n\n      def reversed\n        render_component(rotation_factor: 8, reverse: true, class: \"max-w-xs\") do\n          tag.div(\"Reversed\", class: \"rounded-xl border bg-card p-6 text-card-foreground\")\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_tilt/style.rb",
+      "target": "app/components/community/motion_primitives_tilt/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTilt\n    # Style dictionary: a plain block; the item's stylesheet sets the lean's\n    # perspective and direction on the tilt card inside.\n    class Style < Poetry::Core::Style\n      base \"block\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap a card or any surface in the block. rotation_factor: (default 15) is the largest lean on each axis in degrees, from 1 to 30; reverse: true flips the lean so the side under the pointer dips away. spring: (gentle, snappy or bouncy, default bouncy) sets how the lean follows and returns; animate: false keeps it flat. Built on poetry-motion's tilt card, so touch, coarse pointers and reduced motion leave the content flat. Keep popovers, menus and tooltip triggers out of it.",
+  "css": "[data-slot=\"motion-primitives-tilt\"] [data-slot=\"tilt-card\"] {\n  perspective: 1000px;\n}\n[data-slot=\"motion-primitives-tilt\"]:not([data-reverse]) [data-slot=\"tilt-card-layer\"][style*=\"--tilt\"] {\n  transform: rotateX(calc(var(--tilt-y, 0deg) * -1)) rotateY(calc(var(--tilt-x, 0deg) * -1));\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "tilt",
+      "url": "https://motion-primitives.com/c/tilt.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4b38cdd8712a"
+  }
+}

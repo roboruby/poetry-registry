@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-text-scramble",
+  "type": "registry:component",
+  "title": "Text scramble",
+  "description": "Text that scrambles through random characters and settles letter by letter into its own, on load or on demand.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_text_scramble/component.html.erb",
+      "target": "app/components/community/motion_primitives_text_scramble/component.html.erb",
+      "content": "<%= element_tag(as, text, **root_attributes) %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_scramble/component.rb",
+      "target": "app/components/community/motion_primitives_text_scramble/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextScramble\n    # Text that scrambles through random characters and settles into its own\n    # from the first letter to the last. The server renders the finished text\n    # (spaces stay spaces); the controller runs the scramble in the browser on\n    # load and whenever its scramble action is called.\n    #\n    # Adapted from motion-primitives' text-scramble (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives.\n    #\n    # @example A heading that scrambles in\n    #   <%= motion_primitives_text_scramble(text: \"Welcome back\", as: :h2, class: \"text-2xl font-semibold\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_text_scramble\n\n      TAGS = %i[p span div h1 h2 h3 h4 h5 h6].freeze\n      DEFAULT_CHARACTERS = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"\n\n      AGENT_RULES = [\n        \"text: is the finished text; duration: is seconds for the whole run and speed: seconds between frames.\",\n        \"trigger: false renders the text still; the scramble action on the controller runs it on demand.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--motion-primitives-text-scramble\" do\n            register\n            value :duration\n            value :speed\n            value :characters\n            value :trigger\n          end\n        end\n      end\n\n      option :text, :string, required: true, doc: \"The finished text.\"\n      option :as, :symbol, default: :p, doc: \"The tag: p, span, div or h1 to h6.\"\n      option :duration, :float, default: 0.8, doc: \"Seconds the whole scramble takes.\"\n      option :speed, :float, default: 0.04, doc: \"Seconds between frames.\"\n      option :characters, :string, default: DEFAULT_CHARACTERS, doc: \"The characters the scramble draws from.\"\n      option :trigger, :boolean, default: true, doc: \"Scramble when the page loads.\"\n\n      validates :as, inclusion: { in: TAGS }\n\n      part \"motion-primitives-text-scramble\", \"The text element\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_scramble/preview.rb",
+      "target": "app/components/community/motion_primitives_text_scramble/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextScramble\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(text: \"Text scramble\", as: :h2)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_scramble/style.rb",
+      "target": "app/components/community/motion_primitives_text_scramble/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextScramble\n    # Style dictionary for the text scramble: the element carries only what\n    # the host passes in.\n    class Style < Poetry::Core::Style\n      base \"\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_text_scramble_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_text_scramble_controller.js",
+      "content": "// Text scramble: the server renders the finished text; on connect (when\n// trigger is on) and on each scramble call, every letter shows a random\n// character until the run reaches it, left to right, then settles. Spaces\n// stay spaces. complete is dispatched at the end. Reduced motion, teardown\n// and a run already in progress leave the finished text.\n//\n// Adapted from motion-primitives' text-scramble (MIT, Copyright (c) 2024\n// ibelick), https://github.com/ibelick/motion-primitives.\nimport { Controller } from \"@hotwired/stimulus\"\n\nexport default class extends Controller {\n  static events = [\"complete\"]\n\n  static values = {\n    duration: { type: Number, default: 0.8 },\n    speed: { type: Number, default: 0.04 },\n    characters: { type: String, default: \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\" },\n    trigger: { type: Boolean, default: true }\n  }\n\n  connect() {\n    this.finalText = this.element.textContent\n    this.timer = null\n    if (this.triggerValue) this.scramble()\n  }\n\n  disconnect() {\n    this.stop()\n    if (this.finalText != null) this.element.textContent = this.finalText\n  }\n\n  scramble() {\n    if (this.timer) return\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return\n\n    const text = this.finalText\n    const chars = this.charactersValue\n    const speed = Math.max(this.speedValue, 0.005)\n    const steps = this.durationValue / speed\n    let step = 0\n\n    this.timer = setInterval(() => {\n      const progress = step / steps\n      let out = \"\"\n      for (let i = 0; i < text.length; i++) {\n        if (text[i] === \" \") out += \" \"\n        else if (progress * text.length > i) out += text[i]\n        else out += chars[Math.floor(Math.random() * chars.length)]\n      }\n      this.element.textContent = out\n      step++\n\n      if (step > steps) {\n        this.stop()\n        this.element.textContent = text\n        this.dispatch(\"complete\")\n      }\n    }, speed * 1000)\n  }\n\n  stop() {\n    if (this.timer) clearInterval(this.timer)\n    this.timer = null\n  }\n}\n"
+    }
+  ],
+  "docs": "The server renders the finished text; a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_scramble_controller.js (added to config/controllers_manifest.json by poetry:add) scrambles it on load. trigger: false skips the load run; call the controller's scramble action (data-action=\"click->community--motion-primitives-text-scramble#scramble\") to run it again. It dispatches community--motion-primitives-text-scramble:complete. as: picks the tag (p by default).",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "text-scramble",
+      "url": "https://motion-primitives.com/c/text-scramble.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "759451b2cf73"
+  }
+}

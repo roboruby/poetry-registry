@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-spinning-text",
+  "type": "registry:component",
+  "title": "Spinning text",
+  "description": "Text set around a circle that turns slowly and endlessly.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_spinning_text/component.html.erb",
+      "target": "app/components/community/motion_primitives_spinning_text/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% letters.each_with_index do |letter, index| %>\n    <span data-slot=\"motion-primitives-spinning-text-letter\" aria-hidden=\"true\" class=\"<%= css(:letter) %>\" style=\"<%= letter_style(index) %>\"><%= letter %></span>\n  <% end %>\n  <span class=\"sr-only\"><%= text %></span>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_spinning_text/component.rb",
+      "target": "app/components/community/motion_primitives_spinning_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesSpinningText\n    # Text set letter by letter around a circle, the whole ring turning at a\n    # steady pace. Each letter is hidden from assistive technology and the\n    # text is read once from a screen-reader-only copy.\n    #\n    # Adapted from motion-primitives' spinning-text (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The original\n    # turns the ring with a motion library; a CSS keyframe does it here, and\n    # the letters are placed server-side with the same CSS variables.\n    #\n    # @example A badge ring\n    #   <%= motion_primitives_spinning_text(text: \"Poetry * Ruby * Rails * \", class: \"size-40\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_spinning_text\n\n      AGENT_RULES = [\n        \"text: is the whole string; it is split into letters placed on a circle. End it with a separator so the ring closes.\",\n        \"Give the element a size with a class; the ring is centered in it. radius: is in ch and font_size: in rem.\"\n      ].freeze\n\n      option :text, :string, default: \"\", doc: \"The text to set around the circle.\"\n      option :duration, :float, default: 10, doc: \"Seconds per full turn.\"\n      option :reverse, :boolean, default: false, doc: \"Turn counter-clockwise.\"\n      option :font_size, :float, default: 1, doc: \"Letter size in rem.\"\n      option :radius, :float, default: 5, doc: \"Circle radius in ch.\"\n\n      part \"motion-primitives-spinning-text\", \"The turning ring\"\n      part \"motion-primitives-spinning-text-letter\", \"One letter on the circle\"\n\n      def letters = text.to_s.chars\n\n      # The letter's place on the circle, as the original computes it.\n      def letter_style(index)\n        \"--index:#{index};--total:#{letters.size};--font-size:#{font_size};--radius:#{radius};\" \\\n          \"font-size:calc(var(--font-size, 2) * 1rem);\" \\\n          \"transform:translate(-50%, -50%) rotate(calc(360deg / var(--total) * var(--index))) translateY(calc(var(--radius, 5) * -1ch));\" \\\n          \"transform-origin:center\"\n      end\n\n      def root_attributes\n        super(\"style\" => \"animation-duration:#{duration}s;#{reverse ? 'animation-direction:reverse' : ''}\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_spinning_text/preview.rb",
+      "target": "app/components/community/motion_primitives_spinning_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesSpinningText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"Poetry * Ruby * Rails * \", class: \"size-40\")\n      def reverse = render_component(text: \"Poetry * Ruby * Rails * \", reverse: true, class: \"size-40\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_spinning_text/style.rb",
+      "target": "app/components/community/motion_primitives_spinning_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesSpinningText\n    # Style dictionary: a relative box that turns forever, and letters\n    # absolutely placed at its center before the inline transform moves them.\n    class Style < Poetry::Core::Style\n      base \"relative animate-[community-motion-primitives-spinning-text-spin_10s_linear_infinite] motion-reduce:animate-none\"\n\n      element :letter, \"absolute left-1/2 top-1/2 inline-block\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass text: and size the element with a class (for example size-40); the letters sit on a circle of radius: ch around its center. duration: is seconds per turn, reverse: turns it the other way, font_size: is in rem. The turn is a CSS animation that stops for visitors who ask for reduced motion, leaving the ring of text in place.",
+  "css": "/* Adapted from motion-primitives' spinning-text (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. */\n@keyframes community-motion-primitives-spinning-text-spin {\n  from { rotate: 0deg; }\n  to { rotate: 360deg; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "spinning-text",
+      "url": "https://motion-primitives.com/c/spinning-text.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7de2f25c276a"
+  }
+}

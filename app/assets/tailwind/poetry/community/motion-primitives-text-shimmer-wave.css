@@ -1,0 +1,21 @@
+/* motion-primitives-text-shimmer-wave - installed by bin/rails g poetry:add */
+/* Adapted from @motion-primitives/text-shimmer-wave (MIT, Copyright (c) 2024
+   ibelick), https://github.com/ibelick/motion-primitives. */
+@property --tsw-p { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes community-motion-primitives-text-shimmer-wave-run {
+  from { --tsw-p: 0; }
+  to { --tsw-p: 1; }
+}
+[data-slot="motion-primitives-text-shimmer-wave-char"] {
+  /* w rises 0 to 1 and back over the wave's share of the cycle, then rests at 0 */
+  --tsw-w: calc((1 - cos(clamp(0, var(--tsw-p) / var(--tsw-ratio), 1) * 360deg)) / 2);
+  color: color-mix(in srgb, var(--tsw-peak) calc(var(--tsw-w) * 100%), var(--tsw-base));
+  transform: translate3d(calc(var(--tsw-x) * var(--tsw-w)), calc(var(--tsw-y) * var(--tsw-w)), calc(var(--tsw-z) * var(--tsw-w)))
+    scale(calc(1 + (var(--tsw-scale) - 1) * var(--tsw-w)))
+    rotateY(calc(var(--tsw-rotate) * var(--tsw-w)));
+  animation: community-motion-primitives-text-shimmer-wave-run var(--tsw-cycle) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="motion-primitives-text-shimmer-wave-char"] { animation: none; }
+}
+

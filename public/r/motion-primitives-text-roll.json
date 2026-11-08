@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-text-roll",
+  "type": "registry:component",
+  "title": "Text roll",
+  "description": "Text whose letters flip away one after another to reveal the same word rolling in underneath.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_text_roll/component.html.erb",
+      "target": "app/components/community/motion_primitives_text_roll/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %><% letters.each do |letter| %><span data-slot=\"motion-primitives-text-roll-letter\" aria-hidden=\"true\" class=\"<%= css(:letter) %>\" style=\"<%= letter[:style] %>\"><span class=\"<%= css(:out) %>\"><%= letter[:char] %></span><span class=\"<%= css(:incoming) %>\"><%= letter[:char] %></span><span class=\"invisible\"><%= letter[:char] %></span></span><% end %><span class=\"sr-only\"><%= text %></span><% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_roll/component.rb",
+      "target": "app/components/community/motion_primitives_text_roll/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextRoll\n    # Text that rolls once on load: each letter turns away on its X axis\n    # while a copy of the same letter turns in beneath it, letter by\n    # letter. The server renders the finished word; CSS keyframes with a\n    # per-letter delay do the roll, and reduced motion keeps the word.\n    #\n    # Adapted from motion-primitives' text-roll (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The\n    # original drives two motion spans per letter; keyframes do the same.\n    #\n    # @example\n    #   <%= motion_primitives_text_roll(text: \"Hello world\") %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_text_roll\n\n      AGENT_RULES = [\n        \"Decorative headline text: the full text is also given to screen readers once, the letters are hidden from them.\",\n        \"It rolls once on load; for a roll on hover or repeat, change the markup rather than this component.\"\n      ].freeze\n\n      option :text, :string, default: \"Text roll\", doc: \"The text to roll.\"\n      option :duration, :float, default: 0.5, doc: \"Seconds each letter takes to turn.\"\n      option :stagger, :float, default: 0.1, doc: \"Seconds between one letter and the next.\"\n      option :exit_delay, :float, default: 0.2, doc: \"Extra seconds before the incoming letter starts turning.\"\n\n      part \"motion-primitives-text-roll\", \"The inline root\"\n      part \"motion-primitives-text-roll-letter\", \"One letter's 3D stage\"\n\n      # Letters with their enter and exit delays, in seconds.\n      def letters\n        text.to_s.chars.each_with_index.map do |char, i|\n          {\n            char: (char == \" \" ? \" \" : char),\n            style: \"--tr-out:#{(i * stagger).round(3)}s;--tr-in:#{(i * stagger + exit_delay).round(3)}s;--tr-dur:#{duration}s\"\n          }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_roll/preview.rb",
+      "target": "app/components/community/motion_primitives_text_roll/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextRoll\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"Hello world\")\n      def slow = render_component(text: \"Slow roll\", duration: 0.9, stagger: 0.15)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_text_roll/style.rb",
+      "target": "app/components/community/motion_primitives_text_roll/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesTextRoll\n    # Style dictionary: each letter is a 3D stage holding two absolutely\n    # placed copies and an invisible one that gives it its width. The\n    # outgoing copy ends turned away, the incoming one ends flat.\n    class Style < Poetry::Core::Style\n      base \"inline-block\"\n\n      element :letter, \"relative inline-block [perspective:10000px] [transform-style:preserve-3d]\"\n      element :out, \"absolute inline-block [backface-visibility:hidden] [transform-origin:50%_25%] [transform:rotateX(90deg)] animate-[community-motion-primitives-text-roll-out_var(--tr-dur)_ease-in_var(--tr-out)_both] motion-reduce:animate-none\"\n      element :incoming, \"absolute inline-block [backface-visibility:hidden] [transform-origin:50%_100%] [transform:rotateX(0deg)] animate-[community-motion-primitives-text-roll-in_var(--tr-dur)_ease-in_var(--tr-in)_both] motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass text: and optionally duration: (seconds per letter, default 0.5), stagger: (delay between letters, default 0.1) and exit_delay: (extra delay before the incoming letter, default 0.2). The roll runs once on load; the finished word is what the server renders, and reduced motion keeps it.",
+  "css": "/* Adapted from motion-primitives' text-roll (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. */\n@keyframes community-motion-primitives-text-roll-out {\n  from { transform: rotateX(0deg); }\n  to { transform: rotateX(90deg); }\n}\n@keyframes community-motion-primitives-text-roll-in {\n  from { transform: rotateX(90deg); }\n  to { transform: rotateX(0deg); }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "text-roll",
+      "url": "https://motion-primitives.com/c/text-roll.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "23bac9a5ff1f"
+  }
+}
