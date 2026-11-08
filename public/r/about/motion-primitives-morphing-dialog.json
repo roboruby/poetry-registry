@@ -1,0 +1,107 @@
+{
+  "name": "motion-primitives-morphing-dialog",
+  "type": "registry:component",
+  "title": "Morphing dialog",
+  "description": "A card that morphs into a centered dialog, its image, title and subtitle travelling from the card to the panel, and morphs back on close.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "47602f960d7a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "morphing-dialog",
+      "url": "https://motion-primitives.com/c/morphing-dialog.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-morphing-dialog.webp",
+      "width": 1344,
+      "height": 772
+    },
+    "demo": "<% lamp = \"https://motion-primitives.com/eb-27-lamp-edouard-wilfrid-buquet.jpg\" %>\n<% alt = \"A desk lamp designed by Edouard Wilfrid Buquet in 1925. It has a double-arm design and is made from nickel-plated brass, aluminium and varnished wood.\" %>\n<div class=\"flex w-full min-w-0 items-center justify-center py-10\">\n  <%= motion_primitives_morphing_dialog(label: \"EB27, by Edouard Wilfrid Buquet\") do |dialog| %>\n    <% dialog.with_trigger do %>\n      <%= tag.img(src: lamp, alt: alt, class: \"h-48 w-full object-cover\", **dialog.shared(:image)) %>\n      <span class=\"flex grow flex-row items-end justify-between px-3 py-2\">\n        <span>\n          <%= tag.span(\"EB27\", class: \"block\", **dialog.shared(:title)) %>\n          <%= tag.span(\"Edouard Wilfrid Buquet\", class: \"block text-muted-foreground\", **dialog.shared(:subtitle)) %>\n        </span>\n        <span class=\"relative ml-1 flex size-6 shrink-0 items-center justify-center rounded-lg border text-muted-foreground\" aria-hidden=\"true\">\n          <%= poetry_icon(name: :plus, class: \"size-3\") %>\n        </span>\n      </span>\n    <% end %>\n    <%= tag.img(src: lamp, alt: alt, class: \"h-full w-full\", **dialog.shared(:image)) %>\n    <div class=\"p-6\">\n      <%= tag.div(\"EB27\", class: \"text-2xl\", **dialog.shared(:title)) %>\n      <%= tag.div(\"Edouard Wilfrid Buquet\", class: \"text-muted-foreground\", **dialog.shared(:subtitle)) %>\n      <%= tag.div(**dialog.shared(:description)) do %>\n        <p class=\"mt-2 text-muted-foreground\">Little is known about the life of Édouard-Wilfrid Buquet. He was born in France in 1866, but the time and place of his death is unfortunately a mystery.</p>\n        <p class=\"text-muted-foreground\">Research conducted in the 1970s revealed that he'd designed the “EB 27” double-arm desk lamp in 1925, handcrafted from nickel-plated brass, aluminium and varnished wood.</p>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "motion_primitives_morphing_dialog",
+      "options": [
+        {
+          "name": "close_button_class",
+          "type": "string",
+          "description": "Classes merged onto the close button (for a light X over an image, say)."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes merged onto the panel (a bordered card 500 px wide from sm by default)."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 0.25,
+          "description": "Seconds the morph takes, each way."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The dialog's accessible name, announced when it opens."
+        },
+        {
+          "name": "show_close_button",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders the X in the panel's top right corner."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The card that opens the dialog: a <button> holding the block, wired for you (aria-haspopup, aria-expanded, aria-controls). class: merges onto the card frame, style: is passed through.",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "label: is the dialog's accessible name; with_trigger is the card that opens it (a <button>: keep interactive controls out of it).",
+        "Mark the pieces that travel with **dialog.shared(:image), (:title), (:subtitle): the same name in the trigger and the panel morphs one into the other. shared(:description) fades and rises in with the panel.",
+        "The content block is the panel; leave its top right corner to the close button."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_morphing_dialog/component.html.erb",
+      "target": "app/components/community/motion_primitives_morphing_dialog/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_morphing_dialog/component.rb",
+      "target": "app/components/community/motion_primitives_morphing_dialog/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_morphing_dialog/preview.rb",
+      "target": "app/components/community/motion_primitives_morphing_dialog/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_morphing_dialog/style.rb",
+      "target": "app/components/community/motion_primitives_morphing_dialog/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js"
+    }
+  ],
+  "docs": "Pass label: (the dialog's accessible name), a trigger and the panel as the block: motion_primitives_morphing_dialog(label: \"EB27\") do |dialog| dialog.with_trigger { ... } ... end. with_trigger is the card, a <button> (class: merges onto its frame); the block is the panel (content_class: styles it). Mark the pieces that travel with **dialog.shared(:image), shared(:title) and shared(:subtitle) on both sides: the same name in the card and the panel morphs one into the other. shared(:description) marks panel text that fades and rises in as it opens. Escape, a press outside the panel and the corner X (show_close_button:, close_button_class:) close it; duration: sets the morph's seconds. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js that runs the morph as a view transition through poetry-motion; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion and browsers without view transitions open and close at once."
+}

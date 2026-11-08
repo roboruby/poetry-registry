@@ -1,0 +1,121 @@
+{
+  "name": "motion-primitives-glow-effect",
+  "type": "registry:component",
+  "title": "Glow effect",
+  "description": "A blurred gradient glow behind a card or button that turns, pulses, breathes, shifts or flows through its colors.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7a4643da91d8",
+    "javascript": "none",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "glow-effect",
+      "url": "https://motion-primitives.com/c/glow-effect.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated",
+      "gradient"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-glow-effect.webp",
+      "width": 1344,
+      "height": 1224
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-10 p-6\">\n  <div class=\"relative h-44 w-full max-w-64\">\n    <%= motion_primitives_glow_effect(colors: [\"#0894FF\", \"#C959DD\", \"#FF2E54\", \"#FF9004\"], mode: :static, blur: :medium) %>\n    <div class=\"relative flex h-44 w-full flex-col justify-between rounded-lg border bg-card p-3 text-card-foreground\">\n      <p class=\"text-sm font-medium\">Glow card</p>\n      <p class=\"text-sm text-muted-foreground\">A still gradient glows from behind the card's edges.</p>\n    </div>\n  </div>\n\n  <div class=\"relative\">\n    <%= motion_primitives_glow_effect(colors: [\"#FF5733\", \"#33FF57\", \"#3357FF\", \"#F1C40F\"], mode: :color_shift, blur: :soft, duration: 3, scale: 0.9) %>\n    <%= poetry_button(class: \"relative\") do |button| %>\n      <% button.with_trailing { poetry_icon(name: :\"arrow-right\") } %>\n      Explore\n    <% end %>\n  </div>\n\n  <div class=\"grid w-full max-w-72 grid-cols-2 gap-8\">\n    <% [[:rotate, \"Rotate\"], [:pulse, \"Pulse\"], [:breathe, \"Breathe\"], [:flow_horizontal, \"Flow\"]].each do |mode, label| %>\n      <div class=\"relative h-24\">\n        <%= motion_primitives_glow_effect(mode: mode, blur: :strong, scale: 0.9) %>\n        <div class=\"relative flex h-24 items-center justify-center rounded-lg border bg-background text-sm text-muted-foreground\"><%= label %></div>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_glow_effect",
+      "options": [
+        {
+          "name": "blur_px",
+          "type": "integer",
+          "description": "An exact blur radius in px, in place of the blur: preset."
+        },
+        {
+          "name": "colors",
+          "type": null,
+          "default": [
+            "var(--chart-1)",
+            "var(--chart-2)",
+            "var(--chart-3)",
+            "var(--chart-4)"
+          ],
+          "description": "CSS colors of the glow, in order. The stepping modes use the first six."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 5.0,
+          "description": "Seconds per turn or per pass through the colors."
+        },
+        {
+          "name": "scale",
+          "type": "float",
+          "default": 1.0,
+          "description": "Scale of the glow layer relative to its container."
+        }
+      ],
+      "styles": [
+        {
+          "name": "blur",
+          "type": "symbol",
+          "variants": [
+            "softest",
+            "soft",
+            "medium",
+            "strong",
+            "stronger",
+            "strongest",
+            "none"
+          ],
+          "default": "medium",
+          "required": true,
+          "description": "The blur preset: softest, soft, medium, strong, stronger, strongest or none."
+        },
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "rotate",
+            "pulse",
+            "breathe",
+            "color_shift",
+            "flow_horizontal",
+            "static"
+          ],
+          "default": "rotate",
+          "required": true,
+          "description": "rotate (a turning conic gradient), pulse, breathe, color_shift, flow_horizontal or static."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "Render it first inside a relatively positioned wrapper; the content above it takes `relative` so it paints over the glow.",
+        "colors: takes any CSS colors; mode: picks the motion, blur: the softness (or blur_px: for an exact radius)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_glow_effect/component.html.erb",
+      "target": "app/components/community/motion_primitives_glow_effect/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_glow_effect/component.rb",
+      "target": "app/components/community/motion_primitives_glow_effect/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_glow_effect/preview.rb",
+      "target": "app/components/community/motion_primitives_glow_effect/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_glow_effect/style.rb",
+      "target": "app/components/community/motion_primitives_glow_effect/style.rb"
+    }
+  ],
+  "docs": "Render it first inside a relatively positioned wrapper and give the content above it `relative`; the glow fills the wrapper behind it. colors: takes any CSS colors (default the theme's chart-1 to chart-4); mode: is rotate (default), pulse, breathe, color_shift, flow_horizontal or static; blur: is softest, soft, medium (default), strong, stronger, strongest or none, or pass blur_px: for an exact radius; scale: sizes the glow against the wrapper (0.9 tucks it just inside); duration: is seconds per turn or per pass through the colors (default 5). The stepping modes use the first six colors. The motion is CSS and holds still for visitors who ask for reduced motion, or under data-motion=\"reduce\" on the html element."
+}

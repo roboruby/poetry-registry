@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-infinite-slider",
+  "type": "registry:component",
+  "title": "Infinite slider",
+  "description": "Items that glide past in an endless loop, horizontal or vertical, with an optional change of pace on hover.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_infinite_slider/component.html.erb",
+      "target": "app/components/community/motion_primitives_infinite_slider/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= render(Poetry::Motion::Marquee::Component.new(direction: direction, duration: duration, label: label, pausable: pausable)) { content } %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_infinite_slider/component.rb",
+      "target": "app/components/community/motion_primitives_infinite_slider/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInfiniteSlider\n    # Items that glide past in an endless loop, horizontal or vertical, with\n    # an optional change of pace while the pointer is over it. The loop is\n    # poetry-motion's marquee (CSS, copies aria-hidden and inert, a pause\n    # control, still under reduced motion); this component sets the gap and\n    # the hover pace around it.\n    #\n    # Adapted from motion-primitives' infinite-slider (MIT, Copyright (c)\n    # 2024 ibelick), https://github.com/ibelick/motion-primitives. The\n    # original measures its content and animates a motion value by speed in\n    # pixels per second; a server cannot measure, so the loop is given in\n    # seconds.\n    #\n    # @example\n    #   <%= motion_primitives_infinite_slider(duration: 30, gap: 24) do %>\n    #     <span>One</span><span>Two</span>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_infinite_slider\n\n      requires_content \"the items that scroll\"\n\n      AGENT_RULES = [\n        \"Items carry no ids and no controls the reader needs: the loop copies them.\",\n        \"Keep pausable: true; a loop longer than five seconds needs a pause control.\"\n      ].freeze\n\n      option :gap, :integer, default: 16, doc: \"Pixels between items and between copies.\"\n      option :duration, :integer, default: 40, doc: \"Seconds for one loop.\"\n      option :hover_duration, :integer, doc: \"Seconds for one loop while the pointer is over it; unset keeps the pace and pauses on hover.\"\n      option :direction, :symbol, default: :left, doc: \"left, right, up or down.\"\n      option :label, :string, doc: \"The region's accessible name.\"\n      option :pausable, :boolean, default: true, doc: \"Renders the pause control.\"\n\n      validates :direction, inclusion: { in: %i[left right up down] }\n\n      part \"motion-primitives-infinite-slider\", \"The wrapper that carries the gap and hover pace\"\n\n      def before_render\n        ensure_content!\n      end\n\n      def root_attributes\n        style = [ \"--slider-gap: #{gap}px\" ]\n        style << \"--slider-hover-duration: #{hover_duration}s\" if hover_duration\n        attrs = { \"style\" => style.join(\"; \") }\n        attrs[\"data-hover-duration\"] = \"\" if hover_duration\n        super(attrs)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_infinite_slider/preview.rb",
+      "target": "app/components/community/motion_primitives_infinite_slider/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInfiniteSlider\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"<span>One</span><span>Two</span><span>Three</span>\".html_safe }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_infinite_slider/style.rb",
+      "target": "app/components/community/motion_primitives_infinite_slider/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInfiniteSlider\n    # The wrapper only fills its container; the loop is the marquee's.\n    class Style < Poetry::Core::Style\n      base \"h-full w-full min-w-0 overflow-hidden\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the items as the block. duration: is the seconds one loop takes, gap: the space between items in pixels, direction: left, right, up or down, and hover_duration: a different loop time while the pointer is over it. The loop is poetry-motion's marquee, so it also pauses on focus and has a pause control, and it stands still under reduced motion.",
+  "css": "/* Adapted from motion-primitives' infinite-slider (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. */\n[data-slot=\"motion-primitives-infinite-slider\"] [data-slot=\"marquee-viewport\"] {\n  --marquee-gap: var(--slider-gap, 16px);\n}\n[data-slot=\"motion-primitives-infinite-slider\"][data-hover-duration]:hover [data-slot=\"marquee\"] {\n  --marquee-duration: var(--slider-hover-duration);\n}\n[data-slot=\"motion-primitives-infinite-slider\"][data-hover-duration]:hover [data-slot=\"marquee-track\"] {\n  animation-play-state: running;\n}\n[data-slot=\"motion-primitives-infinite-slider\"][data-hover-duration] [data-slot=\"marquee\"][data-paused] [data-slot=\"marquee-track\"] {\n  animation-play-state: paused;\n}\n/* The original packs its items at the gap in a max-content row; the\n   marquee spreads them across the viewport, so pack them here. */\n[data-slot=\"motion-primitives-infinite-slider\"] [data-slot=\"marquee-track\"] {\n  justify-content: flex-start;\n  min-width: max-content;\n}\n[data-slot=\"motion-primitives-infinite-slider\"] > [data-slot=\"marquee\"] {\n  height: 100%;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "infinite-slider",
+      "url": "https://motion-primitives.com/c/infinite-slider.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f825fad1639a"
+  }
+}

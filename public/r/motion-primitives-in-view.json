@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-in-view",
+  "type": "registry:component",
+  "title": "In view",
+  "description": "Content that eases from a hidden look (faded, offset, scaled or blurred) to its own style when it scrolls into view.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_in_view/component.html.erb",
+      "target": "app/components/community/motion_primitives_in_view/component.html.erb",
+      "content": "<%= element_tag(as, **root_attributes) do %><%= content %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/component.rb",
+      "target": "app/components/community/motion_primitives_in_view/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInView\n    # A wrapper that eases its content from a hidden look to its own style\n    # when it scrolls into view, and back out when it leaves unless once: is\n    # set. The server renders the content as it is and reads right without\n    # JavaScript; the controller holds it hidden (data-hidden) only while it\n    # is off screen, and a CSS transition does the rest. Reduced motion\n    # holds nothing.\n    #\n    # Adapted from Motion-Primitives' in-view (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The original\n    # takes arbitrary motion variants; the hidden looks here are presets.\n    #\n    # @example A heading that slides up once\n    #   <%= motion_primitives_in_view(effect: :slide_up, once: true) { tag.h2(\"Hello\") } %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_in_view\n\n      EFFECTS = %i[fade slide_up slide_down scale blur].freeze\n      TAGS = %i[div section article span ul ol li p header footer].freeze\n      MARGIN = /\\A-?\\d+(\\.\\d+)?(px|%)(\\s+-?\\d+(\\.\\d+)?(px|%)){0,3}\\z/\n\n      AGENT_RULES = [\n        \"An entrance for content already on the page: it never hides anything for good, and reads the same without it.\",\n        \"effect: picks the hidden look (fade, slide_up, slide_down, scale, blur); once: keeps it shown after the first reveal.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--motion-primitives-in-view\" do\n            register\n            value :once\n            value :margin\n            value :amount\n          end\n        end\n      end\n\n      option :effect, :symbol, default: :fade, doc: \"The hidden look it eases from: fade, slide_up, slide_down, scale or blur.\"\n      option :as, :symbol, default: :div, doc: \"The element it renders as.\"\n      option :once, :boolean, default: false, doc: \"Stays shown after the first reveal instead of hiding again when it leaves.\"\n      option :duration, :float, default: 0.5, doc: \"Seconds the transition takes.\"\n      option :margin, :string, default: \"0px\", doc: \"The viewport margin for the in-view test, in px or %.\"\n      option :amount, :float, default: 0.0, doc: \"How much of it (0 to 1) must be visible to count as in view.\"\n\n      validates :effect, inclusion: { in: EFFECTS }\n      validates :as, inclusion: { in: TAGS }\n      validates :duration, numericality: { greater_than_or_equal_to: 0 }\n      validates :amount, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }\n      validates :margin, format: { with: MARGIN }\n\n      part \"motion-primitives-in-view\", \"The wrapper that eases in\",\n           states: { \"data-hidden\" => \"while the controller holds it off screen\",\n                     \"data-effect\" => \"always: the hidden look\" },\n           vars: { \"--motion-primitives-in-view-duration\" => \"seconds the transition takes\" }\n\n      def root_attributes\n        attributes = super\n        attributes[\"data-effect\"] = effect.to_s.tr(\"_\", \"-\")\n        attributes[\"style\"] = [ \"--motion-primitives-in-view-duration: #{format('%g', duration.to_f)}s\", attributes[\"style\"] ].compact_blank.join(\"; \")\n        attributes\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/preview.rb",
+      "target": "app/components/community/motion_primitives_in_view/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInView\n    class Preview < Poetry::Core::Preview::Base\n      def slide_up\n        render_component(effect: :slide_up, once: true) do\n          tag.div(\"Revealed on scroll\", class: \"rounded-lg border bg-card p-6\")\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/style.rb",
+      "target": "app/components/community/motion_primitives_in_view/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesInView\n    # Style dictionary: the transition, and the hidden look each effect\n    # eases from while data-hidden is set.\n    class Style < Poetry::Core::Style\n      base \"transition-[opacity,translate,scale,filter] duration-(--motion-primitives-in-view-duration) ease-out \" \\\n           \"motion-reduce:transition-none data-hidden:opacity-0 \" \\\n           \"data-[effect=slide-up]:data-hidden:translate-y-6 data-[effect=slide-down]:data-hidden:-translate-y-6 \" \\\n           \"data-[effect=scale]:data-hidden:scale-90 data-[effect=blur]:data-hidden:blur-md\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_in_view_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_in_view_controller.js",
+      "content": "// Holds the element hidden (data-hidden) while it is off screen and lets\n// the stylesheet's transition bring it in when it enters the viewport. With\n// once it stays shown after the first reveal; otherwise it hides again on\n// leaving. The server renders it shown, so without JavaScript or under\n// reduced motion nothing is held. A morph puts the hold back; the Turbo\n// cache and a disconnect get the finished state.\n//\n// Adapted from Motion-Primitives' in-view (MIT, Copyright (c) 2024 ibelick),\n// https://github.com/ibelick/motion-primitives.\nimport { Controller } from \"@hotwired/stimulus\"\nimport { useInView } from \"@poetry/controllers/behaviors/in_view\"\nimport { useBeforeCache } from \"@poetry/controllers/behaviors/before_cache\"\nimport { useListen } from \"@poetry/controllers/behaviors/listen\"\nimport { teardown } from \"@poetry/controllers/helpers/scope\"\n\nconst REDUCE_QUERY = \"(prefers-reduced-motion: reduce)\"\n\nexport default class extends Controller {\n  static values = {\n    once: { type: Boolean, default: false },\n    margin: { type: String, default: \"0px\" },\n    amount: { type: Number, default: 0 }\n  }\n\n  #held = false\n\n  connect() {\n    if (window.matchMedia?.(REDUCE_QUERY).matches) return\n\n    useInView(this, this.element, (inView) => this.#hold(!inView), {\n      once: this.onceValue,\n      rootMargin: this.marginValue,\n      threshold: this.amountValue\n    })\n    useListen(this, this.element, \"turbo:morph-element\", () => this.#reflect())\n    useBeforeCache(this, () => this.element.removeAttribute(\"data-hidden\"))\n  }\n\n  disconnect() {\n    teardown(this)\n    this.#hold(false)\n  }\n\n  #hold(held) {\n    this.#held = held\n    this.#reflect()\n  }\n\n  #reflect() {\n    this.element.toggleAttribute(\"data-hidden\", this.#held)\n  }\n}\n"
+    }
+  ],
+  "docs": "Wrap any content: motion_primitives_in_view(effect: :slide_up) { ... }. The server renders the content as it is; a Stimulus controller (app/javascript/controllers/community/motion_primitives_in_view_controller.js, added to config/controllers_manifest.json by poetry:add) holds it hidden while it is off screen and lets a CSS transition bring it in. With once: true it stays shown after the first reveal. Reduced motion shows it at once.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "in-view",
+      "url": "https://motion-primitives.com/c/in-view.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "67cae07e9d72"
+  }
+}

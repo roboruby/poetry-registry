@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-magnetic",
+  "type": "registry:component",
+  "title": "Magnetic",
+  "description": "A wrapper that pulls its content toward the pointer while the pointer is near it, and springs it home when it leaves.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_magnetic/component.html.erb",
+      "target": "app/components/community/motion_primitives_magnetic/component.html.erb",
+      "content": "<%= element_tag(:div, content, **root_attributes) %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_magnetic/component.rb",
+      "target": "app/components/community/motion_primitives_magnetic/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesMagnetic\n    # A wrapper that pulls its content toward a fine pointer while the pointer\n    # is within range of the content's center, by a share of the distance that\n    # grows as the pointer comes closer, and springs it home when the pointer\n    # leaves. The pull switches on while the pointer is over the content\n    # (area: :self), over its parent (:parent) or anywhere on the page\n    # (:global). The server renders the content at rest; touch and reduced\n    # motion leave it there.\n    #\n    # Adapted from Motion-Primitives' magnetic (MIT, Copyright (c) 2024 ibelick),\n    # https://github.com/ibelick/motion-primitives.\n    #\n    # @example A pulled button\n    #   <%= motion_primitives_magnetic(intensity: 0.6, range: 120) { poetry_button { \"Hover me\" } } %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_magnetic\n\n      AREAS = %i[self parent global].freeze\n      SPRINGS = %i[gentle snappy bouncy].freeze\n\n      AGENT_RULES = [\n        \"Wrap one control or a small block; the pull is decoration and never the only cue that something is interactive.\",\n        \"area: parent needs a parent element the pointer can enter, such as a card.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--motion-primitives-magnetic\", if: :animate do\n            register\n            value :intensity\n            value :range\n            value :area\n            value :spring\n          end\n        end\n      end\n\n      option :intensity, :float, default: 0.6, doc: \"How much of the pointer's distance the content follows.\"\n      option :range, :integer, default: 100, doc: \"How close, in pixels, the pointer must be to the content's center.\"\n      option :area, :symbol, default: :self, doc: \"What switches the pull on: self, parent or global.\"\n      option :spring, :symbol, default: :bouncy, doc: \"The spring the content follows: gentle, snappy or bouncy.\"\n      option :animate, :boolean, default: true, doc: \"Turns the pull off; the content renders the same at rest.\"\n\n      validates :area, inclusion: { in: AREAS }\n      validates :spring, inclusion: { in: SPRINGS }\n\n      part \"motion-primitives-magnetic\", \"The wrapper that moves with the pull\",\n           vars: { \"--magnet-x\" => \"the pull along x, in pixels\", \"--magnet-y\" => \"the pull along y, in pixels\" }\n\n      # Content is required.\n      # @api private\n      def before_render\n        raise ArgumentError, \"MotionPrimitivesMagnetic requires a content block\" unless content?\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_magnetic/preview.rb",
+      "target": "app/components/community/motion_primitives_magnetic/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesMagnetic\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component { embed(Poetry::Ui::Button::Component.new.with_content(\"Hover me\")) }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_magnetic/style.rb",
+      "target": "app/components/community/motion_primitives_magnetic/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesMagnetic\n    # Style dictionary: a plain block that the item's stylesheet translates\n    # by the pull.\n    class Style < Poetry::Core::Style\n      base \"block\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_magnetic_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_magnetic_controller.js",
+      "content": "import { Controller } from \"@hotwired/stimulus\"\nimport { scopeOf, teardown } from \"@poetry/controllers/helpers/scope\"\nimport { useSpring } from \"@poetry/motion/behaviors/spring\"\nimport { prefersReducedMotion } from \"@poetry/motion/policy\"\n\n/**\n * Magnetic: while the pointer is active (over the element, over its parent,\n * or anywhere on the page) and within `range` pixels of the element's center,\n * the element is pulled toward it by `intensity` times the distance, scaled\n * down to nothing at the edge of the range, and springs home otherwise.\n * Written to --magnet-x and --magnet-y. Fine pointers only; reduced motion\n * leaves the element still.\n */\nexport default class MotionPrimitivesMagneticController extends Controller {\n  static values = {\n    intensity: { type: Number, default: 0.6 },\n    range: { type: Number, default: 100 },\n    area: { type: String, default: \"self\" },\n    spring: { type: String, default: \"bouncy\" }\n  }\n\n  /**\n   * Starts listening for the pointer.\n   *\n   * @returns {void}\n   */\n  connect() {\n    if (prefersReducedMotion()) return\n\n    this.springX = useSpring(this, this.element, \"--magnet-x\", { unit: \"px\", spring: this.springValue })\n    this.springY = useSpring(this, this.element, \"--magnet-y\", { unit: \"px\", spring: this.springValue })\n    this.active = this.areaValue === \"global\"\n\n    const scope = scopeOf(this)\n    const move = (event) => this.#follow(event)\n    document.addEventListener(\"pointermove\", move)\n    scope.defer(() => document.removeEventListener(\"pointermove\", move))\n\n    const zone = this.areaValue === \"parent\" ? this.element.parentElement : this.element\n    if (this.areaValue !== \"global\" && zone) {\n      const enter = () => { this.active = true }\n      const leave = () => { this.active = false; this.#home() }\n      zone.addEventListener(\"mouseenter\", enter)\n      zone.addEventListener(\"mouseleave\", leave)\n      scope.defer(() => {\n        zone.removeEventListener(\"mouseenter\", enter)\n        zone.removeEventListener(\"mouseleave\", leave)\n      })\n    }\n  }\n\n  /**\n   * Puts the element home.\n   *\n   * @returns {void}\n   */\n  disconnect() {\n    teardown(this)\n  }\n\n  #home() {\n    this.springX.set(0)\n    this.springY.set(0)\n  }\n\n  #follow(event) {\n    if (event.pointerType === \"touch\") return\n    const rect = this.element.getBoundingClientRect()\n    const dx = event.clientX - (rect.left + rect.width / 2)\n    const dy = event.clientY - (rect.top + rect.height / 2)\n    const distance = Math.hypot(dx, dy)\n\n    if (this.active && distance <= this.rangeValue) {\n      const scale = 1 - distance / this.rangeValue\n      this.springX.set(dx * this.intensityValue * scale)\n      this.springY.set(dy * this.intensityValue * scale)\n    } else {\n      this.#home()\n    }\n  }\n}\n"
+    }
+  ],
+  "docs": "Wrap one control or any content in the block. intensity: (default 0.6) is how much of the pointer's distance the content follows, range: (100px) is how close the pointer must be to the content's center, and area: chooses what switches the pull on: self (the content, default), parent (its parent element) or global (the whole page). spring: (gentle, snappy or bouncy, default bouncy) sets the return; animate: false keeps it at rest. Touch and reduced motion leave the content still. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_magnetic_controller.js.",
+  "css": "[data-slot=\"motion-primitives-magnetic\"] {\n  translate: var(--magnet-x, 0px) var(--magnet-y, 0px);\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "magnetic",
+      "url": "https://motion-primitives.com/c/magnetic.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "3f2ab951e59a"
+  }
+}

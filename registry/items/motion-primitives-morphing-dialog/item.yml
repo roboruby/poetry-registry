@@ -1,0 +1,53 @@
+name: motion-primitives-morphing-dialog
+type: registry:component
+title: Morphing dialog
+description: A card that morphs into a centered dialog, its image, title and subtitle travelling from the card to the panel, and morphs back on close.
+traits:
+  - animated
+docs: >-
+  Pass label: (the dialog's accessible name), a trigger and the panel as the
+  block: motion_primitives_morphing_dialog(label: "EB27") do |dialog|
+  dialog.with_trigger { ... } ... end. with_trigger is the card, a <button>
+  (class: merges onto its frame); the block is the panel (content_class:
+  styles it). Mark the pieces that travel with **dialog.shared(:image),
+  shared(:title) and shared(:subtitle) on both sides: the same name in the
+  card and the panel morphs one into the other. shared(:description) marks
+  panel text that fades and rises in as it opens. Escape, a press outside the
+  panel and the corner X (show_close_button:, close_button_class:) close it;
+  duration: sets the morph's seconds. Includes a Stimulus controller at
+  app/javascript/controllers/community/motion_primitives_morphing_dialog_controller.js
+  that runs the morph as a view transition through poetry-motion; poetry:add
+  adds it to config/controllers_manifest.json, and a running server restarts.
+  Reduced motion and browsers without view transitions open and close at once.
+css: |
+  /* Adapted from motion-primitives/morphing-dialog (MIT, Copyright (c)
+     2024 ibelick), https://github.com/ibelick/motion-primitives. The
+     backdrop fades in; panel text marked shared(:description) rises, grows
+     and fades in from the original demo's variants (y 100, scale 0.8,
+     opacity 0). Both keyframes end at the element's own style. */
+  @keyframes community-motion-primitives-morphing-dialog-fade {
+    from { opacity: 0; }
+  }
+  @keyframes community-motion-primitives-morphing-dialog-rise {
+    from { opacity: 0; scale: 0.8; translate: 0 100px; }
+  }
+  [data-slot="motion-primitives-morphing-dialog-content"][open] [data-slot="motion-primitives-morphing-dialog-description"] {
+    animation: community-motion-primitives-morphing-dialog-rise 0.25s ease-out backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-morphing-dialog-content"][open] [data-slot="motion-primitives-morphing-dialog-description"],
+    [data-slot="motion-primitives-morphing-dialog-content"]::backdrop {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="motion-primitives-morphing-dialog-content"][open] [data-slot="motion-primitives-morphing-dialog-description"],
+  :root[data-motion="reduce"] [data-slot="motion-primitives-morphing-dialog-content"]::backdrop {
+    animation: none;
+  }
+source:
+  registry: "@motion-primitives"
+  item: morphing-dialog
+  url: https://motion-primitives.com/c/morphing-dialog.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

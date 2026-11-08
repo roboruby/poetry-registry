@@ -1,0 +1,123 @@
+name: motion-primitives-glow-effect
+type: registry:component
+title: Glow effect
+description: A blurred gradient glow behind a card or button that turns, pulses, breathes, shifts or flows through its colors.
+traits:
+  - animated
+  - gradient
+docs: >-
+  Render it first inside a relatively positioned wrapper and give the content
+  above it `relative`; the glow fills the wrapper behind it. colors: takes any
+  CSS colors (default the theme's chart-1 to chart-4); mode: is rotate
+  (default), pulse, breathe, color_shift, flow_horizontal or static; blur: is
+  softest, soft, medium (default), strong, stronger, strongest or none, or
+  pass blur_px: for an exact radius; scale: sizes the glow against the wrapper
+  (0.9 tucks it just inside); duration: is seconds per turn or per pass
+  through the colors (default 5). The stepping modes use the first six colors.
+  The motion is CSS and holds still for visitors who ask for reduced motion,
+  or under data-motion="reduce" on the html element.
+css: |
+  /* Adapted from Motion-Primitives' glow-effect (MIT, Copyright (c) 2024
+     ibelick), https://github.com/ibelick/motion-primitives. The original
+     tweened backgrounds with motion; here registered custom properties
+     carry the angle and the colours, so CSS interpolates them. */
+  @property --community-motion-primitives-glow-effect-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @property --community-motion-primitives-glow-effect-a { syntax: "<color>"; inherits: false; initial-value: transparent; }
+  @property --community-motion-primitives-glow-effect-b { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+  @keyframes community-motion-primitives-glow-effect-rotate {
+    from { --community-motion-primitives-glow-effect-angle: 0deg; }
+    to { --community-motion-primitives-glow-effect-angle: 360deg; }
+  }
+  @keyframes community-motion-primitives-glow-effect-pulse {
+    0%, 100% { scale: var(--glow-scale); opacity: 0.5; }
+    50% { scale: calc(var(--glow-scale) * 1.1); opacity: 0.8; }
+  }
+  @keyframes community-motion-primitives-glow-effect-breathe {
+    0%, 100% { scale: var(--glow-scale); }
+    50% { scale: calc(var(--glow-scale) * 1.05); }
+  }
+  @keyframes community-motion-primitives-glow-effect-cycle-2 {
+    0% { --community-motion-primitives-glow-effect-a: var(--glow-c0); --community-motion-primitives-glow-effect-b: var(--glow-c1); }
+    100% { --community-motion-primitives-glow-effect-a: var(--glow-c1); --community-motion-primitives-glow-effect-b: var(--glow-c0); }
+  }
+  [data-slot="motion-primitives-glow-effect"][data-colors="2"] { --glow-cycle: community-motion-primitives-glow-effect-cycle-2; }
+  @keyframes community-motion-primitives-glow-effect-cycle-3 {
+    0% { --community-motion-primitives-glow-effect-a: var(--glow-c0); --community-motion-primitives-glow-effect-b: var(--glow-c1); }
+    50% { --community-motion-primitives-glow-effect-a: var(--glow-c1); --community-motion-primitives-glow-effect-b: var(--glow-c2); }
+    100% { --community-motion-primitives-glow-effect-a: var(--glow-c2); --community-motion-primitives-glow-effect-b: var(--glow-c0); }
+  }
+  [data-slot="motion-primitives-glow-effect"][data-colors="3"] { --glow-cycle: community-motion-primitives-glow-effect-cycle-3; }
+  @keyframes community-motion-primitives-glow-effect-cycle-4 {
+    0% { --community-motion-primitives-glow-effect-a: var(--glow-c0); --community-motion-primitives-glow-effect-b: var(--glow-c1); }
+    33.33% { --community-motion-primitives-glow-effect-a: var(--glow-c1); --community-motion-primitives-glow-effect-b: var(--glow-c2); }
+    66.67% { --community-motion-primitives-glow-effect-a: var(--glow-c2); --community-motion-primitives-glow-effect-b: var(--glow-c3); }
+    100% { --community-motion-primitives-glow-effect-a: var(--glow-c3); --community-motion-primitives-glow-effect-b: var(--glow-c0); }
+  }
+  [data-slot="motion-primitives-glow-effect"][data-colors="4"] { --glow-cycle: community-motion-primitives-glow-effect-cycle-4; }
+  @keyframes community-motion-primitives-glow-effect-cycle-5 {
+    0% { --community-motion-primitives-glow-effect-a: var(--glow-c0); --community-motion-primitives-glow-effect-b: var(--glow-c1); }
+    25% { --community-motion-primitives-glow-effect-a: var(--glow-c1); --community-motion-primitives-glow-effect-b: var(--glow-c2); }
+    50% { --community-motion-primitives-glow-effect-a: var(--glow-c2); --community-motion-primitives-glow-effect-b: var(--glow-c3); }
+    75% { --community-motion-primitives-glow-effect-a: var(--glow-c3); --community-motion-primitives-glow-effect-b: var(--glow-c4); }
+    100% { --community-motion-primitives-glow-effect-a: var(--glow-c4); --community-motion-primitives-glow-effect-b: var(--glow-c0); }
+  }
+  [data-slot="motion-primitives-glow-effect"][data-colors="5"] { --glow-cycle: community-motion-primitives-glow-effect-cycle-5; }
+  @keyframes community-motion-primitives-glow-effect-cycle-6 {
+    0% { --community-motion-primitives-glow-effect-a: var(--glow-c0); --community-motion-primitives-glow-effect-b: var(--glow-c1); }
+    20% { --community-motion-primitives-glow-effect-a: var(--glow-c1); --community-motion-primitives-glow-effect-b: var(--glow-c2); }
+    40% { --community-motion-primitives-glow-effect-a: var(--glow-c2); --community-motion-primitives-glow-effect-b: var(--glow-c3); }
+    60% { --community-motion-primitives-glow-effect-a: var(--glow-c3); --community-motion-primitives-glow-effect-b: var(--glow-c4); }
+    80% { --community-motion-primitives-glow-effect-a: var(--glow-c4); --community-motion-primitives-glow-effect-b: var(--glow-c5); }
+    100% { --community-motion-primitives-glow-effect-a: var(--glow-c5); --community-motion-primitives-glow-effect-b: var(--glow-c0); }
+  }
+  [data-slot="motion-primitives-glow-effect"][data-colors="6"] { --glow-cycle: community-motion-primitives-glow-effect-cycle-6; }
+
+  [data-slot="motion-primitives-glow-effect"] {
+    --glow-cycle: none;
+    --community-motion-primitives-glow-effect-a: var(--glow-c0);
+    --community-motion-primitives-glow-effect-b: var(--glow-c1);
+    animation-duration: var(--glow-duration);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="rotate"] {
+    background: conic-gradient(from var(--community-motion-primitives-glow-effect-angle) at 50% 50%, var(--glow-stops));
+    animation-name: community-motion-primitives-glow-effect-rotate;
+    animation-direction: normal;
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="pulse"] {
+    background: radial-gradient(circle at 50% 50%, var(--community-motion-primitives-glow-effect-a) 0%, transparent 100%);
+    animation-name: var(--glow-cycle), community-motion-primitives-glow-effect-pulse;
+    opacity: 0.5;
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="breathe"] {
+    background: radial-gradient(circle at 50% 50%, var(--community-motion-primitives-glow-effect-a) 0%, transparent 100%);
+    animation-name: var(--glow-cycle), community-motion-primitives-glow-effect-breathe;
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="color-shift"] {
+    background: conic-gradient(from 0deg at 50% 50%, var(--community-motion-primitives-glow-effect-a) 0%, var(--community-motion-primitives-glow-effect-b) 50%, var(--community-motion-primitives-glow-effect-a) 100%);
+    animation-name: var(--glow-cycle);
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="flow-horizontal"] {
+    background: linear-gradient(to right, var(--community-motion-primitives-glow-effect-a), var(--community-motion-primitives-glow-effect-b));
+    animation-name: var(--glow-cycle);
+  }
+  [data-slot="motion-primitives-glow-effect"][data-mode="static"] {
+    background: linear-gradient(to right, var(--glow-stops));
+    animation-name: none;
+  }
+
+  /* Reduced motion holds the glow still on its first colours. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="motion-primitives-glow-effect"] { animation: none; }
+  }
+  :root[data-motion="reduce"] [data-slot="motion-primitives-glow-effect"] { animation: none; }
+source:
+  registry: "@motion-primitives"
+  item: glow-effect
+  url: https://motion-primitives.com/c/glow-effect.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

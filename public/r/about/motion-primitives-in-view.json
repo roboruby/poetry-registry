@@ -1,0 +1,119 @@
+{
+  "name": "motion-primitives-in-view",
+  "type": "registry:component",
+  "title": "In view",
+  "description": "Content that eases from a hidden look (faded, offset, scaled or blurred) to its own style when it scrolls into view.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "67cae07e9d72",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "in-view",
+      "url": "https://motion-primitives.com/c/in-view.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-in-view.webp",
+      "width": 1344,
+      "height": 1504
+    },
+    "demo": "<div class=\"w-full min-w-0 space-y-6\">\n  <p class=\"text-sm text-muted-foreground\">Scroll down: each block eases in as it enters the view.</p>\n  <% { fade: \"Fade\", slide_up: \"Slide up\", slide_down: \"Slide down\", scale: \"Scale\", blur: \"Blur\" }.each do |effect, label| %>\n    <%= motion_primitives_in_view(effect: effect, once: true) do %>\n      <div class=\"rounded-lg border bg-card p-5 text-card-foreground\">\n        <p class=\"text-sm font-semibold\"><%= label %></p>\n        <p class=\"mt-1 text-xs text-muted-foreground\">Eases from its hidden look to where it already is.</p>\n      </div>\n    <% end %>\n  <% end %>\n  <%= motion_primitives_in_view(effect: :slide_up, as: :ul, class: \"space-y-2\") do %>\n    <% [\"Repeats each time it enters\", \"Hides again when it leaves\", \"Reads fine without motion\"].each do |text| %>\n      <li class=\"rounded-md border px-3 py-2 text-sm\"><%= text %></li>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "motion_primitives_in_view",
+      "options": [
+        {
+          "name": "amount",
+          "type": "float",
+          "default": 0.0,
+          "description": "How much of it (0 to 1) must be visible to count as in view."
+        },
+        {
+          "name": "as",
+          "type": "symbol",
+          "variants": [
+            "div",
+            "section",
+            "article",
+            "span",
+            "ul",
+            "ol",
+            "li",
+            "p",
+            "header",
+            "footer"
+          ],
+          "default": "div",
+          "description": "The element it renders as."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 0.5,
+          "description": "Seconds the transition takes."
+        },
+        {
+          "name": "effect",
+          "type": "symbol",
+          "variants": [
+            "fade",
+            "slide_up",
+            "slide_down",
+            "scale",
+            "blur"
+          ],
+          "default": "fade",
+          "description": "The hidden look it eases from: fade, slide_up, slide_down, scale or blur."
+        },
+        {
+          "name": "margin",
+          "type": "string",
+          "default": "0px",
+          "description": "The viewport margin for the in-view test, in px or %."
+        },
+        {
+          "name": "once",
+          "type": "boolean",
+          "default": false,
+          "description": "Stays shown after the first reveal instead of hiding again when it leaves."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "An entrance for content already on the page: it never hides anything for good, and reads the same without it.",
+        "effect: picks the hidden look (fade, slide_up, slide_down, scale, blur); once: keeps it shown after the first reveal."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_in_view/component.html.erb",
+      "target": "app/components/community/motion_primitives_in_view/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/component.rb",
+      "target": "app/components/community/motion_primitives_in_view/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/preview.rb",
+      "target": "app/components/community/motion_primitives_in_view/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_in_view/style.rb",
+      "target": "app/components/community/motion_primitives_in_view/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_in_view_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_in_view_controller.js"
+    }
+  ],
+  "docs": "Wrap any content: motion_primitives_in_view(effect: :slide_up) { ... }. The server renders the content as it is; a Stimulus controller (app/javascript/controllers/community/motion_primitives_in_view_controller.js, added to config/controllers_manifest.json by poetry:add) holds it hidden while it is off screen and lets a CSS transition bring it in. With once: true it stays shown after the first reveal. Reduced motion shows it at once."
+}

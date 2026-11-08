@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-scroll-progress",
+  "type": "registry:component",
+  "title": "Scroll progress",
+  "description": "A thin bar pinned to the top of the page that grows from the left as the reader scrolls.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_scroll_progress/component.rb",
+      "target": "app/components/community/motion_primitives_scroll_progress/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesScrollProgress\n    # A four pixel bar that grows from the left edge as the reader scrolls\n    # the page (or one element, with target:). The scroll tracking is\n    # Poetry's own scroll progress; this item restyles its bar.\n    #\n    # Adapted from Motion Primitives' scroll-progress (MIT, Copyright (c)\n    # 2024 ibelick), https://github.com/ibelick/motion-primitives.\n    #\n    # @example In a layout\n    #   <%= motion_primitives_scroll_progress %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_scroll_progress\n\n      AGENT_RULES = [\n        \"Use one per page, for long reading; it is decorative. color: takes any CSS colour.\"\n      ].freeze\n\n      option :target, :string, doc: \"The id of the element whose scroll the bar follows; the page when blank.\"\n      option :position, :symbol, default: :top, doc: \"top or bottom pins the bar to the viewport edge; inline leaves it in place.\"\n      option :color, :string, default: \"var(--foreground)\", doc: \"The bar's colour, any CSS colour.\"\n\n      validates :position, inclusion: { in: %i[top bottom inline] }\n\n      part \"motion-primitives-scroll-progress\", \"The bar\"\n\n      def call\n        render Poetry::Motion::ScrollProgress::Component.new(\n          target: target, position: position, class: css(:bar),\n          \"data-slot\": \"motion-primitives-scroll-progress\",\n          style: \"--mpsp-color: #{color}\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_scroll_progress/preview.rb",
+      "target": "app/components/community/motion_primitives_scroll_progress/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesScrollProgress\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def bottom = render_component(position: :bottom)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_scroll_progress/style.rb",
+      "target": "app/components/community/motion_primitives_scroll_progress/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesScrollProgress\n    # The bar: four pixels tall, filled from one colour variable.\n    class Style < Poetry::Core::Style\n      base \"h-1 bg-(--mpsp-color)\"\n      element :bar, \"h-1 bg-(--mpsp-color)\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it once in the layout or at the top of a long page. Pass target: with an element id to follow that element's scroll instead of the page, position: bottom to pin it to the bottom edge, and color: (any CSS colour) to change the bar. It composes poetry_scroll_progress, so it needs poetry-motion.",
+  "css": "/* The bar keeps its own data-slot, so poetry-motion's fill rule for\n   [data-slot=\"scroll-progress\"] is restated for it. */\n[data-slot=\"motion-primitives-scroll-progress\"] {\n  scale: var(--scroll-progress, 0) 1;\n  transform-origin: left center;\n}\n[dir=\"rtl\"] [data-slot=\"motion-primitives-scroll-progress\"] {\n  transform-origin: right center;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "scroll-progress",
+      "url": "https://motion-primitives.com/c/scroll-progress.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "93dccf93a3ea"
+  }
+}
