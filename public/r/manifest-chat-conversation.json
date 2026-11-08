@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manifest-chat-conversation",
+  "type": "registry:component",
+  "title": "Chat Conversation",
+  "description": "A card of chat messages, text and image, with avatars, times and delivery ticks.",
+  "registryDependencies": [
+    "manifest-message-bubble"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/manifest_chat_conversation/component.html.erb",
+      "target": "app/components/community/manifest_chat_conversation/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% bubbles.each do |bubble| %>\n    <%= render Community::ManifestMessageBubble::Component.new(**bubble) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/manifest_chat_conversation/component.rb",
+      "target": "app/components/community/manifest_chat_conversation/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestChatConversation\n    # A chat conversation: a card holding one message bubble per message,\n    # text or image, with the sender's avatar on theirs and a sent,\n    # delivered or read tick on your own. Each bubble is\n    # manifest_message_bubble's.\n    #\n    # Adapted from Manifest UI's chat-conversation (MIT, Copyright (c) 2026\n    # MNFST, Inc), https://github.com/mnfst/manifest.\n    #\n    # @example\n    #   <%= manifest_chat_conversation(messages: [\n    #         { content: \"Hello!\", author: \"Sarah\", avatar_fallback: \"S\", time: \"10:30 AM\" },\n    #         { content: \"Hi there!\", own: true, status: :read, time: \"10:31 AM\" }\n    #       ]) %>\n    class Component < Poetry::Core::Component\n      helper :manifest_chat_conversation\n\n      AGENT_RULES = [\n        \"messages: is an array of hashes: content, type (:text, the default, or :image with image:), author, \" \\\n        \"avatar_fallback, avatar_url, time, own (true for the viewer's) and status (:sent, :delivered, :read).\",\n        \"An image message's content: is its caption.\"\n      ].freeze\n\n      option :messages, ActiveModel::Type::Value.new, default: [].freeze,\n                        doc: \"The messages, oldest first: hashes of content, type, image, author, avatar_fallback, avatar_url, time, own and status.\"\n\n      part \"manifest-chat-conversation\", \"The card holding the messages\"\n\n      private\n\n      # Each message as manifest_message_bubble's options.\n      def bubbles\n        Array(messages).filter_map do |message|\n          next if message.blank?\n\n          m = message.to_h.transform_keys(&:to_sym)\n          own = m.key?(:own) ? m[:own] : m[:is_own]\n          image = m[:type].to_s == \"image\"\n          {\n            variant: image ? :image : :text,\n            text: m[:content],\n            image: (m[:image] if image),\n            author: m[:author],\n            avatar_fallback: m[:avatar_fallback],\n            avatar_url: m[:avatar_url],\n            time: m[:time],\n            own: own ? true : false,\n            status: m[:status].presence&.to_sym\n          }.compact\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_chat_conversation/preview.rb",
+      "target": "app/components/community/manifest_chat_conversation/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestChatConversation\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(messages: [\n          { content: \"Hey! Check out this new feature we just shipped\", author: \"Sarah\", avatar_fallback: \"S\", time: \"10:30 AM\" },\n          { content: \"Oh wow, that looks amazing! How long did it take to build?\", author: \"You\", avatar_fallback: \"Y\",\n            time: \"10:31 AM\", own: true, status: :read }\n        ])\n      end\n\n      def empty\n        render_component(messages: [])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_chat_conversation/style.rb",
+      "target": "app/components/community/manifest_chat_conversation/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestChatConversation\n    # Style dictionary for the chat conversation: a rounded card with the\n    # messages stacked a little apart.\n    class Style < Poetry::Core::Style\n      base \"w-full min-w-0 space-y-4 rounded-xl bg-card p-4\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "manifest_chat_conversation(messages: [{ content:, author:, avatar_fallback:, avatar_url:, time: }, { content:, own: true, status: :read }]). type: :image with image: shows a shared photo, content: its caption. status: is :sent, :delivered or :read on your own (own: true) messages. Each message renders through manifest_message_bubble, which this item installs.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@manifest",
+      "item": "chat-conversation",
+      "url": "https://ui.manifest.build/r/chat-conversation.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc",
+      "notice": "MIT License\n\nCopyright (c) 2026 MNFST, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "707044e636c8"
+  }
+}

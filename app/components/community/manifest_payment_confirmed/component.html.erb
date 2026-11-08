@@ -1,0 +1,99 @@
+<%
+  track = t("community.manifest_payment_confirmed.track_order", default: "Track order")
+  confirmed = t("community.manifest_payment_confirmed.confirmed", default: "Payment confirmed")
+  delivery = t("community.manifest_payment_confirmed.delivery", default: "Delivery")
+  total = t("community.manifest_payment_confirmed.total", default: "Total")
+  facts = price.present? || delivery_date.present?
+%>
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:card) %>" data-slot="manifest-payment-confirmed" data-variant="<%= variant %>">
+    <%# Stacked layout, under sm %>
+    <div class="<%= css(:mobile) %>">
+      <% if compressed? %>
+        <div class="<%= css(:mobile_body_lg) %>">
+          <div class="flex flex-col items-center gap-2">
+            <div class="<%= css(:mark_md) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-5") %></div>
+            <p class="<%= css(:title_lg) %>"><%= confirmed %></p>
+          </div>
+          <div class="<%= css(:center) %>">
+            <div class="<%= css(:thumb) %>"><% if product_image.present? %><%= image_tag product_image, alt: alt, class: css(:img) %><% end %></div>
+          </div>
+          <div class="<%= css(:stack) %>">
+            <% if product_name.present? %><p class="<%= css(:name_sm) %>"><%= product_name %></p><% end %>
+            <% if order_id.present? %><p class="<%= css(:order) %>">Order #<%= order_id %></p><% end %>
+          </div>
+          <% if facts %>
+            <div class="<%= css(:facts) %>">
+              <% if price.present? %><div><p class="<%= css(:fact_label) %>"><%= total %></p><p class="<%= css(:total) %>"><%= money %></p></div><% end %>
+              <% if delivery_date.present? %><div class="text-right"><p class="<%= css(:fact_label) %>"><%= delivery %></p><p class="<%= css(:fact_value) %>"><%= delivery_date %></p></div><% end %>
+            </div>
+          <% end %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: css(:wide), **link_options)) do %><%= track %> <%= render Poetry::Ui::Icon::Component.new(name: :"external-link", class: "ml-1.5 size-3.5") %><% end %>
+        </div>
+      <% else %>
+        <div class="<%= css(:mobile_head) %>">
+          <div class="<%= css(:mark_sm) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-4") %></div>
+          <span class="<%= css(:title_sm) %>"><%= confirmed %></span>
+          <% if order_id.present? %><span class="<%= css(:order) %>">#<%= order_id %></span><% end %>
+        </div>
+        <div class="<%= css(:mobile_body) %>">
+          <% if product_image.present? %>
+            <div class="<%= css(:center) %>"><div class="<%= css(:thumb) %>"><%= image_tag product_image, alt: alt, class: css(:img) %></div></div>
+          <% end %>
+          <div class="<%= css(:stack) %>">
+            <% if product_name.present? %><p class="<%= css(:name) %>"><%= product_name %></p><% end %>
+            <% if product_description.present? %><p class="<%= css(:muted) %>"><%= product_description %></p><% end %>
+          </div>
+          <% if facts %>
+            <div class="<%= css(:facts) %>">
+              <% if price.present? %><div><p class="<%= css(:fact_label) %>"><%= total %></p><p class="<%= css(:total) %>"><%= money %></p></div><% end %>
+              <% if delivery_date.present? %><div class="text-right"><p class="<%= css(:fact_label) %>"><%= delivery %></p><p class="<%= css(:fact_value) %>"><%= delivery_date %></p></div><% end %>
+            </div>
+          <% end %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: css(:wide), **link_options)) do %><%= track %> <%= render Poetry::Ui::Icon::Component.new(name: :"external-link", class: "ml-1.5 size-3.5") %><% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Wide layout, sm and up %>
+    <% if compressed? %>
+      <div class="<%= css(:desktop_flex) %>">
+        <div class="<%= css(:mark_row) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-4") %></div>
+        <div class="<%= css(:thumb_sm) %>"><% if product_image.present? %><%= image_tag product_image, alt: alt, class: css(:img) %><% end %></div>
+        <div class="<%= css(:text_row) %>">
+          <div class="<%= css(:text_line) %>">
+            <% if product_name.present? %><span class="truncate <%= css(:name_sm) %>"><%= product_name %></span><% end %>
+            <% if order_id.present? %><span class="<%= css(:order) %>">#<%= order_id %></span><% end %>
+          </div>
+          <% if delivery_date.present? %><div class="<%= css(:small) %>"><span><%= delivery %>: <%= delivery_date %></span></div><% end %>
+        </div>
+        <% if price.present? %><div class="<%= css(:price_sm) %>"><p><%= money %></p></div><% end %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: "shrink-0", **link_options)) do %><%= t("community.manifest_payment_confirmed.track", default: "Track") %> <%= render Poetry::Ui::Icon::Component.new(name: :"external-link", class: "ml-1 size-3") %><% end %>
+      </div>
+    <% else %>
+      <div class="<%= css(:desktop) %>">
+        <div class="<%= css(:head_row) %>">
+          <div class="<%= css(:mark_xs) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3") %></div>
+          <span class="<%= css(:title_sm) %>"><%= confirmed %></span>
+          <% if order_id.present? %><span class="<%= css(:order) %> ml-auto">#<%= order_id %></span><% end %>
+        </div>
+        <div class="<%= css(:body) %>">
+          <div class="<%= css(:product) %>">
+            <div class="<%= css(:thumb) %>"><% if product_image.present? %><%= image_tag product_image, alt: alt, class: css(:img) %><% end %></div>
+            <div class="<%= css(:info) %>">
+              <% if product_name.present? %><p class="truncate <%= css(:name) %>"><%= product_name %></p><% end %>
+              <% if product_description.present? %><p class="<%= css(:muted) %>"><%= product_description %></p><% end %>
+              <div class="<%= css(:price_row) %>">
+                <% if price.present? %><span class="<%= css(:total) %>"><%= money %></span><% end %>
+                <% if delivery_date.present? %><span class="<%= css(:muted) %>"><%= delivery %>: <%= delivery_date %></span><% end %>
+              </div>
+            </div>
+          </div>
+          <div class="<%= css(:foot) %>">
+            <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, **link_options)) do %><%= track %> <%= render Poetry::Ui::Icon::Component.new(name: :"external-link", class: "ml-1.5 size-3.5") %><% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,40 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:amount_row) %>">
+    <span class="<%= css(:label) %>"><%= label %></span>
+    <div class="<%= css(:stepper) %>" data-slot="manifest-amount-input-stepper">
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :"icon-sm", label: "Decrease amount", class: css(:step_button),
+                                                   disabled: amount <= min, **stimulus_attributes_for(:decrement))) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: "size-4") %>
+      <% end %>
+      <div class="<%= css(:amount_box) %>">
+        <%= element_tag(:button, money(amount), type: "button", class: css(:display), "aria-label": "#{label}: #{money(amount)}, press to edit", "data-label": label,
+                        "data-slot": "manifest-amount-input-amount", **stimulus_attributes_for(:display)) %>
+        <%= element_tag(:div, class: css(:editor), hidden: true, **stimulus_attributes_for(:editor)) do %>
+          <span class="<%= css(:symbol) %>"><%= symbol %></span>
+          <%= element_tag(:input, type: "text", inputmode: "numeric", value: amount, class: css(:input), "aria-label": label,
+                          **stimulus_attributes_for(:input)) %>
+        <% end %>
+      </div>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :"icon-sm", label: "Increase amount", class: css(:step_button),
+                                                   disabled: amount >= max, **stimulus_attributes_for(:increment))) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: "size-4") %>
+      <% end %>
+    </div>
+  </div>
+  <% if preset_values.any? || confirmable %>
+    <div class="<%= css(:presets_row) %>">
+      <div class="<%= css(:presets) %>">
+        <% preset_values.each do |preset| %>
+          <%= element_tag(:button, money(preset), type: "button", class: css(:preset), "data-amount": preset,
+                          "aria-pressed": (preset == amount).to_s, "data-slot": "manifest-amount-input-preset",
+                          **stimulus_attributes_for(:preset)) %>
+        <% end %>
+      </div>
+      <% if confirmable %>
+        <%= render(Poetry::Ui::Button::Component.new(size: :sm, class: css(:confirm), **stimulus_attributes_for(:confirm))) do %>
+          Confirm
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

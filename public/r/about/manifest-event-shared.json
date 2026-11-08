@@ -1,0 +1,81 @@
+{
+  "name": "manifest-event-shared",
+  "type": "registry:component",
+  "title": "Event Shared Utilities",
+  "description": "The pieces the manifest event items share, an event signal badge, a map loading placeholder and a comma number formatter.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "960cd204422b",
+    "javascript": "none",
+    "source": {
+      "registry": "@manifest",
+      "item": "event-shared",
+      "url": "https://ui.manifest.build/r/event-shared.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-event-shared.webp",
+      "width": 1344,
+      "height": 872
+    },
+    "demo": "<% format = Community::ManifestEventShared::Component.method(:format_number) %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"flex flex-wrap gap-2\">\n    <% %w[going-fast popular just-added sales-end-soon few-tickets-left canceled ended postponed].each do |signal| %>\n      <%= manifest_event_shared(signal: signal) %>\n    <% end %>\n  </div>\n  <div class=\"h-64 w-full overflow-hidden rounded-xl border\">\n    <%= manifest_event_shared(piece: :map_placeholder) %>\n  </div>\n  <p class=\"text-sm text-muted-foreground\"><%= format.call(1234567) %> attendees · <%= format.call(48210) %> interested · <%= format.call(950) %> tickets left</p>\n</div>",
+    "component": {
+      "helper": "manifest_event_shared",
+      "options": [
+        {
+          "name": "piece",
+          "type": "symbol",
+          "variants": [
+            "signal_badge",
+            "map_placeholder"
+          ],
+          "default": "signal_badge",
+          "description": "Which shared piece: :signal_badge or :map_placeholder."
+        },
+        {
+          "name": "signal",
+          "type": "string",
+          "variants": [
+            "going-fast",
+            "popular",
+            "just-added",
+            "sales-end-soon",
+            "few-tickets-left",
+            "canceled",
+            "ended",
+            "postponed"
+          ],
+          "description": "The event signal the badge shows: going-fast, popular, just-added, sales-end-soon, few-tickets-left, canceled, ended or postponed."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "signal: is one of going-fast, popular, just-added, sales-end-soon, few-tickets-left, canceled, ended, postponed (a symbol with underscores works too).",
+        "piece: :map_placeholder fills its parent, so give the parent a height.",
+        "Draw maps with mapcn_map; Component.format_number(n) groups digits with commas."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_event_shared/component.rb",
+      "target": "app/components/community/manifest_event_shared/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_event_shared/preview.rb",
+      "target": "app/components/community/manifest_event_shared/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_event_shared/style.rb",
+      "target": "app/components/community/manifest_event_shared/style.rb"
+    }
+  ],
+  "docs": "manifest_event_shared(signal: \"going-fast\") renders an event's signal pill (going-fast, popular, just-added, sales-end-soon, few-tickets-left, canceled, ended, postponed; :going_fast works too) in a soft tint of the theme's warning, success, info, destructive or muted token. manifest_event_shared(piece: :map_placeholder) fills its parent with a muted panel, a map pin and \"Loading map...\"; give the parent a height. Community::ManifestEventShared::Component.format_number(1234567) returns \"1,234,567\". Labels read I18n under community.manifest_event_shared. The original's lazy Leaflet map is not part of this item: an event item that draws a map composes mapcn_map (MapLibre GL with OpenFreeMap styles), as manifest-map-carousel does."
+}

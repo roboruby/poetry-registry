@@ -1,0 +1,109 @@
+<%= element_tag(:div, **root_attributes("data-variant" => variant.to_s)) do %>
+  <% case variant %>
+  <% when :covered %>
+    <div class="<%= css(:covered_card) %>">
+      <div class="<%= css(:cover_box) %>">
+        <% if cover %>
+          <%= element_tag(:img, src: cover, alt: title.to_s, class: css(:cover_img)) %>
+        <% else %>
+          <%= element_tag(:div, "", class: css(:cover_empty)) %>
+        <% end %>
+      </div>
+      <%= element_tag(:div, "", class: css(:shade)) %>
+      <div class="<%= css(:overlay) %>">
+        <div>
+          <% if category %><p class="<%= css(:cover_category) %>"><%= category %></p><% end %>
+          <% if title %><h2 class="<%= css(:cover_title) %>"><%= title %></h2><% end %>
+          <% if excerpt %><p class="<%= css(:cover_excerpt) %>"><%= excerpt %></p><% end %>
+          <% if tags.any? %>
+            <div class="<%= css(:cover_tags) %>">
+              <% tags.each do |tag| %><span class="<%= css(:cover_tag) %>"><%= tag %></span><% end %>
+            </div>
+          <% end %>
+          <div class="<%= css(:cover_footer) %>">
+            <% if show_author %>
+              <div class="<%= css(:meta) %>">
+                <% if avatar %><%= element_tag(:img, src: avatar, alt: author_name.to_s, class: css(:cover_avatar)) %><% end %>
+                <div class="<%= css(:byline) %>">
+                  <% if author_name %><p class="<%= css(:byline_name) %>"><%= author_name %></p><% end %>
+                  <% if date %><p class="<%= css(:cover_date) %>"><%= date %></p><% end %>
+                </div>
+              </div>
+            <% end %>
+            <%= render(Poetry::Ui::Button::Component.new(size: :sm, variant: :secondary, class: css(:action), **button_options)) { "Read article" } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% when :horizontal %>
+    <div class="<%= css(:horizontal_card) %>">
+      <% if show_image && cover %>
+        <div class="<%= css(:thumb) %>"><%= element_tag(:img, src: cover, alt: title.to_s, class: css(:thumb_img)) %></div>
+      <% end %>
+      <div class="<%= css(:body) %>">
+        <div>
+          <% if category %><p class="<%= css(:category) %>"><%= category %></p><% end %>
+          <% if title %><h3 class="<%= css(:title_horizontal) %>"><%= title %></h3><% end %>
+          <% if excerpt %><p class="<%= css(:excerpt) %>"><%= excerpt %></p><% end %>
+          <% if tags.any? %>
+            <div class="<%= css(:tags) %>"><% tags.each do |tag| %><span class="<%= css(:tag) %>"><%= tag %></span><% end %></div>
+          <% end %>
+        </div>
+        <div class="<%= css(:footer) %>">
+          <div class="<%= css(:meta_horizontal) %>">
+            <% if show_author && avatar %><%= element_tag(:img, src: avatar, alt: author_name.to_s, class: css(:avatar_xs)) %><% end %>
+            <% if date %><span><%= date %></span><% end %>
+            <% if read_time %><span>·</span><span><%= read_time %></span><% end %>
+          </div>
+          <%= render(Poetry::Ui::Button::Component.new(size: :sm, class: css(:action), **button_options)) { "Read" } %>
+        </div>
+      </div>
+    </div>
+  <% when :compact %>
+    <div class="<%= css(:compact_card) %>">
+      <div>
+        <% if category %><p class="<%= css(:category) %>"><%= category %></p><% end %>
+        <% if title %><h3 class="<%= css(:title) %>"><%= title %></h3><% end %>
+        <% if excerpt %><p class="<%= css(:excerpt) %>"><%= excerpt %></p><% end %>
+        <% if tags.any? %>
+          <div class="<%= css(:tags) %>"><% tags.each do |tag| %><span class="<%= css(:tag) %>"><%= tag %></span><% end %></div>
+        <% end %>
+      </div>
+      <div class="<%= css(:footer) %>">
+        <div class="<%= css(:meta) %>">
+          <% if show_author && avatar %><%= element_tag(:img, src: avatar, alt: author_name.to_s, class: css(:avatar_sm)) %><% end %>
+          <% if date %><span class="<%= css(:date) %>"><%= date %></span><% end %>
+        </div>
+        <%= render(Poetry::Ui::Button::Component.new(size: :sm, **button_options)) { "Read more" } %>
+      </div>
+    </div>
+  <% else %>
+    <div class="<%= css(:default_card) %>">
+      <% if show_image && cover %>
+        <div class="<%= css(:hero) %>"><%= element_tag(:img, src: cover, alt: title.to_s, class: css(:hero_img)) %></div>
+      <% end %>
+      <div class="<%= class_names(css(:body), css(:body_default)) %>">
+        <div>
+          <% if category %><p class="<%= class_names(css(:category), css(:category_default)) %>"><%= category %></p><% end %>
+          <% if title %><h3 class="<%= css(:title_default) %>"><%= title %></h3><% end %>
+          <% if excerpt %><p class="<%= css(:excerpt_default) %>"><%= excerpt %></p><% end %>
+          <% if tags.any? %>
+            <div class="<%= css(:tags_default) %>"><% tags.each do |tag| %><span class="<%= css(:tag) %>"><%= tag %></span><% end %></div>
+          <% end %>
+        </div>
+        <div class="<%= css(:footer_default) %>">
+          <% if show_author %>
+            <div class="<%= css(:meta) %>">
+              <% if avatar %><%= element_tag(:img, src: avatar, alt: author_name.to_s, class: css(:avatar_md)) %><% end %>
+              <div class="<%= css(:byline) %>">
+                <% if author_name %><p class="<%= css(:byline_name) %>"><%= author_name %></p><% end %>
+                <% if date %><p class="<%= css(:byline_date) %>"><%= date %></p><% end %>
+              </div>
+            </div>
+          <% end %>
+          <%= render(Poetry::Ui::Button::Component.new(size: :sm, **button_options)) { "Read" } %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

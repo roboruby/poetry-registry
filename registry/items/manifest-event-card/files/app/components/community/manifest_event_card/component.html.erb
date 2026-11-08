@@ -1,0 +1,73 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(card_tag, **card_attributes(css(:"card_#{variant_key}"))) do %>
+    <% case variant_key %>
+    <% when "covered" %>
+      <% if image.present? %><%= image_tag image, alt: title.to_s, class: css(:cover_image) %><% end %>
+      <div class="<%= css(:scrim) %>"></div>
+      <div class="<%= css(:cover_body) %>">
+        <div class="<%= css(:meta_row) %>">
+          <% if category.present? %><p class="<%= css(:category_cover) %>"><%= category %></p><% end %>
+          <%= signal_badge if signal %>
+        </div>
+        <% if title.present? %><h2 class="<%= css(:title_cover) %>"><%= title %></h2><% end %>
+        <div class="<%= css(:facts_cover) %>">
+          <% if date_time.present? %><span class="<%= css(:fact) %>"><%= render Poetry::Ui::Icon::Component.new(name: :clock, class: "size-3.5") %><%= date_time %></span><% end %>
+          <% if venue.present? %><span class="<%= css(:fact) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"map-pin", class: "size-3.5") %><%= venue %><%= ", #{neighborhood}" if neighborhood.present? %></span><% end %>
+        </div>
+        <% if show_tags && tags(3).any? %>
+          <div class="<%= css(:tags) %>"><% tags(3).each do |tag| %><span class="<%= css(:tag_cover) %>"><%= tag %></span><% end %></div>
+        <% end %>
+        <div class="<%= css(:foot_cover) %>">
+          <% if price_range.present? %><span class="font-semibold"><%= price_range %></span><% end %>
+          <% if rating? %><span class="<%= css(:rating_cover) %>"><%= render Poetry::Ui::Icon::Component.new(name: :star, class: "size-3.5 fill-current text-warning") %><%= rating_text %></span><% end %>
+        </div>
+      </div>
+    <% when "horizontal" %>
+      <% if image.present? %>
+        <div class="<%= css(:thumb) %>"><%= image_tag image, alt: title.presence || "Event image", class: css(:image) %></div>
+      <% end %>
+      <div class="<%= css(:side_body) %>">
+        <div>
+          <% if signal %><div class="mb-1.5"><%= signal_badge %></div><% end %>
+          <% if title.present? %><h3 class="<%= css(:title_horizontal) %>"><%= title %></h3><% end %>
+          <div class="<%= css(:lines) %>">
+            <% if date_time.present? %><p><%= date_time %></p><% end %>
+            <% if city_venue.present? %><p><%= city_venue %></p><% end %>
+          </div>
+        </div>
+        <div class="mt-3"><% if price_range.present? %><span class="font-semibold"><%= price_range %></span><% end %></div>
+      </div>
+    <% else %>
+      <% compact = variant_key == "compact" %>
+      <% if image.present? %>
+        <div class="<%= css(:banner) %>"><%= image_tag image, alt: title.presence || "Event image", class: css(:image) %></div>
+      <% end %>
+      <div class="<%= css(compact ? :body_compact : :body) %>">
+        <div>
+          <div class="<%= css(compact ? :meta_row_compact : :meta_row_default) %>">
+            <% if category.present? %><p class="<%= css(:category) %>"><%= category %></p><% end %>
+            <%= signal_badge if signal %>
+          </div>
+          <% if title.present? %><h3 class="<%= css(compact ? :title_compact : :title) %>"><%= title %></h3><% end %>
+          <div class="<%= css(compact ? :facts_compact : :facts) %>">
+            <% icon_size = compact ? "size-3" : "size-3.5" %>
+            <% if date_time.present? %><span class="<%= css(:fact) %>"><%= render Poetry::Ui::Icon::Component.new(name: :clock, class: icon_size) %><%= date_time %></span><% end %>
+            <% if venue.present? %><span class="<%= css(:fact) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"map-pin", class: icon_size) %><%= venue %><%= ", #{neighborhood}" if neighborhood.present? && !compact %></span><% end %>
+          </div>
+          <% if show_tags && tags(compact ? 2 : 3).any? %>
+            <div class="<%= css(compact ? :tags_compact : :tags) %>"><% tags(compact ? 2 : 3).each do |tag| %><span class="<%= css(:tag) %>"><%= tag %></span><% end %></div>
+          <% end %>
+        </div>
+        <div class="<%= css(compact ? :foot_compact : :foot) %>">
+          <% if price_range.present? %><span class="<%= css(compact ? :price_compact : :price) %>"><%= price_range %></span><% end %>
+          <% if rating? %>
+            <span class="<%= css(compact ? :rating_compact : :rating) %>">
+              <%= render Poetry::Ui::Icon::Component.new(name: :star, class: "#{icon_size} fill-current text-warning") %><%= rating_text %>
+              <% if !compact && review_count.present? %><span class="text-xs">(<%= formatted_reviews %>)</span><% end %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

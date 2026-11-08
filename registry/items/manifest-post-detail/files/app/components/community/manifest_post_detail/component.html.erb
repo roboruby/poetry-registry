@@ -1,0 +1,87 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if fullscreen? %>
+    <div class="<%= css(:page) %>">
+      <article data-slot="manifest-post-detail-article" class="<%= css(:article) %>">
+        <% if cover %>
+          <div class="<%= css(:article_cover) %>"><%= tag.img(src: cover, alt: post["title"].to_s, class: css(:cover_image)) %></div>
+        <% end %>
+        <% if post["category"].present? %><p class="<%= css(:article_category) %>"><%= post["category"] %></p><% end %>
+        <% if post["title"].present? %><h1 class="<%= css(:article_title) %>"><%= post["title"] %></h1><% end %>
+        <% if tags.any? %><div class="<%= css(:article_tags) %>"><%= tag_list(:default) %></div><% end %>
+
+        <% if show_author && author.any? %>
+          <div class="<%= css(:byline) %>">
+            <% if avatar %><%= tag.img(src: avatar, alt: author["name"].to_s, class: css(:byline_avatar)) %><% end %>
+            <div>
+              <% if author["name"].present? %><p class="<%= css(:byline_name) %>"><%= author["name"] %></p><% end %>
+              <% if formatted_date || post["read_time"].present? %>
+                <div class="<%= css(:byline_meta) %>">
+                  <% if formatted_date %><span class="<%= css(:meta_item) %>"><%= meta_icon(:calendar, "size-3.5") %><%= formatted_date %></span><% end %>
+                  <% if post["read_time"].present? %><span class="<%= css(:meta_item) %>"><%= meta_icon(:clock, "size-3.5") %><%= post["read_time"] %></span><% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="mt-10">
+          <% if post["excerpt"].present? %><p class="<%= css(:lede) %>"><%= post["excerpt"] %></p><% end %>
+          <% if body_html %><div data-slot="manifest-post-detail-content" class="<%= css(:prose) %>"><%= body_html %></div><% end %>
+        </div>
+
+        <% if related_posts.any? %>
+          <div data-slot="manifest-post-detail-related" class="<%= css(:related) %>">
+            <h3 class="<%= css(:related_heading) %>"><%= t("community.manifest_post_detail.related", default: "Related Posts") %></h3>
+            <div class="space-y-4">
+              <% related_posts.each do |related| %>
+                <%= tag.a(href: safe_href(related["url"]) || "#", target: "_blank", rel: "noopener noreferrer", class: css(:related_link)) do %>
+                  <% if (related_cover = safe_href(related["cover_image"])) %>
+                    <div class="<%= css(:related_cover) %>"><%= tag.img(src: related_cover, alt: related["title"].to_s, class: css(:cover_image)) %></div>
+                  <% end %>
+                  <div class="min-w-0 flex-1">
+                    <% if related["title"].present? %><p class="font-medium"><%= related["title"] %></p><% end %>
+                    <% if related["excerpt"].present? %><p class="<%= css(:related_excerpt) %>"><%= related["excerpt"] %></p><% end %>
+                    <% if related["read_time"].present? %><p class="mt-1 text-xs text-muted-foreground"><%= related["read_time"] %></p><% end %>
+                  </div>
+                  <%= meta_icon(:"external-link", "size-4 shrink-0 text-muted-foreground") %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </article>
+    </div>
+  <% else %>
+    <div data-slot="manifest-post-detail-card" class="<%= css(:card) %>">
+      <% if cover %>
+        <div class="<%= css(:card_cover) %>"><%= tag.img(src: cover, alt: post["title"].to_s, class: css(:cover_image)) %></div>
+      <% end %>
+      <div class="<%= css(:card_body) %>">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <% if post["category"].present? %><p class="<%= css(:card_category) %>"><%= post["category"] %></p><% end %>
+              <% if post["title"].present? %><h1 class="<%= css(:card_title) %>"><%= post["title"] %></h1><% end %>
+            </div>
+            <% if inline? %>
+              <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", href: read_href, label: t("community.manifest_post_detail.expand", default: "Expand to fullscreen"), class: css(:expand))) do |button| %>
+                <% button.with_leading { meta_icon(:"maximize-2", "size-4") } %>
+              <% end %>
+            <% end %>
+          </div>
+          <% if post["excerpt"].present? %><p class="<%= css(:card_excerpt) %>"><%= post["excerpt"] %></p><% end %>
+          <% if tags.any? %><div class="<%= css(:card_tags) %>"><%= tag_list(:small) %></div><% end %>
+        </div>
+        <div class="<%= css(:card_footer) %>">
+          <div class="<%= css(:card_meta) %>">
+            <% if show_author && avatar %><%= tag.img(src: avatar, alt: author["name"].to_s, class: css(:card_avatar)) %><% end %>
+            <% if show_author && author["name"].present? %><span><%= author["name"] %></span><% end %>
+            <% if formatted_date %><span class="<%= css(:meta_item) %>"><%= meta_icon(:calendar, "size-3") %><%= formatted_date %></span><% end %>
+            <% if post["read_time"].present? %><span class="<%= css(:meta_item) %>"><%= meta_icon(:clock, "size-3") %><%= post["read_time"] %></span><% end %>
+          </div>
+          <%= render(Poetry::Ui::Button::Component.new(size: :sm, href: read_href)) { t("community.manifest_post_detail.read", default: "Read") } %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

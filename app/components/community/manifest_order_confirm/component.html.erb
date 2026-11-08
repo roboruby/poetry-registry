@@ -1,0 +1,47 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:card) %>" data-slot="manifest-order-confirm">
+    <div class="<%= css(:product) %>" data-slot="manifest-order-confirm-product">
+      <% if product_image.present? %>
+        <%= image_tag product_image, alt: product_name.presence || "Product image", class: css(:image) %>
+      <% end %>
+      <div class="min-w-0 flex-1">
+        <% if product_name.present? %><h3 class="<%= css(:name) %>"><%= product_name %></h3><% end %>
+        <% if show_meta? %>
+          <p class="<%= css(:meta) %>"><%= product_variant %><%= " • " if product_variant.present? && quantity.to_i.positive? %>Qty: <%= quantity %></p>
+        <% end %>
+        <div class="mt-1 sm:hidden">
+          <% if formatted_price %><p class="text-sm font-semibold"><%= formatted_price %></p><% end %>
+          <% if free_shipping %><p class="text-xs text-success"><%= t("community.manifest_order_confirm.free_shipping", default: "Free shipping") %></p><% end %>
+        </div>
+      </div>
+      <div class="hidden text-right sm:block">
+        <% if formatted_price %><p class="font-semibold"><%= formatted_price %></p><% end %>
+        <% if free_shipping %><p class="text-sm text-success"><%= t("community.manifest_order_confirm.free_shipping", default: "Free shipping") %></p><% end %>
+      </div>
+    </div>
+
+    <div class="border-t"></div>
+
+    <div class="<%= css(:delivery) %>" data-slot="manifest-order-confirm-delivery">
+      <div class="<%= css(:info) %>">
+        <% if delivery_date.present? %>
+          <div class="flex items-center gap-1.5">
+            <%= render Poetry::Ui::Icon::Component.new(name: :calendar, class: "size-3 shrink-0 sm:size-3.5") %>
+            <span><%= delivery_date %></span>
+          </div>
+        <% end %>
+        <% if delivery_date.present? && delivery_address.present? %><span class="hidden sm:inline">•</span><% end %>
+        <% if delivery_address.present? %>
+          <div class="flex items-center gap-1.5">
+            <%= render Poetry::Ui::Icon::Component.new(name: :"map-pin", class: "size-3 shrink-0 sm:size-3.5") %>
+            <span class="truncate"><%= delivery_address %></span>
+          </div>
+        <% end %>
+      </div>
+      <%= render(Poetry::Ui::Button::Component.new(size: :sm, loading: loading, class: "w-full sm:w-auto", **button_options)) do %>
+        <%= loading ? t("community.manifest_order_confirm.confirming", default: "Confirming...") : t("community.manifest_order_confirm.confirm", default: "Confirm order") %>
+        <% unless loading %><%= render Poetry::Ui::Icon::Component.new(name: :"arrow-right", class: "ml-1.5 size-3.5 sm:size-4") %><% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

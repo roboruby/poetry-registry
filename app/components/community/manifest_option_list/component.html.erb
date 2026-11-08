@@ -1,0 +1,19 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:pills), role: "group", "aria-label": "Options") do %>
+    <% rows.each_with_index do |row, index| %>
+      <%= element_tag(:button, type: "button", class: css(:pill), disabled: row[:disabled].present?,
+                      "aria-pressed": chosen?(index).to_s, "data-selected": chosen?(index).to_s, "data-index": index,
+                      "data-slot": "manifest-option-list-pill", **stimulus_attributes_for(:pill)) do %>
+        <% if row[:icon].present? %><%= render Poetry::Ui::Icon::Component.new(name: row[:icon].to_sym, class: "size-4") %><% end %>
+        <% if row[:label].present? %><span><%= row[:label] %></span><% end %>
+        <% if row[:description].present? %><span class="<%= css(:description) %>">· <%= row[:description] %></span><% end %>
+        <% if multiple %><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if submit %>
+    <div class="<%= css(:actions) %>">
+      <%= render(Poetry::Ui::Button::Component.new(size: :sm, disabled: chosen.empty?, **stimulus_attributes_for(:confirm))) { confirm_label } %>
+    </div>
+  <% end %>
+<% end %>
