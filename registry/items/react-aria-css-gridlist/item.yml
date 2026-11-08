@@ -1,0 +1,125 @@
+name: react-aria-css-gridlist
+type: registry:component
+title: Grid list
+description: A grid of image cards with titles and descriptions, single or multiple selection with checkboxes, a two-tone selected ring, grid or stack layout, sections under sticky headers, disabled cards and a load-more spinner.
+registryDependencies:
+  - react-aria-css-checkbox
+  - react-aria-css-progresscircle
+docs: >-
+  Call react_aria_css_gridlist(label: "Photos", selection_mode: :multiple,
+  selected: ["2"], items: [{ value: "1", title: "Mountain lake", description:
+  "Pietro De Grandi", src: "https://...", alt: "A lake" }]). A { section:
+  "Landscapes", items: [...] } entry groups cards under a sticky header;
+  disabled: true on an item locks it. selection_mode: is :none (the default),
+  :single or :multiple (a checkbox over each image); layout: is :grid
+  (responsive columns, two below 500px) or :stack (one column); size: :small
+  makes 150px cards; name: submits the selection as hidden fields (name[] when
+  multiple); loading: true shows the load-more spinner. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/react_aria_css_gridlist_controller.js
+  (poetry:add adds it to config/controllers_manifest.json); it dispatches
+  community--react-aria-css-gridlist:change with detail { value, selected,
+  values } on every change. Arrows, Home and End move focus, typing jumps to a
+  title, Space, Enter or a click toggles, Escape clears and Ctrl or Cmd+A
+  selects all.
+css: |
+  /* Adapted from React Aria's css-gridlist (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The grid template, the card
+     shadow, the selected ring and the checkbox backdrop. */
+  [data-slot="react-aria-css-gridlist"] {
+    --community-react-aria-css-gridlist-size: 200px;
+    justify-content: center;
+    gap: calc(var(--spacing) * 4);
+    &[data-size="small"] {
+      --community-react-aria-css-gridlist-size: 150px;
+    }
+    &[data-sections] {
+      scroll-padding: 50px;
+    }
+    &[data-layout="grid"]:not([data-sections]):not([data-empty]) {
+      display: grid;
+      grid-auto-rows: min-content;
+      grid-template-columns: repeat(auto-fit, minmax(100px, var(--community-react-aria-css-gridlist-size)));
+    }
+    &[data-layout="grid"] > [data-slot="react-aria-css-gridlist-section"] {
+      grid-template-columns: repeat(auto-fit, minmax(100px, var(--community-react-aria-css-gridlist-size)));
+      grid-auto-rows: min-content;
+    }
+    &[data-layout="stack"]:not([data-empty]) {
+      display: grid;
+      grid-template-columns: auto;
+      align-items: center;
+    }
+    &[data-layout="stack"] > [data-slot="react-aria-css-gridlist-section"] {
+      grid-template-columns: auto;
+      align-items: center;
+    }
+    @media (width < 500px) {
+      &[data-layout="grid"] {
+        --community-react-aria-css-gridlist-size: 150px;
+      }
+      &[data-layout="grid"]:not([data-sections]):not([data-empty]) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    [data-slot="react-aria-css-gridlist-header"] {
+      box-shadow: inset 0 1px 0 var(--background), inset 0 -4px 8px color-mix(in oklab, var(--foreground) 4%, transparent);
+    }
+    [data-slot="react-aria-css-gridlist-item"] {
+      box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 15%, transparent);
+      transform: translateZ(0);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        border: 2px solid var(--foreground);
+        outline: 2px solid color-mix(in oklab, var(--background) 70%, transparent);
+        outline-offset: -4px;
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+      &[data-selected]::after {
+        opacity: 1;
+      }
+    }
+    [data-slot="react-aria-css-gridlist-image"] {
+      height: var(--community-react-aria-css-gridlist-size);
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+    }
+    [data-slot="react-aria-css-gridlist-selection"] {
+      position: absolute;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        background: color-mix(in oklab, var(--background) 51%, transparent);
+        box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 24%, transparent);
+        border-radius: var(--radius-md);
+      }
+      [data-slot="checkbox"] {
+        position: relative;
+        margin: 0;
+        border-color: color-mix(in oklab, var(--foreground) 90%, transparent);
+        --checkmark-color: var(--background);
+      }
+      [data-slot="checkbox"][data-checked] {
+        background: var(--foreground);
+        border-color: var(--foreground);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="react-aria-css-gridlist-item"]::after {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-gridlist
+  url: https://react-aria.adobe.com/registry/css-gridlist.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

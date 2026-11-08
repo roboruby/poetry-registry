@@ -1,0 +1,100 @@
+name: react-aria-css-daterangepicker
+type: registry:component
+title: Date range picker
+description: Two segmented date fields, start and end, in one inset field with a chevron button that opens a range calendar in a popover, after React Aria's CSS DateRangePicker.
+registryDependencies:
+  - react-aria-css-datefield
+  - react-aria-css-form
+  - react-aria-css-popover
+  - react-aria-css-rangecalendar
+  - react-aria-css-checkboxgroup
+docs: >-
+  Call react_aria_css_daterangepicker(label: "Trip dates", name: "trip",
+  value: Date.new(2026, 11, 12)..Date.new(2026, 11, 19)). The dates post as
+  trip[start] and trip[end] (ISO yyyy-mm-dd) with or without JS; value: also
+  takes [start, end] or { start:, end: }, and min:/max: bound both the fields
+  and the calendar. description: and error_message: render under the field in
+  React Aria's form look; disabled: dims both fields and the button; open:
+  server-renders the calendar. Includes a Stimulus controller at
+  app/javascript/controllers/community/react_aria_css_daterangepicker_controller.js
+  (poetry:add adds it to config/controllers_manifest.json); it dispatches
+  community--react-aria-css-daterangepicker:change with detail { start, end }.
+  Typing a complete pair re-selects the calendar; picking a range in the
+  calendar fills both fields and closes the popover. The fields wear
+  react-aria-css-datefield, the label react-aria-css-form, the popover
+  react-aria-css-popover and the calendar react-aria-css-rangecalendar.
+css: |
+  /* Adapted from React Aria's css-daterangepicker (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The inset group, the two date
+     fields with their own chrome unset inside it, and the focus outline. */
+  [data-slot="react-aria-css-daterangepicker"] {
+    [data-slot="react-aria-css-daterangepicker-group"] {
+      box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.15), 0 1px 0 var(--background);
+      transition: box-shadow 200ms, border-color 200ms;
+      &:hover {
+        border-color: color-mix(in oklab, var(--input) 70%, var(--foreground));
+      }
+      &[data-invalid] {
+        border-color: var(--destructive);
+      }
+      &[data-disabled] {
+        color: var(--muted-foreground);
+        border-color: color-mix(in oklab, var(--input) 60%, transparent);
+        box-shadow: none;
+        cursor: default;
+      }
+    }
+    [data-slot="popover"]:focus-within > [data-slot="popover-anchor"] [data-slot="react-aria-css-daterangepicker-group"] {
+      outline: 2px solid var(--ring);
+      outline-offset: -1px;
+    }
+    [data-slot="popover"]:focus-within > [data-slot="popover-anchor"] [data-slot="react-aria-css-daterangepicker-group"][data-invalid] {
+      outline-color: var(--destructive);
+    }
+    /* Each date field sheds its own field chrome inside the group. */
+    [data-slot="react-aria-css-daterangepicker-fields"] > [data-slot="date-field"] {
+      width: auto;
+      flex: none;
+    }
+    [data-slot="react-aria-css-daterangepicker-fields"] > [data-slot="date-field"]:last-child {
+      flex: 1;
+    }
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-field"] [data-slot="date-field-group"] {
+      width: auto !important;
+      min-width: 0 !important;
+      height: auto !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      line-height: normal !important;
+      opacity: 1 !important;
+    }
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    [data-slot="popover-trigger"][data-slot="popover-trigger"] {
+      color: var(--foreground);
+    }
+  }
+  .dark [data-slot="react-aria-css-daterangepicker"] [data-slot="react-aria-css-daterangepicker-group"]:not([data-disabled]) {
+    box-shadow: inset 0 1px 6px rgb(0 0 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="react-aria-css-daterangepicker"] [data-slot="react-aria-css-daterangepicker-group"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-daterangepicker
+  url: https://react-aria.adobe.com/registry/css-daterangepicker.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

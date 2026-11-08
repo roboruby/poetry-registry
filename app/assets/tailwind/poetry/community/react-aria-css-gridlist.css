@@ -1,0 +1,95 @@
+/* react-aria-css-gridlist - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's css-gridlist (Apache-2.0, Copyright Adobe),
+   https://github.com/adobe/react-spectrum. The grid template, the card
+   shadow, the selected ring and the checkbox backdrop. */
+[data-slot="react-aria-css-gridlist"] {
+  --community-react-aria-css-gridlist-size: 200px;
+  justify-content: center;
+  gap: calc(var(--spacing) * 4);
+  &[data-size="small"] {
+    --community-react-aria-css-gridlist-size: 150px;
+  }
+  &[data-sections] {
+    scroll-padding: 50px;
+  }
+  &[data-layout="grid"]:not([data-sections]):not([data-empty]) {
+    display: grid;
+    grid-auto-rows: min-content;
+    grid-template-columns: repeat(auto-fit, minmax(100px, var(--community-react-aria-css-gridlist-size)));
+  }
+  &[data-layout="grid"] > [data-slot="react-aria-css-gridlist-section"] {
+    grid-template-columns: repeat(auto-fit, minmax(100px, var(--community-react-aria-css-gridlist-size)));
+    grid-auto-rows: min-content;
+  }
+  &[data-layout="stack"]:not([data-empty]) {
+    display: grid;
+    grid-template-columns: auto;
+    align-items: center;
+  }
+  &[data-layout="stack"] > [data-slot="react-aria-css-gridlist-section"] {
+    grid-template-columns: auto;
+    align-items: center;
+  }
+  @media (width < 500px) {
+    &[data-layout="grid"] {
+      --community-react-aria-css-gridlist-size: 150px;
+    }
+    &[data-layout="grid"]:not([data-sections]):not([data-empty]) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  [data-slot="react-aria-css-gridlist-header"] {
+    box-shadow: inset 0 1px 0 var(--background), inset 0 -4px 8px color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+  [data-slot="react-aria-css-gridlist-item"] {
+    box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 15%, transparent);
+    transform: translateZ(0);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      border: 2px solid var(--foreground);
+      outline: 2px solid color-mix(in oklab, var(--background) 70%, transparent);
+      outline-offset: -4px;
+      opacity: 0;
+      transition: opacity 200ms;
+    }
+    &[data-selected]::after {
+      opacity: 1;
+    }
+  }
+  [data-slot="react-aria-css-gridlist-image"] {
+    height: var(--community-react-aria-css-gridlist-size);
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  [data-slot="react-aria-css-gridlist-selection"] {
+    position: absolute;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      background: color-mix(in oklab, var(--background) 51%, transparent);
+      box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 24%, transparent);
+      border-radius: var(--radius-md);
+    }
+    [data-slot="checkbox"] {
+      position: relative;
+      margin: 0;
+      border-color: color-mix(in oklab, var(--foreground) 90%, transparent);
+      --checkmark-color: var(--background);
+    }
+    [data-slot="checkbox"][data-checked] {
+      background: var(--foreground);
+      border-color: var(--foreground);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="react-aria-css-gridlist-item"]::after {
+    transition: none;
+  }
+}
+

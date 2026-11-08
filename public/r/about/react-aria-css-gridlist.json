@@ -1,0 +1,132 @@
+{
+  "name": "react-aria-css-gridlist",
+  "type": "registry:component",
+  "title": "Grid list",
+  "description": "A grid of image cards with titles and descriptions, single or multiple selection with checkboxes, a two-tone selected ring, grid or stack layout, sections under sticky headers, disabled cards and a load-more spinner.",
+  "registryDependencies": [
+    "react-aria-css-checkbox",
+    "react-aria-css-progresscircle",
+    "checkbox"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "522d94415cf1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@react-aria",
+      "item": "css-gridlist",
+      "url": "https://react-aria.adobe.com/registry/css-gridlist.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/react-aria-css-gridlist.webp",
+      "width": 1344,
+      "height": 4300
+    },
+    "demo": "<%\n  photos = [\n    { value: \"lake\", title: \"Mountain lake\", description: \"Pietro De Grandi\", alt: \"A lake below pine-covered mountains\",\n      src: \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&q=80\" },\n    { value: \"valley\", title: \"Misty valley\", description: \"Kalen Emsley\", alt: \"A misty valley at dawn\",\n      src: \"https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=80\" },\n    { value: \"concert\", title: \"Concert lights\", description: \"Vishnu R Nair\", alt: \"A crowd under stage lights\",\n      src: \"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&q=80\" },\n    { value: \"stars\", title: \"Night sky over the ridge\", description: \"Ryan Hutton\", alt: \"Stars over a ridge\",\n      src: \"https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&q=80\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Photos (multiple)</span>\n    <%= react_aria_css_gridlist(label: \"Photos\", selection_mode: :multiple, selected: [\"valley\", \"stars\"], name: \"photos\", items: photos) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Single selection, small, with a disabled card</span>\n    <%= react_aria_css_gridlist(label: \"Cover photo\", selection_mode: :single, selected: [\"lake\"], size: :small,\n          items: photos.first(3).map.with_index { |p, i| i == 2 ? p.merge(disabled: true) : p }) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Sections, loading more</span>\n    <%= react_aria_css_gridlist(label: \"Albums\", selection_mode: :multiple, selected: [\"concert\"], size: :small, loading: true, items: [\n          { section: \"Landscapes\", items: photos.values_at(0, 1) },\n          { section: \"Events\", items: photos.values_at(2) }\n        ]) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Stack</span>\n    <%= react_aria_css_gridlist(label: \"Stacked photos\", layout: :stack, items: photos.first(2)) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Empty</span>\n    <%= react_aria_css_gridlist(label: \"Search results\", items: [], empty_text: \"No photos found.\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "react_aria_css_gridlist",
+      "options": [
+        {
+          "name": "empty_text",
+          "type": "string",
+          "default": "No results.",
+          "description": "What an empty grid says."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The cards: { value:, title:, description:, src:, alt:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The grid's accessible name."
+        },
+        {
+          "name": "layout",
+          "type": "symbol",
+          "variants": [
+            "grid",
+            "stack"
+          ],
+          "default": "grid",
+          "description": "grid (responsive columns) or stack (one column)."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the load-more spinner after the last card."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "A form field name; the selection is submitted as hidden fields (name[] when multiple)."
+        },
+        {
+          "name": "selected",
+          "type": "list",
+          "default": "dynamic",
+          "description": "The selected values."
+        },
+        {
+          "name": "selection_mode",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "single",
+            "multiple"
+          ],
+          "default": "none",
+          "description": "none, single or multiple."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "small"
+          ],
+          "default": "default",
+          "description": "default (200px cards) or small (150px cards)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is an array of { value:, title:, description:, src:, alt:, disabled: } hashes; a { section:, items: [...] } hash groups items under a header.",
+        "Always pass label: so the grid has an accessible name.",
+        "selection_mode: :single or :multiple makes items selectable (multiple adds a checkbox per card); selected: lists the selected values.",
+        "Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/react_aria_css_gridlist/component.html.erb",
+      "target": "app/components/community/react_aria_css_gridlist/component.html.erb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_gridlist/component.rb",
+      "target": "app/components/community/react_aria_css_gridlist/component.rb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_gridlist/preview.rb",
+      "target": "app/components/community/react_aria_css_gridlist/preview.rb"
+    },
+    {
+      "path": "app/components/community/react_aria_css_gridlist/style.rb",
+      "target": "app/components/community/react_aria_css_gridlist/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/react_aria_css_gridlist_controller.js",
+      "target": "app/javascript/controllers/community/react_aria_css_gridlist_controller.js"
+    }
+  ],
+  "docs": "Call react_aria_css_gridlist(label: \"Photos\", selection_mode: :multiple, selected: [\"2\"], items: [{ value: \"1\", title: \"Mountain lake\", description: \"Pietro De Grandi\", src: \"https://...\", alt: \"A lake\" }]). A { section: \"Landscapes\", items: [...] } entry groups cards under a sticky header; disabled: true on an item locks it. selection_mode: is :none (the default), :single or :multiple (a checkbox over each image); layout: is :grid (responsive columns, two below 500px) or :stack (one column); size: :small makes 150px cards; name: submits the selection as hidden fields (name[] when multiple); loading: true shows the load-more spinner. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_gridlist_controller.js (poetry:add adds it to config/controllers_manifest.json); it dispatches community--react-aria-css-gridlist:change with detail { value, selected, values } on every change. Arrows, Home and End move focus, typing jumps to a title, Space, Enter or a click toggles, Escape clears and Ctrl or Cmd+A selects all."
+}

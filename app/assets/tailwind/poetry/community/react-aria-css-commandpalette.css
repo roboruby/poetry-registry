@@ -1,0 +1,170 @@
+/* react-aria-css-commandpalette - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's CSS CommandPalette (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of
+   poetry_command_dialog through its data-slot seam, scoped to
+   .react-aria-css-commandpalette. The frame and overlay come from the
+   react-aria-css-modal item worn beside it. The search row and the rows
+   restate the react-aria-css-searchfield and react-aria-css-menu looks on
+   Command's own parts, because the palette's engine owns its input and
+   listbox (those items reach search-field and dropdown-menu slots).
+   theme.css is not ported: its colours map to tokens. */
+
+/* The panel: 500 by 356 at most, 8px padding, the palette filling it. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"] {
+  width: min(90vw, 500px);
+  max-width: min(90vw, 500px, 100%);
+  height: min(90vh, 356px);
+  max-height: 90dvh;
+  padding: calc(var(--spacing) * 2);
+  box-sizing: border-box;
+  gap: 0;
+  overflow: hidden;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"]:is([open], :not(dialog)) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--popover-foreground);
+}
+/* React Aria zooms the field and the menu by 1.125. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command"] > :is([data-slot="command-input-wrapper"], [data-slot="command-list"]) {
+  zoom: 1.125;
+}
+
+/* The search row: React Aria's SearchField, a pill with the icon over its start. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"] {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: auto;
+  min-height: calc(var(--spacing) * 8);
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"]:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-search-icon"] {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(var(--spacing) * 2);
+  translate: 0 -50%;
+  display: flex;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-search-icon"] svg {
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-input"] {
+  width: 100%;
+  height: auto;
+  min-height: calc(var(--spacing) * 8);
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 8);
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: var(--foreground);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-input"]::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* The list: React Aria's Menu, filling what the field leaves. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-list"] {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-empty"] {
+  padding: calc(var(--spacing) * 6) 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-group"] {
+  padding: 0;
+  color: var(--popover-foreground);
+}
+
+/* Rows: 12px inline padding, a 4px inset, a filled primary row for the highlight. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] {
+  @apply mx-1 gap-2 rounded-sm px-3 py-1.5 text-sm text-popover-foreground;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: currentColor;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-highlighted] {
+  @apply bg-primary text-primary-foreground;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"]:active:not([data-highlighted]) {
+  @apply bg-foreground/7;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-disabled] {
+  @apply bg-transparent text-muted-foreground/60 opacity-100;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:first-of-type {
+  margin-top: var(--spacing);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:last-of-type {
+  margin-bottom: var(--spacing);
+}
+
+/* Shortcuts: a small key cap at the row's end. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-shortcut"] {
+  @apply ms-auto rounded-sm bg-foreground/7 px-1 text-xs tracking-normal;
+  color: inherit;
+  border: 0.5px solid color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-highlighted] > [data-slot="command-shortcut"] {
+  @apply bg-primary-foreground/10;
+  border-color: color-mix(in oklab, var(--primary-foreground) 20%, transparent);
+}
+
+/* Section headers: full width, small and bold, on a muted band between hairlines. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-group-heading"] {
+  @apply mx-0 bg-muted px-3 py-1 text-xs font-semibold text-popover-foreground select-none;
+  border-block: 0.5px solid var(--border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -4px 8px color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+.dark .react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-group-heading"] {
+  box-shadow: inset 0 4px 8px color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+/* Separators: a hairline inset 8px. */
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-separator"] {
+  height: auto;
+  margin: var(--spacing) calc(var(--spacing) * 2);
+  background: transparent;
+  border-top: 0.5px solid var(--border);
+}
+

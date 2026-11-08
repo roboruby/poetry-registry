@@ -1,0 +1,38 @@
+<%
+  photos = [
+    { value: "lake", title: "Mountain lake", description: "Pietro De Grandi", alt: "A lake below pine-covered mountains",
+      src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&q=80" },
+    { value: "valley", title: "Misty valley", description: "Kalen Emsley", alt: "A misty valley at dawn",
+      src: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=80" },
+    { value: "concert", title: "Concert lights", description: "Vishnu R Nair", alt: "A crowd under stage lights",
+      src: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&q=80" },
+    { value: "stars", title: "Night sky over the ridge", description: "Ryan Hutton", alt: "Stars over a ridge",
+      src: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&q=80" }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col gap-8">
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Photos (multiple)</span>
+    <%= react_aria_css_gridlist(label: "Photos", selection_mode: :multiple, selected: ["valley", "stars"], name: "photos", items: photos) %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Single selection, small, with a disabled card</span>
+    <%= react_aria_css_gridlist(label: "Cover photo", selection_mode: :single, selected: ["lake"], size: :small,
+          items: photos.first(3).map.with_index { |p, i| i == 2 ? p.merge(disabled: true) : p }) %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Sections, loading more</span>
+    <%= react_aria_css_gridlist(label: "Albums", selection_mode: :multiple, selected: ["concert"], size: :small, loading: true, items: [
+          { section: "Landscapes", items: photos.values_at(0, 1) },
+          { section: "Events", items: photos.values_at(2) }
+        ]) %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Stack</span>
+    <%= react_aria_css_gridlist(label: "Stacked photos", layout: :stack, items: photos.first(2)) %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Empty</span>
+    <%= react_aria_css_gridlist(label: "Search results", items: [], empty_text: "No photos found.") %>
+  </div>
+</div>

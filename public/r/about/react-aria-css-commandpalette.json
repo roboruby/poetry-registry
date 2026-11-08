@@ -1,0 +1,35 @@
+{
+  "name": "react-aria-css-commandpalette",
+  "type": "registry:style",
+  "title": "React Aria CommandPalette",
+  "description": "A restyle of Poetry's command dialog after React Aria's CSS CommandPalette, a fixed 500 by 356 modal holding a pill search field over a menu with a filled focus row, at 1.125 zoom.",
+  "registryDependencies": [
+    "react-aria-css-modal",
+    "react-aria-css-searchfield",
+    "react-aria-css-menu",
+    "command-dialog"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "53b9f79dd94a",
+    "javascript": "none",
+    "source": {
+      "registry": "@react-aria",
+      "item": "css-commandpalette",
+      "url": "https://react-aria.adobe.com/registry/css-commandpalette.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "restyles": "command-dialog",
+    "screenshot": {
+      "path": "screenshots/react-aria-css-commandpalette.webp",
+      "width": 2304,
+      "height": 1088
+    },
+    "demo": "<% commands = [\n  [\"new-file\", \"Create new file…\"], [\"new-folder\", \"Create new folder…\"],\n  [\"assign\", \"Assign to…\"], [\"assign-me\", \"Assign to me\"],\n  [\"status\", \"Change status…\"], [\"priority\", \"Change priority…\"],\n  [\"label-add\", \"Add label…\"], [\"label-remove\", \"Remove label…\"]\n] %>\n<div class=\"react-aria-css-modal react-aria-css-commandpalette w-full min-w-0 flex flex-col gap-6 items-start\">\n  <%# The trigger (or Cmd+J, Ctrl+J elsewhere) opens the real, restyled palette. %>\n  <div class=\"flex flex-wrap items-center gap-3\">\n    <%= poetry_command_dialog(hotkey: \"meta+j\", placeholder: \"Search commands\", list_label: \"Commands\") do |palette| %>\n      <% palette.with_trigger(variant: :outline) { \"Open Command Palette\" } %>\n      <% palette.with_empty { \"No results found.\" } %>\n      <% commands.each do |value, label| %>\n        <% palette.with_item(value: value) { label } %>\n      <% end %>\n    <% end %>\n    <%= element_tag(:span, \"or press ⌘J\", class: \"text-sm text-muted-foreground\") %>\n  </div>\n\n  <%# A native modal opens only from script, so this shows the open state in place: the overlay and the restyled panel. %>\n  <div class=\"w-full min-w-0 rounded-lg bg-black/50 px-2 py-10 flex justify-center\">\n    <div data-slot=\"command-dialog\" class=\"w-full min-w-0 flex justify-center\">\n      <div data-slot=\"dialog-content\">\n        <%= poetry_command(id: \"react-aria-commandpalette-preview\", \"aria-label\": \"Search commands\", placeholder: \"Search commands\", list_label: \"Commands\", value: \"assign\") do |command| %>\n          <% command.with_empty { \"No results found.\" } %>\n          <% commands.each do |value, label| %>\n            <% command.with_item(value: value) { label } %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_command_dialog. Put the classes react-aria-css-modal and react-aria-css-commandpalette on an ancestor of the palette (body for the whole app): the modal item draws the overlay, frame and springy entry, this one sizes the panel to min(90vw, 500px) by min(90vh, 356px) and turns the input row into React Aria's pill SearchField and the list into its Menu (filled primary focus row, full-width section headers from with_group headings, key-cap shortcuts). React Aria's palette opens on Cmd+J (Ctrl+J elsewhere): pass hotkey: \"meta+j\". Pass with_empty { \"No results found.\" } for the original's empty text. Slots, filtering and keyboard stay Poetry's."
+}

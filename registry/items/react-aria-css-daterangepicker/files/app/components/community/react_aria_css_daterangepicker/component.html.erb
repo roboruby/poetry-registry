@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="react-aria-css-form react-aria-css-datefield">
+    <%= render(Poetry::Ui::Field::Component.new(id: group_id, group: true, label_text: label, hint: description, error: error_message)) do |field| %>
+      <%= render(Poetry::Ui::Popover::Component.new(**popover_options)) do |popover| %>
+        <% popover.with_anchor do %>
+          <%= element_tag(:div, **group_attributes(field)) do %>
+            <div data-slot="react-aria-css-daterangepicker-fields" class="<%= css(:fields) %>">
+              <%= render Poetry::Ui::DateField::Component.new(**date_field_options(:start)) %>
+              <span aria-hidden="true" class="<%= css(:dash) %>">–</span>
+              <%= render Poetry::Ui::DateField::Component.new(**date_field_options(:end)) %>
+            </div>
+          <% end %>
+        <% end %>
+        <% popover.with_trigger(**trigger_options) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:button_icon)) %>
+        <% end %>
+        <%= render Poetry::Ui::Calendar::Component.new(**calendar_options) %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

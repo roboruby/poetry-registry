@@ -1,0 +1,29 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if entries.empty? %>
+    <div class="<%= css(:empty) %>"><%= empty_text %></div>
+  <% end %>
+  <% entries.each_with_index do |entry, index| %>
+    <% if section?(entry) %>
+      <%= tag.section(role: "rowgroup", "aria-labelledby": header_id(index), data: { slot: "react-aria-css-gridlist-section" }, class: css(:section)) do %>
+        <%= tag.header(entry[:section], id: header_id(index), data: { slot: "react-aria-css-gridlist-header" }, class: css(:header)) %>
+        <%= safe_join(section_items(entry).map { |item| item_tag(item) }) %>
+      <% end %>
+    <% else %>
+      <%= item_tag(entry) %>
+    <% end %>
+  <% end %>
+  <% if loading %>
+    <div role="row" aria-disabled="true" data-slot="react-aria-css-gridlist-loader" class="<%= css(:loader) %>">
+      <div role="gridcell">
+        <%= render Community::ReactAriaCssProgresscircle::Component.new(indeterminate: true, label: "Loading more...") %>
+      </div>
+    </div>
+  <% end %>
+  <% if name.present? %>
+    <span data-slot="react-aria-css-gridlist-fields" hidden>
+      <% selected_values.each do |value| %>
+        <%= hidden_field_tag(field_name, value, id: nil) %>
+      <% end %>
+    </span>
+  <% end %>
+<% end %>

@@ -1,0 +1,105 @@
+name: react-aria-css-progressbar
+type: registry:style
+title: React Aria ProgressBar
+description: A restyle of Poetry's progress after React Aria's CSS ProgressBar, label and value over a rounded inset track with a glossy striped fill.
+restyles: progress
+registryDependencies:
+  - react-aria-css-form
+  - react-aria-css-checkboxgroup
+docs: >-
+  Wrap poetry_progress in an element with the react-aria-css-progressbar class
+  (alongside react-aria-css-form for the label measure). The label sits left,
+  the percent right, over a 250px rounded track whose fill carries React
+  Aria's specular highlight and a slow scrolling sheen. Set
+  --react-aria-css-progressbar-tint on the wrapper to change the fill colour
+  (a chart token by default). Markup and options stay Poetry's; Poetry's
+  progress is determinate only.
+css: |
+  /* Adapted from React Aria's CSS ProgressBar (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_progress through
+     its data-slot seam, scoped to .react-aria-css-progressbar. */
+  .react-aria-css-progressbar {
+    --react-aria-css-progressbar-tint: var(--chart-3);
+  }
+  .react-aria-css-progressbar [data-slot="progress"] {
+    display: grid;
+    grid-template-areas: "label value" "bar bar";
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    width: 250px;
+    max-width: 100%;
+    color: var(--foreground);
+    font-size: 0.875rem;
+  }
+  .react-aria-css-progressbar [data-slot="progress-label"] {
+    grid-area: label;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+  .react-aria-css-progressbar [data-slot="progress-value"] {
+    grid-area: value;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--foreground);
+  }
+  .react-aria-css-progressbar [data-slot="progress-track"] {
+    grid-area: bar;
+    align-items: flex-start;
+    height: calc(var(--spacing) * 2 + 2px);
+    border-radius: 9999px;
+    overflow: clip;
+    border: 0;
+    background-color: var(--muted);
+    box-shadow:
+      inset 0 0 0 0.5px var(--border),
+      inset 0 1px 3px rgb(0 0 0 / 0.15);
+    forced-color-adjust: none;
+  }
+  .react-aria-css-progressbar [data-slot="progress-indicator"] {
+    height: calc(100% - 2px);
+    margin: 1px 0 0 1px;
+    max-width: calc(100% - 2px);
+    border-radius: inherit;
+    background-color: var(--react-aria-css-progressbar-tint);
+    background-image: linear-gradient(
+      to right,
+      color-mix(in oklch, var(--react-aria-css-progressbar-tint) 85%, black) 0px,
+      color-mix(in oklch, var(--react-aria-css-progressbar-tint) 85%, white) 20px,
+      color-mix(in oklch, var(--react-aria-css-progressbar-tint) 85%, black) 40px
+    );
+    background-size: 40px 100%;
+    animation: community-react-aria-css-progressbar-fill 1s infinite linear;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 2px 2px rgb(255 255 255 / 0.2),
+      0 1px 0 color-mix(in oklch, var(--react-aria-css-progressbar-tint) 70%, black),
+      0 0 0 1px color-mix(in oklch, var(--react-aria-css-progressbar-tint) 60%, black);
+  }
+  .react-aria-css-progressbar [data-slot="progress-indicator"][style*="width: 0.0%"] {
+    visibility: hidden;
+  }
+  @keyframes community-react-aria-css-progressbar-fill {
+    from { background-position-x: 0; }
+    to { background-position-x: -40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-css-progressbar [data-slot="progress-indicator"] {
+      animation: none;
+      background-image: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .react-aria-css-progressbar [data-slot="progress-indicator"] {
+      background-image: none;
+      background-color: Highlight;
+      box-shadow: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-progressbar
+  url: https://react-aria.adobe.com/registry/css-progressbar.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
