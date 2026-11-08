@@ -1,0 +1,40 @@
+<%
+  tool_flow = <<~MERMAID
+    flowchart TD
+      U[User asks for the weather in Lisbon] --> M{Model needs a tool?}
+      M -->|yes| T[Call get_weather city=Lisbon]
+      T --> R[Tool returns 21°C, clear]
+      R --> M
+      M -->|no| A[Stream the answer]
+  MERMAID
+
+  tool_sequence = <<~MERMAID
+    sequenceDiagram
+      participant U as User
+      participant A as Rails app
+      participant M as Model
+      participant T as get_weather
+      U->>A: What's the weather in Lisbon?
+      A->>M: messages + tools
+      M-->>A: tool-call get_weather(city: Lisbon)
+      A->>T: run
+      T-->>A: 21°C, clear
+      A->>M: tool result
+      M-->>A: It's 21°C and clear in Lisbon.
+      A-->>U: Turbo Stream the reply
+  MERMAID
+
+  # A host loads parts from a JSON column, so the streaming one arrives with string keys.
+  streaming_part = JSON.parse('{"id": "p3", "type": "text", "text": "flowchart LR\n  Q[Question] --> S[Search"}').with_indifferent_access
+%>
+<div class="flex w-full min-w-0 flex-col gap-6">
+  <% [["Tool-call flow", tool_flow, false], ["Tool-call sequence", tool_sequence, false], ["Still streaming", streaming_part[:text], true]].each do |title, code, streaming| %>
+    <div class="w-full min-w-0 rounded-lg border">
+      <div class="flex items-center justify-between rounded-t-lg border-b px-4 py-2 text-xs text-muted-foreground">
+        <span>mermaid</span>
+        <span><%= title %></span>
+      </div>
+      <%= assistant_ui_elements_mermaid_diagram(code:, streaming:) %>
+    </div>
+  <% end %>
+</div>

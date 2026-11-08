@@ -1,0 +1,29 @@
+<%
+  # A lambda, so each selector renders its own marks: one rendered Gemini mark
+  # reused in two selectors repeats its gradient id, and the copy in the closed
+  # selector's hidden list blanks the visible one.
+  models = -> { [
+    { id: "claude-opus-4-5", name: "Claude Opus 4.5", description: "Most capable for complex work",
+      icon: assistant_ui_logos(provider: :claude, class: "size-4"), efforts: true, keywords: %w[anthropic] },
+    { id: "claude-haiku-4-5", name: "Claude Haiku 4.5", description: "Fastest for quick answers",
+      icon: assistant_ui_logos(provider: :claude, class: "size-4"), keywords: %w[anthropic] },
+    { id: "gpt-5", name: "GPT-5", description: "Flagship reasoning model",
+      icon: assistant_ui_logos(provider: :openai, class: "size-4"), efforts: true, keywords: %w[openai] },
+    { id: "gemini-2-5-pro", name: "Gemini 2.5 Pro", description: "Long context, multimodal",
+      icon: assistant_ui_logos(provider: :gemini, class: "size-4"), disabled: true, keywords: %w[google] }
+  ] }
+  # As a host loads them from a JSON column: string keys, a lucide icon name.
+  json_models = JSON.parse(<<~JSON)
+    [
+      {"id": "gpt-5-mini", "name": "GPT-5 mini", "description": "Cheaper, still reasons", "icon": "bot", "efforts": true},
+      {"id": "gemini-2-5-flash", "name": "Gemini 2.5 Flash", "description": "Fast and affordable", "icon": "zap"}
+    ]
+  JSON
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-6 pb-80">
+  <div class="flex flex-wrap items-center gap-3">
+    <%= assistant_ui_elements_model_selector(models: json_models, value: "gemini-2-5-flash", variant: :ghost, size: :sm) %>
+    <%= assistant_ui_elements_model_selector(models: models.call, value: "gpt-5", effort: "high", variant: :muted) %>
+  </div>
+  <%= assistant_ui_elements_model_selector(models: models.call, effort: "medium", searchable: true, open: true) %>
+</div>

@@ -1,0 +1,145 @@
+{
+  "name": "assistant-ui-elements-model-selector",
+  "type": "registry:component",
+  "title": "Model Selector",
+  "description": "A composer's model picker, a trigger over a popover list of models with marks, descriptions, an optional search and a Thinking row of effort levels.",
+  "registryDependencies": [
+    "assistant-ui-logos",
+    "command",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "94bac79adcdd",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-model-selector",
+      "url": "https://r.assistant-ui.com/elements-model-selector.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-model-selector.webp",
+      "width": 1344,
+      "height": 928
+    },
+    "demo": "<%\n  # A lambda, so each selector renders its own marks: one rendered Gemini mark\n  # reused in two selectors repeats its gradient id, and the copy in the closed\n  # selector's hidden list blanks the visible one.\n  models = -> { [\n    { id: \"claude-opus-4-5\", name: \"Claude Opus 4.5\", description: \"Most capable for complex work\",\n      icon: assistant_ui_logos(provider: :claude, class: \"size-4\"), efforts: true, keywords: %w[anthropic] },\n    { id: \"claude-haiku-4-5\", name: \"Claude Haiku 4.5\", description: \"Fastest for quick answers\",\n      icon: assistant_ui_logos(provider: :claude, class: \"size-4\"), keywords: %w[anthropic] },\n    { id: \"gpt-5\", name: \"GPT-5\", description: \"Flagship reasoning model\",\n      icon: assistant_ui_logos(provider: :openai, class: \"size-4\"), efforts: true, keywords: %w[openai] },\n    { id: \"gemini-2-5-pro\", name: \"Gemini 2.5 Pro\", description: \"Long context, multimodal\",\n      icon: assistant_ui_logos(provider: :gemini, class: \"size-4\"), disabled: true, keywords: %w[google] }\n  ] }\n  # As a host loads them from a JSON column: string keys, a lucide icon name.\n  json_models = JSON.parse(<<~JSON)\n    [\n      {\"id\": \"gpt-5-mini\", \"name\": \"GPT-5 mini\", \"description\": \"Cheaper, still reasons\", \"icon\": \"bot\", \"efforts\": true},\n      {\"id\": \"gemini-2-5-flash\", \"name\": \"Gemini 2.5 Flash\", \"description\": \"Fast and affordable\", \"icon\": \"zap\"}\n    ]\n  JSON\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6 pb-80\">\n  <div class=\"flex flex-wrap items-center gap-3\">\n    <%= assistant_ui_elements_model_selector(models: json_models, value: \"gemini-2-5-flash\", variant: :ghost, size: :sm) %>\n    <%= assistant_ui_elements_model_selector(models: models.call, value: \"gpt-5\", effort: \"high\", variant: :muted) %>\n  </div>\n  <%= assistant_ui_elements_model_selector(models: models.call, effort: \"medium\", searchable: true, open: true) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_model_selector",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start",
+          "description": "The panel's alignment to the trigger: start, center or end."
+        },
+        {
+          "name": "effort",
+          "type": "string",
+          "description": "The chosen effort id (low, medium, high or a custom one); kept across models."
+        },
+        {
+          "name": "effort_name",
+          "type": "string",
+          "default": "effort",
+          "description": "The hidden effort input's name."
+        },
+        {
+          "name": "models",
+          "type": null,
+          "default": [],
+          "description": "The models offered: hashes {id:, name:, description:, icon:, disabled:, keywords:, efforts:}."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "model",
+          "description": "The hidden model input's name."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the panel open."
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a search box over the model list."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "sm",
+            "lg"
+          ],
+          "default": "default",
+          "description": "The trigger's size: default, sm or lg."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "When given, every change submits a form with both inputs to this URL."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen model's id; the first model when absent."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "ghost",
+            "muted"
+          ],
+          "default": "outline",
+          "description": "The trigger's look: outline, ghost or muted."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "models: is a list of hashes {id:, name:, description:, icon:, disabled:, keywords:, efforts:} (string keys work); efforts: true means Low/Med/High, or pass a list of {id:, name:}.",
+        "icon: is a lucide name or html-safe markup such as assistant_ui_logos(provider: :claude, class: \"size-4\").",
+        "Render it inside the composer form: the hidden inputs name: (\"model\") and effort_name: (\"effort\") carry the choice. Pass url: instead to post every change to that route on its own."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_model_selector/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_model_selector/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_selector/component.rb",
+      "target": "app/components/community/assistant_ui_elements_model_selector/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_selector/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_model_selector/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_selector/style.rb",
+      "target": "app/components/community/assistant_ui_elements_model_selector/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_model_selector_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_model_selector_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_model_selector_controller.js; poetry:add adds it to config/controllers_manifest.json. Pass models: as hashes {id:, name:, description:, icon:, disabled:, keywords:, efforts:} (string keys work, as JSON.parse returns them); efforts: true offers Low/Med/High, or pass a list of {id:, name:}. icon: is a lucide name or html-safe markup such as assistant_ui_logos(provider: :claude, class: \"size-4\"). value: picks the model (the first by default) and effort: the level, which stays picked across models without efforts. Render it inside the composer form and the hidden inputs name: (\"model\") and effort_name: (\"effort\") carry the choice; or pass url: and every change posts both to that route. searchable: adds a search box, variant: (:outline, :ghost, :muted) and size: (:default, :sm, :lg) style the trigger, align: places the panel, open: renders it open. Render markup icons afresh for each selector on a page: one rendered Gemini mark reused in two selectors repeats its gradient id and can blank the visible copy."
+}

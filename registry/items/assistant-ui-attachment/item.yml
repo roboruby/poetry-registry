@@ -1,0 +1,76 @@
+name: assistant-ui-attachment
+type: registry:component
+title: Attachment
+description: The attachment tiles of a chat message or composer, with upload and error states, a name tooltip, an image preview dialog, a remove button and the add-attachment button.
+registryDependencies:
+  - assistant-ui-tooltip-icon-button
+docs: >-
+  Pass attachments: (an array of {id:, type: "image" | "document" | "file",
+  name:, content_type:, src:, status: "running" | "complete" | "error",
+  error:} hashes, string keys welcome) and source: :message for the
+  end-aligned row on a sent user message or source: :composer for the
+  composer's scrolling row. An image with src: opens a full-size preview; a
+  running tile shows a spinner, an error tile an alert, a destructive ring and
+  the error (or "Upload failed") in its tooltip. In the composer, remove_url:
+  adds a remove button per tile, a DELETE form with attachment_id. Each tile
+  with an id: carries the DOM id attachment_<id> and data-status, so a Turbo
+  Stream can replace it when the upload finishes.
+  assistant_ui_attachment(piece: :add, input_id: "files") is the add button;
+  it clicks the host's own file input. Includes a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_attachment_controller.js
+  (identifier community--assistant-ui-attachment) for that click.
+css: |
+  /* Adapted from assistant-ui's attachment (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-attachment-tile {
+    border-radius: calc(var(--composer-radius, 1rem) - var(--composer-padding, 8px));
+  }
+  [data-slot="assistant-ui-attachment"][data-source="message"] > [data-slot="assistant-ui-attachment-item"][data-type="image"]:only-child .community-assistant-ui-attachment-tile {
+    width: 6rem;
+    height: 6rem;
+  }
+  .community-assistant-ui-attachment-dialog > [data-slot="dialog-header"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .community-assistant-ui-attachment-dialog > [data-slot="dialog-close"] {
+    z-index: 1;
+    border-radius: 9999px;
+    padding: 0.25rem;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    box-shadow: none;
+    background-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    color: var(--background);
+  }
+  .community-assistant-ui-attachment-dialog > [data-slot="dialog-close"]:hover {
+    background-color: color-mix(in oklab, var(--foreground) 80%, transparent);
+    color: var(--background);
+  }
+  .community-assistant-ui-attachment-dialog[data-open] [data-slot="assistant-ui-attachment-preview"] {
+    animation: community-assistant-ui-attachment-fade-in 300ms ease both;
+  }
+  @keyframes community-assistant-ui-attachment-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-attachment-dialog[data-open] [data-slot="assistant-ui-attachment-preview"] {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: attachment
+  url: https://r.assistant-ui.com/attachment.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

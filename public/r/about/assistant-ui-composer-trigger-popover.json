@@ -1,0 +1,157 @@
+{
+  "name": "assistant-ui-composer-trigger-popover",
+  "type": "registry:component",
+  "title": "Composer Trigger Popover",
+  "description": "A picker that opens above the composer when a trigger character is typed, for / commands and @ mentions, listing categories and then their items filtered by what follows the trigger.",
+  "registryDependencies": [
+    "icon",
+    "textarea"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4d2651488d70",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "composer-trigger-popover",
+      "url": "https://r.assistant-ui.com/composer-trigger-popover.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-composer-trigger-popover.webp",
+      "width": 1344,
+      "height": 1136
+    },
+    "demo": "<%\n  commands = [\n    { id: \"writing\", label: \"Writing\", items: [\n      { id: \"summarize\", type: \"command\", label: \"Summarize\", description: \"Condense the thread into key points\", icon: \"summarize\" },\n      { id: \"translate\", type: \"command\", label: \"Translate\", description: \"Rewrite the reply in another language\", icon: \"translate\" },\n      { id: \"tone\", type: \"command\", label: \"Change tone\", description: \"Make it friendlier or more formal\", icon: \"tone\" }\n    ] },\n    { id: \"code\", label: \"Code\", items: [\n      { id: \"explain\", type: \"command\", label: \"Explain\", description: \"Walk through a snippet line by line\", icon: \"explain\" },\n      { id: \"test\", type: \"command\", label: \"Write tests\", description: \"Minitest cases for the selection\", icon: \"test\" }\n    ] },\n    { id: \"research\", label: \"Research\", items: [\n      { id: \"search\", type: \"command\", label: \"Search the web\", description: \"Find sources and cite them\", icon: \"search\" }\n    ] }\n  ]\n  # As a host loads them from a JSON column: string keys.\n  people = JSON.parse(<<~JSON)\n    [{\"id\": \"people\", \"label\": \"People\", \"items\": [\n      {\"id\": \"u_ada\", \"type\": \"mention\", \"label\": \"Ada Lovelace\", \"description\": \"ada@example.com\"},\n      {\"id\": \"u_grace\", \"type\": \"mention\", \"label\": \"Grace Hopper\", \"description\": \"grace@example.com\"},\n      {\"id\": \"Matz\", \"type\": \"mention\", \"label\": \"Matz\", \"description\": \"Creator of Ruby\"}\n    ]},\n    {\"id\": \"files\", \"label\": \"Files\", \"items\": []}]\n  JSON\n  icons = { \"writing\" => \"pen-line\", \"code\" => \"code\", \"research\" => \"globe\", \"people\" => \"users\", \"files\" => \"file-text\",\n            \"summarize\" => \"list\", \"translate\" => \"languages\", \"tone\" => \"smile\", \"explain\" => \"message-circle\",\n            \"test\" => \"flask-conical\", \"search\" => \"search\" }\n%>\n<div class=\"flex w-full min-w-0 max-w-[340px] flex-col gap-6\">\n  <div class=\"pt-36\"><div class=\"relative\">\n    <%= poetry_textarea(id: \"demo-composer-commands\", name: \"message\", rows: 2, placeholder: \"Type / for commands\", \"aria-label\": \"Message\") %>\n    <%= assistant_ui_composer_trigger_popover(for: \"demo-composer-commands\", categories: commands, icon_map: icons, open: true) %>\n  </div></div>\n  <div class=\"pt-56\"><div class=\"relative\">\n    <%= poetry_textarea(id: \"demo-composer-mentions\", name: \"message\", rows: 2, placeholder: \"Type @ to mention someone\", \"aria-label\": \"Message\") %>\n    <%= assistant_ui_composer_trigger_popover(for: \"demo-composer-mentions\", trigger: \"@\", categories: people, icon_map: icons,\n                                              fallback_icon: :user, open: true, open_category: \"people\",\n                                              mode: :action, action_url: \"/mentions\", remove_on_execute: false) %>\n  </div></div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_composer_trigger_popover",
+      "options": [
+        {
+          "name": "action_url",
+          "type": "string",
+          "description": "Where a chosen item posts in action mode, as item_id and item_type."
+        },
+        {
+          "name": "back_label",
+          "type": "string",
+          "default": "Back",
+          "description": "The back button's label."
+        },
+        {
+          "name": "categories",
+          "type": null,
+          "default": [],
+          "description": "An array of {id:, label:, items: [{id:, type:, label:, description:, icon:}]} hashes."
+        },
+        {
+          "name": "empty_categories_label",
+          "type": "string",
+          "default": "No items available",
+          "description": "Shown when there are no categories."
+        },
+        {
+          "name": "empty_items_label",
+          "type": "string",
+          "default": "No matching items",
+          "description": "Shown when no item matches."
+        },
+        {
+          "name": "fallback_icon",
+          "type": "symbol",
+          "default": "sparkles",
+          "description": "The lucide icon when icon_map has no entry."
+        },
+        {
+          "name": "for",
+          "type": "string",
+          "required": true,
+          "description": "The id of the composer textarea the popover binds to."
+        },
+        {
+          "name": "icon_map",
+          "type": null,
+          "default": {},
+          "description": "Category id or item icon key to a lucide icon name."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "The host is still fetching items."
+        },
+        {
+          "name": "loading_label",
+          "type": "string",
+          "default": "Loading…",
+          "description": "Shown in an empty item list while loading: is true."
+        },
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "directive",
+            "action"
+          ],
+          "default": "directive",
+          "description": "directive writes the item into the textarea; action posts it to action_url:."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the popover open (a saved page has no typing)."
+        },
+        {
+          "name": "open_category",
+          "type": "string",
+          "description": "With open:, the category whose items show instead of the categories."
+        },
+        {
+          "name": "remove_on_execute",
+          "type": "boolean",
+          "default": false,
+          "description": "In action mode, strip the trigger text instead of leaving the directive."
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "default": "/",
+          "description": "The character that opens the popover."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render it inside a relative wrapper beside the textarea whose id is for:; it opens above that textarea.",
+        "categories: is an array of {id:, label:, items: [{id:, type:, label:, description:, icon:}]} hashes, string or symbol keys.",
+        "mode: :action posts item_id and item_type to action_url:; mode: :directive writes :type[label]{name=id} into the textarea."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_composer_trigger_popover/component.html.erb",
+      "target": "app/components/community/assistant_ui_composer_trigger_popover/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_composer_trigger_popover/component.rb",
+      "target": "app/components/community/assistant_ui_composer_trigger_popover/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_composer_trigger_popover/preview.rb",
+      "target": "app/components/community/assistant_ui_composer_trigger_popover/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_composer_trigger_popover/style.rb",
+      "target": "app/components/community/assistant_ui_composer_trigger_popover/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_composer_trigger_popover_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_composer_trigger_popover_controller.js"
+    }
+  ],
+  "docs": "Wrap the composer textarea and the popover in a relative element and pass the textarea's id as for:. categories: is an array of {id:, label:, items: [{id:, type:, label:, description:, icon:}]} hashes (string or symbol keys); icon_map: maps a category id or an item's icon key to a lucide name, with fallback_icon: (sparkles) for the rest. In the default directive mode a chosen item replaces the trigger text with `:type[label]{name=id} ` (the braces only when id differs from label), which the host parses on submit. mode: :action posts item_id and item_type to action_url: through a form_with, and remove_on_execute: true strips the trigger text instead of leaving the directive. open: (and open_category:) server-render it open. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_composer_trigger_popover_controller.js (identifier community--assistant-ui-composer-trigger-popover) that opens, filters and drives it from the keyboard and dispatches :inserted and :execute with {id, type, label}; poetry:add adds it to the controllers manifest."
+}

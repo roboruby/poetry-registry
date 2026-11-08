@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes(data: { media: media })) do %>
+  <% if audio? %>
+    <div class="<%= css(:audio) %>">
+      <% if artwork.present? %><%= element_tag(:img, "", src: artwork, alt: "", class: css(:artwork)) %><% end %>
+      <%= button_tag(type: :button, "aria-label": play_label, class: css(:toggle), data: { slot: "assistant-ui-elements-media-player-toggle" }, **stimulus_attributes_for(:toggle)) do %>
+        <%= element_tag(:span, **stimulus_attributes_for(:play_icon)) { render Poetry::Ui::Icon::Component.new(name: :play, class: "ml-0.5 size-4", "aria-hidden": true) } %>
+        <%= element_tag(:span, hidden: true, **stimulus_attributes_for(:pause_icon)) { render Poetry::Ui::Icon::Component.new(name: :pause, class: "size-4", "aria-hidden": true) } %>
+      <% end %>
+      <div class="<%= css(:body) %>">
+        <span class="<%= css(:title) %>"><%= display_title %></span>
+        <%= element_tag(:input, type: "range", min: 0, max: seconds || 0, step: 0.1, value: 0, "aria-label": "Seek",
+                      "aria-valuetext": "0:00 of #{length_label}", class: css(:seek),
+                      data: { slot: "assistant-ui-elements-media-player-seek" }, **stimulus_attributes_for(:seek)) %>
+      </div>
+      <%= element_tag(:span, "0:00 / #{length_label}", class: css(:time), data: { slot: "assistant-ui-elements-media-player-time" }, **stimulus_attributes_for(:time)) %>
+      <%= element_tag(:audio, "", src: src, preload: "metadata", class: "hidden", **stimulus_attributes_for(:audio)) %>
+      <%= element_tag(:span, "Can't play this audio", role: "alert", hidden: true, class: css(:error), **stimulus_attributes_for(:error)) %>
+    </div>
+  <% else %>
+    <div class="<%= css(:video) %>">
+      <div class="<%= class_names(css(:frame), ratio_class) %>" data-slot="assistant-ui-elements-media-player-frame">
+        <%= element_tag(:video, "", src: src, poster: poster.presence, controls: true, playsinline: true, preload: "metadata",
+                        "aria-label": title.presence || "Video",
+                        class: class_names(css(:media), ("h-full w-full object-contain" unless ratio == "auto")), **stimulus_attributes_for(:video)) %>
+      </div>
+      <%= element_tag(:div, hidden: !meta?, class: css(:meta), data: { slot: "assistant-ui-elements-media-player-meta" }, **stimulus_attributes_for(:meta)) do %>
+        <% if title.present? %><span class="<%= css(:meta_title) %>"><%= title %></span><% end %>
+        <%= element_tag(:span, seconds ? length_label : "", hidden: seconds.nil?, class: css(:length), **stimulus_attributes_for(:length)) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

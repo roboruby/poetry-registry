@@ -1,0 +1,71 @@
+{
+  "name": "assistant-ui-dot-matrix",
+  "type": "registry:component",
+  "title": "Dot Matrix",
+  "description": "A tiny 5x5 dot-matrix status indicator with 20 states that blink in patterns or hold a glyph.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "af537b125bb7",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "dot-matrix",
+      "url": "https://r.assistant-ui.com/dot-matrix.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-dot-matrix.webp",
+      "width": 1344,
+      "height": 1064
+    },
+    "demo": "<% states = Community::AssistantUiDotMatrix::Component.state_names %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"grid grid-cols-3 gap-x-3 gap-y-4 text-center\">\n    <% states.each do |name| %>\n      <div class=\"flex min-w-0 flex-col items-center gap-1.5\">\n        <%= assistant_ui_dot_matrix(state: name) %>\n        <span class=\"text-xs text-muted-foreground\"><%= name %></span>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"flex flex-wrap items-end gap-6\">\n    <% %w[loading success error recording].each do |name| %>\n      <div class=\"flex flex-col items-center gap-1.5\">\n        <%= assistant_ui_dot_matrix(state: name.to_sym, class: \"size-8\") %>\n        <span class=\"text-xs text-muted-foreground\"><%= name %></span>\n      </div>\n    <% end %>\n  </div>\n  <p class=\"flex items-center gap-2 text-sm\">\n    <%= assistant_ui_dot_matrix(state: :thinking, label: \"Assistant is thinking\") %>\n    Assistant is thinking\n  </p>\n</div>",
+    "component": {
+      "helper": "assistant_ui_dot_matrix",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Screen-reader text; the state name when omitted."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "default": "loading",
+          "description": "One of the 20 states, as a symbol or string; dashes and underscores both work."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "state: is one of the 20 names (idle loading thinking streaming searching syncing connecting waiting uploading downloading listening speaking recording success error warning info paused stopped offline); an unknown name raises.",
+        "Size it with a class (size-8); the dots take the surrounding text colour unless the state sets one (recording and error are destructive, success, warning and info follow the theme)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_dot_matrix/component.html.erb",
+      "target": "app/components/community/assistant_ui_dot_matrix/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_dot_matrix/component.rb",
+      "target": "app/components/community/assistant_ui_dot_matrix/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_dot_matrix/preview.rb",
+      "target": "app/components/community/assistant_ui_dot_matrix/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_dot_matrix/style.rb",
+      "target": "app/components/community/assistant_ui_dot_matrix/style.rb"
+    }
+  ],
+  "docs": "Render `assistant_ui_dot_matrix(state: :loading)`; the state is one of idle, loading, thinking, streaming, searching, syncing, connecting, waiting, uploading, downloading, listening, speaking, recording, success, error, warning, info, paused, stopped or offline, and an unknown one raises. `label:` sets the screen-reader text (the state name by default) and `class:` sizes it (size-4 by default). Change the state by replacing the element through a Turbo Stream and the dots cross-fade."
+}

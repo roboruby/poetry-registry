@@ -1,0 +1,39 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if streaming %>
+    <%= element_tag(:div, role: "status", "aria-label": label(:rendering, "Rendering diagram"), **element_attributes(:skeleton)) do %>
+      <span class="<%= css(:skeleton_box) %>"></span>
+      <span class="<%= css(:skeleton_line) %>"></span>
+      <span class="<%= css(:skeleton_box) %>"></span>
+      <span class="<%= css(:skeleton_line) %>"></span>
+      <span class="<%= css(:skeleton_box) %>"></span>
+    <% end %>
+  <% else %>
+    <%= element_tag(:div, **element_attributes(:fallback)) do %>
+      <pre class="<%= css(:code) %>"><%= source %></pre>
+      <%= element_tag(:p, label(:failed, "diagram could not be rendered"), hidden: true, **element_attributes(:message)) %>
+    <% end %>
+    <%= element_tag(:div, "", hidden: true, **element_attributes(:diagram)) %>
+    <%= element_tag(:button, type: "button", hidden: true, "aria-label": label(:expand, "Expand diagram"), **element_attributes(:trigger)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :"maximize-2", class: css(:trigger_icon)) %>
+    <% end %>
+    <%= element_tag(:dialog, "aria-label": label(:dialog, "Diagram"), **element_attributes(:overlay)) do %>
+      <%= element_tag(:div, **element_attributes(:viewport)) do %>
+        <%= element_tag(:div, "", **element_attributes(:zoom_content)) %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:toolbar)) do %>
+        <%= element_tag(:button, type: "button", "aria-label": label(:zoom_in, "Zoom in"), **element_attributes(:zoom_in, { "class" => css(:tool) })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:tool_icon)) %>
+        <% end %>
+        <%= element_tag(:button, type: "button", "aria-label": label(:zoom_out, "Zoom out"), **element_attributes(:zoom_out, { "class" => css(:tool) })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: css(:tool_icon)) %>
+        <% end %>
+        <%= element_tag(:button, type: "button", "aria-label": label(:reset, "Reset zoom"), **element_attributes(:reset, { "class" => css(:tool) })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"rotate-ccw", class: css(:tool_icon)) %>
+        <% end %>
+        <%= element_tag(:button, type: "button", "aria-label": label(:close, "Close"), **element_attributes(:close, { "class" => css(:tool) })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:tool_icon)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,57 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if url.present? %>
+    <%= form_with(url: url, method: :post, class: css(:form), data: { model_selector_form: true }) do %>
+      <%= hidden_inputs %>
+    <% end %>
+  <% else %>
+    <%= hidden_inputs %>
+  <% end %>
+  <%= render(Poetry::Ui::Popover::Component.new(align: align, side_offset: 6, open: open, label: "Select model", content_class: css(:content))) do |popover| %>
+    <% popover.with_trigger(compose: true) do |wiring| %>
+      <%= element_tag(:button, **trigger_attributes(wiring)) do %>
+        <% if selected_model %>
+          <span class="<%= css(:value) %>" data-slot="assistant-ui-elements-model-selector-value">
+            <%= element_tag(:span, icon_markup(selected_model[:icon]), class: css(:icon), hidden: selected_model[:icon].blank?, "data-model-selector-value-icon": true) %>
+            <%= element_tag(:span, selected_model[:name], class: css(:value_name), "data-model-selector-value-name": true) %>
+            <%= element_tag(:span, active_effort_name.to_s, class: css(:value_effort), hidden: active_effort_name.blank?, "data-model-selector-value-effort": true) %>
+          </span>
+        <% else %>
+          <span class="<%= css(:placeholder) %>" data-slot="assistant-ui-elements-model-selector-value">Select model</span>
+        <% end %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:chevron)) %>
+      <% end %>
+    <% end %>
+    <%= render(Poetry::Ui::Command::Component.new(placeholder: "Search models...", "aria-label": "Model", list_label: "Models", filter: searchable, value: selected_id, class: command_class)) do |command| %>
+      <% command.with_empty { "No models found." } %>
+      <% model_list.each do |model| %>
+        <% checked = model[:id].to_s == selected_id %>
+        <% command.with_item(value: model[:id].to_s, **item_options(model)) do %>
+          <% if model[:icon].present? %>
+            <%= element_tag(:span, icon_markup(model[:icon]), class: css(:item_icon), "data-model-selector-icon": true) %>
+          <% end %>
+          <span class="<%= css(:item_body) %>">
+            <span class="<%= css(:item_name) %>"><%= model[:name] %></span>
+            <% if model[:description].present? %>
+              <span class="<%= css(:item_description) %>"><%= model[:description] %></span>
+            <% end %>
+          </span>
+          <%= element_tag(:span, class: css(:check), hidden: !checked, "data-model-selector-check": true) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-4") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, class: css(:effort), hidden: efforts.empty?, "data-slot": "assistant-ui-elements-model-selector-effort", "data-model-selector-effort": true) do %>
+      <span class="<%= css(:effort_label) %>"><%= EFFORT_LABEL %></span>
+      <%= element_tag(:div, role: "radiogroup", "aria-label": EFFORT_LABEL, "aria-orientation": "horizontal", class: css(:effort_group), "data-model-selector-effort-group": true) do %>
+        <% efforts.each_with_index do |level, index| %>
+          <% on = level[:id] == active_effort %>
+          <%= element_tag(:button, level[:name], type: "button", role: "radio", class: css(:radio), "data-slot": "assistant-ui-elements-model-selector-effort-radio", "data-effort-id": level[:id],
+                          "aria-checked": on.to_s, "data-state": on ? "checked" : "unchecked",
+                          tabindex: (on || (active_effort.nil? && index.zero?)) ? 0 : -1) %>
+        <% end %>
+      <% end %>
+      <template data-model-selector-radio-template><%= element_tag(:button, "", type: "button", role: "radio", class: css(:radio), "data-slot": "assistant-ui-elements-model-selector-effort-radio", "aria-checked": "false", "data-state": "unchecked", tabindex: -1) %></template>
+    <% end %>
+  <% end %>
+<% end %>

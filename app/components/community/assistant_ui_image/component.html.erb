@@ -1,0 +1,63 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if running? %>
+    <%= element_tag(:div, **element_attributes(:generating)) do %>
+      <%= icon(:"loader-circle", :spinner) %>
+      <span class="<%= css(:sr_only) %>"><%= t("community.assistant_ui_image.generating", default: "Generating image…") %></span>
+    <% end %>
+  <% elsif filtered? %>
+    <%= element_tag(:div, **element_attributes(:filtered)) do %>
+      <%= icon(:"shield-alert", :muted_icon) %>
+      <p class="<%= css(:filtered_title) %>"><%= t("community.assistant_ui_image.filtered", default: "Image could not be generated") %></p>
+      <p class="<%= css(:filtered_reason) %>"><%= t("community.assistant_ui_image.filtered_reason", default: "The provider blocked this image.") %></p>
+    <% end %>
+  <% else %>
+    <%= element_tag(:div, **element_attributes(:trigger, { "role" => "button", "tabindex" => 0,
+          "aria-label" => t("community.assistant_ui_image.zoom", default: "Click to zoom image") })) do %>
+      <%= element_tag(:div, **element_attributes(:preview, { "class" => class_names(css(:preview), ratio_class), "data-state" => "loading" })) do %>
+        <%= element_tag(:div, **element_attributes(:loading)) do %><%= icon(:image, :loading_icon) %><% end %>
+        <%= element_tag(:img, **element_attributes(:image, { "src" => src, "alt" => alt, "class" => image_class })) %>
+        <%= element_tag(:div, **element_attributes(:error, { "class" => fixed_ratio? ? css(:error_fixed) : css(:error) })) do %><%= icon(:"image-off", :muted_icon) %><% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:dialog, **element_attributes(:zoom, { "aria-label" => t("community.assistant_ui_image.zoomed", default: "Zoomed image") })) do %>
+      <%= element_tag(:img, **element_attributes(:zoom_image, { "src" => src, "alt" => alt, "loading" => "eager" })) %>
+      <%= element_tag(:button, **element_attributes(:close, { "type" => "button",
+            "aria-label" => t("community.assistant_ui_image.close", default: "Close zoomed image") })) do %><%= icon(:x, :close_icon) %><% end %>
+    <% end %>
+  <% end %>
+  <% if filename && !filtered? %>
+    <%= element_tag(:span, filename, **element_attributes(:filename)) %>
+  <% end %>
+  <% if source_label && !running? && !filtered? %>
+    <%= element_tag(:div, **element_attributes(:source)) do %>
+      <% if source_icon_url %>
+        <%= element_tag(:img, **element_attributes(:source_icon, { "src" => source_icon_url, "alt" => "" })) %>
+      <% end %>
+      <%= element_tag(:span, source_label.first.upcase, **element_attributes(:source_fallback,
+            { "aria-hidden" => "true", "class" => source_icon_url ? css(:source_fallback_standby) : css(:source_fallback) })) %>
+      <% if source_href %>
+        <%= element_tag(:a, **element_attributes(:source_label, { "href" => source_href, "target" => "_blank", "rel" => "noopener noreferrer",
+              "class" => css(:source_link) })) do %><%= source_label %><span class="<%= css(:sr_only) %>"> <%= t("community.assistant_ui_image.new_tab", default: "(opens in a new tab)") %></span><% end %>
+      <% else %>
+        <%= element_tag(:span, source_label, **element_attributes(:source_label)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if actions && !running? && !filtered? %>
+    <%= element_tag(:div, **element_attributes(:actions)) do %>
+      <% if download_href %>
+        <%= element_tag(:a, **element_attributes(:download, { "href" => download_href, "download" => download_name, "rel" => "noopener",
+              "class" => css(:action), "aria-label" => t("community.assistant_ui_image.download", default: "Download image") })) do %><%= icon(:download, :action_icon) %><% end %>
+      <% end %>
+      <%= element_tag(:button, **element_attributes(:copy, { "type" => "button", "class" => css(:action),
+            "aria-label" => t("community.assistant_ui_image.copy", default: "Copy image") })) do %><%= icon(:copy, :action_icon) %><% end %>
+      <% if regenerate? %>
+        <%= form_with url: regenerate_url, method: :post, class: css(:regenerate) do %>
+          <%= hidden_field_tag :prompt, prompt, id: nil %>
+          <%= element_tag(:button, **element_attributes(:regenerate, { "type" => "submit", "class" => css(:action),
+                "aria-label" => t("community.assistant_ui_image.regenerate", default: "Regenerate image") })) do %><%= icon(:"refresh-cw", :regenerate_icon) %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

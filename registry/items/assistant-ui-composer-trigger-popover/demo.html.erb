@@ -1,0 +1,40 @@
+<%
+  commands = [
+    { id: "writing", label: "Writing", items: [
+      { id: "summarize", type: "command", label: "Summarize", description: "Condense the thread into key points", icon: "summarize" },
+      { id: "translate", type: "command", label: "Translate", description: "Rewrite the reply in another language", icon: "translate" },
+      { id: "tone", type: "command", label: "Change tone", description: "Make it friendlier or more formal", icon: "tone" }
+    ] },
+    { id: "code", label: "Code", items: [
+      { id: "explain", type: "command", label: "Explain", description: "Walk through a snippet line by line", icon: "explain" },
+      { id: "test", type: "command", label: "Write tests", description: "Minitest cases for the selection", icon: "test" }
+    ] },
+    { id: "research", label: "Research", items: [
+      { id: "search", type: "command", label: "Search the web", description: "Find sources and cite them", icon: "search" }
+    ] }
+  ]
+  # As a host loads them from a JSON column: string keys.
+  people = JSON.parse(<<~JSON)
+    [{"id": "people", "label": "People", "items": [
+      {"id": "u_ada", "type": "mention", "label": "Ada Lovelace", "description": "ada@example.com"},
+      {"id": "u_grace", "type": "mention", "label": "Grace Hopper", "description": "grace@example.com"},
+      {"id": "Matz", "type": "mention", "label": "Matz", "description": "Creator of Ruby"}
+    ]},
+    {"id": "files", "label": "Files", "items": []}]
+  JSON
+  icons = { "writing" => "pen-line", "code" => "code", "research" => "globe", "people" => "users", "files" => "file-text",
+            "summarize" => "list", "translate" => "languages", "tone" => "smile", "explain" => "message-circle",
+            "test" => "flask-conical", "search" => "search" }
+%>
+<div class="flex w-full min-w-0 max-w-[340px] flex-col gap-6">
+  <div class="pt-36"><div class="relative">
+    <%= poetry_textarea(id: "demo-composer-commands", name: "message", rows: 2, placeholder: "Type / for commands", "aria-label": "Message") %>
+    <%= assistant_ui_composer_trigger_popover(for: "demo-composer-commands", categories: commands, icon_map: icons, open: true) %>
+  </div></div>
+  <div class="pt-56"><div class="relative">
+    <%= poetry_textarea(id: "demo-composer-mentions", name: "message", rows: 2, placeholder: "Type @ to mention someone", "aria-label": "Message") %>
+    <%= assistant_ui_composer_trigger_popover(for: "demo-composer-mentions", trigger: "@", categories: people, icon_map: icons,
+                                              fallback_icon: :user, open: true, open_category: "people",
+                                              mode: :action, action_url: "/mentions", remove_on_execute: false) %>
+  </div></div>
+</div>

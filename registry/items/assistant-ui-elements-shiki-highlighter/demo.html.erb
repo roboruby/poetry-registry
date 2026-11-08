@@ -1,0 +1,31 @@
+<%
+  ruby_code = <<~RUBY
+    class Greeter
+      def greet(name)
+        puts "Hello, \#{name}! Welcome back to the assistant, we kept your last conversation."
+      end
+    end
+  RUBY
+  ts_code = <<~TS
+    const sum = (a: number, b: number) => a + b;
+    const total = [1, 2, 3].reduce(sum, 0);
+    console.log(`The total is ${total} and nothing else changed in this long line of output`);
+  TS
+  stream_code = "def settle(items)\n  items.map do |item|\n    item.sort"
+  parts = JSON.parse('{"code": "puts [1, 2, 3].sum", "language": "ruby"}')
+%>
+<div class="flex w-full min-w-0 max-w-[340px] flex-col gap-6">
+  <% [["ruby", ruby_code, {}], ["typescript", ts_code, { highlight_lines: [2, 3] }], ["ruby", stream_code, { streaming: true }]].each do |lang, code, extra| %>
+    <div class="flex w-full min-w-0 flex-col">
+      <div class="flex items-center justify-between rounded-t-xl border border-border/50 bg-muted px-3.5 py-1.5 text-xs text-muted-foreground">
+        <span><%= lang %></span>
+        <span><%= extra[:streaming] ? "streaming" : "" %></span>
+      </div>
+      <%= assistant_ui_elements_shiki_highlighter(code: code, language: lang, **extra) %>
+    </div>
+  <% end %>
+  <div class="flex w-full min-w-0 flex-col">
+    <div class="flex items-center rounded-t-xl border border-border/50 bg-muted px-3.5 py-1.5 text-xs text-muted-foreground">ruby</div>
+    <%= assistant_ui_elements_shiki_highlighter(code: parts["code"], language: parts["language"]) %>
+  </div>
+</div>

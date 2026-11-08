@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-mermaid-diagram",
+  "type": "registry:component",
+  "title": "Mermaid Diagram",
+  "description": "A Mermaid diagram drawn in the browser by beautiful-mermaid in the theme's colours, with a full-screen pan-and-zoom view, a streaming skeleton and the source as its fallback.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "63367094614d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-mermaid-diagram",
+      "url": "https://r.assistant-ui.com/elements-mermaid-diagram.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-mermaid-diagram.webp",
+      "width": 1344,
+      "height": 2771
+    },
+    "demo": "<%\n  tool_flow = <<~MERMAID\n    flowchart TD\n      U[User asks for the weather in Lisbon] --> M{Model needs a tool?}\n      M -->|yes| T[Call get_weather city=Lisbon]\n      T --> R[Tool returns 21°C, clear]\n      R --> M\n      M -->|no| A[Stream the answer]\n  MERMAID\n\n  tool_sequence = <<~MERMAID\n    sequenceDiagram\n      participant U as User\n      participant A as Rails app\n      participant M as Model\n      participant T as get_weather\n      U->>A: What's the weather in Lisbon?\n      A->>M: messages + tools\n      M-->>A: tool-call get_weather(city: Lisbon)\n      A->>T: run\n      T-->>A: 21°C, clear\n      A->>M: tool result\n      M-->>A: It's 21°C and clear in Lisbon.\n      A-->>U: Turbo Stream the reply\n  MERMAID\n\n  # A host loads parts from a JSON column, so the streaming one arrives with string keys.\n  streaming_part = JSON.parse('{\"id\": \"p3\", \"type\": \"text\", \"text\": \"flowchart LR\\n  Q[Question] --> S[Search\"}').with_indifferent_access\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <% [[\"Tool-call flow\", tool_flow, false], [\"Tool-call sequence\", tool_sequence, false], [\"Still streaming\", streaming_part[:text], true]].each do |title, code, streaming| %>\n    <div class=\"w-full min-w-0 rounded-lg border\">\n      <div class=\"flex items-center justify-between rounded-t-lg border-b px-4 py-2 text-xs text-muted-foreground\">\n        <span>mermaid</span>\n        <span><%= title %></span>\n      </div>\n      <%= assistant_ui_elements_mermaid_diagram(code:, streaming:) %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_mermaid_diagram",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "default": "",
+          "description": "The Mermaid source, without the ``` fence."
+        },
+        {
+          "name": "library",
+          "type": "string",
+          "default": "https://cdn.jsdelivr.net/npm/beautiful-mermaid@1.1.3/+esm",
+          "description": "Where beautiful-mermaid's ES module is imported from: a URL, or a bare specifier the host's importmap pins (\"beautiful-mermaid\")."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a skeleton instead of the diagram while the source is still arriving."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "code: is Mermaid source (flowchart, sequenceDiagram, stateDiagram-v2, classDiagram, erDiagram, ...), without the ``` fence.",
+        "Pass streaming: true while the fenced block is still arriving; flip it to false (a Turbo morph or replace) once the block closes.",
+        "library: is where beautiful-mermaid's ES module is imported from: jsDelivr by default, or a bare specifier the host's importmap pins."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_mermaid_diagram/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_mermaid_diagram/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mermaid_diagram/component.rb",
+      "target": "app/components/community/assistant_ui_elements_mermaid_diagram/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mermaid_diagram/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_mermaid_diagram/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mermaid_diagram/style.rb",
+      "target": "app/components/community/assistant_ui_elements_mermaid_diagram/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_mermaid_diagram_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_mermaid_diagram_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_mermaid_diagram(code: \"flowchart TD\\n A --> B\"). Options: code: (Mermaid source, without the ``` fence), streaming: true (a pulsing skeleton while the block is still arriving; flip it with a Turbo morph or replace when the block closes), library: (where beautiful-mermaid's ES module is imported from; jsDelivr's bundled beautiful-mermaid@1.1.3/+esm by default, or pin \"beautiful-mermaid\" in config/importmap.rb and pass library: \"beautiful-mermaid\"). The server renders the source in a pre; the Stimulus controller community--assistant-ui-elements-mermaid-diagram (app/javascript/controllers/community/assistant_ui_elements_mermaid_diagram_controller.js) draws the SVG with var(--background), var(--foreground), var(--muted-foreground) and var(--border), so it follows the theme, and sets the root's data-state to rendered, or to error with \"diagram could not be rendered\" under the source. The SVG's own CSS goes into one constructed stylesheet per page, scoped to diagrams, so no inline style is needed (a CSP without 'unsafe-inline' works; script-src must allow the library's address). The maximize button (top right, on hover or focus) opens a full-screen modal: drag pans, the wheel and the toolbar zoom 0.5x to 4x, Escape or Close returns focus to the button. A Turbo morph or a new code value draws the diagram again; the root dispatches community--assistant-ui-elements-mermaid-diagram:error when it cannot."
+}

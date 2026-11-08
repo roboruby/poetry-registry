@@ -1,0 +1,133 @@
+{
+  "name": "assistant-ui-image",
+  "type": "registry:component",
+  "title": "Image",
+  "description": "An image part of an assistant message, with a loading placeholder, a generating spinner, a content-filter panel, a full-screen zoom and optional source, download, copy and regenerate.",
+  "registryDependencies": [
+    "assistant-ui-elements-href",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "08923b6f90a5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "image",
+      "url": "https://r.assistant-ui.com/image.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-image.webp",
+      "width": 1344,
+      "height": 2678
+    },
+    "demo": "<% loaded = JSON.parse('{\"id\":\"img_json\",\"type\":\"image\",\"src\":\"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800\",\"name\":\"forest-path.jpg\",\"status\":\"complete\"}') %>\n<div class=\"flex w-full min-w-0 max-w-96 flex-col gap-6\">\n  <%= assistant_ui_image(part: { id: \"img_1\", type: \"image\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\",\n                                 name: \"mountain-dawn.jpg\", status: \"complete\", prompt: \"A mountain range at dawn above the clouds\" },\n                         source: { label: \"Unsplash\", url: \"https://unsplash.com\", icon_url: \"https://unsplash.com/favicon.ico\" },\n                         actions: true, regenerate_url: \"/messages/1/regenerate\") %>\n  <%= assistant_ui_image(part: { id: \"img_2\", type: \"image\", src: \"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\",\n                                 name: \"lake-valley.jpg\", status: \"complete\" },\n                         ratio: \"16:9\", fit: :cover, size: :full) %>\n  <%= assistant_ui_image(part: { id: \"img_3\", type: \"image\", name: \"lighthouse-at-night.png\", status: \"running\" }) %>\n  <%= assistant_ui_image(part: { id: \"img_4\", type: \"image\", status: \"error\", reason: \"content-filter\" }) %>\n  <%= assistant_ui_image(part: loaded, variant: :muted, source: { url: \"https://www.unsplash.com/photos/forest\" }) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_image",
+      "options": [
+        {
+          "name": "actions",
+          "type": "boolean",
+          "default": false,
+          "description": "Adds Download, Copy and (with regenerate_url:) Regenerate below the image."
+        },
+        {
+          "name": "fit",
+          "type": "symbol",
+          "variants": [
+            "cover",
+            "contain"
+          ],
+          "default": "contain",
+          "description": "How the image fills a fixed ratio: cover or contain."
+        },
+        {
+          "name": "part",
+          "type": null,
+          "required": true,
+          "description": "The image part, a hash with symbol or string keys."
+        },
+        {
+          "name": "ratio",
+          "type": "string",
+          "variants": [
+            "auto",
+            "1:1",
+            "4:3",
+            "16:9",
+            "9:16"
+          ],
+          "default": "auto",
+          "description": "The preview's proportions: auto, 1:1, 4:3, 16:9 or 9:16."
+        },
+        {
+          "name": "regenerate_url",
+          "type": "string",
+          "description": "Where Regenerate posts the part's prompt, as the prompt param."
+        },
+        {
+          "name": "source",
+          "type": null,
+          "description": "A credit line, {label:, url:, icon_url:}; label falls back on the url's host."
+        }
+      ],
+      "styles": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg",
+            "full"
+          ],
+          "default": "default",
+          "description": "The widest it grows: sm 16rem, default 24rem, lg 512px, full the container."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "ghost",
+            "muted"
+          ],
+          "default": "outline",
+          "description": "The frame: outline (a border), ghost (none) or muted (a muted fill)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "part: is an image part hash {id:, type: \"image\", src:, name:, status:, reason:, prompt:}, symbol or string keys; status is \"running\", \"complete\" or \"error\", and reason: \"content-filter\" with status \"error\" shows the blocked panel.",
+        "source: is {label:, url:, icon_url:}; its url passes through safe_href. Regenerate renders only with regenerate_url: and a prompt on the part, and posts the prompt as the prompt param."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_image/component.html.erb",
+      "target": "app/components/community/assistant_ui_image/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_image/component.rb",
+      "target": "app/components/community/assistant_ui_image/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_image/preview.rb",
+      "target": "app/components/community/assistant_ui_image/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_image/style.rb",
+      "target": "app/components/community/assistant_ui_image/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_image_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_image_controller.js"
+    }
+  ],
+  "docs": "Pass part: an image part hash {id:, type: \"image\", src:, name:, status:, reason:, prompt:} with symbol or string keys (a JSON column's hash works as it is). status \"running\" shows a spinner with the filename; status \"error\" with reason \"content-filter\" shows the blocked panel; anything else shows the image, which opens full screen when pressed. With an id: the root is \"part_<id>\" with data-status, so a Turbo Stream replaces it as the run finishes. variant: (outline, ghost, muted) and size: (sm, default, lg, full) are the original's imageVariants; ratio: (auto, 1:1, 4:3, 16:9, 9:16) and fit: (cover, contain) shape the preview. source: {label:, url:, icon_url:} adds a credit line (the url passes through Community::AssistantUiElementsHrefHelper.safe_href; label defaults to its host). actions: true adds Download, Copy and, with regenerate_url: and a prompt on the part, Regenerate, a form posting the prompt as the prompt param. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_image_controller.js (identifier community--assistant-ui-image); poetry:add adds it to the controllers manifest."
+}

@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-shiki-highlighter",
+  "type": "registry:component",
+  "title": "Shiki highlighter",
+  "description": "Server-highlighted code that sits flush under a markdown code header, with optional line highlights and a plain streaming state.",
+  "registryDependencies": [
+    "code-block"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b87efaf6f5ce",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-shiki-highlighter",
+      "url": "https://r.assistant-ui.com/elements-shiki-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-shiki-highlighter.webp",
+      "width": 1344,
+      "height": 1219
+    },
+    "demo": "<%\n  ruby_code = <<~RUBY\n    class Greeter\n      def greet(name)\n        puts \"Hello, \\#{name}! Welcome back to the assistant, we kept your last conversation.\"\n      end\n    end\n  RUBY\n  ts_code = <<~TS\n    const sum = (a: number, b: number) => a + b;\n    const total = [1, 2, 3].reduce(sum, 0);\n    console.log(`The total is ${total} and nothing else changed in this long line of output`);\n  TS\n  stream_code = \"def settle(items)\\n  items.map do |item|\\n    item.sort\"\n  parts = JSON.parse('{\"code\": \"puts [1, 2, 3].sum\", \"language\": \"ruby\"}')\n%>\n<div class=\"flex w-full min-w-0 max-w-[340px] flex-col gap-6\">\n  <% [[\"ruby\", ruby_code, {}], [\"typescript\", ts_code, { highlight_lines: [2, 3] }], [\"ruby\", stream_code, { streaming: true }]].each do |lang, code, extra| %>\n    <div class=\"flex w-full min-w-0 flex-col\">\n      <div class=\"flex items-center justify-between rounded-t-xl border border-border/50 bg-muted px-3.5 py-1.5 text-xs text-muted-foreground\">\n        <span><%= lang %></span>\n        <span><%= extra[:streaming] ? \"streaming\" : \"\" %></span>\n      </div>\n      <%= assistant_ui_elements_shiki_highlighter(code: code, language: lang, **extra) %>\n    </div>\n  <% end %>\n  <div class=\"flex w-full min-w-0 flex-col\">\n    <div class=\"flex items-center rounded-t-xl border border-border/50 bg-muted px-3.5 py-1.5 text-xs text-muted-foreground\">ruby</div>\n    <%= assistant_ui_elements_shiki_highlighter(code: parts[\"code\"], language: parts[\"language\"]) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_shiki_highlighter",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "The source text; leading and trailing whitespace is trimmed."
+        },
+        {
+          "name": "highlight_lines",
+          "type": null,
+          "description": "1-based line positions to tint."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The lexer name, such as ruby or typescript; unknown names render plain."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the code plain while it is still arriving, in the same container."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Highlighting needs gem \"rouge\" in the host Gemfile; without it the code renders plain, same markup.",
+        "code: is trimmed. highlight_lines: are 1-based. streaming: true renders plain text while the part is still arriving."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_shiki_highlighter(code:, language: \"ruby\", highlight_lines: [2, 3], streaming: false). The code is highlighted on the server by Poetry's code block, which needs gem \"rouge\" in the host Gemfile; without it the code renders plain, in the same markup. There is no copy button and no language label, the code header above carries those. streaming: true renders the code plain in the same container (data-streaming on the root), so settling is a colour change, not a layout shift. Colours follow the theme's --syntax-* tokens; the original's theme: option is not taken."
+}

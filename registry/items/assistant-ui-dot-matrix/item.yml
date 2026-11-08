@@ -1,0 +1,52 @@
+name: assistant-ui-dot-matrix
+type: registry:component
+title: Dot Matrix
+description: A tiny 5x5 dot-matrix status indicator with 20 states that blink in patterns or hold a glyph.
+traits:
+  - animated
+docs: >-
+  Render `assistant_ui_dot_matrix(state: :loading)`; the state is one of idle,
+  loading, thinking, streaming, searching, syncing, connecting, waiting,
+  uploading, downloading, listening, speaking, recording, success, error,
+  warning, info, paused, stopped or offline, and an unknown one raises.
+  `label:` sets the screen-reader text (the state name by default) and
+  `class:` sizes it (size-4 by default). Change the state by replacing the
+  element through a Turbo Stream and the dots cross-fade.
+css: |
+  /* Adapted from assistant-ui's dot-matrix (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+     The blink runs on every dot in every state (static states set hi = lo).
+     The registered hi/lo properties carry a transition because adding or
+     removing an animation never transitions the animated property itself;
+     transitioning the amplitude bounds is what cross-fades a state change. */
+  @property --community-assistant-ui-dot-matrix-hi {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+  @property --community-assistant-ui-dot-matrix-lo {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0.15;
+  }
+  @keyframes community-assistant-ui-dot-matrix-blink {
+    0%, 100% { opacity: var(--community-assistant-ui-dot-matrix-hi, 1); }
+    50% { opacity: var(--community-assistant-ui-dot-matrix-lo, 0.15); }
+  }
+  [data-slot="assistant-ui-dot-matrix-dot"] {
+    transition-property: --community-assistant-ui-dot-matrix-hi, --community-assistant-ui-dot-matrix-lo, opacity;
+    transition-duration: 300ms;
+    animation-name: community-assistant-ui-dot-matrix-blink;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="assistant-ui-dot-matrix-dot"] { animation-name: none; }
+  }
+source:
+  registry: "@assistant-ui"
+  item: dot-matrix
+  url: https://r.assistant-ui.com/dot-matrix.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

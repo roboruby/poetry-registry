@@ -1,0 +1,27 @@
+<%
+  valley = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=200"
+  coast = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=200"
+  # A host loading attachments from a JSON column gets string keys.
+  composer_attachments = JSON.parse(<<~JSON) + [
+    [{"id": "att_1", "type": "image", "name": "coastline.jpg", "content_type": "image/jpeg", "src": "#{coast}", "status": "complete"}]
+  JSON
+    { id: "att_2", type: "document", name: "q3-report.pdf", content_type: "application/pdf", status: "complete" },
+    { id: "att_3", type: "image", name: "sketch.png", content_type: "image/png", status: "running" },
+    { id: "att_4", type: "file", name: "export.csv", content_type: "text/csv", status: "error", error: "File is larger than 10 MB" }
+  ]
+%>
+<div class="flex w-full min-w-0 max-w-md flex-col gap-6">
+  <div class="flex flex-col items-end gap-2">
+    <%= assistant_ui_attachment(attachments: [{ id: "att_0", type: "image", name: "valley.jpg", content_type: "image/jpeg", src: valley, status: "complete" }]) %>
+    <%= poetry_bubble(align: :end, variant: :muted) { "Where was this photo taken?" } %>
+  </div>
+
+  <div class="flex flex-col gap-2 rounded-2xl border bg-background p-2">
+    <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: "/attachments") %>
+    <div class="flex items-center justify-between gap-2">
+      <%= file_field_tag :files, multiple: true, id: "demo-composer-files", class: "sr-only", tabindex: -1 %>
+      <%= assistant_ui_attachment(piece: :add, input_id: "demo-composer-files") %>
+      <span class="text-sm text-muted-foreground">Send a message...</span>
+    </div>
+  </div>
+</div>

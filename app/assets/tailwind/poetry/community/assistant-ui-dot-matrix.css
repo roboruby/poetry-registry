@@ -1,0 +1,32 @@
+/* assistant-ui-dot-matrix - installed by bin/rails g poetry:add */
+/* Adapted from assistant-ui's dot-matrix (MIT, Copyright (c) 2026
+   AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+   The blink runs on every dot in every state (static states set hi = lo).
+   The registered hi/lo properties carry a transition because adding or
+   removing an animation never transitions the animated property itself;
+   transitioning the amplitude bounds is what cross-fades a state change. */
+@property --community-assistant-ui-dot-matrix-hi {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --community-assistant-ui-dot-matrix-lo {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.15;
+}
+@keyframes community-assistant-ui-dot-matrix-blink {
+  0%, 100% { opacity: var(--community-assistant-ui-dot-matrix-hi, 1); }
+  50% { opacity: var(--community-assistant-ui-dot-matrix-lo, 0.15); }
+}
+[data-slot="assistant-ui-dot-matrix-dot"] {
+  transition-property: --community-assistant-ui-dot-matrix-hi, --community-assistant-ui-dot-matrix-lo, opacity;
+  transition-duration: 300ms;
+  animation-name: community-assistant-ui-dot-matrix-blink;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="assistant-ui-dot-matrix-dot"] { animation-name: none; }
+}
+

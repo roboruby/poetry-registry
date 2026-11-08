@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-shiki-highlighter",
+  "type": "registry:component",
+  "title": "Shiki highlighter",
+  "description": "Server-highlighted code that sits flush under a markdown code header, with optional line highlights and a plain streaming state.",
+  "registryDependencies": [
+    "code-block"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(data: root_data)) do %>\n  <%= render Poetry::Ui::CodeBlock::Component.new(**code_options) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsShikiHighlighter\n    # Highlighted code under a markdown code header: the Poetry code block\n    # without its copy button, restyled flush to the header above it\n    # (square top corners, no top border). The code is highlighted on the\n    # server; colours follow the theme's --syntax-* tokens. With streaming:\n    # the same container renders the code plain, so settling is a colour\n    # change and not a layout shift.\n    #\n    # Adapted from assistant-ui's elements-shiki-highlighter (MIT, Copyright\n    # (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A reply's code part\n    #   <%= assistant_ui_elements_shiki_highlighter(code: part[:text], language: \"ruby\", highlight_lines: [2]) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_shiki_highlighter\n\n      AGENT_RULES = [\n        \"Highlighting needs gem \\\"rouge\\\" in the host Gemfile; without it the code renders plain, same markup.\",\n        \"code: is trimmed. highlight_lines: are 1-based. streaming: true renders plain text while the part is still arriving.\"\n      ].freeze\n\n      option :code, :string, required: true, doc: \"The source text; leading and trailing whitespace is trimmed.\"\n      option :language, :string, default: \"text\", doc: \"The lexer name, such as ruby or typescript; unknown names render plain.\"\n      option :highlight_lines, ActiveModel::Type::Value.new, doc: \"1-based line positions to tint.\"\n      option :streaming, :boolean, default: false, doc: \"Renders the code plain while it is still arriving, in the same container.\"\n\n      part \"assistant-ui-elements-shiki-highlighter\", \"The root around the code block; data-streaming while plain\"\n\n      private\n\n      def root_data = streaming ? { streaming: true } : {}\n\n      def lexer = streaming ? \"text\" : language.presence || \"text\"\n\n      def lines = streaming ? nil : Array(highlight_lines).map(&:to_i).presence\n\n      def code_options\n        { code: code.to_s.strip, language: lexer, highlight_lines: lines, copy: false, label: t(\"community.assistant_ui_elements_shiki_highlighter.label\", default: \"Code\") }.compact\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsShikiHighlighter\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(code: \"def greet(name)\\n  puts \\\"Hello, #{name}\\\"\\nend\", language: \"ruby\")\n      end\n\n      def highlighted\n        render_component(code: \"const a = 1;\\nconst b = 2;\\nconst c = a + b;\", language: \"typescript\", highlight_lines: [ 2, 3 ])\n      end\n\n      def streaming\n        render_component(code: \"def greet(name)\\n  puts\", language: \"ruby\", streaming: true)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shiki_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_elements_shiki_highlighter/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsShikiHighlighter\n    # Style dictionary: the root only; the code block's inner parts are\n    # restyled by the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"assistant-ui-elements-shiki-highlighter w-full min-w-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_shiki_highlighter(code:, language: \"ruby\", highlight_lines: [2, 3], streaming: false). The code is highlighted on the server by Poetry's code block, which needs gem \"rouge\" in the host Gemfile; without it the code renders plain, in the same markup. There is no copy button and no language label, the code header above carries those. streaming: true renders the code plain in the same container (data-streaming on the root), so settling is a colour change, not a layout shift. Colours follow the theme's --syntax-* tokens; the original's theme: option is not taken.",
+  "css": "/* Adapted from assistant-ui's elements-shiki-highlighter (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */\n.assistant-ui-elements-shiki-highlighter [data-slot=\"code-block\"] {\n  border-top-width: 0;\n  border-top-left-radius: 0;\n  border-top-right-radius: 0;\n  border-bottom-left-radius: var(--radius-xl);\n  border-bottom-right-radius: var(--radius-xl);\n  border-color: color-mix(in oklab, var(--border) 50%, transparent);\n  background-color: color-mix(in oklab, var(--muted) 30%, transparent);\n  box-shadow: none;\n}\n.assistant-ui-elements-shiki-highlighter [data-slot=\"code-block-content\"] {\n  overflow-x: auto;\n  padding: calc(var(--spacing) * 3.5);\n  font-size: 13px;\n  line-height: var(--leading-relaxed, 1.625);\n  background-color: transparent;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-shiki-highlighter",
+      "url": "https://r.assistant-ui.com/elements-shiki-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b87efaf6f5ce"
+  }
+}

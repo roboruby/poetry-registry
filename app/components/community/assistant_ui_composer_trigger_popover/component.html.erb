@@ -1,0 +1,45 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:categories, { "id" => "#{popover_id}-categories", "role" => "listbox", "aria-label" => trigger, "hidden" => view != "categories", "data-community--assistant-ui-composer-trigger-popover-target" => "view" })) do %>
+    <% category_list.each_with_index do |category, index| %>
+      <%= element_tag(:div, **category_attributes(category, index)) do %>
+        <span class="<%= css(:category_label) %>">
+          <%= render Poetry::Ui::Icon::Component.new(name: icon_for(category[:id]), class: css(:muted_icon)) %>
+          <%= category[:label] %>
+        </span>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:muted_icon)) %>
+      <% end %>
+    <% end %>
+    <% if category_list.empty? %>
+      <div data-slot="assistant-ui-composer-trigger-popover-empty" class="<%= css(:empty) %>"><%= empty_categories_label %></div>
+    <% end %>
+  <% end %>
+  <% category_list.each do |category| %>
+    <%= element_tag(:div, **items_attributes(category)) do %>
+      <%= element_tag(:button, type: "button", tabindex: "-1", **element_attributes(:back, { "data-community--assistant-ui-composer-trigger-popover-target" => "back" })) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: css(:back_icon)) %>
+        <%= back_label %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:list, { "id" => list_dom_id(category), "role" => "listbox", "aria-label" => category[:label].to_s })) do %>
+        <% category[:items].each_with_index do |item, index| %>
+          <%= element_tag(:div, **item_attributes(category, item, index)) do %>
+            <span class="<%= css(:item_label) %>">
+              <%= render Poetry::Ui::Icon::Component.new(name: icon_for(item[:icon]), class: css(:item_icon)) %>
+              <%= item[:label] %>
+            </span>
+            <% if item[:description].present? %>
+              <span class="<%= css(:description) %>"><%= item[:description] %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, loading ? loading_label : empty_items_label, hidden: category[:items].any?, **element_attributes(:empty, { "data-community--assistant-ui-composer-trigger-popover-target" => "empty" })) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, loading ? loading_label : empty_items_label, hidden: true, **element_attributes(:empty, { "data-community--assistant-ui-composer-trigger-popover-target" => "searchEmpty" })) %>
+  <% if action? %>
+    <%= form_with url: action_url, method: :post, data: { "community--assistant-ui-composer-trigger-popover-target" => "form" } do %>
+      <%= hidden_field_tag :item_id, "", id: nil, data: { "community--assistant-ui-composer-trigger-popover-target" => "itemId" } %>
+      <%= hidden_field_tag :item_type, "", id: nil, data: { "community--assistant-ui-composer-trigger-popover-target" => "itemType" } %>
+    <% end %>
+  <% end %>
+<% end %>
