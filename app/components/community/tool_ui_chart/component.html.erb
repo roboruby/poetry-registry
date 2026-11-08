@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Card::Component.new(class: "w-full min-w-0")) do |card| %>
+    <% if title.present? %><% card.with_title(class: "text-pretty") { title } %><% end %>
+    <% if description.present? %><% card.with_description(class: "text-pretty") { description } %><% end %>
+    <%= element_tag(:div, class: css(:plot), "data-slot": "tool-ui-chart-plot", "data-clickable": (clickable ? "" : nil), "data-tool-ui-id": id) do %>
+      <%= render(chart_class.new(data: rows, config: chart_config, id:, label: title.presence)) do |chart| %>
+        <% chart.with_grid if show_grid %>
+        <% chart.with_x_axis(data_key: x_key_name, tick_margin: 10) %>
+        <% chart.with_y_axis(tick_count: 5, tick_margin: 10) %>
+        <% entries.each do |entry| %>
+          <% if type == :bar %>
+            <% chart.with_bar(data_key: entry[:key].to_s, radius: 4) %>
+          <% else %>
+            <% chart.with_line(data_key: entry[:key].to_s, curve: :monotone_x, dots: true, dot_radius: 4) %>
+          <% end %>
+        <% end %>
+        <% chart.with_tooltip %>
+        <% chart.with_legend if show_legend %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

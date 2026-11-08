@@ -1,0 +1,118 @@
+{
+  "name": "tool-ui-approval-card",
+  "type": "registry:component",
+  "title": "Approval card",
+  "description": "A card asking a person to approve or deny an action, with an icon, a title, a description, key and value details and Deny and Approve buttons, which collapses to a receipt once decided.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d0d491b204a1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "approval-card",
+      "url": "https://www.tool-ui.com/r/approval-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-approval-card.webp",
+      "width": 1344,
+      "height": 1412
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_approval_card(title: \"Deploy to production?\", description: \"This ships the main branch to every region.\", icon: \"rocket\",\n        metadata: [{ key: \"Branch\", value: \"main\" }, { key: \"Commit\", value: \"a1b2c3d\" }, { key: \"Environment\", value: \"production\" }]) %>\n  <%= tool_ui_approval_card(title: \"Delete the customer database?\", description: \"This cannot be undone.\", icon: \"trash\", variant: :destructive,\n        confirm_label: \"Delete\", cancel_label: \"Keep\", metadata: [{ key: \"Database\", value: \"prod-main\" }]) %>\n  <%= tool_ui_approval_card(title: \"Send the invoice to Acme Corp\", choice: \"approved\") %>\n  <%= tool_ui_approval_card(title: \"Transfer $2,400 to savings\", choice: \"denied\") %>\n</div>",
+    "component": {
+      "helper": "tool_ui_approval_card",
+      "options": [
+        {
+          "name": "cancel_label",
+          "type": "string",
+          "default": "Deny",
+          "description": "The deny button's text."
+        },
+        {
+          "name": "choice",
+          "type": "string",
+          "variants": [
+            "approved",
+            "denied"
+          ],
+          "description": "approved or denied: renders the receipt instead of the question."
+        },
+        {
+          "name": "confirm_label",
+          "type": "string",
+          "default": "Approve",
+          "description": "The approve button's text."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A line of explanation under the title."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "description": "A lucide icon name shown beside the title, such as shield-check."
+        },
+        {
+          "name": "metadata",
+          "type": null,
+          "default": [],
+          "description": "Details as a list of { key:, value: } hashes."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What is being asked."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "destructive"
+          ],
+          "default": "default",
+          "description": "default or destructive."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Approve and Deny only dispatch community--tool-ui-approval-card:confirm and :cancel; the host page performs the action.",
+        "icon: is a lucide name such as shield-check; metadata: is a list of { key:, value: } hashes."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_approval_card/component.html.erb",
+      "target": "app/components/community/tool_ui_approval_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_approval_card/component.rb",
+      "target": "app/components/community/tool_ui_approval_card/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_approval_card/preview.rb",
+      "target": "app/components/community/tool_ui_approval_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_approval_card/style.rb",
+      "target": "app/components/community/tool_ui_approval_card/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_approval_card_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_approval_card_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_approval_card_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Approve and Deny swap the card for its receipt at once and dispatch community--tool-ui-approval-card:confirm or :cancel (Escape also cancels), so your page can post the decision. Render with choice: \"approved\" or \"denied\" to show the receipt from the server."
+}

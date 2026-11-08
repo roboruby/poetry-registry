@@ -1,0 +1,67 @@
+<%
+  old_code = <<~TS
+    import { db } from "./db";
+
+    export async function getUser(id: string) {
+      const user = await db.user.findUnique({ where: { id } });
+      return user;
+    }
+
+    export async function listUsers() {
+      return db.user.findMany();
+    }
+
+    export async function deleteUser(id: string) {
+      await db.user.delete({ where: { id } });
+    }
+  TS
+  new_code = <<~TS
+    import { db } from "./db";
+    import { NotFoundError } from "./errors";
+
+    export async function getUser(id: string) {
+      const user = await db.user.findUnique({ where: { id } });
+      if (!user) throw new NotFoundError(`User ${id} not found`);
+      return user;
+    }
+
+    export async function listUsers() {
+      return db.user.findMany();
+    }
+
+    export async function deleteUser(id: string) {
+      await db.user.delete({ where: { id } });
+    }
+  TS
+  patch = <<~DIFF
+    diff --git a/app/models/user.rb b/app/models/user.rb
+    --- a/app/models/user.rb
+    +++ b/app/models/user.rb
+    @@ -1,9 +1,12 @@
+     class User < ApplicationRecord
+       has_many :posts, dependent: :destroy
+    +  has_many :comments, dependent: :destroy
+     
+    -  validates :email, presence: true
+    +  validates :email, presence: true, uniqueness: true
+    +  validates :name, length: { maximum: 80 }
+     
+       def display_name
+    -    name
+    +    name.presence || email.split("@").first
+       end
+     end
+    @@ -40,6 +43,7 @@ class User < ApplicationRecord
+       def admin?
+         role == "admin"
+       end
+    +
+    +  def to_param = "\#{id}-\#{name.parameterize}"
+     end
+  DIFF
+%>
+<div class="flex w-full min-w-0 flex-col gap-8">
+  <%= tool_ui_code_diff(old_code:, new_code:, language: "typescript", filename: "users.ts") %>
+  <%= tool_ui_code_diff(old_code:, new_code:, language: "typescript", filename: "users.ts", diff_style: :split) %>
+  <%= tool_ui_code_diff(patch:, language: "ruby", filename: "app/models/user.rb", max_collapsed_lines: 10) %>
+</div>

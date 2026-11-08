@@ -1,0 +1,78 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if variant == :stacked %>
+    <%= render(Poetry::Ui::Popover::Component.new(label: count_label(sources.size), align: :start, content_class: css(:panel))) do |popover| %>
+      <% popover.with_trigger(compose: true) do |wiring| %>
+        <%= element_tag(:button, type: "button", class: css(:stack), **wiring) do %>
+          <span data-slot="tool-ui-citation-stack" class="<%= css(:faces) %>">
+            <% stack.each_with_index do |source, index| %>
+              <%= element_tag(:span, class: class_names(css(:face), stack_z(index))) do %>
+                <% if source.favicon %>
+                  <%= tag.img(src: source.favicon, alt: "", "aria-hidden": "true", width: 18, height: 18, class: css(:face_img)) %>
+                <% else %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: source.icon, class: css(:face_icon)) %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <% if stack_rest.positive? %>
+              <span class="<%= class_names(css(:face), "z-0") %>"><span class="<%= css(:dots) %>" aria-hidden="true">•••</span></span>
+            <% end %>
+          </span>
+          <span class="<%= css(:count) %>"><%= count_label(sources.size) %></span>
+        <% end %>
+      <% end %>
+      <%= source_list(sources) %>
+    <% end %>
+  <% else %>
+    <% visible.each do |source| %>
+      <% if variant == :inline %>
+        <%= render(Poetry::Ui::HoverCard::Component.new(side: :top, align: :start, open_delay: 100, close_delay: 100,
+                                                        content_class: css(:preview))) do |card| %>
+          <% card.with_trigger(href: source.href, class: css(:chip), "aria-label": source.title, target: "_blank", rel: "noopener noreferrer") do %>
+            <%= source_icon(source) %>
+            <span class="<%= css(:chip_domain) %>"><%= source.domain %></span>
+          <% end %>
+          <div class="<%= css(:preview_body) %>">
+            <div class="<%= css(:preview_source) %>">
+              <%= source_icon(source) %>
+              <span class="<%= css(:preview_domain) %>"><%= source.domain %></span>
+            </div>
+            <p class="<%= css(:preview_title) %>"><%= source.title %></p>
+            <% if source.snippet %><p class="<%= css(:preview_snippet) %>"><%= source.snippet %></p><% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <%= element_tag(:article, class: css(:article), lang: source.locale, data: { slot: "tool-ui-citation-card" }) do %>
+          <%= element_tag(source.href ? :a : :div, class: class_names(css(:card), source.href && css(:card_link)), **link_attributes(source)) do %>
+            <div class="<%= css(:meta) %>">
+              <div class="<%= css(:source) %>">
+                <%= source_icon(source) %>
+                <span class="<%= css(:domain) %>"><%= source.domain %></span>
+                <% if source.author || source.published_at %>
+                  <span class="<%= css(:byline) %>">
+                    <span class="<%= css(:dash) %>"> — </span><%= source.author %><%= ", " if source.author && source.published_at %>
+                    <% if source.published_at %><%= tag.time(l(source.published_at, format: "%b %Y"), datetime: source.published_at.iso8601, class: "tabular-nums") %><% end %>
+                  </span>
+                <% end %>
+              </div>
+              <% if source.href %><%= render Poetry::Ui::Icon::Component.new(name: :"external-link", class: css(:external)) %><% end %>
+            </div>
+            <h3 class="<%= css(:title) %>"><span class="<%= css(:title_text) %>"><%= source.title %></span></h3>
+            <% if source.snippet %><p class="<%= css(:snippet) %>"><span class="line-clamp-3"><%= source.snippet %></span></p><% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if overflow.any? %>
+      <%= render(Poetry::Ui::Popover::Component.new(label: count_label(overflow.size), side: variant == :inline ? :top : :bottom, align: :start,
+                                                    content_class: css(:panel))) do |popover| %>
+        <% popover.with_trigger(compose: true) do |wiring| %>
+          <%= element_tag(:button, type: "button", class: css(variant == :inline ? :more_chip : :more), **wiring) do %>
+            <%= variant == :inline ? t("community.tool_ui_citation.more", count: overflow.size, default: "+%{count} more") :
+                  t("community.tool_ui_citation.more_sources", count: overflow.size, default: "+%{count} more sources") %>
+          <% end %>
+        <% end %>
+        <%= source_list(overflow) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

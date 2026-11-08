@@ -1,0 +1,119 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= table_layout_class %>">
+    <%= tag.div(class: css(:scroller), style: (max_height.present? ? "max-height: #{max_height}" : nil), data: { slot: "tool-ui-data-table-table" }) do %>
+      <%= render Poetry::Ui::Table::Component.new do %>
+        <% if column_defs.any? %>
+          <colgroup>
+            <% column_defs.each do |column| %>
+              <%= tag.col(style: (column.width && "width: #{column.width}")) %>
+            <% end %>
+          </colgroup>
+        <% end %>
+        <% if rows.empty? %>
+          <tbody data-slot="table-body" class="<%= Poetry::Ui::Table::Style.css(:body) %>">
+            <tr data-slot="table-row" class="<%= Poetry::Ui::Table::Style.css(:row) %> <%= css(:empty_row) %>">
+              <td data-slot="table-cell" class="<%= Poetry::Ui::Table::Style.css(:cell) %>" colspan="<%= [column_defs.size, 1].max %>" role="status" aria-live="polite"><%= empty_message %></td>
+            </tr>
+          </tbody>
+        <% else %>
+          <thead data-slot="table-header" class="<%= Poetry::Ui::Table::Style.css(:header) %>">
+            <tr data-slot="table-row" class="<%= Poetry::Ui::Table::Style.css(:row) %>">
+              <% column_defs.each_with_index do |column, index| %>
+                <%= element_tag(:th, **head_attributes(column, index)) do %>
+                  <% label = capture do %>
+                    <% if column.abbr %>
+                      <span class="<%= css(:head_label) %>"><abbr title="<%= column.label %>" class="<%= css(:abbr) %>"><%= column.abbr %></abbr></span>
+                    <% else %>
+                      <span class="<%= css(:head_label) %>"><%= column.label %></span>
+                    <% end %>
+                    <% if column.sortable %>
+                      <span aria-hidden="true" data-sort-icon class="<%= class_names(css(:sort_icon), css(:sort_icon_idle) => !sorted?(column)) %>"><%= sort_icon(column) %></span>
+                    <% end %>
+                  <% end %>
+                  <% if tooltip?(column) %>
+                    <%= render(Poetry::Ui::Tooltip::Component.new(delay_duration: 300)) do |tooltip| %>
+                      <% tooltip.with_trigger(compose: true) do |wiring| %>
+                        <%= render(Poetry::Ui::Button::Component.new(**wiring.except(:data), **sort_button_options(column, index, data: wiring[:data]))) { label } %>
+                      <% end %>
+                      <%= column.label %>
+                    <% end %>
+                  <% else %>
+                    <%= render(Poetry::Ui::Button::Component.new(**sort_button_options(column, index))) { label } %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody data-slot="table-body" class="<%= Poetry::Ui::Table::Style.css(:body) %>">
+            <% rows.each do |source_index, row| %>
+              <%= element_tag(:tr, "data-slot" => "table-row", class: Poetry::Ui::Table::Style.css(:row), "data-index" => source_index, **stimulus_attributes_for(:row)) do %>
+                <% column_defs.each_with_index do |column, index| %>
+                  <td data-slot="table-cell" class="<%= class_names(Poetry::Ui::Table::Style.css(:cell), css(:cell), align_class(align_for(column, index, row[column.key]))) %>"><%= formatted(row[column.key], column, row) %></td>
+                <% end %>
+              <% end %>
+            <% end %>
+          </tbody>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% description_id = "#{dom_id}-mobile-table-description" %>
+  <div class="<%= cards_layout_class %>" role="list" aria-label="Data table (mobile card view)" aria-describedby="<%= description_id %>">
+    <div id="<%= description_id %>" class="sr-only"><%= cards_description %></div>
+    <% if rows.empty? %>
+      <div class="<%= css(:cards_empty) %>"><%= empty_message %></div>
+    <% elsif mobile_columns[:secondary].any? %>
+      <% primary, *summary = mobile_columns[:primary] %>
+      <div class="<%= css(:cards) %>" data-slot="tool-ui-data-table-cards">
+        <%= render(Poetry::Ui::Accordion::Component.new(type: :multiple)) do |accordion| %>
+          <% rows.each_with_index do |(source_index, row), position| %>
+            <% title = capture do %>
+              <span class="<%= css(:card_summary) %>">
+                <% if primary %>
+                  <span class="<%= css(:card_primary) %>"><%= formatted(row[primary.key], primary, row) %></span>
+                <% end %>
+                <% if summary.any? %>
+                  <span class="<%= css(:card_secondary) %>">
+                    <% summary.each do |column| %>
+                      <span class="<%= css(:card_pair) %>"><span><%= column.label %>:</span> <span class="<%= css(:card_primary) %>"><%= formatted(row[column.key], column, row) %></span></span>
+                    <% end %>
+                  </span>
+                <% end %>
+              </span>
+            <% end %>
+            <% accordion.with_item(value: "row-#{source_index}", title:, class: css(:card_item), role: "listitem",
+                                   "aria-label" => row_label(row, position), "data-index" => source_index, **stimulus_attributes_for(:row)) do %>
+              <dl class="<%= css(:card_details) %>" aria-label="Additional data">
+                <% mobile_columns[:secondary].each do |column| %>
+                  <div class="<%= css(:card_detail) %>">
+                    <dt class="<%= css(:card_term) %>"><%= column.label %></dt>
+                    <dd class="<%= class_names(css(:card_value), align_class(column.align)) %>"><%= formatted(row[column.key], column, row) %></dd>
+                  </div>
+                <% end %>
+              </dl>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <% primary, *others = mobile_columns[:primary] %>
+      <div class="<%= css(:cards) %>" data-slot="tool-ui-data-table-cards">
+        <% rows.each_with_index do |(source_index, row), position| %>
+          <%= element_tag(:div, class: css(:simple_card), role: "listitem", "aria-label" => row_label(row, position),
+                          "data-index" => source_index, "data-slot" => "tool-ui-data-table-card", **stimulus_attributes_for(:row)) do %>
+            <% if primary %><div><%= formatted(row[primary.key], primary, row) %></div><% end %>
+            <% others.each do |column| %>
+              <div class="<%= css(:card_detail) %>">
+                <span class="<%= css(:simple_label) %>"><%= column.label %>:</span>
+                <span class="<%= class_names(css(:simple_value), align_class(column.align)) %>"><%= formatted(row[column.key], column, row) %></span>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= element_tag(:div, "", class: "sr-only", "aria-live" => "polite", **stimulus_attributes_for(:announcement)) %>
+<% end %>

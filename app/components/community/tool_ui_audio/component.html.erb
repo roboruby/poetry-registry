@@ -1,0 +1,55 @@
+<%= element_tag(:article, **root_attributes) do %>
+  <div data-slot="tool-ui-audio-card" class="<%= css(:card) %>">
+    <% if compact? %>
+      <div class="<%= css(:compact) %>">
+        <% if artwork.present? %>
+          <%= element_tag(:img, "", src: artwork, alt: "", "aria-hidden": "true", class: css(:backdrop)) %>
+          <div class="<%= css(:backdrop_veil) %>"></div>
+          <div data-slot="tool-ui-audio-artwork" class="<%= css(:thumb) %>">
+            <%= element_tag(:img, "", src: artwork, alt: "", "aria-hidden": "true", loading: "lazy", decoding: "async", class: css(:image)) %>
+          </div>
+        <% end %>
+        <div class="<%= css(:compact_text) %>">
+          <% if title.present? %><div class="<%= css(:compact_title) %>"><%= title %></div><% end %>
+          <% if description.present? %><div class="<%= css(:compact_description) %>"><%= description %></div><% end %>
+          <%= element_tag(:div, class: css(:compact_progress), hidden: duration_seconds.zero?, **stimulus_attributes_for(:progress)) do %>
+            <div data-slot="tool-ui-audio-seek" class="<%= css(:bar_track) %>">
+              <%= element_tag(:div, "", class: css(:bar_fill), style: "width: 0%", **stimulus_attributes_for(:bar)) %>
+            </div>
+            <%= element_tag(:span, clock(0), class: css(:compact_time), **stimulus_attributes_for(:current)) %>
+          <% end %>
+        </div>
+        <%= toggle_button %>
+      </div>
+    <% else %>
+      <div class="flex w-full flex-col">
+        <% if artwork.present? %>
+          <div data-slot="tool-ui-audio-artwork" class="<%= css(:cover) %>">
+            <%= element_tag(:img, "", src: artwork, alt: "", "aria-hidden": "true", loading: "lazy", decoding: "async", class: css(:image)) %>
+          </div>
+        <% end %>
+        <div class="<%= css(:body) %>">
+          <% if title.present? || description.present? %>
+            <div class="space-y-0.5">
+              <% if title.present? %><div class="<%= css(:title) %>"><%= title %></div><% end %>
+              <% if description.present? %><div class="<%= css(:description) %>"><%= description %></div><% end %>
+            </div>
+          <% end %>
+          <div class="<%= css(:controls) %>">
+            <div data-slot="tool-ui-audio-seek" class="<%= css(:seek) %>">
+              <%= render Poetry::Ui::Slider::Component.new(name: "tool_ui_audio_position", value: 0, min: 0, max: duration_seconds.positive? ? duration_seconds : 100,
+                                                           step: 0.1, label: t("community.tool_ui_audio.progress", default: "Audio progress"),
+                                                           class: css(:slider)) %>
+              <div class="<%= css(:times) %>">
+                <%= element_tag(:span, clock(0), **stimulus_attributes_for(:current)) %>
+                <%= element_tag(:span, clock(duration_seconds), **stimulus_attributes_for(:total)) %>
+              </div>
+            </div>
+            <%= toggle_button %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    <%= element_tag(:audio, "", src:, preload: "metadata", class: "hidden", **stimulus_attributes_for(:audio)) %>
+  </div>
+<% end %>

@@ -1,0 +1,54 @@
+<% stocks = {
+     columns: [
+       { key: "symbol", label: "Symbol" },
+       { key: "name", label: "Company" },
+       { key: "price", label: "Price", format: { kind: "currency", currency: "USD" } },
+       { key: "change", label: "Change", format: { kind: "delta", decimals: 2 } },
+       { key: "changePercent", label: "Change %", abbr: "Chg %", format: { kind: "percent", decimals: 2, showSign: true, basis: "unit" } },
+       { key: "volume", label: "Volume", format: { kind: "number", compact: true, decimals: 1 } },
+       { key: "marketCap", label: "Market capitalization", format: { kind: "number", compact: true, decimals: 1 }, hideOnMobile: true }
+     ],
+     data: [
+       { symbol: "AAPL", name: "Apple", price: 229.87, change: 3.12, changePercent: 1.38, volume: 54_210_300, marketCap: 3_480_000_000_000 },
+       { symbol: "MSFT", name: "Microsoft", price: 431.55, change: -2.48, changePercent: -0.57, volume: 18_904_100, marketCap: 3_210_000_000_000 },
+       { symbol: "NVDA", name: "NVIDIA", price: 138.07, change: 4.91, changePercent: 3.69, volume: 241_500_800, marketCap: 3_390_000_000_000 },
+       { symbol: "GOOGL", name: "Alphabet", price: 172.63, change: 0, changePercent: 0, volume: 21_330_000, marketCap: 2_120_000_000_000 },
+       { symbol: "AMZN", name: "Amazon", price: 208.18, change: -1.06, changePercent: -0.51, volume: 37_812_400, marketCap: 2_190_000_000_000 }
+     ]
+   }
+   deploys = {
+     columns: [
+       { key: "service", label: "Service", format: { kind: "link", hrefKey: "url", external: true } },
+       { key: "status", label: "Status", format: { kind: "status", statusMap: {
+           "live" => { tone: "success", label: "Live" }, "building" => { tone: "info", label: "Building" },
+           "degraded" => { tone: "warning", label: "Degraded" }, "failed" => { tone: "danger", label: "Failed" } } } },
+       { key: "region", label: "Region", format: { kind: "badge", colorMap: { "us-east" => "info", "eu-west" => "neutral" } } },
+       { key: "deployedAt", label: "Deployed", format: { kind: "date", dateFormat: "short" } },
+       { key: "tags", label: "Tags", sortable: false, format: { kind: "array", maxVisible: 2 } },
+       { key: "canary", label: "Canary", format: { kind: "boolean" } }
+     ],
+     data: [
+       { service: "api-gateway", url: "https://example.com/deploys/api-gateway", status: "live", region: "us-east", deployedAt: "2026-11-06T14:20:00Z", tags: %w[edge http v2], canary: true },
+       { service: "billing", url: "https://example.com/deploys/billing", status: "degraded", region: "eu-west", deployedAt: "2026-11-05T09:02:00Z", tags: %w[payments], canary: false },
+       { service: "search-index", url: "https://example.com/deploys/search-index", status: "building", region: "us-east", deployedAt: "2026-11-08T07:45:00Z", tags: %w[batch jobs search cron], canary: false },
+       { service: "notifier", url: "https://example.com/deploys/notifier", status: "failed", region: "eu-west", deployedAt: nil, tags: [], canary: true }
+     ]
+   } %>
+<div class="flex w-full min-w-0 flex-col gap-10">
+  <section class="flex min-w-0 flex-col gap-3">
+    <p class="text-sm text-muted-foreground">Auto layout: a table from 28rem wide, cards below it. Sorted by change, highest first.</p>
+    <%= tool_ui_data_table(**stocks, row_id_key: "symbol", default_sort: { by: "change", direction: "desc" }) %>
+  </section>
+  <section class="flex min-w-0 flex-col gap-3">
+    <p class="text-sm text-muted-foreground">Table layout at any width; it scrolls sideways in a narrow frame.</p>
+    <%= tool_ui_data_table(**stocks, row_id_key: "symbol", layout: :table) %>
+  </section>
+  <section class="flex min-w-0 flex-col gap-3">
+    <p class="text-sm text-muted-foreground">Card layout with status badges, links, dates, tags and booleans.</p>
+    <%= tool_ui_data_table(**deploys, row_id_key: "service", layout: :cards) %>
+  </section>
+  <section class="flex min-w-0 flex-col gap-3">
+    <p class="text-sm text-muted-foreground">No rows.</p>
+    <%= tool_ui_data_table(columns: deploys[:columns], data: [], layout: :table, empty_message: "No deployments in the last 24 hours") %>
+  </section>
+</div>

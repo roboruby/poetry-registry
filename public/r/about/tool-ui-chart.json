@@ -1,0 +1,132 @@
+{
+  "name": "tool-ui-chart",
+  "type": "registry:component",
+  "title": "Chart",
+  "description": "A bar or line chart of a tool's series in a card, with a title, gridlines, axes, a hover tooltip and an optional legend.",
+  "registryDependencies": [
+    "card"
+  ],
+  "dependencies": [
+    "poetry-charts"
+  ],
+  "meta": {
+    "community": true,
+    "version": "fdbf17dcae24",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "chart",
+      "url": "https://www.tool-ui.com/r/chart.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-chart.webp",
+      "width": 1344,
+      "height": 1792
+    },
+    "demo": "<div class=\"mx-auto flex w-full min-w-0 max-w-xl flex-col gap-6\">\n  <%= tool_ui_chart(\n        id: \"chart-revenue\",\n        type: :bar,\n        title: \"Monthly revenue\",\n        description: \"Revenue and expenses for the first half of 2026, in USD\",\n        x_key: \"month\",\n        data: [\n          { month: \"Jan\", revenue: 42_000, expenses: 31_000 },\n          { month: \"Feb\", revenue: 51_000, expenses: 34_000 },\n          { month: \"Mar\", revenue: 48_000, expenses: 36_000 },\n          { month: \"Apr\", revenue: 62_000, expenses: 39_000 },\n          { month: \"May\", revenue: 58_000, expenses: 41_000 },\n          { month: \"Jun\", revenue: 71_000, expenses: 43_000 }\n        ],\n        series: [{ key: \"revenue\", label: \"Revenue\" }, { key: \"expenses\", label: \"Expenses\" }],\n        show_legend: true,\n        clickable: true) %>\n  <%= tool_ui_chart(\n        id: \"chart-sessions\",\n        type: :line,\n        title: \"Weekly active users\",\n        description: \"Last eight weeks\",\n        x_key: \"week\",\n        data: [\n          { week: \"W1\", users: 1_240 },\n          { week: \"W2\", users: 1_380 },\n          { week: \"W3\", users: 1_310 },\n          { week: \"W4\", users: 1_560 },\n          { week: \"W5\", users: 1_720 },\n          { week: \"W6\", users: 1_690 },\n          { week: \"W7\", users: 1_910 },\n          { week: \"W8\", users: 2_050 }\n        ],\n        series: [{ key: \"users\", label: \"Active users\" }]) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_chart",
+      "options": [
+        {
+          "name": "clickable",
+          "type": "boolean",
+          "default": false,
+          "description": "Makes bars and hovered points clickable, dispatching community--tool-ui-chart:data-point-click."
+        },
+        {
+          "name": "colors",
+          "type": null,
+          "description": "A palette applied to the series in order; any CSS colours. Defaults to var(--chart-1..5)."
+        },
+        {
+          "name": "data",
+          "type": null,
+          "required": true,
+          "description": "The rows to plot, an array of hashes."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A muted line under the title."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "A stable id for the payload, also the chart's DOM id token."
+        },
+        {
+          "name": "series",
+          "type": null,
+          "required": true,
+          "description": "The series to plot, an array of { key:, label:, color: } hashes."
+        },
+        {
+          "name": "show_grid",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the horizontal gridlines."
+        },
+        {
+          "name": "show_legend",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the series legend under the chart."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading above the chart."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "bar",
+            "line"
+          ],
+          "required": true,
+          "description": "The chart kind: bar or line."
+        },
+        {
+          "name": "x_key",
+          "type": "string",
+          "required": true,
+          "description": "The row key the x axis reads."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "data: is an array of rows; every row carries x_key: (a string or number) and a number or nil for each series key.",
+        "series: is an array of { key:, label:, color: }; color: wins over colors:, which is applied in order and defaults to the theme's chart ramp.",
+        "clickable: true dispatches community--tool-ui-chart:data-point-click with seriesKey, seriesLabel, xValue, yValue, index and payload."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_chart/component.html.erb",
+      "target": "app/components/community/tool_ui_chart/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_chart/component.rb",
+      "target": "app/components/community/tool_ui_chart/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_chart/preview.rb",
+      "target": "app/components/community/tool_ui_chart/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_chart/style.rb",
+      "target": "app/components/community/tool_ui_chart/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_chart_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_chart_controller.js"
+    }
+  ],
+  "docs": "Pass type: (bar or line), data: (rows), x_key: and series: ([{ key:, label:, color: }]); colors: sets a palette, show_legend: and show_grid: toggle the chrome. The chart is poetry-charts' server-rendered SVG. clickable: true wires the Stimulus controller at app/javascript/controllers/community/tool_ui_chart_controller.js, which dispatches community--tool-ui-chart:data-point-click with seriesKey, seriesLabel, xValue, yValue, index and payload; poetry:add adds it to config/controllers_manifest.json."
+}

@@ -1,0 +1,125 @@
+{
+  "name": "tool-ui-code-diff",
+  "type": "registry:component",
+  "title": "Code diff",
+  "description": "A code change in a card, from two files or a unified patch, unified or side by side, with line counts, copy and a Show full diff toggle.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7aa9d77600f4",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "code-diff",
+      "url": "https://www.tool-ui.com/r/code-diff.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-code-diff.webp",
+      "width": 1344,
+      "height": 1794
+    },
+    "demo": "<%\n  old_code = <<~TS\n    import { db } from \"./db\";\n\n    export async function getUser(id: string) {\n      const user = await db.user.findUnique({ where: { id } });\n      return user;\n    }\n\n    export async function listUsers() {\n      return db.user.findMany();\n    }\n\n    export async function deleteUser(id: string) {\n      await db.user.delete({ where: { id } });\n    }\n  TS\n  new_code = <<~TS\n    import { db } from \"./db\";\n    import { NotFoundError } from \"./errors\";\n\n    export async function getUser(id: string) {\n      const user = await db.user.findUnique({ where: { id } });\n      if (!user) throw new NotFoundError(`User ${id} not found`);\n      return user;\n    }\n\n    export async function listUsers() {\n      return db.user.findMany();\n    }\n\n    export async function deleteUser(id: string) {\n      await db.user.delete({ where: { id } });\n    }\n  TS\n  patch = <<~DIFF\n    diff --git a/app/models/user.rb b/app/models/user.rb\n    --- a/app/models/user.rb\n    +++ b/app/models/user.rb\n    @@ -1,9 +1,12 @@\n     class User < ApplicationRecord\n       has_many :posts, dependent: :destroy\n    +  has_many :comments, dependent: :destroy\n     \n    -  validates :email, presence: true\n    +  validates :email, presence: true, uniqueness: true\n    +  validates :name, length: { maximum: 80 }\n     \n       def display_name\n    -    name\n    +    name.presence || email.split(\"@\").first\n       end\n     end\n    @@ -40,6 +43,7 @@ class User < ApplicationRecord\n       def admin?\n         role == \"admin\"\n       end\n    +\n    +  def to_param = \"\\#{id}-\\#{name.parameterize}\"\n     end\n  DIFF\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= tool_ui_code_diff(old_code:, new_code:, language: \"typescript\", filename: \"users.ts\") %>\n  <%= tool_ui_code_diff(old_code:, new_code:, language: \"typescript\", filename: \"users.ts\", diff_style: :split) %>\n  <%= tool_ui_code_diff(patch:, language: \"ruby\", filename: \"app/models/user.rb\", max_collapsed_lines: 10) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_code_diff",
+      "options": [
+        {
+          "name": "diff_style",
+          "type": "symbol",
+          "variants": [
+            "unified",
+            "split"
+          ],
+          "default": "unified",
+          "description": "unified, or split for old and new side by side."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens a collapsible diff in full."
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "description": "The file's name, shown after the language."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The language, for the header and highlighting (rouge in the host)."
+        },
+        {
+          "name": "line_numbers",
+          "type": "symbol",
+          "variants": [
+            "visible",
+            "hidden"
+          ],
+          "default": "visible",
+          "description": "visible or hidden."
+        },
+        {
+          "name": "max_collapsed_lines",
+          "type": "integer",
+          "description": "A diff longer than this opens clipped under a Show full diff toggle."
+        },
+        {
+          "name": "new_code",
+          "type": "string",
+          "description": "The file after the change."
+        },
+        {
+          "name": "old_code",
+          "type": "string",
+          "description": "The file before the change."
+        },
+        {
+          "name": "patch",
+          "type": "string",
+          "description": "A unified diff, in place of old_code: and new_code:."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Pass either patch: (a unified diff) or old_code:/new_code:, never both.",
+        "max_collapsed_lines: clips a longer diff under a Show full diff toggle; expanded: true opens it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_code_diff/component.html.erb",
+      "target": "app/components/community/tool_ui_code_diff/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_diff/component.rb",
+      "target": "app/components/community/tool_ui_code_diff/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_diff/diff.rb",
+      "target": "app/components/community/tool_ui_code_diff/diff.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_diff/preview.rb",
+      "target": "app/components/community/tool_ui_code_diff/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_diff/style.rb",
+      "target": "app/components/community/tool_ui_code_diff/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_code_diff_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_code_diff_controller.js"
+    }
+  ],
+  "docs": "Pass old_code: and new_code:, or patch: with a unified diff; the diff is worked out on the server. Add gem \"rouge\" to the host for syntax colors (the same seam as poetry_code_block). Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_code_diff_controller.js for the Show full diff toggle; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). The toggle dispatches community--tool-ui-code-diff:toggle with { expanded }."
+}

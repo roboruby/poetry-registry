@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::CodeBlock::Component.new(code:, language:, line_numbers: line_numbers == "visible", highlight_lines:,
+                                                  content_class:, class: css(:block))) do |block| %>
+    <% block.with_title do %>
+      <span class="<%= css(:heading) %>">
+        <span data-slot="tool-ui-code-block-language" class="<%= css(:language) %>"><%= language_name %></span>
+        <% if filename.present? %>
+          <span class="<%= css(:separator) %>" aria-hidden="true">•</span>
+          <span data-slot="tool-ui-code-block-filename" class="<%= css(:filename) %>"><%= filename %></span>
+        <% end %>
+      </span>
+    <% end %>
+    <% if collapsible? %>
+      <% block.with_footer do %>
+        <%= render(Poetry::Ui::Button::Component.new(**toggle_attributes)) do %>
+          <span class="<%= css(:expand_label) %>">
+            <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down") %>
+            <%= t("community.tool_ui_code_block.show_all", count: line_count, default: "Show all %{count} lines") %>
+          </span>
+          <span class="<%= css(:collapse_label) %>">
+            <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-up") %>
+            <%= t("community.tool_ui_code_block.collapse", default: "Collapse") %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

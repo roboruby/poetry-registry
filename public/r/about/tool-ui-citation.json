@@ -1,0 +1,90 @@
+{
+  "name": "tool-ui-citation",
+  "type": "registry:component",
+  "title": "Citation",
+  "description": "The sources behind an answer as cards, as domain chips that preview on hover and focus, or as a stack of favicons that opens the full list.",
+  "registryDependencies": [
+    "hover-card",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "050cdef95790",
+    "javascript": "none",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "citation",
+      "url": "https://www.tool-ui.com/r/citation.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-citation.webp",
+      "width": 1344,
+      "height": 1224
+    },
+    "demo": "<% sources = [\n  { id: \"c1\", href: \"https://www.nature.com/articles/d41586-024-00001-1\", title: \"How large language models are changing scientific writing\",\n    snippet: \"Researchers are using AI tools to draft papers, but journals are drawing lines on disclosure and authorship.\",\n    author: \"Nature News\", published_at: \"2024-03-14T09:00:00Z\", type: \"article\" },\n  { id: \"c2\", href: \"https://arxiv.org/abs/2303.08774\", title: \"GPT-4 Technical Report\",\n    snippet: \"We report the development of GPT-4, a large-scale, multimodal model which can accept image and text inputs.\",\n    author: \"OpenAI\", published_at: \"2023-03-15T00:00:00Z\", type: \"document\" },\n  { id: \"c3\", href: \"https://github.com/assistant-ui/assistant-ui\", title: \"assistant-ui: React components for AI chat\", type: \"code\",\n    snippet: \"Typescript/React library for building AI chat interfaces.\" },\n  { id: \"c4\", href: \"https://platform.openai.com/docs/api-reference\", title: \"API Reference\", type: \"api\" },\n  { id: \"c5\", href: \"https://www.wikipedia.org/wiki/Large_language_model\", title: \"Large language model\", type: \"webpage\",\n    snippet: \"A large language model is a type of machine learning model designed for natural language processing tasks.\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Default, max_visible: 2</h2>\n    <%= tool_ui_citation(citations: sources.first(4), max_visible: 2) %>\n  </section>\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Inline, max_visible: 3</h2>\n    <%= tool_ui_citation(citations: sources, variant: :inline, max_visible: 3) %>\n  </section>\n  <section class=\"flex flex-col gap-3\">\n    <h2 class=\"text-sm font-medium text-muted-foreground\">Stacked</h2>\n    <%= tool_ui_citation(citations: sources, variant: :stacked) %>\n  </section>\n</div>",
+    "component": {
+      "helper": "tool_ui_citation",
+      "options": [
+        {
+          "name": "citations",
+          "type": null,
+          "required": true,
+          "description": "The sources, an array of hashes (see the rules)."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "default": "en-US",
+          "description": "The sources' language, for lang and the date."
+        },
+        {
+          "name": "max_visible",
+          "type": "integer",
+          "description": "Shows this many and lists the rest behind +N more (default and inline)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "inline",
+            "stacked"
+          ],
+          "default": "default",
+          "description": "default: a card per source; inline: domain chips with a hover preview; stacked: favicons and a count."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "citations: is an array of hashes: href: and title: required; snippet:, domain:, favicon:, author:, published_at: (ISO 8601), type: (webpage, document, article, api, code, other) and locale: optional.",
+        "domain: defaults to the href's host without www; a favicon: URL replaces the type icon."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_citation/component.html.erb",
+      "target": "app/components/community/tool_ui_citation/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_citation/component.rb",
+      "target": "app/components/community/tool_ui_citation/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_citation/preview.rb",
+      "target": "app/components/community/tool_ui_citation/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_citation/style.rb",
+      "target": "app/components/community/tool_ui_citation/style.rb"
+    }
+  ],
+  "docs": "Pass citations: an array of hashes from a tool's payload (href: and title: required; snippet:, domain:, favicon:, author:, published_at:, type: and locale: optional; camelCase keys such as publishedAt also read). variant: :default, :inline or :stacked; max_visible: puts the rest behind a +N more list. Each source is a real link opening in a new tab; unsafe hrefs render as plain text. No controller of its own: the previews and lists ride Poetry's hover card and popover."
+}

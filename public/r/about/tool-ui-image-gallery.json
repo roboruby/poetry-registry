@@ -1,0 +1,86 @@
+{
+  "name": "tool-ui-image-gallery",
+  "type": "registry:component",
+  "title": "Image gallery",
+  "description": "A card of image thumbnails from a tool's results that open, one at a time, in a full-screen lightbox with title, caption and source.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1a0e86a3de6a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "image-gallery",
+      "url": "https://www.tool-ui.com/r/image-gallery.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-image-gallery.webp",
+      "width": 1344,
+      "height": 1832
+    },
+    "demo": "<%\n  unsplash = ->(photo, w, h) { \"https://images.unsplash.com/photo-#{photo}?w=#{w}&h=#{h}&fit=crop&auto=format&q=80\" }\n  images = [\n    { id: \"img-1\", src: unsplash.(\"1506905925346-21bda4d32df4\", 1200, 800), alt: \"Snowy peaks above a sea of clouds\", width: 1200, height: 800,\n      title: \"Above the clouds\", caption: \"Dolomites, Italy\", source: { label: \"Unsplash\", url: \"https://unsplash.com\" } },\n    { id: \"img-2\", src: unsplash.(\"1501785888041-af3ef285b470\", 800, 1200), alt: \"A turquoise lake below steep mountains\", width: 800, height: 1200,\n      title: \"Moraine Lake\", caption: \"Banff National Park\", source: { label: \"Unsplash\", url: \"https://unsplash.com\" } },\n    { id: \"img-3\", src: unsplash.(\"1470770841072-f978cf4d019e\", 1000, 1000), alt: \"A wooden cabin beside a mountain lake\", width: 1000, height: 1000,\n      title: \"Lakeside cabin\", source: { label: \"Unsplash\", url: \"https://unsplash.com\" } },\n    { id: \"img-4\", src: unsplash.(\"1441974231531-c6227db76b6e\", 1200, 800), alt: \"Sunlight through a dense green forest\", width: 1200, height: 800,\n      caption: \"Morning light in the woods\" },\n    { id: \"img-5\", src: unsplash.(\"1469474968028-56623f02e42e\", 1200, 800), alt: \"A valley at sunrise with mist over the hills\", width: 1200, height: 800,\n      title: \"Valley sunrise\", source: { label: \"Photographer's archive\" } },\n    { id: \"img-6\", src: unsplash.(\"1500530855697-b586d89ba3ee\", 1200, 800), alt: \"A winding road through hills at dusk\", width: 1200, height: 800,\n      title: \"Hill road\", caption: \"Golden hour\", source: { label: \"Unsplash\", url: \"https://unsplash.com\" } }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= tool_ui_image_gallery(id: \"image-search-1\", title: \"Mountain landscapes\", description: \"Six results for \\\"alpine scenery\\\"\", images: images) %>\n  <%= tool_ui_image_gallery(id: \"image-search-2\", images: images.first(3)) %>\n</div>",
+    "component": {
+      "helper": "tool_ui_image_gallery",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A line below the heading."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The tool call's id, written to data-tool-ui-id."
+        },
+        {
+          "name": "images",
+          "type": null,
+          "required": true,
+          "description": "The images: hashes with id, src, alt, width, height, and optional title, caption and source { label, url }."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The heading above the grid."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "images: is a list of hashes with id, src, alt, width and height (required), and title, caption and source { label, url } (optional).",
+        "width and height decide the layout: a portrait image (narrower than 0.9 of its height) spans two rows.",
+        "A source url must be http or https, or relative; anything else shows the label without a link."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_image_gallery/component.html.erb",
+      "target": "app/components/community/tool_ui_image_gallery/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_image_gallery/component.rb",
+      "target": "app/components/community/tool_ui_image_gallery/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_image_gallery/preview.rb",
+      "target": "app/components/community/tool_ui_image_gallery/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_image_gallery/style.rb",
+      "target": "app/components/community/tool_ui_image_gallery/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_image_gallery_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_image_gallery_controller.js"
+    }
+  ],
+  "docs": "Pass images: as hashes with id, src, alt, width and height, plus optional title, caption and source { label, url }; width and height lay out the grid (portrait images span two rows). Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_image_gallery_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). It dispatches community--tool-ui-image-gallery:open and :close with the image's index, for analytics or a host's own click handling."
+}

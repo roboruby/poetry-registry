@@ -1,0 +1,102 @@
+{
+  "name": "tool-ui-code-block",
+  "type": "registry:component",
+  "title": "Code block",
+  "description": "A code snippet in a card with its language and file name, a copy button, line numbers, tinted lines, and a Show all toggle past a set number of lines.",
+  "registryDependencies": [
+    "button",
+    "code-block",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dc7eef1dec71",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "code-block",
+      "url": "https://www.tool-ui.com/r/code-block.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-code-block.webp",
+      "width": 1344,
+      "height": 1186
+    },
+    "demo": "<% search_ts = [\n  'import { createClient } from \"./client\";',\n  \"\",\n  \"const client = createClient({ apiKey: process.env.API_KEY });\",\n  'const result = await client.search({ query: \"ruby agents\" });',\n  \"\",\n  \"console.log(`Found ${result.items.length} results`);\"\n].join(\"\\n\") %>\n<% fibonacci_py = [\n  \"from functools import lru_cache\",\n  \"\",\n  \"\",\n  \"@lru_cache(maxsize=None)\",\n  \"def fibonacci(n: int) -> int:\",\n  '    \"\"\"Return the nth Fibonacci number.\"\"\"',\n  \"    if n < 2:\",\n  \"        return n\",\n  \"    return fibonacci(n - 1) + fibonacci(n - 2)\",\n  \"\",\n  \"\",\n  \"def main() -> None:\",\n  \"    for i in range(10):\",\n  '        print(f\"fib({i}) = {fibonacci(i)}\")',\n  \"\",\n  \"\",\n  'if __name__ == \"__main__\":',\n  \"    main()\"\n].join(\"\\n\") %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= tool_ui_code_block(code: search_ts, language: \"typescript\", filename: \"search.ts\", highlight_lines: [3, 4]) %>\n  <%= tool_ui_code_block(code: fibonacci_py, language: \"python\", filename: \"fibonacci.py\", max_collapsed_lines: 8) %>\n  <%= tool_ui_code_block(code: \"bundle add rouge\\nbin/rails g poetry:add tool-ui-code-block\", language: \"bash\", line_numbers: \"hidden\") %>\n</div>",
+    "component": {
+      "helper": "tool_ui_code_block",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "The source text."
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "description": "The file name shown beside the language."
+        },
+        {
+          "name": "highlight_lines",
+          "type": null,
+          "description": "1-based line numbers to tint."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The lexer name; its display name heads the block."
+        },
+        {
+          "name": "line_numbers",
+          "type": "string",
+          "variants": [
+            "visible",
+            "hidden"
+          ],
+          "default": "visible",
+          "description": "visible or hidden."
+        },
+        {
+          "name": "max_collapsed_lines",
+          "type": "integer",
+          "description": "Past this many lines the block opens collapsed with a Show all toggle."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "code: is the snippet; language: a lexer name (typescript, python, ruby, ...); filename: shows beside it.",
+        "max_collapsed_lines: opens a longer snippet collapsed with a Show all toggle; highlight_lines: are 1-based."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_code_block/component.html.erb",
+      "target": "app/components/community/tool_ui_code_block/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_block/component.rb",
+      "target": "app/components/community/tool_ui_code_block/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_block/preview.rb",
+      "target": "app/components/community/tool_ui_code_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_code_block/style.rb",
+      "target": "app/components/community/tool_ui_code_block/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_code_block_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_code_block_controller.js"
+    }
+  ],
+  "docs": "Builds on Poetry's CodeBlock; highlighting needs gem \"rouge\" in the host Gemfile (without it the code renders plain, same markup). Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_code_block_controller.js for the collapse; poetry:add adds it to config/controllers_manifest.json. The controller dispatches community--tool-ui-code-block:toggle with { expanded } on each toggle."
+}

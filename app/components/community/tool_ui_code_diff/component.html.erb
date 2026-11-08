@@ -1,0 +1,70 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:card) %>">
+    <div data-slot="tool-ui-code-diff-header" class="<%= css(:header) %>">
+      <div class="<%= css(:label) %>">
+        <span class="<%= css(:language) %>"><%= language_name %></span>
+        <% if filename.present? %>
+          <span class="<%= css(:bullet) %>" aria-hidden="true">&bull;</span>
+          <span class="<%= css(:filename) %>"><%= filename %></span>
+        <% end %>
+      </div>
+      <% if diff.additions.positive? || diff.deletions.positive? %>
+        <span class="<%= css(:counts) %>">
+          <% if diff.additions.positive? %><span class="<%= css(:added) %>">+<%= diff.additions %></span><% end %>
+          <% if diff.deletions.positive? %><span class="<%= css(:removed) %>">-<%= diff.deletions %></span><% end %>
+        </span>
+      <% end %>
+      <%= render(copy_button) do %>
+        <span class="<%= css(:icon_stack) %>">
+          <%= render Poetry::Ui::Icon::Component.new(name: :copy, class: css(:icon_copy)) %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:icon_check)) %>
+        </span>
+      <% end %>
+    </div>
+    <%= element_tag(:div, id: content_id, tabindex: 0, role: "region", "aria-label": filename.presence || language_name,
+                    "data-slot": "tool-ui-code-diff-content", class: css(:content)) do %>
+      <table class="<%= css(:table) %>">
+        <tbody>
+          <% if split? %>
+            <% diff.split_rows.each do |left, right, gap| %>
+              <% if gap %>
+                <tr data-slot="tool-ui-code-diff-line" data-type="gap" class="<%= css(:gap) %>">
+                  <td colspan="4" class="<%= css(:gap_text) %>"><%= gap_text(gap) %></td>
+                </tr>
+              <% else %>
+                <% ltype = left ? (left[:type] == :del ? :del : :context) : :empty %>
+                <% rtype = right ? (right[:type] == :add ? :add : :context) : :empty %>
+                <tr data-slot="tool-ui-code-diff-line" data-type="<%= left && right && ltype == :context ? "context" : "change" %>">
+                  <% if numbers? %><td class="<%= number_class(ltype) %>"><%= left&.dig(:old) %></td><% end %>
+                  <td class="<%= code_class(ltype) %>"><%= left ? code_html(left, :old) : "" %></td>
+                  <% if numbers? %><td class="<%= class_names(number_class(rtype), css(:split_edge)) %>"><%= right&.dig(:new) %></td><% end %>
+                  <td class="<%= class_names(code_class(rtype), (css(:split_edge) unless numbers?)) %>"><%= right ? code_html(right, :new) : "" %></td>
+                </tr>
+              <% end %>
+            <% end %>
+          <% else %>
+            <% diff.rows.each do |row| %>
+              <% if row[:type] == :gap %>
+                <tr data-slot="tool-ui-code-diff-line" data-type="gap" class="<%= css(:gap) %>">
+                  <% if numbers? %><td class="<%= css(:number) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"unfold-vertical", class: css(:gap_icon)) %></td><% end %>
+                  <td class="<%= css(:gap_text) %>"><%= gap_text(row) %></td>
+                </tr>
+              <% else %>
+                <tr data-slot="tool-ui-code-diff-line" data-type="<%= row[:type] %>">
+                  <% if numbers? %><td class="<%= number_class(row[:type]) %>"><%= row[:type] == :del ? row[:old] : row[:new] %></td><% end %>
+                  <td class="<%= code_class(row[:type]) %>"><%= code_html(row) %></td>
+                </tr>
+              <% end %>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <% if collapsible? %>
+      <%= render(toggle_button) do %>
+        <span class="<%= css(:when_collapsed) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: "size-4") %><%= t("community.tool_ui_code_diff.show", default: "Show full diff") %></span>
+        <span class="<%= css(:when_expanded) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"chevron-up", class: "size-4") %><%= t("community.tool_ui_code_diff.collapse", default: "Collapse") %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

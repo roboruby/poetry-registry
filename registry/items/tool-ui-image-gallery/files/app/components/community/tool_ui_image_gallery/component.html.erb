@@ -1,0 +1,55 @@
+<%= element_tag(:article, **root_attributes) do %>
+  <div class="<%= css(:card) %>">
+    <% if header? %>
+      <div data-slot="tool-ui-image-gallery-header" class="<%= css(:header) %>">
+        <% if title.present? %><h3 class="<%= css(:title) %>"><%= title %></h3><% end %>
+        <% if description.present? %><p class="<%= css(:description) %>"><%= description %></p><% end %>
+      </div>
+    <% end %>
+    <div class="<%= css(:body) %>">
+      <div data-slot="tool-ui-image-gallery-grid" class="<%= css(:grid) %>" role="list">
+        <% items.each do |image| %>
+          <div data-slot="tool-ui-image-gallery-item" role="listitem" class="<%= class_names(css(:item), portrait?(image) ? "row-span-2" : "aspect-square") %>">
+            <%= element_tag(:button, "", **element_attributes(:thumb, { "type" => "button", "aria-label" => image.alt, "aria-haspopup" => "dialog" })) %>
+            <div class="<%= css(:frame) %>">
+              <%= element_tag(:img, **element_attributes(:image, { "src" => image.src, "alt" => image.alt, "width" => image.width.to_i, "height" => image.height.to_i,
+                                                                    "loading" => "lazy", "decoding" => "async", "draggable" => "false" })) %>
+              <%= element_tag(:div, **element_attributes(:fallback, { "hidden" => true })) do %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :"image-off", class: "size-8") %>
+                <span class="<%= css(:fallback_text) %>"><%= image.alt %></span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <%= element_tag(:dialog, **element_attributes(:lightbox, { "aria-label" => t("community.tool_ui_image_gallery.lightbox", default: "Image lightbox") }, stimulus: :dialog)) do %>
+      <div class="<%= css(:stage) %>">
+        <div class="<%= css(:close) %>">
+          <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: t("community.tool_ui_image_gallery.close", default: "Close"),
+                                                       class: "text-white/80 hover:bg-white/10 hover:text-white", **stimulus_attributes_for(:close))) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :x, class: "size-5") %>
+          <% end %>
+        </div>
+        <% items.each do |image| %>
+          <%= element_tag(:figure, **element_attributes(:slide, { "hidden" => true })) do %>
+            <div class="<%= css(:slide_frame) %>">
+              <%= element_tag(:img, **element_attributes(:slide_image, { "src" => image.src, "alt" => image.alt, "width" => image.width.to_i,
+                                                                          "height" => image.height.to_i, "decoding" => "async" })) %>
+            </div>
+            <% if image.title.present? || image.caption.present? || image.source_label.present? %>
+              <figcaption class="<%= css(:meta) %>">
+                <% if image.title.present? %><h3 class="<%= css(:meta_title) %>"><%= image.title %></h3><% end %>
+                <% if image.caption.present? || image.source_label.present? %>
+                  <p class="<%= css(:meta_line) %>">
+                    <%= image.caption %><% if image.caption.present? && image.source_label.present? %> · <% end %><% if image.source_label.present? %><% if image.source_url %><%= link_to image.source_label, image.source_url, target: "_blank", rel: "noopener noreferrer", class: css(:source_link) %><% else %><%= image.source_label %><% end %><% end %>
+                  </p>
+                <% end %>
+              </figcaption>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,118 @@
+{
+  "name": "tool-ui-data-table",
+  "type": "registry:component",
+  "title": "Data table",
+  "description": "A tool call's rows as a sortable table that turns into expandable cards in a narrow container, with formatted numbers, currency, deltas, dates, badges, links and tags.",
+  "registryDependencies": [
+    "accordion",
+    "badge",
+    "button",
+    "table",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "27fcd0ea2512",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@tool-ui",
+      "item": "data-table",
+      "url": "https://www.tool-ui.com/r/data-table.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/tool-ui-data-table.webp",
+      "width": 1344,
+      "height": 2542
+    },
+    "demo": "<% stocks = {\n     columns: [\n       { key: \"symbol\", label: \"Symbol\" },\n       { key: \"name\", label: \"Company\" },\n       { key: \"price\", label: \"Price\", format: { kind: \"currency\", currency: \"USD\" } },\n       { key: \"change\", label: \"Change\", format: { kind: \"delta\", decimals: 2 } },\n       { key: \"changePercent\", label: \"Change %\", abbr: \"Chg %\", format: { kind: \"percent\", decimals: 2, showSign: true, basis: \"unit\" } },\n       { key: \"volume\", label: \"Volume\", format: { kind: \"number\", compact: true, decimals: 1 } },\n       { key: \"marketCap\", label: \"Market capitalization\", format: { kind: \"number\", compact: true, decimals: 1 }, hideOnMobile: true }\n     ],\n     data: [\n       { symbol: \"AAPL\", name: \"Apple\", price: 229.87, change: 3.12, changePercent: 1.38, volume: 54_210_300, marketCap: 3_480_000_000_000 },\n       { symbol: \"MSFT\", name: \"Microsoft\", price: 431.55, change: -2.48, changePercent: -0.57, volume: 18_904_100, marketCap: 3_210_000_000_000 },\n       { symbol: \"NVDA\", name: \"NVIDIA\", price: 138.07, change: 4.91, changePercent: 3.69, volume: 241_500_800, marketCap: 3_390_000_000_000 },\n       { symbol: \"GOOGL\", name: \"Alphabet\", price: 172.63, change: 0, changePercent: 0, volume: 21_330_000, marketCap: 2_120_000_000_000 },\n       { symbol: \"AMZN\", name: \"Amazon\", price: 208.18, change: -1.06, changePercent: -0.51, volume: 37_812_400, marketCap: 2_190_000_000_000 }\n     ]\n   }\n   deploys = {\n     columns: [\n       { key: \"service\", label: \"Service\", format: { kind: \"link\", hrefKey: \"url\", external: true } },\n       { key: \"status\", label: \"Status\", format: { kind: \"status\", statusMap: {\n           \"live\" => { tone: \"success\", label: \"Live\" }, \"building\" => { tone: \"info\", label: \"Building\" },\n           \"degraded\" => { tone: \"warning\", label: \"Degraded\" }, \"failed\" => { tone: \"danger\", label: \"Failed\" } } } },\n       { key: \"region\", label: \"Region\", format: { kind: \"badge\", colorMap: { \"us-east\" => \"info\", \"eu-west\" => \"neutral\" } } },\n       { key: \"deployedAt\", label: \"Deployed\", format: { kind: \"date\", dateFormat: \"short\" } },\n       { key: \"tags\", label: \"Tags\", sortable: false, format: { kind: \"array\", maxVisible: 2 } },\n       { key: \"canary\", label: \"Canary\", format: { kind: \"boolean\" } }\n     ],\n     data: [\n       { service: \"api-gateway\", url: \"https://example.com/deploys/api-gateway\", status: \"live\", region: \"us-east\", deployedAt: \"2026-11-06T14:20:00Z\", tags: %w[edge http v2], canary: true },\n       { service: \"billing\", url: \"https://example.com/deploys/billing\", status: \"degraded\", region: \"eu-west\", deployedAt: \"2026-11-05T09:02:00Z\", tags: %w[payments], canary: false },\n       { service: \"search-index\", url: \"https://example.com/deploys/search-index\", status: \"building\", region: \"us-east\", deployedAt: \"2026-11-08T07:45:00Z\", tags: %w[batch jobs search cron], canary: false },\n       { service: \"notifier\", url: \"https://example.com/deploys/notifier\", status: \"failed\", region: \"eu-west\", deployedAt: nil, tags: [], canary: true }\n     ]\n   } %>\n<div class=\"flex w-full min-w-0 flex-col gap-10\">\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Auto layout: a table from 28rem wide, cards below it. Sorted by change, highest first.</p>\n    <%= tool_ui_data_table(**stocks, row_id_key: \"symbol\", default_sort: { by: \"change\", direction: \"desc\" }) %>\n  </section>\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Table layout at any width; it scrolls sideways in a narrow frame.</p>\n    <%= tool_ui_data_table(**stocks, row_id_key: \"symbol\", layout: :table) %>\n  </section>\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <p class=\"text-sm text-muted-foreground\">Card layout with status badges, links, dates, tags and booleans.</p>\n    <%= tool_ui_data_table(**deploys, row_id_key: \"service\", layout: :cards) %>\n  </section>\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <p class=\"text-sm text-muted-foreground\">No rows.</p>\n    <%= tool_ui_data_table(columns: deploys[:columns], data: [], layout: :table, empty_message: \"No deployments in the last 24 hours\") %>\n  </section>\n</div>",
+    "component": {
+      "helper": "tool_ui_data_table",
+      "options": [
+        {
+          "name": "columns",
+          "type": null,
+          "default": [],
+          "description": "The columns: { key:, label:, abbr:, sortable:, align:, width:, priority:, hide_on_mobile:, format: }."
+        },
+        {
+          "name": "data",
+          "type": null,
+          "default": [],
+          "description": "The rows, each a hash keyed by column key."
+        },
+        {
+          "name": "default_sort",
+          "type": null,
+          "description": "The initial order: { by:, direction: :asc or :desc }."
+        },
+        {
+          "name": "empty_message",
+          "type": "string",
+          "default": "No data available",
+          "description": "Shown when there are no rows."
+        },
+        {
+          "name": "layout",
+          "type": "symbol",
+          "variants": [
+            "auto",
+            "table",
+            "cards"
+          ],
+          "default": "auto",
+          "description": "auto (table when wide, cards when narrow), table or cards."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "default": "en-US",
+          "description": "The locale the browser sorts text with."
+        },
+        {
+          "name": "max_height",
+          "type": "string",
+          "description": "Caps the table's height (any CSS length); it scrolls inside."
+        },
+        {
+          "name": "row_id_key",
+          "type": "string",
+          "description": "The column whose value identifies a row."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "columns: is the tool's column list ({ key:, label:, format: { kind: ... } }); data: its rows, keyed by column key.",
+        "Sorting runs in the browser; default_sort: { by:, direction: } is the order the server renders.",
+        "layout: :auto shows the table in a container 28rem or wider and cards below it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/tool_ui_data_table/component.html.erb",
+      "target": "app/components/community/tool_ui_data_table/component.html.erb"
+    },
+    {
+      "path": "app/components/community/tool_ui_data_table/component.rb",
+      "target": "app/components/community/tool_ui_data_table/component.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_data_table/preview.rb",
+      "target": "app/components/community/tool_ui_data_table/preview.rb"
+    },
+    {
+      "path": "app/components/community/tool_ui_data_table/style.rb",
+      "target": "app/components/community/tool_ui_data_table/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/tool_ui_data_table_controller.js",
+      "target": "app/javascript/controllers/community/tool_ui_data_table_controller.js"
+    }
+  ],
+  "docs": "Pass the tool's payload straight through: columns: as { key:, label:, format: { kind: ... } } hashes (camelCase or snake_case keys) and data: as rows keyed by column key. layout: :auto shows the table from a 28rem container and cards below; :table and :cards fix one. default_sort: { by:, direction: } is the order the server renders; a header press then sorts in the browser through the Stimulus controller at app/javascript/controllers/community/tool_ui_data_table_controller.js, which poetry:add adds to config/controllers_manifest.json, and dispatches community--tool-ui-data-table:sort."
+}

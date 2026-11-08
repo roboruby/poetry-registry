@@ -1,0 +1,33 @@
+<%= element_tag(:article, lang: locale, **root_attributes) do %>
+  <div class="<%= css(:card) %>">
+    <% if page_href %>
+      <%= element_tag(:a, href: page_href, "aria-label": title.presence || alt, "data-slot": "tool-ui-image-frame", class: class_names(css(:frame), ratio_class, css(:link))) do %>
+        <%= element_tag(:img, "", src:, alt:, loading: "lazy", decoding: "async", class: class_names(css(:image), fit == :contain ? "object-contain" : "object-cover")) %>
+      <% end %>
+    <% else %>
+      <div data-slot="tool-ui-image-frame" class="<%= class_names(css(:frame), ratio_class) %>">
+        <%= element_tag(:img, "", src:, alt:, loading: "lazy", decoding: "async", class: class_names(css(:image), fit == :contain ? "object-contain" : "object-cover")) %>
+      </div>
+    <% end %>
+    <% if meta? %>
+      <% row = capture do %>
+        <% if source_icon_src %>
+          <%= element_tag(:img, "", src: source_icon_src, alt: "", "aria-hidden": "true", width: 32, height: 32, loading: "lazy", decoding: "async", class: css(:icon)) %>
+        <% elsif initial.present? %>
+          <div class="<%= css(:initial) %>"><%= initial %></div>
+        <% end %>
+        <div class="min-w-0 flex-1">
+          <% if title.present? %><div class="<%= css(:title) %>"><%= title %></div><% end %>
+          <% if source.present? %><div class="<%= css(:source) %>"><%= source %></div><% end %>
+        </div>
+      <% end %>
+      <div data-slot="tool-ui-image-meta" class="<%= css(:meta) %>">
+        <% if source_href && (source.present? || source_icon_src) %>
+          <%= element_tag(:a, href: source_href, target: "_blank", rel: "noopener noreferrer", class: css(:source_link)) { row } %>
+        <% else %>
+          <div class="<%= css(:source_row) %>"><%= row %></div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

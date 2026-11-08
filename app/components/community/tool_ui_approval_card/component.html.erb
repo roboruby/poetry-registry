@@ -1,0 +1,50 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:article, class: css(:card), hidden: decided?, role: "dialog", "aria-labelledby": title_id,
+                  "aria-describedby": (description_id if description.present?), "data-slot": "tool-ui-approval-card-card", **stimulus_attributes_for(:card)) do %>
+    <div class="<%= css(:panel) %>">
+      <div class="<%= css(:head) %>">
+        <% if icon.present? %>
+          <span class="<%= class_names(css(:icon_well), destructive? ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary") %>">
+            <%= render Poetry::Ui::Icon::Component.new(name: icon.to_sym, class: "size-5") %>
+          </span>
+        <% end %>
+        <div class="<%= css(:text) %>">
+          <h2 id="<%= title_id %>" class="<%= css(:title) %>"><%= title %></h2>
+          <% if description.present? %><p id="<%= description_id %>" class="<%= css(:description) %>"><%= description %></p><% end %>
+        </div>
+      </div>
+      <% if rows.any? %>
+        <%= render Poetry::Ui::Separator::Component.new %>
+        <dl class="<%= css(:list) %>">
+          <% rows.each do |item| %>
+            <div class="<%= css(:row) %>">
+              <dt class="<%= css(:key) %>"><%= item[:key] %></dt>
+              <dd class="<%= css(:value) %>"><%= item[:value] %></dd>
+            </div>
+          <% end %>
+        </dl>
+      <% end %>
+    </div>
+    <div class="<%= css(:actions) %>">
+      <div class="<%= css(:buttons) %>">
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: css(:button), key: :deny, **stimulus_attributes_for(:deny))) { cancel_label } %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: destructive? ? :destructive : :default, class: css(:button), key: :approve, **stimulus_attributes_for(:approve))) { confirm_label } %>
+      </div>
+    </div>
+  <% end %>
+  <%= element_tag(:div, class: css(:wrap), hidden: !decided?, role: "status", "data-slot": "tool-ui-approval-card-receipt",
+                  "data-receipt": "true", **stimulus_attributes_for(:receipt)) do %>
+    <div class="<%= css(:receipt) %>">
+      <%= element_tag(:span, class: class_names(css(:receipt_icon), "text-primary"), hidden: !(decided? && approved?), **stimulus_attributes_for(:receipt_approved)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-4") %>
+      <% end %>
+      <%= element_tag(:span, class: class_names(css(:receipt_icon), "text-muted-foreground"), hidden: !(decided? && !approved?), **stimulus_attributes_for(:receipt_denied)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :x, class: "size-4") %>
+      <% end %>
+      <div class="<%= css(:receipt_text) %>">
+        <%= element_tag(:span, class: css(:receipt_label), **stimulus_attributes_for(:receipt_label)) do %><%= approved? ? t("community.tool_ui_approval_card.approved", default: "Approved") : t("community.tool_ui_approval_card.denied", default: "Denied") %><% end %>
+        <span class="<%= css(:receipt_title) %>"><%= title %></span>
+      </div>
+    </div>
+  <% end %>
+<% end %>
