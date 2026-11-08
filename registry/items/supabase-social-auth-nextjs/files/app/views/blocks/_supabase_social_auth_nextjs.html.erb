@@ -1,0 +1,44 @@
+<%# poetry:block title="Social auth" description="GitHub sign-in as one partial: the login card with a Continue with GitHub button, the error page and the signed-in page." keywords="supabase, auth, oauth, github, social, login, sign in" %>
+<%# Adapted from @supabase/social-auth-nextjs (Apache-2.0, Supabase),
+    https://github.com/supabase/supabase. Render with screen: (login, error,
+    protected). The button posts to routes[:oauth], your OAuth start route,
+    which redirects to the provider; the callback runs on the host. The error
+    and protected screens are the password auth block's. No Supabase client
+    ships here. %>
+<%
+  screen = local_assigns.fetch(:screen, :login).to_sym
+  routes = {
+    oauth: "/auth/oauth",
+    logout: "/auth/session"
+  }.merge(local_assigns.fetch(:routes, {}))
+  error = local_assigns.fetch(:error) { flash[:alert] }
+  # Where to land after sign-in; carried as a hidden field (the host validates it with url_from).
+  next_path = local_assigns.fetch(:next_path) { params[:next] }
+  wrapper_class = local_assigns.fetch(:wrapper_class, "flex min-h-svh w-full items-center justify-center p-6 md:p-10")
+%>
+<% if screen == :login %>
+  <%= tag.div(class: wrapper_class) do %>
+    <div class="w-full max-w-sm">
+      <div class="flex flex-col gap-6">
+        <%= poetry_card do |card| %>
+          <% card.with_title { "Welcome!" } %>
+          <% card.with_description { "Sign in to your account to continue" } %>
+          <%= form_with url: routes[:oauth], method: :post do %>
+            <div class="flex flex-col gap-6">
+              <% if next_path.present? %>
+                <%= hidden_field_tag :next, next_path %>
+              <% end %>
+              <% if error.present? %>
+                <p class="text-sm text-destructive"><%= error %></p>
+              <% end %>
+              <%= poetry_button(type: :submit, class: "w-full", data: { turbo_submits_with: "Signing in..." }) { "Continue with GitHub" } %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <%= render "blocks/supabase_password_based_auth_nextjs", screen: screen, wrapper_class: wrapper_class,
+        routes: { logout: routes[:logout] }, error_code: local_assigns[:error_code], email: local_assigns.fetch(:email, "m@example.com") %>
+<% end %>

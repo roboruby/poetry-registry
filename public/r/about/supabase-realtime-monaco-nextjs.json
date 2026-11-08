@@ -1,0 +1,123 @@
+{
+  "name": "supabase-realtime-monaco-nextjs",
+  "type": "registry:component",
+  "title": "Realtime Monaco",
+  "description": "A collaborative code editor where everyone on a channel edits one document and sees each other's carets and selections, live over Supabase Realtime.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a0f2daadf2e7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@supabase",
+      "item": "realtime-monaco-nextjs",
+      "url": "https://supabase.com/ui/r/realtime-monaco-nextjs.json",
+      "repository": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "screenshot": {
+      "path": "screenshots/supabase-realtime-monaco-nextjs.webp",
+      "width": 1344,
+      "height": 1208
+    },
+    "demo": "<% snippet = [\"import { createClient } from \\\"@supabase/supabase-js\\\"\", \"\", \"const supabase = createClient(url, key)\", \"\", \"export async function loadTodos() {\", \"  const { data, error } = await supabase\", \"    .from(\\\"todos\\\")\", \"    .select(\\\"id, title, done\\\")\", \"    .order(\\\"inserted_at\\\")\", \"  if (error) throw error\", \"  return data\", \"}\", \"\"].join(\"\\n\") %>\n<%# A still: no project URL or key, so no connection opens. %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 p-4\">\n  <%= supabase_realtime_monaco_nextjs(channel: \"demo-todos\", value: snippet, height: 320) %>\n  <%= supabase_realtime_monaco_nextjs(channel: \"demo-schema\", language: \"sql\", theme: :dark, height: 180,\n        value: \"create table todos (\\n  id bigint generated always as identity primary key,\\n  title text not null,\\n  done boolean default false\\n);\\n\") %>\n</div>",
+    "component": {
+      "helper": "supabase_realtime_monaco_nextjs",
+      "options": [
+        {
+          "name": "awareness",
+          "type": "boolean",
+          "default": true,
+          "description": "Shares your caret and selection and shows everyone else's."
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "required": true,
+          "description": "The Realtime channel everyone editing this document joins."
+        },
+        {
+          "name": "height",
+          "type": null,
+          "default": 550,
+          "description": "The editor's height: pixels as a number, or a CSS length."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "javascript",
+          "description": "The document's language, set as data-language on the root."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "content",
+          "description": "The parameter the text is sent as, with save_url:."
+        },
+        {
+          "name": "publishable_key",
+          "type": "string",
+          "description": "The project's publishable (anon) key."
+        },
+        {
+          "name": "save_url",
+          "type": "string",
+          "description": "The host route the text is PATCHed to after each pause in typing; makes the editor a form."
+        },
+        {
+          "name": "theme",
+          "type": "symbol",
+          "variants": [
+            "auto",
+            "dark"
+          ],
+          "default": "auto",
+          "description": "auto follows the page's scheme; dark keeps the editor dark on a light page."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "The Supabase project URL, https://<project>.supabase.co."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": "",
+          "description": "The document as the host has it, rendered on the server."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the document the host has stored; save_url: is the host route that receives it (PATCH, param named by name:).",
+        "channel: names the Realtime channel everyone editing the document joins.",
+        "url: and publishable_key: are the Supabase project URL and its publishable (anon) key; without both no connection opens."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/supabase_realtime_monaco_nextjs/component.html.erb",
+      "target": "app/components/community/supabase_realtime_monaco_nextjs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_monaco_nextjs/component.rb",
+      "target": "app/components/community/supabase_realtime_monaco_nextjs/component.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_monaco_nextjs/preview.rb",
+      "target": "app/components/community/supabase_realtime_monaco_nextjs/preview.rb"
+    },
+    {
+      "path": "app/components/community/supabase_realtime_monaco_nextjs/style.rb",
+      "target": "app/components/community/supabase_realtime_monaco_nextjs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js",
+      "target": "app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js"
+    }
+  ],
+  "docs": "supabase_realtime_monaco_nextjs(channel: \"doc-1\", value: @doc.body, language: \"ruby\", url: ENV[\"SUPABASE_URL\"], publishable_key: ENV[\"SUPABASE_PUBLISHABLE_KEY\"]). The server renders the document with its line numbers; the browser edits it in a monospaced textarea (Tab indents, Shift+Tab outdents, Escape then Tab leaves) and broadcasts the whole text after each edit, the newest edit winning. awareness: (true) shares carets and selections. Pass save_url: (a host route taking PATCH, the text under name:, default content) to persist, height: (550) and theme: (auto or dark). It ships no Supabase client and, without url: and publishable_key:, opens no connection. Includes a Stimulus controller at app/javascript/controllers/community/supabase_realtime_monaco_nextjs_controller.js."
+}

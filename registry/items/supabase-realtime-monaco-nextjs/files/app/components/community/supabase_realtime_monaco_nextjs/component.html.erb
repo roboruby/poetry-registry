@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= frame_class %>">
+    <% body = capture do %>
+      <div class="<%= css(:gutter) %>" data-slot="supabase-realtime-monaco-nextjs-gutter" aria-hidden="true">
+        <%= element_tag(:div, line_numbers, **element_attributes(:numbers)) %>
+      </div>
+      <div class="<%= css(:surface) %>">
+        <div class="<%= css(:overlay) %>" aria-hidden="true">
+          <%= element_tag(:div, "", **element_attributes(:layer)) %>
+        </div>
+        <%= element_tag(:textarea, value.to_s, **input_attributes) %>
+      </div>
+      <%= element_tag(:template, **element_attributes(:template)) do %><%= element_tag(:div, "", **element_attributes(:caret)) %><%= element_tag(:div, "", **element_attributes(:selection)) %><% end %>
+    <% end %>
+    <% if save_url.present? %>
+      <%= helpers.form_with(url: save_url, method: :patch, class: css(:body), data: { slot: "supabase-realtime-monaco-nextjs-body" }) do %><%= body %><% end %>
+    <% else %>
+      <%= element_tag(:div, body, **element_attributes(:body)) %>
+    <% end %>
+  </div>
+<% end %>
