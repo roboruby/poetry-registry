@@ -1,0 +1,40 @@
+<%= element_tag(:div, **variant_root_attributes) do %>
+  <% case variant %>
+  <% when :list %>
+    <% shown.each do |post| %><%= card(post, :horizontal) %><% end %>
+  <% when :grid %>
+    <div class="<%= class_names(css(:grid_cards), grid_columns) %>">
+      <% shown.each do |post| %><%= card(post, :compact, show_image: false) %><% end %>
+    </div>
+  <% when :fullwidth %>
+    <div class="<%= class_names(css(:fullwidth_cards), fullwidth_columns) %>">
+      <% shown.each do |post| %><%= card(post, :default) %><% end %>
+    </div>
+  <% else %>
+    <%= tag.div(class: css(:viewport), data: { "#{CTL}-target": "viewport" }) do %>
+      <%= tag.div(class: css(:track), data: { slot: "manifest-post-list-track", "#{CTL}-target": "track" }) do %>
+        <% shown.each do |post| %>
+          <%= tag.div(class: css(:slide), data: { "#{CTL}-target": "slide" }) do %><%= card(post, :compact) %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <div class="<%= css(:carousel_foot) %>">
+      <div class="flex gap-1">
+        <% shown.each_index do |index| %>
+          <%= tag.button("", type: "button", class: css(:dot), "aria-label": "Go to slide #{index + 1}", "aria-current": index.zero?.to_s,
+                data: { slot: "manifest-post-list-dot", active: index.zero?.to_s, "#{CTL}-target": "dot", "#{CTL}-index-param": index, action: "#{CTL}#goTo" }) %>
+        <% end %>
+      </div>
+      <div class="flex gap-1">
+        <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :"icon-sm", label: label(:previous, "Previous post"), disabled: true,
+              "data-action": "#{CTL}#previous", "data-#{CTL}-target": "previous")) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left") %>
+        <% end %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :"icon-sm", label: label(:next, "Next post"), disabled: shown.size <= 1,
+              "data-action": "#{CTL}#next", "data-#{CTL}-target": "next")) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right") %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
