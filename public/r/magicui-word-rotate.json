@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-word-rotate",
+  "type": "registry:component",
+  "title": "Word Rotate",
+  "description": "A heading whose word turns over into the next in place, sliding down and fading, and keeps going.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/magicui_word_rotate/component.html.erb",
+      "target": "app/components/community/magicui_word_rotate/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= content_tag(:h1, rotating_words, data: { slot: \"magicui-word-rotate-heading\" }, class: [css(:heading), heading_class]) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_word_rotate/component.rb",
+      "target": "app/components/community/magicui_word_rotate/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiWordRotate\n    # A heading whose word turns over into the next in place. The words are\n    # server-rendered and stacked in one cell by poetry_word_rotate, so the\n    # first shows before any script runs and the line never reflows.\n    #\n    # Adapted from magicui/word-rotate (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original swaps one h1\n    # through motion's AnimatePresence; this composes poetry-motion's word\n    # rotate, which slides the words with CSS.\n    #\n    # @example\n    #   <%= magicui_word_rotate(words: %w[Word Rotate], class: \"text-4xl font-bold\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_word_rotate\n\n      AGENT_RULES = [\n        \"The first word is what renders and what a screen reader hears; order the words so the page reads right with only it.\",\n        \"It rotates forever, so use it as decoration on a heading, never for content a reader must catch.\"\n      ].freeze\n\n      option :words, :list, required: true, doc: \"The words, the first one first (at least two).\"\n      option :duration, :integer, default: 2500, doc: \"Milliseconds each word shows.\"\n      option :heading_class, :string, default: \"\", doc: \"Classes for the heading, e.g. its size and weight.\"\n\n      part \"magicui-word-rotate\", \"The clipped wrapper\"\n      part \"magicui-word-rotate-heading\", \"The heading holding the rotating word\"\n\n      def rotating_words\n        render Poetry::Motion::WordRotate::Component.new(words: words, interval: duration, rounds: 0)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_word_rotate/preview.rb",
+      "target": "app/components/community/magicui_word_rotate/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiWordRotate\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(words: %w[Word Rotate], heading_class: \"text-4xl font-bold\")\n      def slow = render_component(words: %w[Build Ship Learn], duration: 4000, heading_class: \"text-2xl font-semibold\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_word_rotate/style.rb",
+      "target": "app/components/community/magicui_word_rotate/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiWordRotate\n    # Style dictionary: the original's clipped, padded wrapper.\n    class Style < Poetry::Core::Style\n      base \"overflow-hidden py-2\"\n\n      element :heading, \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "magicui_word_rotate(words: %w[Word Rotate Magic], duration: 2500, heading_class: \"text-4xl font-bold\") renders the first word and turns through the others every duration milliseconds, forever. heading_class: styles the heading. It composes poetry_word_rotate (poetry-motion): the words are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first word showing.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "word-rotate",
+      "url": "https://magicui.design/r/word-rotate",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "0084c1a3c44b"
+  }
+}

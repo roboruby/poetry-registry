@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-video-text",
+  "type": "registry:component",
+  "title": "Video text",
+  "description": "A looping video seen only through the letters of a headline, for hero sections and title cards.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_video_text/component.html.erb",
+      "target": "app/components/community/magicui_video_text/component.html.erb",
+      "content": "<%= element_tag(tag_name.to_sym, **root_attributes) do %>\n  <div data-slot=\"magicui-video-text-mask\" class=\"<%= css(:mask) %>\" style=\"<%= mask_style %>\">\n    <%= tag.video(class: css(:video), autoplay: autoplay, muted: muted, loop: loop, preload: preload, playsinline: true) do %>\n      <%= tag.source(src: src) %>\n      Your browser does not support the video tag.\n    <% end %>\n  </div>\n  <span class=\"sr-only\"><%= words %></span>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_video_text/component.rb",
+      "target": "app/components/community/magicui_video_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiVideoText\n    # A video clipped to the shape of a line of text: an SVG text mask over a\n    # muted looping video, with the words kept as screen-reader text. The\n    # element fills its parent, so give it a height.\n    #\n    # Adapted from Magic UI's video-text (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A hero title\n    #   <%= magicui_video_text(src: \"/hero.mp4\", text: \"Poetry\", class: \"h-40\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_video_text\n\n      AGENT_RULES = [\n        \"The element is size-full: put it in a parent with a height, or pass a height class.\",\n        \"text: (or the block) is the mask and the accessible text; keep it short, one line.\"\n      ].freeze\n\n      option :src, :string, doc: \"The video address.\"\n      option :text, :string, doc: \"The words the video shows through; the block works too.\"\n      option :tag_name, :string, default: \"div\", doc: \"The element to render (div, h1, ...).\"\n      option :autoplay, :boolean, default: true, doc: \"Whether the video starts by itself.\"\n      option :muted, :boolean, default: true, doc: \"Whether the video is muted.\"\n      option :loop, :boolean, default: true, doc: \"Whether the video loops.\"\n      option :preload, :string, default: \"auto\", doc: \"auto, metadata or none.\"\n      option :font_size, :string, default: \"20\", doc: \"Text size; a number means viewport-width units (vw), or any CSS length.\"\n      option :font_weight, :string, default: \"bold\", doc: \"Font weight of the mask text.\"\n      option :text_anchor, :string, default: \"middle\", doc: \"SVG text-anchor.\"\n      option :dominant_baseline, :string, default: \"middle\", doc: \"SVG dominant-baseline.\"\n      option :font_family, :string, default: \"sans-serif\", doc: \"Font family of the mask text.\"\n\n      part \"magicui-video-text\", \"The root\"\n      part \"magicui-video-text-mask\", \"The masked layer holding the video\"\n\n      private\n\n      def words = (text.presence || content.to_s).strip\n\n      def size = font_size.to_s.match?(/\\A[\\d.]+\\z/) ? \"#{font_size}vw\" : font_size.to_s\n\n      def mask_url\n        svg = \"<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>\" \\\n              \"<text x='50%' y='50%' font-size='#{size}' font-weight='#{font_weight}' \" \\\n              \"text-anchor='#{text_anchor}' dominant-baseline='#{dominant_baseline}' \" \\\n              \"font-family='#{font_family}'>#{ERB::Util.html_escape(words)}</text></svg>\"\n        \"url(\\\"data:image/svg+xml,#{ERB::Util.url_encode(svg)}\\\")\"\n      end\n\n      def mask_style\n        m = mask_url\n        \"mask-image: #{m}; -webkit-mask-image: #{m}; mask-size: contain; -webkit-mask-size: contain; \" \\\n          \"mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-position: center; -webkit-mask-position: center\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_video_text/preview.rb",
+      "target": "app/components/community/magicui_video_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiVideoText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(src: \"https://cdn.magicui.design/ocean-small.webm\", text: \"Poetry\", class: \"h-40 w-full\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_video_text/style.rb",
+      "target": "app/components/community/magicui_video_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiVideoText\n    # Style dictionary: a full-size root, a centered masked layer, the video\n    # covering it.\n    class Style < Poetry::Core::Style\n      base \"relative size-full\"\n\n      element :mask, \"absolute inset-0 flex items-center justify-center\"\n      element :video, \"h-full w-full object-cover\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass src: for the video and the words as text: (or as the block). Give the element a height, since the text fills it; font_size is in viewport-width units (default 20, so 20vw), and font_weight, font_family, text_anchor and dominant_baseline reach the mask. The words stay in the page as screen-reader text.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "video-text",
+      "url": "https://magicui.design/r/video-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "448606982199"
+  }
+}

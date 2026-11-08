@@ -1,0 +1,153 @@
+{
+  "name": "magicui-typing-animation",
+  "type": "registry:component",
+  "title": "Typing animation",
+  "description": "Text typed out one character at a time, optionally cycling through words with a blinking cursor.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "aefd0c09553d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "typing-animation",
+      "url": "https://magicui.design/r/typing-animation",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-typing-animation.webp",
+      "width": 1344,
+      "height": 624
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-10\">\n  <div class=\"min-w-0\">\n    <p class=\"mb-2 text-sm text-muted-foreground\">One line</p>\n    <%= magicui_typing_animation(text: \"Typing Animation\", as: :h2, class: \"text-3xl font-bold\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <p class=\"mb-2 text-sm text-muted-foreground\">Words, looped, block cursor</p>\n    <%= magicui_typing_animation(words: [ \"Ruby\", \"Rails\", \"Poetry\" ], loop: true, cursor_style: :block, class: \"text-3xl font-bold\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <p class=\"mb-2 text-sm text-muted-foreground\">Underscore, slower, delayed</p>\n    <%= magicui_typing_animation(text: \"bin/rails server\", duration: 150, delay: 500, cursor_style: :underscore, class: \"font-mono text-xl\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_typing_animation",
+      "options": [
+        {
+          "name": "as",
+          "type": "symbol",
+          "variants": [
+            "article",
+            "div",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "li",
+            "p",
+            "section",
+            "span"
+          ],
+          "default": "span",
+          "description": "The element: span, div, p, h1 to h6, li, article or section."
+        },
+        {
+          "name": "blink_cursor",
+          "type": "boolean",
+          "default": true,
+          "description": "Blink the cursor."
+        },
+        {
+          "name": "cursor_style",
+          "type": "symbol",
+          "variants": [
+            "line",
+            "block",
+            "underscore"
+          ],
+          "default": "line",
+          "description": "The cursor: line, block or underscore."
+        },
+        {
+          "name": "delay",
+          "type": "integer",
+          "default": 0,
+          "description": "Milliseconds before the first character."
+        },
+        {
+          "name": "delete_speed",
+          "type": "integer",
+          "description": "Milliseconds per deleted character; half the typing speed when blank."
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "default": 100,
+          "description": "Milliseconds per typed character."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": false,
+          "description": "Cycle through the words forever."
+        },
+        {
+          "name": "pause_delay",
+          "type": "integer",
+          "default": 1000,
+          "description": "Milliseconds a finished word stays before it is deleted."
+        },
+        {
+          "name": "show_cursor",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the cursor while typing."
+        },
+        {
+          "name": "start_on_view",
+          "type": "boolean",
+          "default": true,
+          "description": "Wait until 30% of the text is on screen."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The text to type."
+        },
+        {
+          "name": "type_speed",
+          "type": "integer",
+          "description": "Milliseconds per typed character; overrides duration:."
+        },
+        {
+          "name": "words",
+          "type": null,
+          "description": "A list of words to type, delete and replace in turn."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "text: types one string; words: types each word in turn (it overrides text:). The finished text is server-rendered.",
+        "Times are milliseconds: duration: (or type_speed:) per character, delete_speed: defaults to half of that, pause_delay: between words, delay: before starting."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_typing_animation/component.rb",
+      "target": "app/components/community/magicui_typing_animation/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_typing_animation/preview.rb",
+      "target": "app/components/community/magicui_typing_animation/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_typing_animation/style.rb",
+      "target": "app/components/community/magicui_typing_animation/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_typing_animation_controller.js",
+      "target": "app/javascript/controllers/community/magicui_typing_animation_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/magicui_typing_animation_controller.js; poetry:add adds it to config/controllers_manifest.json. The server renders the finished text; the controller clears it and types it once the text is on screen (start_on_view: false types at once). Reduced motion keeps the finished text. Pass text: for one line or words: for a list to type, delete and replace."
+}

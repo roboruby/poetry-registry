@@ -1,0 +1,105 @@
+{
+  "name": "magicui-tweet-card",
+  "type": "registry:component",
+  "title": "Tweet Card",
+  "description": "A card that shows a tweet with the author's picture, name, verified badge and handle, its linked text, and its photos, video or link-card image.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "773aa4fb6a2c",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "tweet-card",
+      "url": "https://magicui.design/r/tweet-card",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "screenshot": {
+      "path": "screenshots/magicui-tweet-card.webp",
+      "width": 1344,
+      "height": 1697
+    },
+    "demo": "<% tweet = {\n  name: \"Dillion\",\n  screen_name: \"dillionverma\",\n  verified: true,\n  avatar_src: \"https://pbs.twimg.com/profile_images/1902402394475880448/w8lUXnEe_normal.jpg\",\n  url: \"https://x.com/dillionverma/status/1668408059125702661\",\n  text: \"Companies spend $30,000+ and several weeks to build beautiful landing pages like @linear, @wopehq  and @reflectnotes \\n\\n✨I built @reactjs + @tailwindcss components for you to do the same in hours, starting at just $29 \\n\\nPre-order link + demo below 👇\\n\\n#buildinpublic @buildspace\",\n  photos: [{ url: \"https://pbs.twimg.com/ext_tw_video_thumb/1668388166598787079/pu/img/mA7mfmJyXKLcGmo_.jpg\", width: 1920, height: 1080 }]\n} %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6 p-4\">\n  <%= magicui_tweet_card(**tweet) %>\n  <%= magicui_tweet_card(**tweet.except(:photos), text: \"Shipping the docs today. Read them at https://magicui.design/docs and tell me what breaks #buildinpublic\") %>\n  <%= magicui_tweet_card %>\n</div>",
+    "component": {
+      "helper": "magicui_tweet_card",
+      "options": [
+        {
+          "name": "avatar_src",
+          "type": "string",
+          "description": "The author's profile picture URL."
+        },
+        {
+          "name": "card_image",
+          "type": "string",
+          "description": "A link card's thumbnail, shown when there are no photos or video."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The author's display name."
+        },
+        {
+          "name": "photos",
+          "type": null,
+          "default": [],
+          "description": "The tweet's photos: an array of { url:, width:, height: } hashes."
+        },
+        {
+          "name": "screen_name",
+          "type": "string",
+          "description": "The author's handle, without the @."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The tweet's text, plain; entities are linked on render."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "The tweet's address; defaults to the author's profile."
+        },
+        {
+          "name": "verified",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the verified badge after the name."
+        },
+        {
+          "name": "video",
+          "type": null,
+          "description": "The tweet's video: a { src:, poster: } hash."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Pass the tweet's data (name:, screen_name:, avatar_src:, text:, url:); the card fetches nothing. Without name: and text: it renders Tweet not found.",
+        "text: is plain text: URLs, @mentions, #hashtags and $cashtags become links to x.com; strip the trailing t.co media link before passing it.",
+        "photos: is an array of { url:, width:, height: }; video: is { src:, poster: } with an mp4 src; card_image: is a link card's thumbnail URL, shown only without photos or video."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_tweet_card/component.html.erb",
+      "target": "app/components/community/magicui_tweet_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_tweet_card/component.rb",
+      "target": "app/components/community/magicui_tweet_card/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_tweet_card/preview.rb",
+      "target": "app/components/community/magicui_tweet_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_tweet_card/style.rb",
+      "target": "app/components/community/magicui_tweet_card/style.rb"
+    }
+  ],
+  "docs": "Pass the tweet's data: name:, screen_name:, avatar_src:, verified:, url: and text: (plain text; URLs, @mentions, #hashtags and $cashtags are linked to x.com on render). Add photos: as an array of { url:, width:, height: }, video: as { src:, poster: } with an mp4 src, or card_image: for a link card's thumbnail. The card fetches nothing: load the tweet in the controller (X's syndication endpoint or the API) and pass its fields. Without name: and text: it shows \"Tweet not found\". Colours follow the theme; the verified badge takes the chart-2 token."
+}

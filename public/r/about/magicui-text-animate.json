@@ -1,0 +1,151 @@
+{
+  "name": "magicui-text-animate",
+  "type": "registry:component",
+  "title": "Text animate",
+  "description": "Text that animates in word by word, letter by letter or line by line, with ten fade, blur, slide and scale presets.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "59ca04714cb7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "text-animate",
+      "url": "https://magicui.design/r/text-animate",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-text-animate.webp",
+      "width": 1344,
+      "height": 1132
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= magicui_text_animate(text: \"Fade in by word\", class: \"text-2xl\") %>\n  <%= magicui_text_animate(text: \"Blur in by character\", by: :character, animation: :blur_in_up, tag: :h2, once: true, class: \"text-3xl font-bold\") %>\n  <%= magicui_text_animate(text: \"Slide up by word\", animation: :slide_up, class: \"text-xl\") %>\n  <%= magicui_text_animate(text: \"Scale up by text\", by: :text, animation: :scale_up, class: \"text-xl font-semibold\") %>\n  <%= magicui_text_animate(text: \"Blur in down,\\nline by line,\\nwith a delay\", by: :line, animation: :blur_in_down, delay: 0.3, duration: 0.6, class: \"text-lg text-muted-foreground\") %>\n  <div class=\"grid grid-cols-2 gap-3\">\n    <% %i[blur_in slide_down slide_left slide_right scale_down fade_in].each do |animation| %>\n      <%= magicui_text_animate(text: animation.to_s.tr(\"_\", \" \").capitalize, animation:, by: :character, start_on_view: false, class: \"rounded-lg border bg-card px-3 py-2 text-card-foreground\") %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_text_animate",
+      "options": [
+        {
+          "name": "accessible",
+          "type": "boolean",
+          "default": true,
+          "description": "Gives assistive technology the whole text once and hides the pieces."
+        },
+        {
+          "name": "animation",
+          "type": "symbol",
+          "variants": [
+            "fade_in",
+            "blur_in",
+            "blur_in_up",
+            "blur_in_down",
+            "slide_up",
+            "slide_down",
+            "slide_left",
+            "slide_right",
+            "scale_up",
+            "scale_down"
+          ],
+          "default": "fade_in",
+          "description": "The preset: fade_in, blur_in, blur_in_up, blur_in_down, slide_up, slide_down, slide_left, slide_right, scale_up or scale_down."
+        },
+        {
+          "name": "by",
+          "type": "symbol",
+          "variants": [
+            "text",
+            "word",
+            "character",
+            "line"
+          ],
+          "default": "word",
+          "description": "How to split it: text, word, character or line."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "default": 0.0,
+          "description": "Seconds before the first piece starts."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 0.3,
+          "description": "Seconds over which the pieces start, one after another."
+        },
+        {
+          "name": "once",
+          "type": "boolean",
+          "default": false,
+          "description": "With start_on_view, plays only the first time it comes into view."
+        },
+        {
+          "name": "segment_class",
+          "type": "string",
+          "description": "Classes added to every piece."
+        },
+        {
+          "name": "start_on_view",
+          "type": "boolean",
+          "default": true,
+          "description": "Waits until the text scrolls into view."
+        },
+        {
+          "name": "tag",
+          "type": "symbol",
+          "variants": [
+            "article",
+            "div",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "li",
+            "p",
+            "section",
+            "span"
+          ],
+          "default": "p",
+          "description": "The element: article, div, h1 to h6, li, p, section or span."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The text to animate, a plain string."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "An entrance for text that is already on the page: the finished text renders on the server and reads the same without motion.",
+        "Split headlines by word or character; split by line only for text: with newlines in it, one line per piece."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_text_animate/component.rb",
+      "target": "app/components/community/magicui_text_animate/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_text_animate/preview.rb",
+      "target": "app/components/community/magicui_text_animate/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_text_animate/style.rb",
+      "target": "app/components/community/magicui_text_animate/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_text_animate_controller.js",
+      "target": "app/javascript/controllers/community/magicui_text_animate_controller.js"
+    }
+  ],
+  "docs": "Pass text: and pick how to split it (by: :word, :character, :line or :text) and a preset (animation: :fade_in, :blur_in, :blur_in_up, :blur_in_down, :slide_up, :slide_down, :slide_left, :slide_right, :scale_up or :scale_down); tag: sets the element (p by default), delay: the wait and duration: the time over which the pieces start. The motion is CSS keyframes from this item's stylesheet ending at the finished text, which the server renders, and it holds still for reduced motion. With start_on_view (the default) a Stimulus controller (app/javascript/controllers/community/magicui_text_animate_controller.js) holds text that is off screen until it scrolls into view and replays it on each return unless once: true; start_on_view: false plays on load with no JavaScript. poetry:add adds the controller to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts."
+}

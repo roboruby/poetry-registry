@@ -1,0 +1,53 @@
+<% if found? %>
+  <%= element_tag(:div, **root_attributes) do %>
+    <div class="<%= css(:header) %>" data-slot="magicui-tweet-card-header">
+      <div class="<%= css(:author) %>">
+        <%= link_to profile_url, target: "_blank", rel: "noreferrer", class: "shrink-0" do %>
+          <%= tag.img(src: avatar_src, alt: screen_name, title: "Profile picture of #{name}", width: 48, height: 48, class: css(:avatar)) %>
+        <% end %>
+        <div class="flex flex-col gap-0.5">
+          <%= link_to profile_url, target: "_blank", rel: "noreferrer", class: css(:name) do %>
+            <%= truncate_to(name, 20) %>
+            <% if verified %>
+              <svg aria-label="Verified Account" viewBox="0 0 24 24" class="<%= css(:verified) %>"><g fill="currentColor"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></g></svg>
+            <% end %>
+          <% end %>
+          <div class="flex items-center space-x-1">
+            <%= link_to "@#{truncate_to(screen_name, 16)}", profile_url, target: "_blank", rel: "noreferrer", class: css(:handle) %>
+          </div>
+        </div>
+      </div>
+      <%= link_to tweet_url, target: "_blank", rel: "noreferrer" do %>
+        <span class="sr-only">Link to tweet</span>
+        <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" height="1em" width="1em" aria-hidden="true" class="<%= css(:bird) %>"><g><path fill="none" d="M0 0h24v24H0z"/><path d="M22.162 5.656a8.384 8.384 0 0 1-2.402.658A4.196 4.196 0 0 0 21.6 4c-.82.488-1.719.83-2.656 1.015a4.182 4.182 0 0 0-7.126 3.814 11.874 11.874 0 0 1-8.62-4.37 4.168 4.168 0 0 0-.566 2.103c0 1.45.738 2.731 1.86 3.481a4.168 4.168 0 0 1-1.894-.523v.052a4.185 4.185 0 0 0 3.355 4.101 4.21 4.21 0 0 1-1.89.072A4.185 4.185 0 0 0 7.97 16.65a8.394 8.394 0 0 1-6.191 1.732 11.83 11.83 0 0 0 6.41 1.88c7.693 0 11.9-6.373 11.9-11.9 0-.18-.005-.362-.013-.54a8.496 8.496 0 0 0 2.087-2.165z"/></g></svg>
+      <% end %>
+    </div>
+    <div class="<%= css(:body) %>" data-slot="magicui-tweet-card-body"><% segments.each do |kind, label, href| %><% if kind == :link %><%= link_to href, target: "_blank", rel: "noopener noreferrer", class: css(:entity) do %><span><%= label %></span><% end %><% else %><span class="<%= css(:text) %>"><%= label %></span><% end %><% end %></div>
+    <% if media? %>
+      <div class="<%= css(:media) %>" data-slot="magicui-tweet-card-media">
+        <% if video_data %>
+          <%= tag.video(poster: video_data[:poster], autoplay: true, loop: true, muted: true, playsinline: true, class: css(:video)) do %>
+            <%= tag.source(src: video_data[:src], type: "video/mp4") %>
+            Your browser does not support the video tag.
+          <% end %>
+        <% end %>
+        <% if photo_list.any? %>
+          <div class="<%= css(:photos) %>">
+            <div class="shrink-0 snap-center sm:w-2"></div>
+            <% photo_list.each do |photo| %>
+              <%= tag.img(src: photo[:url], width: photo[:width], height: photo[:height], title: "Photo by #{name}", alt: text, class: css(:photo)) %>
+            <% end %>
+            <div class="shrink-0 snap-center sm:w-2"></div>
+          </div>
+        <% end %>
+        <% if !video_data && photo_list.empty? && card_image.present? %>
+          <%= tag.img(src: card_image, alt: text, class: css(:card_image)) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= element_tag(:div, **root_attributes) do %>
+    <%= tag.h3("Tweet not found", class: css(:not_found), "data-slot": "magicui-tweet-card-not-found") %>
+  <% end %>
+<% end %>

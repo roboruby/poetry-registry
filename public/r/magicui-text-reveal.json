@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-text-reveal",
+  "type": "registry:component",
+  "title": "Text Reveal",
+  "description": "A sentence that sticks to the top of a tall section and fills in word by word as the reader scrolls through it.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_text_reveal/component.html.erb",
+      "target": "app/components/community/magicui_text_reveal/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"<%= css(:sticky) %>\">\n    <span class=\"<%= css(:sentence) %>\">\n      <% words.each_with_index do |word, index| %>\n        <%= tag.span(class: css(:word), data: { slot: \"magicui-text-reveal-word\" }, style: \"--magicui-text-reveal-index: #{index}\") do %>\n          <%= tag.span(word, class: css(:ghost), \"aria-hidden\": \"true\") %>\n          <%= tag.span(word, class: css(:fill), data: { slot: \"magicui-text-reveal-fill\" }) %>\n        <% end %>\n      <% end %>\n    </span>\n  </div>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_text_reveal/component.rb",
+      "target": "app/components/community/magicui_text_reveal/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiTextReveal\n    # A tall section whose sentence sticks to the top of the viewport and\n    # fills in word by word as the reader scrolls through it. Every word\n    # sits over a faint copy of itself; the scroll progress through the\n    # section (0 to 1) brings each word from clear to solid in turn. The\n    # server renders the sentence fully revealed; the controller ties it\n    # to the scroll, and reduced motion leaves it revealed.\n    #\n    # Adapted from Magic UI's text-reveal (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A statement between two sections\n    #   <%= magicui_text_reveal(text: \"Magic UI will change the way you design.\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_text_reveal\n\n      AGENT_RULES = [\n        \"text: is one sentence, plain; the section is twice the viewport tall so the reader has room to scroll it in.\",\n        \"Pass class: to change the section's height (h-[300vh] reveals more slowly).\"\n      ].freeze\n\n      use_behavior :scroll_value\n\n      use_stimulus do\n        on :root do\n          controller :\"community--magicui-text-reveal\" do\n            register\n          end\n        end\n      end\n\n      option :text, :string, required: true, doc: \"The sentence that reveals, plain text.\"\n\n      part \"magicui-text-reveal\", \"The tall section the reader scrolls through\",\n           vars: { \"--magicui-text-reveal-progress\" => \"how far the reader has scrolled through it, 0 to 1 (1 on the server)\",\n                   \"--magicui-text-reveal-count\" => \"how many words the sentence has\" }\n      part \"magicui-text-reveal-word\", \"One word: a faint copy under the copy that fills in\",\n           vars: { \"--magicui-text-reveal-index\" => \"the word's place in the sentence, from 0\" }\n\n      def root_attributes\n        super(style: \"--magicui-text-reveal-count: #{words.size}\")\n      end\n\n      private\n\n      def words = @words ||= text.to_s.split\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_text_reveal/preview.rb",
+      "target": "app/components/community/magicui_text_reveal/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiTextReveal\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(text: \"Magic UI will change the way you design.\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_text_reveal/style.rb",
+      "target": "app/components/community/magicui_text_reveal/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiTextReveal\n    # The section twice the viewport tall, the sentence stuck to the top\n    # of it, faint words under the solid ones; the fill's opacity lives in\n    # the item's stylesheet, from the scroll progress.\n    class Style < Poetry::Core::Style\n      base \"relative z-0 h-[200vh] w-full\"\n\n      element :sticky, \"sticky top-0 mx-auto flex h-[50%] max-w-4xl items-center bg-transparent px-4 py-20\"\n      element :sentence, \"flex flex-wrap p-5 text-2xl font-bold text-foreground/20 md:p-8 md:text-3xl lg:p-10 lg:text-4xl xl:text-5xl\"\n      element :word, \"relative mx-1 lg:mx-1.5\"\n      element :ghost, \"absolute opacity-30\"\n      element :fill, \"text-foreground\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_text_reveal_controller.js",
+      "target": "app/javascript/controllers/community/magicui_text_reveal_controller.js",
+      "content": "// The text reveal: follows the reader's scroll through the section and\n// writes the progress (0 to 1) to --magicui-text-reveal-progress; the\n// item's stylesheet turns it into each word's opacity. The server renders\n// the sentence revealed; reduced motion, teardown and the Turbo cache\n// leave it there, and a morph gets the last progress back.\n//\n// Adapted from Magic UI's text-reveal (MIT, Copyright (c) Magic UI),\n// https://github.com/magicuidesign/magicui.\nimport { Controller } from \"@hotwired/stimulus\"\nimport { teardown, scopeOf } from \"@poetry/controllers/helpers/scope\"\nimport { useBeforeCache } from \"@poetry/controllers/behaviors/before_cache\"\nimport { useListen } from \"@poetry/controllers/behaviors/listen\"\nimport { useScrollValue } from \"@poetry/motion/behaviors/scroll_value\"\n\nconst PROPERTY = \"--magicui-text-reveal-progress\"\n\nexport default class extends Controller {\n  connect() {\n    const clear = () => this.element.style.removeProperty(PROPERTY)\n    let progress = null\n    let queued = false\n    const apply = () => {\n      if (progress !== null) this.element.style.setProperty(PROPERTY, String(progress))\n    }\n    useScrollValue(this, (value) => {\n      progress = value\n      apply()\n    }, { target: this.element, offset: [\"start start\", \"end end\"] })\n    useListen(this, this.element, \"turbo:morph-element\", () => {\n      if (queued) return\n      queued = true\n      queueMicrotask(() => {\n        queued = false\n        apply()\n      })\n    })\n    useBeforeCache(this, clear)\n    scopeOf(this).defer(clear)\n  }\n\n  disconnect() {\n    teardown(this)\n  }\n}\n"
+    }
+  ],
+  "docs": "magicui_text_reveal(text: \"...\") renders a section twice the viewport tall with the sentence stuck at its top; pass class: \"h-[300vh]\" to reveal more slowly. The server renders the sentence fully revealed. Includes a Stimulus controller at app/javascript/controllers/community/magicui_text_reveal_controller.js (identifier community--magicui-text-reveal) that ties each word's opacity to the scroll through poetry-motion's scroll value; under reduced motion the sentence stays revealed.",
+  "css": "[data-slot=\"magicui-text-reveal-fill\"] {\n  opacity: clamp(0, calc(var(--magicui-text-reveal-progress, 1) * var(--magicui-text-reveal-count, 1) - var(--magicui-text-reveal-index, 0)), 1);\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "text-reveal",
+      "url": "https://magicui.design/r/text-reveal",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "2ff8d5033c91"
+  }
+}

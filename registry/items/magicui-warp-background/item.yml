@@ -1,0 +1,46 @@
+name: magicui-warp-background
+type: registry:component
+title: Warp Background
+description: A box with a time-warp tunnel behind its content, a perspective grid on four walls with coloured beams racing toward the viewer.
+traits:
+  - animated
+  - 3d
+docs: >-
+  Wrap any content in magicui_warp_background { ... }. The four grid walls and
+  their beams are drawn on the server from seed:, so a render is stable across
+  Turbo morphs; shape the tunnel with perspective: (px), beams_per_side:,
+  beam_size: (percent of a wall, also the grid cell), beam_delay_min:,
+  beam_delay_max: and beam_duration: (seconds), and grid_color: (any CSS
+  colour, default the theme's border). The beams are hidden for visitors who
+  ask for reduced motion; the grid stays.
+css: |
+  /* Adapted from Magic UI's warp-background (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. */
+  @keyframes community-magicui-warp-background-beam {
+    from { translate: -50% 100cqmax; }
+    to { translate: -50% -100%; }
+  }
+  .community-magicui-warp-background-stage {
+    container-type: size;
+    clip-path: inset(0);
+  }
+  .community-magicui-warp-background-side {
+    container-type: inline-size;
+    background:
+      linear-gradient(var(--grid-color) 0 1px, transparent 1px var(--beam-size)) 50% -0.5px / var(--beam-size) var(--beam-size),
+      linear-gradient(90deg, var(--grid-color) 0 1px, transparent 1px var(--beam-size)) 50% 50% / var(--beam-size) var(--beam-size);
+  }
+  .community-magicui-warp-background-beam {
+    background: var(--background);
+    animation: community-magicui-warp-background-beam var(--duration) linear var(--delay) infinite backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-magicui-warp-background-beam { animation: none; display: none; }
+  }
+source:
+  registry: "@magicui"
+  item: warp-background
+  url: https://magicui.design/r/warp-background
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI
