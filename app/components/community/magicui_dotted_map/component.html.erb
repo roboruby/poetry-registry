@@ -1,0 +1,18 @@
+<%= element_tag(:svg, **root_attributes) do %>
+  <%= element_tag(:g, **dots_attributes) do %>
+    <% dots.each do |x, y| %>
+      <%= element_tag(:circle, "", cx: number(x), cy: number(y), r: number(dot_radius)) %>
+    <% end %>
+  <% end %>
+  <% placed_markers.each do |marker| %>
+    <%= element_tag(:g, **marker_attributes) do %>
+      <%= element_tag(:circle, "", cx: number(marker[:x]), cy: number(marker[:y]), r: number(marker[:r]), stroke: "none") %>
+      <% if marker[:pulses] %>
+        <%= element_tag(:g, "pointer-events": "none") do %>
+          <%= element_tag(:circle, "", **ring_attributes(marker, false)) %>
+          <%= element_tag(:circle, "", **ring_attributes(marker, true)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

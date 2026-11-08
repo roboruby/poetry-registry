@@ -1,0 +1,45 @@
+name: magicui-dotted-map
+type: registry:component
+title: Dotted map
+description: A world map drawn as a grid of dots on land, with markers at given coordinates that can pulse.
+traits:
+  - animated
+docs: >-
+  Give markers: as { lat:, lng: } hashes, each with an optional size: and
+  pulse:; pulse: true pulses every marker that does not opt out. The map fills
+  its parent's width at the width:height aspect (150 by 75 map units by
+  default), the land dots take the text color (text-* class or dot_color:) and
+  the markers marker_color: (the theme's first chart color by default).
+  map_samples: sets how fine the grid is. The land is sampled on the server in
+  Ruby from svg-dotted-map's outlines, cached per size, so it needs no
+  JavaScript; the rings are CSS keyframes from this item's stylesheet and stop
+  for visitors who ask for reduced motion. Pass label: to name the map for
+  screen readers.
+css: |
+  /* Adapted from Magic UI's dotted-map (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. A pulsing marker's two rings
+     spread from its radius to 2.8 times it and fade, 1.4s apart by half. */
+  @keyframes community-magicui-dotted-map-pulse {
+    from { r: var(--magicui-dotted-map-r); opacity: 1; }
+    to { r: var(--magicui-dotted-map-to); opacity: 0; }
+  }
+  [data-slot="magicui-dotted-map-ring"] {
+    animation: community-magicui-dotted-map-pulse 1.4s linear var(--magicui-dotted-map-delay) infinite backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="magicui-dotted-map-ring"] {
+      animation: none;
+      opacity: 0;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="magicui-dotted-map-ring"] {
+    animation: none;
+    opacity: 0;
+  }
+source:
+  registry: "@magicui"
+  item: dotted-map
+  url: https://magicui.design/r/dotted-map
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

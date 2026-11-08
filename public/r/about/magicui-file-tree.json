@@ -1,0 +1,126 @@
+{
+  "name": "magicui-file-tree",
+  "type": "registry:component",
+  "title": "File Tree",
+  "description": "A file tree whose folders open and close with their folder icons, a guide line down each open folder, and a selectable row.",
+  "registryDependencies": [
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d5fbfc98c562",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "file-tree",
+      "url": "https://magicui.design/r/file-tree",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "screenshot": {
+      "path": "screenshots/magicui-file-tree.webp",
+      "width": 1344,
+      "height": 696
+    },
+    "demo": "<% project = [\n     { id: \"1\", name: \"src\", children: [\n       { id: \"2\", name: \"app\", children: [{ id: \"3\", name: \"layout.tsx\" }, { id: \"4\", name: \"page.tsx\" }] },\n       { id: \"5\", name: \"components\", children: [\n         { id: \"6\", name: \"header.tsx\" },\n         { id: \"7\", name: \"ui\", children: [{ id: \"8\", name: \"button.tsx\" }] },\n         { id: \"9\", name: \"footer.tsx\" }\n       ] },\n       { id: \"10\", name: \"lib\", children: [{ id: \"11\", name: \"utils.ts\" }] }\n     ] }\n   ] %>\n<% gem = [\n     { id: \"g1\", name: \"lib\", children: [\n       { id: \"g2\", name: \"version.rb\" },\n       { id: \"g3\", name: \"tasks\", children: [{ id: \"g4\", name: \"release10.rake\" }, { id: \"g5\", name: \"release2.rake\" }] },\n       { id: \"g6\", name: \"secrets.yml\", selectable: false }\n     ] },\n     { id: \"g7\", name: \"README.md\" },\n     { id: \"g8\", name: \"vendor\", type: \"folder\", selectable: false }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 sm:flex-row\">\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: project, initial_selected_id: \"7\",\n                          initial_expanded_items: %w[1 2 3 4 5 6 7 8 9 10 11]) %>\n  </div>\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: gem, initial_selected_id: \"g4\", indicator: false) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_file_tree",
+      "options": [
+        {
+          "name": "close_icon",
+          "type": "string",
+          "default": "folder",
+          "description": "The lucide icon of a closed folder."
+        },
+        {
+          "name": "dir",
+          "type": "symbol",
+          "variants": [
+            "ltr",
+            "rtl"
+          ],
+          "default": "ltr",
+          "description": "The writing direction, ltr or rtl."
+        },
+        {
+          "name": "elements",
+          "type": null,
+          "required": true,
+          "description": "The tree: hashes with id:, name:, type:, selectable: and children:."
+        },
+        {
+          "name": "file_icon",
+          "type": "string",
+          "default": "file",
+          "description": "The lucide icon of a file."
+        },
+        {
+          "name": "indicator",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the guide line down each open folder."
+        },
+        {
+          "name": "initial_expanded_items",
+          "type": null,
+          "default": [],
+          "description": "The ids of the folders open at first."
+        },
+        {
+          "name": "initial_selected_id",
+          "type": "string",
+          "description": "The id selected at first; its folders render open."
+        },
+        {
+          "name": "open_icon",
+          "type": "string",
+          "default": "folder-open",
+          "description": "The lucide icon of an open folder."
+        },
+        {
+          "name": "sort",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "none"
+          ],
+          "default": "default",
+          "description": "default puts folders first, then names in natural order; none keeps the given order."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "elements: is a list of hashes: id:, name:, type: (\"file\" or \"folder\", else a folder is what has children:), selectable: (false disables the row) and children:.",
+        "initial_selected_id: selects a row and opens its folders; initial_expanded_items: opens folders by id.",
+        "Selection is client state: listen for community--magicui-file-tree:select (detail.value is the id)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_file_tree/component.html.erb",
+      "target": "app/components/community/magicui_file_tree/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_file_tree/component.rb",
+      "target": "app/components/community/magicui_file_tree/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_file_tree/preview.rb",
+      "target": "app/components/community/magicui_file_tree/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_file_tree/style.rb",
+      "target": "app/components/community/magicui_file_tree/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_file_tree_controller.js",
+      "target": "app/javascript/controllers/community/magicui_file_tree_controller.js"
+    }
+  ],
+  "docs": "Pass elements: as a list of hashes with id:, name:, children: and, optionally, type: (\"file\" or \"folder\") and selectable: false. initial_selected_id: selects a row and opens the folders above it; initial_expanded_items: opens folders by id. Folders sort first, then names in natural order (sort: :none keeps yours). Includes a Stimulus controller at app/javascript/controllers/community/magicui_file_tree_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--magicui-file-tree:select with the row's id as detail.value. Each folder is a Poetry Collapsible, so opening and closing need no code of your own."
+}

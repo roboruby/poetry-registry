@@ -1,0 +1,124 @@
+{
+  "name": "magicui-dotted-map",
+  "type": "registry:component",
+  "title": "Dotted map",
+  "description": "A world map drawn as a grid of dots on land, with markers at given coordinates that can pulse.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9978873cb9b2",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "dotted-map",
+      "url": "https://magicui.design/r/dotted-map",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-dotted-map.webp",
+      "width": 1344,
+      "height": 1476
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"relative w-full min-w-0 overflow-hidden rounded-lg border bg-background p-4\">\n    <%= magicui_dotted_map(label: \"Our offices: New York, London, Lagos, Bengaluru, Tokyo and Sydney\", pulse: true, markers: [\n          { lat: 40.71, lng: -74.01, size: 0.4 }, { lat: 51.51, lng: -0.13, size: 0.4 },\n          { lat: 6.52, lng: 3.38, size: 0.4 }, { lat: 12.97, lng: 77.59, size: 0.4 },\n          { lat: 35.68, lng: 139.65, size: 0.4 }, { lat: -33.87, lng: 151.21, size: 0.4, pulse: false }\n        ]) %>\n  </div>\n  <div class=\"relative w-full min-w-0 overflow-hidden rounded-lg border bg-background p-4\">\n    <%= magicui_dotted_map(map_samples: 3000, dot_radius: 0.3, stagger: false, class: \"text-foreground/40\",\n          marker_color: \"var(--primary)\", markers: [\n          { lat: 37.77, lng: -122.42, size: 0.6, pulse: true }, { lat: -23.55, lng: -46.63, size: 0.5 },\n          { lat: 52.52, lng: 13.40, size: 0.5 }\n        ]) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_dotted_map",
+      "options": [
+        {
+          "name": "dot_color",
+          "type": "string",
+          "default": "currentColor",
+          "description": "Any CSS color for the land dots; the text color by default."
+        },
+        {
+          "name": "dot_radius",
+          "type": "float",
+          "default": 0.2,
+          "description": "A dot's radius in map units, and a marker's when it has no size:."
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "default": 75,
+          "description": "The map's height in map units."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "What the map shows, for a screen reader; without it the map is aria-hidden."
+        },
+        {
+          "name": "map_samples",
+          "type": "integer",
+          "default": 5000,
+          "description": "About how many grid points to sample, land and sea; more makes finer dots."
+        },
+        {
+          "name": "marker_color",
+          "type": "string",
+          "default": "var(--chart-1)",
+          "description": "Any CSS color for the markers and their rings."
+        },
+        {
+          "name": "markers",
+          "type": null,
+          "default": [],
+          "description": "Places to mark: an array of { lat:, lng:, size:, pulse: } hashes."
+        },
+        {
+          "name": "pulse",
+          "type": "boolean",
+          "default": false,
+          "description": "Pulses every marker that does not say pulse: false."
+        },
+        {
+          "name": "stagger",
+          "type": "boolean",
+          "default": true,
+          "description": "Shifts every other row half a step, for a honeycomb grid."
+        },
+        {
+          "name": "width",
+          "type": "integer",
+          "default": 150,
+          "description": "The map's width in map units; with height: it sets the aspect."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "markers: is an array of { lat:, lng: } hashes, each with an optional size: (the dot's radius in map units) and pulse: (true or false, overriding pulse:).",
+        "The map is a picture: give it label: or name the places in text beside it; without label: it is hidden from screen readers.",
+        "It fills its parent's width at the width:height aspect; the dots take the text color (text-* class), the markers marker_color:."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_dotted_map/component.html.erb",
+      "target": "app/components/community/magicui_dotted_map/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_dotted_map/component.rb",
+      "target": "app/components/community/magicui_dotted_map/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_dotted_map/land.rb",
+      "target": "app/components/community/magicui_dotted_map/land.rb"
+    },
+    {
+      "path": "app/components/community/magicui_dotted_map/preview.rb",
+      "target": "app/components/community/magicui_dotted_map/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_dotted_map/style.rb",
+      "target": "app/components/community/magicui_dotted_map/style.rb"
+    }
+  ],
+  "docs": "Give markers: as { lat:, lng: } hashes, each with an optional size: and pulse:; pulse: true pulses every marker that does not opt out. The map fills its parent's width at the width:height aspect (150 by 75 map units by default), the land dots take the text color (text-* class or dot_color:) and the markers marker_color: (the theme's first chart color by default). map_samples: sets how fine the grid is. The land is sampled on the server in Ruby from svg-dotted-map's outlines, cached per size, so it needs no JavaScript; the rings are CSS keyframes from this item's stylesheet and stop for visitors who ask for reduced motion. Pass label: to name the map for screen readers."
+}

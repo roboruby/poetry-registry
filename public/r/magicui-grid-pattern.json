@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-grid-pattern",
+  "type": "registry:component",
+  "title": "Grid pattern",
+  "description": "A background grid of thin SVG lines with optional filled cells, for hero and section backdrops.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_grid_pattern/component.html.erb",
+      "target": "app/components/community/magicui_grid_pattern/component.html.erb",
+      "content": "<%= element_tag(:svg, **root_attributes) do %>\n  <defs>\n    <%= element_tag(:pattern, **pattern_attributes) do %>\n      <%= element_tag(:path, \"\", d: line_path, fill: \"none\", \"stroke-dasharray\": stroke_dasharray) %>\n    <% end %>\n  </defs>\n  <%= element_tag(:rect, \"\", width: \"100%\", height: \"100%\", \"stroke-width\": \"0\", fill: \"url(##{pattern_id})\") %>\n  <% if cells.any? %>\n    <%= element_tag(:svg, \"\", x: number(x), y: number(y), class: \"overflow-visible\") do %>\n      <% cells.each do |cell| %>\n        <%= element_tag(:rect, \"\", **square_attributes(cell)) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_grid_pattern/component.rb",
+      "target": "app/components/community/magicui_grid_pattern/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGridPattern\n    # A grid of thin lines drawn as an SVG pattern over its positioned\n    # parent, with optional filled squares at chosen cells. Decoration only,\n    # aria-hidden and out of pointer events. Static: all server markup.\n    #\n    # Adapted from Magic UI's grid-pattern (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Behind a section, faded toward the edges\n    #   <div class=\"relative h-96 overflow-hidden\">\n    #     <%= magicui_grid_pattern(squares: [[4, 4], [5, 1]], class: \"[mask-image:radial-gradient(400px_circle_at_center,white,transparent)]\") %>\n    #   </div>\n    class Component < Poetry::Core::Component\n      helper :magicui_grid_pattern\n\n      AGENT_RULES = [\n        \"Decoration: place it inside a relative, overflow-hidden element; it fills that box behind the content, which needs relative or z-10 to sit above it.\",\n        \"Shape it with class: (a mask-image fade, a skew); the lines take stroke-* and the squares take fill-*.\"\n      ].freeze\n\n      option :width, :float, default: 40, doc: \"A grid cell's width, in pixels.\"\n      option :height, :float, default: 40, doc: \"A grid cell's height, in pixels.\"\n      option :x, :float, default: -1, doc: \"The grid's horizontal offset, in pixels.\"\n      option :y, :float, default: -1, doc: \"The grid's vertical offset, in pixels.\"\n      option :stroke_dasharray, :string, default: \"0\", doc: \"The dash and gap length of the grid lines; 0 draws them solid.\"\n      option :squares, ActiveModel::Type::Value.new, default: nil, doc: \"Cells to fill, as [column, row] pairs.\"\n\n      validates :width, :height, numericality: { greater_than: 0 }\n\n      part \"magicui-grid-pattern\", \"The aria-hidden svg filling its positioned parent: the grid and the squares\"\n      part \"magicui-grid-pattern-square\", \"One filled cell\"\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\")\n      end\n\n      private\n\n      def pattern_id\n        @pattern_id ||= \"#{poetry_instance_id(\"magicui-grid-pattern\")}-grid\"\n      end\n\n      def pattern_attributes\n        { \"id\" => pattern_id, \"width\" => number(width), \"height\" => number(height),\n          \"patternUnits\" => \"userSpaceOnUse\", \"x\" => number(x), \"y\" => number(y) }\n      end\n\n      def line_path = \"M.5 #{number(height)}V.5H#{number(width)}\"\n\n      def cells = Array(squares).map { |column, row| [ column.to_f, row.to_f ] }\n\n      def square_attributes((column, row))\n        element_attributes(:square, { \"width\" => number(width - 1), \"height\" => number(height - 1),\n                                      \"x\" => number((column * width) + 1), \"y\" => number((row * height) + 1),\n                                      \"stroke-width\" => \"0\" })\n      end\n\n      def number(value) = format(\"%g\", value.to_f.round(4))\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_grid_pattern/preview.rb",
+      "target": "app/components/community/magicui_grid_pattern/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGridPattern\n    class Preview < Poetry::Core::Preview::Base\n      self.container_class = \"relative h-80 w-full overflow-hidden rounded-lg border bg-background\"\n\n      def default = render_component\n\n      def squares = render_component(squares: [ [ 4, 4 ], [ 5, 1 ], [ 8, 2 ], [ 5, 3 ], [ 5, 5 ], [ 10, 10 ], [ 12, 15 ] ])\n\n      def dashed = render_component(width: 24, height: 24, stroke_dasharray: \"4 2\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_grid_pattern/style.rb",
+      "target": "app/components/community/magicui_grid_pattern/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGridPattern\n    # Style dictionary for the grid: an svg laid over its positioned parent\n    # that never takes pointer events, lines and squares a faint muted tone.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 h-full w-full fill-muted-foreground/30 stroke-muted-foreground/30\"\n\n      element :square, \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relative, overflow-hidden element: it fills that box and sits behind the content, which takes relative or z-10 to stay on top. Shape it with class: (a mask-image fade, a skew); lines take stroke-* and squares fill-*. Pass squares: as [column, row] pairs to fill cells.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "grid-pattern",
+      "url": "https://magicui.design/r/grid-pattern",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "50ed84449896"
+  }
+}

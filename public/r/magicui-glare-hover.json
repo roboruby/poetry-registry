@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-glare-hover",
+  "type": "registry:component",
+  "title": "Glare hover",
+  "description": "A wrapper that sweeps a diagonal band of light across its content when the pointer enters.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_glare_hover/component.html.erb",
+      "target": "app/components/community/magicui_glare_hover/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %><%= content %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_glare_hover/component.rb",
+      "target": "app/components/community/magicui_glare_hover/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGlareHover\n    # A wrapper that sweeps a diagonal band of light across whatever it\n    # holds when the pointer enters. Pure CSS: a pseudo-element carries the\n    # gradient and slides its background position on hover. With play_once\n    # the band jumps back instead of sweeping out when the pointer leaves.\n    #\n    # Adapted from Magic UI's glare-hover (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A card with a glare\n    #   <%= magicui_glare_hover(background: \"var(--card)\", class: \"rounded-xl p-6\") { \"Hover me\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_glare_hover\n\n      AGENT_RULES = [\n        \"color: and background: take any CSS color; the defaults follow the theme. opacity: is 0 to 1.\",\n        \"angle: is degrees, size: a percentage of the element, duration: milliseconds. width: and height: take any CSS length.\"\n      ].freeze\n\n      option :width, :string, doc: \"A CSS width for the root, such as 100% or 320px.\"\n      option :height, :string, doc: \"A CSS height for the root, such as auto or 200px.\"\n      option :background, :string, default: \"var(--card)\", doc: \"The wrapper's background, any CSS color.\"\n      option :color, :string, default: \"var(--foreground)\", doc: \"The glare's color, any CSS color.\"\n      option :opacity, :float, default: 0.5, doc: \"The glare's strength, 0 to 1.\"\n      option :angle, :integer, default: -45, doc: \"The gradient's angle in degrees.\"\n      option :size, :integer, default: 250, doc: \"The glare tile's size, as a percentage of the element.\"\n      option :duration, :integer, default: 650, doc: \"How long the sweep takes, in milliseconds.\"\n      option :play_once, :boolean, default: false, doc: \"Sweep only on entering; leaving resets at once.\"\n\n      part \"magicui-glare-hover\", \"The root holding the content and the glare layer\"\n\n      def root_attributes\n        vars = [\n          \"--gh-angle: #{angle}deg\",\n          \"--gh-duration: #{duration}ms\",\n          \"--gh-size: #{size}%\",\n          \"--gh-rgba: color-mix(in srgb, #{color} #{(opacity.to_f * 100).round(2).to_s.sub(/\\.0\\z/, \"\")}%, transparent)\",\n          \"background: #{background}\"\n        ]\n        vars << \"width: #{width}\" if width.present?\n        vars << \"height: #{height}\" if height.present?\n        super(\"style\" => vars.join(\"; \"), \"data-play-once\" => (play_once ? \"\" : nil))\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_glare_hover/preview.rb",
+      "target": "app/components/community/magicui_glare_hover/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGlareHover\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(class: \"rounded-xl p-8 text-lg font-medium\") { \"Hover me\" }\n      end\n\n      def play_once\n        render_component(play_once: true, class: \"rounded-xl p-8 text-lg font-medium\") { \"Sweeps once\" }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_glare_hover/style.rb",
+      "target": "app/components/community/magicui_glare_hover/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiGlareHover\n    # Style dictionary: a clipped grid root whose ::before layer carries the\n    # light band and slides on hover.\n    class Style < Poetry::Core::Style\n      base \"relative grid size-fit cursor-pointer place-items-center overflow-hidden bg-transparent \" \\\n           \"before:pointer-events-none before:absolute before:inset-0 before:z-10 before:bg-no-repeat before:content-[''] \" \\\n           \"before:[background-image:linear-gradient(var(--gh-angle),transparent_60%,var(--gh-rgba)_70%,transparent,transparent_100%)] \" \\\n           \"before:[background-size:var(--gh-size)_var(--gh-size),100%_100%] \" \\\n           \"before:[background-position:-100%_-100%,0_0] \" \\\n           \"hover:before:[background-position:100%_100%,0_0] focus-within:before:[background-position:100%_100%,0_0] \" \\\n           \"before:transition-[background-position] before:duration-[var(--gh-duration)] before:ease-in-out \" \\\n           \"data-[play-once]:before:transition-none data-[play-once]:hover:before:transition-[background-position] \" \\\n           \"motion-reduce:before:transition-none motion-reduce:data-[play-once]:hover:before:transition-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap any content: magicui_glare_hover(background: \"var(--card)\", class: \"rounded-xl\") { ... }. color: takes any CSS color and opacity: its strength; angle:, size: (percent) and duration: (milliseconds) shape the sweep; play_once: true stops the glare from sweeping back when the pointer leaves.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "glare-hover",
+      "url": "https://magicui.design/r/glare-hover",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "0383d45738f8"
+  }
+}

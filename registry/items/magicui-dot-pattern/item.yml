@@ -1,0 +1,45 @@
+name: magicui-dot-pattern
+type: registry:component
+title: Dot pattern
+description: A background of SVG dots on a regular grid, optionally glowing, each dot pulsing on its own timing.
+traits:
+  - animated
+docs: >-
+  Put it inside a relative, overflow-hidden element: it fills that box and
+  sits behind the content, which takes relative or z-10 to stay on top. Shape
+  it with class: (a mask-image fade, opacity) and recolor the dots with a
+  text-* class. Static, it is a single SVG pattern and needs no script. With
+  glow: true a small Stimulus controller
+  (app/javascript/controllers/community/magicui_dot_pattern_controller.js,
+  added to config/controllers_manifest.json by poetry:add) measures the box
+  and draws one pulsing dot per cell; the pulse holds still under reduced
+  motion.
+css: |
+  /* Adapted from Magic UI's dot-pattern (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. A glowing dot pulses its
+     opacity from 0.4 to 1 and its size from 1 to 1.5 and back. */
+  @keyframes community-magicui-dot-pattern-pulse {
+    from { opacity: 0.4; scale: 1; }
+    to { opacity: 1; scale: 1.5; }
+  }
+  [data-slot="magicui-dot-pattern-dot"] {
+    opacity: 0.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: community-magicui-dot-pattern-pulse var(--magicui-dot-pattern-duration, 3s) ease-in-out var(--magicui-dot-pattern-delay, 0s) infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="magicui-dot-pattern-dot"] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="magicui-dot-pattern-dot"] {
+    animation: none;
+  }
+source:
+  registry: "@magicui"
+  item: dot-pattern
+  url: https://magicui.design/r/dot-pattern
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI
