@@ -1,0 +1,25 @@
+<%
+  profile_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :name, :email, :phone, :bio, :notes, :handle
+    def self.name = "Profile"
+  end
+  profile = profile_class.new(name: "Ada Lovelace", handle: "ada", notes: "Read-only for now.")
+  profile.errors.add(:email, "must include an @")
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: profile, as: :profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-textfield") do |f| %>
+      <%= f.field :name, label: "Name", hint: "Your full name." %>
+      <%= f.field :phone, label: "Phone", placeholder: "(555) 123-4567" %>
+      <%= f.field :handle, label: "Handle", disabled: true %>
+      <%= f.field :email, label: "Email", placeholder: "you@example.com", invalid: true %>
+    <% end %>
+  </div>
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: profile, as: :profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-textfield") do |f| %>
+      <%= f.field :bio, as: :textarea, label: "Bio", hint: "A sentence or two.", placeholder: "Tell us about yourself" %>
+      <%= f.field :notes, as: :textarea, label: "Notes", disabled: true %>
+    <% end %>
+  </div>
+</div>

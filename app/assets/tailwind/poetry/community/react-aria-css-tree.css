@@ -1,0 +1,138 @@
+/* react-aria-css-tree - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's CSS Tree (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
+   its data-slot seam, scoped to .react-aria-css-tree. */
+.react-aria-css-tree [data-slot="tree"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  width: 250px;
+  max-width: 100%;
+  max-height: 300px;
+  padding: var(--spacing);
+  border: 0.5px solid var(--border);
+  border-radius: calc(var(--radius) + var(--spacing));
+  background: var(--popover);
+  color: var(--popover-foreground);
+  outline: none;
+  forced-color-adjust: none;
+}
+/* Empty: Poetry's placeholder row is the only row without aria-posinset. */
+.react-aria-css-tree [data-slot="tree"]:not(:has([aria-posinset])) {
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  font-style: italic;
+}
+.react-aria-css-tree [data-slot="tree"]:not(:has([aria-posinset])) [data-slot="tree-item"] {
+  min-height: 0;
+  padding: 0;
+}
+.react-aria-css-tree [data-slot="tree"]:not(:has([aria-posinset])) [data-slot="tree-item"]:active {
+  background: transparent;
+}
+.react-aria-css-tree [data-slot="tree-item"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  box-sizing: border-box;
+  min-height: calc(var(--spacing) * 8);
+  padding: var(--spacing) var(--spacing) var(--spacing)
+    calc(var(--spacing) * 2 + (var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4);
+  border-radius: var(--radius);
+  outline: none;
+  box-shadow: none;
+  cursor: default;
+  color: var(--foreground);
+  transform: translateZ(0);
+  transition-property: background, color, border-radius;
+  transition-duration: 200ms;
+  -webkit-tap-highlight-color: transparent;
+  --community-react-aria-css-tree-chevron: calc(var(--spacing) * 5);
+}
+.react-aria-css-tree [data-slot="tree-item"][aria-expanded] {
+  --community-react-aria-css-tree-chevron: 0px;
+}
+.react-aria-css-tree [data-slot="tree-item"]:hover {
+  background: transparent;
+}
+/* The hairline under every visible row but the last (collapsed rows stay
+   in the DOM, hidden, so "last" means no visible row after it). */
+.react-aria-css-tree [data-slot="tree-item"]:has(~ [data-slot="tree-item"]:not([hidden]))::after {
+  content: "";
+  display: block;
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: calc(
+    var(--spacing) * 2 + var(--community-react-aria-css-tree-chevron) +
+      (var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4
+  );
+  inset-inline-end: calc(var(--spacing) * 2);
+  border-bottom: 0.5px solid var(--border);
+}
+.react-aria-css-tree [data-slot="tree-item"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.react-aria-css-tree [data-slot="tree-item"]:active {
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.react-aria-css-tree [data-slot="tree-item"][data-disabled] {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.react-aria-css-tree [data-slot="tree-item-label"] {
+  color: inherit;
+  font-size: inherit;
+}
+.react-aria-css-tree [data-slot="tree-item"] [role="gridcell"] > a[data-slot="tree-item-label"] {
+  cursor: pointer;
+}
+/* The chevron: before the label, in the text colour, a heavy stroke, the
+   svg (not the button) turning 90 degrees on an open parent. */
+.react-aria-css-tree [data-slot="tree-item-toggle"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: calc(var(--spacing) * 4);
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  rotate: none;
+  cursor: default;
+}
+.react-aria-css-tree [data-slot="tree-item-toggle"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  rotate: 0deg;
+  transition: rotate 200ms;
+}
+.react-aria-css-tree [data-slot="tree-item"][data-expanded] [data-slot="tree-item-toggle"] svg {
+  rotate: 90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-css-tree [data-slot="tree-item"],
+  .react-aria-css-tree [data-slot="tree-item-toggle"] svg {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .react-aria-css-tree [data-slot="tree-item"]:focus-visible {
+    outline-color: Highlight;
+  }
+  .react-aria-css-tree [data-slot="tree-item"][data-disabled] {
+    color: GrayText;
+  }
+}
+

@@ -1,0 +1,23 @@
+<%
+  meeting_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :starts_at, :ends_at, :doors_at, :reminder
+    def self.name = "Meeting"
+  end
+  meeting = meeting_class.new(starts_at: nil, ends_at: Time.utc(2026, 11, 8, 14, 30), doors_at: Time.utc(2026, 11, 8, 9, 0), reminder: Time.utc(2026, 11, 8, 8, 15))
+  meeting.errors.add(:reminder, "must be before the meeting starts")
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: meeting, as: :meeting, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-datefield react-aria-css-timefield") do |f| %>
+      <%= f.time_field :starts_at, label: "Start time", hint: "Empty, type to fill." %>
+      <%= f.time_field :ends_at, label: "End time" %>
+    <% end %>
+  </div>
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: meeting, as: :meeting, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-datefield react-aria-css-timefield") do |f| %>
+      <%= f.time_field :doors_at, label: "Doors open", disabled: true %>
+      <%= f.time_field :reminder, label: "Reminder", invalid: true %>
+    <% end %>
+  </div>
+</div>

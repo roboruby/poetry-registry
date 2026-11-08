@@ -1,0 +1,55 @@
+<%
+  files = [
+    { id: "games", name: "Games", type: "File folder", date: "6/7/2020", selected: false },
+    { id: "program-files", name: "Program Files", type: "File folder", date: "4/7/2021", selected: true },
+    { id: "bootmgr", name: "bootmgr", type: "System file", date: "11/20/2010", selected: true },
+    { id: "log", name: "log.txt", type: "Text Document", date: "1/18/2016", selected: false }
+  ]
+  pokemon_row = Struct.new(:id, :name, :kind, :level, keyword_init: true)
+  pokemon = [
+    pokemon_row.new(id: 1, name: "Bulbasaur", kind: "Grass", level: 14),
+    pokemon_row.new(id: 2, name: "Charizard", kind: "Fire, Flying", level: 67),
+    pokemon_row.new(id: 3, name: "Pikachu", kind: "Electric", level: 32),
+    pokemon_row.new(id: 4, name: "Squirtle", kind: "Water", level: 12)
+  ].sort_by(&:name)
+  state = Poetry::Ui::DataTable::State.new(sort: "name", dir: "asc", sortable: %w[name kind level])
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-8">
+  <%= poetry_checkbox_group(class: "react-aria-css-table react-aria-css-checkbox w-full min-w-0", "aria-label": "Files") do %>
+    <%= poetry_table do %>
+      <%= poetry_table_caption(class: "sr-only") { "Files with their type and the date they were modified." } %>
+      <%= poetry_table_header do %>
+        <%= poetry_table_row do %>
+          <%= poetry_table_head { poetry_checkbox_group_all(checked: :indeterminate, label: "Select all files") } %>
+          <%= poetry_table_head { "Name" } %>
+          <%= poetry_table_head { "Type" } %>
+          <%= poetry_table_head { "Date Modified" } %>
+        <% end %>
+      <% end %>
+      <%= poetry_table_body do %>
+        <% files.each do |file| %>
+          <%= poetry_table_row(key: file[:id]) do %>
+            <%= poetry_table_cell { poetry_checkbox_group_item(key: "select-#{file[:id]}", checked: file[:selected], label: "Select #{file[:name]}") } %>
+            <%= poetry_table_cell { file[:name] } %>
+            <%= poetry_table_cell { file[:type] } %>
+            <%= poetry_table_cell { file[:date] } %>
+          <% end %>
+        <% end %>
+        <%= poetry_table_row do %>
+          <%= poetry_table_cell(colspan: 4) do %>
+            <div class="flex items-center justify-center"><%= react_aria_css_progresscircle(indeterminate: true, label: "Loading more…") %></div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="react-aria-css-table w-full min-w-0">
+    <%= poetry_data_table(rows: pokemon, state: state, path: ->(p) { "?#{p.to_query}" }, filter: false,
+                          caption: "Pokémon sorted by name", selectable: ->(row) { row.id }) do |table| %>
+      <% table.with_column("Name", key: :name, sortable: true) { |row| row.name } %>
+      <% table.with_column("Type", key: :kind, sortable: true) { |row| row.kind } %>
+      <% table.with_column("Level", key: :level, sortable: true) { |row| row.level.to_s } %>
+    <% end %>
+  </div>
+</div>

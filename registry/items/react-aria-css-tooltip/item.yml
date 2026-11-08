@@ -1,0 +1,84 @@
+name: react-aria-css-tooltip
+type: registry:style
+title: React Aria tooltip
+description: A restyle of Poetry's tooltip after React Aria's CSS Tooltip, with a solid highlight bubble, a small triangle arrow, a soft shadow and a 200ms fade that slides in from the trigger's side.
+restyles: tooltip
+docs: >-
+  A restyle of poetry_tooltip. The bubble portals to body while open, so pass
+  content_class: "react-aria-css-tooltip" on each tooltip (or put the class on
+  html or body for the whole app); a wrapper div around the tooltip loses the
+  bubble once it opens. Slots, options and behaviour stay Poetry's.
+css: |
+  /* Adapted from React Aria's CSS Tooltip (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_tooltip
+     through its data-slot seam, scoped to .react-aria-css-tooltip (on an
+     ancestor of body, or on the bubble itself via content_class). */
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip) {
+    --community-react-aria-css-tooltip-gap: 6px;
+    --community-react-aria-css-tooltip-slide: 4px;
+    @apply rounded-lg bg-primary px-2 py-1 text-sm text-primary-foreground;
+    max-width: 150px;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.1);
+    outline: none;
+    translate: var(--community-react-aria-css-tooltip-x, 0) var(--community-react-aria-css-tooltip-y, 0);
+    transition: opacity 200ms, translate 200ms;
+    animation: community-react-aria-css-tooltip-in 200ms;
+  }
+  /* Resting offset away from the trigger (the arrow's own 4px is already in
+     Poetry's side offset); entry and exit start 4px closer to it. */
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip)[data-side="top"] {
+    --community-react-aria-css-tooltip-y: calc(var(--community-react-aria-css-tooltip-gap) * -1);
+    --community-react-aria-css-tooltip-from-x: 0px;
+    --community-react-aria-css-tooltip-from-y: calc(var(--community-react-aria-css-tooltip-slide) - var(--community-react-aria-css-tooltip-gap));
+  }
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip)[data-side="bottom"] {
+    --community-react-aria-css-tooltip-y: var(--community-react-aria-css-tooltip-gap);
+    --community-react-aria-css-tooltip-from-x: 0px;
+    --community-react-aria-css-tooltip-from-y: calc(var(--community-react-aria-css-tooltip-gap) - var(--community-react-aria-css-tooltip-slide));
+  }
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip)[data-side="right"] {
+    --community-react-aria-css-tooltip-x: var(--community-react-aria-css-tooltip-gap);
+    --community-react-aria-css-tooltip-from-x: calc(var(--community-react-aria-css-tooltip-gap) - var(--community-react-aria-css-tooltip-slide));
+    --community-react-aria-css-tooltip-from-y: 0px;
+  }
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip)[data-side="left"] {
+    --community-react-aria-css-tooltip-x: calc(var(--community-react-aria-css-tooltip-gap) * -1);
+    --community-react-aria-css-tooltip-from-x: calc(var(--community-react-aria-css-tooltip-slide) - var(--community-react-aria-css-tooltip-gap));
+    --community-react-aria-css-tooltip-from-y: 0px;
+  }
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip)[data-closed] {
+    opacity: 0;
+    animation: none;
+    translate: var(--community-react-aria-css-tooltip-from-x, 0) var(--community-react-aria-css-tooltip-from-y, 0);
+  }
+  /* The arrow: Poetry's diamond becomes the original's 8px by 4px triangle.
+     Popper still pins and rotates the wrapper toward the trigger. */
+  :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip) [data-slot="tooltip-arrow"] > span {
+    display: block;
+    width: 8px;
+    height: 4px;
+    rotate: none;
+    translate: none;
+    border-radius: 0;
+    @apply bg-primary;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  @keyframes community-react-aria-css-tooltip-in {
+    from {
+      opacity: 0;
+      translate: var(--community-react-aria-css-tooltip-from-x, 0) var(--community-react-aria-css-tooltip-from-y, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.react-aria-css-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-css-tooltip) {
+      transition: none;
+      animation: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-tooltip
+  url: https://react-aria.adobe.com/registry/css-tooltip.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
