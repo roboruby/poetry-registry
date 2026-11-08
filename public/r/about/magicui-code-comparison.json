@@ -1,0 +1,89 @@
+{
+  "name": "magicui-code-comparison",
+  "type": "registry:component",
+  "title": "Code Comparison",
+  "description": "Two versions of one file side by side, before and after, with diff, highlight and focus lines read from Shiki-style notation comments.",
+  "registryDependencies": [
+    "code-block",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8712f58ad9e8",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "code-comparison",
+      "url": "https://magicui.design/r/code-comparison",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "screenshot": {
+      "path": "screenshots/magicui-code-comparison.webp",
+      "width": 1344,
+      "height": 1790
+    },
+    "demo": "<%\n  before_code = <<~'CODE'\n    import { NextRequest } from 'next/server';\n\n    export const middleware = async (req: NextRequest) => {\n      let user = undefined;\n      let team = undefined;\n      const token = req.headers.get('token');\n\n      if(req.nextUrl.pathname.startsWith('/auth')) {\n        user = await getUserByToken(token);\n\n        if(!user) {\n          return NextResponse.redirect('/login');\n        }\n      }\n\n      if(req.nextUrl.pathname.startsWith('/team')) {\n        user = await getUserByToken(token);\n\n        if(!user) {\n          return NextResponse.redirect('/login');\n        }\n\n        const slug = req.nextUrl.query.slug;\n        team = await getTeamBySlug(slug); // [!code highlight]\n\n        if(!team) { // [!code highlight]\n          return NextResponse.redirect('/'); // [!code highlight]\n        } // [!code highlight]\n      } // [!code highlight]\n\n      return NextResponse.next(); // [!code highlight]\n    }\n\n    export const config = {\n      matcher: ['/((?!_next/|_static|_vercel|[\\\\w-]+\\\\.\\\\w+).*)'], // [!code highlight]\n    };\n  CODE\n  after_code = <<~'CODE'\n    import { createMiddleware, type MiddlewareFunctionProps } from '@app/(auth)/auth/_middleware';\n    import { auth } from '@app/(auth)/auth/_middleware'; // [!code --]\n    import { auth } from '@app/(auth)/auth/_middleware'; // [!code ++]\n    import { team } from '@app/(team)/team/_middleware';\n\n    const middlewares = {\n      '/auth{/:path?}': auth,\n      '/team{/:slug?}': [ auth, team ],\n    };\n\n    export const middleware = createMiddleware(middlewares); // [!code focus]\n\n    export const config = {\n      matcher: ['/((?!_next/|_static|_vercel|[\\\\w-]+\\\\.\\\\w+).*)'],\n    };\n  CODE\n%>\n<div class=\"w-full min-w-0\">\n  <%= magicui_code_comparison(before_code: before_code, after_code: after_code, language: \"typescript\",\n                              filename: \"middleware.ts\", highlight_color: \"rgba(101, 117, 133, 0.16)\") %>\n</div>",
+    "component": {
+      "helper": "magicui_code_comparison",
+      "options": [
+        {
+          "name": "after_code",
+          "type": "string",
+          "required": true,
+          "description": "The code after the change, with optional notation comments."
+        },
+        {
+          "name": "before_code",
+          "type": "string",
+          "required": true,
+          "description": "The code before the change, with optional notation comments."
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": true,
+          "description": "The file name shown over both halves."
+        },
+        {
+          "name": "highlight_color",
+          "type": "string",
+          "description": "Any CSS colour for [!code highlight] lines; a primary tint when omitted."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The lexer name (\"typescript\", \"ruby\", ...), as CodeBlock takes it."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "before_code: and after_code: take Shiki notation comments at a line's end: [!code ++], [!code --], [!code highlight], [!code focus], each with an optional :N line count; they are stripped from the display.",
+        "Colours come from the theme: the syntax palette, success and destructive for diff lines; highlight_color: takes any CSS colour for highlighted lines."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_code_comparison/component.html.erb",
+      "target": "app/components/community/magicui_code_comparison/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_code_comparison/component.rb",
+      "target": "app/components/community/magicui_code_comparison/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_code_comparison/preview.rb",
+      "target": "app/components/community/magicui_code_comparison/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_code_comparison/style.rb",
+      "target": "app/components/community/magicui_code_comparison/style.rb"
+    }
+  ],
+  "docs": "magicui_code_comparison(before_code:, after_code:, language:, filename:) renders both halves on the server through poetry_code_block. End a line with a notation comment to mark it: // [!code ++] or // [!code --] for an added or removed line, // [!code highlight] to tint it (highlight_color: takes any CSS colour), // [!code focus] to keep it sharp while the rest of its half dims until hovered or focused; a :N suffix covers N lines, and # or <!-- --> comments work too. The comments are stripped from the display. Syntax colours need gem \"rouge\" in the host; without it the code renders plain. No JavaScript."
+}

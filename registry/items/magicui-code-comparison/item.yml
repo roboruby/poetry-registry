@@ -1,0 +1,50 @@
+name: magicui-code-comparison
+type: registry:component
+title: Code Comparison
+description: Two versions of one file side by side, before and after, with diff, highlight and focus lines read from Shiki-style notation comments.
+docs: >-
+  magicui_code_comparison(before_code:, after_code:, language:, filename:)
+  renders both halves on the server through poetry_code_block. End a line with
+  a notation comment to mark it: // [!code ++] or // [!code --] for an added
+  or removed line, // [!code highlight] to tint it (highlight_color: takes any
+  CSS colour), // [!code focus] to keep it sharp while the rest of its half
+  dims until hovered or focused; a :N suffix covers N lines, and # or <!-- -->
+  comments work too. The comments are stripped from the display. Syntax
+  colours need gem "rouge" in the host; without it the code renders plain. No
+  JavaScript.
+css: |
+  /* Adapted from Magic UI's code-comparison (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. */
+  .community-magicui-code-comparison [data-slot=code-block-line] {
+    padding: 0.125rem 1rem;
+  }
+  .community-magicui-code-comparison [data-slot=code-block-line][data-variant=added] {
+    background-color: color-mix(in oklab, var(--success) 16%, transparent);
+  }
+  .community-magicui-code-comparison [data-slot=code-block-line][data-variant=removed] {
+    background-color: color-mix(in oklab, var(--destructive) 16%, transparent);
+  }
+  .community-magicui-code-comparison [data-slot=code-block-line][data-variant=highlighted] {
+    background-color: var(--community-magicui-code-comparison-highlight, color-mix(in oklab, var(--primary) 10%, transparent));
+  }
+  .community-magicui-code-comparison [data-focus] [data-slot=code-block-line]:not([data-focused]) {
+    opacity: 0.5;
+    filter: blur(0.095rem);
+    transition: opacity 300ms, filter 300ms;
+  }
+  .community-magicui-code-comparison [data-focus]:is(:hover, :focus-within) [data-slot=code-block-line]:not([data-focused]) {
+    opacity: 1;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-magicui-code-comparison [data-focus] [data-slot=code-block-line] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@magicui"
+  item: code-comparison
+  url: https://magicui.design/r/code-comparison
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

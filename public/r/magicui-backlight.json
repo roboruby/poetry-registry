@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-backlight",
+  "type": "registry:component",
+  "title": "Backlight",
+  "description": "A saturated, blurred glow behind a video, image or SVG, drawn with one SVG filter.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_backlight/component.html.erb",
+      "target": "app/components/community/magicui_backlight/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= tag.svg(width: \"0\", height: \"0\", class: css(:svg), aria: { hidden: \"true\" }) do %>\n    <%= tag.filter(id: filter_id, y: \"-50%\", x: \"-50%\", width: \"200%\", height: \"200%\") do %>\n      <%= tag.feGaussianBlur(\"\", in: \"SourceGraphic\", stdDeviation: blur, result: \"blurred\") %>\n      <%= tag.feColorMatrix(\"\", type: \"saturate\", in: \"blurred\", values: \"4\") %>\n      <%= tag.feComposite(\"\", in: \"SourceGraphic\", operator: \"over\") %>\n    <% end %>\n  <% end %>\n  <%= element_tag(:div, content, style: \"filter: #{filter_url}\", **element_attributes(:content)) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_backlight/component.rb",
+      "target": "app/components/community/magicui_backlight/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBacklight\n    # A backlight glow behind a video, image or SVG: the wrapped content is\n    # blurred, saturated and laid under its sharp self by an SVG filter.\n    # Pure server markup, no script.\n    #\n    # Adapted from Magic UI's backlight (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Behind an image\n    #   <%= magicui_backlight(blur: 30) { image_tag(src, class: \"rounded-xl\") } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_backlight\n\n      AGENT_RULES = [\n        \"Wrap one media element (img, video, svg); blur: is the glow's spread in pixels.\"\n      ].freeze\n\n      option :blur, :integer, default: 20, doc: \"The glow's blur radius (stdDeviation), in pixels.\"\n\n      part \"magicui-backlight\", \"The root wrapping the filter and the content\"\n      part \"magicui-backlight-content\", \"The box the glow filter applies to\"\n\n      private\n\n      def filter_id = @filter_id ||= poetry_instance_id(\"magicui-backlight\")\n\n      def filter_url = \"url(##{filter_id})\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_backlight/preview.rb",
+      "target": "app/components/community/magicui_backlight/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBacklight\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(class: \"w-64\") { \"<img src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600' alt='' class='rounded-xl'>\".html_safe }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_backlight/style.rb",
+      "target": "app/components/community/magicui_backlight/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiBacklight\n    # Style dictionary for the backlight.\n    class Style < Poetry::Core::Style\n      base \"\"\n\n      element :svg, \"absolute size-0\"\n      element :content, \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap any media in magicui_backlight { ... }; blur: sets the glow's spread (default 20). Each instance gets its own filter id, so several share a page.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "backlight",
+      "url": "https://magicui.design/r/backlight",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "44e4e251c09f"
+  }
+}

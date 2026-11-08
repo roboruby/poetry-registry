@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-animated-shiny-text",
+  "type": "registry:component",
+  "title": "Animated shiny text",
+  "description": "Text with a light glare that pans across it on a loop, as if it were shimmering.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_animated_shiny_text/component.html.erb",
+      "target": "app/components/community/magicui_animated_shiny_text/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %><%= content %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_shiny_text/component.rb",
+      "target": "app/components/community/magicui_animated_shiny_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedShinyText\n    # Text with a light glare that pans across it on a loop, as if it were\n    # shimmering. Pure CSS: the glare is a clipped gradient whose position\n    # a keyframe moves, and it holds still under reduced motion.\n    #\n    # Adapted from Magic UI's animated-shiny-text (MIT, Copyright (c) Magic\n    # UI), https://github.com/magicuidesign/magicui.\n    #\n    # @example A shimmering announcement\n    #   <%= magicui_animated_shiny_text { \"Introducing Poetry\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_animated_shiny_text\n\n      AGENT_RULES = [\n        \"Wrap short text only (a badge line, a heading); shimmer_width: is the glare's width in pixels.\",\n        \"The text stays fully readable when motion is off.\"\n      ].freeze\n\n      option :shimmer_width, :integer, default: 100, doc: \"Width of the glare in pixels.\"\n\n      part \"magicui-animated-shiny-text\", \"The shimmering span\"\n\n      def root_attributes\n        super(\"style\" => \"--shiny-width: #{shimmer_width.to_i}px\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_shiny_text/preview.rb",
+      "target": "app/components/community/magicui_animated_shiny_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedShinyText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Introducing Poetry\" }\n      def wide = render_component(shimmer_width: 200) { \"A wider glare\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_animated_shiny_text/style.rb",
+      "target": "app/components/community/magicui_animated_shiny_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAnimatedShinyText\n    # Style dictionary: muted text under a transparent-to-foreground-to-\n    # transparent gradient clipped to the glyphs, panned by a keyframe from\n    # this item's stylesheet.\n    class Style < Poetry::Core::Style\n      base [\n        \"mx-auto max-w-md text-muted-foreground/70\",\n        \"animate-[community-magicui-animated-shiny-text-shine_8s_infinite] motion-reduce:animate-none\",\n        \"bg-size-[var(--shiny-width)_100%] bg-clip-text bg-position-[0_0] bg-no-repeat\",\n        \"bg-linear-to-r from-transparent via-foreground/80 via-50% to-transparent\"\n      ].join(\" \")\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the text as the block; shimmer_width: sets the glare's width in pixels. The glare is a CSS keyframe from this item's stylesheet and stops for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's animated-shiny-text (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-animated-shiny-text-shine {\n  0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }\n  30%, 60% { background-position: calc(100% + var(--shiny-width)) 0; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "animated-shiny-text",
+      "url": "https://magicui.design/r/animated-shiny-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d8dc089d5266"
+  }
+}

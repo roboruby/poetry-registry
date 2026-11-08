@@ -1,0 +1,43 @@
+name: magicui-animated-theme-toggler
+type: registry:component
+title: Theme Toggler
+description: A moon and sun icon button that switches light and dark, revealing the new theme through a growing circle, polygon or star.
+traits:
+  - animated
+docs: >-
+  Drop magicui_animated_theme_toggler where the theme switch belongs; shape:
+  picks the reveal (circle, square, triangle, diamond, hexagon, rectangle,
+  star), duration: its length in milliseconds, and from_center: true grows it
+  from the middle of the viewport. It flips the .dark class on <html>; render
+  poetry_color_scheme_script in the layout head so the choice is stored and
+  applied before first paint (without it the toggle still works and writes the
+  same localStorage key). Includes a Stimulus controller at
+  app/javascript/controllers/community/magicui_animated_theme_toggler_controller.js;
+  poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and
+  later; before that, run bin/rails poetry:stimulus:manifest). Each switch
+  dispatches community--magicui-animated-theme-toggler:change with
+  detail.theme. Browsers without View Transitions and reduced motion switch at
+  once.
+css: |
+  /* Adapted from magicui's animated-theme-toggler (MIT, Copyright (c) Magic
+     UI), https://github.com/magicuidesign/magicui. Active only while the
+     toggler's View Transition runs: the cross-fade is off and the new
+     theme starts clipped to nothing, then the controller grows the clip. */
+  html[data-community-magicui-animated-theme-toggler="active"]::view-transition-old(root),
+  html[data-community-magicui-animated-theme-toggler="active"]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-community-magicui-animated-theme-toggler="active"]::view-transition-new(root) {
+    clip-path: var(--community-magicui-animated-theme-toggler-clip-from);
+  }
+  html[data-community-magicui-animated-theme-toggler="active"]::view-transition-group(root) {
+    animation-duration: var(--community-magicui-animated-theme-toggler-duration, 400ms);
+  }
+source:
+  registry: "@magicui"
+  item: animated-theme-toggler
+  url: https://magicui.design/r/animated-theme-toggler
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

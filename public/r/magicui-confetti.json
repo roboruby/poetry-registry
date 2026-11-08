@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-confetti",
+  "type": "registry:component",
+  "title": "Confetti",
+  "description": "A burst of confetti once when the content renders, inside its box, or from a button when it is pressed.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/magicui_confetti/component.rb",
+      "target": "app/components/community/magicui_confetti/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiConfetti\n    # Confetti for a moment worth celebrating. trigger: :load is the\n    # original's Confetti: a box whose canvas fills it, bursting once over\n    # its content when it renders. trigger: :click is its ConfettiButton:\n    # the control in the block bursts confetti over the page when pressed.\n    # The burst is Poetry's own confetti motion (the canvas-confetti\n    # kernel), so the content renders finished on the server and reduced\n    # motion bursts nothing.\n    #\n    # Adapted from Magic UI's confetti (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A burst over a heading\n    #   <%= magicui_confetti(class: \"h-96 rounded-lg border\") do %>\n    #     <span class=\"text-6xl font-semibold\">Confetti</span>\n    #   <% end %>\n    # @example A button\n    #   <%= magicui_confetti(trigger: :click) do %>\n    #     <%= poetry_button { \"Confetti 🎉\" } %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :magicui_confetti\n\n      TRIGGERS = %i[load click].freeze\n\n      AGENT_RULES = [\n        \"Confetti decorates a moment the user caused; say what happened in text beside it.\",\n        \"trigger: :click wraps one real button; trigger: :load wraps the content the box shows.\"\n      ].freeze\n\n      requires_content \"the content of the box, or the control that bursts\"\n\n      option :trigger, :symbol, default: :load, doc: \"load bursts once inside the box; click bursts from the control.\"\n      option :count, :integer, default: 50, doc: \"How many pieces per burst.\"\n      option :spread, :integer, default: 45, doc: \"The burst's spread, in degrees.\"\n      option :animate, :boolean, default: true, doc: \"Turns the burst off; the content renders the same.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"magicui-confetti\", \"The box the burst fills (load), or the wrapper around the control (click)\",\n           states: { \"data-trigger\" => { condition: \"always - when it bursts\", values: %w[load click] } }\n\n      def before_render\n        ensure_content!\n      end\n\n      def call\n        confetti = Poetry::Motion::Confetti::Component.new(trigger:, count:, spread:, animate:,\n                                                           class: css(:\"#{trigger}_effect\"))\n        tag.public_send(trigger == :load ? :div : :span, **box_attributes) { render(confetti) { content } }\n      end\n\n      private\n\n      # The root's attributes, its trigger's classes beneath the caller's.\n      def box_attributes\n        attributes = root_attributes(\"data-trigger\" => trigger.to_s)\n        attributes.merge(\"class\" => classnames(css(trigger), attributes[\"class\"]))\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_confetti/preview.rb",
+      "target": "app/components/community/magicui_confetti/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiConfetti\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(trigger: :click) do\n          render(Poetry::Ui::Button::Component.new) { \"Confetti 🎉\" }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_confetti/style.rb",
+      "target": "app/components/community/magicui_confetti/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiConfetti\n    # Style dictionary for the confetti: a load box positions the canvas\n    # that fills it (the item's css pins the canvas there) and lets its\n    # content lay out as if the effect's wrapper were not there; a click\n    # wrapper hugs its control.\n    class Style < Poetry::Core::Style\n      element :load, \"relative isolate\"\n      element :click, \"inline-flex\"\n      element :load_effect, \"contents\"\n      element :click_effect, \"inline-flex\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "trigger: :load (the default, the original's Confetti) makes a box: the block renders inside it and the confetti bursts once over the box when the page shows it; size the box with class:. trigger: :click (the original's ConfettiButton) wraps the control you give it, usually a poetry_button, and bursts over the page from where it is pressed. count: and spread: set the burst (canvas-confetti's defaults, 50 pieces over 45 degrees). Reduced motion and animate: false burst nothing; the content stays.",
+  "css": "/* Adapted from Magic UI's confetti (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. The original's Confetti draws\n   on a canvas that fills its own box, so a load burst stays inside the\n   box; Poetry's confetti canvas covers the viewport, and a utility class\n   cannot outrank its fixed position. */\n[data-slot=\"magicui-confetti\"][data-trigger=\"load\"] [data-slot=\"confetti-canvas\"] {\n  position: absolute;\n  z-index: 0;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "confetti",
+      "url": "https://magicui.design/r/confetti",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "46daf77d8919"
+  }
+}

@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% tiles.each do |tile| %>
+    <%= element_tag(:div, **card_attributes(tile)) do %>
+      <%= element_tag(:div, (tile[:background] ? capture(&tile[:background]) : ""), **element_attributes(:card_background)) %>
+      <%= tag.div(class: css(:card_body)) do %>
+        <%= element_tag(:div, **element_attributes(:card_content)) do %>
+          <%= helpers.poetry_icon(name: tile[:icon].to_sym, class: css(:card_icon)) %>
+          <%= element_tag(:h3, tile[:name], **element_attributes(:card_name)) %>
+          <%= element_tag(:p, tile[:description], **element_attributes(:card_description)) %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:card_cta_inline)) do %>
+          <%= cta_button(tile) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:card_cta)) do %>
+        <%= cta_button(tile) %>
+      <% end %>
+      <%= element_tag(:div, "", **element_attributes(:card_overlay)) %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-avatar-circles",
+  "type": "registry:component",
+  "title": "Avatar circles",
+  "description": "A row of overlapping circular avatars, each linking to a profile, with an optional \"+N\" overflow circle.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_avatar_circles/component.html.erb",
+      "target": "app/components/community/magicui_avatar_circles/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% entries.each do |entry| %>\n    <%= link_to entry[:profile_url], target: \"_blank\", rel: \"noopener noreferrer\" do %>\n      <%= tag.img(src: entry[:image_url], width: 40, height: 40, alt: entry[:alt], class: css(:avatar), \"data-slot\": \"magicui-avatar-circles-avatar\") %>\n    <% end %>\n  <% end %>\n  <% if count? %>\n    <% if count_href.present? %>\n      <%= link_to \"+#{num_people}\", count_href, class: css(:count), \"data-slot\": \"magicui-avatar-circles-count\" %>\n    <% else %>\n      <%= tag.span \"+#{num_people}\", class: css(:count), \"data-slot\": \"magicui-avatar-circles-count\" %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_avatar_circles/component.rb",
+      "target": "app/components/community/magicui_avatar_circles/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAvatarCircles\n    # A row of overlapping circular avatars, each a link to a profile that\n    # opens in a new tab, followed by an optional \"+N\" circle for the people\n    # not shown.\n    #\n    # Adapted from Magic UI's avatar-circles (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Three people and twelve more\n    #   <%= magicui_avatar_circles(people: [{ image_url: \"/a.png\", profile_url: \"https://example.com/a\" }], num_people: 12) %>\n    class Component < Poetry::Core::Component\n      helper :magicui_avatar_circles\n\n      AGENT_RULES = [\n        \"people: is an array of hashes with image_url: and profile_url:; num_people: is the count of people not shown, and the +N circle appears only above zero.\",\n        \"Avatar images are never bundled: pass image URLs.\"\n      ].freeze\n\n      option :people, ActiveModel::Type::Value.new, default: [].freeze, doc: \"The people shown: an array of { image_url:, profile_url: } hashes.\"\n      option :num_people, :integer, default: 0, doc: \"How many more people there are; shown as a +N circle when above zero.\"\n      option :count_href, :string, doc: \"Makes the +N circle a link to this URL.\"\n\n      part \"magicui-avatar-circles\", \"The overlapping row\"\n      part \"magicui-avatar-circles-avatar\", \"One avatar image\"\n      part \"magicui-avatar-circles-count\", \"The +N overflow circle\"\n\n      private\n\n      def entries\n        Array(people).each_with_index.map do |person, index|\n          person = person.to_h.symbolize_keys\n          { image_url: person[:image_url], profile_url: person[:profile_url], alt: \"Avatar #{index + 1}\" }\n        end\n      end\n\n      def count? = num_people.to_i.positive?\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_avatar_circles/preview.rb",
+      "target": "app/components/community/magicui_avatar_circles/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAvatarCircles\n    class Preview < Poetry::Core::Preview::Base\n      PEOPLE = [\n        { image_url: \"https://avatars.githubusercontent.com/u/16860528\", profile_url: \"https://github.com/dillionverma\" },\n        { image_url: \"https://avatars.githubusercontent.com/u/20110627\", profile_url: \"https://github.com/tomonarifeehan\" },\n        { image_url: \"https://avatars.githubusercontent.com/u/106103625\", profile_url: \"https://github.com/BankkRoll\" }\n      ].freeze\n\n      def default = render_component(people: PEOPLE, num_people: 99)\n      def without_count = render_component(people: PEOPLE)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_avatar_circles/style.rb",
+      "target": "app/components/community/magicui_avatar_circles/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiAvatarCircles\n    # Style dictionary: the overlapping row, the bordered round avatars, and\n    # the inverted overflow circle, all on theme tokens.\n    class Style < Poetry::Core::Style\n      base \"z-10 flex -space-x-4 rtl:space-x-reverse\"\n\n      element :avatar, \"size-10 rounded-full border-2 border-background\"\n      element :count, \"flex size-10 items-center justify-center rounded-full border-2 border-background bg-foreground text-center text-xs font-medium text-background hover:bg-foreground/70\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass people: as an array of { image_url:, profile_url: } hashes and num_people: for the overflow count; the \"+N\" circle shows only when the count is above zero. Pass count_href: to make the overflow circle a link. The borders and the overflow circle follow the theme's background and foreground.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "avatar-circles",
+      "url": "https://magicui.design/r/avatar-circles",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "8e93fd7b0293"
+  }
+}
