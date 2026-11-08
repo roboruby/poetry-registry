@@ -1,0 +1,63 @@
+name: react-aria-css-modal
+type: registry:style
+title: React Aria modal
+description: A restyle of Poetry's dialog after React Aria's CSS Modal, with a half-black overlay that fades, a rounded, softly shadowed frame with a hairline outline, and a springy zoom-in entry.
+restyles: dialog
+docs: >-
+  Applied inside any element carrying the react-aria-css-modal class (on body
+  for the whole app). It restyles the dialog's overlay, frame and entry
+  motion; the content padding and title margins belong to the
+  react-aria-css-dialog item. Markup, slots and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's CSS Modal (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_dialog
+     through its data-slot seam, scoped to .react-aria-css-modal. Replaces
+     the theme's fade-and-zoom-95 with React Aria's overlay fade and
+     springy zoom, on the individual scale property. */
+  .react-aria-css-modal [data-slot="dialog-content"] {
+    width: max-content;
+    max-width: min(500px, 90vw, 100%);
+    max-height: 90dvh;
+    border-width: 0;
+    border-radius: var(--radius-xl);
+    outline: 1px solid var(--border);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 8px 32px color-mix(in oklab, var(--color-black) 20%, transparent);
+  }
+  .react-aria-css-modal [data-slot="dialog-content"]::backdrop {
+    background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
+  }
+  .react-aria-css-modal [data-slot="dialog-content"][data-open] {
+    animation:
+      community-react-aria-css-modal-fade 200ms,
+      community-react-aria-css-modal-zoom 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .react-aria-css-modal [data-slot="dialog-content"][data-open]::backdrop {
+    animation: community-react-aria-css-modal-fade 200ms;
+  }
+  .react-aria-css-modal [data-slot="dialog-content"][data-closed],
+  .react-aria-css-modal [data-slot="dialog-content"][data-closed]::backdrop {
+    animation: community-react-aria-css-modal-fade 150ms ease-in reverse forwards;
+  }
+  @keyframes community-react-aria-css-modal-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes community-react-aria-css-modal-zoom {
+    from { scale: 0.8; }
+    to { scale: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-css-modal [data-slot="dialog-content"],
+    .react-aria-css-modal [data-slot="dialog-content"]::backdrop {
+      animation: none !important;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: css-modal
+  url: https://react-aria.adobe.com/registry/css-modal.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
