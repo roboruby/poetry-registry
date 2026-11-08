@@ -1,0 +1,23 @@
+<%
+  prefs_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :interests, :channels
+    def self.name = "Prefs"
+  end
+  prefs = prefs_class.new(interests: %w[soccer baseball], channels: [])
+  prefs.errors.add(:channels, "need at least one pick")
+  sports = [["Soccer", "soccer"], ["Baseball", "baseball"], ["Basketball", "basketball"]]
+  channels = [["Email", "email"], ["SMS", "sms"], ["Push", "push"]]
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-checkboxgroup") do |f| %>
+      <%= f.checkbox_group :interests, sports, label: "Favorite sports", hint: "Pick as many as you like.", value_method: :last, label_method: :first %>
+    <% end %>
+  </div>
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-css-form react-aria-css-checkboxgroup", data: { orientation: "horizontal" }) do |f| %>
+      <%= f.checkbox_group :channels, channels, label: "Notify me by", value_method: :last, label_method: :first %>
+    <% end %>
+  </div>
+</div>

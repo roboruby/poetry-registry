@@ -1,0 +1,127 @@
+name: react-aria-css-segmentedcontrol
+type: registry:style
+title: React Aria segmented control
+description: A restyle of Poetry's toggle group after React Aria's vanilla CSS segmented control, a pill track whose tinted selection pill slides from item to item.
+restyles: toggle-group
+docs: >-
+  A restyle of poetry_toggle_group, applied inside any element carrying the
+  react-aria-css-segmentedcontrol class. Render the group the way React Aria's
+  SegmentedControl reads: poetry_toggle_group(type: :single, spacing: 0,
+  value: "day", label: "...") with one with_item per segment. The selection
+  pill is drawn by the group itself and follows the pressed item through CSS
+  anchor positioning, sliding 200 ms between items (no transition under
+  reduced motion). Browsers without anchor positioning paint the same pill on
+  the pressed item, without the slide. Options, markup, keyboard and selection
+  are Poetry's.
+css: |
+  /* Adapted from React Aria's css-segmentedcontrol (Apache-2.0),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_toggle_group
+     through its data-slot seam, scoped to .react-aria-css-segmentedcontrol.
+     Colours are Poetry tokens: gray track -> secondary/border, tint pill ->
+     primary, highlight-foreground -> primary-foreground. This stylesheet is
+     unlayered, so it wins over the toggle's base-layer classes (radius,
+     hover and pressed backgrounds, padding, the focus ring) without !important. */
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] {
+    --rac-seg-track: var(--secondary);
+    --rac-seg-edge: var(--border);
+    --rac-seg-shine: color-mix(in oklab, var(--background) 80%, transparent);
+    --rac-seg-pill: var(--primary);
+    --rac-seg-pill-edge: color-mix(in oklab, var(--primary) 80%, var(--foreground));
+    --rac-seg-pill-shine: color-mix(in oklab, var(--primary-foreground) 20%, transparent);
+    --rac-seg-pill-text: var(--primary-foreground);
+    position: relative;
+    isolation: isolate;
+    anchor-scope: --rac-seg-selected;
+    display: flex;
+    width: fit-content;
+    gap: 0;
+    border-radius: 9999px;
+    background: var(--rac-seg-track);
+    box-shadow:
+      inset 0 -1px 0 var(--rac-seg-edge),
+      inset 0 0 0 1px var(--rac-seg-edge),
+      inset 0 2px 0 var(--rac-seg-shine);
+  }
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"] {
+    position: relative;
+    z-index: 1;
+    height: 2rem;
+    min-width: 0;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-weight: 500;
+    outline: none;
+    transition-property: color, scale;
+    transition-duration: 200ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"]:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+  /* The pill sits under the item, so the press scale shrinks the label alone. */
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"]:active:not(:disabled) {
+    scale: 0.9;
+  }
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"][data-pressed] {
+    anchor-name: --rac-seg-selected;
+    background: transparent;
+    color: var(--rac-seg-pill-text);
+  }
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"]:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  /* The selection pill: the group's own box, anchored to the pressed item.
+     It comes after the items in tree order, as an anchor requires. */
+  .react-aria-css-segmentedcontrol [data-slot="toggle-group"]::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    position-anchor: --rac-seg-selected;
+    top: anchor(top, 0px);
+    left: anchor(left, 0px);
+    width: anchor-size(width, 0px);
+    height: anchor-size(height, 0px);
+    border-radius: 9999px;
+    pointer-events: none;
+    background: var(--rac-seg-pill);
+    box-shadow:
+      inset 0 -1px 0 var(--rac-seg-pill-edge),
+      inset 0 0 0 1px var(--rac-seg-pill-edge),
+      inset 0 2px 0 var(--rac-seg-pill-shine);
+    transition-property: top, left, width, height;
+    transition-duration: 200ms;
+  }
+  /* Without anchor positioning the pressed item wears the pill itself. */
+  @supports not (anchor-name: --a) {
+    .react-aria-css-segmentedcontrol [data-slot="toggle-group"]::after {
+      display: none;
+    }
+    .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"][data-pressed],
+    .react-aria-css-segmentedcontrol [data-slot="toggle-group"] > [data-slot="toggle-group-item"][data-pressed]:hover {
+      background: var(--rac-seg-pill);
+      box-shadow:
+        inset 0 -1px 0 var(--rac-seg-pill-edge),
+        inset 0 0 0 1px var(--rac-seg-pill-edge),
+        inset 0 2px 0 var(--rac-seg-pill-shine);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-css-segmentedcontrol [data-slot="toggle-group"]::after { transition: none; }
+  }
+  :root[data-motion="reduce"] .react-aria-css-segmentedcontrol [data-slot="toggle-group"]::after {
+    transition: none;
+  }
+source:
+  registry: "@react-aria"
+  item: css-segmentedcontrol
+  url: https://react-aria.adobe.com/registry/css-segmentedcontrol.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

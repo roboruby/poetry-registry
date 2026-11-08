@@ -1,0 +1,100 @@
+/* react-aria-css-sheet - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's CSS Sheet (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_sheet
+   through its data-slot seam, scoped to .react-aria-css-sheet: on the
+   panel itself (content_class:) or on any ancestor. Unlayered, so it wins
+   over the theme's cn-sheet-* rules (m-0, w-full, border-t, backdrop). */
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"]) {
+  width: calc(100% - var(--spacing) * 3);
+  max-width: 800px;
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  margin: calc(var(--spacing) * 2) auto;
+  padding: calc(var(--spacing) * 8);
+  border-width: 0;
+  border-radius: 32px;
+  outline: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 12%, transparent);
+  overflow: auto;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="bottom"] {
+  margin-top: auto;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="top"] {
+  margin-bottom: auto;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"]):is([data-side="left"], [data-side="right"]) {
+  width: min(340px, calc(100% - var(--spacing) * 3));
+  max-width: none;
+  height: calc(100% - var(--spacing) * 3);
+  max-height: none;
+  margin: auto calc(var(--spacing) * 2);
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="left"] {
+  margin-right: auto;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="right"] {
+  margin-left: auto;
+}
+/* The handle: a pill on the edge the sheet would be swiped from. */
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  pointer-events: none;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"]):is([data-side="bottom"], [data-side="top"])::before {
+  left: 50%;
+  translate: -50% 0;
+  width: 80px;
+  height: 6px;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="bottom"]::before { top: 12px; }
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="top"]::before { bottom: 12px; }
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"]):is([data-side="left"], [data-side="right"])::before {
+  top: 50%;
+  translate: 0 -50%;
+  width: 6px;
+  height: 80px;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="left"]::before { right: 12px; }
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-side="right"]::before { left: 12px; }
+[data-poetry--core--sheet-dismissible-value="false"] :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::before {
+  display: none;
+}
+/* React Aria's SheetContent pads the whole panel; Poetry's parts drop
+   their own padding inside it. */
+.react-aria-css-sheet :is([data-slot="sheet-header"], [data-slot="sheet-footer"]) {
+  padding: 0;
+}
+.react-aria-css-sheet [data-slot="sheet-header"] {
+  gap: calc(var(--spacing) * 1);
+}
+.react-aria-css-sheet [data-slot="sheet-close"] {
+  top: calc(var(--spacing) * 5);
+  right: calc(var(--spacing) * 5);
+}
+/* The backdrop dims to 40 percent black and fades in as the sheet slides. */
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::backdrop {
+  background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-open]::backdrop {
+  animation: community-react-aria-css-sheet-backdrop 500ms ease-in-out;
+}
+:is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])[data-closed]::backdrop {
+  animation: community-react-aria-css-sheet-backdrop 300ms ease-in-out reverse forwards;
+}
+@keyframes community-react-aria-css-sheet-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::backdrop {
+    animation: none !important;
+  }
+}
+
