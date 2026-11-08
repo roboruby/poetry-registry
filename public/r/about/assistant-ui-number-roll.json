@@ -1,0 +1,104 @@
+{
+  "name": "assistant-ui-number-roll",
+  "type": "registry:component",
+  "title": "Number Roll",
+  "description": "A number that rolls its digits like an odometer when its value changes, formatted the way Intl.NumberFormat formats it.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ebef675e0762",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "number-roll",
+      "url": "https://r.assistant-ui.com/number-roll.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-number-roll.webp",
+      "width": 1344,
+      "height": 580
+    },
+    "demo": "<%\n  samples = [\n    [\"Messages\", 1_284, {}],\n    [\"Revenue\", 2_499.5, { style: \"currency\", currency: \"USD\" }],\n    [\"Stars\", 1_100, { notation: \"compact\" }],\n    [\"Uptime\", 0.9987, { style: \"percent\", maximumFractionDigits: 2 }]\n  ]\n  # As a host would load it from a JSON column: string keys.\n  samples[3][2] = JSON.parse(samples[3][2].to_json)\n%>\n<div class=\"w-full min-w-0 max-w-md space-y-4\">\n  <div class=\"grid grid-cols-2 items-start gap-3\">\n    <% samples.each do |label, number, format| %>\n      <div class=\"min-w-0 rounded-lg border bg-card p-3\">\n        <p class=\"text-xs text-muted-foreground\"><%= label %></p>\n        <p class=\"text-xl font-semibold\"><%= assistant_ui_number_roll(value: number, format: format) %></p>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3\">\n    <div class=\"min-w-0\">\n      <p class=\"text-xs text-muted-foreground\">Roll</p>\n      <p class=\"text-2xl font-semibold\"><%= assistant_ui_number_roll(value: 998, id: \"number-roll-demo\") %></p>\n    </div>\n    <div class=\"flex gap-2\">\n      <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--decrement\", commandfor: \"number-roll-demo\", value: 37) { \"−37\" } %>\n      <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--increment\", commandfor: \"number-roll-demo\", value: 1) { \"+1\" } %>\n      <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--increment\", commandfor: \"number-roll-demo\", value: 125) { \"+125\" } %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_number_roll",
+      "options": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "default": 500,
+          "description": "The roll's length in milliseconds; entering and leaving characters take 60% of it."
+        },
+        {
+          "name": "format",
+          "type": null,
+          "default": {},
+          "description": "Intl.NumberFormat options, camelCase keys (style, currency, minimumFractionDigits, maximumFractionDigits, minimumIntegerDigits, useGrouping, notation)."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "description": "The Intl locale the browser formats with; the server writes English."
+        },
+        {
+          "name": "prefix",
+          "type": "string",
+          "description": "Text before the number."
+        },
+        {
+          "name": "suffix",
+          "type": "string",
+          "description": "Text after the number."
+        },
+        {
+          "name": "trend",
+          "type": "symbol",
+          "variants": [
+            "auto",
+            "up",
+            "down"
+          ],
+          "default": "auto",
+          "description": "Which way digits roll: auto (by the change's sign), up or down."
+        },
+        {
+          "name": "value",
+          "type": "float",
+          "required": true,
+          "description": "The number shown."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the real number; the server renders it formatted, and a change rolls to the new one.",
+        "format: takes Intl.NumberFormat options with camelCase keys; pass locale: so server and browser agree."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_number_roll/component.rb",
+      "target": "app/components/community/assistant_ui_number_roll/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_number_roll/preview.rb",
+      "target": "app/components/community/assistant_ui_number_roll/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_number_roll/style.rb",
+      "target": "app/components/community/assistant_ui_number_roll/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_number_roll_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_number_roll_controller.js"
+    }
+  ],
+  "docs": "<%= assistant_ui_number_roll(value: @count, format: { notation: \"compact\" }) %>. The server renders the finished number; change it with a Turbo morph or stream, by writing data-community--assistant-ui-number-roll-value-value, by calling the controller's setValue(n), or from a button with command=\"--increment\" (or \"--decrement\") and commandfor the roll's id, the button's value the step. format: takes Intl.NumberFormat options with camelCase keys; the server writes English (style, currency, minimumFractionDigits, maximumFractionDigits, minimumIntegerDigits, useGrouping, notation), so pass locale: only when the browser should format for another locale. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_number_roll_controller.js."
+}

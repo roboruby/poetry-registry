@@ -1,0 +1,31 @@
+<%
+  samples = [
+    ["Messages", 1_284, {}],
+    ["Revenue", 2_499.5, { style: "currency", currency: "USD" }],
+    ["Stars", 1_100, { notation: "compact" }],
+    ["Uptime", 0.9987, { style: "percent", maximumFractionDigits: 2 }]
+  ]
+  # As a host would load it from a JSON column: string keys.
+  samples[3][2] = JSON.parse(samples[3][2].to_json)
+%>
+<div class="w-full min-w-0 max-w-md space-y-4">
+  <div class="grid grid-cols-2 items-start gap-3">
+    <% samples.each do |label, number, format| %>
+      <div class="min-w-0 rounded-lg border bg-card p-3">
+        <p class="text-xs text-muted-foreground"><%= label %></p>
+        <p class="text-xl font-semibold"><%= assistant_ui_number_roll(value: number, format: format) %></p>
+      </div>
+    <% end %>
+  </div>
+  <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
+    <div class="min-w-0">
+      <p class="text-xs text-muted-foreground">Roll</p>
+      <p class="text-2xl font-semibold"><%= assistant_ui_number_roll(value: 998, id: "number-roll-demo") %></p>
+    </div>
+    <div class="flex gap-2">
+      <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--decrement", commandfor: "number-roll-demo", value: 37) { "−37" } %>
+      <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--increment", commandfor: "number-roll-demo", value: 1) { "+1" } %>
+      <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--increment", commandfor: "number-roll-demo", value: 125) { "+125" } %>
+    </div>
+  </div>
+</div>

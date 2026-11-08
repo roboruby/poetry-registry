@@ -1,0 +1,66 @@
+{
+  "name": "assistant-ui-mermaid-diagram",
+  "type": "registry:component",
+  "title": "Mermaid Diagram",
+  "description": "The adapter that hands a Markdown ```mermaid fence to the Mermaid diagram and shows its streaming skeleton while the message part is still running.",
+  "registryDependencies": [
+    "assistant-ui-elements-mermaid-diagram"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "96dee37d3d60",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "mermaid-diagram",
+      "url": "https://r.assistant-ui.com/mermaid-diagram.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-mermaid-diagram.webp",
+      "width": 1344,
+      "height": 2009
+    },
+    "demo": "<%\n  flow = <<~MERMAID\n    flowchart TD\n      A[User asks a question] --> B{Needs a tool?}\n      B -->|yes| C[Call search_docs]\n      C --> D[Read the result]\n      D --> B\n      B -->|no| E[Write the answer]\n  MERMAID\n  from_json = JSON.parse('{\"id\":\"part_json\",\"type\":\"text\",\"text\":\"flowchart LR\",\"status\":\"complete\"}')\n%>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col gap-6\">\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Complete part</p>\n    <%= assistant_ui_mermaid_diagram(code: flow, part: { id: \"p1\", type: \"text\", status: \"complete\" }) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Running part, the skeleton</p>\n    <%= assistant_ui_mermaid_diagram(code: flow, part: { id: \"p2\", type: \"text\", status: \"running\" }) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Part loaded from JSON (string keys)</p>\n    <%= assistant_ui_mermaid_diagram(code: \"flowchart LR\\n  Client --> Rails --> Model\", part: from_json) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_mermaid_diagram",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "default": "",
+          "description": "The Mermaid source, without the ``` fence."
+        },
+        {
+          "name": "part",
+          "type": null,
+          "description": "The message part the fence sits in; its status decides whether the diagram is still streaming."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "code: is the Mermaid source of the fence, without the ``` lines.",
+        "part: is the message part holding the fence; status \"running\" shows the skeleton, anything else (or no part) shows the diagram."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/component.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/preview.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/style.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_mermaid_diagram(code: fence_source, part: part). code: is the fence's Mermaid source; part: is the message part hash holding it (symbol or string keys), and a status of \"running\" shows the diagram's skeleton while anything else, or no part, draws the diagram. class: passes through. In a host's Markdown renderer (Redcarpet, Commonmarker, kramdown), call it from the code-block handler when the fence language is \"mermaid\" and pass the enclosing part, so the Turbo Stream that flips the part to \"complete\" re-renders the block as the diagram. Zoom and the full-screen view are the base diagram's."
+}

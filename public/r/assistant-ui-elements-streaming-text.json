@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-streaming-text",
+  "type": "registry:component",
+  "title": "Streaming text",
+  "description": "A paragraph whose words arrive softly, the newest two in the chart colour with a caret, settling into ink as more come.",
+  "registryDependencies": [
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/component.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStreamingText\n    # A paragraph whose words arrive softly. The shown words are the first\n    # `count` of the segments' words (each segment's text split on a space,\n    # empty strings kept); while streaming, the last two take the chart\n    # colour and a caret pulses after them. The host streams by replacing\n    # the element with a higher count; each word fades in on render.\n    #\n    # Adapted from assistant-ui's elements-streaming-text (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example\n    #   <%= assistant_ui_elements_streaming_text(segments: [{ text: \"Hello there\" }], count: 2, streaming: true) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_streaming_text\n\n      option :segments, ActiveModel::Type::Value.new, required: true, doc: \"[{text:, mono:}], symbol or string keys.\"\n      option :count, ActiveModel::Type::Value.new, required: true, doc: \"How many words to show; clamped to the word count.\"\n      option :streaming, :boolean, default: false, doc: \"Colours the last two words and shows the caret.\"\n\n      part \"assistant-ui-elements-streaming-text\", \"The paragraph\",\n           states: { \"data-status\" => { condition: \"whether the run is streaming\", values: %w[running complete] } }\n      part \"assistant-ui-elements-streaming-text-word\", \"One word, fading in\"\n      part \"assistant-ui-elements-streaming-text-caret\", \"The pulsing caret while streaming\"\n\n      def root_attributes\n        super(\"data-status\" => streaming ? \"running\" : \"complete\")\n      end\n\n      def call\n        element_tag(:p, **root_attributes) do\n          safe_join(shown.each_with_index.map { |(word, mono), i| word_tag(word, mono, i) } + [ caret ])\n        end\n      end\n\n      private\n\n      def words\n        Array(segments).flat_map do |segment|\n          segment = segment.to_h.with_indifferent_access\n          segment[:text].to_s.split(\" \", -1).map { |word| [ word, segment[:mono] ? true : false ] }\n        end\n      end\n\n      def shown = @shown ||= Community::AssistantUiElementsRangeHelper.take(words, count)\n\n      def word_tag(word, mono, index)\n        fresh = streaming && shown.length - 1 - index < 2\n        inner = element_tag(:span, **element_attributes(:word_inner,\n          { \"class\" => class_names(css(:word_inner), fresh && css(:fresh), mono && css(:mono)) })) { word }\n        element_tag(:span, **element_attributes(:word)) { safe_join([ inner, \" \" ]) }\n      end\n\n      def caret\n        return \"\".html_safe unless streaming && shown.any?\n\n        element_tag(:span, \"\", **element_attributes(:caret, { \"aria-hidden\" => \"true\" }))\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStreamingText\n    class Preview < Poetry::Core::Preview::Base\n      SEGMENTS = [ { text: \"Streaming text lands one word at a time, and\" }, { text: \"fade_in\", mono: true },\n                   { text: \"softens each arrival.\" } ].freeze\n\n      def default\n        render_component(segments: SEGMENTS, count: 99)\n      end\n\n      def streaming\n        render_component(segments: SEGMENTS, count: 7, streaming: true)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/style.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStreamingText\n    # Style dictionary: the paragraph, the colour-transitioning word, its\n    # fresh and monospace treatments, and the pulsing caret.\n    class Style < Poetry::Core::Style\n      base \"min-h-[8.5rem] max-w-sm text-sm leading-relaxed text-pretty\"\n\n      element :word, \"\"\n      element :word_inner, \"transition-colors duration-700 motion-reduce:transition-none\"\n      element :fresh, \"text-chart-2\"\n      element :mono, \"bg-foreground/[0.06] rounded-md px-1.5 py-0.5 font-mono text-[0.85em]\"\n      element :caret, \"-mb-0.5 ml-0.5 inline-block h-4 w-0.5 animate-pulse rounded-full bg-chart-2 motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass segments: [{text:, mono:}] (symbol or string keys, as a JSON column returns them), count: the number of words shown so far and streaming: true while the run is going. Words are each segment's text split on a space; count is clamped by Community::AssistantUiElementsRangeHelper.take. While streaming the last two words take the chart colour and a caret pulses after them. The host streams by replacing the element (turbo_stream.replace or a morph) with a higher count; each word fades in on render. The root's data-status is \"running\" or \"complete\".",
+  "css": "/* Adapted from assistant-ui's elements-streaming-text (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */\n@keyframes community-assistant-ui-elements-streaming-text-fade {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n[data-slot=\"assistant-ui-elements-streaming-text-word\"] {\n  animation: community-assistant-ui-elements-streaming-text-fade 500ms both;\n}\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"assistant-ui-elements-streaming-text-word\"] {\n    animation: none;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-streaming-text",
+      "url": "https://r.assistant-ui.com/elements-streaming-text.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "68184c4dc1b9"
+  }
+}

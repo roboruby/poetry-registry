@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-quote",
+  "type": "registry:component",
+  "title": "Quote",
+  "description": "Select and quote message text with a floating toolbar, show the quote in the composer before it posts, and show it on the sent user message.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c6c0ac11a57e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "quote",
+      "url": "https://r.assistant-ui.com/quote.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-quote.webp",
+      "width": 1344,
+      "height": 763
+    },
+    "demo": "<%\n  # A host loading the draft's quote from a JSON column gets string keys.\n  draft_quote = JSON.parse('{\"text\": \"Each part root carries a stable DOM id, so the host can replace it as the stream arrives.\", \"message_id\": \"msg_2\"}')\n  messages = [\n    { id: \"msg_1\", role: \"user\", status: \"complete\", quote: { text: \"Running is a data-status the server flips.\", message_id: \"msg_0\" },\n      text: \"So the client never tracks streaming state itself?\" },\n    { id: \"msg_2\", role: \"assistant\", status: \"complete\",\n      text: \"Right. Each part root carries a stable DOM id, so the host can replace it as the stream arrives. Select any of this text to quote it.\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-md flex-col gap-4\">\n  <div id=\"demo-quote-thread\" class=\"flex flex-col gap-4\">\n    <% messages.each do |message| %>\n      <%= tag.div(id: \"message_#{message[:id]}\", data: { role: message[:role], status: message[:status] },\n                  class: message[:role] == \"user\" ? \"flex flex-col items-end\" : \"flex flex-col items-start\") do %>\n        <% if message[:role] == \"user\" %>\n          <div class=\"flex max-w-[85%] flex-col items-end\">\n            <%= assistant_ui_quote(quote: message[:quote]) %>\n            <%= poetry_bubble(align: :end, variant: :muted) { message[:text] } %>\n          </div>\n        <% else %>\n          <p class=\"text-foreground\"><%= message[:text] %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n    <%= assistant_ui_quote(piece: :toolbar) %>\n  </div>\n\n  <%= form_with url: \"#\", class: \"flex flex-col rounded-2xl border bg-background pb-2\" do |form| %>\n    <%= assistant_ui_quote(piece: :composer, quote: draft_quote) %>\n    <%= poetry_textarea(id: \"demo-quote-composer\", name: \"message\", rows: 2, placeholder: \"Send a message...\",\n                        \"aria-label\": \"Message\", class: \"border-0 shadow-none focus-visible:ring-0 bg-transparent\") %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_quote",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Quote",
+          "description": "The toolbar button's label."
+        },
+        {
+          "name": "piece",
+          "type": "symbol",
+          "variants": [
+            "block",
+            "toolbar",
+            "composer"
+          ],
+          "default": "block",
+          "description": "block (a message's quote), toolbar (the selection toolbar) or composer (the composer's preview)."
+        },
+        {
+          "name": "quote",
+          "type": null,
+          "description": "The quote, {text:, message_id:}; nil hides the composer preview."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "description": "A CSS selector for the thread the toolbar watches; by default the toolbar's parent element."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "quote: is {text:, message_id:} (string keys work too). piece: :block renders it in a user message; piece: :composer goes inside the composer form and posts quote[text] and quote[message_id], hidden while quote: is nil.",
+        "piece: :toolbar goes inside the thread container, beside messages whose roots carry id message_<id> and data-role; it shows over a selection inside one message and dispatches assistant-ui-quote:set on window."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_quote/component.rb",
+      "target": "app/components/community/assistant_ui_quote/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_quote/preview.rb",
+      "target": "app/components/community/assistant_ui_quote/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_quote/style.rb",
+      "target": "app/components/community/assistant_ui_quote/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_quote_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_quote_controller.js"
+    }
+  ],
+  "docs": "A quote is {text:, message_id:} (string keys welcome). piece: :block with quote: renders it at the top of a user message (icon, two-line italic text). piece: :toolbar goes inside the thread container (it watches its parent, or the element a scope: CSS selector names) beside messages whose roots carry id message_<id> and data-role; it floats above a selection that lies inside one message, hides on collapse, scroll away or Escape, and its Quote button dispatches assistant-ui-quote:set with {text, message_id} on window. piece: :composer goes inside the host's composer form_with: it posts quote[text] and quote[message_id] (disabled, and the preview hidden, while quote: is nil), fills and shows itself on assistant-ui-quote:set, and its Dismiss button clears it and returns focus to the form's textarea. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_quote_controller.js (identifier community--assistant-ui-quote); poetry:add adds it to the controllers manifest. Keep the toolbar out of a transformed ancestor, which would anchor its fixed position."
+}

@@ -1,0 +1,24 @@
+<%
+  # A lambda, so each selector renders its own marks (a Gemini mark reused in
+  # two selectors repeats its gradient id).
+  models = -> { [
+    { id: "claude-opus-4-5", name: "Claude Opus 4.5", description: "Most capable for complex work",
+      icon: assistant_ui_logos(provider: :claude, class: "size-4"), efforts: true, keywords: %w[anthropic] },
+    { id: "gpt-5", name: "GPT-5", description: "Flagship reasoning model",
+      icon: assistant_ui_logos(provider: :openai, class: "size-4"), keywords: %w[openai] },
+    { id: "gemini-2-5-pro", name: "Gemini 2.5 Pro", description: "Long context, multimodal",
+      icon: assistant_ui_logos(provider: :gemini, class: "size-4"), keywords: %w[google] }
+  ] }
+%>
+<div class="flex w-full min-w-0 flex-col gap-6 pb-72">
+  <%= form_with(url: "#", local: true, class: "flex w-full min-w-0 flex-col gap-2 rounded-2xl border bg-background p-2") do %>
+    <%= poetry_textarea(name: "message", placeholder: "Send a message...", rows: 2, class: "min-h-0 w-full resize-none border-0 shadow-none focus-visible:ring-0") %>
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <%= assistant_ui_model_selector(models: models.call, value: "claude-opus-4-5", effort: "medium", variant: :ghost, size: :sm) %>
+      <%= poetry_button(type: :submit, size: :icon, label: "Send", class: "rounded-full") { poetry_icon(name: :"arrow-up") } %>
+    </div>
+  <% end %>
+  <%= form_with(url: "#", local: true, class: "flex w-full min-w-0 items-center gap-2") do %>
+    <%= assistant_ui_model_selector(models: models.call, value: "gpt-5", searchable: true, variant: :outline) %>
+  <% end %>
+</div>

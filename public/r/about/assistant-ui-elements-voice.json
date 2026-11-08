@@ -1,0 +1,84 @@
+{
+  "name": "assistant-ui-elements-voice",
+  "type": "registry:component",
+  "title": "Voice Orb",
+  "description": "A WebGL voice orb that drifts, glows and quickens through five session states in four palettes, with a static CSS orb before it draws.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e50b16bcfd79",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-voice",
+      "url": "https://r.assistant-ui.com/elements-voice.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated",
+      "gradient"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-voice.webp",
+      "width": 1344,
+      "height": 784
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"flex flex-wrap items-start gap-x-3 gap-y-4\">\n    <% %i[idle connecting listening speaking muted].each do |state| %>\n      <div class=\"flex min-w-0 flex-col items-center gap-1\">\n        <%= assistant_ui_elements_voice(state: state, variant: :blue) %>\n        <span class=\"text-xs text-muted-foreground\"><%= state %></span>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"flex flex-wrap items-start gap-x-3 gap-y-4\">\n    <% %i[default blue violet emerald].each do |variant| %>\n      <div class=\"flex min-w-0 flex-col items-center gap-1\">\n        <%= assistant_ui_elements_voice(state: :listening, variant: variant) %>\n        <span class=\"text-xs text-muted-foreground\"><%= variant %></span>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"flex min-w-0 items-center gap-4\">\n    <%= assistant_ui_elements_voice(state: :speaking, variant: :violet, volume: 0.6, class: \"size-32\") %>\n    <div class=\"flex min-w-0 flex-col gap-1\">\n      <span class=\"text-sm font-medium\">Speaking</span>\n      <span class=\"text-xs text-muted-foreground\">Violet, volume 0.6</span>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_voice",
+      "options": [
+        {
+          "name": "state",
+          "type": "string",
+          "default": "idle",
+          "description": "The session state: idle, connecting, listening, speaking or muted."
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "default": "default",
+          "description": "The palette: default (grey), blue, violet or emerald."
+        },
+        {
+          "name": "volume",
+          "type": "float",
+          "default": 0.0,
+          "description": "The audio level, 0 to 1; adds speed, turbulence and glow."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "state: is idle, connecting, listening, speaking or muted; variant: is default, blue, violet or emerald.",
+        "volume: is 0 to 1 (clamped). Change the state with a Turbo Stream replace or morph, or by writing the root's data-community--assistant-ui-elements-voice-state-value; the orb eases to it.",
+        "It is size-16 by default; class: sets another size (size-32)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_voice/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_voice/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_voice/component.rb",
+      "target": "app/components/community/assistant_ui_elements_voice/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_voice/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_voice/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_voice/style.rb",
+      "target": "app/components/community/assistant_ui_elements_voice/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_voice_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_voice_controller.js"
+    }
+  ],
+  "docs": "Render `assistant_ui_elements_voice(state: :listening, variant: :blue)`; state: is idle, connecting, listening, speaking or muted, variant: is default, blue, violet or emerald, and volume: (0 to 1) adds speed, turbulence and glow. It is size-16 by default; class: sets another size. The state is the server's: replace or morph the element through a Turbo Stream, or write the root's data-community--assistant-ui-elements-voice-state-value (and -volume-value, from an audio meter), and the orb eases there without restarting. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_voice_controller.js; poetry:add adds it to config/controllers_manifest.json. Where WebGL2 is missing, and before the first frame, a static CSS orb in the same colours shows; under reduced motion the orb is one still frame."
+}

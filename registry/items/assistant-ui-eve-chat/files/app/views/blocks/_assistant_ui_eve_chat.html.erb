@@ -1,0 +1,533 @@
+<%#
+  Eve chat: a whole chat screen for an agent session. The welcome with
+  suggestions while the thread is empty; then the transcript (user turns
+  with attachments, edit and the branch picker; assistant turns with
+  reasoning, tool calls, text, files, the ask-question tool and the action
+  bar), the follow-up chips and the composer with attach and send, or stop
+  while a run is going.
+
+  Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026 AgentbaseAI
+  Inc.), https://github.com/assistant-ui/assistant-ui.
+
+  The host owns the thread: replace the sample messages with the session's,
+  point the URLs at your routes, and stream with Turbo Streams. Each turn is
+  "message_<id>" with data-role and data-status, each part "part_<id>" with
+  data-status, so a stream can replace either; the server flips running.
+  Locals: state (:running, :complete or :empty), chat_id (unique per page).
+%>
+<%
+  state = local_assigns.fetch(:state, :running).to_sym
+  chat_id = local_assigns.fetch(:chat_id, "eve-chat")
+  running = state == :running
+
+  # The URLs the host passes: every action is a form.
+  send_url = "/eve/messages"                    # POST message[text], message[files][], quote[...]
+  cancel_url = "/eve/run/cancel"                # POST, stops the run
+  regenerate_url = "/eve/messages/regenerate"   # POST message_id
+  edit_url = "/eve/messages/edit"               # POST message_id, message[text]
+  branch_url = "/eve/messages/branch"           # POST message_id, direction (previous | next)
+  suggestion_url = "/eve/messages"              # POST prompt
+  answer_url = "/eve/tool_calls/answer"         # POST tool_call_id, answer
+  attachment_remove_url = "/eve/attachments"    # DELETE attachment_id
+
+  coast = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800"
+  hills = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800"
+
+  # The session, in the convention's shape. A host reading a JSON column
+  # gets string keys, as this first message has.
+  messages = state == :empty ? [] : [
+    JSON.parse(<<~JSON),
+      { "id": "u1", "role": "user", "status": "complete",
+        "attachments": [{ "id": "a1", "type": "image", "name": "view-from-the-rental.jpg",
+                          "content_type": "image/jpeg", "src": "#{coast}", "status": "complete" }],
+        "parts": [{ "id": "u1p1", "type": "text",
+                    "text": "We land in Lisbon on Friday night. Can you plan Saturday and Sunday around this view?" }] }
+    JSON
+    { id: "m1", role: "assistant", status: "complete", parts: [
+      { id: "m1r", type: "reasoning", status: "complete", duration: 6,
+        text: "The photo shows terracotta roofs falling to the river with a castle wall on the left, which reads as Alfama from the Graça side.\n\nThey arrive late Friday, so Saturday should start slow and stay on foot near the viewpoint." },
+      { id: "m1t1", type: "tool-call", tool_name: "search_places", status: "complete",
+        args: { query: "miradouros near Alfama", limit: 3 },
+        result: { places: ["Miradouro da Senhora do Monte", "Miradouro da Graça", "Miradouro de Santa Luzia"] } },
+      { id: "m1t2", type: "tool-call", tool_name: "get_forecast", status: "complete",
+        args: { city: "Lisbon", days: 2 },
+        result: { saturday: "Sunny, 24°C", sunday: "Cloud, 21°C, showers after 4pm" } },
+      { id: "m1x", type: "text", status: "complete",
+        text: "That view is from the **Miradouro da Senhora do Monte**, the highest viewpoint in Graça.\n\n**Saturday**\n- Sunrise at the viewpoint, then ride tram `28` down through Alfama\n- Lunch at a tasca near the cathedral\n- Evening at Time Out Market\n\n**Sunday**\n- Belém in the morning, before the showers\n- MAAT and the river walk if the rain holds off" },
+      { id: "m1f", type: "file", name: "lisbon-weekend.txt", content_type: "text/plain", status: "complete",
+        src: "TGlzYm9uIHdlZWtlbmQKClNhdHVyZGF5OiBHcmFjYSB2aWV3cG9pbnQsIHRyYW0gMjgsIEFsZmFtYSBsdW5jaCwgVGltZSBPdXQgTWFya2V0LgpTdW5kYXk6IEJlbGVtLCBwYXN0ZWlzLCBNQUFUIGJ5IHRoZSByaXZlci4K" },
+      { id: "m1i", type: "file", name: "sintra-day-trip.jpg", content_type: "image/jpeg", source_type: "url",
+        status: "complete", src: hills }
+    ] },
+    { id: "u2", role: "user", status: "complete", branch: { number: 2, count: 2 },
+      parts: [{ id: "u2p1", type: "text", text: "Which neighbourhood should we stay in?" }] },
+    (running ?
+      { id: "m2", role: "assistant", status: "running", parts: [
+        { id: "m2r", type: "reasoning", status: "running",
+          text: "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops.\n\nAlfama is closest to the viewpoint but loud on Friday nights; Baixa sits between both days" },
+        { id: "m2x", type: "text", status: "running", text: "For this plan, **Alfama** puts you" }
+      ] } :
+      { id: "m2", role: "assistant", status: "complete", parts: [
+        { id: "m2r", type: "reasoning", status: "complete", duration: 3,
+          text: "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops." },
+        { id: "m2x", type: "text", status: "complete",
+          text: "For this plan, **Alfama** puts you a ten minute walk from the viewpoint and the tram stop, and **Baixa** is the easier base for Belém on Sunday." },
+        { id: "m2q", type: "tool-call", tool_name: "ask_question", status: "requires-action",
+          args: { question: "Do you prefer quiet evenings or being close to the nightlife?",
+                  options: [{ label: "Quiet evenings", description: "Alfama's upper lanes, early mornings" },
+                            { label: "Close to the nightlife", description: "Bairro Alto and Baixa, late dinners" }] } }
+      ] })
+  ]
+
+  composer_attachments = state == :complete ? [
+    { id: "d1", type: "document", name: "flight-times.pdf", content_type: "application/pdf", status: "complete" }
+  ] : []
+
+  follow_ups = running || messages.empty? ? [] : [
+    { prompt: "Add a restaurant pick for each day", title: "Add restaurants" },
+    { prompt: "Make Sunday rain-proof", title: "Rain plan", label: "Sunday" },
+    { prompt: "Show it all on a map", title: "Map it" }
+  ]
+
+  suggestions = [
+    { prompt: "Plan a weekend in Lisbon for two", title: "Plan a weekend", label: "in Lisbon for two" },
+    { prompt: "Summarize the PDF I attach", title: "Summarize", label: "a PDF I attach" },
+    { prompt: "Compare three hotels near the river", title: "Compare", label: "three hotels near the river" }
+  ]
+
+  # --- the rendering helpers the parts share --------------------------------
+
+  icon = ->(name, css = "size-4") { poetry_icon(name: name, class: css) }
+
+  # Text parts are Markdown; the host app has no Markdown gem, so this
+  # renders paragraphs, - and 1. lists, **bold** and `code`, escaped first.
+  inline_md = lambda do |text|
+    html = ERB::Util.html_escape(text).to_str
+    html = html.gsub(/`([^`]+)`/) { %(<code class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em]">#{$1}</code>) }
+    html = html.gsub(/\*\*([^*]+)\*\*/) { %(<strong class="font-semibold">#{$1}</strong>) }
+    html.html_safe
+  end
+  markdown = lambda do |text|
+    kind = ->(line) { line.match?(/\A\s*[-*] /) ? :ul : (line.match?(/\A\s*\d+\. /) ? :ol : :p) }
+    runs = text.to_s.strip.split(/\n{2,}/).flat_map { |block| block.split("\n").chunk_while { kind.(_1) == kind.(_2) }.to_a }
+    safe_join(runs.map do |lines|
+      case kind.(lines.first)
+      when :ul
+        tag.ul(safe_join(lines.map { tag.li(inline_md.(_1.sub(/\A\s*[-*] /, "")), class: "leading-relaxed") }),
+               class: "my-3 ms-5 list-disc marker:text-muted-foreground first:mt-0 last:mb-0 [&>li]:mt-1")
+      when :ol
+        tag.ol(safe_join(lines.map { tag.li(inline_md.(_1.sub(/\A\s*\d+\. /, "")), class: "leading-relaxed") }),
+               class: "my-3 ms-5 list-decimal marker:text-muted-foreground first:mt-0 last:mb-0 [&>li]:mt-1")
+      else
+        tag.p(safe_join(lines.map { inline_md.(_1) }, tag.br), class: "my-3 leading-relaxed first:mt-0 last:mb-0")
+      end
+    end)
+  end
+
+  # A part's own root: "part_<id>" and data-status when it has an id.
+  part_attrs = lambda do |part, slot, css = nil|
+    attrs = { class: css, data: { slot: slot } }
+    if part[:id].present?
+      attrs[:id] = "part_#{part[:id]}"
+      attrs[:data][:status] = part[:status].presence || "complete"
+    end
+    attrs.compact
+  end
+
+  # file.tsx's data rules: a URL, a data: URI or bare base64; nothing for
+  # an id or an unsafe scheme.
+  file_href = lambda do |part|
+    data = part[:src].to_s
+    mime = part[:content_type].presence || "application/octet-stream"
+    return nil if data.blank? || part[:source_type].to_s == "id"
+    return nil if data.match?(/\A[a-z][a-z\d+.-]*:/i) && !data.match?(/\A(data:|https?:\/\/|blob:)/i)
+    return (data.match?(/\Adata:[^,]*,/i) ? data : nil) if data.match?(/\Adata:/i)
+    return Community::AssistantUiElementsHrefHelper.safe_href(data) if data.match?(/\A(https?:\/\/|blob:)/i) || part[:source_type].to_s == "url"
+    "data:#{mime};base64,#{data}"
+  end
+  file_size = lambda do |part|
+    data = part[:src].to_s
+    payload = data.match?(/\Adata:[^,]*;base64,/i) ? data.split(",", 2).last : (data.match?(/\A[A-Za-z\d+\/=\s]+\z/) ? data : nil)
+    next nil unless payload && part[:source_type].to_s != "url"
+    payload = payload.gsub(/\s/, "")
+    bytes = (payload.length * 3 / 4) - payload[/=*\z/].length
+    bytes < 1024 ? "#{bytes} B" : (bytes < 1024 * 1024 ? format("%.1f KB", bytes / 1024.0) : format("%.1f MB", bytes / 1048576.0))
+  end
+  file_icon = lambda do |mime|
+    case mime.to_s.downcase
+    when %r{\Aimage/} then :image
+    when "application/pdf", %r{\Atext/} then :"file-text"
+    when "application/json" then :braces
+    when %r{\Aaudio/} then :music
+    when %r{\Avideo/} then :video
+    else :file
+    end
+  end
+  file_label = lambda do |mime|
+    subtype = mime.to_s.downcase[%r{\A[^/;]+/(?:x-)?(?:[^;+]*\.)?([^;+.\s]+)}, 1]
+    next "File" if subtype.blank? || subtype == "octet-stream"
+    subtype == "plain" ? "Text file" : "#{subtype.upcase} file"
+  end
+  download_link = lambda do |part, href|
+    external = href.to_s.match?(/\A(https?:|blob:)/i)
+    link_to(icon.(:download), href, download: part[:name].presence || "download",
+            target: (external ? "_blank" : nil), rel: (external ? "noopener noreferrer" : nil),
+            "aria-label": "Download #{part[:name].presence || "file"}",
+            class: "shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground")
+  end
+
+  # The file part (file.tsx, ported inline): an image goes through the
+  # image part, audio and video through the media player, anything else
+  # is the bordered file row with its size and download.
+  render_file = lambda do |part|
+    href = file_href.(part)
+    mime = part[:content_type].to_s.downcase
+    if href && mime.start_with?("image/")
+      assistant_ui_image(part: { type: "image", src: href, name: part[:name], status: part[:status] })
+    elsif href && (mime.start_with?("audio/") || mime.start_with?("video/"))
+      tag.div(class: "flex w-full max-w-xl flex-col gap-2") do
+        safe_join([
+          assistant_ui_elements_media_player(media: mime.start_with?("audio/") ? :audio : :video, src: href, title: part[:name]),
+          tag.div(safe_join([(tag.span(file_size.(part), class: "text-[11px] text-muted-foreground") if file_size.(part)), download_link.(part, href)].compact),
+                  class: "flex min-w-0 items-center justify-end gap-2 px-1")
+        ])
+      end
+    else
+      tag.div(class: "inline-flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-muted/50") do
+        safe_join([
+          tag.span(icon.(file_icon.(mime), "size-5"), class: "shrink-0 text-muted-foreground"),
+          tag.div(safe_join([tag.span(part[:name].presence || file_label.(mime), class: "min-w-0 flex-1 truncate font-medium"),
+                             (tag.span(file_size.(part), class: "shrink-0 text-xs text-muted-foreground") if file_size.(part))].compact),
+                  class: "flex min-w-0 flex-1 flex-col gap-0.5"),
+          (download_link.(part, href) if href)
+        ].compact)
+      end
+    end
+  end
+
+  # A collapsible's trigger: the composed wiring on a plain button.
+  disclosure_button = lambda do |wiring, css, &body|
+    content_tag(:button, Poetry::Core::HTML::Attributes.merged({ type: "button", class: css }, wiring).symbolize_keys, &body)
+  end
+  panel_class = "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] " \
+                "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
+  chevron = "size-4 shrink-0 -rotate-90 transition-transform duration-200 motion-reduce:transition-none"
+
+  # Reasoning (reasoning.tsx, ported inline): the outline disclosure, open
+  # with a shimmering label and a bottom fade while it streams.
+  render_reasoning = lambda do |group, streaming|
+    duration = group.filter_map { _1[:duration] }.sum
+    label = duration.positive? ? "Reasoning (#{duration}s)" : "Reasoning"
+    poetry_collapsible(key: "#{chat_id}-reasoning-#{group.first[:id]}", open: streaming, class: "group/reasoning mb-4 w-full rounded-lg border px-3 py-2",
+                       content_class: "#{panel_class} relative text-sm text-muted-foreground",
+                       data: { slot: "assistant-ui-eve-chat-reasoning" }) do |reasoning|
+      reasoning.with_trigger(compose: true) do |wiring|
+        disclosure_button.(wiring, "flex max-w-[75%] origin-left items-center gap-2 py-1.5 text-sm text-muted-foreground transition-[color,scale] hover:text-foreground active:scale-[0.98]") do
+          safe_join([
+            icon.(:brain, "size-4 shrink-0"),
+            tag.span(label, class: ["inline-block leading-none tabular-nums", ("community-assistant-ui-eve-chat-shimmer" if streaming)].compact.join(" ")),
+            icon.(:"chevron-down", "#{chevron} mt-0.5 group-data-open/reasoning:rotate-0")
+          ])
+        end
+      end
+      safe_join([
+        tag.div("", class: "community-assistant-ui-eve-chat-fade-top pointer-events-none absolute inset-x-0 top-0 z-10 h-8"),
+        tag.div(class: "relative z-0 max-h-64 overflow-y-auto ps-6 pt-2 pb-2 leading-relaxed text-pretty", "aria-busy": streaming.to_s) do
+          tag.div(safe_join(group.map { |part| tag.div(markdown.(part[:text]), **part_attrs.(part, "assistant-ui-eve-chat-reasoning-part")) }), class: "space-y-4")
+        end,
+        (tag.div("", class: "community-assistant-ui-eve-chat-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8") if streaming)
+      ].compact)
+    end
+  end
+
+  pretty = ->(value) { value.is_a?(String) ? value : JSON.pretty_generate(value) }
+  tool_labels = { "running" => "Running tool", "requires-action" => "Waiting on tool", "error" => "Failed tool" }
+  tool_icons = { "running" => :loader, "requires-action" => :"circle-alert", "error" => :"circle-x" }
+
+  # One tool call (tool-fallback.aui, the parts this screen shows): status
+  # icon, "Used tool: name", then its arguments and result when opened.
+  render_tool = lambda do |part|
+    status = part[:status].presence || "complete"
+    poetry_collapsible(key: "#{chat_id}-tool-#{part[:id]}", open: status == "requires-action", class: "group/tool w-full",
+                       content_class: "#{panel_class} relative text-sm",
+                       **part_attrs.(part, "assistant-ui-eve-chat-tool")) do |tool|
+      tool.with_trigger(compose: true) do |wiring|
+        disclosure_button.(wiring, "flex w-fit max-w-full origin-left items-center gap-2 py-1.5 text-sm text-muted-foreground transition-[color,scale] hover:text-foreground active:scale-[0.98]") do
+          safe_join([
+            icon.(tool_icons.fetch(status, :check), ["size-4 shrink-0", ("animate-spin [animation-duration:0.6s] motion-reduce:animate-none" if status == "running")].compact.join(" ")),
+            tag.span(class: ["inline-block min-w-0 text-start leading-none wrap-anywhere", ("community-assistant-ui-eve-chat-shimmer" if status == "running")].compact.join(" ")) do
+              safe_join(["#{tool_labels.fetch(status, "Used tool")}: ", tag.b(part[:tool_name])])
+            end,
+            icon.(:"chevron-down", "#{chevron} group-data-open/tool:rotate-0")
+          ])
+        end
+      end
+      tag.div(class: "flex flex-col gap-2 ps-6 pt-1 pb-2") do
+        safe_join([
+          (tag.pre(pretty.(part[:args]), class: "rounded-md bg-muted/50 p-2.5 text-xs break-words whitespace-pre-wrap text-foreground/90") if part[:args].present?),
+          (tag.div(safe_join([tag.p("Result:", class: "text-xs font-medium text-muted-foreground"),
+                              tag.pre(pretty.(part[:result]), class: "mt-1 rounded-md bg-muted/50 p-2.5 text-xs break-words whitespace-pre-wrap text-foreground/90")])) unless part[:result].nil?)
+        ].compact)
+      end
+    end
+  end
+
+  # The tool group (tool-group.aui, ghost): "2 tool calls", collapsed
+  # unless a call waits on the reader.
+  render_tool_group = lambda do |group|
+    active = group.any? { _1[:status] == "running" }
+    count = group.size
+    poetry_collapsible(key: "#{chat_id}-tools-#{group.first[:id]}", open: group.any? { _1[:status] == "requires-action" }, class: "group/tools w-full",
+                       content_class: "#{panel_class} relative text-sm",
+                       data: { slot: "assistant-ui-eve-chat-tool-group" }) do |tools|
+      tools.with_trigger(compose: true) do |wiring|
+        disclosure_button.(wiring, "flex origin-left items-center gap-2 py-1.5 text-sm text-muted-foreground transition-[color,scale] hover:text-foreground active:scale-[0.98]") do
+          safe_join([
+            (icon.(:loader, "size-3 shrink-0 animate-spin [animation-duration:0.6s] motion-reduce:animate-none") if active),
+            tag.span("#{count} tool #{count == 1 ? "call" : "calls"}",
+                     class: ["inline-block text-start text-xs leading-none font-normal", ("community-assistant-ui-eve-chat-shimmer" if active)].compact.join(" ")),
+            icon.(:"chevron-down", "size-3 shrink-0 -rotate-90 transition-transform duration-200 motion-reduce:transition-none group-data-open/tools:rotate-0")
+          ].compact)
+        end
+      end
+      tag.div(safe_join(group.map { render_tool.(_1) }), class: "mt-1 flex flex-col gap-1")
+    end
+  end
+
+  # The ask-question tool (eve-ask-question.tsx): waiting, its prompt and
+  # options post the answer; answered, the prompt and the answer.
+  render_ask = lambda do |part|
+    args = (part[:args] || {}).to_h.with_indifferent_access
+    result = part[:result].is_a?(Hash) ? part[:result].with_indifferent_access : nil
+    tag.div(**part_attrs.(part, "assistant-ui-eve-chat-ask-question", "my-2 flex flex-col gap-2 pt-1")) do
+      if part[:status] == "requires-action"
+        options = Array(args[:options]).map { _1.to_h.with_indifferent_access }
+        described = options.any? { _1[:description].present? }
+        form_with(url: answer_url, method: :post, class: "flex flex-col gap-2") do
+          safe_join([
+            hidden_field_tag(:tool_call_id, part[:id], id: nil),
+            (tag.p(args[:question], class: "whitespace-pre-line text-foreground") if args[:question].present?),
+            tag.div(class: described ? "flex flex-col items-stretch gap-2" : "flex flex-wrap items-center gap-2") do
+              safe_join(options.each_with_index.map do |option, index|
+                poetry_button(type: :submit, size: :sm, variant: index.zero? ? :default : :outline, name: "answer", value: option[:label],
+                              class: ["active:scale-[0.98]", ("h-auto flex-col items-start gap-0.5 py-2 text-start whitespace-normal" if described)].compact.join(" ")) do
+                  safe_join([tag.span(option[:label]), (tag.span(option[:description], class: "text-xs font-normal opacity-80") if option[:description].present?)].compact)
+                end
+              end)
+            end
+          ].compact)
+        end
+      else
+        answer = result && (result[:answer] || (result[:interrupted] ? "Skipped" : nil))
+        safe_join([(tag.p(args[:question], class: "whitespace-pre-line text-muted-foreground") if args[:question].present?),
+                   (tag.p(answer, class: "whitespace-pre-line") if answer)].compact)
+      end
+    end
+  end
+
+  # The assistant parts in groupPartByType's order: consecutive reasoning
+  # parts as one disclosure, consecutive tool calls as one group; the
+  # ask-question tool stands alone.
+  group_key = lambda do |part, index|
+    case part[:type]
+    when "reasoning" then "reasoning"
+    when "tool-call" then part[:tool_name] == "ask_question" ? "ask-#{part[:id]}" : "tool"
+    else "part-#{index}"
+    end
+  end
+  render_parts = lambda do |message|
+    message_running = message[:status] == "running"
+    parts = message[:parts].each_with_index.map { |part, index| [part, index] }
+    groups = parts.chunk_while { |(a, i), (b, j)| group_key.(a, i) == group_key.(b, j) && %w[reasoning tool].include?(group_key.(a, i)) }
+    safe_join(groups.map do |group|
+      first = group.first.first
+      chunk = group.map(&:first)
+      case first[:type]
+      when "reasoning" then render_reasoning.(chunk, message_running && chunk.any? { _1[:status] == "running" })
+      when "tool-call" then first[:tool_name] == "ask_question" ? render_ask.(first) : render_tool_group.(chunk)
+      when "text" then tag.div(markdown.(first[:text]), **part_attrs.(first, "assistant-ui-eve-chat-text"))
+      when "image" then tag.div(assistant_ui_image(part: first.except(:id)), **part_attrs.(first, "assistant-ui-eve-chat-image", "py-1"))
+      when "file" then tag.div(render_file.(first), **part_attrs.(first, "assistant-ui-eve-chat-file", "py-1"))
+      end
+    end.compact)
+  end
+
+  plain_text = ->(message) { message[:parts].select { _1[:type] == "text" }.map { _1[:text] }.join("\n\n") }
+
+  # The branch picker: hidden on a single branch, two arrows posting the
+  # direction, "2 / 2" between them.
+  render_branches = lambda do |message, css|
+    branch = (message[:branch] || {}).to_h.with_indifferent_access
+    next nil unless branch[:count].to_i > 1
+    number = branch[:number].to_i
+    form_with(url: branch_url, method: :post, class: "inline-flex items-center text-xs text-muted-foreground #{css}",
+              data: { slot: "assistant-ui-eve-chat-branch-picker" }) do
+      safe_join([
+        hidden_field_tag(:message_id, message[:id], id: nil),
+        assistant_ui_tooltip_icon_button(tooltip: "Previous", type: :submit, name: "direction", value: "previous", disabled: number <= 1) { icon.(:"chevron-left") },
+        tag.span("#{number} / #{branch[:count]}", class: "font-medium"),
+        assistant_ui_tooltip_icon_button(tooltip: "Next", type: :submit, name: "direction", value: "next", disabled: number >= branch[:count].to_i) { icon.(:"chevron-right") }
+      ])
+    end
+  end
+
+  # Sample only: chat_id prefixes the sample ids so the block can render
+  # more than once on one page with unique DOM ids. Drop it with real ids.
+  sample_id = ->(hash) { hash.merge(id: "#{chat_id}-#{hash[:id]}") }
+  messages = messages.map do |message|
+    message = sample_id.(message.to_h.with_indifferent_access)
+    message.merge(parts: Array(message[:parts]).map { sample_id.(_1.to_h.with_indifferent_access) },
+                  attachments: Array(message[:attachments]).map { sample_id.(_1.to_h.with_indifferent_access) })
+  end
+  last_id = messages.last&.dig(:id)
+%>
+<%= tag.div(id: chat_id, class: "flex h-[640px] w-full min-w-0 flex-col overflow-hidden bg-background @container",
+            data: { slot: "assistant-ui-eve-chat", state: state, controller: "community--assistant-ui-eve-chat" }) do %>
+  <% composer = capture do %>
+    <%= form_with(url: send_url, method: :post, multipart: true, class: "relative flex w-full flex-col",
+                  data: { slot: "assistant-ui-eve-chat-composer" }) do %>
+      <div class="flex w-full cursor-text flex-col gap-2 rounded-2xl border border-foreground/10 bg-muted/30 p-2 transition-[border-color] focus-within:border-foreground/25">
+        <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: attachment_remove_url) if composer_attachments.any? %>
+        <%= poetry_textarea(name: "message[text]", rows: 1, placeholder: "Send a message...",
+                            "aria-label": "Message input", enterkeyhint: "send",
+                            data: { action: "keydown->community--assistant-ui-eve-chat#send" },
+                            class: "max-h-48 min-h-10 resize-none rounded-none border-0 bg-transparent px-2.5 py-1 text-base leading-6 caret-primary shadow-none placeholder:text-muted-foreground/60 focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent") %>
+        <div class="relative flex items-center justify-between">
+          <%= file_field_tag "message[files][]", multiple: true, id: "#{chat_id}-files", class: "sr-only", tabindex: -1, "aria-hidden": "true" %>
+          <%= assistant_ui_attachment(piece: :add, input_id: "#{chat_id}-files") %>
+          <div class="flex items-center gap-1.5">
+            <% if running %>
+              <%= poetry_button(type: :submit, variant: :default, size: :icon, label: "Stop generating",
+                                formaction: cancel_url, formmethod: "post", class: "size-7 rounded-full") do %>
+                <%= icon.(:square, "size-3.5 fill-current") %>
+              <% end %>
+            <% else %>
+              <%= assistant_ui_tooltip_icon_button(tooltip: "Send message", side: :bottom, type: :submit, variant: :default,
+                                                   class: "size-7 rounded-full p-0") do %>
+                <%= icon.(:"arrow-up", "size-4") %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if messages.empty? %>
+    <div class="mx-auto flex w-full max-w-[44rem] flex-1 flex-col justify-center overflow-y-auto px-4 pt-4 pb-4">
+      <div class="mb-6 flex flex-col px-2">
+        <p class="community-assistant-ui-eve-chat-enter text-2xl font-medium tracking-tight">How can I help you today?</p>
+      </div>
+      <div class="flex flex-col gap-4">
+        <%= composer %>
+        <%= form_with(url: suggestion_url, method: :post, class: "flex w-full flex-col", data: { slot: "assistant-ui-eve-chat-suggestions" }) do %>
+          <% suggestions.each do |suggestion| %>
+            <div class="community-assistant-ui-eve-chat-enter">
+              <%= button_tag(type: :submit, name: :prompt, value: suggestion[:prompt],
+                             class: "group flex w-full items-baseline gap-2.5 rounded-md px-2 py-2 text-start text-sm outline-none transition-colors hover:bg-foreground/[0.03] focus-visible:ring-1 focus-visible:ring-ring/50 motion-reduce:transition-none") do %>
+                <span aria-hidden="true" class="font-mono text-xs text-muted-foreground/60 transition-colors group-hover:text-foreground motion-reduce:transition-none">&gt;</span>
+                <span class="min-w-0 flex-1 truncate"><span class="text-foreground"><%= suggestion[:title] %></span> <span class="text-muted-foreground empty:hidden"><%= suggestion[:label] %></span></span>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="relative min-h-0 flex-1">
+      <%= poetry_message_scroller(id: "#{chat_id}-thread") do %>
+        <% messages.each do |message| %>
+          <% last = message[:id] == last_id %>
+          <% bar_visibility = last ? "" : "opacity-0 transition-opacity group-hover/turn:opacity-100 focus-within:opacity-100" %>
+          <%= poetry_message_scroller_item(id: message[:id], dom_id: "message_#{message[:id]}",
+                                           class: "group/turn mx-auto w-full max-w-[44rem] px-4 pt-4 first:pt-4",
+                                           data: { role: message[:role], status: message[:status].presence || "complete" }) do %>
+            <% if message[:role] == "user" %>
+              <div class="community-assistant-ui-eve-chat-enter grid auto-rows-auto grid-cols-[minmax(72px,1fr)_auto] content-start gap-y-2 px-2 group-data-[editing=true]/turn:hidden [&:where(>*)]:col-start-2"
+                   data-slot="assistant-ui-eve-chat-user-message">
+                <%= assistant_ui_attachment(attachments: message[:attachments], source: :message) if message[:attachments].any? %>
+                <div class="relative col-start-2 min-w-0">
+                  <%= poetry_bubble(variant: :muted, align: :end, class: "peer") do %>
+                    <% message[:parts].each do |part| %>
+                      <% case part[:type] %>
+                      <% when "text" %>
+                        <%= tag.span(part[:text], **part_attrs.(part, "assistant-ui-eve-chat-user-text", "whitespace-pre-line")) %>
+                      <% when "image" %>
+                        <%= tag.div(assistant_ui_image(part: part.except(:id)), **part_attrs.(part, "assistant-ui-eve-chat-image", "py-1")) %>
+                      <% when "file" %>
+                        <%= tag.div(render_file.(part), **part_attrs.(part, "assistant-ui-eve-chat-file", "py-1")) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <% unless running %>
+                  <div class="absolute start-0 top-1/2 -translate-x-full -translate-y-1/2 pe-2 rtl:translate-x-full <%= bar_visibility %>">
+                    <%= assistant_ui_tooltip_icon_button(tooltip: "Edit", data: { action: "community--assistant-ui-eve-chat#edit", edit_trigger: "" }) do %>
+                      <%= icon.(:pencil) %>
+                    <% end %>
+                  </div>
+                  <% end %>
+                </div>
+                <%= render_branches.(message, "col-span-full col-start-1 -me-1 justify-end") %>
+              </div>
+              <%= form_with(url: edit_url, method: :post, class: "hidden flex-col px-2 group-data-[editing=true]/turn:flex",
+                            data: { slot: "assistant-ui-eve-chat-edit-composer" }) do %>
+                <%= hidden_field_tag :message_id, message[:id], id: nil %>
+                <div class="ms-auto flex w-full max-w-[85%] cursor-text flex-col rounded-2xl border border-foreground/10 bg-muted/30 transition-[border-color] focus-within:border-foreground/25">
+                  <%= poetry_textarea(name: "message[text]", value: plain_text.(message), "aria-label": "Edit message",
+                                      data: { edit_field: "", action: "keydown->community--assistant-ui-eve-chat#editKey" },
+                                      class: "min-h-14 resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-1 text-base text-foreground shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent") %>
+                  <div class="mx-2.5 mb-2.5 flex items-center gap-1.5 self-end">
+                    <%= poetry_button(variant: :ghost, size: :sm, class: "h-8 px-3", data: { action: "community--assistant-ui-eve-chat#cancel" }) { "Cancel" } %>
+                    <%= poetry_button(type: :submit, size: :sm, class: "h-8 px-3") { "Update" } %>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <%= tag.div(class: "community-assistant-ui-eve-chat-enter group/copy relative",
+                          data: { slot: "assistant-ui-eve-chat-assistant-message", controller: "poetry--core--clipboard-text",
+                                  "poetry--core--clipboard-text-text-value": plain_text.(message),
+                                  "poetry--core--clipboard-text-message-value": "Copied" }) do %>
+                <div class="px-2 leading-relaxed wrap-break-word text-foreground">
+                  <%= render_parts.(message) %>
+                  <% if message[:status] == "running" %>
+                    <span class="animate-pulse font-sans motion-reduce:animate-none" role="status" aria-label="Assistant is working">●</span>
+                  <% end %>
+                  <% if message[:status] == "error" %>
+                    <div class="mt-2 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                      <p class="line-clamp-2"><%= message[:error].presence || "Something went wrong." %></p>
+                    </div>
+                  <% end %>
+                </div>
+                <div class="ms-2 flex min-h-7.5 items-center pt-1.5" data-slot="assistant-ui-eve-chat-assistant-footer">
+                  <%= render_branches.(message, "-ms-2 me-2") %>
+                  <% unless running %>
+                  <div class="-ms-1 flex gap-1 text-muted-foreground <%= bar_visibility %>" data-slot="assistant-ui-eve-chat-action-bar">
+                    <%= assistant_ui_tooltip_icon_button(tooltip: "Copy", data: { action: "poetry--core--clipboard-text#copy" }) do %>
+                      <%= icon.(:copy, "size-4 group-data-copied/copy:hidden") %>
+                      <%= icon.(:check, "hidden size-4 group-data-copied/copy:block") %>
+                    <% end %>
+                    <%= form_with(url: regenerate_url, method: :post, class: "contents") do %>
+                      <%= hidden_field_tag :message_id, message[:id], id: nil %>
+                      <%= assistant_ui_tooltip_icon_button(tooltip: "Refresh", type: :submit) { icon.(:"refresh-cw") } %>
+                    <% end %>
+                    <%= poetry_dropdown_menu(key: "#{chat_id}-#{message[:id]}-more", side: :bottom, align: :start, side_offset: 6, content_class: "min-w-[8rem] rounded-xl p-1.5") do |menu| %>
+                      <% menu.with_trigger(variant: :ghost, size: :icon, label: "More", class: "size-6 p-1") { icon.(:ellipsis) } %>
+                      <% menu.with_item(href: "data:text/markdown;charset=utf-8,#{ERB::Util.url_encode(plain_text.(message))}", download: "message.md") do %>
+                        <%= icon.(:download) %> Export as Markdown
+                      <% end %>
+                    <% end %>
+                  </div>
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="mx-auto flex w-full max-w-[44rem] flex-col gap-4 bg-background px-4 pt-2 pb-4">
+      <%= assistant_ui_follow_up_suggestions(id: "#{chat_id}-follow-ups", url: suggestion_url, suggestions: follow_ups) %>
+      <%= composer %>
+    </div>
+  <% end %>
+<% end %>

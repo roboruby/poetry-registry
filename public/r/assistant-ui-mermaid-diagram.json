@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-mermaid-diagram",
+  "type": "registry:component",
+  "title": "Mermaid Diagram",
+  "description": "The adapter that hands a Markdown ```mermaid fence to the Mermaid diagram and shows its streaming skeleton while the message part is still running.",
+  "registryDependencies": [
+    "assistant-ui-elements-mermaid-diagram"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/component.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMermaidDiagram\n    # The adapter between a Markdown renderer and the Mermaid diagram: it\n    # takes the source of a ```mermaid fence and the message part the fence\n    # sits in, and draws the diagram through assistant_ui_elements_mermaid_diagram,\n    # with streaming: set from the part. A part whose status is \"running\" shows\n    # the base's skeleton; a complete part, an error part or no part at all\n    # shows the diagram. The zoom view belongs to the base.\n    #\n    # The part is a hash, symbol or string keys: { id:, type: \"text\", text:, status: \"running\" | \"complete\" | \"error\" }.\n    #\n    # Adapted from assistant-ui's mermaid-diagram (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example In a host's Markdown renderer, for a ```mermaid fence\n    #   <%= assistant_ui_mermaid_diagram(code: fence_source, part: part) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_mermaid_diagram\n\n      AGENT_RULES = [\n        \"code: is the Mermaid source of the fence, without the ``` lines.\",\n        \"part: is the message part holding the fence; status \\\"running\\\" shows the skeleton, anything else (or no part) shows the diagram.\"\n      ].freeze\n\n      option :code, :string, default: \"\", doc: \"The Mermaid source, without the ``` fence.\"\n      option :part, ActiveModel::Type::Value.new, doc: \"The message part the fence sits in; its status decides whether the diagram is still streaming.\"\n\n      part \"assistant-ui-mermaid-diagram\", \"The root (the base diagram's root keeps its assistant-ui-elements-mermaid-diagram names)\"\n\n      # The base diagram with streaming taken from the part.\n      # @api private\n      def call\n        render Community::AssistantUiElementsMermaidDiagram::Component.new(\n          code: code.to_s, streaming: streaming?, class: @html_attributes[:class]\n        )\n      end\n\n      private\n\n      def streaming?\n        return false if part.blank?\n\n        part.to_h.with_indifferent_access[:status].to_s == \"running\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/preview.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMermaidDiagram\n    class Preview < Poetry::Core::Preview::Base\n      FLOWCHART = \"flowchart TD\\n  A[User asks] --> B{Needs a tool?}\\n  B -->|yes| C[Call search_docs]\\n  B -->|no| D[Write the answer]\\n\"\n\n      def default = render_component(code: FLOWCHART, part: { id: \"p1\", type: \"text\", status: \"complete\" })\n\n      def streaming = render_component(code: \"flowchart TD\\n  A[User asks] -->\", part: { id: \"p2\", type: \"text\", status: \"running\" })\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mermaid_diagram/style.rb",
+      "target": "app/components/community/assistant_ui_mermaid_diagram/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMermaidDiagram\n    # Style dictionary: none of its own; the base diagram draws everything.\n    class Style < Poetry::Core::Style\n      base \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_mermaid_diagram(code: fence_source, part: part). code: is the fence's Mermaid source; part: is the message part hash holding it (symbol or string keys), and a status of \"running\" shows the diagram's skeleton while anything else, or no part, draws the diagram. class: passes through. In a host's Markdown renderer (Redcarpet, Commonmarker, kramdown), call it from the code-block handler when the fence language is \"mermaid\" and pass the enclosing part, so the Turbo Stream that flips the part to \"complete\" re-renders the block as the diagram. Zoom and the full-screen view are the base diagram's.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "mermaid-diagram",
+      "url": "https://r.assistant-ui.com/mermaid-diagram.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "96dee37d3d60"
+  }
+}

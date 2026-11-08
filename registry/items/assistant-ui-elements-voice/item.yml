@@ -1,0 +1,111 @@
+name: assistant-ui-elements-voice
+type: registry:component
+title: Voice Orb
+description: A WebGL voice orb that drifts, glows and quickens through five session states in four palettes, with a static CSS orb before it draws.
+traits:
+  - animated
+  - gradient
+docs: >-
+  Render `assistant_ui_elements_voice(state: :listening, variant: :blue)`;
+  state: is idle, connecting, listening, speaking or muted, variant: is
+  default, blue, violet or emerald, and volume: (0 to 1) adds speed,
+  turbulence and glow. It is size-16 by default; class: sets another size. The
+  state is the server's: replace or morph the element through a Turbo Stream,
+  or write the root's data-community--assistant-ui-elements-voice-state-value
+  (and -volume-value, from an audio meter), and the orb eases there without
+  restarting. Includes a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_elements_voice_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Where WebGL2 is
+  missing, and before the first frame, a static CSS orb in the same colours
+  shows; under reduced motion the orb is one still frame.
+css: |
+  /* Adapted from assistant-ui's elements-voice (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+     The four palettes are the item's named presets: the shader's float
+     triples (in the controller) as 0-255 channels here. The static orb
+     stands in before the shader draws and where WebGL2 is missing: the
+     sphere is 44% of the box like the shader's, with its two highlights,
+     its rim and its outer glow; each state sets the shader's saturation,
+     brightness and glow. */
+  [data-slot="assistant-ui-elements-voice"] {
+    --community-assistant-ui-elements-voice-c0: 140 140 153;
+    --community-assistant-ui-elements-voice-c1: 179 179 191;
+    --community-assistant-ui-elements-voice-c2: 102 102 115;
+    --community-assistant-ui-elements-voice-saturation: 0.7;
+    --community-assistant-ui-elements-voice-brightness: 0.75;
+    --community-assistant-ui-elements-voice-glow: 0.06;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-variant="blue"] {
+    --community-assistant-ui-elements-voice-c0: 51 128 255;
+    --community-assistant-ui-elements-voice-c1: 102 179 255;
+    --community-assistant-ui-elements-voice-c2: 26 77 204;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-variant="violet"] {
+    --community-assistant-ui-elements-voice-c0: 153 77 255;
+    --community-assistant-ui-elements-voice-c1: 204 128 255;
+    --community-assistant-ui-elements-voice-c2: 102 38 204;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-variant="emerald"] {
+    --community-assistant-ui-elements-voice-c0: 38 191 140;
+    --community-assistant-ui-elements-voice-c1: 77 230 179;
+    --community-assistant-ui-elements-voice-c2: 26 140 102;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-state="connecting"] {
+    --community-assistant-ui-elements-voice-saturation: 0.9;
+    --community-assistant-ui-elements-voice-brightness: 0.95;
+    --community-assistant-ui-elements-voice-glow: 0.18;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-state="listening"] {
+    --community-assistant-ui-elements-voice-saturation: 1;
+    --community-assistant-ui-elements-voice-brightness: 1.05;
+    --community-assistant-ui-elements-voice-glow: 0.2;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-state="speaking"] {
+    --community-assistant-ui-elements-voice-saturation: 1;
+    --community-assistant-ui-elements-voice-brightness: 1.2;
+    --community-assistant-ui-elements-voice-glow: 0.36;
+  }
+  [data-slot="assistant-ui-elements-voice"][data-state="muted"] {
+    --community-assistant-ui-elements-voice-saturation: 0.2;
+    --community-assistant-ui-elements-voice-brightness: 0.5;
+    --community-assistant-ui-elements-voice-glow: 0.03;
+  }
+  [data-slot="assistant-ui-elements-voice-fallback"] {
+    filter: saturate(var(--community-assistant-ui-elements-voice-saturation))
+      brightness(var(--community-assistant-ui-elements-voice-brightness));
+    transition: opacity 200ms ease-out;
+  }
+  [data-slot="assistant-ui-elements-voice-fallback"]::before,
+  [data-slot="assistant-ui-elements-voice-fallback"]::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+  }
+  [data-slot="assistant-ui-elements-voice-fallback"]::before {
+    inset: 14%;
+    background: radial-gradient(closest-side,
+      rgb(var(--community-assistant-ui-elements-voice-c1) / var(--community-assistant-ui-elements-voice-glow)) 55%,
+      rgb(var(--community-assistant-ui-elements-voice-c1) / 0) 100%);
+  }
+  [data-slot="assistant-ui-elements-voice-fallback"]::after {
+    inset: 28%;
+    background:
+      radial-gradient(circle at 33% 70%, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0) 24%),
+      radial-gradient(circle at 73% 22%, rgb(var(--community-assistant-ui-elements-voice-c1) / 0.6) 0%,
+        rgb(var(--community-assistant-ui-elements-voice-c1) / 0) 45%),
+      radial-gradient(circle at 50% 50%,
+        rgb(var(--community-assistant-ui-elements-voice-c1)) 0%,
+        rgb(var(--community-assistant-ui-elements-voice-c0)) 45%,
+        rgb(var(--community-assistant-ui-elements-voice-c2)) 75%,
+        color-mix(in srgb, rgb(var(--community-assistant-ui-elements-voice-c0)) 50%, white) 100%);
+  }
+  [data-slot="assistant-ui-elements-voice"][data-live="true"] [data-slot="assistant-ui-elements-voice-fallback"] {
+    opacity: 0;
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-voice
+  url: https://r.assistant-ui.com/elements-voice.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

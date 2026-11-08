@@ -1,0 +1,25 @@
+<%
+  flow = <<~MERMAID
+    flowchart TD
+      A[User asks a question] --> B{Needs a tool?}
+      B -->|yes| C[Call search_docs]
+      C --> D[Read the result]
+      D --> B
+      B -->|no| E[Write the answer]
+  MERMAID
+  from_json = JSON.parse('{"id":"part_json","type":"text","text":"flowchart LR","status":"complete"}')
+%>
+<div class="flex w-full min-w-0 max-w-xl flex-col gap-6">
+  <div class="flex min-w-0 flex-col gap-2">
+    <p class="text-sm text-muted-foreground">Complete part</p>
+    <%= assistant_ui_mermaid_diagram(code: flow, part: { id: "p1", type: "text", status: "complete" }) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <p class="text-sm text-muted-foreground">Running part, the skeleton</p>
+    <%= assistant_ui_mermaid_diagram(code: flow, part: { id: "p2", type: "text", status: "running" }) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <p class="text-sm text-muted-foreground">Part loaded from JSON (string keys)</p>
+    <%= assistant_ui_mermaid_diagram(code: "flowchart LR\n  Client --> Rails --> Model", part: from_json) %>
+  </div>
+</div>

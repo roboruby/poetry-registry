@@ -1,0 +1,103 @@
+name: assistant-ui-number-roll
+type: registry:component
+title: Number Roll
+description: A number that rolls its digits like an odometer when its value changes, formatted the way Intl.NumberFormat formats it.
+traits:
+  - animated
+docs: >-
+  <%= assistant_ui_number_roll(value: @count, format: { notation: "compact" })
+  %>. The server renders the finished number; change it with a Turbo morph or
+  stream, by writing data-community--assistant-ui-number-roll-value-value, by
+  calling the controller's setValue(n), or from a button with
+  command="--increment" (or "--decrement") and commandfor the roll's id, the
+  button's value the step. format: takes Intl.NumberFormat options with
+  camelCase keys; the server writes English (style, currency,
+  minimumFractionDigits, maximumFractionDigits, minimumIntegerDigits,
+  useGrouping, notation), so pass locale: only when the browser should format
+  for another locale. Includes a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_number_roll_controller.js.
+css: |
+  @property --aui-number-roll-pos {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  [data-slot="assistant-ui-number-roll"] {
+    --aui-number-roll-fade: calc(var(--aui-number-roll-duration, 500ms) * 0.6);
+    --aui-number-roll-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-slot="assistant-ui-number-roll-rolls"] {
+    display: none;
+    user-select: none;
+  }
+  [data-slot="assistant-ui-number-roll-part"] {
+    display: inline-grid;
+    grid-template-columns: 1fr;
+    transition-property: grid-template-columns, opacity, translate;
+    transition-duration: var(--aui-number-roll-fade);
+    transition-timing-function: ease-out;
+  }
+  [data-slot="assistant-ui-number-roll-part"][data-exiting] {
+    pointer-events: none;
+    translate: 0 calc(var(--aui-number-roll-shift, 0%) * -1);
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+  @starting-style {
+    [data-slot="assistant-ui-number-roll-part"][data-entered] {
+      translate: 0 var(--aui-number-roll-shift, 0%);
+      grid-template-columns: 0fr;
+      opacity: 0;
+    }
+  }
+  [data-slot="assistant-ui-number-roll-clip"] {
+    min-width: 0;
+    overflow: hidden;
+  }
+  [data-slot="assistant-ui-number-roll-digit"] {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    transition-property: --aui-number-roll-pos;
+    transition-duration: var(--aui-number-roll-duration, 500ms);
+    transition-timing-function: var(--aui-number-roll-ease);
+  }
+  [data-slot="assistant-ui-number-roll-sizer"] {
+    visibility: hidden;
+  }
+  [data-slot="assistant-ui-number-roll-cell"] {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+  }
+  [data-slot="assistant-ui-number-roll-sizer"]::before,
+  [data-slot="assistant-ui-number-roll-cell"]::before {
+    content: attr(data-d);
+  }
+  [data-slot="assistant-ui-number-roll-symbol"] {
+    white-space: pre;
+  }
+  @supports (transform: translateY(clamp(-1lh, calc((mod(7.5, 10) - 5) * 1lh), 1lh))) {
+    [data-slot="assistant-ui-number-roll-rolls"] {
+      display: inline-block;
+    }
+    [data-slot="assistant-ui-number-roll-plain"] {
+      display: none;
+    }
+    [data-slot="assistant-ui-number-roll-cell"] {
+      transform: translateY(clamp(-1lh, calc((mod(mod(var(--aui-number-roll-cell) - var(--aui-number-roll-pos), 10) + 5, 10) - 5) * 1lh), 1lh));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="assistant-ui-number-roll-part"],
+    [data-slot="assistant-ui-number-roll-digit"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: number-roll
+  url: https://r.assistant-ui.com/number-roll.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

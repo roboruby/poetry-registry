@@ -1,0 +1,89 @@
+{
+  "name": "assistant-ui-file",
+  "type": "registry:component",
+  "title": "File",
+  "description": "A file part of a chat message with a type icon, its name, its size and a download link, playing audio and video inline.",
+  "registryDependencies": [
+    "assistant-ui-elements-media-player",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f9f5cd8311fa",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "file",
+      "url": "https://r.assistant-ui.com/file.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-file.webp",
+      "width": 1344,
+      "height": 1461
+    },
+    "demo": "<% loaded = JSON.parse('{\"id\":\"file_json\",\"type\":\"file\",\"src\":\"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf\",\"name\":\"invoice-1042.pdf\",\"content_type\":\"application/pdf\",\"status\":\"complete\"}') %>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col items-start gap-4\">\n  <%= assistant_ui_file(part: { id: \"file_pdf\", type: \"file\", src: \"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf\",\n                                name: \"quarterly-report.pdf\", content_type: \"application/pdf\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: { id: \"file_b64\", type: \"file\", src: \"eyJuYW1lIjoiamFydmlzIiwidmVyc2lvbiI6MiwidGFncyI6WyJhaSIsInJ1YnkiXX0=\",\n                                name: \"config.json\", content_type: \"application/json\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: { id: \"file_txt\", type: \"file\", src: \"data:text/plain,Hello%2C%20world!%0AFrom%20the%20thread.\",\n                                content_type: \"text/plain\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: { id: \"file_id\", type: \"file\", src: \"file-8f2a91c4\", source_type: \"id\",\n                                name: \"uploaded-dataset.csv\", content_type: \"text/csv\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: { id: \"file_unsafe\", type: \"file\", src: \"javascript:alert(1)\",\n                                name: \"notes.md\", content_type: \"text/markdown\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: { id: \"file_audio\", type: \"file\", src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3\",\n                                name: \"t-rex-roar.mp3\", content_type: \"audio/mpeg\", source_type: \"url\", status: \"complete\" }) %>\n  <%= assistant_ui_file(part: loaded, variant: :ghost) %>\n  <%= assistant_ui_file(part: { type: \"file\", src: \"UEsDBBQAAAAIAA==\", name: \"archive.zip\", content_type: \"application/zip\" }, variant: :muted) %>\n  <%= assistant_ui_file(part: { type: \"file\", src: \"AAECAwQFBgc=\", content_type: \"application/octet-stream\" }, size: :sm) %>\n  <%= assistant_ui_file(part: { type: \"file\", src: \"https://example.com/slides.pptx\", name: \"launch-deck.pptx\",\n                                content_type: \"application/vnd.openxmlformats-officedocument.presentationml.presentation\" }, variant: :muted, size: :lg) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_file",
+      "options": [
+        {
+          "name": "part",
+          "type": null,
+          "required": true,
+          "description": "The file part, a hash with symbol or string keys."
+        }
+      ],
+      "styles": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "sm, default or lg padding and text."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "ghost",
+            "muted"
+          ],
+          "default": "outline",
+          "description": "outline (a border), ghost (none) or muted (a muted fill)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "part: is a file part hash {id:, type: \"file\", src:, name:, content_type:, source_type:, status:}, symbol or string keys; src: is an http(s)/blob URL, a data: URI or bare base64, source_type: \"url\", \"id\" or nil.",
+        "An audio/* or video/* part with a playable src renders the media player; everything else the inline row."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_file/component.html.erb",
+      "target": "app/components/community/assistant_ui_file/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_file/component.rb",
+      "target": "app/components/community/assistant_ui_file/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_file/preview.rb",
+      "target": "app/components/community/assistant_ui_file/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_file/style.rb",
+      "target": "app/components/community/assistant_ui_file/style.rb"
+    }
+  ],
+  "docs": "Pass part: a file part hash {id:, type: \"file\", src:, name:, content_type:, source_type:, status:} with symbol or string keys (a JSON column's hash works as it is). src: is an http(s) or blob URL, a data: URI or bare base64 of content_type:; source_type: \"url\" or \"id\" says how to read it, and an id source, an unsafe scheme or a malformed data URI gets no download link. The size shows for base64 and data: URIs. An audio/* or video/* part with a playable src renders assistant_ui_elements_media_player above the size and download row. variant: (outline, ghost, muted) and size: (sm, default, lg) are the original's fileVariants and land on the root as data-variant and data-size. With an id: the root is \"part_<id>\" with data-status, so a Turbo Stream can replace it."
+}

@@ -1,0 +1,69 @@
+name: assistant-ui-eve-chat
+type: registry:block
+title: Eve Chat
+description: A whole chat screen for an agent session, with a welcome and suggestions, user turns with attachments, edit and branches, assistant turns with reasoning, tool calls, files and an ask-question tool, follow-ups and a composer that sends or stops.
+registryDependencies:
+  - assistant-ui-attachment
+  - assistant-ui-image
+  - assistant-ui-follow-up-suggestions
+  - assistant-ui-tooltip-icon-button
+  - assistant-ui-elements-media-player
+  - assistant-ui-elements-href
+docs: >-
+  A block to adapt in place: replace the sample messages at the top of
+  app/views/blocks/_assistant_ui_eve_chat.html.erb with the session's (each
+  {id:, role:, parts:, status:}, string keys welcome) and point the URLs there
+  at your routes; every action (send, stop, edit, regenerate, branch,
+  suggestion, answer, attachment remove) is a form. Render it with render
+  "blocks/assistant_ui_eve_chat", state: :running | :complete | :empty,
+  chat_id: "chat". Each turn is "message_<id>" with data-role and data-status
+  and each part "part_<id>" with data-status, inside a poetry_message_scroller
+  whose rows a Turbo Stream can append or replace; the server flips running.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_eve_chat_controller.js
+  (identifier community--assistant-ui-eve-chat) for Enter to send and the
+  inline edit composer; copy rides Poetry's clipboard-text controller.
+css: |
+  /* Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-eve-chat-shimmer {
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--muted-foreground) 0%, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%, var(--muted-foreground) 100%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: community-assistant-ui-eve-chat-shimmer 1.6s linear infinite;
+  }
+  @keyframes community-assistant-ui-eve-chat-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+  .community-assistant-ui-eve-chat-fade-top {
+    background-image: linear-gradient(to bottom, var(--background), transparent);
+  }
+  .community-assistant-ui-eve-chat-fade-bottom {
+    background-image: linear-gradient(to top, var(--background), transparent);
+  }
+  .community-assistant-ui-eve-chat-enter {
+    animation: community-assistant-ui-eve-chat-enter 200ms ease-out both;
+  }
+  @keyframes community-assistant-ui-eve-chat-enter {
+    from { opacity: 0; translate: 0 0.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-eve-chat-shimmer {
+      animation: none;
+      color: inherit;
+      background-image: none;
+    }
+    .community-assistant-ui-eve-chat-enter {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: eve-chat
+  url: https://r.assistant-ui.com/eve-chat.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

@@ -1,0 +1,20 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if media? %>
+    <%= element_tag(:div, **element_attributes(:player)) do %>
+      <%= render Community::AssistantUiElementsMediaPlayer::Component.new(media: media_kind, src: href, title: filename) %>
+    <% end %>
+    <%= element_tag(:div, class: css(:meta)) do %>
+      <% if show_size? %><%= element_tag(:span, size_label, **element_attributes(:size, { "class" => css(:media_size) })) %><% end %>
+      <%= element_tag(:a, **element_attributes(:download, download_attributes)) do %><%= icon(:download, :download_icon) %><% end %>
+    <% end %>
+  <% else %>
+    <%= element_tag(:span, **element_attributes(:icon)) do %><%= icon(mime_type_icon(mime_type), :icon_svg) %><% end %>
+    <%= element_tag(:div, class: css(:body)) do %>
+      <%= element_tag(:span, display_name, **element_attributes(:name)) %>
+      <% if show_size? %><%= element_tag(:span, size_label, **element_attributes(:size)) %><% end %>
+    <% end %>
+    <% if href %>
+      <%= element_tag(:a, **element_attributes(:download, download_attributes)) do %><%= icon(:download, :download_icon) %><% end %>
+    <% end %>
+  <% end %>
+<% end %>

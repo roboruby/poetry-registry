@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-model-selector",
+  "type": "registry:component",
+  "title": "Model Selector",
+  "description": "A composer's model picker with reasoning effort levels whose choice rides the composer form as model_name and reasoning_effort.",
+  "registryDependencies": [
+    "assistant-ui-elements-model-selector"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_model_selector/component.rb",
+      "target": "app/components/community/assistant_ui_model_selector/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiModelSelector\n    # The composer's model picker as the thread sends it: the merged\n    # elements model selector with the runtime's keys. The original also\n    # registers the chosen model and reasoning effort with assistant-ui's\n    # model context so the next send carries them; in a Rails host the next\n    # send is the composer form, so the selector's hidden inputs\n    # (model_name and reasoning_effort) ride that form. Place it inside the\n    # composer's form_with.\n    #\n    # Adapted from assistant-ui's model-selector (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example Inside a composer form\n    #   <%= form_with(url: messages_path) do %>\n    #     <%= assistant_ui_model_selector(models: models, value: \"gpt-5\", effort: \"high\", variant: :ghost, size: :sm) %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_model_selector\n\n      AGENT_RULES = [\n        \"Render it inside the composer's form: the hidden inputs model_name and reasoning_effort ride the next send.\",\n        \"models: are hashes {id:, name:, description:, icon:, disabled:, keywords:, efforts:}; see assistant_ui_elements_model_selector.\"\n      ].freeze\n\n      option :models, ActiveModel::Type::Value.new, default: [], doc: \"The models offered: hashes {id:, name:, description:, icon:, disabled:, keywords:, efforts:}.\"\n      option :value, :string, doc: \"The chosen model's id; the first model when absent.\"\n      option :effort, :string, doc: \"The chosen reasoning effort id.\"\n      option :searchable, :boolean, default: false, doc: \"Shows a search box over the model list.\"\n      option :variant, :symbol, default: :outline, doc: \"The trigger's look: outline, ghost or muted.\"\n      option :size, :symbol, default: :default, doc: \"The trigger's size: default, sm or lg.\"\n      option :align, :symbol, default: :start, doc: \"The panel's alignment to the trigger: start, center or end.\"\n\n      part \"assistant-ui-model-selector\", \"The merged model selector's root, carrying the hidden model_name and reasoning_effort inputs\"\n\n      # The merged selector with the runtime's field names and no url:.\n      # @api private\n      def call\n        helpers.assistant_ui_elements_model_selector(\n          models:, value:, effort:, searchable:, variant:, size:, align:,\n          name: \"model_name\", effort_name: \"reasoning_effort\", **html_attributes\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_model_selector/preview.rb",
+      "target": "app/components/community/assistant_ui_model_selector/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiModelSelector\n    class Preview < Poetry::Core::Preview::Base\n      MODELS = [\n        { id: \"claude-opus\", name: \"Claude Opus 4.5\", description: \"Most capable for complex work\", icon: :sparkles, efforts: true },\n        { id: \"gpt-5\", name: \"GPT-5\", description: \"Flagship reasoning model\", icon: :bot },\n        { id: \"gemini-flash\", name: \"Gemini 2.5 Flash\", description: \"Fast and affordable\", icon: :zap }\n      ].freeze\n\n      def default\n        render_component(models: MODELS, effort: \"medium\", variant: :ghost, size: :sm)\n      end\n\n      def searchable\n        render_component(models: MODELS, value: \"claude-opus\", effort: \"high\", searchable: true)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_model_selector/style.rb",
+      "target": "app/components/community/assistant_ui_model_selector/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiModelSelector\n    # Style dictionary: none of its own; the merged selector styles itself.\n    class Style < Poetry::Core::Style\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it inside the composer's form_with: assistant_ui_model_selector(models: [...], value: \"gpt-5\", effort: \"high\"). It is the elements model selector with the runtime's keys, so the hidden inputs model_name and reasoning_effort are submitted with the next send. models:, value:, effort:, searchable:, variant:, size: and align: are the elements selector's; class: reaches its root.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "model-selector",
+      "url": "https://r.assistant-ui.com/model-selector.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "97d05234f634"
+  }
+}

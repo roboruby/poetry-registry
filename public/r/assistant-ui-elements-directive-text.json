@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-directive-text",
+  "type": "registry:component",
+  "title": "Directive Text",
+  "description": "Inline text that turns :type[label]{name=id} directives into mention chips with an icon per type, and leaves plain text as it is.",
+  "registryDependencies": [
+    "assistant-ui-badge",
+    "badge",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_directive_text/component.rb",
+      "target": "app/components/community/assistant_ui_elements_directive_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDirectiveText\n    # Text that may carry directives, drawn as inline chips. A directive is\n    # `:type[label]` with an optional `{name=id}` (the id defaults to the\n    # label), the syntax the composer trigger popover writes. The text is\n    # parsed on the server into text and mention segments; text with no\n    # directive renders as plain text, and anything malformed (`:x[unclosed`)\n    # stays text. Each mention is a secondary badge with data-directive-type,\n    # data-directive-id and an aria-label of \"<type>: <label>\", and an icon\n    # picked by its type (icons:) or fallback_icon:. The root is an inline\n    # span, so it sits inside a paragraph.\n    #\n    # Adapted from assistant-ui's elements-directive-text (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A message with two mentions\n    #   <p><%= assistant_ui_elements_directive_text(text: \"Read :file[README.md] with :tool[grep]\", icons: { \"file\" => \"file-text\" }, fallback_icon: \"wrench\") %></p>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_directive_text\n\n      DIRECTIVE = /:([\\w-]+)\\[([^\\]\\n]*)\\](?:\\{name=([^}\\n]*)\\})?/\n\n      AGENT_RULES = [\n        \"text: uses :type[label] with an optional {name=id}; icons: maps a type string to a lucide icon name and \" \\\n        \"fallback_icon: is the lucide name for any other type. The component is an inline span: place it inside a paragraph.\"\n      ].freeze\n\n      option :text, :string, default: \"\", doc: \"The text, with :type[label]{name=id} directives.\"\n      option :icons, ActiveModel::Type::Value.new, default: {}, doc: \"Maps a directive type to a lucide icon name.\"\n      option :fallback_icon, :string, doc: \"The lucide icon name for a type icons: does not list.\"\n\n      part \"assistant-ui-elements-directive-text\", \"The inline root\"\n      part \"assistant-ui-elements-directive-text-chip\", \"A mention chip, a Poetry badge with data-directive-type and data-directive-id\"\n\n      # Text and mention segments, in order. Plain text yields no segments.\n      def segments\n        @segments ||= begin\n          source = text.to_s\n          list = []\n          pos = 0\n          source.scan(DIRECTIVE) do\n            match = Regexp.last_match\n            list << { kind: :text, text: source[pos...match.begin(0)] } if match.begin(0) > pos\n            label = match[2]\n            id = match[3].presence || label\n            list << { kind: :mention, type: match[1], label: label, id: id }\n            pos = match.end(0)\n          end\n          list << { kind: :text, text: source[pos..] } if pos < source.length\n          list\n        end\n      end\n\n      # No whitespace between segments: the markup is built in one piece.\n      def call\n        element_tag(:span, **root_attributes) do\n          next text.to_s if plain?\n\n          safe_join(segments.map { |segment| segment[:kind] == :text ? text_span(segment[:text]) : chip(segment) })\n        end\n      end\n\n      def plain? = segments.none? { |segment| segment[:kind] == :mention }\n\n      def icon_for(type)\n        map = icons.to_h.with_indifferent_access\n        (map[type].presence || fallback_icon.presence)&.to_sym\n      end\n\n      private\n\n      def text_span(value) = element_tag(:span, value, **element_attributes(:text))\n\n      def chip(segment)\n        icon = icon_for(segment[:type])\n        options = { variant: :secondary, class: css(:chip),\n                    data: { \"directive-type\" => segment[:type], \"directive-id\" => segment[:id] },\n                    aria: { label: \"#{segment[:type]}: #{segment[:label]}\" } }\n        render(Poetry::Ui::Badge::Component.new(**options)) do\n          safe_join([ icon ? render(Poetry::Ui::Icon::Component.new(name: icon)) : nil, segment[:label] ].compact)\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_directive_text/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_directive_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDirectiveText\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(text: \"Summarize :file[README.md] using :tool[grep]\", icons: { \"file\" => \"file-text\" }, fallback_icon: \"wrench\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_directive_text/style.rb",
+      "target": "app/components/community/assistant_ui_elements_directive_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDirectiveText\n    # Style dictionary for directive text: an inline root and a compact chip.\n    class Style < Poetry::Core::Style\n      base \"inline\"\n\n      element :text, \"whitespace-pre-wrap\"\n      element :chip, \"assistant-ui-badge items-baseline px-1.5! py-0.5! text-[13px]! leading-none! [&_svg]:self-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_directive_text(text:, icons: {}, fallback_icon: nil) renders text in an inline span, so place it inside a paragraph. A directive is :type[label] with an optional {name=id} (the id defaults to the label), what the composer trigger popover writes. Each becomes a secondary badge with data-directive-type, data-directive-id and aria-label \"type: label\". icons: maps a type string to a lucide icon name, fallback_icon: names the icon for any other type; with neither, no icon. Text with no directive renders as plain text, and malformed input such as :x[unclosed stays text.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-directive-text",
+      "url": "https://r.assistant-ui.com/elements-directive-text.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ceb30c148623"
+  }
+}

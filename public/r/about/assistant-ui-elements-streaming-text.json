@@ -1,0 +1,72 @@
+{
+  "name": "assistant-ui-elements-streaming-text",
+  "type": "registry:component",
+  "title": "Streaming text",
+  "description": "A paragraph whose words arrive softly, the newest two in the chart colour with a caret, settling into ink as more come.",
+  "registryDependencies": [
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "68184c4dc1b9",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-streaming-text",
+      "url": "https://r.assistant-ui.com/elements-streaming-text.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-streaming-text.webp",
+      "width": 1344,
+      "height": 1008
+    },
+    "demo": "<% segments = [\n     { text: \"Streaming text lands one word at a time, and\" },\n     { text: \"fade_in\", mono: true },\n     { text: \"softens each arrival so the page never jumps.\" }\n   ] %>\n<% json_segments = JSON.parse(segments.to_json) %>\n<div class=\"w-full min-w-0 flex flex-col gap-6\">\n  <%= assistant_ui_elements_streaming_text(segments: json_segments, count: 99) %>\n  <%= assistant_ui_elements_streaming_text(segments: segments, count: 7, streaming: true) %>\n  <%= assistant_ui_elements_streaming_text(segments: segments, count: 0, streaming: true) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_streaming_text",
+      "options": [
+        {
+          "name": "count",
+          "type": null,
+          "required": true,
+          "description": "How many words to show; clamped to the word count."
+        },
+        {
+          "name": "segments",
+          "type": null,
+          "required": true,
+          "description": "[{text:, mono:}], symbol or string keys."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "Colours the last two words and shows the caret."
+        }
+      ],
+      "styles": [],
+      "slots": []
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/component.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_streaming_text/style.rb",
+      "target": "app/components/community/assistant_ui_elements_streaming_text/style.rb"
+    }
+  ],
+  "docs": "Pass segments: [{text:, mono:}] (symbol or string keys, as a JSON column returns them), count: the number of words shown so far and streaming: true while the run is going. Words are each segment's text split on a space; count is clamped by Community::AssistantUiElementsRangeHelper.take. While streaming the last two words take the chart colour and a caret pulses after them. The host streams by replacing the element (turbo_stream.replace or a morph) with a higher count; each word fades in on render. The root's data-status is \"running\" or \"complete\"."
+}
