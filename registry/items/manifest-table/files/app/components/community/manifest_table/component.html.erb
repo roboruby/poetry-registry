@@ -1,0 +1,200 @@
+<% span = column_defs.size + (selecting? ? 1 : 0) %>
+<% title_block = capture do %>
+  <div class="<%= css(:title_group) %>">
+    <% if title_image.present? %><%= image_tag(title_image, alt: title.present? ? "#{title} icon" : "Table icon", class: css(:title_image)) %><% end %>
+    <% if title.present? %><span class="<%= css(:title) %>"><%= title %></span><% end %>
+  </div>
+<% end %>
+<% table = capture do %>
+  <table class="<%= css(:table) %>" role="grid">
+    <thead class="<%= class_names(css(:thead), css(:thead_inline) => !fullscreen?, css(:sticky) => sticky_header && !fullscreen?) %>">
+      <tr>
+        <% if selectable == :multi && !fullscreen? %>
+          <th class="<%= css(:box_head) %>">
+            <span class="<%= css(:all) %>" data-manifest-table-all>
+              <%= render Poetry::Ui::Checkbox::Component.new(checked: all_chosen?, label: "Select all rows") %>
+            </span>
+          </th>
+        <% elsif selecting? %>
+          <th class="<%= css(:box_head) %>"></th>
+        <% end %>
+        <% column_defs.each do |column| %>
+          <%= element_tag(:th, **head_attributes(column)) do %>
+            <span class="<%= class_names(css(:head_label), css(:head_label_right) => column.align == "right") %>">
+              <%= column.header %>
+              <% if column.sortable %>
+                <%= icon(:minus, :sort_idle) %><%= icon(:"chevron-up", :sort_up) %><%= icon(:"chevron-down", :sort_down) %>
+              <% end %>
+            </span>
+          <% end %>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if loading %>
+        <% max_rows.times do %>
+          <tr class="<%= css(:row) %>">
+            <% span.times do %><td class="<%= css(:cell) %>"><%= render Poetry::Ui::Skeleton::Component.new(class: css(:skeleton)) %></td><% end %>
+          </tr>
+        <% end %>
+      <% elsif row_list.empty? %>
+        <tr><td colspan="<%= span %>" class="<%= css(:empty) %>"><%= empty_message %></td></tr>
+      <% else %>
+        <% row_list.each_with_index do |row, index| %>
+          <%= element_tag(:tr, **row_attributes(index, :tr)) do %>
+            <% if selecting? %>
+              <td class="<%= css(:cell) %>"><span class="<%= css(:box) %>" aria-hidden="true"><%= icon(:check, :box_check) %></span></td>
+            <% end %>
+            <% column_defs.each_with_index do |column, col| %>
+              <td class="<%= cell_class(column, col) %>"><%= display(row, column) %></td>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+<% refresh = render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", label: "Refresh", disabled: !refreshable,
+                                                     class: css(:refresh), "data-act": "refresh", **stimulus_attributes_for(:act))) { icon(:"refresh-cw") } %>
+<%= element_tag(:div, **root_attributes) do %>
+  <% if fullscreen? %>
+    <div class="<%= css(:bar_fullscreen) %>" data-slot="manifest-table-header">
+      <%= title_block %>
+      <div class="<%= css(:tools) %>">
+        <% if action?("copy") %><%= labelled_button(:copy, "Copy", "copy") %><% end %>
+        <% if action?("download") %><%= labelled_button(:download, "Download", "download") %><% end %>
+        <% if action?("share") %><%= labelled_button(:"share-2", "Share", "share") %><% end %>
+
+        <%= render(Poetry::Ui::Popover::Component.new(align: :end, content_class: css(:filter_panel), label: "Filter")) do |popover| %>
+          <% popover.with_trigger(variant: :ghost, size: :sm, class: css(:panel_trigger), "data-trigger": "filter") do %>
+            Filter<span class="<%= css(:badge) %>" data-badge hidden>0</span>
+          <% end %>
+          <div class="<%= css(:panel_body) %>" data-manifest-table-panel="filter">
+            <p class="<%= css(:muted_text) %>" data-filter-empty>No filter conditions are applied</p>
+            <div class="<%= css(:conditions) %>">
+              <% CONDITIONS.times do %>
+                <div class="<%= css(:condition) %>" data-condition hidden>
+                  <span class="<%= css(:joiner) %>" data-joiner>Where</span>
+                  <div data-part="field">
+                    <%= render(Poetry::Ui::Select::Component.new(value: column_defs.first&.accessor, trigger_class: css(:field_trigger), "aria-label": "Field")) do |select| %>
+                      <% column_defs.each do |column| %><% select.with_item(value: column.accessor) { column.header } %><% end %>
+                    <% end %>
+                  </div>
+                  <div data-part="operator">
+                    <%= render(Poetry::Ui::Select::Component.new(value: "contains", trigger_class: css(:operator_trigger), "aria-label": "Operator")) do |select| %>
+                      <% OPERATORS.each do |value, label| %><% select.with_item(value:) { label } %><% end %>
+                    <% end %>
+                  </div>
+                  <div data-part="value">
+                    <%= render Poetry::Ui::Input::Component.new(placeholder: "Enter a value", class: css(:value_input), "aria-label": "Value") %>
+                  </div>
+                  <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", label: "Remove filter", class: css(:remove),
+                                                               "data-panel-act": "remove")) { icon(:"trash-2") } %>
+                </div>
+              <% end %>
+            </div>
+            <div class="<%= css(:add_row) %>">
+              <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: css(:add), "data-panel-act": "add")) { "+ Add condition" } %>
+            </div>
+          </div>
+        <% end %>
+
+        <%= render(Poetry::Ui::Popover::Component.new(align: :end, content_class: css(:sort_panel), label: "Sort")) do |popover| %>
+          <% popover.with_trigger(variant: :ghost, size: :sm, class: css(:panel_trigger), "data-trigger": "sort") do %>
+            Sort<span class="<%= css(:badge) %>" data-badge hidden>1</span>
+          <% end %>
+          <div class="<%= css(:sort_body) %>" data-manifest-table-panel="sort">
+            <p class="<%= css(:sort_heading) %>">Sort by</p>
+            <div class="<%= css(:search) %>">
+              <%= icon(:search, :search_icon) %>
+              <%= render Poetry::Ui::Input::Component.new(placeholder: "Find a field", class: css(:search_input), "aria-label": "Find a field", "data-sort-search": "") %>
+            </div>
+            <div class="<%= css(:sort_list) %>">
+              <% column_defs.each do |column| %>
+                <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, class: css(:sort_option), "data-panel-act": "sort",
+                                                             "data-key": column.accessor, "data-header": column.header.downcase, "data-sorted": "")) do %>
+                  <%= icon(:type, :sort_type) %><span class="<%= css(:sort_name) %>"><%= column.header %></span><%= icon(:"arrow-up-a-z", :sort_asc) %><%= icon(:"arrow-down-a-z", :sort_desc) %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="<%= css(:body_fullscreen) %>">
+      <div class="<%= css(:x_scroll) %>"><%= table %></div>
+
+      <%= element_tag(:div, class: css(:pagination), "data-slot": "manifest-table-pagination", hidden: total_pages <= 1, "data-pagination": "") do %>
+        <span class="<%= css(:muted_text) %>" data-range><%= range_text %></span>
+        <div class="<%= css(:pager) %>">
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, label: "Previous page", disabled: true, "data-page": "prev",
+                                                       **stimulus_attributes_for(:page))) { icon(:"chevron-left") } %>
+          <span class="<%= css(:page_label) %>" data-page-label>Page 1 of <%= total_pages %></span>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, label: "Next page", disabled: total_pages <= 1, "data-page": "next",
+                                                       **stimulus_attributes_for(:page))) { icon(:"chevron-right") } %>
+        </div>
+      <% end %>
+
+      <div class="<%= css(:footer_fullscreen) %>" data-slot="manifest-table-footer">
+        <div class="<%= css(:meta) %>">
+          <span data-count><%= row_list.size %> records found</span>
+          <% if timestamp %><span class="<%= css(:dot) %>">·</span><span>Data as of <%= timestamp %></span><% end %>
+        </div>
+        <%= refresh %>
+      </div>
+    </div>
+  <% else %>
+    <% if show_header %>
+      <div class="<%= css(:bar) %>" data-slot="manifest-table-header">
+        <%= title_block %>
+        <div class="<%= css(:tools) %>">
+          <% if action?("copy") %><%= icon_button(:copy, "Copy", "copy") %><% end %>
+          <% if action?("download") %><%= icon_button(:download, "Download", "download") %><% end %>
+          <% if action?("share") %><%= icon_button(:"share-2", "Share", "share") %><% end %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :"icon-sm", label: "Expand table", class: css(:expand),
+                                                       "data-act": "expand", **stimulus_attributes_for(:act))) { icon(:"maximize-2") } %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= tag.div(class: css(:cards_scroll), style: scroller_style) do %>
+      <div class="<%= css(:cards) %>">
+        <% if loading %>
+          <% 3.times do %>
+            <div class="<%= css(:card) %>">
+              <% column_defs.first(4).size.times do %><%= render Poetry::Ui::Skeleton::Component.new(class: css(:skeleton_line)) %><% end %>
+            </div>
+          <% end %>
+        <% elsif row_list.empty? %>
+          <div class="<%= css(:card_empty) %>"><%= empty_message %></div>
+        <% else %>
+          <% row_list.each_with_index do |row, index| %>
+            <%= element_tag(:button, **row_attributes(index, :card)) do %>
+              <% column_defs.each_with_index do |column, col| %>
+                <span class="<%= css(:card_line) %>">
+                  <span class="<%= css(:card_label) %>"><%= column.header %></span>
+                  <span class="<%= class_names(css(:card_value), css(:card_value_first) => col.zero?) %>"><%= display(row, column) %></span>
+                </span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= tag.div(class: css(:table_scroll), style: scroller_style) do %><%= table %><% end %>
+
+    <% if show_footer %>
+      <div class="<%= css(:footer) %>" data-slot="manifest-table-footer">
+        <div class="<%= css(:meta) %>">
+          <% if more_count.positive? %><span>+<%= more_count %> more</span><% end %>
+          <% if more_count.positive? && timestamp %><span class="<%= css(:dot) %>">·</span><% end %>
+          <% if timestamp %><span>Data as of <%= timestamp %></span><% end %>
+          <% if more_count.zero? && !timestamp %><span>&nbsp;</span><% end %>
+        </div>
+        <%= refresh %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

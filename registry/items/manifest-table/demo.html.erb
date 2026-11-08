@@ -1,0 +1,49 @@
+<% models = [
+     { header: "Model", accessor: "model", sortable: true },
+     { header: "Provider", accessor: "provider", sortable: true },
+     { header: "Context Window", accessor: "contextWindow", sortable: true, align: "right" }
+   ]
+   model_rows = [
+     { model: "GPT-5", provider: "OpenAI", contextWindow: "128K" },
+     { model: "Claude 3.5 Sonnet", provider: "Anthropic", contextWindow: "200K" },
+     { model: "Gemini Pro", provider: "Google", contextWindow: "1M" },
+     { model: "Llama 3", provider: "Meta", contextWindow: "128K" }
+   ]
+   events = [
+     { header: "Date", accessor: "date", sortable: true },
+     { header: "Event", accessor: "event", sortable: true },
+     { header: "Users", accessor: "users", sortable: true, align: "right" }
+   ]
+   event_rows = [
+     { date: "2025-01-15", event: "Page View", users: 1243 },
+     { date: "2025-01-15", event: "Sign Up", users: 87 },
+     { date: "2025-01-14", event: "Page View", users: 1105 },
+     { date: "2025-01-14", event: "Purchase", users: 42 }
+   ]
+   names = %w[Page\ View Sign\ Up Purchase Checkout Search Share]
+   log_rows = 18.times.map { |i| { date: "2025-01-#{format("%02d", 15 - i / 3)}", event: names[i % names.size], users: (i * 137 + 42) % 1500 } } %>
+<div class="flex w-full min-w-0 max-w-2xl flex-col gap-8">
+  <%= manifest_table(title: "API usage", columns: [
+        { header: "Model", accessor: "model", sortable: true },
+        { header: "Total Tokens", accessor: "totalTokens", sortable: true, align: "right" }
+      ], rows: [
+        { model: "gpt-5", totalTokens: 2_267_482 },
+        { model: "claude-3.5-sonnet", totalTokens: 647_528 },
+        { model: "gemini-pro", totalTokens: 428_190 },
+        { model: "llama-3", totalTokens: 312_475 }
+      ], last_updated: "2025-01-15 15:30", refreshable: true) %>
+
+  <%= manifest_table(title: "Models", columns: models, rows: model_rows, selectable: :single, actions: %w[copy], selected: 1) %>
+
+  <%= manifest_table(title: "Export data", columns: events, rows: event_rows, selectable: :multi, actions: %w[download share],
+                     selected: [0, 2], total_rows: 12, max_rows: 4, last_updated: "2025-01-15 09:05", refreshable: true) %>
+
+  <%= manifest_table(title: "Users", compact: true) %>
+
+  <%= manifest_table(title: "Loading", columns: models, loading: true, max_rows: 3) %>
+
+  <div class="w-full min-w-0 overflow-x-auto rounded-lg border"><div class="h-[640px] min-w-[560px]">
+    <%= manifest_table(title: "Event log", columns: events, rows: log_rows, selectable: :multi, actions: %w[download share],
+                       display_mode: :fullscreen, last_updated: "2025-01-15 09:05", refreshable: true) %></div>
+  </div>
+</div>

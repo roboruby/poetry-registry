@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manifest-progress-steps",
+  "type": "registry:component",
+  "title": "Progress steps",
+  "description": "A horizontal row of steps (vertical on a phone) marked completed, current or pending, joined by short rules.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/manifest_progress_steps/component.html.erb",
+      "target": "app/components/community/manifest_progress_steps/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% rows.each_with_index do |row, index| %>\n    <div class=\"<%= css(:step) %>\" data-slot=\"manifest-progress-steps-step\" data-status=\"<%= row[:status] %>\">\n      <div class=\"<%= css(:item) %>\">\n        <div class=\"<%= css(:marker) %>\" data-status=\"<%= row[:status] %>\">\n          <% if row[:status] == \"completed\" %><%= render Poetry::Ui::Icon::Component.new(name: :check, class: \"size-3\") %><% end %>\n        </div>\n        <% if row[:label].present? %><span class=\"<%= css(:label) %>\" data-status=\"<%= row[:status] %>\"><%= row[:label] %></span><% end %>\n      </div>\n      <% if index < rows.size - 1 %><div class=\"<%= css(:rule) %>\"></div><% end %>\n    </div>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/manifest_progress_steps/component.rb",
+      "target": "app/components/community/manifest_progress_steps/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestProgressSteps\n    # A progress tracker of sequential steps. A completed step is a filled\n    # disc with a check, the current one a heavy ring with a medium label,\n    # a pending one a thin faded ring with a muted label. Steps sit in a\n    # row from the small breakpoint up, joined by short rules, and stack on\n    # a phone.\n    #\n    # Adapted from manifest-ui's progress-steps (MIT, Copyright (c) 2026\n    # MNFST, Inc), https://github.com/mnfst/manifest-ui.\n    #\n    # @example A checkout trail\n    #   <%= manifest_progress_steps(steps: [\n    #         { label: \"Cart\", status: \"completed\" },\n    #         { label: \"Shipping\", status: \"current\" },\n    #         { label: \"Payment\" }]) %>\n    class Component < Poetry::Core::Component\n      helper :manifest_progress_steps\n\n      DEMO = [\n        { label: \"Cart\", status: \"completed\" },\n        { label: \"Shipping\", status: \"current\" },\n        { label: \"Payment\", status: \"pending\" },\n        { label: \"Confirm\", status: \"pending\" }\n      ].freeze\n\n      AGENT_RULES = [\n        \"steps: is a list of { label:, status: } hashes; status is completed, current or pending (default). With no steps: the checkout trail shows.\",\n        \"Display only: there is no behaviour, the host decides each step's status.\"\n      ].freeze\n\n      option :steps, ActiveModel::Type::Value.new, doc: \"The steps as a list of { label:, status: } hashes.\"\n\n      part \"manifest-progress-steps\", \"The card holding the steps\"\n      part \"manifest-progress-steps-step\", \"One step, data-status completed, current or pending\"\n\n      private\n\n      def rows\n        @rows ||= Array(steps.nil? ? DEMO : steps).map do |row|\n          row = row.to_h.with_indifferent_access\n          status = row[:status].to_s\n          status = \"pending\" unless %w[completed current pending].include?(status)\n          { label: row[:label], status: status }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_progress_steps/preview.rb",
+      "target": "app/components/community/manifest_progress_steps/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestProgressSteps\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component\n      end\n\n      def finished\n        render_component(steps: [ { label: \"Order received\", status: \"completed\" }, { label: \"Shipped\", status: \"completed\" }, { label: \"Delivered\", status: \"completed\" } ])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_progress_steps/style.rb",
+      "target": "app/components/community/manifest_progress_steps/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestProgressSteps\n    # Style dictionary for the progress steps: a card whose steps stack on a\n    # phone and run in a row from sm up, each marker styled by its status.\n    class Style < Poetry::Core::Style\n      base \"flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card p-4 sm:flex-row sm:items-center\"\n\n      element :step, \"flex items-center gap-2\"\n      element :item, \"flex items-center gap-2\"\n      element :marker, \"flex size-5 shrink-0 items-center justify-center rounded-full text-xs \" \\\n                       \"data-[status=completed]:bg-foreground data-[status=completed]:text-background \" \\\n                       \"data-[status=current]:border-2 data-[status=current]:border-foreground \" \\\n                       \"data-[status=pending]:border data-[status=pending]:border-muted-foreground/40\"\n      element :label, \"text-xs data-[status=current]:font-medium data-[status=pending]:text-muted-foreground sm:text-sm\"\n      element :rule, \"hidden h-px w-4 bg-border sm:block\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass steps: as a list of { label:, status: } hashes, status being \"completed\", \"current\" or \"pending\" (the default). With no steps: a checkout trail (Cart, Shipping, Payment, Confirm) shows.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@manifest",
+      "item": "progress-steps",
+      "url": "https://ui.manifest.build/r/progress-steps.json",
+      "repository": "https://github.com/mnfst/manifest-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc",
+      "notice": "MIT License\n\nCopyright (c) 2026 MNFST, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "59ad559d223a"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "manifest-ticket-tier-select",
+  "type": "registry:component",
+  "title": "Ticket Tier Select",
+  "description": "A ticket tier picker with round minus and plus steppers per tier, a live order summary and a Check out button.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "6e394edd6501",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@manifest",
+      "item": "ticket-tier-select",
+      "url": "https://ui.manifest.build/r/ticket-tier-select.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-ticket-tier-select.webp",
+      "width": 1344,
+      "height": 2108
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-stretch gap-6\">\n  <%= manifest_ticket_tier_select(\n        tiers: [ { name: \"General Admission\", price: 45, fee: 5, available: 100, max_per_order: 10 },\n                 { name: \"VIP\", price: 150, fee: 15, available: 20, max_per_order: 4, description: \"Includes backstage access\" } ]) %>\n  <%= manifest_ticket_tier_select(\n        event: { title: \"Concert Night\", date: \"Friday, Feb 6 · 8pm\", currency: \"USD\" },\n        tiers: [ { name: \"Early Bird\", price: 35, fee: 4, available: 30, sales_end_date: \"Jan 20\" },\n                 { name: \"General Admission\", price: 45, fee: 5, available: 100 },\n                 { name: \"VIP\", price: 120, fee: 10, available: 50, max_per_order: 4, description: \"Includes backstage access\" } ],\n        selections: { 0 => 2, 2 => 1 }) %>\n</div>",
+    "component": {
+      "helper": "manifest_ticket_tier_select",
+      "options": [
+        {
+          "name": "event",
+          "type": null,
+          "default": {},
+          "description": "Hash with title, date, currency (ISO code, USD) and image (a URL)."
+        },
+        {
+          "name": "selections",
+          "type": null,
+          "default": {},
+          "description": "Starting quantities as tier index => quantity."
+        },
+        {
+          "name": "show_order_summary",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the order summary beside the tiers."
+        },
+        {
+          "name": "tiers",
+          "type": null,
+          "default": [],
+          "description": "Hashes with name, price, fee, available, max_per_order, sales_end_date, description."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "tiers: is a list of hashes; selections: maps a tier's index to its starting quantity.",
+        "Each tier is capped at the smaller of max_per_order (10) and available (100).",
+        "Check out only dispatches community--manifest-ticket-tier-select:checkout with { selections, total }; the host page acts on it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_ticket_tier_select/component.html.erb",
+      "target": "app/components/community/manifest_ticket_tier_select/component.html.erb"
+    },
+    {
+      "path": "app/components/community/manifest_ticket_tier_select/component.rb",
+      "target": "app/components/community/manifest_ticket_tier_select/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_ticket_tier_select/preview.rb",
+      "target": "app/components/community/manifest_ticket_tier_select/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_ticket_tier_select/style.rb",
+      "target": "app/components/community/manifest_ticket_tier_select/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_ticket_tier_select_controller.js",
+      "target": "app/javascript/controllers/community/manifest_ticket_tier_select_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_ticket_tier_select_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). Pass tiers: (a list of hashes with name, price, fee, available, max_per_order, sales_end_date and description), event: (title, date, currency, image), selections: (tier index => quantity to start with) and show_order_summary: (true). Check out dispatches community--manifest-ticket-tier-select:checkout with { selections, total } for your page to act on."
+}

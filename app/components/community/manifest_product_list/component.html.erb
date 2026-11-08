@@ -1,0 +1,187 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% case variant %>
+  <% when :list %>
+    <div class="<%= css(:list) %>">
+      <% shown.each_with_index do |row, index| %>
+        <%= element_tag(:button, **card_attributes(row, index, :row_card)) do %>
+          <div class="<%= css(:thumb) %>">
+            <% if row[:image].present? %>
+              <%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:image)) %>
+            <% else %>
+              <%= element_tag(:div, "", class: css(:placeholder)) %>
+            <% end %>
+            <% if row[:badge].present? %><%= tag.span(row[:badge], class: css(:badge_sm), data: { discount: discount?(row).to_s, slot: "manifest-product-list-badge" }) %><% end %>
+          </div>
+          <div class="<%= css(:body) %>">
+            <% if row[:name].present? %><p class="<%= css(:name) %>"><%= row[:name] %></p><% end %>
+            <% if row[:description].present? %><p class="<%= css(:description) %>"><%= row[:description] %></p><% end %>
+            <div class="<%= css(:prices) %>">
+              <% unless row[:price].nil? %><span class="<%= css(:price) %>"><%= money(row[:price]) %></span><% end %>
+              <% if row[:original_price].present? %><span class="<%= css(:original) %>"><%= money(row[:original_price]) %></span><% end %>
+            </div>
+          </div>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:chevron)) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% when :grid %>
+    <div class="<%= css(:grid_wrap) %>">
+      <div class="<%= css(columns == 3 ? :grid_3 : :grid_4) %>">
+        <% shown.each_with_index do |row, index| %>
+          <%= element_tag(:button, **card_attributes(row, index, :tile)) do %>
+            <div class="relative">
+              <% if row[:image].present? %>
+                <%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:tile_image)) %>
+              <% else %>
+                <%= element_tag(:div, "", class: css(:tile_placeholder)) %>
+              <% end %>
+              <% if row[:badge].present? %><%= tag.span(row[:badge], class: css(:badge), data: { discount: discount?(row).to_s, slot: "manifest-product-list-badge" }) %><% end %>
+            </div>
+            <div class="<%= css(:tile_body) %>">
+              <% if row[:name].present? %><p class="<%= css(:tile_name) %>"><%= row[:name] %></p><% end %>
+              <% if row[:description].present? %><p class="<%= css(:tile_description) %>"><%= row[:description] %></p><% end %>
+              <div class="<%= css(:tile_foot) %>">
+                <div class="<%= css(:tile_prices) %>">
+                  <% unless row[:price].nil? %><span class="<%= css(:tile_price) %>"><%= money(row[:price]) %></span><% end %>
+                  <% if row[:original_price].present? %><span class="<%= css(:tile_original) %>"><%= money(row[:original_price]) %></span><% end %>
+                </div>
+                <% if row[:rating].present? %>
+                  <div class="<%= css(:rating) %>">
+                    <%= render Poetry::Ui::Icon::Component.new(name: :star, class: css(:star)) %><%= row[:rating] %>
+                  </div>
+                <% end %>
+              </div>
+              <% unless row[:in_stock] %><p class="<%= css(:stock) %>">Out of stock</p><% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% when :carousel %>
+    <% [ [ :phone, :motion, items.size ], [ :tablet, :pair_grid, tablet_max + 1 ] ].each do |layout, wrap, dots| %>
+      <div class="<%= css(layout) %>">
+        <%= element_tag(:div, class: css(wrap), **stimulus_attributes_for(:motion)) do %>
+          <% items.each_with_index do |row, index| %>
+            <%= element_tag(:button, **card_attributes(row, index, :slide_card), "data-layout": layout, "data-active": (index.zero? || (layout == :tablet && index == 1)).to_s) do %>
+              <div class="<%= css(:thumb) %>">
+                <% if row[:image].present? %><%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:image)) %><% end %>
+                <% if row[:badge].present? %><%= tag.span(row[:badge], class: css(:badge_sm), data: { discount: discount?(row).to_s, slot: "manifest-product-list-badge" }) %><% end %>
+              </div>
+              <div class="min-w-0 flex-1">
+                <% if row[:name].present? %><p class="<%= css(:name) %>"><%= row[:name] %></p><% end %>
+                <% if row[:description].present? %><p class="<%= css(:description) %>"><%= row[:description] %></p><% end %>
+                <% unless row[:price].nil? %><p class="<%= css(:price) %>"><%= money(row[:price]) %></p><% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+        <div class="<%= css(:dots) %>">
+          <% dots.times do |i| %>
+            <%= element_tag(:button, "", type: "button", class: css(:dot), "aria-label": "Go to slide #{i + 1}", "data-index": i, "data-layout": layout,
+                            "data-active": i.zero?.to_s, "data-slot": "manifest-product-list-dot", **stimulus_attributes_for(:dot)) %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <div class="<%= css(:desktop) %>">
+      <%= element_tag(:button, type: "button", class: class_names(css(:arrow), css(:arrow_left)), disabled: true, "aria-label": "Previous product", **stimulus_attributes_for(:previous)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: "size-4") %>
+      <% end %>
+      <%= element_tag(:button, type: "button", class: class_names(css(:arrow), css(:arrow_right)), disabled: desktop_max.zero?, "aria-label": "Next product", **stimulus_attributes_for(:next)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: "size-4") %>
+      <% end %>
+      <div class="<%= css(:viewport) %>">
+        <%= element_tag(:div, class: css(:track), "data-step": CARD_STEP, **stimulus_attributes_for(:track)) do %>
+          <% items.each_with_index do |row, index| %>
+            <%= element_tag(:button, **card_attributes(row, index, :column_card)) do %>
+              <div class="<%= css(:column_media) %>">
+                <% if row[:image].present? %><%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:image)) %><% end %>
+                <% if row[:badge].present? %><%= tag.span(row[:badge], class: css(:badge), data: { discount: discount?(row).to_s, slot: "manifest-product-list-badge" }) %><% end %>
+              </div>
+              <div class="<%= css(:column_body) %>">
+                <% if row[:name].present? %><p class="<%= css(:name) %>"><%= row[:name] %></p><% end %>
+                <% if row[:description].present? %><p class="<%= css(:description) %>"><%= row[:description] %></p><% end %>
+                <% unless row[:price].nil? %><p class="<%= css(:price) %>"><%= money(row[:price]) %></p><% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% when :picker %>
+    <div class="<%= css(:picker) %>">
+      <div class="<%= css(:pick_cards) %>">
+        <% items.each_with_index do |row, index| %>
+          <%= element_tag(:button, type: "button", role: "checkbox", "aria-checked": "false", disabled: !row[:in_stock], class: css(:pick_card),
+                          "data-index": index, **stimulus_attributes_for(:pick)) do %>
+            <span class="<%= css(:box) %>"><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %></span>
+            <div class="<%= css(:pick_thumb) %>">
+              <% if row[:image].present? %><%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:image)) %><% end %>
+            </div>
+            <div class="min-w-0 flex-1">
+              <% if row[:name].present? %><p class="<%= css(:name) %>"><%= row[:name] %></p><% end %>
+              <% if row[:description].present? %><p class="<%= css(:description) %>"><%= row[:description] %></p><% end %>
+            </div>
+            <div class="<%= css(:pick_end) %>">
+              <% unless row[:price].nil? %><p class="<%= css(:price) %>"><%= money(row[:price]) %></p><% end %>
+              <% if row[:original_price].present? %><p class="<%= css(:original) %>"><%= money(row[:original_price]) %></p><% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="<%= css(:table_wrap) %>">
+        <table class="<%= css(:table) %>">
+          <thead class="<%= css(:thead) %>">
+            <tr>
+              <th class="<%= css(:th_box) %>">
+                <%= element_tag(:button, type: "button", role: "checkbox", "aria-checked": "false", "aria-label": "Select all products",
+                                class: css(:box_button), **stimulus_attributes_for(:all)) do %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %>
+                <% end %>
+              </th>
+              <th class="<%= css(:th) %>">Product</th>
+              <th class="<%= css(:th_price) %>">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% items.each_with_index do |row, index| %>
+              <%= element_tag(:tr, class: css(:tr), "data-stock": row[:in_stock].to_s, "data-index": index, **stimulus_attributes_for(:row)) do %>
+                <td class="<%= css(:td) %>">
+                  <%= element_tag(:button, type: "button", role: "checkbox", "aria-checked": "false", "aria-label": "Select #{row[:name]}",
+                                  disabled: !row[:in_stock], class: css(:box_button), "data-index": index, **stimulus_attributes_for(:pick_cell)) do %>
+                    <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %>
+                  <% end %>
+                </td>
+                <td class="<%= css(:td) %>">
+                  <div class="<%= css(:td_product) %>">
+                    <div class="<%= css(:td_thumb) %>">
+                      <% if row[:image].present? %><%= tag.img(src: row[:image], alt: row[:name].to_s, class: css(:image)) %><% end %>
+                    </div>
+                    <div class="min-w-0">
+                      <% if row[:name].present? %><p class="<%= css(:td_name) %>"><%= row[:name] %></p><% end %>
+                      <% if row[:description].present? %><p class="<%= css(:description) %>"><%= row[:description] %></p><% end %>
+                      <% unless row[:in_stock] %><p class="<%= css(:td_stock) %>">Out of stock</p><% end %>
+                    </div>
+                  </div>
+                </td>
+                <td class="<%= css(:td_price) %>">
+                  <% unless row[:price].nil? %><p class="<%= css(:td_amount) %>"><%= money(row[:price]) %></p><% end %>
+                  <% if row[:original_price].present? %><p class="<%= css(:original) %>"><%= money(row[:original_price]) %></p><% end %>
+                </td>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= element_tag(:div, class: css(:footer), "data-slot": "manifest-product-list-total") do %>
+        <%= element_tag(:div, class: css(:summary), "aria-live": "polite", **stimulus_attributes_for(:summary)) do %>
+          <span data-when="empty">Select products to add to cart</span>
+          <span data-when="chosen" hidden><%= element_tag(:span, "0 items", **stimulus_attributes_for(:count)) %> selected · <%= element_tag(:span, money(0), class: css(:summary_total), **stimulus_attributes_for(:total)) %></span>
+        <% end %>
+        <%= render(Poetry::Ui::Button::Component.new(size: :sm, disabled: true, **stimulus_attributes_for(:add))) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"shopping-cart", class: css(:cart_icon)) %><%= button_label %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

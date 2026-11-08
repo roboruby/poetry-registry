@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manifest-status-badge",
+  "type": "registry:component",
+  "title": "Status Badge",
+  "description": "A pill showing an order or task status with a matching icon, in eight states and three sizes.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/manifest_status_badge/component.html.erb",
+      "target": "app/components/community/manifest_status_badge/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes(\"data-status\" => status.to_s, \"data-size\" => size.to_s)) do %>\n  <% if icon %><%= render Poetry::Ui::Icon::Component.new(name: config[:icon], class: icon_class) %><% end %>\n  <%= text %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/manifest_status_badge/component.rb",
+      "target": "app/components/community/manifest_status_badge/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatusBadge\n    # A rounded status pill with an icon: success, pending, processing,\n    # warning, error, shipped, delivered or cancelled. Most states are muted,\n    # error is destructive and delivered is filled. Processing spins its icon\n    # unless the visitor prefers reduced motion.\n    #\n    # Adapted from Manifest UI's status-badge (MIT, Copyright (c) 2026\n    # MNFST, Inc), https://github.com/mnfst/manifest.\n    #\n    # @example A shipped order\n    #   <%= manifest_status_badge(status: :shipped) %>\n    # @example A custom label, small, no icon\n    #   <%= manifest_status_badge(status: :pending, label: \"Awaiting payment\", size: :sm, icon: false) %>\n    class Component < Poetry::Core::Component\n      helper :manifest_status_badge\n\n      STATUSES = {\n        success: { icon: :check, label: \"Success\" },\n        pending: { icon: :clock, label: \"Pending\" },\n        processing: { icon: :\"loader-circle\", label: \"Processing\" },\n        warning: { icon: :\"circle-alert\", label: \"Warning\" },\n        error: { icon: :\"circle-x\", label: \"Error\" },\n        shipped: { icon: :truck, label: \"Shipped\" },\n        delivered: { icon: :check, label: \"Delivered\" },\n        cancelled: { icon: :\"circle-x\", label: \"Cancelled\" }\n      }.freeze\n      SIZES = %i[sm md lg].freeze\n\n      AGENT_RULES = [\n        \"status: picks the state, its icon and default label; label: overrides only the text.\",\n        \"icon: false hides the icon; size: is :sm, :md or :lg.\"\n      ].freeze\n\n      option :status, :symbol, default: :pending, doc: \"The state: success, pending, processing, warning, error, shipped, delivered or cancelled.\"\n      option :label, :string, doc: \"Text that replaces the status's default label.\"\n      option :icon, :boolean, default: true, doc: \"Whether to show the status icon.\"\n      option :size, :symbol, default: :md, doc: \"The pill size: sm, md or lg.\"\n\n      validates :status, inclusion: { in: STATUSES.keys }\n      validates :size, inclusion: { in: SIZES }\n\n      part \"manifest-status-badge\", \"The status pill\"\n\n      private\n\n      def config = STATUSES.fetch(status)\n\n      def text = label.presence || config[:label]\n\n      def icon_class = class_names(css(:\"icon_#{size}\"), status == :processing && css(:spin))\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_status_badge/preview.rb",
+      "target": "app/components/community/manifest_status_badge/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatusBadge\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(status: :processing)\n      end\n\n      def delivered\n        render_component(status: :delivered, size: :lg)\n      end\n\n      def error\n        render_component(status: :error, label: \"Payment failed\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_status_badge/style.rb",
+      "target": "app/components/community/manifest_status_badge/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatusBadge\n    # Style dictionary for the status badge: a bordered pill, one treatment\n    # per status and three sizes.\n    class Style < Poetry::Core::Style\n      base \"inline-flex items-center rounded-full border font-medium \" \\\n           \"data-[status=success]:bg-muted data-[status=success]:text-foreground data-[status=success]:border-border \" \\\n           \"data-[status=pending]:bg-muted data-[status=pending]:text-muted-foreground data-[status=pending]:border-border \" \\\n           \"data-[status=processing]:bg-muted data-[status=processing]:text-foreground data-[status=processing]:border-border \" \\\n           \"data-[status=warning]:bg-muted data-[status=warning]:text-foreground data-[status=warning]:border-border \" \\\n           \"data-[status=error]:bg-destructive/10 data-[status=error]:text-destructive data-[status=error]:border-destructive/20 \" \\\n           \"data-[status=shipped]:bg-muted data-[status=shipped]:text-foreground data-[status=shipped]:border-border \" \\\n           \"data-[status=delivered]:bg-foreground data-[status=delivered]:text-background data-[status=delivered]:border-foreground \" \\\n           \"data-[status=cancelled]:bg-muted data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:border-border \" \\\n           \"data-[size=sm]:gap-1 data-[size=sm]:px-2 data-[size=sm]:py-0.5 data-[size=sm]:text-xs \" \\\n           \"data-[size=md]:gap-1.5 data-[size=md]:px-2.5 data-[size=md]:py-1 data-[size=md]:text-sm \" \\\n           \"data-[size=lg]:gap-2 data-[size=lg]:px-3 data-[size=lg]:py-1.5 data-[size=lg]:text-sm\"\n\n\n\n      element :icon_sm, \"size-3\"\n      element :icon_md, \"size-3.5\"\n      element :icon_lg, \"size-4\"\n      element :spin, \"animate-spin motion-reduce:animate-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "manifest_status_badge(status: :shipped) renders the pill with its default label and icon. status: is one of success, pending, processing, warning, error, shipped, delivered or cancelled; label: replaces the text, icon: false hides the icon, size: is :sm, :md (default) or :lg. The processing icon spins, and stops under reduced motion.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@manifest",
+      "item": "status-badge",
+      "url": "https://ui.manifest.build/r/status-badge.json",
+      "repository": "https://github.com/mnfst/manifest-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc",
+      "notice": "MIT License\n\nCopyright (c) 2026 MNFST, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "70cc9bcc711a"
+  }
+}

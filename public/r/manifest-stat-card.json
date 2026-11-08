@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manifest-stat-card",
+  "type": "registry:component",
+  "title": "Stat card",
+  "description": "A responsive grid of small metric cards, each with a label, value, trend arrow, percentage change and note.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/manifest_stat_card/component.html.erb",
+      "target": "app/components/community/manifest_stat_card/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div data-slot=\"manifest-stat-card-grid\" class=\"<%= css(:grid) %>\">\n    <% items.each do |stat| %>\n      <div data-slot=\"manifest-stat-card-item\" data-trend=\"<%= stat[:trend] if present?(stat[:change]) %>\" class=\"<%= css(:item) %>\">\n        <% if stat[:label].present? || stat[:icon].present? %>\n          <div class=\"flex items-center justify-between\">\n            <% if stat[:label].present? %>\n              <span data-slot=\"manifest-stat-card-label\" class=\"<%= css(:label) %>\"><%= stat[:label] %></span>\n            <% end %>\n            <% if stat[:icon].present? %>\n              <%= render(Poetry::Ui::Icon::Component.new(name: stat[:icon].to_sym)) %>\n            <% end %>\n          </div>\n        <% end %>\n        <% if present?(stat[:value]) || present?(stat[:change]) %>\n          <div class=\"flex flex-wrap items-baseline gap-1 sm:gap-2\">\n            <% if present?(stat[:value]) %>\n              <span data-slot=\"manifest-stat-card-value\" class=\"<%= css(:value) %>\"><%= stat[:value] %></span>\n            <% end %>\n            <% if present?(stat[:change]) %>\n              <span data-slot=\"manifest-stat-card-change\" data-trend=\"<%= stat[:trend] %>\" class=\"<%= css(:change) %>\">\n                <%= render(Poetry::Ui::Icon::Component.new(name: trend_icon(stat[:trend]), class: \"size-3.5\")) %>\n                <%= percent(stat[:change]) %>\n              </span>\n            <% end %>\n          </div>\n        <% end %>\n        <% if stat[:change_label].present? %>\n          <span data-slot=\"manifest-stat-card-note\" class=\"<%= css(:note) %>\"><%= stat[:change_label] %></span>\n        <% end %>\n      </div>\n    <% end %>\n  </div>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/manifest_stat_card/component.rb",
+      "target": "app/components/community/manifest_stat_card/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatCard\n    # A grid of small statistic cards, two columns on a phone and three from\n    # the small breakpoint up. Each card holds an optional label with an icon\n    # opposite it, a bold value beside a trend arrow and percentage change,\n    # and an optional note below. Every part of a stat is optional and left\n    # out when absent.\n    #\n    # Adapted from manifest/stat-card (MIT, Copyright (c) 2026 MNFST, Inc),\n    # https://github.com/mnfst/manifest-ui. The change shows as an absolute\n    # percentage; the trend sets the arrow and its colour, as in the original.\n    #\n    # @example Three metrics\n    #   <%= manifest_stat_card(stats: [{ label: \"Revenue\", value: \"$12,345\", change: 12.5, trend: :up }]) %>\n    class Component < Poetry::Core::Component\n      helper :manifest_stat_card\n\n      TREND_ICONS = { up: :\"trending-up\", down: :\"trending-down\" }.freeze\n\n      AGENT_RULES = [\n        \"stats: is an array of hashes; label:, value:, change:, change_label:, icon: (a lucide name) and trend: (:up, :down, :neutral) are all optional.\",\n        \"change: is shown as an absolute percentage; set trend: to say whether it is good, up (success) or down (destructive).\"\n      ].freeze\n\n      option :stats, ActiveModel::Type::Value.new, default: [].freeze, doc: \"The stats: an array of { label:, value:, change:, change_label:, icon:, trend: } hashes.\"\n\n      part \"manifest-stat-card\", \"The root: a full-width wrapper around the grid\"\n      part \"manifest-stat-card-grid\", \"The two or three column grid of cards\"\n      part \"manifest-stat-card-item\", \"One stat's card\",\n           states: { \"data-trend\" => { condition: \"when the stat has a change\", values: %w[up down neutral] } }\n      part \"manifest-stat-card-label\", \"The stat's label\"\n      part \"manifest-stat-card-value\", \"The stat's value\"\n      part \"manifest-stat-card-change\", \"The trend arrow and percentage change\"\n      part \"manifest-stat-card-note\", \"The note under the value\"\n\n      private\n\n      def items\n        Array(stats).map do |stat|\n          stat = stat.to_h.symbolize_keys\n          trend = stat[:trend].to_s.presence_in(%w[up down])&.to_sym || :neutral\n          stat.merge(trend: trend)\n        end\n      end\n\n      def present?(value) = !value.nil? && value != \"\"\n\n      def trend_icon(trend) = TREND_ICONS.fetch(trend, :minus)\n\n      # JS prints 12.0 as 12; so does this.\n      def percent(change)\n        number = change.abs\n        number = number.to_i if number.is_a?(Float) && number == number.floor\n        \"#{number}%\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_stat_card/preview.rb",
+      "target": "app/components/community/manifest_stat_card/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatCard\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(stats: [\n          { label: \"Revenue\", value: \"$12,345\", change: 12.5, trend: :up },\n          { label: \"Orders\", value: \"1,234\", change: -3.2, trend: :down },\n          { label: \"Customers\", value: \"567\", change: 8.1, trend: :up }\n        ])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_stat_card/style.rb",
+      "target": "app/components/community/manifest_stat_card/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestStatCard\n    # Style dictionary: a full-width grid of bordered cards, tighter on a\n    # phone, with success and destructive tokens for the trend.\n    class Style < Poetry::Core::Style\n      base \"w-full min-w-0\"\n\n      element :grid, \"grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4\"\n      element :item, \"space-y-0.5 rounded-md border bg-card p-2 sm:space-y-1 sm:rounded-lg sm:p-3\"\n      element :label, \"text-[10px] text-muted-foreground sm:text-xs\"\n      element :value, \"text-base font-bold sm:text-xl\"\n      element :change, \"flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-muted-foreground sm:text-xs \" \\\n                       \"data-[trend=up]:text-success data-[trend=down]:text-destructive\"\n      element :note, \"text-[10px] text-muted-foreground sm:text-xs\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass stats: as an array of { label:, value:, change:, change_label:, icon:, trend: } hashes; every key is optional. trend: is :up, :down or :neutral (the default) and colours the arrow and the change, which shows as an absolute percentage. icon: is a lucide name such as :\"dollar-sign\". It renders on the server; no JavaScript.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@manifest",
+      "item": "stat-card",
+      "url": "https://ui.manifest.build/r/stat-card.json",
+      "repository": "https://github.com/mnfst/manifest-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc",
+      "notice": "MIT License\n\nCopyright (c) 2026 MNFST, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "39da05d6c173"
+  }
+}

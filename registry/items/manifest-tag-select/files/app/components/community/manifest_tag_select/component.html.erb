@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:tags), role: "group", "aria-label": "Tags") do %>
+    <% rows.each do |row| %>
+      <%= element_tag(:button, type: "button", class: css(:tag),
+                      "aria-pressed": chosen?(row).to_s, "data-selected": chosen?(row).to_s, "data-id": row[:id],
+                      "data-slot": "manifest-tag-select-tag", **stimulus_attributes_for(:tag)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:tick)) %>
+        <% if row[:label].present? %><span><%= row[:label] %></span><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <div class="<%= css(:actions) %>">
+    <% if show_clear %>
+      <%= element_tag(:button, type: "button", class: css(:clear), hidden: chosen.empty?, **stimulus_attributes_for(:clear)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :x, class: "size-3") %>
+        <span>Clear selection (<span data-count><%= chosen.size %></span>)</span>
+      <% end %>
+    <% else %>
+      <div></div>
+    <% end %>
+    <% if show_validate %>
+      <%= render(Poetry::Ui::Button::Component.new(size: :sm, disabled: chosen.empty?, **stimulus_attributes_for(:validate))) { validate_text } %>
+    <% end %>
+  </div>
+<% end %>

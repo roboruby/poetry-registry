@@ -1,0 +1,264 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if images.any? %>
+    <div class="<%= css(:carousel) %>">
+      <% images.each_with_index do |src, index| %>
+        <%= tag.img(src: src, alt: ev[:title].presence || "Event image", class: css(:image), hidden: index.positive?,
+              data: { slot: "manifest-event-detail-image", "#{CTL}-target": "image" }) %>
+      <% end %>
+      <div class="absolute inset-0 flex items-center justify-between p-2">
+        <% if images.size > 1 %>
+          <%= overlay_button(:"chevron-left", "Previous image", "previous", class: css(:dark_button)) %>
+          <%= overlay_button(:"chevron-right", "Next image", "next", class: css(:dark_button)) %>
+        <% end %>
+      </div>
+      <div class="absolute top-3 right-3 flex gap-2">
+        <%= overlay_button(:"share-2", "Share event", "share", class: css(:light_button)) %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: "Save event", class: class_names("group/save", css(:light_button)),
+              "aria-pressed": "false", "data-action": "#{CTL}#toggleSave", "data-#{CTL}-target": "save",
+              "data-saved": "false", "data-label-saved": "Remove from saved", "data-label-unsaved": "Save event")) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :heart, class: css(:save_icon)) %>
+        <% end %>
+      </div>
+      <% if back_url.present? %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: "Go back", href: back_url, class: class_names("absolute top-3 left-3", css(:dark_button)))) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: "size-5") %>
+        <% end %>
+      <% end %>
+      <% if images.size > 1 %>
+        <%= tag.div("1 / #{images.size}", class: css(:counter), "aria-live": "polite", data: { "#{CTL}-target": "counter" }) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="<%= css(:body) %>">
+    <% if ev[:event_signal].present? %>
+      <div><%= render Community::ManifestEventShared::Component.new(signal: ev[:event_signal].to_s) %></div>
+    <% end %>
+
+    <% if ev[:category].present? %>
+      <span class="<%= css(:category) %>"><%= ev[:category] %></span>
+    <% end %>
+
+    <% if ev[:title].present? %>
+      <h1 class="text-2xl leading-tight font-bold"><%= ev[:title] %></h1>
+    <% end %>
+
+    <% if organizer %>
+      <div class="flex items-center gap-2 text-sm">
+        <% if organizer[:verified] %><%= render Poetry::Ui::Icon::Component.new(name: :"badge-check", class: "size-4 text-info") %><% end %>
+        <% if organizer[:name].present? %><span class="font-medium"><%= organizer[:name] %></span><% end %>
+        <% if !organizer[:rating].nil? || !organizer[:review_count].nil? %>
+          <span class="text-muted-foreground">·</span>
+          <span class="flex items-center gap-1">
+            <%= render Poetry::Ui::Icon::Component.new(name: :star, class: "size-4 fill-current text-warning") %>
+            <%= rating_text unless organizer[:rating].nil? %><%= " (#{format_number(organizer[:review_count])})" unless organizer[:review_count].nil? %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if venue_details&.dig(:name).present? || ev[:venue].present? || ev[:city].present? %>
+      <div class="flex items-start gap-2 text-sm text-muted-foreground">
+        <%= render Poetry::Ui::Icon::Component.new(name: :"map-pin", class: "mt-0.5 size-4 shrink-0") %>
+        <span><%= venue_line %></span>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-4">
+      <% if ev[:price_range].present? %>
+        <div><div class="text-lg font-semibold"><%= ev[:price_range] %></div></div>
+      <% end %>
+      <% unless ev[:attendees_count].nil? %>
+        <div class="flex items-center gap-2">
+          <% if friends.any? %>
+            <div class="flex -space-x-2">
+              <% friends.first(3).each do |friend| %>
+                <% if friend[:avatar].present? %>
+                  <%= tag.img(src: friend[:avatar], alt: friend[:name].presence || "Friend", class: "size-6 rounded-full border-2 border-background") %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+          <span class="text-sm text-muted-foreground"><%= going_text %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <% if Array(ev[:vibe_tags]).any? %>
+      <div class="flex flex-wrap gap-2">
+        <% ev[:vibe_tags].each do |tag_text| %><span class="<%= css(:pill) %>"><%= tag_text %></span><% end %>
+      </div>
+    <% end %>
+
+    <div class="flex gap-3">
+      <%= tickets_button(class: "flex-1") %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, class: "flex-1")) { "Invite friends" } %>
+    </div>
+
+    <% if show_ai_match && ev[:ai_summary].present? %>
+      <div class="rounded-lg bg-muted/50 p-4">
+        <h3 class="font-semibold">Why this matches your vibe</h3>
+        <p class="mt-1 text-sm text-muted-foreground"><%= ev[:ai_summary] %></p>
+      </div>
+    <% end %>
+
+    <% if ev[:description].present? %>
+      <div>
+        <h2 class="<%= css(:heading) %>">About</h2>
+        <p class="mt-2 text-sm text-muted-foreground"><%= ev[:description] %></p>
+      </div>
+    <% end %>
+
+    <% if Array(ev[:lineup]).any? %>
+      <div>
+        <h3 class="text-sm font-medium text-muted-foreground">Lineup</h3>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <% ev[:lineup].each do |artist| %><span class="<%= css(:pill) %>"><%= artist %></span><% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if good_to_know %>
+      <div>
+        <h2 class="<%= css(:heading) %>">Good to know</h2>
+        <div class="mt-3 grid grid-cols-2 gap-4">
+          <div class="<%= css(:panel) %>">
+            <h4 class="text-sm font-medium">Highlights</h4>
+            <div class="mt-2 space-y-1.5 text-sm text-muted-foreground">
+              <% if good_to_know[:duration].present? %>
+                <div class="flex items-center gap-2"><%= render Poetry::Ui::Icon::Component.new(name: :timer, class: "size-4") %><%= good_to_know[:duration] %></div>
+              <% end %>
+              <% unless ev[:location_type].to_s == "online" %>
+                <div class="flex items-center gap-2"><%= render Poetry::Ui::Icon::Component.new(name: :"map-pin", class: "size-4") %>In person</div>
+              <% end %>
+            </div>
+          </div>
+          <% if policies&.dig(:refund).present? %>
+            <div class="<%= css(:panel) %>">
+              <h4 class="text-sm font-medium">Refund Policy</h4>
+              <p class="mt-2 text-sm text-muted-foreground"><%= policies[:refund] %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if venue_details %>
+      <div>
+        <h2 class="<%= css(:heading) %>">Location</h2>
+        <div class="mt-3">
+          <% if venue_details[:name].present? %><p class="font-medium"><%= venue_details[:name] %></p><% end %>
+          <% if venue_details[:address].present? %><p class="text-sm text-muted-foreground"><%= venue_details[:address] %></p><% end %>
+          <% if venue_details[:city].present? %><p class="text-sm text-muted-foreground"><%= venue_details[:city] %></p><% end %>
+        </div>
+        <% if map? %>
+          <div class="mt-4 aspect-video overflow-hidden rounded-lg bg-muted">
+            <%= render(Community::MapcnMap::Component.new(center: map_center, zoom: 14, styles: styles, options: { scrollZoom: false },
+                  label: venue_details[:name].presence || "Event location", class: "h-full")) do %>
+              <%= tag.template(data: { "#{CTL}-target": "marker", lat: coordinates[:lat], lng: coordinates[:lng] }) do %>
+                <%= tag.div(class: css(:marker), data: { slot: "manifest-event-detail-marker" }) do %>
+                  <%= tag.div(venue_details[:name], class: css(:marker_label)) %>
+                  <%= tag.div("", class: css(:marker_tip)) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+        <div class="mt-4">
+          <p class="text-sm font-medium">How do you want to get there?</p>
+          <div class="mt-2 space-y-2">
+            <% TRAVEL_MODES.each do |icon, label| %>
+              <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, class: css(:travel))) do %>
+                <%= render Poetry::Ui::Icon::Component.new(name: icon, class: "size-5 text-muted-foreground") %>
+                <span class="text-sm"><%= label %></span>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if organizer %>
+      <div>
+        <h2 class="<%= css(:heading) %>">Organized by</h2>
+        <div class="mt-3 rounded-lg border p-4">
+          <div class="flex items-center gap-3">
+            <% if organizer[:image].present? %>
+              <%= tag.img(src: organizer[:image], alt: organizer[:name].presence || "Organizer", class: "size-12 rounded-full object-cover") %>
+            <% elsif organizer[:name].present? %>
+              <div class="flex size-12 items-center justify-center rounded-full bg-muted text-lg font-medium"><%= organizer[:name][0] %></div>
+            <% end %>
+            <div class="flex-1">
+              <% if organizer[:name].present? %><p class="font-medium"><%= organizer[:name] %></p><% end %>
+              <div class="flex gap-4 text-xs text-muted-foreground">
+                <% unless organizer[:followers].nil? %><span>Followers<br><strong><%= format_number(organizer[:followers]) %></strong></span><% end %>
+                <% unless organizer[:events_count].nil? %><span>Events<br><strong><%= organizer[:events_count] %></strong></span><% end %>
+                <% unless organizer[:hosting_years].nil? %><span>Hosting<br><strong><%= organizer[:hosting_years] %> yrs</strong></span><% end %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 flex gap-2">
+            <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :sm, class: "flex-1", "data-action": "#{CTL}#contact")) { "Contact" } %>
+            <%= render(Poetry::Ui::Button::Component.new(size: :sm, class: "flex-1", "data-action": "#{CTL}#follow")) { "Follow" } %>
+          </div>
+          <% if organizer[:track_record] == "great" || organizer[:response_rate] == "very responsive" %>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <% if organizer[:track_record] == "great" %>
+                <span class="flex items-center gap-1 text-success"><%= render Poetry::Ui::Icon::Component.new(name: :"circle-check", class: "size-3") %> Great track record</span>
+              <% end %>
+              <% if organizer[:response_rate] == "very responsive" %>
+                <span class="flex items-center gap-1 text-warning"><%= render Poetry::Ui::Icon::Component.new(name: :"circle-check", class: "size-3") %> Very responsive</span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if policies %>
+      <div>
+        <h2 class="<%= css(:heading) %>">Policies &amp; Info</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <% if good_to_know&.dig(:age_restriction).present? %><span class="<%= css(:pill) %>"><%= good_to_know[:age_restriction] %></span><% end %>
+          <% if policies[:id_required] %><span class="<%= css(:pill) %>">ID checks</span><% end %>
+          <% if policies[:security_on_site] %><span class="<%= css(:pill) %>">Security on site</span><% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if Array(ev[:faq]).any? %>
+      <div>
+        <h2 class="<%= css(:heading) %>">FAQs</h2>
+        <div class="mt-3 space-y-2">
+          <% ev[:faq].each do |item| %>
+            <div class="text-sm"><p><strong><%= faq_question(item) %>:</strong> <%= item[:answer] %></p></div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= render(Poetry::Ui::Button::Component.new(variant: :link, class: "h-auto gap-2 p-0 font-normal text-info")) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :flag, class: "size-4") %>
+      Report this event
+    <% end %>
+
+    <% if Array(ev[:related_tags]).any? %>
+      <div>
+        <h2 class="<%= css(:heading) %>">Related to this event</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <% ev[:related_tags].each do |tag_text| %><span class="<%= class_names(css(:pill), "cursor-pointer hover:bg-muted") %>"><%= tag_text %></span><% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="mt-6 rounded-lg border bg-muted/30 p-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <% if ev[:price_range].present? %><p class="font-semibold"><%= ev[:price_range] %></p><% end %>
+          <% if date_time_text %><p class="text-sm text-muted-foreground"><%= date_time_text %></p><% end %>
+        </div>
+        <%= tickets_button %>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manifest-quick-reply",
+  "type": "registry:component",
+  "title": "Quick reply",
+  "description": "Pill-shaped quick reply buttons for chat, each with an optional lucide icon, that dispatch the chosen reply as an event.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/manifest_quick_reply/component.html.erb",
+      "target": "app/components/community/manifest_quick_reply/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:div, class: css(:replies)) do %>\n    <% rows.each_with_index do |row, index| %>\n      <%= element_tag(:button, type: \"button\", class: css(:reply), \"data-index\": index,\n                      \"data-label\": row[:label].to_s, \"data-slot\": \"manifest-quick-reply-reply\",\n                      **stimulus_attributes_for(:reply)) do %>\n        <% if row[:icon].present? %><%= render Poetry::Ui::Icon::Component.new(name: row[:icon].to_sym, class: \"size-4\") %><% end %>\n        <% if row[:label].present? %><span><%= row[:label] %></span><% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/manifest_quick_reply/component.rb",
+      "target": "app/components/community/manifest_quick_reply/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestQuickReply\n    # Predefined chat responses as pill-shaped buttons, each with an optional\n    # lucide icon. A click dispatches community--manifest-quick-reply:select\n    # with { reply } ({ index, label }) for the page to act on.\n    #\n    # Adapted from manifest-ui's quick-reply (MIT, Copyright (c) 2026 MNFST,\n    # Inc), https://github.com/mnfst/manifest-ui.\n    #\n    # @example Offer three replies\n    #   <%= manifest_quick_reply(replies: [{ label: \"Yes, confirm\" }, { label: \"No thanks\" }]) %>\n    class Component < Poetry::Core::Component\n      helper :manifest_quick_reply\n\n      DEMO = [\n        { label: \"Yes, please\" },\n        { label: \"No, thanks\" },\n        { label: \"Tell me more\" }\n      ].freeze\n\n      AGENT_RULES = [\n        \"replies: is a list of { label:, icon: } hashes; icon: is a lucide name. With no replies: the demo replies show.\",\n        \"A click only dispatches community--manifest-quick-reply:select with { reply }; the host page posts the choice.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--manifest-quick-reply\" do\n            register\n          end\n        end\n        on :reply do\n          controller :\"community--manifest-quick-reply\" do\n            action :select, on: :click\n          end\n        end\n      end\n\n      option :replies, ActiveModel::Type::Value.new, doc: \"The replies as a list of { label:, icon: } hashes.\"\n\n      part \"manifest-quick-reply\", \"The card holding the reply pills\"\n      part \"manifest-quick-reply-reply\", \"One reply pill\"\n\n      private\n\n      def rows\n        @rows ||= Array(replies.nil? ? DEMO : replies).map { _1.to_h.with_indifferent_access }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_quick_reply/preview.rb",
+      "target": "app/components/community/manifest_quick_reply/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestQuickReply\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component\n      end\n\n      def with_icons\n        render_component(replies: [ { label: \"Track order\", icon: \"package\" }, { label: \"Talk to a person\", icon: \"message-square\" } ])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/manifest_quick_reply/style.rb",
+      "target": "app/components/community/manifest_quick_reply/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module ManifestQuickReply\n    # Style dictionary for the quick replies: a card of rounded pills that\n    # fill with the foreground colour on hover or focus.\n    class Style < Poetry::Core::Style\n      base \"w-full min-w-0 rounded-lg bg-card p-4\"\n\n      element :replies, \"flex flex-wrap gap-2\"\n      element :reply, \"inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground transition-colors \" \\\n                      \"hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background \" \\\n                      \"sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_quick_reply_controller.js",
+      "target": "app/javascript/controllers/community/manifest_quick_reply_controller.js",
+      "content": "// A quick reply click dispatches community--manifest-quick-reply:select\n// with { reply: { index, label } } for the page to act on.\n//\n// Adapted from manifest-ui's quick-reply (MIT, Copyright (c) 2026 MNFST,\n// Inc), https://github.com/mnfst/manifest-ui.\nimport { Controller } from \"@hotwired/stimulus\"\n\nexport default class extends Controller {\n  static events = [\"select\"]\n\n  select(event) {\n    const pill = event.currentTarget\n    this.dispatch(\"select\", { detail: { reply: { index: Number(pill.dataset.index), label: pill.dataset.label ?? \"\" } } })\n  }\n}\n"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_quick_reply_controller.js. Pass replies: as a list of { label:, icon: } hashes (icon is a lucide name); with none, the demo replies show. A click dispatches community--manifest-quick-reply:select with { reply } (index and label), so your page can post the choice.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@manifest",
+      "item": "quick-reply",
+      "url": "https://ui.manifest.build/r/quick-reply.json",
+      "repository": "https://github.com/mnfst/manifest-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc",
+      "notice": "MIT License\n\nCopyright (c) 2026 MNFST, Inc\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7394d053ee95"
+  }
+}

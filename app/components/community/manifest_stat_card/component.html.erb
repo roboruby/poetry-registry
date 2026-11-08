@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div data-slot="manifest-stat-card-grid" class="<%= css(:grid) %>">
+    <% items.each do |stat| %>
+      <div data-slot="manifest-stat-card-item" data-trend="<%= stat[:trend] if present?(stat[:change]) %>" class="<%= css(:item) %>">
+        <% if stat[:label].present? || stat[:icon].present? %>
+          <div class="flex items-center justify-between">
+            <% if stat[:label].present? %>
+              <span data-slot="manifest-stat-card-label" class="<%= css(:label) %>"><%= stat[:label] %></span>
+            <% end %>
+            <% if stat[:icon].present? %>
+              <%= render(Poetry::Ui::Icon::Component.new(name: stat[:icon].to_sym)) %>
+            <% end %>
+          </div>
+        <% end %>
+        <% if present?(stat[:value]) || present?(stat[:change]) %>
+          <div class="flex flex-wrap items-baseline gap-1 sm:gap-2">
+            <% if present?(stat[:value]) %>
+              <span data-slot="manifest-stat-card-value" class="<%= css(:value) %>"><%= stat[:value] %></span>
+            <% end %>
+            <% if present?(stat[:change]) %>
+              <span data-slot="manifest-stat-card-change" data-trend="<%= stat[:trend] %>" class="<%= css(:change) %>">
+                <%= render(Poetry::Ui::Icon::Component.new(name: trend_icon(stat[:trend]), class: "size-3.5")) %>
+                <%= percent(stat[:change]) %>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+        <% if stat[:change_label].present? %>
+          <span data-slot="manifest-stat-card-note" class="<%= css(:note) %>"><%= stat[:change_label] %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

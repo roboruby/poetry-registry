@@ -1,0 +1,78 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:layout) %>">
+    <div class="<%= css(:main) %>">
+      <% if event_info[:title] || event_info[:date] %>
+        <div class="<%= css(:header) %>">
+          <% if event_info[:title] %><h2 class="<%= css(:title) %>"><%= event_info[:title] %></h2><% end %>
+          <% if event_info[:date] %><p class="<%= css(:date) %>"><%= event_info[:date] %></p><% end %>
+        </div>
+      <% end %>
+      <div class="<%= css(:tiers) %>">
+        <% tier_list.each_with_index do |tier, index| %>
+          <% qty = quantity(index) %>
+          <%= element_tag(:div, class: css(:tier), "data-selected": (qty > 0).to_s, "data-index": index, "data-name": tier[:name], "data-price": tier[:price].to_f,
+                          "data-fee": tier[:fee].to_f, "data-cap": cap(tier), "data-slot": "manifest-ticket-tier-select-tier", **stimulus_attributes_for(:tier)) do %>
+            <div class="<%= css(:tier_head) %>">
+              <% if tier[:name] %><h3 class="<%= css(:tier_name) %>"><%= tier[:name] %></h3><% end %>
+              <div class="<%= css(:stepper) %>">
+                <%= render(Poetry::Ui::Button::Component.new(variant: :outline, size: :icon, label: "Remove one #{tier[:name]} ticket", class: css(:step_button),
+                                                             disabled: qty <= 0, **stimulus_attributes_for(:minus))) do %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: "size-4") %>
+                <% end %>
+                <%= element_tag(:span, qty, class: css(:qty), "aria-live": "polite", **stimulus_attributes_for(:qty)) %>
+                <%= render(Poetry::Ui::Button::Component.new(size: :icon, label: "Add one #{tier[:name]} ticket", class: css(:step_button),
+                                                             disabled: qty >= cap(tier), **stimulus_attributes_for(:plus))) do %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: "size-4") %>
+                <% end %>
+              </div>
+            </div>
+            <% if tier[:price] %>
+              <div class="mt-3">
+                <div class="flex items-baseline gap-2">
+                  <span class="<%= css(:price) %>"><%= money(total_price(tier)) %></span>
+                  <% if tier[:fee].to_f > 0 %><span class="<%= css(:muted) %>">incl. <%= money(tier[:fee]) %> Fee</span><% end %>
+                </div>
+                <% if tier[:sales_end_date] %><p class="<%= css(:ends) %>">Sales end on <%= tier[:sales_end_date] %></p><% end %>
+              </div>
+            <% end %>
+            <% if tier[:description] %><p class="<%= css(:description) %>"><%= tier[:description] %></p><% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="<%= css(:checkout_row) %>">
+        <%= render(Poetry::Ui::Button::Component.new(size: :lg, class: css(:checkout), disabled: lines.empty?, **stimulus_attributes_for(:checkout))) do %>
+          Check out
+        <% end %>
+      </div>
+    </div>
+    <% if show_order_summary %>
+      <div class="<%= css(:side) %>">
+        <% if event_info[:image] %><img src="<%= event_info[:image] %>" alt="<%= event_info[:title] || "Event image" %>" class="<%= css(:image) %>"><% end %>
+        <div class="<%= css(:summary) %>" data-slot="manifest-ticket-tier-select-summary">
+          <h3 class="<%= css(:summary_title) %>">Order summary</h3>
+          <%= element_tag(:p, "No tickets selected", class: css(:muted), hidden: lines.any?, **stimulus_attributes_for(:empty)) %>
+          <%= element_tag(:div, hidden: lines.empty?, **stimulus_attributes_for(:filled)) do %>
+            <%= element_tag(:div, class: css(:lines), **stimulus_attributes_for(:lines)) do %>
+              <% lines.each do |i| %>
+                <div class="<%= css(:line) %>"><span><%= quantity(i) %> x <%= tier_list[i][:name] || "Ticket" %></span><span><%= money(tier_list[i][:price].to_f * quantity(i)) %></span></div>
+              <% end %>
+            <% end %>
+            <%= element_tag(:template, **stimulus_attributes_for(:line_template)) do %>
+              <div class="<%= css(:line) %>"><span></span><span></span></div>
+            <% end %>
+            <div class="<%= css(:totals) %>">
+              <div class="<%= css(:row) %>"><span>Subtotal</span><%= element_tag(:span, money(subtotal), **stimulus_attributes_for(:subtotal)) %></div>
+              <div class="<%= css(:row) %>">
+                <span class="<%= css(:fees_label) %>">Fees <%= render Poetry::Ui::Icon::Component.new(name: :info, class: "size-3 text-muted-foreground") %></span>
+                <%= element_tag(:span, money(total_fees), **stimulus_attributes_for(:fees)) %>
+              </div>
+            </div>
+            <div class="<%= css(:grand) %>">
+              <div class="<%= css(:grand_row) %>"><span>Total</span><%= element_tag(:span, money(subtotal + total_fees), **stimulus_attributes_for(:total)) %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

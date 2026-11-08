@@ -1,0 +1,110 @@
+{
+  "name": "manifest-product-list",
+  "type": "registry:component",
+  "title": "Product List",
+  "description": "Products as a list, a grid, a carousel or a multi-select picker with a running total and Add to cart.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "6a8263a55547",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@manifest",
+      "item": "product-list",
+      "url": "https://ui.manifest.build/r/product-list.json",
+      "repository": "https://github.com/mnfst/manifest",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 MNFST, Inc"
+    },
+    "screenshot": {
+      "path": "screenshots/manifest-product-list.webp",
+      "width": 1344,
+      "height": 3306
+    },
+    "demo": "<div class=\"flex w-full min-w-0 max-w-3xl flex-col gap-8\">\n  <%= manifest_product_list(selected_index: 0) %>\n  <%= manifest_product_list(variant: :grid, selected_index: 1) %>\n  <%= manifest_product_list(variant: :grid, columns: 3, currency: \"USD\", products: [\n        { name: \"Pegasus 41\", description: \"Road running\", price: 140, image: \"https://ui.manifest.build/demo/shoe-3.png\", rating: 4.7, badge: \"New\" },\n        { name: \"Vomero 18\", description: \"Max cushion\", price: 128, original_price: 160, image: \"https://ui.manifest.build/demo/shoe-4.png\", rating: 4.6, badge: \"-20%\" },\n        { name: \"Invincible 3\", description: \"Recovery\", price: 180, image: \"https://ui.manifest.build/demo/shoe-1.png\", rating: 4.4, in_stock: false }\n      ]) %>\n  <%= manifest_product_list(variant: :carousel) %>\n  <%= manifest_product_list(variant: :picker) %>\n</div>",
+    "component": {
+      "helper": "manifest_product_list",
+      "options": [
+        {
+          "name": "button_label",
+          "type": "string",
+          "default": "Add to cart",
+          "description": "The picker's button text."
+        },
+        {
+          "name": "columns",
+          "type": "integer",
+          "variants": [
+            3,
+            4
+          ],
+          "default": 4,
+          "description": "The grid's columns from the sm breakpoint, 3 or 4 (it shows that many products)."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "default": "EUR",
+          "description": "The ISO currency code prices are shown in."
+        },
+        {
+          "name": "products",
+          "type": null,
+          "description": "The products: { name:, description:, price:, original_price:, image:, rating:, badge:, in_stock: } hashes."
+        },
+        {
+          "name": "selected_index",
+          "type": "integer",
+          "description": "The product chosen on first render (list, grid, carousel)."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "list",
+            "grid",
+            "carousel",
+            "picker"
+          ],
+          "default": "list",
+          "description": "list, grid, carousel or picker."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "products: is a list of { name:, description:, price:, original_price:, image:, rating:, badge:, in_stock: } hashes; in_stock: false greys a product out and blocks picking it. With no products: the demo sneakers show.",
+        "A badge starting with '-' (a discount like '-10%') renders dark; any other badge renders light.",
+        "list shows the first four products and grid the first columns: (3 or 4); carousel and picker show them all.",
+        "Picks only dispatch community--manifest-product-list:select ({ index, product }) and :add-to-cart ({ indexes, products }); the host page posts them."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/manifest_product_list/component.html.erb",
+      "target": "app/components/community/manifest_product_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/manifest_product_list/component.rb",
+      "target": "app/components/community/manifest_product_list/component.rb"
+    },
+    {
+      "path": "app/components/community/manifest_product_list/preview.rb",
+      "target": "app/components/community/manifest_product_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/manifest_product_list/style.rb",
+      "target": "app/components/community/manifest_product_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/manifest_product_list_controller.js",
+      "target": "app/javascript/controllers/community/manifest_product_list_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_product_list_controller.js, which poetry:add adds to config/controllers_manifest.json. Pass products: as { name:, description:, price:, original_price:, image:, rating:, badge:, in_stock: } hashes (in_stock defaults to true; a badge starting with \"-\" renders dark), variant: :list (the first four), :grid (the first columns:, 3 or 4), :carousel or :picker, currency: an ISO code (\"EUR\" by default), selected_index: for the first render and button_label: for the picker. Picking a card dispatches community--manifest-product-list:select with { index, product }; Add to cart dispatches community--manifest-product-list:add-to-cart with { indexes, products }, so your page can post them."
+}
