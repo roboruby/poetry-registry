@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-hyper-text",
+  "type": "registry:component",
+  "title": "Hyper text",
+  "description": "A line of monospace text that scrambles its letters and resolves them left to right into the real text.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_hyper_text/component.html.erb",
+      "target": "app/components/community/magicui_hyper_text/component.html.erb",
+      "content": "<%= element_tag(as, **root_attributes) do %><% letters.each do |char| %><%= element_tag(:span, char.upcase, class: letter_class(char), **stimulus_attributes_for(:letter)) %><% end %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_hyper_text/component.rb",
+      "target": "app/components/community/magicui_hyper_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiHyperText\n    # A line of text in a monospace face, uppercase, that scrambles its\n    # letters and resolves them left to right into the real text. The\n    # server renders the real text, so the page is right before any script\n    # runs and for anyone who reads it without motion; the controller\n    # scrambles on load (after a delay) or when scrolled into view, and\n    # again on hover. Reduced motion leaves the text as it is.\n    #\n    # Adapted from Magic UI's hyper-text (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A heading that scrambles when it scrolls into view\n    #   <%= magicui_hyper_text(text: \"Hello world\", as: :h2, start_on_view: true) %>\n    class Component < Poetry::Core::Component\n      helper :magicui_hyper_text\n\n      TAGS = %i[article div h1 h2 h3 h4 h5 h6 li p section span].freeze\n\n      AGENT_RULES = [\n        \"text: is the real text, shown at once by the server; the scramble is decoration on top.\",\n        \"character_set: is a string of the letters the scramble draws from, uppercase A to Z when blank.\"\n      ].freeze\n\n      use_stimulus do\n        on :root do\n          controller :\"community--magicui-hyper-text\" do\n            register\n            value :duration\n            value :delay\n            value :start_on_view\n            value :animate_on_hover\n            value :characters, from: :character_set\n            action :hover, on: :mouseenter\n          end\n        end\n        on :letter do\n          controller(:\"community--magicui-hyper-text\") { target :letter }\n        end\n      end\n\n      option :text, :string, required: true, doc: \"The text to show and scramble.\"\n      option :as, :symbol, default: :div, doc: \"The element: article, div, h1 to h6, li, p, section or span.\"\n      option :duration, :integer, default: 800, doc: \"How long the scramble runs, in milliseconds.\"\n      option :delay, :integer, default: 0, doc: \"Milliseconds to wait before the first scramble.\"\n      option :start_on_view, :boolean, default: false, doc: \"Waits to scramble until the text scrolls into view.\"\n      option :animate_on_hover, :boolean, default: true, doc: \"Scrambles again when the pointer enters.\"\n      option :character_set, :string, default: (\"A\"..\"Z\").to_a.join, doc: \"The letters the scramble draws from.\"\n\n      validates :as, inclusion: { in: TAGS }\n\n      part \"magicui-hyper-text\", \"The text element\"\n      part \"magicui-hyper-text-letter\", \"One letter, in a monospace face\"\n\n      private\n\n      def letters = text.to_s.chars\n\n      def letter_class(char) = class_names(css(:letter), (\"w-3\" if char == \" \"))\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_hyper_text/preview.rb",
+      "target": "app/components/community/magicui_hyper_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiHyperText\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(text: \"Hyper Text\")\n      end\n\n      def on_view\n        render_component(text: \"Hello world\", as: :h2, start_on_view: true, delay: 200)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_hyper_text/style.rb",
+      "target": "app/components/community/magicui_hyper_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiHyperText\n    # Style dictionary for hyper text: a bold four-extra-large line that\n    # clips its overflow, with each letter in the monospace face.\n    class Style < Poetry::Core::Style\n      base \"overflow-hidden py-2 text-4xl font-bold\"\n\n      element :letter, \"font-mono\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_hyper_text_controller.js",
+      "target": "app/javascript/controllers/community/magicui_hyper_text_controller.js",
+      "content": "// Hyper text: scrambles the letters the server rendered and resolves them\n// left to right into the real text. Starts after a delay or when scrolled\n// into view, and again on hover. The real text is restored when the\n// scramble ends, at teardown and before Turbo caches the page. Reduced\n// motion never scrambles.\n//\n// Adapted from Magic UI's hyper-text (MIT, Copyright (c) Magic UI),\n// https://github.com/magicuidesign/magicui.\nimport { Controller } from \"@hotwired/stimulus\"\nimport { useInView } from \"@poetry/controllers/behaviors/in_view\"\nimport { prefersReducedMotion } from \"@poetry/motion/policy\"\n\nexport default class extends Controller {\n  static targets = [\"letter\"]\n\n  static values = {\n    duration: { type: Number, default: 800 },\n    delay: { type: Number, default: 0 },\n    startOnView: { type: Boolean, default: false },\n    animateOnHover: { type: Boolean, default: true },\n    characters: { type: String, default: \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" }\n  }\n\n  connect() {\n    this.final = this.letterTargets.map((letter) => letter.textContent)\n    this.frame = null\n    this.timer = null\n    this.running = false\n    if (prefersReducedMotion()) return\n\n    if (this.startOnViewValue) {\n      useInView(this, this.element, (inView) => {\n        if (inView) this.timer = setTimeout(() => this.#run(), this.delayValue)\n      }, { once: true, threshold: 0.1, rootMargin: \"-30% 0px -30% 0px\" })\n    } else {\n      this.timer = setTimeout(() => this.#run(), this.delayValue)\n    }\n  }\n\n  disconnect() {\n    this.#stop()\n    this.#restore()\n  }\n\n  hover() {\n    if (this.animateOnHoverValue && !this.running && !prefersReducedMotion()) this.#run()\n  }\n\n  #run() {\n    this.#stop()\n    this.running = true\n    const set = Array.from(this.charactersValue)\n    const count = this.final.length\n    const start = performance.now()\n\n    const tick = (now) => {\n      const progress = Math.min((now - start) / this.durationValue, 1)\n      const reached = progress * count\n      this.letterTargets.forEach((letter, index) => {\n        const real = this.final[index]\n        if (real === \" \" || !set.length) return\n        letter.textContent = index <= reached ? real : set[Math.floor(Math.random() * set.length)]\n      })\n      if (progress < 1) {\n        this.frame = requestAnimationFrame(tick)\n      } else {\n        this.frame = null\n        this.running = false\n        this.#restore()\n      }\n    }\n    this.frame = requestAnimationFrame(tick)\n  }\n\n  #stop() {\n    if (this.frame !== null) cancelAnimationFrame(this.frame)\n    clearTimeout(this.timer)\n    this.frame = null\n    this.timer = null\n    this.running = false\n  }\n\n  #restore() {\n    this.letterTargets.forEach((letter, index) => { letter.textContent = this.final[index] })\n  }\n}\n"
+    }
+  ],
+  "docs": "The server renders the real text; a Stimulus controller at app/javascript/controllers/community/magicui_hyper_text_controller.js scrambles it on load, in view or on hover (poetry:add adds it to config/controllers_manifest.json). Reduced motion leaves the text still.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "hyper-text",
+      "url": "https://magicui.design/r/hyper-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4d604c7a055c"
+  }
+}

@@ -1,0 +1,23 @@
+<%= element_tag(:svg, **root_attributes("aria-hidden" => "true", "xmlns" => "http://www.w3.org/2000/svg")) do %>
+  <defs>
+    <pattern id="<%= pattern_id %>" width="<%= num(tile_w) %>" height="<%= num(tile_h) %>" patternUnits="userSpaceOnUse" x="<%= x_value %>" y="<%= y_value %>">
+      <% if solid? %>
+        <% centers.each do |cx, cy| %>
+          <polygon class="<%= css(:outline) %>" points="<%= points(cx, cy, radius) %>" stroke-dasharray="<%= stroke_dasharray %>"/>
+        <% end %>
+      <% else %>
+        <% edges.each do |a, b| %>
+          <line class="<%= css(:outline) %>" x1="<%= num(a[0]) %>" x2="<%= num(b[0]) %>" y1="<%= num(a[1]) %>" y2="<%= num(b[1]) %>" stroke-dasharray="<%= stroke_dasharray %>"/>
+        <% end %>
+      <% end %>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#<%= pattern_id %>)" stroke="none"/>
+  <% if cells.any? %>
+    <svg aria-hidden="true" class="<%= css(:cells) %>" x="<%= x_value %>" y="<%= y_value %>">
+      <% cells.each do |pts| %>
+        <polygon points="<%= pts %>" stroke-width="0"/>
+      <% end %>
+    </svg>
+  <% end %>
+<% end %>

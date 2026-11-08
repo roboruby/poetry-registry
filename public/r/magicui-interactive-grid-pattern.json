@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-interactive-grid-pattern",
+  "type": "registry:component",
+  "title": "Interactive grid pattern",
+  "description": "A background grid of SVG squares that light up under the pointer and fade out slowly behind it.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_interactive_grid_pattern/component.html.erb",
+      "target": "app/components/community/magicui_interactive_grid_pattern/component.html.erb",
+      "content": "<%= element_tag(:svg, **root_attributes(\"width\" => width * columns, \"height\" => height * rows, \"aria-hidden\" => \"true\")) do %>\n  <% cells.each do |x, y| %>\n    <%= tag.rect(x: x, y: y, width: width, height: height, class: [css(:square), squares_class], \"data-slot\": \"magicui-interactive-grid-pattern-square\") %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_grid_pattern/component.rb",
+      "target": "app/components/community/magicui_interactive_grid_pattern/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveGridPattern\n    # A grid of SVG squares drawn as a background. Each square fills while\n    # the pointer is over it and fades back slowly afterwards, done in CSS\n    # alone so the server renders the whole finished grid.\n    #\n    # Adapted from Magic UI's interactive-grid-pattern (MIT, Copyright (c)\n    # Magic UI), https://github.com/magicuidesign/magicui.\n    #\n    # @example A hero background\n    #   <div class=\"relative h-96 overflow-hidden\">\n    #     <%= magicui_interactive_grid_pattern(squares: [24, 12]) %>\n    #   </div>\n    class Component < Poetry::Core::Component\n      helper :magicui_interactive_grid_pattern\n\n      AGENT_RULES = [\n        \"The pattern is absolutely positioned: put it in a relative, overflow-hidden parent and place content above it.\",\n        \"squares: is [columns, rows]; every square is a rect, so keep the count modest.\"\n      ].freeze\n\n      option :width, :integer, default: 40, doc: \"Width of each square in pixels.\"\n      option :height, :integer, default: 40, doc: \"Height of each square in pixels.\"\n      option :squares, ActiveModel::Type::Value.new, default: [ 24, 24 ], doc: \"[columns, rows] of squares.\"\n      option :squares_class, :string, doc: \"Extra classes for every square.\"\n\n      part \"magicui-interactive-grid-pattern\", \"The SVG root\"\n      part \"magicui-interactive-grid-pattern-square\", \"One grid square\"\n\n      private\n\n      def columns = squares[0].to_i\n\n      def rows = squares[1].to_i\n\n      def cells\n        Array.new(columns * rows) { |i| [ (i % columns) * width, (i / columns) * height ] }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_grid_pattern/preview.rb",
+      "target": "app/components/community/magicui_interactive_grid_pattern/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveGridPattern\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(squares: [ 12, 6 ])\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_grid_pattern/style.rb",
+      "target": "app/components/community/magicui_interactive_grid_pattern/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveGridPattern\n    # Style dictionary: the svg fills its parent; squares are transparent\n    # and fill on hover, slow to fade out and quick to fill.\n    class Style < Poetry::Core::Style\n      base \"absolute inset-0 h-full w-full border border-border\"\n\n      element :square, \"fill-transparent stroke-border transition-all duration-1000 ease-in-out hover:fill-muted-foreground/20 hover:duration-100 motion-reduce:transition-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it inside a relatively positioned, overflow-hidden container; it fills that container. width:, height: size each square and squares: [columns, rows] sets the count. squares_class: adds classes to every square, for example a different hover fill. Hover is pure CSS.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "interactive-grid-pattern",
+      "url": "https://magicui.design/r/interactive-grid-pattern",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "73e7a7f8e542"
+  }
+}

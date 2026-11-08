@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-kinetic-text",
+  "type": "registry:component",
+  "title": "Kinetic text",
+  "description": "Text whose letters swell in weight and grow an outline under the pointer, easing their neighbours along.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_kinetic_text/component.rb",
+      "target": "app/components/community/magicui_kinetic_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiKineticText\n    # Text split into letters that swell in font weight and gain an outline\n    # on hover, with the neighbouring letters easing up in weight beside\n    # the hovered one. Pure CSS: the letters are server-rendered spans\n    # styled with sibling selectors, so no JavaScript runs. The letters are\n    # hidden from assistive technology and the whole text is given once in\n    # a screen-reader-only span.\n    #\n    # Adapted from Magic UI's kinetic-text (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A headline\n    #   <%= magicui_kinetic_text(text: \"Kinetic\", class: \"text-6xl\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_kinetic_text\n\n      # The elements the text may render as.\n      TAGS = %i[h1 h2 h3 h4 h5 h6 p span].freeze\n\n      AGENT_RULES = [\n        \"text: is a plain string; it is split into one span per character, so keep it short (a headline, not a paragraph).\",\n        \"Size and colour come from class: on the root (text-6xl, text-foreground); the effect scales with the font size.\"\n      ].freeze\n\n      option :text, :string, doc: \"The text to render, one span per character.\"\n      option :tag, :symbol, default: :h1, doc: \"The element: h1 to h6, p or span.\"\n\n      validates :text, presence: true\n      validates :tag, inclusion: { in: TAGS }\n\n      part \"magicui-kinetic-text\", \"The text element; class: and other attributes land here\"\n      part \"magicui-kinetic-text-letter\", \"One letter span\"\n\n      # The root with the effect's two length variables.\n      # @api private\n      def call\n        element_tag(tag, safe_join(letters), **root_attributes(\"style\" => \"--hover-padding: calc(1em / 12); --text-stroke-width: calc(1em * 125 / 6000)\"))\n      end\n\n      private\n\n      def letters\n        text.each_char.map do |letter|\n          element_tag(:span, letter == \" \" ? \" \" : letter, **element_attributes(:letter, { \"class\" => css(:letter), \"aria-hidden\" => \"true\" }))\n        end << element_tag(:span, text, class: \"sr-only\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_kinetic_text/preview.rb",
+      "target": "app/components/community/magicui_kinetic_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiKineticText\n    class Preview < Poetry::Core::Preview::Base\n      def headline = render_component(text: \"Kinetic Text\", class: \"text-5xl\")\n      def small = render_component(text: \"Hover the letters\", tag: :p, class: \"text-2xl\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_kinetic_text/style.rb",
+      "target": "app/components/community/magicui_kinetic_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiKineticText\n    # Style dictionary: the root is a wrapping flex row in a light weight;\n    # each letter transitions weight, outline and padding, driven by hover\n    # on itself and on the letters either side.\n    class Style < Poetry::Core::Style\n      base \"flex flex-wrap font-[300]\"\n\n      element :letter, \"[will-change:font-weight,-webkit-text-stroke-width,padding] [-webkit-text-stroke-color:transparent] [-webkit-text-stroke-width:var(--text-stroke-width)] [transition:font-weight_0.4s,_-webkit-text-stroke-color_0.4s,_padding_0.4s] hover:[padding-inline:var(--hover-padding)] hover:font-[900] hover:[-webkit-text-stroke-color:currentcolor] hover:[-webkit-text-stroke-width:calc(var(--text-stroke-width)*2)] has-[+span+span:hover]:font-[400] has-[+span:hover]:[padding-inline:var(--hover-padding)] has-[+span:hover]:font-[600] [:hover+&]:[padding-inline:var(--hover-padding)] [:hover+&]:font-[600] [:hover+span+&]:font-[400] motion-reduce:transition-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass text: and optionally tag: (h1 by default) and class:. Each letter is its own span; hovering one swells it and its neighbours. The effect is pure CSS, so it needs no JavaScript and is a pointer effect only; the full text is also given once to assistive technology.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "kinetic-text",
+      "url": "https://magicui.design/r/kinetic-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4fcc4dbe8d5c"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-interactive-hover-button",
+  "type": "registry:component",
+  "title": "Interactive hover button",
+  "description": "A pill button whose dot swells to fill it on hover while the label slides out and a second label with an arrow slides in.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_interactive_hover_button/component.html.erb",
+      "target": "app/components/community/magicui_interactive_hover_button/component.html.erb",
+      "content": "<%= element_tag(root_tag, **root_attributes) do %>\n  <div class=\"<%= css(:row) %>\">\n    <%= element_tag(:div, \"\", **element_attributes(:dot, { \"aria-hidden\" => \"true\" })) %>\n    <%= element_tag(:span, face_text, **element_attributes(:label)) %>\n  </div>\n  <%= element_tag(:div, **element_attributes(:reveal, { \"aria-hidden\" => \"true\" })) do %>\n    <span><%= face_text %></span>\n    <%= helpers.poetry_icon(name: :\"arrow-right\") %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_hover_button/component.rb",
+      "target": "app/components/community/magicui_interactive_hover_button/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveHoverButton\n    # A pill button with a small dot beside its label. On hover or keyboard\n    # focus the dot swells until it floods the pill with the primary color,\n    # the label slides right and fades, and a second copy of the label with\n    # an arrow slides in from the right. href: renders the same thing as a\n    # link. Motion is CSS transitions and stops under reduced motion.\n    #\n    # Adapted from Magic UI's interactive-hover-button (MIT, Copyright (c)\n    # Magic UI), https://github.com/magicuidesign/magicui.\n    #\n    # @example A call to action\n    #   <%= magicui_interactive_hover_button { \"Get started\" } %>\n    # @example A link\n    #   <%= magicui_interactive_hover_button(href: \"/pricing\") { \"See pricing\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_interactive_hover_button\n\n      TYPES = %i[button submit reset].freeze\n\n      AGENT_RULES = [\n        \"The visible text is the content block; with none the button reads \\\"Button\\\".\",\n        \"Navigation passes href: (a real link); a form submit passes type: :submit. Never inline JavaScript.\"\n      ].freeze\n\n      option :type, :symbol, default: :button, doc: \"The native button type; ignored when the button is a link.\"\n      option :href, :string, doc: \"The link target; renders an <a> in place of the <button>.\"\n\n      validates :type, inclusion: { in: TYPES }\n\n      part \"magicui-interactive-hover-button\", \"The pill button (or link) that clips the effect\"\n      part \"magicui-interactive-hover-button-dot\", \"The dot that swells to fill the pill on hover\"\n      part \"magicui-interactive-hover-button-label\", \"The resting label beside the dot\"\n      part \"magicui-interactive-hover-button-reveal\", \"The overlay label and arrow that slide in on hover\"\n\n      # The root: a <button> with its type, or a link when href: is given.\n      def root_attributes\n        link? ? super(\"href\" => href) : super(\"type\" => type)\n      end\n\n      # @api private\n      def root_tag = link? ? :a : :button\n\n      # @api private\n      def link? = href.present?\n\n      # @api private\n      def face_text = content.presence || t(\"community.magicui_interactive_hover_button.label\", default: \"Button\")\n\n      private :root_tag, :link?, :face_text\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_hover_button/preview.rb",
+      "target": "app/components/community/magicui_interactive_hover_button/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveHoverButton\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Hover me\" }\n      def link = render_component(href: \"/pricing\") { \"See pricing\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_interactive_hover_button/style.rb",
+      "target": "app/components/community/magicui_interactive_hover_button/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiInteractiveHoverButton\n    # Style dictionary for the button: a clipping pill on the theme's\n    # background and border, a dot in the primary color that scales up to\n    # flood it, and an overlay in the primary foreground. Hover and focus\n    # both drive the effect through the root's group.\n    class Style < Poetry::Core::Style\n      base \"group relative inline-block w-auto cursor-pointer overflow-hidden rounded-full border bg-background p-2 px-6 \" \\\n           \"text-center font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n\n      element :row, \"flex items-center justify-center gap-2\"\n      element :dot, \"size-2 rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none \" \\\n                    \"group-hover:scale-[100.8] group-focus-visible:scale-[100.8]\"\n      element :label, \"inline-block transition-all duration-300 motion-reduce:transition-none \" \\\n                      \"group-hover:translate-x-12 group-hover:opacity-0 group-focus-visible:translate-x-12 group-focus-visible:opacity-0\"\n      element :reveal, \"absolute top-0 z-10 flex size-full translate-x-12 items-center justify-center gap-2 text-primary-foreground \" \\\n                       \"opacity-0 transition-all duration-300 motion-reduce:transition-none \" \\\n                       \"group-hover:-translate-x-5 group-hover:opacity-100 group-focus-visible:-translate-x-5 group-focus-visible:opacity-100\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the label as the block. href: renders a link and type: :submit a form submit. The fill, the dot and the second label follow the theme's primary colors; hover and keyboard focus both play the effect.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "interactive-hover-button",
+      "url": "https://magicui.design/r/interactive-hover-button",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e9c6d27f41a0"
+  }
+}
