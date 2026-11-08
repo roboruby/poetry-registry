@@ -1,0 +1,34 @@
+{
+  "name": "assistant-ui-elements-href",
+  "type": "registry:component",
+  "title": "Elements Href",
+  "description": "Link safety for the assistant-ui elements, reducing a model's or a tool's URL to a target a browser can follow without running script.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "6d15e35c3770",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-href",
+      "url": "https://r.assistant-ui.com/elements-href.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-href.webp",
+      "width": 1344,
+      "height": 2394
+    },
+    "demo": "<%\n  href = Community::AssistantUiElementsHrefHelper\n  cases = [\n    [\"javascript:alert(1)\", \"script scheme\"],\n    [\"JAVASCRIPT:alert(1)\", \"schemes ignore case\"],\n    [\"java\\tscript:alert(1)\", \"browsers drop tabs\"],\n    [\"  javascript:alert(1)\", \"leading whitespace\"],\n    [\"data:text/html,<script>alert(1)</script>\", \"data URL\"],\n    [\"vbscript:msgbox(1)\", \"vbscript\"],\n    [\"https://www.ruby-lang.org/en/\", \"https\"],\n    [\"HTTP://RubyGems.org:443/gems/rails\", \"http, port, case\"],\n    [\"mailto:hello@example.com\", \"mailto\"],\n    [\"//cdn.example.com/app.js\", \"protocol-relative\"],\n    [\"/docs/getting-started\", \"path\"],\n    [\"?page=2\", \"query\"],\n    [\"#installation\", \"fragment\"],\n    [\"./guide\", \"dot relative\"],\n    [\"../changelog\", \"parent relative\"],\n    [\"rubygems\", \"bare word\"],\n    [\"https://\", \"no host\"],\n    [\"\", \"empty\"],\n    [nil, \"nil\"]\n  ]\n  shown = ->(value) { value.nil? ? \"nil\" : value.inspect }\n%>\n<div class=\"w-full min-w-0 space-y-3\">\n  <div>\n    <h2 class=\"text-lg font-semibold\">safe_href and host_of</h2>\n    <p class=\"text-sm text-muted-foreground\">What each URL a model or a tool might send becomes before it is an href.</p>\n  </div>\n  <div class=\"w-full overflow-x-auto rounded-lg border\">\n    <table class=\"w-full min-w-[560px] text-left text-sm\">\n      <thead class=\"bg-muted/50 text-muted-foreground\">\n        <tr>\n          <th class=\"px-3 py-2 font-medium\">Input</th>\n          <th class=\"px-3 py-2 font-medium\">safe_href</th>\n          <th class=\"px-3 py-2 font-medium\">host_of</th>\n        </tr>\n      </thead>\n      <tbody>\n        <% cases.each do |input, label| %>\n          <% safe = href.safe_href(input) %>\n          <tr class=\"border-t align-top\">\n            <td class=\"px-3 py-2\">\n              <code class=\"font-mono text-xs break-all\"><%= shown.(input) %></code>\n              <div class=\"text-xs text-muted-foreground\"><%= label %></div>\n            </td>\n            <td class=\"px-3 py-2\">\n              <% if safe %>\n                <code class=\"font-mono text-xs break-all text-success\"><%= shown.(safe) %></code>\n              <% else %>\n                <code class=\"font-mono text-xs text-destructive\">nil</code>\n              <% end %>\n            </td>\n            <td class=\"px-3 py-2\"><code class=\"font-mono text-xs break-all\"><%= shown.(href.host_of(input)) %></code></td>\n          </tr>\n        <% end %>\n      </tbody>\n    </table>\n  </div>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/helpers/community/assistant_ui_elements_href_helper.rb",
+      "target": "app/helpers/community/assistant_ui_elements_href_helper.rb"
+    }
+  ],
+  "docs": "A Ruby module with two singleton methods, called qualified so `helper :all` adds nothing bare to views. Community::AssistantUiElementsHrefHelper.safe_href(url) returns the trimmed URL when it is http, https, mailto or relative to the page (/path, ?q, #frag, ./, ../, //host) and nil for anything else (javascript:, data:, vbscript:, a bare word, blank, nil); pass every URL a model or a tool supplies through it before it becomes an href, and render no link when it is nil. host_of(url) returns the host a safe URL points at without a leading www., or nil."
+}

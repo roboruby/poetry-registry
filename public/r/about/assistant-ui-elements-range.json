@@ -1,0 +1,34 @@
+{
+  "name": "assistant-ui-elements-range",
+  "type": "registry:component",
+  "title": "Elements Range",
+  "description": "Range normalization for the assistant-ui elements, clamping a caller's counts, indexes and shares to what an element can render.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ee0ae01f6e1e",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-range",
+      "url": "https://r.assistant-ui.com/elements-range.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-range.webp",
+      "width": 1344,
+      "height": 2337
+    },
+    "demo": "<% range = Community::AssistantUiElementsRangeHelper %>\n<% items = %w[alpha beta gamma] %>\n<% show = ->(value) { value.nil? ? \"nil\" : value.inspect } %>\n<% rows = [\n  [\"clamp(5.5, 0, 10)\", range.clamp(5.5, 0, 10), \"inside the bounds\"],\n  [\"clamp(-4, 0, 10)\", range.clamp(-4, 0, 10), \"below min\"],\n  [\"clamp(12, 0, 10)\", range.clamp(12, 0, 10), \"above max\"],\n  [\"clamp(NaN, 1, 5)\", range.clamp(Float::NAN, 1, 5), \"NaN maps to min first\"],\n  [\"clamp(nil, 1, 5)\", range.clamp(nil, 1, 5), \"nil counts as NaN\"],\n  [\"clamp(3, 1, 0)\", range.clamp(3, 1, 0), \"inverted bounds: max wins\"],\n  [\"take(items, 2.9)\", range.take(items, 2.9), \"count floors\"],\n  [\"take(items, -1)\", range.take(items, -1), \"negative takes none\"],\n  [\"take(items, 10)\", range.take(items, 10), \"past the end takes all\"],\n  [\"index_in(items, 7)\", range.index_in(items, 7), \"last position\"],\n  [\"index_in([], 4)\", range.index_in([], 4), \"empty collection\"],\n  [\"at(items, 1.7)\", range.at(items, 1.7), \"index floors\"],\n  [\"at(items, -3)\", range.at(items, -3), \"first item\"],\n  [\"at([], 0)\", range.at([], 0), \"empty collection\"],\n  [\"pct(1, 3)\", range.pct(1, 3), \"a share of the total\"],\n  [\"pct(15, 10)\", range.pct(15, 10), \"capped at 100\"],\n  [\"pct(-2, 10)\", range.pct(-2, 10), \"never negative\"],\n  [\"pct(5, 0)\", range.pct(5, 0), \"total not > 0\"],\n  [\"announced(pct(1, 3))\", range.announced(range.pct(1, 3)), \"one decimal for aria\"],\n  [\"progress_of(2.6, 5)\", range.progress_of(2.6, 5), \"completed items floor\"],\n  [\"progress_of(9, 5)\", range.progress_of(9, 5), \"capped at total\"]\n] %>\n<% bars = [[\"Upload, 1 of 3 parts\", 1, 3], [\"Overshoot, 15 of 10\", 15, 10], [\"Negative, -2 of 10\", -2, 10], [\"Nothing to do, 5 of 0\", 5, 0]] %>\n<div class=\"w-full min-w-0 max-w-xl mx-auto flex flex-col gap-6\">\n  <div class=\"flex flex-col gap-4\">\n    <% bars.each do |label, value, total| %>\n      <% share = range.pct(value, total) %>\n      <div class=\"flex flex-col gap-1.5\">\n        <div class=\"flex justify-between gap-3 text-sm\">\n          <span><%= label %></span>\n          <span class=\"tabular-nums text-muted-foreground\">width <%= range.announced(share) %>%</span>\n        </div>\n        <%= tag.div(class: \"h-2 w-full overflow-hidden rounded-full bg-muted\", role: \"progressbar\", aria: {label: label, valuemin: 0, valuemax: 100, valuenow: range.announced(share)}) do %>\n          <%= tag.div(\"\", class: \"h-full rounded-full bg-primary\", style: \"width: #{share}%\") %>\n        <% end %>\n      </div>\n    <% end %>\n    <p class=\"text-sm text-muted-foreground\">Raw, -20% is an invalid width the browser drops, so the bar would fill. pct keeps every bar inside 0 to 100.</p>\n  </div>\n  <%= poetry_table do %>\n    <%= poetry_table_header do %>\n      <%= poetry_table_row do %>\n        <%= poetry_table_head { \"Call\" } %>\n        <%= poetry_table_head { \"Result\" } %>\n        <%= poetry_table_head { \"Why\" } %>\n      <% end %>\n    <% end %>\n    <%= poetry_table_body do %>\n      <% rows.each do |call, result, why| %>\n        <%= poetry_table_row do %>\n          <%= poetry_table_cell { tag.code(call, class: \"font-mono text-xs\") } %>\n          <%= poetry_table_cell { tag.code(show.(result), class: \"font-mono text-xs\") } %>\n          <%= poetry_table_cell(class: \"text-muted-foreground\") { why } %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n  <p class=\"text-xs text-muted-foreground\">items is <code class=\"font-mono\"><%= items.inspect %></code>.</p>\n</div>"
+  },
+  "files": [
+    {
+      "path": "app/helpers/community/assistant_ui_elements_range_helper.rb",
+      "target": "app/helpers/community/assistant_ui_elements_range_helper.rb"
+    }
+  ],
+  "docs": "A Ruby module, not a component. Call it qualified from a view or a component: Community::AssistantUiElementsRangeHelper.clamp(value, min, max), .take(items, count), .index_in(items, index), .at(items, index), .pct(value, total), .announced(share) and .progress_of(index, total). NaN, nil and non-numeric arguments count as NaN (clamp maps them to min); inverted bounds let max win; pct and progress_of are 0 for a total that is not > 0. Use pct for a bar's width and announced(pct) for its aria-valuenow."
+}

@@ -1,0 +1,73 @@
+{
+  "name": "assistant-ui-follow-up-suggestions",
+  "type": "registry:component",
+  "title": "Follow Up Suggestions",
+  "description": "A row of prompt chips under a thread's last answer that posts the chosen prompt, scrolling sideways with faded edges when it overflows.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "149c488c38ec",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "follow-up-suggestions",
+      "url": "https://r.assistant-ui.com/follow-up-suggestions.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-follow-up-suggestions.webp",
+      "width": 1344,
+      "height": 384
+    },
+    "demo": "<div class=\"flex w-full min-w-0 max-w-xl flex-col gap-6\">\n  <%= assistant_ui_follow_up_suggestions(id: \"suggestions-short\", url: \"/messages\", suggestions: [\n    { prompt: \"Explain it more simply\", title: \"Simpler\" },\n    { prompt: \"Give me a code example in Ruby\", title: \"Show code\", label: \"Ruby\" }\n  ]) %>\n  <%= assistant_ui_follow_up_suggestions(id: \"suggestions-long\", url: \"/messages\", suggestions: [\n    { prompt: \"How does Turbo Streams compare to WebSockets?\", title: \"Compare with WebSockets\" },\n    { prompt: \"Show me a controller that broadcasts the reply\", title: \"Broadcast the reply\", label: \"controller\" },\n    { prompt: \"What happens when the stream disconnects?\", title: \"Handle disconnects\" },\n    { prompt: \"How do I test this with system tests?\", title: \"Write a system test\", label: \"Capybara\" },\n    { prompt: \"Can it run on Cloudflare?\" }\n  ]) %>\n  <div dir=\"rtl\" lang=\"ar\">\n    <%= assistant_ui_follow_up_suggestions(id: \"suggestions-rtl\", url: \"/messages\", suggestions: [\n      { prompt: \"اشرح الفكرة بطريقة أبسط\", title: \"اشرح ببساطة\" },\n      { prompt: \"أعطني مثالا برمجيا بلغة روبي\", title: \"مثال برمجي\", label: \"روبي\" },\n      { prompt: \"ما هي البدائل المتاحة لهذا الحل؟\", title: \"البدائل\" },\n      { prompt: \"كيف أختبر هذا الكود؟\", title: \"كيف أختبره\", label: \"اختبارات\" },\n      { prompt: \"هل يعمل على الهاتف؟\" }\n    ]) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_follow_up_suggestions",
+      "options": [
+        {
+          "name": "suggestions",
+          "type": null,
+          "default": [],
+          "description": "The chips, an array of {prompt:, title:, label:} hashes."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "Where a chosen prompt posts, as the prompt param."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "suggestions: is an array of {prompt:, title:, label:} hashes; title: falls back to the prompt, label: is optional.",
+        "A chip submits the form to url: with the chosen prompt in the prompt param. Do not render it while the thread is running or empty."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_follow_up_suggestions/component.html.erb",
+      "target": "app/components/community/assistant_ui_follow_up_suggestions/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_follow_up_suggestions/component.rb",
+      "target": "app/components/community/assistant_ui_follow_up_suggestions/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_follow_up_suggestions/preview.rb",
+      "target": "app/components/community/assistant_ui_follow_up_suggestions/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_follow_up_suggestions/style.rb",
+      "target": "app/components/community/assistant_ui_follow_up_suggestions/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_follow_up_suggestions_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_follow_up_suggestions_controller.js"
+    }
+  ],
+  "docs": "Pass suggestions: (an array of {prompt:, title:, label:}) and url:; the chips are submit buttons in one form_with to url:, and the pressed chip sends its prompt as the prompt param. It renders nothing without suggestions; leave it out while the thread is running or empty, or remove it with a Turbo Stream (give it an id:) when a run starts. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_follow_up_suggestions_controller.js (identifier community--assistant-ui-follow-up-suggestions) that fades the edges with chips behind them; poetry:add adds it to the controllers manifest."
+}

@@ -1,0 +1,61 @@
+<%
+  href = Community::AssistantUiElementsHrefHelper
+  cases = [
+    ["javascript:alert(1)", "script scheme"],
+    ["JAVASCRIPT:alert(1)", "schemes ignore case"],
+    ["java\tscript:alert(1)", "browsers drop tabs"],
+    ["  javascript:alert(1)", "leading whitespace"],
+    ["data:text/html,<script>alert(1)</script>", "data URL"],
+    ["vbscript:msgbox(1)", "vbscript"],
+    ["https://www.ruby-lang.org/en/", "https"],
+    ["HTTP://RubyGems.org:443/gems/rails", "http, port, case"],
+    ["mailto:hello@example.com", "mailto"],
+    ["//cdn.example.com/app.js", "protocol-relative"],
+    ["/docs/getting-started", "path"],
+    ["?page=2", "query"],
+    ["#installation", "fragment"],
+    ["./guide", "dot relative"],
+    ["../changelog", "parent relative"],
+    ["rubygems", "bare word"],
+    ["https://", "no host"],
+    ["", "empty"],
+    [nil, "nil"]
+  ]
+  shown = ->(value) { value.nil? ? "nil" : value.inspect }
+%>
+<div class="w-full min-w-0 space-y-3">
+  <div>
+    <h2 class="text-lg font-semibold">safe_href and host_of</h2>
+    <p class="text-sm text-muted-foreground">What each URL a model or a tool might send becomes before it is an href.</p>
+  </div>
+  <div class="w-full overflow-x-auto rounded-lg border">
+    <table class="w-full min-w-[560px] text-left text-sm">
+      <thead class="bg-muted/50 text-muted-foreground">
+        <tr>
+          <th class="px-3 py-2 font-medium">Input</th>
+          <th class="px-3 py-2 font-medium">safe_href</th>
+          <th class="px-3 py-2 font-medium">host_of</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cases.each do |input, label| %>
+          <% safe = href.safe_href(input) %>
+          <tr class="border-t align-top">
+            <td class="px-3 py-2">
+              <code class="font-mono text-xs break-all"><%= shown.(input) %></code>
+              <div class="text-xs text-muted-foreground"><%= label %></div>
+            </td>
+            <td class="px-3 py-2">
+              <% if safe %>
+                <code class="font-mono text-xs break-all text-success"><%= shown.(safe) %></code>
+              <% else %>
+                <code class="font-mono text-xs text-destructive">nil</code>
+              <% end %>
+            </td>
+            <td class="px-3 py-2"><code class="font-mono text-xs break-all"><%= shown.(href.host_of(input)) %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
