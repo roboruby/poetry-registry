@@ -1,0 +1,54 @@
+<%# poetry:block title="Analytics card" description="A compact card with a headline metric and growth badge over a world map of visitor bubbles." keywords="analytics, map, visitors, metric, dashboard, card, geography" %>
+<%# Adapted from mapcn's analytics-card (MIT, Copyright (c) 2025 Anmoldeep Singh),
+    https://github.com/anmolsaini16/mapcn. Change the figures and the
+    locations below; the map, bubbles and country shapes are drawn in the browser. %>
+<%
+  total_visitors = "418.2K"
+  visitor_growth = "+12%"
+  world_geojson = "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson"
+  visitor_locations = [
+    { city: "San Francisco", lng: -122.4194, lat: 37.7749, visitors: 62 },
+    { city: "New York", lng: -74.006, lat: 40.7128, visitors: 58 },
+    { city: "Mexico City", lng: -99.1332, lat: 19.4326, visitors: 22 },
+    { city: "Sao Paulo", lng: -46.6333, lat: -23.5505, visitors: 30 },
+    { city: "London", lng: -0.1276, lat: 51.5074, visitors: 48 },
+    { city: "Berlin", lng: 13.405, lat: 52.52, visitors: 28 },
+    { city: "Madrid", lng: -3.7038, lat: 40.4168, visitors: 18 },
+    { city: "Lagos", lng: 3.3792, lat: 6.5244, visitors: 16 },
+    { city: "Dubai", lng: 55.2708, lat: 25.2048, visitors: 24 },
+    { city: "Mumbai", lng: 72.8777, lat: 19.076, visitors: 40 },
+    { city: "Singapore", lng: 103.8198, lat: 1.3521, visitors: 21 },
+    { city: "Tokyo", lng: 139.6917, lat: 35.6895, visitors: 38 },
+    { city: "Seoul", lng: 126.978, lat: 37.5665, visitors: 26 },
+    { city: "Sydney", lng: 151.2093, lat: -33.8688, visitors: 17 }
+  ]
+%>
+<div class="flex w-full min-w-0 items-center justify-center">
+  <%= poetry_card(class: "relative aspect-[16/10] w-full max-w-md gap-0 overflow-hidden py-0", content_class: "p-0",
+                  header_class: "[&>[data-slot=card-description]]:row-start-1 [&>[data-slot=card-title]]:row-start-2 [&>[data-slot=card-title]]:text-lg [&>[data-slot=card-title]]:tabular-nums relative z-10 gap-1 rounded-t-[inherit] bg-gradient-to-b from-card via-card/85 to-card/0 pt-4 pb-10 backdrop-blur-[2px] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_2.5rem),transparent)]") do |card| %>
+    <% card.with_description { "Visitors" } %>
+    <% card.with_title { total_visitors } %>
+    <% card.with_action do %>
+      <%= poetry_badge(variant: :outline) do %>
+        <%= poetry_icon(name: :"trending-up") %>
+        <%= "#{visitor_growth} growth" %>
+      <% end %>
+    <% end %>
+    <div class="absolute inset-0">
+      <%= mapcn_map(center: [ 1, 30 ], blank: true, label: "Visitors by city",
+                    options: { scrollZoom: false, dragRotate: false, dragPan: false, doubleClickZoom: false, pitchWithRotate: false },
+                    class: "h-full w-full [&_.maplibregl-canvas]:cursor-default! [&_.maplibregl-canvas-container]:cursor-default!") do %>
+        <%= element_tag(:div, hidden: true, class: "text-muted-foreground",
+                        data: { controller: "community--mapcn-analytics-card",
+                                "community--mapcn-analytics-card-geojson-value": world_geojson }) do %>
+          <% visitor_locations.each do |location| %>
+            <% size = (10 + (Math.sqrt(location[:visitors]) * 2.2)).round %>
+            <%= element_tag(:span, "", class: "block cursor-default rounded-full bg-chart-2/80", title: "#{location[:city]}: #{location[:visitors]}",
+                            style: "width: #{size}px; height: #{size}px",
+                            data: { "community--mapcn-analytics-card-target": "bubble", lng: location[:lng], lat: location[:lat] }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

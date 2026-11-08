@@ -1,0 +1,41 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render map_component do %>
+    <% if controls %>
+      <%= element_tag(:div, **element_attributes(:controls)) do %>
+        <%= element_tag(:div, class: css(:control_group)) do %>
+          <%= element_tag(:button, **element_attributes(:zoom_in, { "type" => "button", "aria-label" => label(:zoom_in, "Zoom in") })) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:control_icon)) %>
+          <% end %>
+          <%= element_tag(:button, **element_attributes(:zoom_out, { "type" => "button", "aria-label" => label(:zoom_out, "Zoom out") })) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: css(:control_icon)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:tooltip, { "hidden" => true, "aria-hidden" => "true" })) do %>
+      <%= element_tag(:p, "", **element_attributes(:tooltip_name)) %>
+      <%= element_tag(:div, class: css(:tooltip_row)) do %>
+        <%= element_tag(:span, class: css(:tooltip_label)) do %>
+          <%= element_tag(:span, "", class: css(:swatch), style: swatch_style) %>
+          <%= metric %>
+        <% end %>
+        <%= element_tag(:span, "", **element_attributes(:tooltip_value)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:legend)) do %>
+    <% if title.present? %>
+      <%= element_tag(:p, title, class: css(:legend_title)) %>
+    <% end %>
+    <%= element_tag(:div, "", class: css(:legend_ramp), style: legend_gradient) %>
+    <%= element_tag(:div, class: css(:legend_labels)) do %>
+      <span><%= label(:low, "Low") %></span>
+      <span><%= label(:high, "High") %></span>
+    <% end %>
+  <% end %>
+  <%= element_tag(:ul, **element_attributes(:list)) do %>
+    <% ranked_values.each do |name, number| %>
+      <li><%= name %>: <%= format_number(number) %> <%= metric %></li>
+    <% end %>
+  <% end %>
+<% end %>

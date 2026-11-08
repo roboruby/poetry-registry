@@ -1,0 +1,155 @@
+{
+  "name": "mapcn-choropleth",
+  "type": "registry:component",
+  "title": "Choropleth",
+  "description": "A world map that shades each country by a value, with a tooltip over the country under the pointer, zoom buttons and a Low-to-High legend.",
+  "registryDependencies": [
+    "mapcn-map",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c3ef8d5d6453",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@mapcn",
+      "item": "choropleth",
+      "url": "https://mapcn.dev/r/choropleth.json",
+      "repository": "https://github.com/AnmolSaini16/mapcn",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 Anmoldeep Singh"
+    },
+    "screenshot": {
+      "path": "screenshots/mapcn-choropleth.webp",
+      "width": 1344,
+      "height": 1744
+    },
+    "demo": "<% visitors = { \"United States\" => 100, \"Canada\" => 70, \"Brazil\" => 65, \"United Kingdom\" => 95, \"Germany\" => 80,\n                \"France\" => 55, \"India\" => 90, \"China\" => 45, \"Japan\" => 35, \"Australia\" => 25,\n                \"South Africa\" => 20, \"Egypt\" => 15 } %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= mapcn_choropleth(values: visitors, stops: [0, 25, 50, 75, 100], title: \"Visitors by country\", metric: \"Visitors\",\n                       class: \"h-[480px] rounded-xl border\") %>\n  <%= mapcn_choropleth(values: visitors, stops: [0, 25, 50, 75, 100], title: \"Visitors by country\", metric: \"Visitors\",\n                       class: \"dark h-80 rounded-xl border\") %>\n</div>",
+    "component": {
+      "helper": "mapcn_choropleth",
+      "options": [
+        {
+          "name": "base",
+          "type": "string",
+          "default": "var(--muted)",
+          "description": "Fill for countries with no value."
+        },
+        {
+          "name": "center",
+          "type": null,
+          "default": [
+            12,
+            28
+          ],
+          "description": "[longitude, latitude] the map opens on."
+        },
+        {
+          "name": "controls",
+          "type": "boolean",
+          "default": true,
+          "description": "The zoom in and out buttons."
+        },
+        {
+          "name": "geojson",
+          "type": "string",
+          "default": "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson",
+          "description": "The GeoJSON FeatureCollection the countries come from (Natural Earth 1:110m by default)."
+        },
+        {
+          "name": "hover",
+          "type": "string",
+          "default": "var(--foreground)",
+          "description": "Fill for the country under the pointer, and the tooltip's dot."
+        },
+        {
+          "name": "max_zoom",
+          "type": "float",
+          "default": 4.0,
+          "description": "The closest the map zooms in."
+        },
+        {
+          "name": "metric",
+          "type": "string",
+          "default": "Value",
+          "description": "The tooltip's label for the number."
+        },
+        {
+          "name": "min_zoom",
+          "type": "float",
+          "default": 1.0,
+          "description": "The farthest the map zooms out."
+        },
+        {
+          "name": "property",
+          "type": "string",
+          "default": "NAME_LONG",
+          "description": "The feature property values: is keyed by."
+        },
+        {
+          "name": "ramp",
+          "type": null,
+          "default": [
+            "color-mix(in oklab, var(--foreground) 20%, var(--background))",
+            "color-mix(in oklab, var(--foreground) 40%, var(--background))",
+            "color-mix(in oklab, var(--foreground) 60%, var(--background))",
+            "color-mix(in oklab, var(--foreground) 80%, var(--background))"
+          ],
+          "description": "Four CSS colours, low to high; the foreground mixed into the background by default."
+        },
+        {
+          "name": "stops",
+          "type": null,
+          "description": "Five numbers, base to the ramp's last colour; by default 0 to the largest value in even steps."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The legend's heading (\"Visitors by country\"); no heading when blank."
+        },
+        {
+          "name": "values",
+          "type": null,
+          "default": {},
+          "description": "{ \"Country name\" => number }, keyed by the feature's property:."
+        },
+        {
+          "name": "zoom",
+          "type": "float",
+          "default": 1.4,
+          "description": "The zoom level the map opens at."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "values: maps the features' property: (NAME_LONG in Natural Earth by default) to a number; countries missing from it take base:.",
+        "The map fills its box: give the root a height (class: \"h-[480px]\") or a parent with one.",
+        "base:, ramp: (four colours, low to high) and hover: take any CSS colour, theme tokens included."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/mapcn_choropleth/component.html.erb",
+      "target": "app/components/community/mapcn_choropleth/component.html.erb"
+    },
+    {
+      "path": "app/components/community/mapcn_choropleth/component.rb",
+      "target": "app/components/community/mapcn_choropleth/component.rb"
+    },
+    {
+      "path": "app/components/community/mapcn_choropleth/preview.rb",
+      "target": "app/components/community/mapcn_choropleth/preview.rb"
+    },
+    {
+      "path": "app/components/community/mapcn_choropleth/style.rb",
+      "target": "app/components/community/mapcn_choropleth/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/mapcn_choropleth_controller.js",
+      "target": "app/javascript/controllers/community/mapcn_choropleth_controller.js"
+    }
+  ],
+  "docs": "mapcn_choropleth(values: { \"United States\" => 100, \"India\" => 90 }, title: \"Visitors by country\", metric: \"Visitors\", class: \"h-[480px]\"). The map fills its box, so give it a height. values: is keyed by the features' property: (NAME_LONG in the Natural Earth countries that geojson: loads by default); countries without a value take base:. stops: is five numbers from base to the ramp's last colour (0 to the largest value by default). base:, ramp: (four colours, low to high) and hover: take any CSS colour; by default they are theme tokens (muted, the foreground mixed into the background, the foreground), resolved for WebGL in the browser and again when the page's .dark class changes. Also center:, zoom:, min_zoom:, max_zoom:, controls: false. Built on mapcn-map (MapLibre GL from jsDelivr, a blank style); the Stimulus controller community--mapcn-choropleth fetches the GeoJSON, so Content Security Policy must allow cdn.jsdelivr.net for it."
+}

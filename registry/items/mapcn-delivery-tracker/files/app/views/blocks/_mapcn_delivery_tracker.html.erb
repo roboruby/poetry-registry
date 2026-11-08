@@ -1,0 +1,104 @@
+<%# poetry:block title="Delivery tracker" description="Live order tracking: the order's items and total, pickup time and remaining travel, and a map with the road route, the stretch already covered, the courier and an ETA." keywords="delivery, tracking, order, courier, route, map, eta" %>
+<%# Adapted from mapcn's delivery-tracker (MIT, Copyright (c) 2025 Anmoldeep Singh),
+    https://github.com/anmolsaini16/mapcn. Built on mapcn-map.
+    Replace the sample order below with your own. The route comes from
+    route_url (OSRM's public demo server by default; any service answering
+    OSRM's JSON with GeoJSON geometry will do), fetched in the browser by
+    community--mapcn-delivery-tracker, which draws it, cuts it at progress,
+    places the courier there and fills the remaining time and distance. %>
+<%
+  meals = [
+    { name: "Spicy Tofu Grain Bowl", price: "$44.00", quantity: 1 },
+    { name: "Herb Chicken Rice Box", price: "$58.00", quantity: 2 },
+    { name: "Roasted Veggie Wrap", price: "$29.00", quantity: 1 }
+  ]
+  pickup = [ -73.9445, 40.6885 ]   # [lng, lat]
+  dropoff = [ -73.959, 40.685 ]
+  progress = 0.45                  # share of the route already covered
+  route_url = "https://router.project-osrm.org/route/v1/driving/#{pickup.join(",")};#{dropoff.join(",")}?overview=full&geometries=geojson"
+  bounds = [ pickup.zip(dropoff).map(&:min), pickup.zip(dropoff).map(&:max) ]
+  center = pickup.zip(dropoff).map(&:sum).map { _1 / 2 }
+%>
+<%= tag.div class: "mx-auto grid w-full min-w-0 max-w-[1200px] rounded-xl border bg-sidebar md:grid-cols-[1.05fr_1fr]",
+      data: { controller: "community--mapcn-delivery-tracker",
+              "community--mapcn-delivery-tracker-route-url-value": route_url,
+              "community--mapcn-delivery-tracker-progress-value": progress,
+              "community--mapcn-delivery-tracker-pickup-value": pickup.to_json,
+              "community--mapcn-delivery-tracker-dropoff-value": dropoff.to_json } do %>
+  <div class="flex min-w-0 flex-col p-5 md:p-6">
+    <div class="space-y-1">
+      <h3 class="text-2xl font-semibold tracking-tight">Track Delivery</h3>
+      <p class="text-sm text-muted-foreground">Mon, Feb 10 &middot; 2&ndash;3 PM</p>
+    </div>
+
+    <%= poetry_card(class: "mt-5", content_class: "space-y-5") do |card| %>
+      <% card.with_title { "Order items (#{meals.size})" } %>
+      <% meals.each do |meal| %>
+        <div class="flex items-center gap-3">
+          <div class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs">
+            <%= poetry_icon(name: :utensils, class: "size-4 text-muted-foreground") %>
+          </div>
+          <div class="min-w-4 flex-1">
+            <p class="truncate pb-1 text-sm font-medium"><%= meal[:name] %></p>
+            <p class="text-xs text-muted-foreground"><%= meal[:price] %></p>
+          </div>
+          <%= poetry_badge(variant: :secondary, class: "h-6 rounded-full px-2.5") { "x#{meal[:quantity]}" } %>
+        </div>
+      <% end %>
+      <div class="flex items-center justify-between border-t border-border/60 pt-3 text-sm">
+        <span class="text-muted-foreground">Bundle total</span>
+        <span class="font-medium">$189.00</span>
+      </div>
+    <% end %>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <%= poetry_card(content_class: "space-y-2") do %>
+        <p class="text-sm text-muted-foreground">Pickup confirmed</p>
+        <p class="text-sm font-medium">Mon, Feb 10 at 1:48 PM</p>
+      <% end %>
+      <%= poetry_card(content_class: "space-y-2") do %>
+        <p class="text-sm text-muted-foreground">Remaining travel</p>
+        <p class="flex items-baseline gap-1.5 text-sm font-medium">
+          <%= tag.span "--", data: { "community--mapcn-delivery-tracker-target": "duration" } %>
+          <%= tag.span "--", class: "font-normal text-muted-foreground", data: { "community--mapcn-delivery-tracker-target": "distance" } %>
+        </p>
+      <% end %>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-2">
+      <%= poetry_button(size: :sm) do |button| %>
+        <% button.with_leading { poetry_icon(name: :"clock-3") } %>
+        View timeline
+      <% end %>
+      <%= poetry_button(variant: :outline, size: :sm) do |button| %>
+        <% button.with_leading { poetry_icon(name: :"user-round") } %>
+        Contact courier
+      <% end %>
+    </div>
+  </div>
+
+  <div class="relative h-[450px] min-w-0 overflow-hidden rounded-xl shadow-sm max-md:order-first md:h-full">
+    <%= mapcn_map(center: center, zoom: 13, loading: true, label: "Delivery route from the store to your door",
+          options: { bounds: bounds, fitBoundsOptions: { padding: 72 }, minZoom: 12, maxZoom: 15 }) do %>
+      <%= tag.div hidden: true, data: { "community--mapcn-delivery-tracker-target": "courier" } do %>
+        <div class="relative grid size-9 place-items-center rounded-full bg-chart-2 shadow-md">
+          <%= poetry_icon(name: :truck, class: "size-4 text-background") %>
+          <div class="absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md">
+            <%= tag.span "--", data: { "community--mapcn-delivery-tracker-target": "eta" } %> away
+            <span class="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b bg-popover"></span>
+          </div>
+        </div>
+      <% end %>
+      <%= tag.div hidden: true, data: { "community--mapcn-delivery-tracker-target": "pickup" } do %>
+        <div class="grid size-7 place-items-center rounded-full bg-success shadow-md">
+          <%= poetry_icon(name: :store, label: "Pickup", class: "size-3.5 text-background") %>
+        </div>
+      <% end %>
+      <%= tag.div hidden: true, data: { "community--mapcn-delivery-tracker-target": "dropoff" } do %>
+        <div class="grid size-7 place-items-center rounded-full bg-destructive shadow-md">
+          <%= poetry_icon(name: :house, label: "Dropoff", class: "size-3.5 text-background") %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,176 @@
+<%# poetry:block title="Logistics network" description="A domestic logistics map of hubs and curved routes beside a sidebar of shipment stats and filters by mode, status and region." keywords="logistics, map, routes, hubs, shipments, sidebar, filters, dashboard" %>
+<%# Adapted from mapcn's logistics-network (MIT, Copyright (c) 2025 Anmoldeep Singh),
+    https://github.com/anmolsaini16/mapcn. Change the hubs and routes below;
+    the sidebar's figures render here, and the controller
+    community--mapcn-logistics-network redraws them, the hubs and the arcs as
+    filters are switched off and on. %>
+<%
+  hubs = [
+    { id: "ord", city: "Chicago", lng: -87.6298, lat: 41.8781, shipments: 1247, region: "midwest" },
+    { id: "lax", city: "Los Angeles", lng: -118.2437, lat: 34.0522, shipments: 1102, region: "west" },
+    { id: "jfk", city: "New York", lng: -73.9352, lat: 40.6413, shipments: 983, region: "northeast" },
+    { id: "dfw", city: "Dallas", lng: -96.797, lat: 32.8968, shipments: 856, region: "south" },
+    { id: "atl", city: "Atlanta", lng: -84.4281, lat: 33.6407, shipments: 914, region: "south" },
+    { id: "den", city: "Denver", lng: -104.6731, lat: 39.8617, shipments: 634, region: "west" },
+    { id: "sea", city: "Seattle", lng: -122.3321, lat: 47.6062, shipments: 723, region: "west" },
+    { id: "mia", city: "Miami", lng: -80.1918, lat: 25.7617, shipments: 478, region: "south" },
+    { id: "phx", city: "Phoenix", lng: -112.074, lat: 33.4484, shipments: 512, region: "west" },
+    { id: "iah", city: "Houston", lng: -95.3698, lat: 29.9844, shipments: 698, region: "south" },
+    { id: "bos", city: "Boston", lng: -71.0054, lat: 42.3643, shipments: 534, region: "northeast" },
+    { id: "sfo", city: "San Francisco", lng: -122.4194, lat: 37.7749, shipments: 789, region: "west" },
+    { id: "msp", city: "Minneapolis", lng: -93.2219, lat: 44.8848, shipments: 423, region: "midwest" },
+    { id: "dtw", city: "Detroit", lng: -83.0458, lat: 42.2162, shipments: 456, region: "midwest" },
+    { id: "slc", city: "Salt Lake City", lng: -111.978, lat: 40.758, shipments: 342, region: "west" }
+  ]
+  # [from, to, mode, shipments, status]
+  routes = [
+    %w[ord lax air 234 active], %w[ord jfk ground 312 active], %w[ord dfw air 189 active],
+    %w[ord atl air 213 active], %w[ord den ground 156 active], %w[ord msp ground 198 active],
+    %w[ord dtw ground 167 delayed], %w[lax sfo ground 245 active], %w[lax sea air 178 active],
+    %w[lax den air 198 active], %w[lax phx ground 212 active], %w[lax dfw air 223 active],
+    %w[jfk atl air 267 active], %w[jfk mia air 234 active], %w[jfk bos ground 189 active],
+    %w[jfk ord air 278 active], %w[dfw atl air 198 active], %w[dfw iah ground 245 active],
+    %w[dfw den air 167 active], %w[dfw phx ground 156 delayed], %w[atl mia ground 234 active],
+    %w[atl iah air 189 active], %w[den sea air 178 active], %w[den slc ground 198 active],
+    %w[den phx air 167 active], %w[sea sfo air 212 active], %w[sfo phx air 156 active],
+    %w[mia iah air 198 active], %w[msp ord ground 189 active], %w[msp den air 145 active],
+    %w[dtw ord ground 167 active], %w[dtw jfk air 178 active], %w[bos jfk ground 156 active],
+    %w[slc den ground 134 active], %w[slc phx air 123 delayed], %w[ord sfo air 198 active],
+    %w[ord mia air 245 active], %w[lax atl air 289 active], %w[jfk dfw air 234 active],
+    %w[atl ord air 267 active], %w[sfo den air 189 active]
+  ].map { |from, to, mode, shipments, status| { from:, to:, mode:, shipments: shipments.to_i, status: } }
+  regions = { "west" => "West", "midwest" => "Midwest", "south" => "South", "northeast" => "Northeast" }
+
+  total_shipments = routes.sum { _1[:shipments] }
+  on_time_shipments = routes.select { _1[:status] == "active" }.sum { _1[:shipments] }
+  on_time_rate = total_shipments.zero? ? 0 : (on_time_shipments * 100.0 / total_shipments).round
+  bounds = [[hubs.map { _1[:lng] }.min, hubs.map { _1[:lat] }.min], [hubs.map { _1[:lng] }.max, hubs.map { _1[:lat] }.max]]
+
+  # Each swatch's colour is what the map draws with: the controller reads it.
+  air_swatch = "bg-info"
+  ground_swatch = "bg-success"
+  delayed_swatch = "bg-warning"
+  hub_dot = "bg-info"
+
+  ctrl = "community--mapcn-logistics-network"
+  filters = {
+    "Transport Mode" => [
+      { filter: "air", label: "Air Freight", count: routes.count { _1[:mode] == "air" }, icon: :plane },
+      { filter: "ground", label: "Ground", count: routes.count { _1[:mode] == "ground" }, icon: :truck }
+    ],
+    "Status" => [
+      { filter: "active", label: "Active", count: routes.count { _1[:status] == "active" }, dot: "bg-success" },
+      { filter: "delayed", label: "Delayed", count: routes.count { _1[:status] == "delayed" }, dot: "bg-warning" }
+    ],
+    "Region" => regions.map { |key, label| { filter: key, label:, count: hubs.count { _1[:region] == key }, icon: :"map-pin" } }
+  }
+%>
+<%= tag.div class: "mapcn-logistics-network relative h-[640px] w-full min-w-0 overflow-hidden rounded-xl border bg-background",
+            data: { controller: ctrl, "#{ctrl}-hubs-value": hubs.to_json, "#{ctrl}-routes-value": routes.to_json } do %>
+  <%= poetry_sidebar(collapsible: :offcanvas) do |shell| %>
+    <% shell.with_nav do %>
+      <%= poetry_sidebar_header(class: "p-4") do %>
+        <div class="flex items-center gap-2">
+          <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+            <%= poetry_icon(name: :network, class: "size-4") %>
+          </div>
+          <div class="flex flex-col gap-0.5 leading-none">
+            <span class="text-sm font-medium">Logistics Network</span>
+            <span class="text-xs text-muted-foreground">Domestic Routes</span>
+          </div>
+        </div>
+      <% end %>
+      <%= poetry_sidebar_separator(class: "mx-0") %>
+      <%= poetry_sidebar_content do %>
+        <%= poetry_sidebar_group(class: "gap-3 px-4 pt-4 pb-2") do %>
+          <dl class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1">
+              <dt class="text-xs text-muted-foreground">Shipments</dt>
+              <%= tag.dd number_with_delimiter(total_shipments), class: "text-lg font-medium tabular-nums", data: { "#{ctrl}-target": "shipments" } %>
+            </div>
+            <div class="flex flex-col gap-1">
+              <dt class="text-xs text-muted-foreground">On time</dt>
+              <%= tag.dd "#{on_time_rate}%", class: "text-lg font-medium tabular-nums", data: { "#{ctrl}-target": "rate" } %>
+            </div>
+          </dl>
+          <div class="flex h-1 gap-0.5" aria-hidden="true">
+            <%= tag.span "", class: "rounded-full bg-success", style: "flex-grow: #{on_time_shipments}", hidden: on_time_shipments.zero?, data: { "#{ctrl}-target": "onTimeBar" } %>
+            <%= tag.span "", class: "rounded-full bg-warning", style: "flex-grow: #{total_shipments - on_time_shipments}", hidden: (total_shipments - on_time_shipments).zero?, data: { "#{ctrl}-target": "delayedBar" } %>
+          </div>
+        <% end %>
+        <% filters.each do |heading, items| %>
+          <%= poetry_sidebar_group do %>
+            <%= poetry_sidebar_group_label { heading } %>
+            <%= poetry_sidebar_group_content do %>
+              <%= poetry_sidebar_menu do %>
+                <% items.each do |item| %>
+                  <%= poetry_sidebar_menu_item(class: "transition-opacity motion-reduce:transition-none", data: { "#{ctrl}-target": "item", filter: item[:filter] }) do %>
+                    <%= poetry_sidebar_menu_button("aria-pressed": "true", data: { action: "#{ctrl}#toggle", "#{ctrl}-filter-param": item[:filter] }) do %>
+                      <% if item[:icon] %>
+                        <%= poetry_icon(name: item[:icon]) %>
+                      <% else %>
+                        <span class="flex size-4 items-center justify-center"><%= tag.span "", class: "size-2 rounded-full #{item[:dot]}" %></span>
+                      <% end %>
+                      <span><%= item[:label] %></span>
+                    <% end %>
+                    <%= poetry_sidebar_menu_badge { item[:count].to_s } %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% shell.with_inset do %>
+      <div class="relative min-h-0 flex-1">
+        <div class="absolute top-4 left-4 z-20 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-lg border border-border/40 bg-background/70 px-2.5 py-1.5 backdrop-blur-sm">
+          <%= poetry_sidebar_trigger %>
+          <%= poetry_separator(orientation: :vertical, class: "h-4 data-vertical:self-center") %>
+          <div class="no-scrollbar flex min-w-0 items-center gap-3 overflow-x-auto text-xs whitespace-nowrap">
+            <% [["Air", air_swatch, "air"], ["Ground", ground_swatch, "ground"], ["Delayed", delayed_swatch, "delayed"]].each do |label, swatch, key| %>
+              <div class="flex items-center gap-1.5">
+                <%= tag.span "", class: "h-0.5 w-4 shrink-0 rounded-full #{swatch}", data: { "#{ctrl}-target": "swatch", color: key } %>
+                <span><%= label %></span>
+              </div>
+            <% end %>
+            <%= poetry_separator(orientation: :vertical, class: "h-4 data-vertical:self-center") %>
+            <div class="flex items-center gap-1.5">
+              <%= tag.div "", class: "size-2.5 shrink-0 rounded-full border border-background shadow-sm #{hub_dot}" %>
+              <span>Hub</span>
+            </div>
+          </div>
+        </div>
+
+        <%= mapcn_map(projection: :globe, label: "Logistics network map",
+                      options: { bounds: bounds, fitBoundsOptions: { padding: { top: 80, bottom: 40, left: 40, right: 40 } } },
+                      class: "absolute inset-0") do %>
+          <div class="absolute right-2 bottom-10 z-10 flex flex-col gap-1.5">
+            <div class="flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm">
+              <%= tag.button poetry_icon(name: :plus, class: "size-4"), type: "button", "aria-label": "Zoom in",
+                             class: "flex size-8 items-center justify-center border-b border-border transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-accent/40",
+                             data: { action: "#{ctrl}#zoomIn" } %>
+              <%= tag.button poetry_icon(name: :minus, class: "size-4"), type: "button", "aria-label": "Zoom out",
+                             class: "flex size-8 items-center justify-center transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-accent/40",
+                             data: { action: "#{ctrl}#zoomOut" } %>
+            </div>
+          </div>
+          <%# The hubs wait here until the map has loaded, then become its markers. %>
+          <div hidden>
+            <% hubs.each do |hub| %>
+              <%= tag.button type: "button", class: "group z-0 block cursor-default hover:z-10 focus-visible:z-10 focus-visible:outline-none",
+                             "aria-label": "#{hub[:city]}, #{number_with_delimiter(hub[:shipments])} shipments, #{regions[hub[:region]]}",
+                             data: { "#{ctrl}-target": "hub", hub: hub[:id], region: hub[:region], lng: hub[:lng], lat: hub[:lat] } do %>
+                <%= tag.span "", class: "block size-3 rounded-full border-2 border-background shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring #{hub_dot}" %>
+                <span aria-hidden="true" class="pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 rounded-md border bg-background px-2.5 py-1.5 text-left text-xs whitespace-nowrap text-foreground opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                  <span class="block font-medium"><%= hub[:city] %></span>
+                  <span class="mt-1 block text-muted-foreground"><%= number_with_delimiter(hub[:shipments]) %> shipments<span class="mx-1">&bull;</span><%= regions[hub[:region]] %></span>
+                </span>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
