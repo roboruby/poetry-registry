@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-noise-texture",
+  "type": "registry:component",
+  "title": "Noise texture",
+  "description": "A subtle grain overlay drawn with SVG fractal noise, laid over any positioned parent.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_noise_texture/component.html.erb",
+      "target": "app/components/community/magicui_noise_texture/component.html.erb",
+      "content": "<%= element_tag(:svg, **root_attributes(\"xmlns\" => \"http://www.w3.org/2000/svg\", \"aria-hidden\" => \"true\")) do %>\n  <%= tag.filter(id: filter_id) do %>\n    <feTurbulence type=\"fractalNoise\" baseFrequency=\"<%= frequency %>\" numOctaves=\"<%= octaves %>\" stitchTiles=\"stitch\"></feTurbulence>\n    <feColorMatrix type=\"saturate\" values=\"0\"></feColorMatrix>\n    <feComponentTransfer>\n      <feFuncR type=\"linear\" slope=\"<%= slope %>\"></feFuncR>\n      <feFuncG type=\"linear\" slope=\"<%= slope %>\"></feFuncG>\n      <feFuncB type=\"linear\" slope=\"<%= slope %>\"></feFuncB>\n    </feComponentTransfer>\n  <% end %>\n  <%= tag.rect(width: \"100%\", height: \"100%\", filter: \"url(##{filter_id})\", opacity: noise_opacity) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_noise_texture/component.rb",
+      "target": "app/components/community/magicui_noise_texture/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNoiseTexture\n    # A grain overlay: one SVG whose rect is filled by a fractal-noise\n    # filter, desaturated and scaled in contrast. It fills its positioned\n    # parent and never takes pointer events.\n    #\n    # Adapted from Magic UI's noise-texture (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Grain over a card\n    #   <div class=\"relative\"><%= magicui_noise_texture %>Content</div>\n    class Component < Poetry::Core::Component\n      helper :magicui_noise_texture\n\n      AGENT_RULES = [\n        \"Place inside a relatively positioned parent; the texture covers it. Give content above it a higher z-index.\"\n      ].freeze\n\n      option :frequency, :float, default: 0.4, doc: \"baseFrequency of the turbulence; higher is finer grain.\"\n      option :octaves, :integer, default: 6, doc: \"Octaves of the turbulence; more adds small-scale detail.\"\n      option :slope, :float, default: 0.15, doc: \"Linear slope per channel after desaturation; sets contrast.\"\n      option :noise_opacity, :float, default: 0.6, doc: \"Opacity of the noise rect.\"\n\n      part \"magicui-noise-texture\", \"The overlay svg\"\n\n      private\n\n      def filter_id = @filter_id ||= poetry_instance_id(\"magicui-noise-texture\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_noise_texture/preview.rb",
+      "target": "app/components/community/magicui_noise_texture/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNoiseTexture\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def fine = render_component(frequency: 0.9, slope: 0.3)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_noise_texture/style.rb",
+      "target": "app/components/community/magicui_noise_texture/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNoiseTexture\n    # Style dictionary: a full-bleed, inert layer, stronger in dark mode.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 z-0 size-full select-none opacity-50 dark:opacity-75\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it inside a relatively positioned element; it fills the parent and ignores pointer events. Tune frequency:, octaves:, slope: and noise_opacity: for finer, richer or stronger grain.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "noise-texture",
+      "url": "https://magicui.design/r/noise-texture",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "5f1bf2bec84b"
+  }
+}

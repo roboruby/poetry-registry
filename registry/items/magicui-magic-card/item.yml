@@ -1,0 +1,42 @@
+name: magicui-magic-card
+type: registry:component
+title: Magic Card
+description: A card whose border lights up with a gradient that follows the pointer, with a soft glow or a blurred orb of colour beneath it.
+traits:
+  - gradient
+docs: >-
+  Wrap any content: magicui_magic_card(class: "rounded-xl p-6") { ... }.
+  gradient_from: and gradient_to: colour the border, gradient_color: and
+  gradient_opacity: the glow, gradient_size: (pixels) sizes both. mode: :orb
+  swaps the glow for a blurred orb that springs after the pointer, shaped by
+  glow_from:, glow_to:, glow_angle:, glow_size:, glow_blur: and glow_opacity:.
+  Colours take any CSS colour and default to theme tokens. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/magicui_magic_card_controller.js;
+  poetry:add adds it to config/controllers_manifest.json.
+css: |
+  [data-slot="magicui-magic-card"] {
+    background:
+      linear-gradient(var(--background) 0 0) padding-box,
+      radial-gradient(var(--magicui-magic-card-size) circle at var(--magicui-magic-card-x) var(--magicui-magic-card-y),
+        var(--magicui-magic-card-from), var(--magicui-magic-card-to), var(--border) 100%) border-box;
+  }
+  [data-slot="magicui-magic-card-glow"] {
+    opacity: var(--magicui-magic-card-opacity);
+    background: radial-gradient(var(--magicui-magic-card-size) circle at var(--magicui-magic-card-x) var(--magicui-magic-card-y),
+      var(--magicui-magic-card-color), transparent 100%);
+  }
+  [data-slot="magicui-magic-card-orb"] {
+    width: var(--magicui-magic-card-glow-size);
+    height: var(--magicui-magic-card-glow-size);
+    translate: calc(var(--magicui-magic-card-orb-x) - 50%) calc(var(--magicui-magic-card-orb-y) - 50%);
+    filter: blur(var(--magicui-magic-card-glow-blur));
+    background: linear-gradient(var(--magicui-magic-card-glow-angle), var(--magicui-magic-card-glow-from), var(--magicui-magic-card-glow-to));
+  }
+source:
+  registry: "@magicui"
+  item: magic-card
+  url: https://magicui.design/r/magic-card
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

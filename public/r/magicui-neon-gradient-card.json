@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-neon-gradient-card",
+  "type": "registry:component",
+  "title": "Neon Gradient Card",
+  "description": "A card framed by a glowing neon gradient border that drifts between two colours.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_neon_gradient_card/component.html.erb",
+      "target": "app/components/community/magicui_neon_gradient_card/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:div, content, **element_attributes(:content)) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_neon_gradient_card/component.rb",
+      "target": "app/components/community/magicui_neon_gradient_card/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNeonGradientCard\n    # A card wrapped in a glowing neon gradient border: a sharp gradient ring\n    # and a blurred copy of it behind the card, both drifting between two\n    # colours. Pure server markup and CSS, no script; the glow's blur follows\n    # the card's width through a container query unit, where the original\n    # measured it in JavaScript.\n    #\n    # Adapted from Magic UI's neon-gradient-card (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A neon card\n    #   <%= magicui_neon_gradient_card(class: \"max-w-sm\") { \"Hello\" } %>\n    class Component < Poetry::Core::Component\n      helper :magicui_neon_gradient_card\n\n      AGENT_RULES = [\n        \"Wrap the card's content in the block; the card fills its parent's width, give it max-w-* and min-h-* through class:.\",\n        \"first_color: and second_color: take any CSS colour; border_size: and border_radius: are pixels.\"\n      ].freeze\n\n      option :border_size, :integer, default: 2, doc: \"Width of the neon border, in pixels.\"\n      option :border_radius, :integer, default: 20, doc: \"Outer corner radius, in pixels.\"\n      option :first_color, :string, default: \"var(--chart-1)\", doc: \"Gradient's first colour, any CSS colour.\"\n      option :second_color, :string, default: \"var(--chart-4)\", doc: \"Gradient's second colour, any CSS colour.\"\n\n      part \"magicui-neon-gradient-card\", \"The root carrying the size, radius and colours\"\n      part \"magicui-neon-gradient-card-content\", \"The card face; its ::before is the ring, its ::after the glow\"\n\n      def root_attributes\n        super(\"style\" => root_style)\n      end\n\n      private\n\n      def root_style\n        \"--border-size: #{border_size}px; --border-radius: #{border_radius}px; \" \\\n          \"--card-content-radius: #{[ border_radius - border_size, 0 ].max}px; \" \\\n          \"--neon-first-color: #{first_color}; --neon-second-color: #{second_color}\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_neon_gradient_card/preview.rb",
+      "target": "app/components/community/magicui_neon_gradient_card/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNeonGradientCard\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(class: \"max-w-sm min-h-60\") { \"Neon Gradient Card\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_neon_gradient_card/style.rb",
+      "target": "app/components/community/magicui_neon_gradient_card/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNeonGradientCard\n    # Style dictionary: the root sets the stacking context and the query\n    # container; the content is the card face over the neon ring and glow.\n    class Style < Poetry::Core::Style\n      base \"community-magicui-neon-gradient-card relative z-10 size-full rounded-(--border-radius)\"\n\n      element :content, \"community-magicui-neon-gradient-card-content relative size-full min-h-[inherit] rounded-(--card-content-radius) bg-muted p-6 wrap-break-word\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap any content in magicui_neon_gradient_card { ... }; it fills its parent's width, so size it with class: (max-w-*, min-h-*). Options: border_size: (px, default 2), border_radius: (px, default 20), first_color: and second_color: (any CSS colour; default the theme's chart-1 and chart-4, the original's are #ff00aa and #00FFF1). The glow holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's neon-gradient-card (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-neon-gradient-card-spin {\n  0% { background-position: top center; }\n  100% { background-position: bottom center; }\n}\n.community-magicui-neon-gradient-card {\n  container-type: inline-size;\n}\n.community-magicui-neon-gradient-card-content::before,\n.community-magicui-neon-gradient-card-content::after {\n  content: \"\";\n  position: absolute;\n  display: block;\n  inset: calc(-1 * var(--border-size));\n  z-index: -10;\n  border-radius: var(--border-radius);\n  background-image: linear-gradient(0deg, var(--neon-first-color), var(--neon-second-color));\n  background-size: 100% 200%;\n  animation: community-magicui-neon-gradient-card-spin 3000ms infinite alternate;\n  pointer-events: none;\n}\n.community-magicui-neon-gradient-card-content::after {\n  filter: blur(calc(100cqw / 3));\n  opacity: 0.8;\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-magicui-neon-gradient-card-content::before,\n  .community-magicui-neon-gradient-card-content::after { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "neon-gradient-card",
+      "url": "https://magicui.design/r/neon-gradient-card",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "eaca70b8222a"
+  }
+}

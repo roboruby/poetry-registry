@@ -1,0 +1,48 @@
+<% reviews = [
+     { name: "Jack", username: "@jack", body: "I've never seen anything like this before. It's amazing. I love it.", img: "https://avatar.vercel.sh/jack" },
+     { name: "Jill", username: "@jill", body: "I don't know what to say. I'm speechless. This is amazing.", img: "https://avatar.vercel.sh/jill" },
+     { name: "John", username: "@john", body: "I'm at a loss for words. This is amazing. I love it.", img: "https://avatar.vercel.sh/john" },
+     { name: "Jane", username: "@jane", body: "I'm at a loss for words. This is amazing. I love it.", img: "https://avatar.vercel.sh/jane" },
+     { name: "Jenny", username: "@jenny", body: "I'm at a loss for words. This is amazing. I love it.", img: "https://avatar.vercel.sh/jenny" },
+     { name: "James", username: "@james", body: "I'm at a loss for words. This is amazing. I love it.", img: "https://avatar.vercel.sh/james" }
+   ]
+   first_row, second_row = reviews.each_slice(reviews.size / 2).to_a
+   card = lambda do |review, width: "w-64"|
+     tag.figure(class: class_names("relative h-full cursor-pointer overflow-hidden rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent", width)) do
+       safe_join([
+         tag.div(class: "flex flex-row items-center gap-2") do
+           safe_join([
+             image_tag(review[:img], alt: "", width: 32, height: 32, class: "size-8 rounded-full"),
+             tag.div(class: "flex flex-col") do
+               safe_join([tag.figcaption(review[:name], class: "text-sm font-medium"),
+                          tag.p(review[:username], class: "text-xs font-medium text-muted-foreground")])
+             end
+           ])
+         end,
+         tag.blockquote(review[:body], class: "mt-2 text-sm")
+       ])
+     end
+   end %>
+<div class="flex w-full min-w-0 flex-col gap-8">
+  <div class="relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden">
+    <%= magicui_marquee(pause_on_hover: true, duration: 20, label: "Reviews") do %>
+      <% first_row.each do |review| %><%= card.call(review) %><% end %>
+    <% end %>
+    <%= magicui_marquee(reverse: true, pause_on_hover: true, duration: 20, label: "More reviews") do %>
+      <% second_row.each do |review| %><%= card.call(review) %><% end %>
+    <% end %>
+    <div class="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-background"></div>
+    <div class="pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l from-background"></div>
+  </div>
+
+  <div class="relative flex h-96 w-full min-w-0 flex-row items-center justify-center overflow-hidden">
+    <%= magicui_marquee(vertical: true, pause_on_hover: true, duration: 20, label: "Reviews, vertical") do %>
+      <% first_row.each do |review| %><%= card.call(review, width: "w-36 sm:w-48") %><% end %>
+    <% end %>
+    <%= magicui_marquee(vertical: true, reverse: true, pause_on_hover: true, duration: 20, label: "More reviews, vertical") do %>
+      <% second_row.each do |review| %><%= card.call(review, width: "w-36 sm:w-48") %><% end %>
+    <% end %>
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-background"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-background"></div>
+  </div>
+</div>

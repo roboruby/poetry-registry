@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-meteors",
+  "type": "registry:component",
+  "title": "Meteors",
+  "description": "A meteor shower effect, streaks falling across the parent box.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_meteors/component.html.erb",
+      "target": "app/components/community/magicui_meteors/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% meteor_styles.each do |meteor_style| %>\n    <%= element_tag(:span, \"data-slot\": \"magicui-meteors-meteor\", class: css(:meteor), style: meteor_style) do %>\n      <%= element_tag(:div, \"\", \"data-slot\": \"magicui-meteors-tail\", class: css(:tail)) %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_meteors/component.rb",
+      "target": "app/components/community/magicui_meteors/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMeteors\n    # A meteor shower: small heads with fading tails fall diagonally across\n    # the nearest positioned ancestor. Each streak's position, delay and\n    # duration are drawn on the server from a seed, so a render is stable\n    # across Turbo morphs. Under reduced motion the streaks stay hidden.\n    #\n    # Adapted from Magic UI's meteors (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original draws its\n    # positions in the browser from the window width; here the left offset\n    # is a percentage of the parent, drawn on the server.\n    #\n    # @example Inside a box\n    #   <div class=\"relative h-64 overflow-hidden\"><%= magicui_meteors(number: 20) %></div>\n    class Component < Poetry::Core::Component\n      helper :magicui_meteors\n\n      AGENT_RULES = [\n        \"Decoration only: place it inside a relatively positioned box; it fills that box and ignores pointer events.\",\n        \"Colors follow the theme; pass class: to change the streak color.\"\n      ].freeze\n\n      option :number, :integer, default: 20, doc: \"How many meteors.\"\n      option :min_delay, :float, default: 0.2, doc: \"Shortest start delay, seconds.\"\n      option :max_delay, :float, default: 1.2, doc: \"Longest start delay, seconds.\"\n      option :min_duration, :integer, default: 2, doc: \"Shortest fall, seconds.\"\n      option :max_duration, :integer, default: 10, doc: \"Longest fall, seconds.\"\n      option :angle, :integer, default: 215, doc: \"Fall angle in degrees.\"\n      option :seed, :integer, default: 1, doc: \"Seed for the placement, so renders are stable.\"\n\n      part \"magicui-meteors\", \"The overlay that holds the streaks\"\n      part \"magicui-meteors-meteor\", \"One meteor head\"\n      part \"magicui-meteors-tail\", \"The fading tail of a meteor\"\n\n      # One style string per meteor.\n      def meteor_styles\n        rng = Random.new(seed)\n        Array.new(number) do\n          left = rng.rand * 100\n          delay = rng.rand * (max_delay - min_delay) + min_delay\n          duration = (rng.rand * (max_duration - min_duration) + min_duration).floor\n          \"--angle:#{-angle}deg;top:-5%;left:#{left.round(2)}%;animation-delay:#{delay.round(2)}s;animation-duration:#{duration}s\"\n        end\n      end\n\n      def root_attributes\n        super(\"aria-hidden\" => \"true\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_meteors/preview.rb",
+      "target": "app/components/community/magicui_meteors/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMeteors\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def steep = render_component(number: 12, angle: 235)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_meteors/style.rb",
+      "target": "app/components/community/magicui_meteors/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMeteors\n    # Style dictionary: a click-through overlay, a round head, a gradient tail.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 overflow-hidden\"\n\n      element :meteor, \"pointer-events-none absolute size-0.5 rotate-(--angle) rounded-full bg-muted-foreground shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_6%,transparent)] animate-[community-magicui-meteors-fall_5s_linear_infinite] motion-reduce:hidden\"\n\n      element :tail, \"pointer-events-none absolute top-1/2 -z-10 h-px w-12.5 -translate-y-1/2 bg-linear-to-r from-muted-foreground to-transparent\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Put it inside a relatively positioned box. The streaks are placed on the server from a seed, so a render is stable; pass number:, angle:, delays and durations to shape the shower. It holds still under reduced motion.",
+  "css": "/* Adapted from Magic UI's meteors (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-meteors-fall {\n  0% { transform: rotate(var(--angle)) translateX(0); opacity: 1; }\n  70% { opacity: 1; }\n  100% { transform: rotate(var(--angle)) translateX(-500px); opacity: 0; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "meteors",
+      "url": "https://magicui.design/r/meteors",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b67f8b2624d7"
+  }
+}

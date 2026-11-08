@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-number-ticker",
+  "type": "registry:component",
+  "title": "Number Ticker",
+  "description": "A number that counts up or down to its target when it scrolls into view.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/magicui_number_ticker/component.rb",
+      "target": "app/components/community/magicui_number_ticker/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNumberTicker\n    # A number that counts up (or down) to its target when it scrolls into\n    # view, in tabular figures with a little extra tracking. The server\n    # renders the finished number, so the page reads right before any\n    # script runs; the count itself is poetry-motion's number ticker, which\n    # springs the visible digits and stays still under reduced motion.\n    #\n    # Adapted from Magic UI's number-ticker (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example A count to one hundred\n    #   <%= magicui_number_ticker(value: 100, class: \"text-8xl font-medium tracking-tighter\") %>\n    # @example Counting down to zero, two decimals\n    #   <%= magicui_number_ticker(value: 5.67, direction: :down, decimal_places: 2) %>\n    class Component < Poetry::Core::Component\n      helper :magicui_number_ticker\n\n      DIRECTIONS = %i[up down].freeze\n\n      AGENT_RULES = [\n        \"value: is the real number; the server renders it and the count only decorates it.\",\n        \"direction: :down counts from value: to start_value:, and start_value: is then the number that stays.\"\n      ].freeze\n\n      option :value, :float, required: true, doc: \"The target number (the start of the count when direction is down).\"\n      option :start_value, :float, default: 0, doc: \"The other end of the count: where it starts going up, where it lands going down.\"\n      option :direction, :symbol, default: :up, doc: \"up counts start_value to value; down counts value to start_value.\"\n      option :delay, :float, default: 0, doc: \"Seconds to wait once in view before the count starts.\"\n      option :decimal_places, :integer, default: 0, doc: \"Fraction digits the number always shows.\"\n      option :locale, :string, doc: \"The locale the number is formatted for; the request's when blank.\"\n      option :animate, :boolean, default: true, doc: \"Turns the count off; the number renders the same.\"\n\n      validates :direction, inclusion: { in: DIRECTIONS }\n\n      part \"magicui-number-ticker\", \"The number, counted by poetry-motion's ticker\"\n\n      def call\n        tag.span(**root_attributes) do\n          render(Poetry::Motion::NumberTicker::Component.new(\n            value: down? ? start_value : value,\n            from: down? ? value : start_value,\n            delay: (delay.to_f * 1000).round,\n            format: { minimumFractionDigits: decimal_places, maximumFractionDigits: decimal_places },\n            locale:, animate:, spring: :gentle, trigger: :in_view\n          ))\n        end\n      end\n\n      private\n\n      def down? = direction == :down\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_number_ticker/preview.rb",
+      "target": "app/components/community/magicui_number_ticker/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNumberTicker\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(value: 100, class: \"text-8xl font-medium tracking-tighter\")\n      def decimal = render_component(value: 5.67, decimal_places: 2, class: \"text-6xl font-medium\")\n      def down = render_component(value: 100, direction: :down, class: \"text-6xl font-medium\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_number_ticker/style.rb",
+      "target": "app/components/community/magicui_number_ticker/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiNumberTicker\n    # Style dictionary for the ticker: tracked-out tabular figures in the\n    # foreground colour.\n    class Style < Poetry::Core::Style\n      base \"inline-block tracking-wider tabular-nums text-foreground\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "magicui_number_ticker(value: 100) renders the number on the server and counts it up from start_value: (default 0) when it comes into view. direction: :down counts from value: down to start_value:, which is then the number that stays. delay: is in seconds, decimal_places: fixes the fraction digits, and class: sizes it (the original's demo uses text-8xl font-medium tracking-tighter). The count is poetry-motion's number ticker; animate: false or reduced motion shows the number still.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "number-ticker",
+      "url": "https://magicui.design/r/number-ticker",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "2b1ad3f61e73"
+  }
+}

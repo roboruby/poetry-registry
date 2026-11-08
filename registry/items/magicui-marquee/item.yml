@@ -1,0 +1,41 @@
+name: magicui-marquee
+type: registry:component
+title: Marquee
+description: An infinite scrolling row or column of text, images or cards, that can run either way and pause on hover.
+traits:
+  - animated
+docs: >-
+  Wrap the items: magicui_marquee(label: "Reviews") { ... }. reverse: true
+  runs it the other way, vertical: true turns it into a column (give it, or
+  its parent, a height), pause_on_hover: true holds it still under the
+  pointer, repeat: sets how many copies make the loop (4, from 2 to 6) and
+  duration: the seconds per loop (40). It composes poetry_marquee
+  (poetry-motion): the loop is CSS, the copies after the first are aria-hidden
+  and inert, focus inside and the pause control under the loop hold it still,
+  and reduced motion stops it with the first copy showing. Space the items
+  with --marquee-gap (1rem) on the marquee-viewport part. Fade the edges with
+  an absolutely placed bg-linear-to-r from-background over each end, as the
+  demo does.
+css: |
+  /* Adapted from Magic UI's marquee (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. The original pauses on
+     hover only when asked (pauseOnHover); poetry_marquee always does.
+     Without pause_on_hover: true, hovering keeps the loop running, while
+     focus inside and the pause control still hold it still. */
+  [data-slot="magicui-marquee"]:not([data-pause-on-hover]) [data-slot="marquee"]:not([data-paused]):not(:focus-within):hover [data-slot="marquee-track"] {
+    animation-play-state: running;
+  }
+  /* The original's copies are as long as their content, so the items sit
+     one gap apart; poetry_marquee stretches each copy to the viewport and
+     spreads short content out. */
+  [data-slot="magicui-marquee"] [data-slot="marquee"] > [data-slot="marquee-viewport"] > [data-slot="marquee-track"] {
+    min-width: 0;
+    min-height: 0;
+  }
+source:
+  registry: "@magicui"
+  item: marquee
+  url: https://magicui.design/r/marquee
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

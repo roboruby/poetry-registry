@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-line-shadow-text",
+  "type": "registry:component",
+  "title": "Line shadow text",
+  "description": "Text with a diagonal-striped shadow that drifts slowly behind it.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/magicui_line_shadow_text/component.html.erb",
+      "target": "app/components/community/magicui_line_shadow_text/component.html.erb",
+      "content": "<%= element_tag(root_tag, content_text, **root_attributes) %>\n"
+    },
+    {
+      "path": "app/components/community/magicui_line_shadow_text/component.rb",
+      "target": "app/components/community/magicui_line_shadow_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiLineShadowText\n    # Text with a striped shadow offset behind it: a pseudo-element repeats\n    # the text, fills it with a thin diagonal-line pattern clipped to the\n    # letters, and slides the pattern slowly so the lines drift.\n    #\n    # Adapted from Magic UI's line-shadow-text (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui. The original wraps a motion\n    # element; a CSS keyframe does the drift here.\n    #\n    # @example A headline\n    #   <%= magicui_line_shadow_text(text: \"Poetry\", class: \"text-6xl font-bold\") %>\n    class Component < Poetry::Core::Component\n      helper :magicui_line_shadow_text\n\n      AGENT_RULES = [\n        \"Plain text only: the shadow repeats the text, so markup inside is not supported. Size it with classes.\",\n        \"shadow_color: is any CSS colour or var(--token); the default is the theme foreground.\"\n      ].freeze\n\n      TAGS = %w[span div h1 h2 h3 h4 h5 h6 p li article section].freeze\n\n      option :text, :string, doc: \"The text; the block is used when this is absent.\"\n      option :shadow_color, :string, default: \"var(--foreground)\", doc: \"Any CSS colour for the shadow lines.\"\n      option :tag, :string, default: \"span\", doc: \"The element: span, div, h1 to h6, p, li, article or section.\"\n\n      part \"magicui-line-shadow-text\", \"The text element carrying the shadow\"\n\n      def root_attributes\n        super(\"data-text\" => content_text, \"style\" => \"--shadow-color: #{shadow_color}\")\n      end\n\n      def content_text\n        @content_text ||= (text.presence || content.to_s.strip).to_s\n      end\n\n      def root_tag = TAGS.include?(tag.to_s) ? tag.to_sym : :span\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_line_shadow_text/preview.rb",
+      "target": "app/components/community/magicui_line_shadow_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiLineShadowText\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(text: \"Poetry\", class: \"text-5xl font-bold\")\n      def heading = render_component(text: \"Line Shadow\", tag: \"h2\", shadow_color: \"var(--chart-1)\", class: \"text-4xl font-bold\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_line_shadow_text/style.rb",
+      "target": "app/components/community/magicui_line_shadow_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiLineShadowText\n    # Style dictionary: the relative inline-flex text, with an after\n    # element that repeats it as a clipped, drifting stripe pattern.\n    class Style < Poetry::Core::Style\n      base [\n        \"relative z-0 inline-flex\",\n        \"after:absolute after:top-[0.04em] after:left-[0.04em] after:content-[attr(data-text)]\",\n        \"after:bg-[linear-gradient(45deg,transparent_45%,var(--shadow-color)_45%,var(--shadow-color)_55%,transparent_0)]\",\n        \"after:-z-10 after:bg-size-[0.06em_0.06em] after:bg-clip-text after:text-transparent\",\n        \"after:animate-[community-magicui-line-shadow-text-drift_15s_linear_infinite] motion-reduce:after:animate-none\"\n      ].join(\" \")\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the text as text: or as the block. shadow_color: takes any CSS colour (the theme foreground by default) and tag: the element (span by default). Size and weight come from classes on the element. The shadow drifts with a CSS animation and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Magic UI's line-shadow-text (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. */\n@keyframes community-magicui-line-shadow-text-drift {\n  0% { background-position: 0 0; }\n  100% { background-position: 100% -100%; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "line-shadow-text",
+      "url": "https://magicui.design/r/line-shadow-text",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d087b745044b"
+  }
+}

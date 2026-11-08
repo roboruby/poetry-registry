@@ -1,0 +1,93 @@
+{
+  "name": "magicui-marquee",
+  "type": "registry:component",
+  "title": "Marquee",
+  "description": "An infinite scrolling row or column of text, images or cards, that can run either way and pause on hover.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "7a39627b0cee",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "marquee",
+      "url": "https://magicui.design/r/marquee",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-marquee.webp",
+      "width": 1344,
+      "height": 1600
+    },
+    "demo": "<% reviews = [\n     { name: \"Jack\", username: \"@jack\", body: \"I've never seen anything like this before. It's amazing. I love it.\", img: \"https://avatar.vercel.sh/jack\" },\n     { name: \"Jill\", username: \"@jill\", body: \"I don't know what to say. I'm speechless. This is amazing.\", img: \"https://avatar.vercel.sh/jill\" },\n     { name: \"John\", username: \"@john\", body: \"I'm at a loss for words. This is amazing. I love it.\", img: \"https://avatar.vercel.sh/john\" },\n     { name: \"Jane\", username: \"@jane\", body: \"I'm at a loss for words. This is amazing. I love it.\", img: \"https://avatar.vercel.sh/jane\" },\n     { name: \"Jenny\", username: \"@jenny\", body: \"I'm at a loss for words. This is amazing. I love it.\", img: \"https://avatar.vercel.sh/jenny\" },\n     { name: \"James\", username: \"@james\", body: \"I'm at a loss for words. This is amazing. I love it.\", img: \"https://avatar.vercel.sh/james\" }\n   ]\n   first_row, second_row = reviews.each_slice(reviews.size / 2).to_a\n   card = lambda do |review, width: \"w-64\"|\n     tag.figure(class: class_names(\"relative h-full cursor-pointer overflow-hidden rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent\", width)) do\n       safe_join([\n         tag.div(class: \"flex flex-row items-center gap-2\") do\n           safe_join([\n             image_tag(review[:img], alt: \"\", width: 32, height: 32, class: \"size-8 rounded-full\"),\n             tag.div(class: \"flex flex-col\") do\n               safe_join([tag.figcaption(review[:name], class: \"text-sm font-medium\"),\n                          tag.p(review[:username], class: \"text-xs font-medium text-muted-foreground\")])\n             end\n           ])\n         end,\n         tag.blockquote(review[:body], class: \"mt-2 text-sm\")\n       ])\n     end\n   end %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden\">\n    <%= magicui_marquee(pause_on_hover: true, duration: 20, label: \"Reviews\") do %>\n      <% first_row.each do |review| %><%= card.call(review) %><% end %>\n    <% end %>\n    <%= magicui_marquee(reverse: true, pause_on_hover: true, duration: 20, label: \"More reviews\") do %>\n      <% second_row.each do |review| %><%= card.call(review) %><% end %>\n    <% end %>\n    <div class=\"pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-background\"></div>\n    <div class=\"pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l from-background\"></div>\n  </div>\n\n  <div class=\"relative flex h-96 w-full min-w-0 flex-row items-center justify-center overflow-hidden\">\n    <%= magicui_marquee(vertical: true, pause_on_hover: true, duration: 20, label: \"Reviews, vertical\") do %>\n      <% first_row.each do |review| %><%= card.call(review, width: \"w-36 sm:w-48\") %><% end %>\n    <% end %>\n    <%= magicui_marquee(vertical: true, reverse: true, pause_on_hover: true, duration: 20, label: \"More reviews, vertical\") do %>\n      <% second_row.each do |review| %><%= card.call(review, width: \"w-36 sm:w-48\") %><% end %>\n    <% end %>\n    <div class=\"pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-background\"></div>\n    <div class=\"pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-background\"></div>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_marquee",
+      "options": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "default": 40,
+          "description": "Seconds for one copy to travel its length."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The region's accessible name, such as \"Reviews\"."
+        },
+        {
+          "name": "pause_on_hover",
+          "type": "boolean",
+          "default": false,
+          "description": "Holds the loop still while the pointer is over it."
+        },
+        {
+          "name": "repeat",
+          "type": "integer",
+          "default": 4,
+          "description": "How many copies of the items make the loop (2 to 6)."
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "default": false,
+          "description": "Runs the loop the other way: right, or down when vertical."
+        },
+        {
+          "name": "vertical",
+          "type": "boolean",
+          "default": false,
+          "description": "Scrolls up (or down with reverse:) in a column."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the items, side by side; the marquee repeats them, so they carry no ids and no controls a reader needs (the copies are aria-hidden and inert).",
+        "Give label: so the region has a name; keep the pause control, a loop this long needs one."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_marquee/component.rb",
+      "target": "app/components/community/magicui_marquee/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_marquee/preview.rb",
+      "target": "app/components/community/magicui_marquee/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_marquee/style.rb",
+      "target": "app/components/community/magicui_marquee/style.rb"
+    }
+  ],
+  "docs": "Wrap the items: magicui_marquee(label: \"Reviews\") { ... }. reverse: true runs it the other way, vertical: true turns it into a column (give it, or its parent, a height), pause_on_hover: true holds it still under the pointer, repeat: sets how many copies make the loop (4, from 2 to 6) and duration: the seconds per loop (40). It composes poetry_marquee (poetry-motion): the loop is CSS, the copies after the first are aria-hidden and inert, focus inside and the pause control under the loop hold it still, and reduced motion stops it with the first copy showing. Space the items with --marquee-gap (1rem) on the marquee-viewport part. Fade the edges with an absolutely placed bg-linear-to-r from-background over each end, as the demo does."
+}

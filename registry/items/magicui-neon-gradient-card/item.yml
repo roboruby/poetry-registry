@@ -1,0 +1,52 @@
+name: magicui-neon-gradient-card
+type: registry:component
+title: Neon Gradient Card
+description: A card framed by a glowing neon gradient border that drifts between two colours.
+traits:
+  - animated
+  - gradient
+docs: >-
+  Wrap any content in magicui_neon_gradient_card { ... }; it fills its
+  parent's width, so size it with class: (max-w-*, min-h-*). Options:
+  border_size: (px, default 2), border_radius: (px, default 20), first_color:
+  and second_color: (any CSS colour; default the theme's chart-1 and chart-4,
+  the original's are #ff00aa and #00FFF1). The glow holds still for visitors
+  who ask for reduced motion.
+css: |
+  /* Adapted from Magic UI's neon-gradient-card (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. */
+  @keyframes community-magicui-neon-gradient-card-spin {
+    0% { background-position: top center; }
+    100% { background-position: bottom center; }
+  }
+  .community-magicui-neon-gradient-card {
+    container-type: inline-size;
+  }
+  .community-magicui-neon-gradient-card-content::before,
+  .community-magicui-neon-gradient-card-content::after {
+    content: "";
+    position: absolute;
+    display: block;
+    inset: calc(-1 * var(--border-size));
+    z-index: -10;
+    border-radius: var(--border-radius);
+    background-image: linear-gradient(0deg, var(--neon-first-color), var(--neon-second-color));
+    background-size: 100% 200%;
+    animation: community-magicui-neon-gradient-card-spin 3000ms infinite alternate;
+    pointer-events: none;
+  }
+  .community-magicui-neon-gradient-card-content::after {
+    filter: blur(calc(100cqw / 3));
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-magicui-neon-gradient-card-content::before,
+    .community-magicui-neon-gradient-card-content::after { animation: none; }
+  }
+source:
+  registry: "@magicui"
+  item: neon-gradient-card
+  url: https://magicui.design/r/neon-gradient-card
+  repository: magicuidesign/magicui
+  license: MIT
+  copyright: Copyright (c) Magic UI

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magicui-marquee",
+  "type": "registry:component",
+  "title": "Marquee",
+  "description": "An infinite scrolling row or column of text, images or cards, that can run either way and pause on hover.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "files": [
+    {
+      "path": "app/components/community/magicui_marquee/component.rb",
+      "target": "app/components/community/magicui_marquee/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMarquee\n    # An infinite scrolling row (or column) of whatever it is given: logos,\n    # review cards, images. The content is repeated repeat: times and every\n    # copy travels its own length plus the gap, so the loop has no seam.\n    # reverse: runs it the other way, vertical: turns it into a column, and\n    # pause_on_hover: holds it still under the pointer. It is a\n    # poetry_marquee (poetry-motion), so the loop is CSS, the copies after\n    # the first are hidden from readers and focus, focus inside and the\n    # pause control hold it still, and reduced motion stops it.\n    #\n    # Adapted from Magic UI's marquee (MIT, Copyright (c) Magic UI),\n    # https://github.com/magicuidesign/magicui.\n    #\n    # @example Two rows of reviews, the second running the other way\n    #   <%= magicui_marquee(pause_on_hover: true, label: \"Reviews\") do %>\n    #     <% reviews.each do |review| %><%= render review %><% end %>\n    #   <% end %>\n    #   <%= magicui_marquee(reverse: true, pause_on_hover: true, label: \"More reviews\") do %>\n    #     ...\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :magicui_marquee\n\n      AGENT_RULES = [\n        \"The block is the items, side by side; the marquee repeats them, so they carry no ids and no \" \\\n        \"controls a reader needs (the copies are aria-hidden and inert).\",\n        \"Give label: so the region has a name; keep the pause control, a loop this long needs one.\"\n      ].freeze\n\n      requires_content \"the items that scroll\"\n\n      option :reverse, :boolean, default: false, doc: \"Runs the loop the other way: right, or down when vertical.\"\n      option :pause_on_hover, :boolean, default: false, doc: \"Holds the loop still while the pointer is over it.\"\n      option :vertical, :boolean, default: false, doc: \"Scrolls up (or down with reverse:) in a column.\"\n      option :repeat, :integer, default: 4, doc: \"How many copies of the items make the loop (2 to 6).\"\n      option :duration, :integer, default: 40, doc: \"Seconds for one copy to travel its length.\"\n      option :label, :string, doc: \"The region's accessible name, such as \\\"Reviews\\\".\"\n\n      part \"magicui-marquee\", \"The padded box around the loop, a poetry_marquee (its marquee parts are inside)\",\n           states: { \"data-pause-on-hover\" => \"pause_on_hover: true - hovering holds the loop still\",\n                     \"data-vertical\" => \"vertical: true - the loop is a column\" }\n\n      # Enforces the items block.\n      # @api private\n      def before_render\n        ensure_content!\n      end\n\n      def call\n        element_tag(:div, **root_attributes(root_state)) do\n          render(Poetry::Motion::Marquee::Component.new(**marquee_options).with_content(content))\n        end\n      end\n\n      # The poetry_marquee's options: travel, copies and speed from this\n      # component's options.\n      # @api private\n      def marquee_options\n        { direction: direction, repeat: repeat, duration: duration, label: label, class: css(:marquee) }.compact\n      end\n\n      private\n\n      # The states this root carries for its stylesheet.\n      def root_state\n        { \"data-pause-on-hover\" => (\"\" if pause_on_hover), \"data-vertical\" => (\"\" if vertical) }.compact\n      end\n\n      def direction\n        if vertical then reverse ? :down : :up\n        else reverse ? :right : :left\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_marquee/preview.rb",
+      "target": "app/components/community/magicui_marquee/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMarquee\n    class Preview < Poetry::Core::Preview::Base\n      NAMES = %w[Jack Jill John Jane Jenny James].freeze\n\n      def default = names\n      def reverse = names(reverse: true, pause_on_hover: true)\n      def vertical = names(vertical: true, class: \"h-64\")\n\n      private\n\n      def names(**options)\n        render_component(label: \"Names\", **options) do\n          safe_join(NAMES.map { |name| tag.div(name, class: \"rounded-xl border bg-card px-4 py-2 text-card-foreground\") })\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/magicui_marquee/style.rb",
+      "target": "app/components/community/magicui_marquee/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MagicuiMarquee\n    # Style dictionary for the marquee: the original's padding around the\n    # loop and, standing vertical, a column that fills its parent's height.\n    # The loop, the gap and the pauses are poetry_marquee's; whether a\n    # hover pauses lives in this item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"flex w-full min-w-0 flex-col p-2 data-[vertical]:h-full\"\n      element :marquee, \"min-h-0 flex-1\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap the items: magicui_marquee(label: \"Reviews\") { ... }. reverse: true runs it the other way, vertical: true turns it into a column (give it, or its parent, a height), pause_on_hover: true holds it still under the pointer, repeat: sets how many copies make the loop (4, from 2 to 6) and duration: the seconds per loop (40). It composes poetry_marquee (poetry-motion): the loop is CSS, the copies after the first are aria-hidden and inert, focus inside and the pause control under the loop hold it still, and reduced motion stops it with the first copy showing. Space the items with --marquee-gap (1rem) on the marquee-viewport part. Fade the edges with an absolutely placed bg-linear-to-r from-background over each end, as the demo does.",
+  "css": "/* Adapted from Magic UI's marquee (MIT, Copyright (c) Magic UI),\n   https://github.com/magicuidesign/magicui. The original pauses on\n   hover only when asked (pauseOnHover); poetry_marquee always does.\n   Without pause_on_hover: true, hovering keeps the loop running, while\n   focus inside and the pause control still hold it still. */\n[data-slot=\"magicui-marquee\"]:not([data-pause-on-hover]) [data-slot=\"marquee\"]:not([data-paused]):not(:focus-within):hover [data-slot=\"marquee-track\"] {\n  animation-play-state: running;\n}\n/* The original's copies are as long as their content, so the items sit\n   one gap apart; poetry_marquee stretches each copy to the viewport and\n   spreads short content out. */\n[data-slot=\"magicui-marquee\"] [data-slot=\"marquee\"] > [data-slot=\"marquee-viewport\"] > [data-slot=\"marquee-track\"] {\n  min-width: 0;\n  min-height: 0;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@magicui",
+      "item": "marquee",
+      "url": "https://magicui.design/r/marquee",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI",
+      "notice": "MIT License\n\nCopyright (c) Magic UI\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7a39627b0cee"
+  }
+}
