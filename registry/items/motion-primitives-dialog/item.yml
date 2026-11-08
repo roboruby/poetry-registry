@@ -1,0 +1,55 @@
+name: motion-primitives-dialog
+type: registry:component
+title: Motion dialog
+description: Motion-Primitives' dialog treatment for poetry_dialog, a panel that scales up from 0.9 as it fades in over a blurred backdrop.
+docs: >-
+  Wrap one or more poetry_dialog calls in motion_primitives_dialog. Every
+  dialog inside enters at 0.9 scale and fades in over 200 ms with ease-out,
+  blurs the page behind its backdrop, sets its title and description at the
+  base size and dims its corner X until hover. duration: (ms), scale: (0 to 1)
+  and easing: (any CSS easing) tune the entrance the way the original's
+  transition and variants props do. The dialog itself is Poetry's: trigger,
+  title, description, footer, dismissible: and show_close_button: work as
+  documented there.
+css: |
+  /* Adapted from Motion-Primitives' dialog (MIT, Copyright (c) 2024
+     ibelick), https://github.com/ibelick/motion-primitives. poetry_dialog's
+     panel, through its data-slot seam, inside motion_primitives_dialog. */
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-content"] {
+    --tw-animation-duration: var(--motion-primitives-dialog-duration, 200ms);
+    --tw-ease: var(--motion-primitives-dialog-easing, ease-out);
+    @apply backdrop:backdrop-blur-xs;
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-content"][data-open] {
+    --tw-enter-scale: var(--motion-primitives-dialog-scale, 0.9);
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-content"][data-closed] {
+    --tw-exit-scale: var(--motion-primitives-dialog-scale, 0.9);
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-header"] {
+    @apply gap-1.5 text-left;
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-title"] {
+    @apply text-base font-medium;
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-description"] {
+    @apply text-base;
+  }
+  [data-slot="motion-primitives-dialog"] [data-slot="dialog-close"] {
+    @apply size-auto rounded-xs p-0 opacity-70 transition-opacity hover:bg-transparent hover:opacity-100;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-dialog"] [data-slot="dialog-content"] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="motion-primitives-dialog"] [data-slot="dialog-content"] {
+    animation: none;
+  }
+source:
+  registry: "@motion-primitives"
+  item: dialog
+  url: https://motion-primitives.com/c/dialog.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

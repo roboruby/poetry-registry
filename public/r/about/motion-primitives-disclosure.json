@@ -1,0 +1,83 @@
+{
+  "name": "motion-primitives-disclosure",
+  "type": "registry:component",
+  "title": "Disclosure",
+  "description": "A disclosure whose trigger is your own markup and whose panel grows open and fades in, then shrinks shut and fades out.",
+  "registryDependencies": [
+    "collapsible"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "86cc298a14f1",
+    "javascript": "none",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "disclosure",
+      "url": "https://motion-primitives.com/c/disclosure.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "screenshot": {
+      "path": "screenshots/motion-primitives-disclosure.webp",
+      "width": 1344,
+      "height": 1032
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8 py-6\">\n  <%= motion_primitives_disclosure(class: \"w-full max-w-[330px] rounded-md border px-3\") do |disclosure| %>\n    <% disclosure.with_trigger(class: \"w-full py-2 text-sm\") { \"Show more\" } %>\n    <div class=\"pb-3\">\n      <div class=\"pt-1 font-mono text-sm\">\n        <p>This demo showcases how to use Disclosure.</p>\n        <pre class=\"mt-2 overflow-x-auto rounded-md bg-muted p-2 text-xs\">&lt;Disclosure&gt;\n  &lt;DisclosureTrigger&gt;\n    &lt;button type=\"button\"&gt;Show more&lt;/button&gt;\n  &lt;/DisclosureTrigger&gt;\n  &lt;DisclosureContent&gt;\n    &lt;p&gt;Content&lt;/p&gt;\n  &lt;/DisclosureContent&gt;\n&lt;/Disclosure&gt;</pre>\n      </div>\n    </div>\n  <% end %>\n\n  <div class=\"relative h-[350px] w-full max-w-[300px] shrink-0 overflow-hidden rounded-xl bg-muted\">\n    <div class=\"flex h-full items-start justify-center pt-24 text-muted-foreground\">\n      <%= poetry_icon(name: :camera, class: \"size-16\") %>\n    </div>\n    <div class=\"absolute inset-x-0 bottom-0 rounded-xl bg-card px-4 text-card-foreground shadow-sm\">\n      <%= motion_primitives_disclosure(open: true, content_class: \"duration-200 data-starting-style:translate-y-4 data-ending-style:translate-y-4 data-starting-style:blur-sm data-ending-style:blur-sm\") do |disclosure| %>\n        <% disclosure.with_trigger(class: \"group w-full py-3\") do %>\n          <span class=\"flex w-full items-center justify-between gap-2\">\n            <span class=\"flex flex-col\">\n              <span class=\"text-sm font-medium\">Leica M6</span>\n              <span class=\"text-xs text-muted-foreground\">35mm rangefinder, 1984</span>\n            </span>\n            <%= poetry_icon(name: :plus, class: \"size-4 transition-transform duration-200 group-aria-expanded:rotate-45\") %>\n          </span>\n        <% end %>\n        <div class=\"flex flex-col gap-3 pb-4 text-sm text-muted-foreground\">\n          <p>A fully mechanical body with a bright viewfinder and a light meter that only needs a small battery. Built to be carried every day.</p>\n          <%= poetry_button(size: :sm, variant: :outline, class: \"self-start\") { \"Add to bag\" } %>\n        </div>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_disclosure",
+      "options": [
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes for the panel, merged over the height and opacity animation - e.g. data-starting-style:translate-y-2 for a slide, or duration-200 for a faster transition."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the panel open; the trigger toggles it."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The trigger's content - text or markup - rendered inside a button wired to toggle the panel; class: styles that button.",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "with_trigger { ... } takes your trigger's content (text or markup) and class:; it renders as a full-reset button wired to toggle the panel.",
+        "The content block is the panel; pad it inside (pb-3), never with margins on the panel itself.",
+        "open: server-renders the panel open. Extra entry/exit effects go on content_class: as data-starting-style:/data-ending-style: classes (with the property added to the transition)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_disclosure/component.html.erb",
+      "target": "app/components/community/motion_primitives_disclosure/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/component.rb",
+      "target": "app/components/community/motion_primitives_disclosure/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/preview.rb",
+      "target": "app/components/community/motion_primitives_disclosure/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/style.rb",
+      "target": "app/components/community/motion_primitives_disclosure/style.rb"
+    }
+  ],
+  "docs": "<%= motion_primitives_disclosure(class: \"rounded-md border px-3\") do |d| %> <% d.with_trigger(class: \"w-full py-2 text-sm\") { \"Show more\" } %> ...panel... <% end %>. with_trigger takes the trigger's content and class:, and renders it as a chrome-free button that toggles the panel (aria-expanded, Enter and Space). open: renders it open. The panel is a Poetry Collapsible, so no controller ships with it; extra entry and exit effects (the original's variants) go on content_class: as data-starting-style: and data-ending-style: classes, e.g. \"data-starting-style:-translate-y-2 data-ending-style:-translate-y-2\"."
+}

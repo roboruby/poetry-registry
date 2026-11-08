@@ -1,0 +1,90 @@
+{
+  "name": "motion-primitives-accordion",
+  "type": "registry:component",
+  "title": "Accordion",
+  "description": "An accordion that keeps one section open, lets it close again, and grows each panel open while its content fades or scales in.",
+  "registryDependencies": [
+    "accordion"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bbb539fd4110",
+    "javascript": "none",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "accordion",
+      "url": "https://motion-primitives.com/c/accordion.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-accordion.webp",
+      "width": 1344,
+      "height": 1222
+    },
+    "demo": "<% sections = [\n  [\"getting-started\", \"Getting Started\", \"Discover the fundamental concepts of Motion-Primitives. This section guides you through the installation process and provides an overview of how to integrate these components into your projects.\"],\n  [\"animation-properties\", \"Animation Properties\", \"Dive into the extensive list of properties available for animating elements. Learn how to define and manipulate these properties to bring your UI to life.\"],\n  [\"advanced-usage\", \"Advanced Usage\", \"Learn how to combine multiple components, sequence animations, and tune transitions for more complex interactions.\"],\n  [\"community-and-support\", \"Community and Support\", \"Get engaged with the Motion-Primitives community. Find resources for support, contributions, and sharing your creations.\"]\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-12\">\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Fade (the first section open)</p>\n    <%= motion_primitives_accordion(open: \"getting-started\") do |accordion| %>\n      <% sections.each do |value, title, body| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= body %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Scale (all closed)</p>\n    <%= motion_primitives_accordion(effect: :scale) do |accordion| %>\n      <% sections.first(3).each do |value, title, body| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= body %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "motion_primitives_accordion",
+      "options": [
+        {
+          "name": "effect",
+          "type": "symbol",
+          "variants": [
+            "fade",
+            "scale"
+          ],
+          "default": "fade",
+          "description": "How a panel enters and leaves: :fade (height and opacity) or :scale (height, opacity and scale)."
+        },
+        {
+          "name": "open",
+          "type": null,
+          "description": "The value of the section rendered open on load; none by default."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One section: value: (its open-state key), title: (the trigger's text) and a block of panel content; class: lands on the section.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Items via with_item(value:, title:) { panel content }; value is the open-state key.",
+        "One section is open at a time and its own trigger closes it again; open: names the section rendered open on load.",
+        "effect: :fade grows the height and fades the content in; :scale also scales it up from 70%."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_accordion/component.html.erb",
+      "target": "app/components/community/motion_primitives_accordion/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_accordion/component.rb",
+      "target": "app/components/community/motion_primitives_accordion/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_accordion/preview.rb",
+      "target": "app/components/community/motion_primitives_accordion/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_accordion/style.rb",
+      "target": "app/components/community/motion_primitives_accordion/style.rb"
+    }
+  ],
+  "docs": "Call motion_primitives_accordion and add sections with accordion.with_item(value:, title:) { panel content }. One section is open at a time and its trigger closes it again; open: names the section rendered open on load. effect: :fade (the default) grows the height and fades the content in; effect: :scale also scales it up from 70%. It composes Poetry's accordion, so keyboard roving, the measured height and the region labels are Poetry's, and the dividers, type and padding follow the theme. Reduced motion keeps the states and drops the fade and scale."
+}

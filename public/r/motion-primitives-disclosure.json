@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-disclosure",
+  "type": "registry:component",
+  "title": "Disclosure",
+  "description": "A disclosure whose trigger is your own markup and whose panel grows open and fades in, then shrinks shut and fades out.",
+  "registryDependencies": [
+    "collapsible"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_disclosure/component.html.erb",
+      "target": "app/components/community/motion_primitives_disclosure/component.html.erb",
+      "content": "<%= render(collapsible) do |disclosure| %>\n  <% disclosure.with_trigger(compose: true) do |wiring| %>\n    <%= element_tag(:button, trigger, **trigger_attributes(wiring)) %>\n  <% end %>\n  <%= content %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/component.rb",
+      "target": "app/components/community/motion_primitives_disclosure/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDisclosure\n    # A disclosure whose panel grows open and fades in, and shrinks shut\n    # and fades out. The trigger is your own markup (a line of text, a\n    # card's header) made into a button that toggles the panel, mirrors\n    # aria-expanded and answers Enter and Space. The server renders the\n    # open or closed state; the panel is a Poetry Collapsible, so the\n    # toggle, the measured height and the exit timing are its own. Reduced\n    # motion opens and closes at once.\n    #\n    # Adapted from motion-primitives/disclosure (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives. The React\n    # version is a context provider with Trigger and Content parts on a\n    # motion AnimatePresence; here the root is the provider, with_trigger\n    # is the trigger, the content block is the panel, the expanded and\n    # collapsed variants become data-starting-style / data-ending-style\n    # classes on content_class:, and onOpenChange is the Collapsible's\n    # own state on the root (data-open / data-closed).\n    #\n    # @example A \"Show more\" line over a code sample\n    #   <%= motion_primitives_disclosure(class: \"w-full rounded-md border px-3\") do |disclosure| %>\n    #     <% disclosure.with_trigger(class: \"w-full py-2 text-left text-sm\") { \"Show more\" } %>\n    #     <p class=\"pb-3 text-sm\">The rest of the story.</p>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_disclosure\n\n      AGENT_RULES = [\n        \"with_trigger { ... } takes your trigger's content (text or markup) and class:; it renders as a full-reset \" \\\n        \"button wired to toggle the panel.\",\n        \"The content block is the panel; pad it inside (pb-3), never with margins on the panel itself.\",\n        \"open: server-renders the panel open. Extra entry/exit effects go on content_class: as \" \\\n        \"data-starting-style:/data-ending-style: classes (with the property added to the transition).\"\n      ].freeze\n\n      REQUIRED_SLOTS = { trigger: \"the control that opens and closes the panel\" }.freeze\n\n      renders_one :trigger,\n                  doc: \"The trigger's content - text or markup - rendered inside a button wired to toggle the \" \\\n                       \"panel; class: styles that button.\",\n                  renders: lambda { |**options, &block|\n                    @trigger_class = options[:class]\n                    block ? capture(&block) : \"\"\n                  }\n\n      option :open, :boolean, default: false, doc: \"Server-renders the panel open; the trigger toggles it.\"\n      option :content_class, :string,\n             doc: \"Classes for the panel, merged over the height and opacity animation - e.g. \" \\\n                  \"data-starting-style:translate-y-2 for a slide, or duration-200 for a faster transition.\"\n\n      part \"motion-primitives-disclosure\", \"The root - a Poetry Collapsible\",\n           states: { \"data-open\" => \"the panel is open\", \"data-closed\" => \"the panel is closed\" }\n      part \"motion-primitives-disclosure-trigger\", \"The button around the trigger's content - mirrors aria-expanded\"\n      # The panel keeps the Collapsible's own data-slot, collapsible-content\n      # (data-starting-style / data-ending-style while it opens and closes).\n\n      requires_content \"the disclosed panel body\"\n\n      def before_render\n        raise ArgumentError, \"MotionPrimitivesDisclosure requires with_trigger\" unless trigger?\n\n        ensure_content!\n      end\n\n      private\n\n      def collapsible\n        Poetry::Ui::Collapsible::Component.new(open:, content_class: css(:content, class: content_class),\n                                               **root_attributes.except(\"data-component\"))\n      end\n\n      # The composed wiring arrives with its data nested; its slot name\n      # becomes this item's.\n      def trigger_attributes(wiring)\n        wiring.merge(type: \"button\", class: css(:trigger, class: @trigger_class),\n                     data: wiring.fetch(:data, {}).merge(slot: \"motion-primitives-disclosure-trigger\"))\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/preview.rb",
+      "target": "app/components/community/motion_primitives_disclosure/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDisclosure\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(class: \"w-80 rounded-md border px-3\") do |disclosure|\n          disclosure.with_trigger(class: \"w-full py-2 text-sm\") { \"Show more\" }\n          tag.p(\"This demo showcases how to use Disclosure.\", class: \"pb-3 pt-1 font-mono text-sm\")\n        end\n      end\n\n      def opened\n        render_component(open: true, class: \"w-80 rounded-md border px-3\") do |disclosure|\n          disclosure.with_trigger(class: \"w-full py-2 text-sm\") { \"Show less\" }\n          tag.p(\"Rendered open by the server.\", class: \"pb-3 pt-1 font-mono text-sm\")\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_disclosure/style.rb",
+      "target": "app/components/community/motion_primitives_disclosure/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDisclosure\n    # Style dictionary for the disclosure: a trigger button with no chrome\n    # of its own, and the panel's height and opacity easing together.\n    class Style < Poetry::Core::Style\n      element :trigger, \"block cursor-pointer rounded-sm text-left outline-none \" \\\n                        \"focus-visible:ring-[3px] focus-visible:ring-ring/50\"\n      element :content, \"h-(--collapsible-panel-height) overflow-hidden opacity-100 \" \\\n                        \"transition-[height,opacity,translate,filter] duration-300 ease-out \" \\\n                        \"data-starting-style:h-0 data-starting-style:opacity-0 \" \\\n                        \"data-ending-style:h-0 data-ending-style:opacity-0 motion-reduce:transition-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "<%= motion_primitives_disclosure(class: \"rounded-md border px-3\") do |d| %> <% d.with_trigger(class: \"w-full py-2 text-sm\") { \"Show more\" } %> ...panel... <% end %>. with_trigger takes the trigger's content and class:, and renders it as a chrome-free button that toggles the panel (aria-expanded, Enter and Space). open: renders it open. The panel is a Poetry Collapsible, so no controller ships with it; extra entry and exit effects (the original's variants) go on content_class: as data-starting-style: and data-ending-style: classes, e.g. \"data-starting-style:-translate-y-2 data-ending-style:-translate-y-2\".",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "disclosure",
+      "url": "https://motion-primitives.com/c/disclosure.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "86cc298a14f1"
+  }
+}

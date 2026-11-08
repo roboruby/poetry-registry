@@ -1,0 +1,50 @@
+name: motion-primitives-dock
+type: registry:component
+title: Dock
+description: A macOS-style panel of round icon buttons that swell toward the pointer and show their label above on hover or focus.
+traits:
+  - animated
+docs: >-
+  Call with_item once per control: label: is its accessible name and the text
+  that rises above it on hover or keyboard focus, href: makes it a link
+  (without one it is a button), and the block is its icon, a poetry_icon.
+  magnification: (default 1.5), distance: (150px) and spring: set the swell,
+  which is Poetry's dock motion; animate: false keeps the dock at rest. The
+  dock keeps 3rem above the panel for the swell and the labels, and scrolls
+  sideways when it is wider than its space.
+css: |
+  /* Adapted from Motion-Primitives' dock (MIT, Copyright (c) 2024 ibelick),
+     https://github.com/ibelick/motion-primitives. The label lives inside
+     its item, which Poetry's dock scales by --dock-scale, so it divides
+     its own scale, gap and travel by the same value: the text keeps its
+     size and its 12px gap above the swollen item. It rises 10px and fades
+     in over 200ms, as the original's AnimatePresence did. */
+  [data-slot="motion-primitives-dock-label"] {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    margin-bottom: calc(12px / var(--dock-scale, 1));
+    scale: calc(1 / var(--dock-scale, 1));
+    transform-origin: bottom center;
+    translate: 0 calc(10px / var(--dock-scale, 1));
+    opacity: 0;
+    transition: opacity 200ms ease, translate 200ms ease;
+  }
+  [data-slot="motion-primitives-dock-item"]:is(:hover, :focus-visible) > [data-slot="motion-primitives-dock-label"] {
+    translate: 0 0;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-dock-label"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@motion-primitives"
+  item: dock
+  url: https://motion-primitives.com/c/dock.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

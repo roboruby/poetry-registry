@@ -1,0 +1,69 @@
+name: motion-primitives-accordion
+type: registry:component
+title: Accordion
+description: An accordion that keeps one section open, lets it close again, and grows each panel open while its content fades or scales in.
+traits:
+  - animated
+docs: >-
+  Call motion_primitives_accordion and add sections with
+  accordion.with_item(value:, title:) { panel content }. One section is open
+  at a time and its trigger closes it again; open: names the section rendered
+  open on load. effect: :fade (the default) grows the height and fades the
+  content in; effect: :scale also scales it up from 70%. It composes Poetry's
+  accordion, so keyboard roving, the measured height and the region labels are
+  Poetry's, and the dividers, type and padding follow the theme. Reduced
+  motion keeps the states and drops the fade and scale.
+css: |
+  /* Adapted from Motion-Primitives' accordion (MIT), https://github.com/ibelick/motion-primitives.
+     The panel's height keyframe is Poetry's; the content fades (and scales) beside it only while
+     Poetry's controller marks the panel data-transitioning, so a re-shown panel never replays it. */
+  @keyframes community-motion-primitives-accordion-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes community-motion-primitives-accordion-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes community-motion-primitives-accordion-scale-in {
+    from { opacity: 0; scale: 0.7; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes community-motion-primitives-accordion-scale-out {
+    from { opacity: 1; scale: 1; }
+    to { opacity: 0; scale: 0.7; }
+  }
+  [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"] {
+    animation-duration: 0.2s;
+    animation-timing-function: ease-in-out;
+  }
+  [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
+    animation: community-motion-primitives-accordion-fade-in 0.2s ease-in-out both;
+  }
+  [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
+    animation: community-motion-primitives-accordion-fade-out 0.2s ease-in-out both;
+  }
+  [data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
+    animation-name: community-motion-primitives-accordion-scale-in;
+  }
+  [data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
+    animation-name: community-motion-primitives-accordion-scale-out;
+  }
+  [data-slot="motion-primitives-accordion"] [data-slot="accordion-trigger-icon"] {
+    rotate: 180deg;
+  }
+  [data-slot="motion-primitives-accordion"] [aria-expanded="true"] > [data-slot="accordion-trigger-icon"] {
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"] > * {
+      animation: none !important;
+    }
+  }
+source:
+  registry: "@motion-primitives"
+  item: accordion
+  url: https://motion-primitives.com/c/accordion.json
+  repository: ibelick/motion-primitives
+  license: MIT
+  copyright: Copyright (c) 2024 ibelick

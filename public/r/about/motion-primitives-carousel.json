@@ -1,0 +1,122 @@
+{
+  "name": "motion-primitives-carousel",
+  "type": "registry:component",
+  "title": "Carousel",
+  "description": "A slide carousel whose track springs to each slide, with previous and next buttons beside the frame, dots below and drag to page.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e343c1e67252",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "carousel",
+      "url": "https://motion-primitives.com/c/carousel.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-carousel.webp",
+      "width": 1344,
+      "height": 1861
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-12 px-10 py-6\">\n  <div class=\"relative w-full max-w-xs\">\n    <%= motion_primitives_carousel(label: \"Numbers\") do |carousel| %>\n      <% (1..4).each do |n| %>\n        <% carousel.with_item(classes: \"p-4\") do %>\n          <div class=\"flex aspect-square items-center justify-center border border-border\"><%= n %></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <div class=\"relative w-full max-w-xs\">\n    <%= motion_primitives_carousel(label: \"Numbers, three in view\", always_show_navigation: true, indicator: false) do |carousel| %>\n      <% (1..7).each do |n| %>\n        <% carousel.with_item(classes: \"basis-1/3 pr-2\") do %>\n          <div class=\"flex aspect-square items-center justify-center border border-border\"><%= n %></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <div class=\"relative w-full max-w-xs\">\n    <%= motion_primitives_carousel(label: \"Numbers, starting on the third\", initial_index: 2, always_show_navigation: true) do |carousel| %>\n      <% (1..4).each do |n| %>\n        <% carousel.with_item(classes: \"p-4\") do %>\n          <div class=\"flex aspect-square items-center justify-center rounded-md bg-muted\"><%= n %></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_carousel",
+      "options": [
+        {
+          "name": "always_show_navigation",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the buttons visible; otherwise they fade in on hover and focus."
+        },
+        {
+          "name": "disable_drag",
+          "type": "boolean",
+          "default": false,
+          "description": "Turns off paging by dragging the track."
+        },
+        {
+          "name": "indicator",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders the row of dots below the slides."
+        },
+        {
+          "name": "initial_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The slide shown first, counting from 0."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The carousel region's accessible name (default \"Carousel\")."
+        },
+        {
+          "name": "navigation",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders the previous and next buttons beside the frame."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "Declares one slide. The content block is required; classes: sizes the slide (basis-full default).",
+          "setter_args": {
+            "item": 0
+          },
+          "setter_kwargs": {
+            "item": [
+              "classes"
+            ]
+          },
+          "yieldless": [
+            "item"
+          ],
+          "required_content": {
+            "item": "the slide"
+          }
+        }
+      ],
+      "agent_rules": [
+        "Declare slides with with_item; classes: sizes a slide (basis-full default, basis-1/3 for three in view).",
+        "The buttons sit outside the frame (12.5% each side): leave the carousel gutter room.",
+        "Dragging is a shortcut; the buttons and dots page it too."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_carousel/component.html.erb",
+      "target": "app/components/community/motion_primitives_carousel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_carousel/component.rb",
+      "target": "app/components/community/motion_primitives_carousel/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_carousel/preview.rb",
+      "target": "app/components/community/motion_primitives_carousel/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_carousel/style.rb",
+      "target": "app/components/community/motion_primitives_carousel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_carousel_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_carousel_controller.js"
+    }
+  ],
+  "docs": "Declare slides with with_item: motion_primitives_carousel(label: \"Artwork\", class: \"max-w-xs\") { |c| c.with_item(classes: \"p-4\") { ... } }. classes: sizes a slide (basis-1/3 shows three and steps one at a time). initial_index: picks the first slide; navigation: false and indicator: false drop the buttons and the dots; always_show_navigation: true keeps the buttons in view (otherwise they fade in on hover and focus); disable_drag: true turns off drag paging. The buttons sit 12.5% outside the frame on each side, so leave the carousel gutter room. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_carousel_controller.js that uses poetry-motion's useSpring and useDrag; poetry:add adds it to config/controllers_manifest.json. Set data-community--motion-primitives-carousel-index-value to drive it from outside; each change dispatches community--motion-primitives-carousel:change with { index }. The spring is the --motion-spring-motion-primitives-carousel token (stiffness damping mass), overridable in the theme."
+}

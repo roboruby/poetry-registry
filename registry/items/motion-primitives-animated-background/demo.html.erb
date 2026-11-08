@@ -1,0 +1,41 @@
+<%# motion-primitives's animated-background demos: tabs whose background
+    follows a click, the same tabs following hover, and a grid of cards
+    whose background follows the pointer. The original's zinc greys are the
+    theme's muted tokens here. %>
+<% tabs = %w[Home About Services Contact] %>
+<% tab = "px-2 py-0.5 text-muted-foreground transition-colors duration-300 hover:text-foreground data-[checked=true]:text-foreground" %>
+<% cards = [
+  ["Dialog", "Enhances modal presentations."],
+  ["Popover", "For small interactive overlays."],
+  ["Accordion", "Collapsible sections for more content."],
+  ["Collapsible", "Toggle visibility of hidden content."],
+  ["Drag to Reorder", "Reorder items with drag and drop."],
+  ["Swipe to Delete", "Delete items with swipe gestures."]
+] %>
+<div class="flex w-full min-w-0 flex-col items-center gap-10 py-6">
+  <%= motion_primitives_animated_background(default_value: "Home", class: "flex flex-row gap-1",
+        background_class: "rounded-lg bg-muted") do |row| %>
+    <% tabs.each do |name| %>
+      <% row.with_item(id: name, class: tab) { name } %>
+    <% end %>
+  <% end %>
+
+  <%= motion_primitives_animated_background(hover: true, class: "flex flex-row gap-1",
+        background_class: "rounded-lg bg-muted") do |row| %>
+    <% tabs.each do |name| %>
+      <% row.with_item(id: name, class: tab) { name } %>
+    <% end %>
+  <% end %>
+
+  <%= motion_primitives_animated_background(hover: true, class: "grid w-full max-w-2xl grid-cols-2 p-2 md:grid-cols-3",
+        background_class: "rounded-lg bg-muted") do |grid| %>
+    <% cards.each_with_index do |(title, description), index| %>
+      <% grid.with_item(id: "card-#{index + 1}", as: :div, tabindex: 0, class: "outline-none") do %>
+        <div class="flex select-none flex-col space-y-1 p-4">
+          <h3 class="text-base font-medium text-foreground"><%= title %></h3>
+          <p class="text-base text-muted-foreground"><%= description %></p>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

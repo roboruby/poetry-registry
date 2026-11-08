@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:viewport)) do %>
+    <%= element_tag(:div, **element_attributes(:drag, { "class" => class_names(css(:drag), (css(:grab) if draggable?)) })) do %>
+      <%= element_tag(:div, **content_attributes) do %>
+        <% slides.each_with_index do |slide, position| %>
+          <%= element_tag(:div, capture(&slide.block), **item_attributes(slide, position + 1)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if navigation %>
+    <%= element_tag(:div, **element_attributes(:navigation)) do %>
+      <%= element_tag(:button, **nav_attributes(:previous)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: css(:icon)) %>
+      <% end %>
+      <%= element_tag(:button, **nav_attributes(:next)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:icon)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if indicator %>
+    <%= element_tag(:div, **element_attributes(:indicator)) do %>
+      <div class="<%= css(:dots) %>">
+        <% slides.size.times do |position| %>
+          <%= element_tag(:button, "", **dot_attributes(position)) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

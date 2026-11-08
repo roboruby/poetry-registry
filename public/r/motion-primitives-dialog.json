@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-dialog",
+  "type": "registry:component",
+  "title": "Motion dialog",
+  "description": "Motion-Primitives' dialog treatment for poetry_dialog, a panel that scales up from 0.9 as it fades in over a blurred backdrop.",
+  "registryDependencies": [
+    "dialog"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_dialog/component.rb",
+      "target": "app/components/community/motion_primitives_dialog/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDialog\n    # Motion-Primitives' dialog treatment for poetry_dialog: around any\n    # dialog in its block, the panel scales up from 0.9 while it fades in\n    # (200 ms, ease-out), the backdrop blurs the page behind it, the title\n    # and description read at the base size, and the corner close button\n    # is a quiet X that brightens on hover. Everything else, the native\n    # <dialog>, focus trap, Esc, backdrop dismissal and scroll lock, is\n    # Poetry's own Dialog, composed rather than rebuilt.\n    #\n    # Adapted from Motion-Primitives' dialog (MIT, Copyright (c) 2024\n    # ibelick), https://github.com/ibelick/motion-primitives.\n    #\n    # @example A waitlist dialog\n    #   <%= motion_primitives_dialog do %>\n    #     <%= poetry_dialog do |dialog| %>\n    #       <% dialog.with_trigger { \"Join the waitlist\" } %>\n    #       <% dialog.with_title { \"Join the waitlist\" } %>\n    #       ...\n    #     <% end %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_dialog\n\n      AGENT_RULES = [\n        \"Wrap a poetry_dialog (or several) in the block: the treatment applies to every dialog inside, and the dialog's slots and options stay Poetry's.\",\n        \"duration:, scale: and easing: tune the entrance the way the original's transition and variants props do; leave them for the original's 200 ms ease-out from 0.9.\"\n      ].freeze\n\n      option :duration, :integer, doc: \"The entrance and exit length in milliseconds (200 when unset).\"\n      option :scale, :float, doc: \"The scale the panel grows from, 0 to 1 (0.9 when unset).\"\n      option :easing, :string, doc: \"Any CSS easing for the entrance, such as ease-in-out or a cubic-bezier() (ease-out when unset).\"\n\n      validates :scale, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }, allow_nil: true\n      validates :duration, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true\n\n      part \"motion-primitives-dialog\", \"The scope around the dialogs it treats; the dialogs keep their own data-slot names\"\n\n      def call\n        element_tag(:div, content, **root_attributes(style_attribute))\n      end\n\n      private\n\n      # Only the knobs a caller turned; the item's CSS holds the defaults.\n      def style_attribute\n        vars = {\n          \"--motion-primitives-dialog-duration\" => (duration && \"#{duration}ms\"),\n          \"--motion-primitives-dialog-scale\" => scale,\n          \"--motion-primitives-dialog-easing\" => easing.presence&.gsub(/[;{}<>]/, \"\")\n        }.compact\n        vars.empty? ? {} : { \"style\" => vars.map { |name, value| \"#{name}: #{value}\" }.join(\"; \") }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_dialog/preview.rb",
+      "target": "app/components/community/motion_primitives_dialog/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDialog\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component do\n          render Poetry::Ui::Dialog::Component.new(content_class: \"sm:max-w-md\") do |dialog|\n            dialog.with_trigger { \"Join the waitlist\" }\n            dialog.with_title { \"Join the waitlist\" }\n            dialog.with_description { \"Enter your email address to receive updates when we launch.\" }\n          end\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_dialog/style.rb",
+      "target": "app/components/community/motion_primitives_dialog/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesDialog\n    # The scope is a plain block wrapper: the dialogs inside it are styled\n    # by the item's CSS through their own data-slot names.\n    class Style < Poetry::Core::Style\n      base \"min-w-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Wrap one or more poetry_dialog calls in motion_primitives_dialog. Every dialog inside enters at 0.9 scale and fades in over 200 ms with ease-out, blurs the page behind its backdrop, sets its title and description at the base size and dims its corner X until hover. duration: (ms), scale: (0 to 1) and easing: (any CSS easing) tune the entrance the way the original's transition and variants props do. The dialog itself is Poetry's: trigger, title, description, footer, dismissible: and show_close_button: work as documented there.",
+  "css": "/* Adapted from Motion-Primitives' dialog (MIT, Copyright (c) 2024\n   ibelick), https://github.com/ibelick/motion-primitives. poetry_dialog's\n   panel, through its data-slot seam, inside motion_primitives_dialog. */\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-content\"] {\n  --tw-animation-duration: var(--motion-primitives-dialog-duration, 200ms);\n  --tw-ease: var(--motion-primitives-dialog-easing, ease-out);\n  @apply backdrop:backdrop-blur-xs;\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-content\"][data-open] {\n  --tw-enter-scale: var(--motion-primitives-dialog-scale, 0.9);\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-content\"][data-closed] {\n  --tw-exit-scale: var(--motion-primitives-dialog-scale, 0.9);\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-header\"] {\n  @apply gap-1.5 text-left;\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-title\"] {\n  @apply text-base font-medium;\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-description\"] {\n  @apply text-base;\n}\n[data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-close\"] {\n  @apply size-auto rounded-xs p-0 opacity-70 transition-opacity hover:bg-transparent hover:opacity-100;\n}\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-content\"] {\n    animation: none;\n  }\n}\n:root[data-motion=\"reduce\"] [data-slot=\"motion-primitives-dialog\"] [data-slot=\"dialog-content\"] {\n  animation: none;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "dialog",
+      "url": "https://motion-primitives.com/c/dialog.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "83513c4585de"
+  }
+}

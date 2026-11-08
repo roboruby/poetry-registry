@@ -1,0 +1,96 @@
+{
+  "name": "motion-primitives-cursor",
+  "type": "registry:component",
+  "title": "Cursor",
+  "description": "A custom cursor that replaces the system one with any content, page-wide or over one element, following the mouse exactly or on a spring.",
+  "registryDependencies": [
+    "card",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "70d39b9e35b5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "cursor",
+      "url": "https://motion-primitives.com/c/cursor.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-cursor.webp",
+      "width": 1344,
+      "height": 664
+    },
+    "demo": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-3\">\n  <div class=\"relative min-w-0\">\n    <%= poetry_card(class: \"h-full\") do |card| %>\n      <% card.with_title { \"Basic\" } %>\n      <% card.with_description { \"An arrow that follows the mouse exactly.\" } %>\n      <div class=\"flex h-32 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground\">Move the mouse here</div>\n    <% end %>\n    <%= motion_primitives_cursor(attach_to_parent: true) do %>\n      <%= poetry_icon(name: :\"mouse-pointer-2\", class: \"size-6 fill-current text-chart-2\") %>\n    <% end %>\n  </div>\n  <div class=\"relative min-w-0\">\n    <%= poetry_card(class: \"h-full\") do |card| %>\n      <% card.with_title { \"With spring\" } %>\n      <% card.with_description { \"A frosted bubble trails the mouse and scales in and out.\" } %>\n      <div class=\"flex h-32 items-center justify-center rounded-md bg-gradient-to-br from-chart-1 to-chart-4 text-sm text-background\">Hover the gallery</div>\n    <% end %>\n    <%= motion_primitives_cursor(attach_to_parent: true, spring: :gentle, presence: :scale) do %>\n      <div class=\"flex size-12 items-center justify-center rounded-full bg-foreground/40 text-background backdrop-blur-md\">\n        <%= poetry_icon(name: :plus, class: \"size-5\") %>\n      </div>\n    <% end %>\n  </div>\n  <div class=\"relative min-w-0\">\n    <%= poetry_card(class: \"h-full\") do |card| %>\n      <% card.with_title { \"Label\" } %>\n      <% card.with_description { \"A pill that fades in and springs after the mouse.\" } %>\n      <div class=\"flex h-32 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground\">Open the case study</div>\n    <% end %>\n    <%= motion_primitives_cursor(attach_to_parent: true, spring: :snappy, presence: :fade) do %>\n      <span class=\"inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground shadow-md\">\n        View <%= poetry_icon(name: :\"arrow-up-right\", class: \"size-4\") %>\n      </span>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "motion_primitives_cursor",
+      "options": [
+        {
+          "name": "attach_to_parent",
+          "type": "boolean",
+          "default": false,
+          "description": "Covers only the parent element, showing while the mouse is over it."
+        },
+        {
+          "name": "presence",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "fade",
+            "scale"
+          ],
+          "default": "none",
+          "description": "How the content appears and leaves: none, fade or scale."
+        },
+        {
+          "name": "spring",
+          "type": "symbol",
+          "variants": [
+            "gentle",
+            "snappy",
+            "bouncy"
+          ],
+          "description": "Trails the mouse on a spring (gentle, snappy or bouncy); unset follows it exactly."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Give it a content block: the cursor is whatever the block holds.",
+        "With attach_to_parent: true, place it as a child of the element it covers; without it, render it once per page.",
+        "The cursor is decoration (aria-hidden): never put information or controls in it.",
+        "Listen for community--motion-primitives-cursor:move (detail x, y) where the original passed onPositionChange."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_cursor/component.html.erb",
+      "target": "app/components/community/motion_primitives_cursor/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_cursor/component.rb",
+      "target": "app/components/community/motion_primitives_cursor/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_cursor/preview.rb",
+      "target": "app/components/community/motion_primitives_cursor/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_cursor/style.rb",
+      "target": "app/components/community/motion_primitives_cursor/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_cursor_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_cursor_controller.js"
+    }
+  ],
+  "docs": "The content block is the cursor: <%= motion_primitives_cursor { poetry_icon(name: :\"mouse-pointer-2\") } %> once per page replaces the cursor everywhere. attach_to_parent: true limits it to its parent element (render it as that element's last child): it shows while the mouse is over the parent and hides when it leaves. spring: :gentle, :snappy or :bouncy makes it trail the mouse; unset, it follows exactly. presence: :fade or :scale animates the content in and out (the original's variants). Each move dispatches community--motion-primitives-cursor:move with detail { x, y } (the original's onPositionChange): data-action=\"community--motion-primitives-cursor:move->yours#track\". Touch screens and coarse pointers keep their own cursor. Includes a Stimulus controller at app/javascript/controllers/community/motion_primitives_cursor_controller.js that uses poetry-motion's useSpring; poetry:add adds it to config/controllers_manifest.json."
+}

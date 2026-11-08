@@ -1,0 +1,118 @@
+{
+  "name": "motion-primitives-animated-group",
+  "type": "registry:component",
+  "title": "Animated group",
+  "description": "A group whose items enter one after another with a preset effect (fade, slide, scale, blur, zoom, flip, bounce, rotate or swing).",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "75422dbeef94",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "animated-group",
+      "url": "https://motion-primitives.com/c/animated-group.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/motion-primitives-animated-group.webp",
+      "width": 1344,
+      "height": 1460
+    },
+    "demo": "<div class=\"w-full min-w-0 space-y-8\">\n  <% { slide: \"Slide\", bounce: \"Bounce\", \"blur-slide\": \"Blur slide\", zoom: \"Zoom\" }.each do |preset, label| %>\n    <div class=\"space-y-3\">\n      <p class=\"text-sm font-medium text-muted-foreground\"><%= label %></p>\n      <%= motion_primitives_animated_group(preset: preset, class: \"grid grid-cols-3 gap-3\") do |group| %>\n        <% %w[Design Build Ship].each_with_index do |title, i| %>\n          <% group.with_item do %>\n            <div class=\"rounded-lg border bg-card p-4 text-card-foreground\">\n              <p class=\"text-sm font-semibold\"><%= title %></p>\n              <p class=\"mt-1 text-xs text-muted-foreground\">Step <%= i + 1 %></p>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  <% end %>\n  <%= motion_primitives_animated_group(preset: :fade, as: :ul, item_as: :li, class: \"w-full space-y-2\") do |group| %>\n    <% [\"Install the gem\", \"Add the group\", \"Pick a preset\"].each do |text| %>\n      <% group.with_item { tag.span(text, class: \"block rounded-md border px-3 py-2 text-sm\") } %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "motion_primitives_animated_group",
+      "options": [
+        {
+          "name": "as",
+          "type": "symbol",
+          "variants": [
+            "div",
+            "ul",
+            "ol",
+            "section",
+            "nav",
+            "span"
+          ],
+          "default": "div",
+          "description": "The element the group renders as."
+        },
+        {
+          "name": "item_as",
+          "type": "symbol",
+          "variants": [
+            "div",
+            "li",
+            "section",
+            "article",
+            "span"
+          ],
+          "default": "div",
+          "description": "The element each item renders as; li inside a ul or ol."
+        },
+        {
+          "name": "preset",
+          "type": "symbol",
+          "default": "fade",
+          "description": "The effect each item plays: fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate or swing."
+        },
+        {
+          "name": "step",
+          "type": "float",
+          "default": 0.1,
+          "description": "Seconds between one item's start and the next."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One animated child of the group, as the block.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ],
+          "required_content": {
+            "item": "the animated content"
+          }
+        }
+      ],
+      "agent_rules": [
+        "Each with_item block is one animated child; a group of cards, list rows or logos is the use. The group is the finished state, so it reads right without JavaScript.",
+        "preset: picks the effect (fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate, swing); step: is the seconds between items. Use as: :ul with item_as: :li for a list."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_animated_group/component.html.erb",
+      "target": "app/components/community/motion_primitives_animated_group/component.html.erb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_animated_group/component.rb",
+      "target": "app/components/community/motion_primitives_animated_group/component.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_animated_group/preview.rb",
+      "target": "app/components/community/motion_primitives_animated_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/motion_primitives_animated_group/style.rb",
+      "target": "app/components/community/motion_primitives_animated_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_animated_group_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_animated_group_controller.js"
+    }
+  ],
+  "docs": "Wrap each child in with_item and pick a preset:. The items are rendered in place, and a controller (app/javascript/controllers/community/motion_primitives_animated_group_controller.js, added to config/controllers_manifest.json by poetry:add) staggers them in when the group connects. Reduced motion leaves the items where they are."
+}

@@ -1,0 +1,48 @@
+/* motion-primitives-accordion - installed by bin/rails g poetry:add */
+/* Adapted from Motion-Primitives' accordion (MIT), https://github.com/ibelick/motion-primitives.
+   The panel's height keyframe is Poetry's; the content fades (and scales) beside it only while
+   Poetry's controller marks the panel data-transitioning, so a re-shown panel never replays it. */
+@keyframes community-motion-primitives-accordion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes community-motion-primitives-accordion-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes community-motion-primitives-accordion-scale-in {
+  from { opacity: 0; scale: 0.7; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes community-motion-primitives-accordion-scale-out {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0.7; }
+}
+[data-slot="motion-primitives-accordion"] [data-slot="accordion-content"] {
+  animation-duration: 0.2s;
+  animation-timing-function: ease-in-out;
+}
+[data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
+  animation: community-motion-primitives-accordion-fade-in 0.2s ease-in-out both;
+}
+[data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
+  animation: community-motion-primitives-accordion-fade-out 0.2s ease-in-out both;
+}
+[data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
+  animation-name: community-motion-primitives-accordion-scale-in;
+}
+[data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
+  animation-name: community-motion-primitives-accordion-scale-out;
+}
+[data-slot="motion-primitives-accordion"] [data-slot="accordion-trigger-icon"] {
+  rotate: 180deg;
+}
+[data-slot="motion-primitives-accordion"] [aria-expanded="true"] > [data-slot="accordion-trigger-icon"] {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"] > * {
+    animation: none !important;
+  }
+}
+

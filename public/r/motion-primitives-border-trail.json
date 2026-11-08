@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-primitives-border-trail",
+  "type": "registry:component",
+  "title": "Border trail",
+  "description": "A small block of color that circles the border of its container.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/motion_primitives_border_trail/component.html.erb",
+      "target": "app/components/community/motion_primitives_border_trail/component.html.erb",
+      "content": "<%= element_tag(:div, \"\", **root_attributes(\"aria-hidden\" => \"true\")) do %>\n  <%= element_tag(:div, \"\", \"data-slot\" => \"motion-primitives-border-trail-dot\", \"class\" => css(:dot), \"style\" => dot_style) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_border_trail/component.rb",
+      "target": "app/components/community/motion_primitives_border_trail/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesBorderTrail\n    # A small block of color that circles the border of its container. A\n    # masked overlay shows only the border ring; a square rides a CSS\n    # offset-path around it. Decorative and inert to pointers.\n    #\n    # Adapted from @motion-primitives/border-trail (MIT),\n    # https://github.com/ibelick/motion-primitives.\n    #\n    # @example Inside a rounded card\n    #   <div class=\"relative rounded-xl border\"><%= motion_primitives_border_trail(size: 80) %></div>\n    class Component < Poetry::Core::Component\n      helper :motion_primitives_border_trail\n\n      AGENT_RULES = [\n        \"Place inside a relatively positioned container with rounded corners; the trail follows the container's radius.\",\n        \"size: is the trail's width in px, duration: is seconds per lap, color: is any CSS color.\"\n      ].freeze\n\n      option :size, :integer, default: 60, doc: \"Trail size in px.\"\n      option :duration, :float, default: 5, doc: \"Seconds per lap.\"\n      option :color, :string, default: \"var(--muted-foreground)\", doc: \"Trail color, any CSS color.\"\n\n      part \"motion-primitives-border-trail\", \"The masked ring overlay\"\n      part \"motion-primitives-border-trail-dot\", \"The traveling block\"\n\n      private\n\n      def dot_style\n        \"width: #{size}px; offset-path: rect(0 auto auto 0 round #{size}px); \" \\\n          \"--trail-color: #{color}; --trail-duration: #{duration}s\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_border_trail/preview.rb",
+      "target": "app/components/community/motion_primitives_border_trail/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesBorderTrail\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(size: 60)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/motion_primitives_border_trail/style.rb",
+      "target": "app/components/community/motion_primitives_border_trail/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module MotionPrimitivesBorderTrail\n    # Style dictionary: the masked border ring and the traveling block.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent mask-[linear-gradient(transparent,transparent),linear-gradient(#000,#000)] mask-intersect [mask-clip:padding-box,border-box]\"\n\n      element :dot, \"community-motion-primitives-border-trail-dot absolute aspect-square bg-(--trail-color)\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it inside a relatively positioned container with rounded corners; it fills the container and follows its radius. Options: size: (px, default 60), duration: (seconds per lap, default 5), color: (any CSS color, default the theme's muted foreground). The trail holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from Motion-Primitives' border-trail (MIT),\n   https://github.com/ibelick/motion-primitives. */\n@keyframes community-motion-primitives-border-trail-travel {\n  from { offset-distance: 0%; }\n  to { offset-distance: 100%; }\n}\n.community-motion-primitives-border-trail-dot {\n  animation: community-motion-primitives-border-trail-travel var(--trail-duration) linear infinite;\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-motion-primitives-border-trail-dot { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@motion-primitives",
+      "item": "border-trail",
+      "url": "https://motion-primitives.com/c/border-trail.json",
+      "repository": "https://github.com/ibelick/motion-primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024 ibelick",
+      "notice": "MIT License\n\nCopyright (c) 2024 ibelick\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "048d6aa9066e"
+  }
+}
