@@ -1,0 +1,113 @@
+{
+  "name": "magicui-orbiting-circles",
+  "type": "registry:component",
+  "title": "Orbiting circles",
+  "description": "Icons or avatars that circle a shared center on a faint ring, in a CSS loop.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "79e067234b82",
+    "javascript": "none",
+    "source": {
+      "registry": "@magicui",
+      "item": "orbiting-circles",
+      "url": "https://magicui.design/r/orbiting-circles",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-orbiting-circles.webp",
+      "width": 1344,
+      "height": 1688
+    },
+    "demo": "<div class=\"flex w-full flex-col gap-10\">\n  <div class=\"w-full overflow-x-auto\">\n    <div class=\"relative flex h-125 w-full min-w-96 flex-col items-center justify-center overflow-hidden\">\n      <%= magicui_orbiting_circles(icon_size: 40) do |orbit| %>\n        <% orbit.with_item { poetry_icon(name: :\"message-circle\", class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :\"notebook-pen\", class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :sparkles, class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :\"hard-drive\", class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :\"message-circle\", class: \"size-full\") } %>\n      <% end %>\n      <%= magicui_orbiting_circles(icon_size: 30, radius: 100, reverse: true, speed: 2) do |orbit| %>\n        <% orbit.with_item { poetry_icon(name: :\"message-circle\", class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :\"notebook-pen\", class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :sparkles, class: \"size-full\") } %>\n        <% orbit.with_item { poetry_icon(name: :\"hard-drive\", class: \"size-full\") } %>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"relative flex h-64 w-full items-center justify-center overflow-hidden\">\n    <span class=\"flex size-14 items-center justify-center rounded-full border bg-card text-card-foreground shadow-sm\">\n      <%= poetry_icon(name: :layers, label: \"Workspace\") %>\n    </span>\n    <%= magicui_orbiting_circles(radius: 88, icon_size: 32, duration: 30, path: false) do |orbit| %>\n      <% orbit.with_item { poetry_avatar(label: \"Ada Lovelace\") { \"AL\" } } %>\n      <% orbit.with_item { poetry_avatar(label: \"Grace Hopper\") { \"GH\" } } %>\n      <% orbit.with_item { poetry_avatar(label: \"Alan Turing\") { \"AT\" } } %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "magicui_orbiting_circles",
+      "options": [
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 20,
+          "description": "Seconds for one lap at speed 1."
+        },
+        {
+          "name": "icon_size",
+          "type": "integer",
+          "default": 30,
+          "description": "Each item's width and height in pixels."
+        },
+        {
+          "name": "path",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the faint ring the items travel on."
+        },
+        {
+          "name": "radius",
+          "type": "integer",
+          "default": 160,
+          "description": "The ring's radius in pixels."
+        },
+        {
+          "name": "reverse",
+          "type": "boolean",
+          "default": false,
+          "description": "Travels counterclockwise."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "default": 1,
+          "description": "Divides the duration: 2 makes the lap twice as fast."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One traveller on the ring: an icon, a logo or an avatar, as the block. Items space evenly around the ring in the order they are declared.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ],
+          "required_content": {
+            "item": "the orbiting content"
+          }
+        }
+      ],
+      "agent_rules": [
+        "Render it inside a positioned container that sets the height (relative flex items-center justify-center, overflow-hidden when the ring is wider than the space); class: \"relative h-96\" gives one orbit its own stage.",
+        "Each with_item block is one traveller sized by icon_size:; keep the items decorative, or give each its own accessible name, since they never stop moving except under reduced motion."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_orbiting_circles/component.html.erb",
+      "target": "app/components/community/magicui_orbiting_circles/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_orbiting_circles/component.rb",
+      "target": "app/components/community/magicui_orbiting_circles/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_orbiting_circles/preview.rb",
+      "target": "app/components/community/magicui_orbiting_circles/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_orbiting_circles/style.rb",
+      "target": "app/components/community/magicui_orbiting_circles/style.rb"
+    }
+  ],
+  "docs": "Render it inside a positioned container that sets the height, such as relative flex h-125 items-center justify-center overflow-hidden: the root covers that container and centers the ring on it, so several orbits in one container stack into concentric rings. Each with_item block is one traveller, spaced evenly around the ring in the order declared; radius:, icon_size:, duration:, speed:, reverse: and path: shape the orbit. On its own, class: \"relative h-96\" gives one orbit its own stage. The loop is a CSS keyframe from this item's stylesheet, and every item holds still at its starting place for visitors who ask for reduced motion."
+}

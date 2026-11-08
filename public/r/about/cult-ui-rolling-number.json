@@ -1,0 +1,102 @@
+{
+  "name": "cult-ui-rolling-number",
+  "type": "registry:component",
+  "title": "Rolling number",
+  "description": "A number that rolls to each new value on a spring, with its own mass, stiffness, damping, precision and format.",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "e1d39747862a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "rolling-number",
+      "url": "https://cult-ui.com/r/rolling-number.json",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-rolling-number.webp",
+      "width": 1344,
+      "height": 896
+    },
+    "demo": "<div class=\"mx-auto flex w-full max-w-xl flex-col gap-2 py-6\">\n  <%= poetry_card(title_tag: :h2) do |card| %>\n    <% card.with_title { \"Custom spring properties\" } %>\n    <% card.with_description { \"Mass 1, stiffness 100, damping 40\" } %>\n    <div class=\"min-w-36 text-6xl font-bold\">\n      <%= cult_ui_rolling_number(value: 1000, mass: 1, stiffness: 100, damping: 40) %>\n    </div>\n  <% end %>\n  <div class=\"flex flex-col gap-2 sm:flex-row\">\n    <%= poetry_card(title_tag: :h2, class: \"flex-1\") do |card| %>\n      <% card.with_title { \"Precision\" } %>\n      <div class=\"min-w-20 text-2xl font-bold\">\n        <%= cult_ui_rolling_number(value: 14.5678, precision: 2) %>\n      </div>\n    <% end %>\n    <%= poetry_card(title_tag: :h2, class: \"flex-1\") do |card| %>\n      <% card.with_title { \"Format\" } %>\n      <div class=\"min-w-30 text-2xl font-bold\">\n        <%= cult_ui_rolling_number(value: 10, format: { style: \"currency\", currency: \"USD\" }) %>\n      </div>\n    <% end %>\n    <%= poetry_card(title_tag: :h2, class: \"flex-1\") do |card| %>\n      <% card.with_title { \"Callbacks\" } %>\n      <% card.with_description { \"Dispatches start and complete\" } %>\n      <div class=\"min-w-12 text-2xl font-bold\">\n        <%= cult_ui_rolling_number(value: 10) %>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_rolling_number",
+      "options": [
+        {
+          "name": "damping",
+          "type": "float",
+          "default": 15,
+          "description": "The spring's damping: more settles with less overshoot."
+        },
+        {
+          "name": "format",
+          "type": null,
+          "description": "Intl.NumberFormat options, camelCase keys: style (decimal, currency, percent), currency, minimumFractionDigits, maximumFractionDigits."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "description": "The locale the number is formatted for; the request's when blank."
+        },
+        {
+          "name": "mass",
+          "type": "float",
+          "default": 0.8,
+          "description": "The spring's mass: a heavier number rolls slower and swings further."
+        },
+        {
+          "name": "precision",
+          "type": "integer",
+          "default": 0,
+          "description": "The decimal places the number rounds to, rolling and at rest."
+        },
+        {
+          "name": "stiffness",
+          "type": "float",
+          "default": 75,
+          "description": "The spring's stiffness: a stiffer number rolls faster."
+        },
+        {
+          "name": "value",
+          "type": "float",
+          "required": true,
+          "description": "The number."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the real number, rendered by the server. Change it with a Turbo morph (turbo_stream.replace with method: :morph, or a morphing refresh) and it rolls there; a plain replace starts a new number.",
+        "format: takes Intl.NumberFormat options (style decimal, currency or percent; currency; minimumFractionDigits; maximumFractionDigits), and the server formats the same number the browser rolls to."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_rolling_number/component.rb",
+      "target": "app/components/community/cult_ui_rolling_number/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_rolling_number/preview.rb",
+      "target": "app/components/community/cult_ui_rolling_number/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_rolling_number/style.rb",
+      "target": "app/components/community/cult_ui_rolling_number/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_rolling_number_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_rolling_number_controller.js"
+    }
+  ],
+  "docs": "Render it with value: and it shows the number, formatted on the server. When the value changes through a Turbo morph (turbo_stream.replace with method: :morph, or a morphing page refresh) or a script setting data-community--cult-ui-rolling-number-value-value, the digits spring from the figure they show to the new one; a plain replace starts a new number at its value. mass:, stiffness: and damping: shape the spring, precision: rounds the digits, and format: takes Intl.NumberFormat options (style decimal, currency or percent; currency; minimumFractionDigits; maximumFractionDigits). Each roll dispatches community--cult-ui-rolling-number:start and :complete. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_rolling_number_controller.js that springs through poetry-motion's engine; reduced motion shows the new number at once."
+}

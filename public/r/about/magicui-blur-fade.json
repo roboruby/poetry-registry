@@ -1,0 +1,112 @@
+{
+  "name": "magicui-blur-fade",
+  "type": "registry:component",
+  "title": "Blur fade",
+  "description": "Content that fades in from a blur and a small offset, when the page loads or when it scrolls into view.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e5e6bdf96ef2",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@magicui",
+      "item": "blur-fade",
+      "url": "https://magicui.design/r/blur-fade",
+      "repository": "https://github.com/magicuidesign/magicui",
+      "license": "MIT",
+      "copyright": "Copyright (c) Magic UI"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/magicui-blur-fade.webp",
+      "width": 1344,
+      "height": 1739
+    },
+    "demo": "<div class=\"mx-auto flex w-full max-w-lg flex-col gap-12\">\n  <section id=\"photos\" class=\"columns-2 gap-4 sm:columns-3\">\n    <% 9.times do |index| %>\n      <% width, height = index.even? ? [800, 600] : [600, 800] %>\n      <%= magicui_blur_fade(delay: 0.25 + index * 0.05, in_view: true) do %>\n        <%= tag.img(src: \"https://picsum.photos/seed/#{index + 1}/#{width}/#{height}\", width:, height:,\n                    alt: \"Random stock image #{index + 1}\", class: \"mb-4 size-full rounded-lg object-contain\") %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section id=\"header\">\n    <%= magicui_blur_fade(delay: 0.25, in_view: true) do %>\n      <h2 class=\"text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none\">Hello World 👋</h2>\n    <% end %>\n    <%= magicui_blur_fade(delay: 0.5, in_view: true) do %>\n      <span class=\"text-xl tracking-tighter text-pretty sm:text-3xl xl:text-4xl/none\">Nice to meet you</span>\n    <% end %>\n  </section>\n\n  <section id=\"directions\" class=\"grid grid-cols-4 gap-2\">\n    <% %i[down up right left].each_with_index do |direction, index| %>\n      <%= magicui_blur_fade(direction:, offset: 16, delay: index * 0.1, class: \"rounded-lg border bg-card px-2 py-3 text-center text-card-foreground\") do %>\n        <%= direction.to_s.capitalize %>\n      <% end %>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "magicui_blur_fade",
+      "options": [
+        {
+          "name": "blur",
+          "type": "string",
+          "default": "6px",
+          "description": "How blurred it starts, a CSS length."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "default": 0.0,
+          "description": "Seconds to wait before it starts (after the original's 40 ms)."
+        },
+        {
+          "name": "direction",
+          "type": "symbol",
+          "variants": [
+            "up",
+            "down",
+            "left",
+            "right"
+          ],
+          "default": "down",
+          "description": "Which way it moves: up, down, left or right."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 0.4,
+          "description": "How long the fade takes, in seconds."
+        },
+        {
+          "name": "in_view",
+          "type": "boolean",
+          "default": false,
+          "description": "Waits until the content scrolls into view, once."
+        },
+        {
+          "name": "in_view_margin",
+          "type": "string",
+          "default": "-50px",
+          "description": "The viewport margin for in_view, in px or %; negative waits until it is further in."
+        },
+        {
+          "name": "offset",
+          "type": "float",
+          "default": 6.0,
+          "description": "How far the content travels, in pixels."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "An entrance for content that is already on the page: it never hides anything for good, and the content reads the same without it.",
+        "Stagger a list by raising delay: per item (0.05 s steps); keep the total under a second."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/magicui_blur_fade/component.html.erb",
+      "target": "app/components/community/magicui_blur_fade/component.html.erb"
+    },
+    {
+      "path": "app/components/community/magicui_blur_fade/component.rb",
+      "target": "app/components/community/magicui_blur_fade/component.rb"
+    },
+    {
+      "path": "app/components/community/magicui_blur_fade/preview.rb",
+      "target": "app/components/community/magicui_blur_fade/preview.rb"
+    },
+    {
+      "path": "app/components/community/magicui_blur_fade/style.rb",
+      "target": "app/components/community/magicui_blur_fade/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_blur_fade_controller.js",
+      "target": "app/javascript/controllers/community/magicui_blur_fade_controller.js"
+    }
+  ],
+  "docs": "Wrap any content: magicui_blur_fade(delay: 0.25) { ... }. The fade is a CSS animation from this item's stylesheet that ends at the content's own style, so the page reads right without JavaScript, and it holds still for visitors who ask for reduced motion. With in_view: true a Stimulus controller (app/javascript/controllers/community/magicui_blur_fade_controller.js) holds a fade that starts off screen until it comes within in_view_margin of the viewport; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Stagger a list by raising delay: per item."
+}

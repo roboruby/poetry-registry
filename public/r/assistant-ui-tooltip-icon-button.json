@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-tooltip-icon-button",
+  "type": "registry:component",
+  "title": "Tooltip icon button",
+  "description": "A small ghost icon button whose name shows in a tooltip, opening at once on hover or keyboard focus.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_tooltip_icon_button/component.rb",
+      "target": "app/components/community/assistant_ui_tooltip_icon_button/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiTooltipIconButton\n    # A small ghost icon button that names itself in a tooltip. The\n    # tooltip's text is the button's accessible name and the bubble that\n    # opens at once on hover and on keyboard focus, below the button\n    # unless side: says otherwise; the button presses in a little while\n    # held. Chat surfaces use it for copy, retry, edit, the branch arrows,\n    # attach and send.\n    #\n    # Adapted from assistant-ui's tooltip-icon-button (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A copy action under a reply\n    #   <%= assistant_ui_tooltip_icon_button(tooltip: \"Copy\", data: { action: \"clipboard#copy\" }) do %>\n    #     <%= poetry_icon(name: :copy) %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_tooltip_icon_button\n\n      SIDES = %i[top right bottom left].freeze\n\n      AGENT_RULES = [\n        \"tooltip: is the action's short name (Copy, Refresh, Send message): it names the button and fills the bubble.\",\n        \"The block is the icon alone, a poetry_icon. class:, data and aria attributes land on the button, \" \\\n        \"and a data-action there joins the tooltip's own wiring.\"\n      ].freeze\n\n      requires_content \"the icon, such as a poetry_icon\"\n\n      option :tooltip, :string, required: true, doc: \"The action's name: the button's accessible name and the bubble's text.\"\n      option :side, :symbol, default: :bottom, doc: \"Where the bubble opens: top, right, bottom or left.\"\n      option :variant, :symbol, default: :ghost, doc: \"The Button variant.\"\n      option :type, :symbol, default: :button, doc: \"The native button type: button, submit or reset.\"\n      option :disabled, :boolean, default: false, doc: \"Disables the button.\"\n      option :href, :string, doc: \"A link target; the button renders as a link.\"\n\n      validates :side, inclusion: { in: SIDES }\n\n      part \"assistant-ui-tooltip-icon-button\", \"The tooltip's root around the button and its bubble, with no box of its own\"\n\n      # Raises without an icon.\n      # @api private\n      def before_render\n        ensure_content!\n      end\n\n      # The Poetry tooltip, opening without delay, around a Poetry button.\n      # @api private\n      def call\n        icon = content\n        render(Poetry::Ui::Tooltip::Component.new(**tooltip_options)) do |tip|\n          tip.with_trigger(compose: true) do |wiring|\n            render(Poetry::Ui::Button::Component.new(**button_options(wiring))) { icon }\n          end\n          tooltip\n        end\n      end\n\n      private\n\n      # The tooltip root wears this component's name; delay 0 as the\n      # original's own provider sets it, whatever provider is around.\n      def tooltip_options\n        options = { side:, delay_duration: 0, identity: self.class.component_title,\n                    class: css(:tooltip), data: { slot: root_slot } }\n        stable_key ? options.merge(key: stable_key) : options\n      end\n\n      # The caller's attributes first, the tooltip's wiring over them: its\n      # trigger id and slot stay, and Stimulus tokens concatenate.\n      def button_options(wiring)\n        { variant:, size: :icon, type:, disabled:, href:, label: tooltip }.compact\n          .merge(Poetry::Core::HTML::Attributes.merged(html_attributes, wiring).symbolize_keys)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_tooltip_icon_button/preview.rb",
+      "target": "app/components/community/assistant_ui_tooltip_icon_button/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiTooltipIconButton\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(tooltip: \"Copy\") { embed(Poetry::Ui::Icon::Component.new(name: :copy)) }\n      end\n\n      def side_top\n        render_component(tooltip: \"Add attachment\", side: :top) { embed(Poetry::Ui::Icon::Component.new(name: :paperclip)) }\n      end\n\n      def send_button\n        render_component(tooltip: \"Send message\", variant: :default, class: \"size-8 rounded-full\") do\n          embed(Poetry::Ui::Icon::Component.new(name: :\"arrow-up\"))\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_tooltip_icon_button/style.rb",
+      "target": "app/components/community/assistant_ui_tooltip_icon_button/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiTooltipIconButton\n    # Style dictionary: the button at 24px with 4px of padding round a\n    # 16px icon, pressing in while held (not under reduced motion), and\n    # the tooltip's wrapper out of the layout so the button sits in its\n    # parent's row like a lone button.\n    class Style < Poetry::Core::Style\n      base \"size-6 p-1 motion-safe:active:scale-90\"\n\n      element :tooltip, \"contents\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Give tooltip: the action's name and the block the icon: assistant_ui_tooltip_icon_button(tooltip: \"Copy\") { poetry_icon(name: :copy) }. The name is the button's accessible name and the bubble's text; side: places the bubble (bottom by default) and it opens without delay, whatever poetry_tooltip_provider is around. variant:, type:, disabled: and href: reach the Poetry Button; class:, data and aria attributes land on the button, and a data-action there joins the tooltip's own wiring instead of replacing it.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "tooltip-icon-button",
+      "url": "https://r.assistant-ui.com/tooltip-icon-button.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "cd0b735536b5"
+  }
+}
