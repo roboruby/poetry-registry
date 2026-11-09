@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-phone-off",
+  "type": "registry:component",
+  "title": "Phone off (animated)",
+  "description": "Lucide's phone-off icon whose slash redraws while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_phone_off/component.html.erb",
+      "target": "app/components/community/lucide_animated_phone_off/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272\" />\n    <path data-slot=\"lucide-animated-phone-off-slash\" d=\"M22 2 2 22\" pathLength=\"1\" />\n    <path d=\"M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473\" />\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_phone_off/component.rb",
+      "target": "app/components/community/lucide_animated_phone_off/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedPhoneOff\n    # Lucide's phone-off icon whose slash redraws while hovered. The server renders the icon at rest. Hovered, the slash is struck through again. The motion is CSS\n    # keyframes from this item's stylesheet and holds still under reduced\n    # motion.\n    #\n    # Adapted from lucide-animated/phone-off (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # paths with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_phone_off %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_phone_off(size: 20, trigger: :host) %> Hang up\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_phone_off\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 24, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-phone-off\", \"The inline root holding the icon\"\n      part \"lucide-animated-phone-off-slash\", \"The slash: redraws\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_phone_off/preview.rb",
+      "target": "app/components/community/lucide_animated_phone_off/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedPhoneOff\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_phone_off/style.rb",
+      "target": "app/components/community/lucide_animated_phone_off/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedPhoneOff\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_phone_off. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/phone-off (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-phone-off-draw {\n  from { stroke-dasharray: 0 1; }\n  to { stroke-dasharray: 1 1; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-phone-off\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-phone-off\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-phone-off\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-phone-off\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-phone-off-slash\"] {\n      /* pathLength 0 to 1: 0.4s linear. */\n      animation: community-lucide-animated-phone-off-draw 0.4s linear;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "phone-off",
+      "url": "https://lucide-animated.com/r/phone-off.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b7709b81d338"
+  }
+}
