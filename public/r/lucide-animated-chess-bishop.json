@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-chess-bishop",
+  "type": "registry:component",
+  "title": "Chess bishop (animated)",
+  "description": "Lucide's chess-bishop icon that slides out, vanishes and reappears while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_chess_bishop/component.html.erb",
+      "target": "app/components/community/lucide_animated_chess_bishop/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" overflow=\"visible\" aria-hidden=\"true\" focusable=\"false\">\n    <g data-slot=\"lucide-animated-chess-bishop-piece\">\n      <path d=\"M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\" />\n      <path d=\"M15 18c1.5-.615 3-2.461 3-4.923C18 8.769 14.5 4.462 12 2 9.5 4.462 6 8.77 6 13.077 6 15.539 7.5 17.385 9 18\" />\n      <path d=\"m16 7-2.5 2.5\" />\n      <path d=\"M9 2h6\" />\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_bishop/component.rb",
+      "target": "app/components/community/lucide_animated_chess_bishop/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessBishop\n    # Lucide's chess-bishop icon that slides out, vanishes and reappears: hovered, it plays once. The server renders the\n    # icon at rest; the motion is CSS keyframes from this item's\n    # stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/chess-bishop (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original\n    # drives the SVG with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_chess_bishop %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_chess_bishop(size: 16, trigger: :host) %> Move bishop\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_chess_bishop\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-chess-bishop\", \"The inline root holding the icon\"\n      part \"lucide-animated-chess-bishop-piece\", \"The bishop: slides, tilts and fades out and back\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_bishop/preview.rb",
+      "target": "app/components/community/lucide_animated_chess_bishop/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessBishop\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_bishop/style.rb",
+      "target": "app/components/community/lucide_animated_chess_bishop/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessBishop\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_chess_bishop. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/chess-bishop (MIT, Copyright (c) 2024-2026\n     pqoqubbw), https://github.com/pqoqubbw/icons. */\n  [data-slot=\"lucide-animated-chess-bishop-piece\"] {\n    transform-box: view-box;\n    transform-origin: 12px 12px;\n  }\n  @keyframes community-lucide-animated-chess-bishop-move {\n    0% { translate: 0 0; rotate: 0deg; opacity: 1; }\n    28% { translate: -6px -6px; rotate: -16deg; opacity: 1; }\n    38% { translate: -6px -6px; rotate: -16deg; opacity: 0; }\n    45% { translate: -6px -6px; rotate: -16deg; opacity: 0; }\n    50% { translate: 6px 6px; rotate: 16deg; opacity: 0; }\n    58% { translate: 6px 6px; rotate: 16deg; opacity: 0; }\n    72% { translate: 6px 6px; rotate: 4deg; opacity: 1; }\n    100% { translate: 0 0; rotate: 0deg; opacity: 1; }\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-chess-bishop\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-chess-bishop\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-chess-bishop\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-chess-bishop\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-chess-bishop-piece\"] {\n      animation: community-lucide-animated-chess-bishop-move 1.4s cubic-bezier(0.42, 0, 0.58, 1);\n    }\n  }\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "chess-bishop",
+      "url": "https://lucide-animated.com/r/chess-bishop.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "aeadfb0762ee"
+  }
+}
