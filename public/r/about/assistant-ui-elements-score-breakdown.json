@@ -1,0 +1,97 @@
+{
+  "name": "assistant-ui-elements-score-breakdown",
+  "type": "registry:component",
+  "title": "Score breakdown",
+  "description": "A total score with a verdict pill and one weighted, metered row per criterion, rows arriving as visible_count grows.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4012a2e277c6",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-score-breakdown",
+      "url": "https://r.assistant-ui.com/elements-score-breakdown.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-score-breakdown.webp",
+      "width": 1344,
+      "height": 1537
+    },
+    "demo": "<%\n  scores = ->(values) {\n    base = [\n      { label: \"Correctness\", weight: 3, note: \"Every test case passes, including the empty input.\" },\n      { label: \"Readability\", weight: 2 },\n      { label: \"Performance\", weight: 2, note: \"The nested loop is quadratic on large inputs.\" },\n      { label: \"Test coverage\", weight: 1 }\n    ]\n    base.each_with_index.map { |row, i| row.merge(score: values[i]) }\n  }\n%>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_score_breakdown(verdict: \"Strong\", total: 7.9, out_of: 10, criteria: scores.([9.0, 7.5, 6.0, 8.0]), visible_count: 4, id: \"score_1\") %>\n  <%= assistant_ui_elements_score_breakdown(verdict: \"Mixed\", total: 5.6, out_of: 10, criteria: scores.([6.5, 5.0, 4.5, 6.0]), visible_count: 2, id: \"score_2\") %>\n  <%= assistant_ui_elements_score_breakdown(verdict: \"Needs work\", total: 3.2, out_of: 10, criteria: scores.([3.0, 4.0, 2.5, 3.5]), visible_count: 4, id: \"score_3\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_score_breakdown",
+      "options": [
+        {
+          "name": "criteria",
+          "type": null,
+          "default": [],
+          "description": "Rows {label:, score:, weight:, note:}."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the root, for re-rendering by id."
+        },
+        {
+          "name": "out_of",
+          "type": null,
+          "default": 10,
+          "description": "The score the total is out of."
+        },
+        {
+          "name": "total",
+          "type": null,
+          "default": 0,
+          "description": "The total score."
+        },
+        {
+          "name": "verdict",
+          "type": "string",
+          "default": "",
+          "description": "The verdict pill text."
+        },
+        {
+          "name": "visible_count",
+          "type": null,
+          "default": 0,
+          "description": "How many criteria show."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "criteria: are hashes {label:, score:, weight:, note:}; note is optional.",
+        "visible_count: criteria show; re-render the root by id: with a larger count as each arrives.",
+        "The verdict pill tone follows total / out_of: >= 0.75 good, >= 0.5 fair, else poor (data-tone)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_score_breakdown/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_score_breakdown/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_score_breakdown/component.rb",
+      "target": "app/components/community/assistant_ui_elements_score_breakdown/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_score_breakdown/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_score_breakdown/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_score_breakdown/style.rb",
+      "target": "app/components/community/assistant_ui_elements_score_breakdown/style.rb"
+    }
+  ],
+  "docs": "Pass verdict:, total:, out_of: and criteria: as hashes {label:, score:, weight:, note:} (note optional). visible_count: says how many criteria show, so a host that streams a review re-renders the root (id: sets its DOM id) with a larger count as each criterion arrives. The verdict pill is green at 75% of out_of or more, amber at 50%, red below, and carries data-tone."
+}

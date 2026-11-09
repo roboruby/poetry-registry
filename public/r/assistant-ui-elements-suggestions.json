@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-suggestions",
+  "type": "registry:component",
+  "title": "Follow-up suggestions",
+  "description": "A row of pills or a list of suggested prompts, one of which can be pressed to pick it.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(**root_extra)) do %>\n  <% if suggestion_url.present? %>\n    <%= form_with(url: suggestion_url, method: :post, class: css(:form), data: { action: \"submit->community--assistant-ui-elements-suggestions#pick turbo:submit-end->community--assistant-ui-elements-suggestions#settled\" }) do %>\n      <% items.each_with_index do |text, index| %>\n        <%= button_tag(text, type: \"submit\", name: \"suggestion\", value: text, id: nil, class: button_classes(text), style: delay(index), \"aria-pressed\": pressed(text), data: { slot: \"assistant-ui-elements-suggestions-suggestion\" }) %>\n      <% end %>\n    <% end %>\n  <% else %>\n    <% items.each_with_index do |text, index| %>\n      <%= button_tag(text, type: \"button\", name: nil, id: nil, class: button_classes(text), style: delay(index), \"aria-pressed\": pressed(text), data: { slot: \"assistant-ui-elements-suggestions-suggestion\" }) %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/component.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSuggestions\n    # Suggested follow-up prompts as pills or a list. The one equal to\n    # selected: reads as pressed. With suggestion_url: the buttons share one\n    # form that POSTs the chosen text; a controller flips the pressed look at\n    # once and puts the server's state back if the post fails.\n    #\n    # Adapted from @assistant-ui/elements-suggestions (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_suggestions(suggestions: [\"Draft a reply\"], selected: nil, suggestion_url: \"/threads/t1/suggestions\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_suggestions\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n      DELAY_STEP = 70\n\n      AGENT_RULES = [\n        \"suggestions: is an array of strings, not {prompt:, title:, label:} hashes.\",\n        \"suggestion_url: absent renders plain type=button buttons; present, one form POSTs name=suggestion with the chosen text.\",\n        \"cycle: only lands on data-cycle; re-render the component to replay the entrance.\"\n      ].freeze\n\n      option :suggestions, ActiveModel::Type::Value.new, default: [], doc: \"The suggestion strings, in order.\"\n      option :selected, :string, default: nil, doc: \"The suggestion shown as pressed, or nil.\"\n      option :cycle, :integer, default: 0, doc: \"Written to data-cycle; re-render to replay the entrance.\"\n      option :suggestion_url, :string, default: nil, doc: \"POST target for a pick; absent renders display-only buttons.\"\n      style :variant, default: :pills, variants: %i[pills list], doc: \"pills or list.\"\n      option :id, :string, default: nil, doc: \"DOM id of the root.\"\n\n      part \"assistant-ui-elements-suggestions\", \"The suggestions root\"\n      part \"assistant-ui-elements-suggestions-suggestion\", \"One suggestion button\"\n\n      def list? = variant.to_s == \"list\"\n\n      def items = Array(suggestions).map(&:to_s)\n\n\n      def root_data\n        data = { variant: variant.to_s, cycle: cycle }\n        if suggestion_url.present?\n          data[:controller] = \"community--assistant-ui-elements-suggestions\"\n          data[:action] = \"turbo:morph-element->community--assistant-ui-elements-suggestions#morphed\"\n        end\n        data\n      end\n\n      def button_classes(text)\n        class_names(SURFACES::PAPER, css(:suggestion), list? ? css(:suggestion_list) : css(:suggestion_pills))\n      end\n\n      def pressed(text) = (selected.to_s == text).to_s\n\n      def delay(index) = \"animation-delay: #{index * DELAY_STEP}ms\"\n\n      def root_extra\n        extra = { id: id.presence, data: root_data }\n        extra.compact\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSuggestions\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          suggestions: [ \"Summarize this thread\", \"Draft a reply\", \"List the action items\" ],\n          selected: \"Draft a reply\",\n          suggestion_url: \"/threads/t1/suggestions\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/style.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSuggestions\n    # The original's root and button classes; the pressed look hangs on aria-pressed.\n    class Style < Poetry::Core::Style\n      base \"flex\"\n\n      variant :variant, {\n        list: \"w-full max-w-sm flex-col gap-2\",\n        pills: \"max-w-md flex-wrap justify-center gap-2\"\n      }\n\n      element :form, \"contents\"\n      element :suggestion, \"community-assistant-ui-elements-suggestions-in flex items-center text-[13px] transition-transform duration-300 hover:-translate-y-px active:scale-[0.96] aria-pressed:bg-foreground aria-pressed:text-background dark:aria-pressed:bg-foreground\"\n      element :suggestion_list, \"w-full rounded-2xl px-4 py-2.5 text-start\"\n      element :suggestion_pills, \"rounded-full px-4 py-2\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_suggestions_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_suggestions_controller.js",
+      "content": "// Flips the pressed suggestion the moment a pick is submitted, so the control\n// never waits for the server. A failed post puts the server's state back; a\n// Turbo morph re-reads the DOM as the new truth.\n//\n// Adapted from @assistant-ui/elements-suggestions (MIT, Copyright (c) 2026\n// AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\nimport { Controller } from \"@hotwired/stimulus\"\n\nexport default class extends Controller {\n  connect() {\n    this.remember()\n  }\n\n  morphed() {\n    this.remember()\n  }\n\n  pick(event) {\n    const submitter = event.submitter\n    if (!submitter || submitter.tagName !== \"BUTTON\") return\n    this.remember()\n    this.buttons().forEach((button) => this.press(button, button === submitter))\n  }\n\n  settled(event) {\n    if (event.detail && event.detail.success === false) {\n      this.buttons().forEach((button, index) => this.press(button, this.serverState[index]))\n    } else {\n      this.remember()\n    }\n  }\n\n  buttons() {\n    return Array.from(this.element.querySelectorAll('[data-slot=\"assistant-ui-elements-suggestions-suggestion\"]'))\n  }\n\n  remember() {\n    this.serverState = this.buttons().map((button) => button.getAttribute(\"aria-pressed\") === \"true\")\n  }\n\n  press(button, on) {\n    const value = String(on)\n    if (button.getAttribute(\"aria-pressed\") !== value) button.setAttribute(\"aria-pressed\", value)\n  }\n}\n"
+    }
+  ],
+  "docs": "Pass suggestions: (an array of strings), selected: (the string currently picked, or nil), variant: \"pills\" or \"list\", and id:. With suggestion_url: the buttons sit in one form that POSTs the chosen text as \"suggestion\"; the pressed look moves at once and the server's reply is the truth. Without the url each is a plain button. cycle: lands on data-cycle; re-render the component (a Turbo Stream replace) to play the entrance again.",
+  "css": "/* Adapted from @assistant-ui/elements-suggestions (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   tw-animate's fade-in slide-in-from-bottom-2, 300ms, both fill. */\n.community-assistant-ui-elements-suggestions-in {\n  animation: community-assistant-ui-elements-suggestions-in 300ms ease both;\n}\n@keyframes community-assistant-ui-elements-suggestions-in {\n  from { opacity: 0; translate: 0 0.5rem; }\n  to { opacity: 1; translate: 0 0; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-suggestions-in { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-suggestions",
+      "url": "https://r.assistant-ui.com/elements-suggestions.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "5ef9c5100802"
+  }
+}

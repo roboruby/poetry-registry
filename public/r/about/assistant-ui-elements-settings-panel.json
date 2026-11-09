@@ -1,0 +1,124 @@
+{
+  "name": "assistant-ui-elements-settings-panel",
+  "type": "registry:component",
+  "title": "Settings panel",
+  "description": "A small settings card with a model pill row, a system prompt, a temperature slider and switches.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ff70fe6a20b4",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-settings-panel",
+      "url": "https://r.assistant-ui.com/elements-settings-panel.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-settings-panel.webp",
+      "width": 1344,
+      "height": 1674
+    },
+    "demo": "<% toggles = [\n  { key: \"web\", label: \"Web search\", detail: \"Let the model look things up\", on: true },\n  { key: \"memory\", label: \"Memory\", detail: \"Remember details across chats\", on: false },\n  { key: \"artifacts\", label: \"Artifacts\", detail: \"Open long outputs in a side panel\", on: true }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_settings_panel(model: \"Sonnet\", models: %w[Haiku Sonnet Opus], system_prompt: \"You are a concise assistant. Answer in plain language and cite sources.\", temperature: 0.7, toggles: toggles, model_url: \"/settings/s1/model\", system_prompt_url: \"/settings/s1/system_prompt\", temperature_url: \"/settings/s1/temperature\", toggle_url: \"/settings/s1/toggle\", id: \"settings_1\") %>\n  <%= assistant_ui_elements_settings_panel(model: \"Opus\", models: %w[Haiku Sonnet Opus], system_prompt: \"Answer briefly.\", temperature: 2.5, toggles: toggles) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_settings_panel",
+      "options": [
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the root."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "default": null,
+          "description": "The current model."
+        },
+        {
+          "name": "model_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for choosing a model."
+        },
+        {
+          "name": "models",
+          "type": null,
+          "default": [],
+          "description": "Model names."
+        },
+        {
+          "name": "system_prompt",
+          "type": "string",
+          "default": "",
+          "description": "The system prompt text."
+        },
+        {
+          "name": "system_prompt_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for the edited prompt, sent when the field is left."
+        },
+        {
+          "name": "temperature",
+          "type": "float",
+          "default": 0.0,
+          "description": "Temperature, clamped to 0..2."
+        },
+        {
+          "name": "temperature_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for the temperature, sent when the slider is released."
+        },
+        {
+          "name": "toggle_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for flipping a switch (field key)."
+        },
+        {
+          "name": "toggles",
+          "type": null,
+          "default": [],
+          "description": "Switches {key:, label:, detail:, on:}."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "toggles: are hashes {key:, label:, detail:, on:}; temperature clamps to 0..2 and shows one decimal.",
+        "Each *_url: (model, system_prompt, temperature, toggle) makes that control a POST form (fields model, system_prompt, temperature, key); absent, the control is display-only."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_settings_panel/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_settings_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_settings_panel/component.rb",
+      "target": "app/components/community/assistant_ui_elements_settings_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_settings_panel/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_settings_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_settings_panel/style.rb",
+      "target": "app/components/community/assistant_ui_elements_settings_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_settings_panel_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_settings_panel_controller.js"
+    }
+  ],
+  "docs": "Pass model:, models:, system_prompt:, temperature: (clamped to 0..2) and toggles: as hashes {key:, label:, detail:, on:}, plus optionally id:. Each of model_url:, system_prompt_url:, temperature_url: and toggle_url: makes that control a small POST form (fields model, system_prompt, temperature, key); the pressed model, switch and temperature readout change at once in the browser and the host's reply is the truth. The prompt and slider post when left or released. Without a url the control is display-only."
+}

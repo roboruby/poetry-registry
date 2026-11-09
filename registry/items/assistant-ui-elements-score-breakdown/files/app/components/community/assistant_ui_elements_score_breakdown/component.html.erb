@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_options) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:span, fixed(total), class: css(:total), data: { slot: "assistant-ui-elements-score-breakdown-total" }) %>
+    <%= element_tag(:span, "/ #{js(out_of)}", class: class_names(mono, css(:out_of)), data: { slot: "assistant-ui-elements-score-breakdown-out-of" }) %>
+    <%= element_tag(:span, verdict, class: class_names(css(:verdict), tone_class), data: { slot: "assistant-ui-elements-score-breakdown-verdict", tone: tone }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:list), data: { slot: "assistant-ui-elements-score-breakdown-criteria" }) do %>
+    <% rows.each do |row| %>
+      <%= element_tag(:div, class: css(:row), data: { slot: "assistant-ui-elements-score-breakdown-criterion" }) do %>
+        <%= element_tag(:div, class: css(:line)) do %>
+          <%= element_tag(:span, row[:label], class: css(:label), data: { slot: "assistant-ui-elements-score-breakdown-label" }) %>
+          <%= element_tag(:span, "×#{js(row[:weight])}", class: class_names(mono, css(:weight)), data: { slot: "assistant-ui-elements-score-breakdown-weight" }) %>
+          <%= element_tag(:span, fixed(row[:score]), class: class_names(mono, css(:score)), data: { slot: "assistant-ui-elements-score-breakdown-score" }) %>
+        <% end %>
+        <%= element_tag(:span, role: "meter", class: css(:meter), "aria-label": "#{row[:label]} score", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": announced(row[:score]), "aria-valuetext": "#{fixed(row[:score])} of #{js(out_of)}", data: { slot: "assistant-ui-elements-score-breakdown-meter" }) do %>
+          <%= element_tag(:span, "", class: css(:fill), style: "width: #{width(row[:score])}%", data: { slot: "assistant-ui-elements-score-breakdown-meter-fill" }) %>
+        <% end %>
+        <% if row[:note].present? %>
+          <%= element_tag(:span, row[:note], class: css(:note), data: { slot: "assistant-ui-elements-score-breakdown-note" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

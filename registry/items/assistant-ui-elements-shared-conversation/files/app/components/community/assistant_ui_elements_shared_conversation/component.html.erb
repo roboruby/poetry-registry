@@ -1,0 +1,26 @@
+<%= element_tag(:div, **root_attributes(id: id.presence)) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-shared-conversation-header" }) do %>
+    <%= render(Poetry::Ui::Icon::Component.new(name: :link, class: css(:link), "aria-hidden": "true")) %>
+    <%= element_tag(:div, class: css(:heading)) do %>
+      <%= element_tag(:span, title, class: css(:title), data: { slot: "assistant-ui-elements-shared-conversation-title" }) %>
+      <%= element_tag(:span, "shared by #{shared_by} · #{shared_at}", class: class_names(mono, css(:meta)), data: { slot: "assistant-ui-elements-shared-conversation-meta" }) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:turns), data: { slot: "assistant-ui-elements-shared-conversation-turns" }) do %>
+    <% items.each do |turn| %>
+      <%= element_tag(:div, turn[:text], id: "turn_#{turn[:id]}", class: css(:turn), data: { slot: "assistant-ui-elements-shared-conversation-turn", role: turn[:role] }) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:footer), data: { slot: "assistant-ui-elements-shared-conversation-footer" }) do %>
+    <%= element_tag(:span, "read only", class: class_names(mono, css(:muted))) %>
+    <% if continue_url.present? %>
+      <%= form_with(url: continue_url, method: :post, class: css(:form)) do %>
+        <%= button_tag("Continue in your own chat", type: "submit", class: class_names(ink, css(:button)), data: { slot: "assistant-ui-elements-shared-conversation-continue" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag("Continue in your own chat", type: "button", class: class_names(ink, css(:button), "ms-auto"), data: { slot: "assistant-ui-elements-shared-conversation-continue" }) %>
+    <% end %>
+  <% end %>
+<% end %>

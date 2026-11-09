@@ -1,0 +1,60 @@
+name: assistant-ui-elements-scroll-anchor
+type: registry:component
+title: Scroll anchor
+description: Streaming never steals your scroll position; a pill offers the way back down.
+traits:
+  - animated
+registryDependencies:
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_elements_scroll_anchor(messages: [{ role: "user" | "assistant",
+  text: }], paused: false, id: nil). The server renders every row; the first
+  three show and the rest carry data-state="pending". In the browser the
+  controller reveals one every 1300 ms, unpins at the fourth (the reader
+  looked away), shows a floating "N new messages" pill for rows that arrive
+  unseen, and jumps back down on a click or 2400 ms after two or more are
+  unseen. When every row shows and the view is pinned it dispatches
+  community--assistant-ui-elements-scroll-anchor:settled on the root. paused:
+  true holds the first three. The root carries data-paused and data-pinned;
+  with id: each row's DOM id is <id>_message_<index>. Under reduced motion
+  every row shows at once and nothing plays; without JavaScript the first
+  three show.
+css: |
+  /* Adapted from @assistant-ui/elements-scroll-anchor (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
+     rows past the first three wait hidden; a revealed row runs tw-animate's
+     fade-in slide-in-from-bottom-1 (300ms), the pill fade-in
+     slide-in-from-bottom-2 at its duration-200. */
+  .community-assistant-ui-elements-scroll-anchor-message[data-state="pending"] {
+    display: none;
+  }
+  .community-assistant-ui-elements-scroll-anchor-message[data-state="shown"] {
+    animation: community-assistant-ui-elements-scroll-anchor-in 300ms ease both;
+  }
+  .community-assistant-ui-elements-scroll-anchor-jump:not([hidden]) {
+    animation: community-assistant-ui-elements-scroll-anchor-jump-in 200ms ease backwards;
+  }
+  @keyframes community-assistant-ui-elements-scroll-anchor-in {
+    from { opacity: 0; translate: 0 0.25rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes community-assistant-ui-elements-scroll-anchor-jump-in {
+    from { opacity: 0; translate: 0 0.5rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-scroll-anchor[data-paused="false"] .community-assistant-ui-elements-scroll-anchor-message[data-state="pending"] {
+      display: block;
+    }
+    .community-assistant-ui-elements-scroll-anchor-message[data-state],
+    .community-assistant-ui-elements-scroll-anchor-jump:not([hidden]) {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-scroll-anchor
+  url: https://r.assistant-ui.com/elements-scroll-anchor.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

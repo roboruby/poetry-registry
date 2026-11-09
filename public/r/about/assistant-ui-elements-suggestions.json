@@ -1,0 +1,105 @@
+{
+  "name": "assistant-ui-elements-suggestions",
+  "type": "registry:component",
+  "title": "Follow-up suggestions",
+  "description": "A row of pills or a list of suggested prompts, one of which can be pressed to pick it.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5ef9c5100802",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-suggestions",
+      "url": "https://r.assistant-ui.com/elements-suggestions.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-suggestions.webp",
+      "width": 1344,
+      "height": 936
+    },
+    "demo": "<% suggestions = [\"Summarize this thread\", \"Draft a reply\", \"List the action items\", \"Translate to Spanish\"] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <div class=\"flex w-full justify-center\">\n    <%= assistant_ui_elements_suggestions(suggestions: suggestions, variant: \"pills\", selected: nil, suggestion_url: \"/threads/t1/suggestions\", id: \"suggestions_1\") %>\n  </div>\n  <%= assistant_ui_elements_suggestions(suggestions: suggestions, variant: \"list\", selected: \"Draft a reply\", suggestion_url: \"/threads/t1/suggestions\", id: \"suggestions_2\") %>\n  <div class=\"flex w-full justify-center\">\n    <%= assistant_ui_elements_suggestions(suggestions: suggestions.first(3), variant: \"pills\", selected: \"List the action items\", id: \"suggestions_3\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_suggestions",
+      "options": [
+        {
+          "name": "cycle",
+          "type": "integer",
+          "default": 0,
+          "description": "Written to data-cycle; re-render to replay the entrance."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the root."
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "default": null,
+          "description": "The suggestion shown as pressed, or nil."
+        },
+        {
+          "name": "suggestion_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for a pick; absent renders display-only buttons."
+        },
+        {
+          "name": "suggestions",
+          "type": null,
+          "default": [],
+          "description": "The suggestion strings, in order."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "pills",
+            "list"
+          ],
+          "default": "pills",
+          "description": "pills or list."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "suggestions: is an array of strings, not {prompt:, title:, label:} hashes.",
+        "suggestion_url: absent renders plain type=button buttons; present, one form POSTs name=suggestion with the chosen text.",
+        "cycle: only lands on data-cycle; re-render the component to replay the entrance."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/component.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_suggestions/style.rb",
+      "target": "app/components/community/assistant_ui_elements_suggestions/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_suggestions_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_suggestions_controller.js"
+    }
+  ],
+  "docs": "Pass suggestions: (an array of strings), selected: (the string currently picked, or nil), variant: \"pills\" or \"list\", and id:. With suggestion_url: the buttons sit in one form that POSTs the chosen text as \"suggestion\"; the pressed look moves at once and the server's reply is the truth. Without the url each is a plain button. cycle: lands on data-cycle; re-render the component (a Turbo Stream replace) to play the entrance again."
+}

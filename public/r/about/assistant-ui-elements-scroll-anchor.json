@@ -1,0 +1,85 @@
+{
+  "name": "assistant-ui-elements-scroll-anchor",
+  "type": "registry:component",
+  "title": "Scroll anchor",
+  "description": "Streaming never steals your scroll position; a pill offers the way back down.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e9e9ec71df75",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-scroll-anchor",
+      "url": "https://r.assistant-ui.com/elements-scroll-anchor.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-scroll-anchor.webp",
+      "width": 1344,
+      "height": 1168
+    },
+    "demo": "<% messages = [\n  { role: \"user\", text: \"Why is the orders page slow?\" },\n  { role: \"assistant\", text: \"The orders query scans the whole table. There is no index on customer_id.\" },\n  { role: \"user\", text: \"How many rows are we talking about?\" },\n  { role: \"assistant\", text: \"About 4.2 million. Each page load reads all of them to find one customer's orders.\" },\n  { role: \"user\", text: \"Can you add the index?\" },\n  { role: \"assistant\", text: \"Done. The migration adds an index on orders.customer_id, built concurrently so writes keep going.\" },\n  { role: \"user\", text: \"And the page now?\" },\n  { role: \"assistant\", text: \"The query went from 1.8 s to 6 ms. The page renders in under 100 ms.\" },\n  { role: \"user\", text: \"Nice. Anything else worth fixing there?\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_scroll_anchor(id: \"anchor_1\", messages: messages) %>\n  <%= assistant_ui_elements_scroll_anchor(messages: messages.first(5), paused: true) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_scroll_anchor",
+      "options": [
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "The root's DOM id; rows take <id>_message_<index>."
+        },
+        {
+          "name": "messages",
+          "type": null,
+          "default": [],
+          "description": "The rows, each {role: \"user\" | \"assistant\", text:}."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "default": false,
+          "description": "Holds the first three rows; nothing more arrives."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "messages: are hashes {role: \"user\" | \"assistant\", text:}; with id: each row's DOM id is <id>_message_<index>.",
+        "The server renders every row; the controller reveals rows past the first three in the browser and dispatches community--assistant-ui-elements-scroll-anchor:settled when all show and the view is pinned. paused: true holds the first three."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_scroll_anchor/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_scroll_anchor/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_scroll_anchor/component.rb",
+      "target": "app/components/community/assistant_ui_elements_scroll_anchor/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_scroll_anchor/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_scroll_anchor/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_scroll_anchor/style.rb",
+      "target": "app/components/community/assistant_ui_elements_scroll_anchor/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_scroll_anchor_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_scroll_anchor_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_scroll_anchor(messages: [{ role: \"user\" | \"assistant\", text: }], paused: false, id: nil). The server renders every row; the first three show and the rest carry data-state=\"pending\". In the browser the controller reveals one every 1300 ms, unpins at the fourth (the reader looked away), shows a floating \"N new messages\" pill for rows that arrive unseen, and jumps back down on a click or 2400 ms after two or more are unseen. When every row shows and the view is pinned it dispatches community--assistant-ui-elements-scroll-anchor:settled on the root. paused: true holds the first three. The root carries data-paused and data-pinned; with id: each row's DOM id is <id>_message_<index>. Under reduced motion every row shows at once and nothing plays; without JavaScript the first three show."
+}

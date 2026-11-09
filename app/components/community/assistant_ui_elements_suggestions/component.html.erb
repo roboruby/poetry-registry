@@ -1,0 +1,13 @@
+<%= element_tag(:div, **root_attributes(**root_extra)) do %>
+  <% if suggestion_url.present? %>
+    <%= form_with(url: suggestion_url, method: :post, class: css(:form), data: { action: "submit->community--assistant-ui-elements-suggestions#pick turbo:submit-end->community--assistant-ui-elements-suggestions#settled" }) do %>
+      <% items.each_with_index do |text, index| %>
+        <%= button_tag(text, type: "submit", name: "suggestion", value: text, id: nil, class: button_classes(text), style: delay(index), "aria-pressed": pressed(text), data: { slot: "assistant-ui-elements-suggestions-suggestion" }) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% items.each_with_index do |text, index| %>
+      <%= button_tag(text, type: "button", name: nil, id: nil, class: button_classes(text), style: delay(index), "aria-pressed": pressed(text), data: { slot: "assistant-ui-elements-suggestions-suggestion" }) %>
+    <% end %>
+  <% end %>
+<% end %>

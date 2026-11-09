@@ -1,0 +1,18 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% rows.each do |turn| %>
+    <%= element_tag(:div, id: "turn_#{turn[:id]}", class: css(:turn), data: { slot: "assistant-ui-elements-speaker-identity-turn", kind: turn[:kind] }) do %>
+      <%= element_tag(:span, class: class_names(css(:avatar), css(turn[:kind].to_sym)), data: { slot: "assistant-ui-elements-speaker-identity-avatar" }) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: turn[:icon], class: "size-3 shrink-0", "aria-hidden": "true") %>
+      <% end %>
+      <%= element_tag(:div, class: css(:body)) do %>
+        <%= element_tag(:span, class: css(:heading)) do %>
+          <%= element_tag(:span, turn[:name], class: css(:name), data: { slot: "assistant-ui-elements-speaker-identity-name" }) %>
+          <% if turn[:detail].present? %>
+            <%= element_tag(:span, turn[:detail], class: class_names(mono_class, "text-muted-foreground"), data: { slot: "assistant-ui-elements-speaker-identity-detail" }) %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:span, turn[:text], class: css(:text), data: { slot: "assistant-ui-elements-speaker-identity-text" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

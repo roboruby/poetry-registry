@@ -1,0 +1,96 @@
+{
+  "name": "assistant-ui-elements-shared-conversation",
+  "type": "registry:component",
+  "title": "Shared conversation",
+  "description": "A read-only card of a shared chat with its title, who shared it, the turns as bubbles and a button to continue in your own chat.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1f4a7cf65e5b",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-shared-conversation",
+      "url": "https://r.assistant-ui.com/elements-shared-conversation.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-shared-conversation.webp",
+      "width": 1344,
+      "height": 1472
+    },
+    "demo": "<% turns = [\n  { id: \"s1\", role: \"user\", text: \"What is the difference between a mutex and a semaphore?\" },\n  { id: \"s2\", role: \"assistant\", text: \"A mutex lets one thread hold a lock at a time, and only that thread releases it. A semaphore keeps a count, so several holders can share it.\" },\n  { id: \"s3\", role: \"user\", text: \"So a semaphore of one is a mutex?\" },\n  { id: \"s4\", role: \"assistant\", text: \"Close, but not quite. Any thread can signal a semaphore, so it has no owner.\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_shared_conversation(\n    title: \"Mutex vs semaphore\", shared_by: \"Priya\", shared_at: \"Nov 6\",\n    turns: turns, continue_url: \"/shares/abc123/continue\", id: \"share_1\"\n  ) %>\n  <%= assistant_ui_elements_shared_conversation(\n    title: \"A very long conversation title that has to truncate on one line\",\n    shared_by: \"an extremely long display name\", shared_at: \"yesterday\",\n    turns: turns.first(2)\n  ) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_shared_conversation",
+      "options": [
+        {
+          "name": "continue_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for continuing in your own chat."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the root."
+        },
+        {
+          "name": "shared_at",
+          "type": "string",
+          "default": "",
+          "description": "When it was shared, as text."
+        },
+        {
+          "name": "shared_by",
+          "type": "string",
+          "default": "",
+          "description": "Who shared it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "description": "The conversation's title."
+        },
+        {
+          "name": "turns",
+          "type": null,
+          "default": [],
+          "description": "Turns {id:, role:, text:}, in order."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "turns: are hashes {id:, role:, text:}, role \"user\" or \"assistant\"; each turn's DOM id is turn_<id>.",
+        "continue_url: absent renders the button as type=button with no form; present, it is a POST form."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_shared_conversation/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_shared_conversation/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shared_conversation/component.rb",
+      "target": "app/components/community/assistant_ui_elements_shared_conversation/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shared_conversation/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_shared_conversation/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_shared_conversation/style.rb",
+      "target": "app/components/community/assistant_ui_elements_shared_conversation/style.rb"
+    }
+  ],
+  "docs": "Pass title:, shared_by:, shared_at: and turns: as hashes {id:, role:, text:} with role \"user\" or \"assistant\". Pass continue_url: to make the button a POST form to that url; without it the button renders as a plain button. Each turn has the DOM id turn_<id>; pass id: to name the root."
+}

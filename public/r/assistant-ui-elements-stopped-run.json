@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-stopped-run",
+  "type": "registry:component",
+  "title": "Stopped run",
+  "description": "You pressed stop; the half-written answer stays, and continuing is one tap away.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_stopped_run/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_stopped_run/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(id: id)) do %>\n  <%= element_tag(:p, class: css(:text), data: { slot: \"assistant-ui-elements-stopped-run-text\" }) do %><%= text %><%= element_tag(:span, \"\", class: css(:caret), aria: { hidden: true }, data: { slot: \"assistant-ui-elements-stopped-run-caret\" }) %><% end %>\n\n  <%= element_tag(:div, class: css(:actions), data: { slot: \"assistant-ui-elements-stopped-run-actions\" }) do %>\n    <%= element_tag(:span, class: class_names(field, mono, css(:reason)), data: { slot: \"assistant-ui-elements-stopped-run-reason\" }) do %>\n      <%= render(Poetry::Ui::Icon::Component.new(name: :square, class: css(:square), \"aria-hidden\": \"true\")) %>\n      <%= reason %>\n    <% end %>\n\n    <% if continue_url.present? %>\n      <%= form_with(url: continue_url, method: :post, class: css(:continue_form)) do %>\n        <%= button_tag(type: \"submit\", class: css(:continue), data: { slot: \"assistant-ui-elements-stopped-run-continue\" }) do %>\n          Continue\n          <%= render(Poetry::Ui::Icon::Component.new(name: :\"arrow-right\", class: css(:arrow), \"aria-hidden\": \"true\")) %>\n        <% end %>\n      <% end %>\n    <% else %>\n      <%= button_tag(type: \"button\", class: class_names(css(:continue), css(:continue_alone)), data: { slot: \"assistant-ui-elements-stopped-run-continue\" }) do %>\n        Continue\n        <%= render(Poetry::Ui::Icon::Component.new(name: :\"arrow-right\", class: css(:arrow), \"aria-hidden\": \"true\")) %>\n      <% end %>\n    <% end %>\n\n    <% if discard_url.present? %>\n      <%= form_with(url: discard_url, method: :post, class: css(:discard_form)) do %>\n        <%= button_tag(\"Discard\", type: \"submit\", class: css(:discard), data: { slot: \"assistant-ui-elements-stopped-run-discard\" }) %>\n      <% end %>\n    <% else %>\n      <%= button_tag(\"Discard\", type: \"button\", class: css(:discard), data: { slot: \"assistant-ui-elements-stopped-run-discard\" }) %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_stopped_run/component.rb",
+      "target": "app/components/community/assistant_ui_elements_stopped_run/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStoppedRun\n    # A run the person stopped: the half-written text with a caret, a reason\n    # chip, and Continue / Discard buttons. With continue_url: / discard_url:\n    # each button is a POST form; absent, it renders as a plain button.\n    #\n    # Adapted from @assistant-ui/elements-stopped-run (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_stopped_run(words: %w[Half a sentence], reason: \"stopped by you\", continue_url: \"/messages/m1/continue\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_stopped_run\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"words: array of strings, joined with single spaces.\",\n        \"continue_url: / discard_url: absent renders the button without a form.\"\n      ].freeze\n\n      option :words, ActiveModel::Type::Value.new, default: [], doc: \"The words written before the stop.\"\n      option :reason, :string, default: \"\", doc: \"Why it stopped, shown in the chip.\"\n      option :continue_url, :string, default: nil, doc: \"POST target for Continue; absent renders a plain button.\"\n      option :discard_url, :string, default: nil, doc: \"POST target for Discard; absent renders a plain button.\"\n      option :id, :string, default: nil, doc: \"DOM id of the root (the message's, e.g. message_m1).\"\n\n      part \"assistant-ui-elements-stopped-run\", \"The root\"\n      part \"assistant-ui-elements-stopped-run-text\", \"The written text\"\n      part \"assistant-ui-elements-stopped-run-caret\", \"The caret\"\n      part \"assistant-ui-elements-stopped-run-reason\", \"The reason chip\"\n      part \"assistant-ui-elements-stopped-run-actions\", \"The button row\"\n      part \"assistant-ui-elements-stopped-run-continue\", \"The Continue button\"\n      part \"assistant-ui-elements-stopped-run-discard\", \"The Discard button\"\n\n      def text = Array(words).join(\" \")\n\n      private\n\n      def field = SURFACES::FIELD\n      def mono = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_stopped_run/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_stopped_run/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStoppedRun\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          words: \"The migration adds a nullable column first, and only then\".split,\n          reason: \"stopped by you\",\n          continue_url: \"/messages/m1/continue\",\n          discard_url: \"/messages/m1/discard\",\n          id: \"message_m1\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_stopped_run/style.rb",
+      "target": "app/components/community/assistant_ui_elements_stopped_run/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsStoppedRun\n    # The original's classes.\n    class Style < Poetry::Core::Style\n      base \"flex w-full max-w-sm flex-col gap-3\"\n\n      element :text, \"text-foreground/80 text-[13.5px] leading-relaxed\"\n      element :caret, \"bg-foreground/20 ms-1 inline-block h-[1em] w-[2px] translate-y-[0.15em] rounded-full\"\n      element :actions, \"flex items-center gap-2\"\n      element :reason, \"text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1\"\n      element :square, \"size-2.5 shrink-0 fill-current\"\n      element :continue_form, \"ms-auto flex\"\n      element :continue, \"text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]\"\n      element :continue_alone, \"ms-auto\"\n      element :arrow, \"size-3 shrink-0\"\n      element :discard_form, \"flex\"\n      element :discard, \"text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground/90 flex h-7 items-center rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_stopped_run(words: %w[The migration adds], reason: \"stopped by you\", continue_url: \"/messages/m1/continue\", discard_url: \"/messages/m1/discard\", id: \"message_m1\"). words are joined with spaces and followed by a caret. Each url makes its button a POST form; without one the button still renders as a plain type=\"button\".",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-stopped-run",
+      "url": "https://r.assistant-ui.com/elements-stopped-run.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1285ca1e20da"
+  }
+}

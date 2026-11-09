@@ -1,0 +1,15 @@
+<% messages = [
+  { role: "user", text: "Why is the orders page slow?" },
+  { role: "assistant", text: "The orders query scans the whole table. There is no index on customer_id." },
+  { role: "user", text: "How many rows are we talking about?" },
+  { role: "assistant", text: "About 4.2 million. Each page load reads all of them to find one customer's orders." },
+  { role: "user", text: "Can you add the index?" },
+  { role: "assistant", text: "Done. The migration adds an index on orders.customer_id, built concurrently so writes keep going." },
+  { role: "user", text: "And the page now?" },
+  { role: "assistant", text: "The query went from 1.8 s to 6 ms. The page renders in under 100 ms." },
+  { role: "user", text: "Nice. Anything else worth fixing there?" }
+] %>
+<div class="w-full min-w-0 flex flex-col items-start gap-6">
+  <%= assistant_ui_elements_scroll_anchor(id: "anchor_1", messages: messages) %>
+  <%= assistant_ui_elements_scroll_anchor(messages: messages.first(5), paused: true) %>
+</div>

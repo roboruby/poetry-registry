@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes(id: id)) do %>
+  <% rows.each do |row| %>
+    <%= element_tag(:div, class: class_names(paper, css(:card)), data: { slot: "assistant-ui-elements-subagent-list-agent", state: row[:done] ? "done" : "running" }) do %>
+      <%= element_tag(:div, class: css(:line)) do %>
+        <% if row[:done] %>
+          <%= render(Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), "aria-hidden": "true", data: { slot: "assistant-ui-elements-subagent-list-status-icon" })) %>
+        <% else %>
+          <%= render(Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spinner), "aria-hidden": "true", data: { slot: "assistant-ui-elements-subagent-list-status-icon" })) %>
+        <% end %>
+        <%= element_tag(:span, row[:name], class: css(:name), data: { slot: "assistant-ui-elements-subagent-list-name" }) %>
+        <%= element_tag(:span, row[:model], class: class_names(mono, css(:model)), data: { slot: "assistant-ui-elements-subagent-list-model" }) %>
+      <% end %>
+      <%= element_tag(:span, role: "progressbar", "aria-label": "#{row[:name]} progress", "aria-valuemin": 0, "aria-valuemax": 100,
+                      "aria-valuenow": row[:now], class: css(:track), data: { slot: "assistant-ui-elements-subagent-list-progress" }) do %>
+        <%= element_tag(:span, "", class: class_names(css(:fill), row[:done] ? css(:fill_done) : css(:fill_running)), style: "width: #{row[:now]}%", data: { slot: "assistant-ui-elements-subagent-list-progress-fill" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if summary %>
+    <%= element_tag(:div, class: class_names(paper, css(:summary_card)), data: { slot: "assistant-ui-elements-subagent-list-summary" }) do %>
+      <%= element_tag(:div, class: css(:line)) do %>
+        <%= render(Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spinner), "aria-hidden": "true", data: { slot: "assistant-ui-elements-subagent-list-status-icon" })) %>
+        <%= element_tag(:span, summary[:name], class: css(:name), data: { slot: "assistant-ui-elements-subagent-list-name" }) %>
+        <%= element_tag(:span, summary[:model], class: class_names(mono, css(:model)), data: { slot: "assistant-ui-elements-subagent-list-model" }) %>
+      <% end %>
+      <%= element_tag(:span, role: "progressbar", "aria-label": "#{summary[:name]} progress", "aria-valuemin": 0, "aria-valuemax": 100,
+                      class: css(:track), data: { slot: "assistant-ui-elements-subagent-list-progress" }) do %>
+        <%= element_tag(:span, "", class: css(:sweep), data: { slot: "assistant-ui-elements-subagent-list-progress-fill" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

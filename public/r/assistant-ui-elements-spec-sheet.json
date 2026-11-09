@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-spec-sheet",
+  "type": "registry:component",
+  "title": "Spec sheet",
+  "description": "A titled card of label and value rows, showing only the first visible_count rows, with an optional emphasised value.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_spec_sheet/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_spec_sheet/component.html.erb",
+      "content": "<%= element_tag(:div, id: id.presence, **root_attributes) do %>\n  <%= element_tag(:div, class: css(:head)) do %>\n    <%= element_tag(:span, title, class: css(:title), data: { slot: \"assistant-ui-elements-spec-sheet-title\" }) %>\n    <% if subtitle.present? %>\n      <%= element_tag(:span, subtitle, class: css(:subtitle), data: { slot: \"assistant-ui-elements-spec-sheet-subtitle\" }) %>\n    <% end %>\n  <% end %>\n\n  <%= element_tag(:div, class: css(:rows), data: { slot: \"assistant-ui-elements-spec-sheet-rows\" }) do %>\n    <% visible_rows.each do |row| %>\n      <%= element_tag(:div, class: css(:row), data: { slot: \"assistant-ui-elements-spec-sheet-row\", emphasis: row[:emphasis] ? \"true\" : nil }) do %>\n        <%= element_tag(:span, row[:label], class: class_names(mono, css(:label)), data: { slot: \"assistant-ui-elements-spec-sheet-label\" }) %>\n        <%= element_tag(:span, row[:value], class: css(:value), data: { slot: \"assistant-ui-elements-spec-sheet-value\" }) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_spec_sheet/component.rb",
+      "target": "app/components/community/assistant_ui_elements_spec_sheet/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSpecSheet\n    # A titled card of label and value rows. Only the first visible_count rows\n    # show, so a host streaming rows in re-renders the card by its id.\n    #\n    # Adapted from @assistant-ui/elements-spec-sheet (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_spec_sheet(title: \"Laptop\", rows: [{ label: \"Memory\", value: \"32 GB\" }], visible_count: 1, id: \"spec_1\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_spec_sheet\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n      RANGE = Community::AssistantUiElementsRangeHelper\n\n      AGENT_RULES = [\n        \"rows: are hashes {label:, value:, emphasis:}; only the first visible_count are rendered (clamped to the row count).\",\n        \"id: becomes the root's DOM id so the host can replace the card as rows arrive.\"\n      ].freeze\n\n      option :title, :string, doc: \"The card title.\"\n      option :rows, ActiveModel::Type::Value.new, default: [], doc: \"Rows {label:, value:, emphasis:}.\"\n      option :visible_count, ActiveModel::Type::Value.new, default: 0, doc: \"How many rows show.\"\n      option :subtitle, :string, default: nil, doc: \"A muted line under the title.\"\n      option :id, :string, default: nil, doc: \"DOM id of the root.\"\n\n      part \"assistant-ui-elements-spec-sheet\", \"The card root\"\n      part \"assistant-ui-elements-spec-sheet-title\", \"The title\"\n      part \"assistant-ui-elements-spec-sheet-subtitle\", \"The subtitle\"\n      part \"assistant-ui-elements-spec-sheet-rows\", \"The rows list\"\n      part \"assistant-ui-elements-spec-sheet-row\", \"One row (data-emphasis)\"\n      part \"assistant-ui-elements-spec-sheet-label\", \"A row's label\"\n      part \"assistant-ui-elements-spec-sheet-value\", \"A row's value\"\n\n      def visible_rows\n        RANGE.take(Array(rows).map { |row| row.to_h.symbolize_keys }, visible_count)\n      end\n\n      private\n\n      def mono = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_spec_sheet/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_spec_sheet/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSpecSheet\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          title: \"Framework Laptop 13\",\n          subtitle: \"Configured for development\",\n          rows: [ { label: \"Processor\", value: \"AMD Ryzen 7 7840U\" }, { label: \"Memory\", value: \"32 GB DDR5\" }, { label: \"Price\", value: \"$1,469\", emphasis: true } ],\n          visible_count: 3,\n          id: \"spec_1\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_spec_sheet/style.rb",
+      "target": "app/components/community/assistant_ui_elements_spec_sheet/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsSpecSheet\n    # The original's card, head and row classes.\n    class Style < Poetry::Core::Style\n      base \"#{Community::AssistantUiElementsSurfacesHelper::PAPER} flex w-full max-w-sm flex-col gap-3 rounded-2xl p-4\"\n\n      element :head, \"flex flex-col gap-0.5\"\n      element :title, \"text-[13.5px] font-medium\"\n      element :subtitle, \"text-muted-foreground text-xs\"\n      element :rows, \"flex flex-col\"\n      element :row, \"community-assistant-ui-elements-spec-sheet-row border-foreground/[0.06] group flex items-baseline gap-3 border-t py-1.5 first:border-t-0 first:pt-0\"\n      element :label, \"text-muted-foreground w-24 shrink-0\"\n      element :value, \"min-w-0 flex-1 text-end text-[13px] tabular-nums text-foreground/70 group-data-[emphasis=true]:text-foreground/95 group-data-[emphasis=true]:font-medium\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass title:, rows: as hashes {label:, value:, emphasis:} and visible_count: (how many rows to show; out-of-range counts are clamped). subtitle: and id: are optional; the host re-renders the card by its id as rows arrive.",
+  "css": "/* Adapted from @assistant-ui/elements-spec-sheet (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   tw-animate's fade-in, 300ms, both fill. */\n.community-assistant-ui-elements-spec-sheet-row {\n  animation: community-assistant-ui-elements-spec-sheet-in 300ms ease both;\n}\n@keyframes community-assistant-ui-elements-spec-sheet-in {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-spec-sheet-row { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-spec-sheet",
+      "url": "https://r.assistant-ui.com/elements-spec-sheet.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "abca5c3ac58e"
+  }
+}

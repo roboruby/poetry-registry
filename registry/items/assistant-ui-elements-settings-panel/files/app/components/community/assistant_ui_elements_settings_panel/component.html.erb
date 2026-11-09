@@ -1,0 +1,67 @@
+<%= element_tag(:div, **root_attributes("data-slot" => "assistant-ui-elements-settings-panel", id: id, data: { action: "turbo:submit-end->community--assistant-ui-elements-settings-panel#settled" })) do %>
+  <%= element_tag(:div, class: css(:group)) do %>
+    <%= element_tag(:span, "model", class: class_names(mono, css(:label))) %>
+    <% if model_url.present? %>
+      <%= form_with(url: model_url, method: :post, class: class_names("contents"), data: { action: "submit->community--assistant-ui-elements-settings-panel#pick" }) do %>
+        <%= element_tag(:div, class: class_names(field, css(:models)), data: { slot: "assistant-ui-elements-settings-panel-models" }) do %>
+          <% model_items.each do |option| %>
+            <%= button_tag(option, type: "submit", name: "model", value: option, class: class_names(css(:model), css(:model_pressable)), "aria-pressed": chosen?(option).to_s, data: { slot: "assistant-ui-elements-settings-panel-model" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= element_tag(:div, class: class_names(field, css(:models)), data: { slot: "assistant-ui-elements-settings-panel-models" }) do %>
+        <% model_items.each do |option| %>
+          <%= element_tag(:span, option, class: class_names(css(:model), css(:model_static)), "aria-current": (chosen?(option) ? "true" : nil), data: { slot: "assistant-ui-elements-settings-panel-model" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:group)) do %>
+    <%= element_tag(:span, "system prompt", class: class_names(mono, css(:label))) %>
+    <% if system_prompt_url.present? %>
+      <%= form_with(url: system_prompt_url, method: :post, class: "flex flex-col") do %>
+        <%= text_area_tag("system_prompt", system_prompt, id: nil, rows: 3, "aria-label": "System prompt", class: class_names(field, css(:prompt)), data: { slot: "assistant-ui-elements-settings-panel-system-prompt", action: "change->community--assistant-ui-elements-settings-panel#submitField" }) %>
+      <% end %>
+    <% else %>
+      <%= text_area_tag("system_prompt", system_prompt, id: nil, rows: 3, readonly: true, "aria-label": "System prompt", class: class_names(field, css(:prompt)), data: { slot: "assistant-ui-elements-settings-panel-system-prompt" }) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:group)) do %>
+    <%= element_tag(:span, class: css(:temperature_row)) do %>
+      <%= element_tag(:span, "temperature", class: class_names(mono, css(:label))) %>
+      <%= element_tag(:span, readout, class: class_names(mono, css(:readout)), data: { slot: "assistant-ui-elements-settings-panel-temperature-value" }) %>
+    <% end %>
+    <% if temperature_url.present? %>
+      <%= form_with(url: temperature_url, method: :post, class: "flex flex-col") do %>
+        <%= range_field_tag("temperature", range_value, id: nil, min: 0, max: 2, step: 0.1, "aria-label": "Temperature", class: css(:range), data: { slot: "assistant-ui-elements-settings-panel-temperature", action: "input->community--assistant-ui-elements-settings-panel#readout change->community--assistant-ui-elements-settings-panel#submitField" }) %>
+      <% end %>
+    <% else %>
+      <%= range_field_tag("temperature", range_value, id: nil, min: 0, max: 2, step: 0.1, disabled: true, "aria-label": "Temperature", class: css(:range), data: { slot: "assistant-ui-elements-settings-panel-temperature" }) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:toggles), data: { slot: "assistant-ui-elements-settings-panel-toggles" }) do %>
+    <% toggle_items.each do |toggle| %>
+      <%= element_tag(:div, class: css(:toggle), data: { slot: "assistant-ui-elements-settings-panel-toggle" }) do %>
+        <%= element_tag(:span, class: css(:copy)) do %>
+          <%= element_tag(:span, toggle[:label], class: css(:toggle_label)) %>
+          <%= element_tag(:span, toggle[:detail], class: css(:toggle_detail)) %>
+        <% end %>
+        <% if toggle_url.present? %>
+          <%= form_with(url: toggle_url, method: :post, class: "flex shrink-0", data: { action: "submit->community--assistant-ui-elements-settings-panel#flip" }) do %>
+            <%= button_tag(type: "submit", name: "key", value: toggle[:key], role: "switch", "aria-checked": (!!toggle[:on]).to_s, "aria-label": toggle[:label], class: class_names(css(:switch), css(:switch_motion)), data: { slot: "assistant-ui-elements-settings-panel-switch" }) do %>
+              <%= content_tag(:span, "", class: class_names(css(:knob), css(:knob_motion)), data: { slot: "assistant-ui-elements-settings-panel-knob" }) %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= element_tag(:span, role: "switch", "aria-checked": (!!toggle[:on]).to_s, "aria-disabled": "true", "aria-label": toggle[:label], class: css(:switch), data: { slot: "assistant-ui-elements-settings-panel-switch" }) do %>
+            <%= content_tag(:span, "", class: css(:knob), data: { slot: "assistant-ui-elements-settings-panel-knob" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

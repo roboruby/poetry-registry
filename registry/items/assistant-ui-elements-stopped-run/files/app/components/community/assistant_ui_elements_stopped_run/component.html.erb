@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes(id: id)) do %>
+  <%= element_tag(:p, class: css(:text), data: { slot: "assistant-ui-elements-stopped-run-text" }) do %><%= text %><%= element_tag(:span, "", class: css(:caret), aria: { hidden: true }, data: { slot: "assistant-ui-elements-stopped-run-caret" }) %><% end %>
+
+  <%= element_tag(:div, class: css(:actions), data: { slot: "assistant-ui-elements-stopped-run-actions" }) do %>
+    <%= element_tag(:span, class: class_names(field, mono, css(:reason)), data: { slot: "assistant-ui-elements-stopped-run-reason" }) do %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :square, class: css(:square), "aria-hidden": "true")) %>
+      <%= reason %>
+    <% end %>
+
+    <% if continue_url.present? %>
+      <%= form_with(url: continue_url, method: :post, class: css(:continue_form)) do %>
+        <%= button_tag(type: "submit", class: css(:continue), data: { slot: "assistant-ui-elements-stopped-run-continue" }) do %>
+          Continue
+          <%= render(Poetry::Ui::Icon::Component.new(name: :"arrow-right", class: css(:arrow), "aria-hidden": "true")) %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= button_tag(type: "button", class: class_names(css(:continue), css(:continue_alone)), data: { slot: "assistant-ui-elements-stopped-run-continue" }) do %>
+        Continue
+        <%= render(Poetry::Ui::Icon::Component.new(name: :"arrow-right", class: css(:arrow), "aria-hidden": "true")) %>
+      <% end %>
+    <% end %>
+
+    <% if discard_url.present? %>
+      <%= form_with(url: discard_url, method: :post, class: css(:discard_form)) do %>
+        <%= button_tag("Discard", type: "submit", class: css(:discard), data: { slot: "assistant-ui-elements-stopped-run-discard" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag("Discard", type: "button", class: css(:discard), data: { slot: "assistant-ui-elements-stopped-run-discard" }) %>
+    <% end %>
+  <% end %>
+<% end %>
