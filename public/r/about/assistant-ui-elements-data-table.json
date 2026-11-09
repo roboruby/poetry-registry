@@ -1,0 +1,118 @@
+{
+  "name": "assistant-ui-elements-data-table",
+  "type": "registry:component",
+  "title": "Data table",
+  "description": "A table of typed, formatted rows with sortable headers that turns into a card list in a narrow container.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-href",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "677d6ea93626",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-data-table",
+      "url": "https://r.assistant-ui.com/elements-data-table.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-data-table.webp",
+      "width": 1344,
+      "height": 1526
+    },
+    "demo": "<%\n  columns = [\n    { key: :model, label: \"Model\", priority: \"primary\" },\n    { key: :provider, label: \"Provider\", format: { kind: \"link\", href_key: :docs } },\n    { key: :tokens, label: \"Tokens\", format: { kind: \"number\", compact: true } },\n    { key: :cost, label: \"Cost\", format: { kind: \"currency\", currency: \"USD\", decimals: 2 } },\n    { key: :pass_rate, label: \"Pass rate\", format: { kind: \"percent\", decimals: 1 } },\n    { key: :latency_change, label: \"p50 latency\", format: { kind: \"delta\", unit: \"ms\", up_is_good: false } },\n    { key: :status, label: \"Status\", format: { kind: \"badge\", tones: { \"Shipped\" => \"success\", \"Review\" => \"warning\", \"Failing\" => \"danger\", \"Draft\" => \"neutral\" } } },\n    { key: :tags, label: \"Tags\", format: { kind: \"list\", max: 2 }, sortable: false },\n    { key: :ran_at, label: \"Ran\", format: { kind: \"date\", style: \"relative\" } }\n  ]\n  rows = [\n    { id: \"r1\", model: \"opus-5.5\", provider: \"Anthropic\", docs: \"https://docs.anthropic.com\", tokens: 1_284_000, cost: 18.42, pass_rate: 0.914, latency_change: -38, status: \"Shipped\", tags: [\"reasoning\", \"tools\", \"vision\"], ran_at: \"2026-11-08T15:42:00Z\" },\n    { id: \"r2\", model: \"sonnet-5.5\", provider: \"Anthropic\", docs: \"https://docs.anthropic.com\", tokens: 942_500, cost: 4.71, pass_rate: 0.887, latency_change: 12, status: \"Review\", tags: [\"tools\"], ran_at: \"2026-11-08T11:10:00Z\" },\n    { id: \"r3\", model: \"haiku-5\", provider: \"Anthropic\", docs: \"/docs/haiku\", tokens: 610_200, cost: 1.83, pass_rate: 0.802, latency_change: 0, status: \"Draft\", tags: [\"fast\", \"cheap\", \"batch\"], ran_at: \"2026-11-07T09:30:00Z\" },\n    { id: \"r4\", model: \"llama-70b-local\", provider: \"Self-hosted\", docs: nil, tokens: nil, cost: 0, pass_rate: 0.641, latency_change: 85, status: \"Failing\", tags: [], ran_at: \"2026-10-30T12:00:00Z\" }\n  ]\n  tool_columns = [\n    { key: :tool, label: \"Tool\" },\n    { key: :ok, label: \"Result\", format: { kind: \"boolean\", true_label: \"Passed\", false_label: \"Failed\" } },\n    { key: :started, label: \"Started\", format: { kind: \"date\", style: \"datetime\" } },\n    { key: :duration, label: \"Duration\", format: { kind: \"number\", decimals: 1, unit: \"s\" } }\n  ]\n  tool_rows = [\n    { tool: \"search_docs\", ok: true, started: \"2026-11-08T17:02:00Z\", duration: 1.24 },\n    { tool: \"run_tests\", ok: false, started: \"2026-11-08T17:03:10Z\", duration: 48.6 },\n    { tool: \"open_pr\", ok: true, started: \"2026-11-08T17:05:45Z\", duration: 3.9 }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= assistant_ui_elements_data_table(columns:, rows:, row_key: :id, caption: \"Eval runs this week\", relative_to: 1794160800000) %>\n  <%= assistant_ui_elements_data_table(columns: tool_columns, rows: tool_rows, sort: { key: :duration, direction: \"desc\" }) %>\n  <%= assistant_ui_elements_data_table(columns:, rows: [], empty_message: \"No runs yet\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_data_table",
+      "options": [
+        {
+          "name": "caption",
+          "type": "string",
+          "default": null,
+          "description": "A screen-reader caption for the table."
+        },
+        {
+          "name": "columns",
+          "type": null,
+          "required": true,
+          "description": "The columns, each { key:, label:, format:, align:, sortable:, priority:, width: }."
+        },
+        {
+          "name": "empty_message",
+          "type": "string",
+          "default": "No rows",
+          "description": "What an empty table says."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "default": "en-US",
+          "description": "The formatting locale (en-US formatting either way)."
+        },
+        {
+          "name": "relative_to",
+          "type": null,
+          "default": null,
+          "description": "Epoch ms relative dates count from; the render time when nil."
+        },
+        {
+          "name": "row_key",
+          "type": null,
+          "default": null,
+          "description": "The row field that identifies a row (written as data-row-key)."
+        },
+        {
+          "name": "rows",
+          "type": null,
+          "default": [],
+          "description": "The rows, hashes keyed by column key."
+        },
+        {
+          "name": "sort",
+          "type": null,
+          "default": null,
+          "description": "The sort the server renders: { key:, direction: \"asc\" | \"desc\" }."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "columns: is a list of { key:, label:, format:, align:, sortable:, priority:, width: }; format is { kind: text|number|currency|percent|delta|date|boolean|link|badge|list, ... } with the original's keys in snake_case.",
+        "rows: is a list of hashes keyed by column key; a nil value prints a muted none and sorts last in both directions.",
+        "sort: is { key:, direction: asc|desc } or nil; the server renders that order and the browser takes over from there."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_data_table/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_data_table/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_data_table/component.rb",
+      "target": "app/components/community/assistant_ui_elements_data_table/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_data_table/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_data_table/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_data_table/style.rb",
+      "target": "app/components/community/assistant_ui_elements_data_table/style.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_data_table/values.rb",
+      "target": "app/components/community/assistant_ui_elements_data_table/values.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_data_table_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_data_table_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_data_table(columns:, rows:, row_key: nil, caption: nil, sort: nil, locale: \"en-US\", empty_message: \"No rows\", relative_to: nil). A column is { key:, label:, format:, align: \"start\" | \"end\", sortable:, priority: \"primary\" | \"secondary\", width: }; a format is { kind: \"text\" | \"number\" | \"currency\" | \"percent\" | \"delta\" | \"date\" | \"boolean\" | \"link\" | \"badge\" | \"list\" } with decimals:, compact:, unit:, currency:, basis: \"fraction\" | \"unit\", up_is_good:, style: \"date\" | \"datetime\" | \"relative\", true_label:, false_label:, href_key:, tones: { \"value\" => \"neutral\" | \"success\" | \"warning\" | \"danger\" } and max:. The server formats every value (en-US Intl output, dates in UTC; relative dates against relative_to epoch ms or the render time) and renders the rows in sort: { key:, direction: \"asc\" | \"desc\" } order, empties last. Links pass through safe_href. In the browser the Stimulus controller community--assistant-ui-elements-data-table cycles a header through ascending, descending and cleared, reorders the table and the card list, announces it, and dispatches community--assistant-ui-elements-data-table:sort with { key, direction } or null; listen for it to persist the sort. Below the container's md width (28rem) the table becomes a card list."
+}

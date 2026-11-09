@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render Poetry::Ui::Icon::Component.new(name: :"pencil-line", class: css(:icon), "aria-hidden": "true", data: { slot: "assistant-ui-elements-draft-restore-icon" }) %>
+  <%= element_tag(:div, class: css(:column)) do %>
+    <%= element_tag(:span, draft, class: css(:text), data: { slot: "assistant-ui-elements-draft-restore-text" }) %>
+    <%= element_tag(:span, "unsent draft · #{saved_at}", class: class_names(mono_class, css(:meta)), data: { slot: "assistant-ui-elements-draft-restore-meta" }) %>
+  <% end %>
+  <% if restore_url.present? %>
+    <%= form_with url: restore_url, method: :post, class: css(:form) do %>
+      <%= button_tag("Restore", type: :submit, class: css(:restore), data: { slot: "assistant-ui-elements-draft-restore-restore" }) %>
+    <% end %>
+  <% else %>
+    <%= button_tag("Restore", type: :button, disabled: true, class: css(:restore), data: { slot: "assistant-ui-elements-draft-restore-restore" }) %>
+  <% end %>
+  <% if discard_url.present? %>
+    <%= form_with url: discard_url, method: :delete, class: css(:form) do %>
+      <%= button_tag(type: :submit, "aria-label": "Discard the draft", class: css(:discard), data: { slot: "assistant-ui-elements-draft-restore-discard" }) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:x), "aria-hidden": "true") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= button_tag(type: :button, disabled: true, "aria-label": "Discard the draft", class: css(:discard), data: { slot: "assistant-ui-elements-draft-restore-discard" }) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:x), "aria-hidden": "true") %>
+    <% end %>
+  <% end %>
+<% end %>

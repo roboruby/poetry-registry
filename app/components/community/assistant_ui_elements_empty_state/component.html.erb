@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <h2 data-slot="assistant-ui-elements-empty-state-greeting" class="<%= css(:greeting) %>" style="animation-duration: 500ms;"><%= greeting %></h2>
+  <%= element_tag(:div, "", class: css(:suggestions), data: { slot: "assistant-ui-elements-empty-state-suggestions" }) do %>
+    <% if pills.any? %>
+      <%= form_with url: url.presence, method: :post, class: "contents" do %>
+        <% pills.each_with_index do |(prompt, title, label), index| %>
+          <%= button_tag(type: url.present? ? :submit : :button, name: :prompt, value: prompt, disabled: url.blank?, class: pill_classes,
+                         style: "animation-delay: #{120 + index * 70}ms;", data: { slot: "assistant-ui-elements-empty-state-suggestion" }) do %>
+            <%= title %><% if label %> <span class="text-muted-foreground"><%= label %></span><% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, class: composer_classes, style: "animation-delay: 360ms;", data: { slot: "assistant-ui-elements-empty-state-composer" }) do %>
+    <span data-slot="assistant-ui-elements-empty-state-placeholder" class="<%= css(:placeholder) %>"><%= placeholder %></span>
+    <%= form_with url: send_url.presence, method: :post, class: "contents" do %>
+      <%= button_tag(type: send_url.present? ? :submit : :button, disabled: send_url.blank?, class: send_classes, "aria-label": "Send",
+                     data: { slot: "assistant-ui-elements-empty-state-send" }) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: "size-4 shrink-0", "aria-hidden": "true") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= element_tag(:span, title, class: css(:title), data: { slot: "assistant-ui-elements-diagram-title" }) %>
+    <%= element_tag(:span, percent, class: css(:zoom), data: { slot: "assistant-ui-elements-diagram-zoom" }, **stimulus_attributes_for(:zoom_label)) %>
+    <%= button_tag(type: :button, "aria-label": "Zoom out", class: css(:button), data: { slot: "assistant-ui-elements-diagram-zoom-out" }, **stimulus_attributes_for(:zoom_out)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: "size-3.5 shrink-0", "aria-hidden": true) %>
+    <% end %>
+    <%= button_tag(type: :button, "aria-label": "Zoom in", class: css(:button), data: { slot: "assistant-ui-elements-diagram-zoom-in" }, **stimulus_attributes_for(:zoom_in)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: "size-3.5 shrink-0", "aria-hidden": true) %>
+    <% end %>
+    <%= button_tag(type: :button, "aria-label": "Reset the view", class: css(:button), data: { slot: "assistant-ui-elements-diagram-reset" }, **stimulus_attributes_for(:reset)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :"rotate-ccw", class: "size-3.5 shrink-0", "aria-hidden": true) %>
+    <% end %>
+    <% if href %>
+      <%= link_to(href, "aria-label": "Open full screen", class: css(:expand), data: { slot: "assistant-ui-elements-diagram-expand" }) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :maximize, class: "size-3.5 shrink-0", "aria-hidden": true) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(type: :button, "aria-label": "Open full screen", disabled: true, class: css(:expand), data: { slot: "assistant-ui-elements-diagram-expand" }) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :maximize, class: "size-3.5 shrink-0", "aria-hidden": true) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="<%= css(:viewport) %>" data-slot="assistant-ui-elements-diagram-viewport">
+    <%= element_tag(:div, class: css(:canvas), style: "transform: scale(#{scale})", data: { slot: "assistant-ui-elements-diagram-canvas" }, **stimulus_attributes_for(:canvas)) do %>
+      <%= content %>
+    <% end %>
+  </div>
+<% end %>

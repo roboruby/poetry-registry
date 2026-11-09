@@ -1,0 +1,26 @@
+<%= element_tag(:div, **root_attributes("data-slot" => root_slot)) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:span, class: css(:tile), data: { slot: "#{SLOT}-icon" }) do %>
+      <%= helpers.poetry_icon(name: :"file-text", class: css(:icon), "aria-hidden": "true") %>
+    <% end %>
+    <%= element_tag(:div, class: css(:text)) do %>
+      <%= element_tag(:span, title, class: css(:title), data: { slot: "#{SLOT}-title" }) %>
+      <%= element_tag(:span, "#{pages} pages · #{rows.length} cited", class: css(:meta), data: { slot: "#{SLOT}-meta" }) %>
+    <% end %>
+  <% end %>
+  <% list = capture do %>
+    <%= element_tag(:div, class: css(:list)) do %>
+      <% rows.each_with_index do |anchor, i| %>
+        <%= element_tag(jump? ? :button : :div, **anchor_attributes(anchor, i).tap { |a| a[:class] = class_names(a[:class], (css(:button) if jump?)) }) do %>
+          <%= element_tag(:span, "p. #{anchor[:page]}", class: css(:page), data: { slot: "#{SLOT}-page" }) %>
+          <%= element_tag(:span, anchor[:quote], class: css(:quote), data: { slot: "#{SLOT}-quote" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if jump? %>
+    <%= form_with(url: jump_url, method: :get, local: true) { list } %>
+  <% else %>
+    <%= list %>
+  <% end %>
+<% end %>

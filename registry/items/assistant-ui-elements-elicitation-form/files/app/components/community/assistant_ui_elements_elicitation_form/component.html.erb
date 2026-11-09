@@ -1,0 +1,69 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% body = capture do %>
+    <div class="<%= css(:header) %>">
+      <%= content_tag(:span, icon_tag(:plug, :icon), class: css(:tile), "data-slot": "#{SLOT}-icon") %>
+      <%= content_tag(:span, server, class: css(:server), "data-slot": "#{SLOT}-server") %>
+      <%= content_tag(:span, "needs input", class: css(:status), "data-slot": "#{SLOT}-status") %>
+    </div>
+    <%= content_tag(:p, message, class: css(:message), "data-slot": "#{SLOT}-message") %>
+    <div class="<%= css(:fields) %>">
+      <% rows.each_with_index do |row, index| %>
+        <%= element_tag(:div, **field_attributes(row)) do %>
+          <% if row[:kind] == "text" && interactive? %>
+            <%= label_tag(input_id(index), label_content(row), id: label_id(index), class: css(:label), "data-slot": "#{SLOT}-label") %>
+          <% else %>
+            <%= content_tag(:span, label_content(row), id: label_id(index), class: css(:label), "data-slot": "#{SLOT}-label") %>
+          <% end %>
+          <% if row[:kind] == "choice" %>
+            <%= content_tag(:div, class: css(:choices), role: (interactive? ? "group" : nil), "aria-labelledby": (interactive? ? label_id(index) : nil)) do %>
+              <% Array(row[:options]).each do |option| %>
+                <%= element_tag(interactive? ? :button : :span, option, **pill_attributes(row, option)) %>
+              <% end %>
+              <% if interactive? %><%= hidden_field_tag(param(row), value(row), id: nil) %><% end %>
+            <% end %>
+          <% elsif row[:kind] == "toggle" %>
+            <% toggle = capture do %>
+              <span aria-hidden="true" class="<%= css(:track) %>"><span class="<%= css(:thumb) %>"></span></span>
+              <span class="<%= css(:toggle_on) %>">On</span><span class="<%= css(:toggle_off) %>">Off</span>
+            <% end %>
+            <% if interactive? %>
+              <%= button_tag(toggle, name: nil, type: "button", role: "switch", "aria-labelledby": label_id(index), "aria-checked": on?(row).to_s,
+                             "data-checked": on?(row).to_s, class: css(:toggle_button), "data-slot": "#{SLOT}-toggle") %>
+              <%= hidden_field_tag(param(row), on?(row).to_s, id: nil) %>
+            <% else %>
+              <%= content_tag(:span, toggle, class: css(:toggle), "data-checked": on?(row).to_s, "data-slot": "#{SLOT}-toggle") %>
+            <% end %>
+          <% elsif interactive? %>
+            <%= text_field_tag(param(row), value(row), id: input_id(index), required: required?(row), "aria-required": (required?(row) ? "true" : nil),
+                               autocomplete: "off", class: css(:input), "data-slot": "#{SLOT}-input") %>
+          <% else %>
+            <%= content_tag(:span, value(row), class: css(:value), "data-slot": "#{SLOT}-input") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="<%= css(:actions) %>">
+      <% if request? %>
+        <%= button_tag("Decline", name: nil, type: (decline_url.present? ? "submit" : "button"), form: (decline_form_id if decline_url.present?),
+                       disabled: decline_url.blank?, class: css(:decline), "data-slot": "#{SLOT}-decline") %>
+        <%= button_tag("Send", name: nil, type: (interactive? ? "submit" : "button"), disabled: missing_required?, class: css(:send), "data-slot": "#{SLOT}-send") %>
+      <% else %>
+        <%= content_tag(:span, tabindex: "-1", class: css(:receipt), "data-slot": "#{SLOT}-receipt") do %>
+          <% if state == "accepted" %>
+            <%= icon_tag(:check, :receipt_check) %>Sent to <%= server %>
+          <% else %>
+            <%= icon_tag(:x, :receipt_x) %>Declined
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if interactive? %>
+    <%= form_with(url: url, method: :post, id: form_id, class: css(:form)) { body } %>
+  <% else %>
+    <%= body %>
+  <% end %>
+  <% if request? && decline_url.present? %>
+    <%= form_with(url: decline_url, method: :post, id: decline_form_id, class: css(:decline_form)) { "" } %>
+  <% end %>
+<% end %>

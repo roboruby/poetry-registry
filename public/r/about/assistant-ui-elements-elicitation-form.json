@@ -1,0 +1,104 @@
+{
+  "name": "assistant-ui-elements-elicitation-form",
+  "type": "registry:component",
+  "title": "Elements Elicitation Form",
+  "description": "An MCP elicitation card where a server asks for a few values (text, a choice, a toggle) with Decline and Send, then a receipt.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "19797e1c2069",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-elicitation-form",
+      "url": "https://r.assistant-ui.com/elements-elicitation-form.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-elicitation-form.webp",
+      "width": 1344,
+      "height": 2458
+    },
+    "demo": "<%\n  message = \"The deploy server needs a target before it opens the release. Values go only to this server.\"\n  fields = [\n    { name: \"repository\", label: \"Repository\", value: \"\", kind: \"text\", required: true },\n    { name: \"strategy\", label: \"Merge strategy\", value: \"Squash\", kind: \"choice\", options: [\"Rebase\", \"Merge\", \"Squash\"], required: true },\n    { name: \"run_ci\", label: \"Run CI on push\", value: \"true\", kind: \"toggle\" },\n    { name: \"reviewer\", label: \"Reviewer\", value: \"maya\", kind: \"text\" }\n  ]\n  answered = fields.map do |field|\n    case field[:name]\n    when \"repository\" then field.merge(value: \"acme/web\")\n    when \"run_ci\" then field.merge(value: \"false\")\n    else field\n    end\n  end\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_elicitation_form(id: \"elicitation_1\", server: \"deploy-tools\", message: message, fields: fields,\n        state: \"request\", url: \"/elicitations/1\", decline_url: \"/elicitations/1/decline\") %>\n  <%= assistant_ui_elements_elicitation_form(id: \"elicitation_2\", server: \"deploy-tools\", message: message, fields: answered,\n        state: \"accepted\") %>\n  <%= assistant_ui_elements_elicitation_form(id: \"elicitation_3\", server: \"deploy-tools\", message: message, fields: answered,\n        state: \"declined\") %>\n  <template data-probe-accepted>\n    <%= assistant_ui_elements_elicitation_form(id: \"elicitation_1\", server: \"deploy-tools\", message: message, fields: answered,\n          state: \"accepted\") %>\n  </template>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_elicitation_form",
+      "options": [
+        {
+          "name": "decline_url",
+          "type": "string",
+          "description": "Where Decline posts; without it Decline is disabled."
+        },
+        {
+          "name": "fields",
+          "type": null,
+          "default": [],
+          "description": "[{name:, label:, value:, kind:, options:, required:}]."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "What the server says it needs."
+        },
+        {
+          "name": "server",
+          "type": "string",
+          "required": true,
+          "description": "The MCP server asking."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "variants": [
+            "request",
+            "accepted",
+            "declined"
+          ],
+          "default": "request",
+          "description": "request, accepted or declined."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where Send posts fields[<name>]; without it the fields are read-only."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "fields: are [{name:, label:, value:, kind: \"text\" | \"choice\" | \"toggle\", options: [...], required:}]; a toggle's value is \"true\" or \"false\".",
+        "state: is \"request\", \"accepted\" or \"declined\"; the server sets it and re-renders the form (give it an id:).",
+        "url: makes a request live: one form posting fields[<name>]; decline_url: is where Decline posts (absent, Decline is disabled)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_elicitation_form/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_elicitation_form/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_elicitation_form/component.rb",
+      "target": "app/components/community/assistant_ui_elements_elicitation_form/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_elicitation_form/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_elicitation_form/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_elicitation_form/style.rb",
+      "target": "app/components/community/assistant_ui_elements_elicitation_form/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_elicitation_form_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_elicitation_form_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_elicitation_form(server:, message:, fields:, state: \"request\", url: nil, decline_url: nil, id: nil). A field is {name:, label:, value:, kind: \"text\" | \"choice\" | \"toggle\", options:, required:}; a toggle's value is \"true\" or \"false\". With state \"request\" and url: the fields are live: one POST form sending fields[<name>] for every field, Send disabled while a required non-toggle field is blank; Decline posts an empty form to decline_url: (absent, Decline is disabled). Without url: the values read back as spans. Answer with a Turbo Stream that re-renders the form (give it an id:) with state \"accepted\" or \"declined\": the receipt replaces the buttons, and the Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_elicitation_form_controller.js (community--assistant-ui-elements-elicitation-form) moves focus from the pressed button to the receipt."
+}

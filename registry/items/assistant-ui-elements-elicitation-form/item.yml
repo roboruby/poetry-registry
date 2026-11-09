@@ -1,0 +1,41 @@
+name: assistant-ui-elements-elicitation-form
+type: registry:component
+title: Elements Elicitation Form
+description: An MCP elicitation card where a server asks for a few values (text, a choice, a toggle) with Decline and Send, then a receipt.
+registryDependencies:
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_elements_elicitation_form(server:, message:, fields:, state:
+  "request", url: nil, decline_url: nil, id: nil). A field is {name:, label:,
+  value:, kind: "text" | "choice" | "toggle", options:, required:}; a toggle's
+  value is "true" or "false". With state "request" and url: the fields are
+  live: one POST form sending fields[<name>] for every field, Send disabled
+  while a required non-toggle field is blank; Decline posts an empty form to
+  decline_url: (absent, Decline is disabled). Without url: the values read
+  back as spans. Answer with a Turbo Stream that re-renders the form (give it
+  an id:) with state "accepted" or "declined": the receipt replaces the
+  buttons, and the Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_elements_elicitation_form_controller.js
+  (community--assistant-ui-elements-elicitation-form) moves focus from the
+  pressed button to the receipt.
+css: |
+  /* Adapted from @assistant-ui/elements-elicitation-form (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
+     tw-animate's fade-in, 300ms, on the receipt. */
+  .community-assistant-ui-elements-elicitation-form-receipt {
+    animation: community-assistant-ui-elements-elicitation-form-fade-in 300ms ease both;
+  }
+  @keyframes community-assistant-ui-elements-elicitation-form-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-elicitation-form-receipt { animation: none; }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-elicitation-form
+  url: https://r.assistant-ui.com/elements-elicitation-form.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

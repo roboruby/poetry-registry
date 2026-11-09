@@ -1,0 +1,55 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:table, class: css(:table), data: { slot: "assistant-ui-elements-data-table-table" }) do %>
+    <% if caption.present? %>
+      <%= element_tag(:caption, caption, class: "sr-only") %>
+    <% end %>
+    <%= element_tag(:thead, class: css(:head)) do %>
+      <%= element_tag(:tr) do %>
+        <% cols.each_with_index do |column, index| %>
+          <%= element_tag(:th, header_content(column, index), **header_attributes(column)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:tbody) do %>
+      <% if sorted.empty? %>
+        <%= element_tag(:tr) do %>
+          <%= element_tag(:td, colspan: [ cols.length, 1 ].max, class: css(:empty_cell)) do %>
+            <%= element_tag(:span, empty_message, role: "status", data: { slot: "assistant-ui-elements-data-table-empty" }) %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <% sorted.each do |row, index| %>
+          <%= element_tag(:tr, class: css(:row), data: row_data(index, "assistant-ui-elements-data-table-row")) do %>
+            <% cols.each do |column| %>
+              <%= element_tag(:td, value_for(column, row), class: cell_class(column), data: { slot: "assistant-ui-elements-data-table-cell" }) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, role: "list", class: css(:list)) do %>
+    <% if sorted.empty? %>
+      <%= element_tag(:div, empty_message, role: "status", class: css(:empty_card), data: { slot: "assistant-ui-elements-data-table-empty" }) %>
+    <% else %>
+      <% sorted.each do |row, index| %>
+        <%= element_tag(:div, role: "listitem", class: css(:card), data: row_data(index, "assistant-ui-elements-data-table-card")) do %>
+          <% if primary_column %>
+            <%= element_tag(:div, value_for(primary_column, row), class: css(:primary)) %>
+          <% end %>
+          <% if cols.length > 1 %>
+            <%= element_tag(:dl, class: css(:fields)) do %>
+              <% secondary_columns.each do |column| %>
+                <%= element_tag(:div, class: css(:field)) do %>
+                  <%= element_tag(:dt, column[:label], class: css(:term)) %>
+                  <%= element_tag(:dd, value_for(column, row), class: css(:detail), data: { slot: "assistant-ui-elements-data-table-cell" }) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:p, "", "aria-live": "polite", class: "sr-only", data: { slot: "assistant-ui-elements-data-table-announcement" }) %>
+<% end %>

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-draft-restore",
+  "type": "registry:component",
+  "title": "Draft restore",
+  "description": "A small card that offers to bring back an unsent message draft, with Restore and discard buttons.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_draft_restore/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_draft_restore/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= render Poetry::Ui::Icon::Component.new(name: :\"pencil-line\", class: css(:icon), \"aria-hidden\": \"true\", data: { slot: \"assistant-ui-elements-draft-restore-icon\" }) %>\n  <%= element_tag(:div, class: css(:column)) do %>\n    <%= element_tag(:span, draft, class: css(:text), data: { slot: \"assistant-ui-elements-draft-restore-text\" }) %>\n    <%= element_tag(:span, \"unsent draft · #{saved_at}\", class: class_names(mono_class, css(:meta)), data: { slot: \"assistant-ui-elements-draft-restore-meta\" }) %>\n  <% end %>\n  <% if restore_url.present? %>\n    <%= form_with url: restore_url, method: :post, class: css(:form) do %>\n      <%= button_tag(\"Restore\", type: :submit, class: css(:restore), data: { slot: \"assistant-ui-elements-draft-restore-restore\" }) %>\n    <% end %>\n  <% else %>\n    <%= button_tag(\"Restore\", type: :button, disabled: true, class: css(:restore), data: { slot: \"assistant-ui-elements-draft-restore-restore\" }) %>\n  <% end %>\n  <% if discard_url.present? %>\n    <%= form_with url: discard_url, method: :delete, class: css(:form) do %>\n      <%= button_tag(type: :submit, \"aria-label\": \"Discard the draft\", class: css(:discard), data: { slot: \"assistant-ui-elements-draft-restore-discard\" }) do %>\n        <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:x), \"aria-hidden\": \"true\") %>\n      <% end %>\n    <% end %>\n  <% else %>\n    <%= button_tag(type: :button, disabled: true, \"aria-label\": \"Discard the draft\", class: css(:discard), data: { slot: \"assistant-ui-elements-draft-restore-discard\" }) do %>\n      <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:x), \"aria-hidden\": \"true\") %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_draft_restore/component.rb",
+      "target": "app/components/community/assistant_ui_elements_draft_restore/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDraftRestore\n    # A small card that offers to bring back an unsent message draft: a\n    # truncated preview, when it was saved, a Restore button and an x that\n    # discards it. Restore is a form posting to restore_url and discard a\n    # form sending DELETE to discard_url; the host answers with a Turbo\n    # Stream. A control without its url renders disabled (the original is\n    # always live and calls nothing when no callback is given).\n    #\n    # Adapted from @assistant-ui/elements-draft-restore (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_draft_restore(draft: \"Compare the two vendors\", saved_at: \"2 min ago\", restore_url: \"/drafts/1/restore\", discard_url: \"/drafts/1\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_draft_restore\n\n      AGENT_RULES = [\n        \"Restore is a form_with POST to restore_url:; discard is a form_with DELETE to discard_url:. With no url the control renders disabled.\",\n        \"draft: is the unsent text, truncated to one line; saved_at: is a human string such as '2 min ago'.\"\n      ].freeze\n\n      option :draft, :string, required: true, doc: \"The unsent draft text.\"\n      option :saved_at, :string, required: true, doc: \"When it was saved, as shown (e.g. '2 min ago').\"\n      option :restore_url, :string, doc: \"The URL the Restore form posts to; without it the button is disabled.\"\n      option :discard_url, :string, doc: \"The URL the discard form sends DELETE to; without it the button is disabled.\"\n\n      part \"assistant-ui-elements-draft-restore\", \"The card root\"\n      part \"assistant-ui-elements-draft-restore-icon\", \"The pencil icon\"\n      part \"assistant-ui-elements-draft-restore-text\", \"The truncated draft\"\n      part \"assistant-ui-elements-draft-restore-meta\", \"The unsent draft caption\"\n      part \"assistant-ui-elements-draft-restore-restore\", \"The Restore button\"\n      part \"assistant-ui-elements-draft-restore-discard\", \"The discard button\"\n\n      private\n\n      def mono_class = Community::AssistantUiElementsSurfacesHelper::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_draft_restore/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_draft_restore/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDraftRestore\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(draft: \"Can you rewrite the intro so it leads with the pricing change?\", saved_at: \"2 min ago\",\n                         restore_url: \"/drafts/1/restore\", discard_url: \"/drafts/1\")\n      end\n\n      def without_urls\n        render_component(draft: \"Compare the two vendors on support SLAs\", saved_at: \"yesterday\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_draft_restore/style.rb",
+      "target": "app/components/community/assistant_ui_elements_draft_restore/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDraftRestore\n    # The original's card, text and button classes.\n    class Style < Poetry::Core::Style\n      base \"#{Community::AssistantUiElementsSurfacesHelper::PAPER} community-assistant-ui-elements-draft-restore-enter \" \\\n           \"flex w-full max-w-sm items-center gap-2.5 rounded-2xl py-2 pr-2 pl-3.5\"\n\n      element :icon, \"text-muted-foreground size-3.5 shrink-0\"\n      element :column, \"flex min-w-0 flex-1 flex-col\"\n      element :text, \"text-foreground/70 truncate text-[13px]\"\n      element :meta, \"text-muted-foreground\"\n      element :form, \"shrink-0\"\n      element :restore, \"text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 shrink-0 rounded-full px-2.5 py-1 \" \\\n                        \"text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] \" \\\n                        \"disabled:pointer-events-none disabled:opacity-50\"\n      element :discard, \"#{Community::AssistantUiElementsSurfacesHelper::GHOST_BUTTON} size-7 shrink-0 disabled:pointer-events-none disabled:opacity-50\"\n      element :x, \"size-3.5 shrink-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_draft_restore(draft: \"...\", saved_at: \"2 min ago\", restore_url: \"/drafts/1/restore\", discard_url: \"/drafts/1\"). Restore posts a form to restore_url and the x button sends a DELETE to discard_url; a control without its url renders disabled. The host owns the draft: answer the forms with a Turbo Stream that fills the composer or removes the card.",
+  "css": "/* Adapted from assistant-ui's elements-draft-restore (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n   fade-in slide-in-from-bottom-1 animate-in duration-300. */\n@keyframes community-assistant-ui-elements-draft-restore-enter {\n  from { opacity: 0; translate: 0 0.25rem; }\n  to { opacity: 1; translate: 0 0; }\n}\n.community-assistant-ui-elements-draft-restore-enter {\n  animation: community-assistant-ui-elements-draft-restore-enter 300ms ease-out;\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-draft-restore-enter { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-draft-restore",
+      "url": "https://r.assistant-ui.com/elements-draft-restore.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "0a2915d6cc3f"
+  }
+}

@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if show_error? || show_retrying? %>
+    <% if show_error? %>
+      <%= element_tag(:div, **view_attributes(:error_view, "assistant-ui-elements-error-state-error", error_hidden?)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"circle-alert", class: css(:icon), "aria-hidden": "true", data: { slot: "assistant-ui-elements-error-state-icon" }) %>
+        <div>
+          <%= element_tag(:p, title, class: css(:title), data: { slot: "assistant-ui-elements-error-state-title" }) %>
+          <%= element_tag(:p, detail, class: css(:detail), data: { slot: "assistant-ui-elements-error-state-detail" }) %>
+        </div>
+        <% if retry_url.present? %>
+          <%= form_with url: retry_url, method: :post, class: css(:form) do %>
+            <%= button_tag(type: :submit, class: css(:retry), data: { slot: "assistant-ui-elements-error-state-retry" }) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :"refresh-cw", class: css(:retry_icon), "aria-hidden": "true") %>Retry
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="<%= css(:form) %>">
+            <%= button_tag(type: :button, disabled: true, class: css(:retry), data: { slot: "assistant-ui-elements-error-state-retry" }) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :"refresh-cw", class: css(:retry_icon), "aria-hidden": "true") %>Retry
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if show_retrying? %>
+      <%= element_tag(:div, **view_attributes(:retrying_view, "assistant-ui-elements-error-state-retrying", retrying_hidden?)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"refresh-cw", class: css(:spinner), "aria-hidden": "true", data: { slot: "assistant-ui-elements-error-state-spinner" }) %>
+        <%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: "Retrying", class: css(:shimmer))) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

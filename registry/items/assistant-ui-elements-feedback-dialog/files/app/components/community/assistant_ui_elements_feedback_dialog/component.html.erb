@@ -1,0 +1,41 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content_tag(:div, (sent ? thanks_markup : nil), role: "status", class: css(sent ? :status_sent : :status_open),
+                  "data-slot": "assistant-ui-elements-feedback-dialog-status",
+                  "data-community--assistant-ui-elements-feedback-dialog-target": "status") %>
+  <% unless sent %>
+    <% if editable? %>
+      <template data-community--assistant-ui-elements-feedback-dialog-target="thanks"><%= thanks_markup %></template>
+    <% end %>
+    <% body = capture do %>
+      <div class="<%= css(:header) %>">
+        <%= content_tag(:span, icon_tag(:"thumbs-down", :tile_icon), class: css(:tile)) %>
+        <%= content_tag(:span, "What went wrong?", class: css(:heading), "data-slot": "assistant-ui-elements-feedback-dialog-heading") %>
+        <span class="<%= css(:optional) %>">optional</span>
+      </div>
+      <%= content_tag(:div, class: css(:reasons), "data-slot": "assistant-ui-elements-feedback-dialog-reasons") do %>
+        <% reason_list.each do |reason| %>
+          <% if editable? %>
+            <%= content_tag(:label, class: css(:pill), "data-slot": "assistant-ui-elements-feedback-dialog-reason") do %>
+              <%= check_box_tag("reasons[]", reason, chosen?(reason), id: nil, class: css(:pill_checkbox)) %>
+              <%= reason %>
+            <% end %>
+          <% else %>
+            <%= content_tag(:span, reason, role: "button", "aria-disabled": "true", "aria-pressed": chosen?(reason).to_s,
+                            class: css(chosen?(reason) ? :pill_static_active : :pill_static),
+                            "data-slot": "assistant-ui-elements-feedback-dialog-reason") %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= text_area_tag("note", note, id: nil, rows: 2, placeholder: "Anything else?", "aria-label": "Anything else?",
+                        readonly: !editable?, class: css(:note), "data-slot": "assistant-ui-elements-feedback-dialog-note") %>
+      <% if editable? %>
+        <%= button_tag("Send feedback", type: :submit, class: css(:submit), "data-slot": "assistant-ui-elements-feedback-dialog-submit") %>
+      <% end %>
+    <% end %>
+    <% if editable? %>
+      <%= form_with(url: url, method: :post, class: css(:open), data: { "community--assistant-ui-elements-feedback-dialog-target": "open" }) { body } %>
+    <% else %>
+      <%= content_tag(:div, body, class: css(:open)) %>
+    <% end %>
+  <% end %>
+<% end %>

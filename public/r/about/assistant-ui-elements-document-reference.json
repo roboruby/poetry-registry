@@ -1,0 +1,91 @@
+{
+  "name": "assistant-ui-elements-document-reference",
+  "type": "registry:component",
+  "title": "Document reference",
+  "description": "A document card listing the passages a reply cites, each under its page number, with the active page highlighted and an optional jump form.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1544f8e84fc6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-document-reference",
+      "url": "https://r.assistant-ui.com/elements-document-reference.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-document-reference.webp",
+      "width": 1344,
+      "height": 1257
+    },
+    "demo": "<%\n  anchors = [\n    { page: 4, quote: \"Either party may terminate this agreement with 30 days' written notice.\" },\n    { page: 17, quote: \"Liability is capped at the fees paid in the twelve months before the claim.\" },\n    { page: 17, quote: \"The cap does not apply to breaches of confidentiality.\" },\n    { page: 31, quote: \"Customer data is deleted within 30 days of termination.\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_document_reference(title: \"Master Services Agreement.pdf\", pages: 42, anchors: anchors,\n                                               active_page: 17, jump_url: \"/documents/msa/jump\") %>\n  <%= assistant_ui_elements_document_reference(title: \"Security whitepaper with a long file name that truncates.pdf\", pages: 12,\n                                               anchors: [{ page: 3, quote: \"Keys rotate every 90 days.\" },\n                                                         { page: 8, quote: \"Backups are encrypted at rest with AES-256.\" }],\n                                               active_page: 3) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_document_reference",
+      "options": [
+        {
+          "name": "active_page",
+          "type": "integer",
+          "description": "The page being shown; its anchors are highlighted."
+        },
+        {
+          "name": "anchors",
+          "type": null,
+          "default": [],
+          "description": "The cited passages: [{page:, quote:}]."
+        },
+        {
+          "name": "jump_url",
+          "type": "string",
+          "description": "Where an anchor submits (GET, as page). Absent: the anchors are plain rows."
+        },
+        {
+          "name": "pages",
+          "type": "integer",
+          "default": 0,
+          "description": "How many pages the document has."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The document's file name."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "anchors: is [{page:, quote:}]; several may cite one page, all are highlighted, only the first is aria-current.",
+        "jump_url: makes each anchor a submit button (GET, as page); leave it off for a read-only card."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_document_reference/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_document_reference/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_document_reference/component.rb",
+      "target": "app/components/community/assistant_ui_elements_document_reference/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_document_reference/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_document_reference/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_document_reference/style.rb",
+      "target": "app/components/community/assistant_ui_elements_document_reference/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_document_reference(title: \"Master Services Agreement.pdf\", pages: 42, anchors: [{ page: 4, quote: \"...\" }], active_page: 17, jump_url: document_jump_path(doc)). Every anchor on the active page is highlighted; only the first carries aria-current. With jump_url: each anchor is a submit button (GET, as page) so the host can show that page; the highlight moves to the clicked page at once in the browser, and the controller dispatches community--assistant-ui-elements-document-reference:jump with {page}. Without jump_url: the anchors are plain text. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js."
+}

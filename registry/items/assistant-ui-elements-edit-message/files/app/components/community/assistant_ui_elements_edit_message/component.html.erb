@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content_tag(:div, class: css(:bubble_row), hidden: editing, "data-slot": "assistant-ui-elements-edit-message-bubble-row",
+                  "data-community--assistant-ui-elements-edit-message-target": "bubble") do %>
+    <%= button_tag(value, type: :button, class: css(:bubble), "data-slot": "assistant-ui-elements-edit-message-bubble",
+                   "data-action": "community--assistant-ui-elements-edit-message#start") %>
+  <% end %>
+  <%= content_tag(:div, class: css(:editor), hidden: !editing, "data-slot": "assistant-ui-elements-edit-message-editor",
+                  "data-community--assistant-ui-elements-edit-message-target": "editor") do %>
+    <%= form_with(url: url.presence || "#", method: :patch, class: "flex flex-col gap-3") do %>
+      <%= text_area_tag("text", value, rows: 2, id: nil, "aria-label": "Edit your message", class: css(:input),
+                        "data-slot": "assistant-ui-elements-edit-message-input",
+                        "data-community--assistant-ui-elements-edit-message-target": "input",
+                        "data-action": "keydown.esc->community--assistant-ui-elements-edit-message#cancel") %>
+      <% if discarded_replies.to_i > 0 %>
+        <%= content_tag(:div, class: css(:warning), "data-slot": "assistant-ui-elements-edit-message-warning") do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"triangle-alert", class: css(:warning_icon), "aria-hidden": "true") %>
+          <span class="<%= css(:warning_text) %>"><%= warning_text %></span>
+        <% end %>
+      <% end %>
+      <div class="<%= css(:actions) %>">
+        <%= button_tag("Cancel", type: :button, class: css(:cancel), "data-slot": "assistant-ui-elements-edit-message-cancel",
+                       "data-action": "community--assistant-ui-elements-edit-message#cancel") %>
+        <%= button_tag("Send", type: :submit, class: css(:send), disabled: url.blank?,
+                       "data-slot": "assistant-ui-elements-edit-message-send") %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

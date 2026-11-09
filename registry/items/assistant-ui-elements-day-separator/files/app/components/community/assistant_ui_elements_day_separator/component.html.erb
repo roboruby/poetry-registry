@@ -1,0 +1,17 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% rows.each do |row| %>
+    <%= element_tag(:div, id: "message_#{row[:id]}", class: css(:group)) do %>
+      <% if row[:new_day] %>
+        <%= element_tag(:div, class: css(:day), data: { slot: "assistant-ui-elements-day-separator-day" }) do %>
+          <%= element_tag(:span, "", class: css(:line)) %>
+          <%= element_tag(:span, row[:day], class: class_names(mono_class, "text-muted-foreground")) %>
+          <%= element_tag(:span, "", class: css(:line)) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, class: class_names(css(:row), ("flex-row-reverse" if row[:user])), data: { slot: "assistant-ui-elements-day-separator-message", role: row[:role].to_s }) do %>
+        <%= element_tag(:span, row[:text], class: class_names(css(:text), row[:user] ? css(:bubble) : css(:plain)), data: { slot: "assistant-ui-elements-day-separator-text" }) %>
+        <%= element_tag(:span, row[:time], class: class_names(mono_class, css(:time)), data: { slot: "assistant-ui-elements-day-separator-time" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

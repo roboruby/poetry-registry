@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-day-separator",
+  "type": "registry:component",
+  "title": "Timestamps",
+  "description": "A short thread with a day rule before each new day and message times that appear on hover.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_day_separator/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_day_separator/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <% rows.each do |row| %>\n    <%= element_tag(:div, id: \"message_#{row[:id]}\", class: css(:group)) do %>\n      <% if row[:new_day] %>\n        <%= element_tag(:div, class: css(:day), data: { slot: \"assistant-ui-elements-day-separator-day\" }) do %>\n          <%= element_tag(:span, \"\", class: css(:line)) %>\n          <%= element_tag(:span, row[:day], class: class_names(mono_class, \"text-muted-foreground\")) %>\n          <%= element_tag(:span, \"\", class: css(:line)) %>\n        <% end %>\n      <% end %>\n      <%= element_tag(:div, class: class_names(css(:row), (\"flex-row-reverse\" if row[:user])), data: { slot: \"assistant-ui-elements-day-separator-message\", role: row[:role].to_s }) do %>\n        <%= element_tag(:span, row[:text], class: class_names(css(:text), row[:user] ? css(:bubble) : css(:plain)), data: { slot: \"assistant-ui-elements-day-separator-text\" }) %>\n        <%= element_tag(:span, row[:time], class: class_names(mono_class, css(:time)), data: { slot: \"assistant-ui-elements-day-separator-time\" }) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_day_separator/component.rb",
+      "target": "app/components/community/assistant_ui_elements_day_separator/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDaySeparator\n    # A short thread where a day rule (a hairline, the day, a hairline) sits\n    # before each message whose day differs from the one before. User messages\n    # are right-aligned bubbles, assistant messages plain text, and each\n    # message's time shows only while its row is hovered.\n    #\n    # Adapted from @assistant-ui/elements-day-separator (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_day_separator(messages: [{ id: \"1\", day: \"Today\", time: \"08:05\", role: \"user\", text: \"Hi\" }]) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_day_separator\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"messages: are hashes {id:, day:, time:, role:, text:}; role is the string user or assistant.\",\n        \"A day rule renders before a message only when its day differs from the previous message's day.\",\n        \"Each row's DOM id is message_<id>.\"\n      ].freeze\n\n      option :messages, ActiveModel::Type::Value.new, default: [], doc: \"Dated messages {id:, day:, time:, role:, text:}, in order.\"\n\n      part \"assistant-ui-elements-day-separator\", \"The thread root\"\n      part \"assistant-ui-elements-day-separator-day\", \"A day rule\"\n      part \"assistant-ui-elements-day-separator-message\", \"A message row\",\n           states: { \"data-role\" => { condition: \"the message's role\", values: %w[user assistant] } }\n      part \"assistant-ui-elements-day-separator-text\", \"The message text\"\n      part \"assistant-ui-elements-day-separator-time\", \"The message time\"\n\n      # Each message with whether it opens a new day.\n      def rows\n        last_day = nil\n        Array(messages).map do |message|\n          m = message.to_h.symbolize_keys\n          new_day = m[:day] != last_day\n          last_day = m[:day]\n          m.merge(new_day: new_day, user: m[:role].to_s == \"user\")\n        end\n      end\n\n      private\n\n      def mono_class = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_day_separator/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_day_separator/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDaySeparator\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(messages: [\n          { id: \"d1\", day: \"Mon, Nov 3\", time: \"09:12\", role: \"user\", text: \"Can you summarise the Q3 churn numbers?\" },\n          { id: \"d2\", day: \"Mon, Nov 3\", time: \"09:12\", role: \"assistant\", text: \"Churn fell to 2.1% in Q3, down from 2.8%.\" },\n          { id: \"d3\", day: \"Today\", time: \"08:05\", role: \"user\", text: \"Draft the board slide from both.\" }\n        ])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_day_separator/style.rb",
+      "target": "app/components/community/assistant_ui_elements_day_separator/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsDaySeparator\n    # The original's thread, day rule, bubble and time classes.\n    class Style < Poetry::Core::Style\n      base \"flex w-full max-w-sm flex-col gap-2\"\n\n      element :group, \"flex flex-col gap-2\"\n      element :day, \"flex items-center gap-2.5 py-1\"\n      element :line, \"bg-foreground/[0.08] h-px flex-1\"\n      element :row, \"group flex items-baseline gap-2\"\n      element :text, \"max-w-[80%] text-[13.5px] leading-relaxed break-words\"\n      element :bubble, \"bg-foreground/[0.05] rounded-2xl px-3.5 py-2\"\n      element :plain, \"text-foreground/75\"\n      element :time, \"text-foreground/0 group-hover:text-foreground/30 shrink-0 tabular-nums transition-colors\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass messages: as hashes {id:, day:, time:, role: \"user\" | \"assistant\", text:}. A day rule renders before each message whose day differs from the one before. Times stay hidden until the row is hovered.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-day-separator",
+      "url": "https://r.assistant-ui.com/elements-day-separator.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ef27490ac0ad"
+  }
+}

@@ -1,0 +1,35 @@
+<%
+  columns = [
+    { key: :model, label: "Model", priority: "primary" },
+    { key: :provider, label: "Provider", format: { kind: "link", href_key: :docs } },
+    { key: :tokens, label: "Tokens", format: { kind: "number", compact: true } },
+    { key: :cost, label: "Cost", format: { kind: "currency", currency: "USD", decimals: 2 } },
+    { key: :pass_rate, label: "Pass rate", format: { kind: "percent", decimals: 1 } },
+    { key: :latency_change, label: "p50 latency", format: { kind: "delta", unit: "ms", up_is_good: false } },
+    { key: :status, label: "Status", format: { kind: "badge", tones: { "Shipped" => "success", "Review" => "warning", "Failing" => "danger", "Draft" => "neutral" } } },
+    { key: :tags, label: "Tags", format: { kind: "list", max: 2 }, sortable: false },
+    { key: :ran_at, label: "Ran", format: { kind: "date", style: "relative" } }
+  ]
+  rows = [
+    { id: "r1", model: "opus-5.5", provider: "Anthropic", docs: "https://docs.anthropic.com", tokens: 1_284_000, cost: 18.42, pass_rate: 0.914, latency_change: -38, status: "Shipped", tags: ["reasoning", "tools", "vision"], ran_at: "2026-11-08T15:42:00Z" },
+    { id: "r2", model: "sonnet-5.5", provider: "Anthropic", docs: "https://docs.anthropic.com", tokens: 942_500, cost: 4.71, pass_rate: 0.887, latency_change: 12, status: "Review", tags: ["tools"], ran_at: "2026-11-08T11:10:00Z" },
+    { id: "r3", model: "haiku-5", provider: "Anthropic", docs: "/docs/haiku", tokens: 610_200, cost: 1.83, pass_rate: 0.802, latency_change: 0, status: "Draft", tags: ["fast", "cheap", "batch"], ran_at: "2026-11-07T09:30:00Z" },
+    { id: "r4", model: "llama-70b-local", provider: "Self-hosted", docs: nil, tokens: nil, cost: 0, pass_rate: 0.641, latency_change: 85, status: "Failing", tags: [], ran_at: "2026-10-30T12:00:00Z" }
+  ]
+  tool_columns = [
+    { key: :tool, label: "Tool" },
+    { key: :ok, label: "Result", format: { kind: "boolean", true_label: "Passed", false_label: "Failed" } },
+    { key: :started, label: "Started", format: { kind: "date", style: "datetime" } },
+    { key: :duration, label: "Duration", format: { kind: "number", decimals: 1, unit: "s" } }
+  ]
+  tool_rows = [
+    { tool: "search_docs", ok: true, started: "2026-11-08T17:02:00Z", duration: 1.24 },
+    { tool: "run_tests", ok: false, started: "2026-11-08T17:03:10Z", duration: 48.6 },
+    { tool: "open_pr", ok: true, started: "2026-11-08T17:05:45Z", duration: 3.9 }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col gap-6">
+  <%= assistant_ui_elements_data_table(columns:, rows:, row_key: :id, caption: "Eval runs this week", relative_to: 1794160800000) %>
+  <%= assistant_ui_elements_data_table(columns: tool_columns, rows: tool_rows, sort: { key: :duration, direction: "desc" }) %>
+  <%= assistant_ui_elements_data_table(columns:, rows: [], empty_message: "No runs yet") %>
+</div>

@@ -1,0 +1,94 @@
+{
+  "name": "assistant-ui-elements-feedback-dialog",
+  "type": "registry:component",
+  "title": "Elements Feedback Dialog",
+  "description": "A small \"What went wrong?\" card with reason pills, a note field and Send feedback, that turns into a thank-you line once sent.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c8f22f2f152f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-feedback-dialog",
+      "url": "https://r.assistant-ui.com/elements-feedback-dialog.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-feedback-dialog.webp",
+      "width": 1344,
+      "height": 1109
+    },
+    "demo": "<%\n  reasons = [ \"Not accurate\", \"Too long\", \"Ignored my instructions\", \"Outdated\", \"Unsafe\", \"Wrong tone\" ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_feedback_dialog(id: \"feedback_dialog_1\", reasons: reasons, selected: [ \"Too long\" ],\n        url: \"/messages/42/feedback\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_feedback_dialog(id: \"feedback_dialog_2\", reasons: reasons, selected: [ \"Not accurate\", \"Outdated\" ],\n        note: \"It cited the 2024 pricing page.\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_feedback_dialog(id: \"feedback_dialog_3\", reasons: reasons, sent: true, class: \"w-full min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_feedback_dialog",
+      "options": [
+        {
+          "name": "note",
+          "type": "string",
+          "default": "",
+          "description": "The note field's text."
+        },
+        {
+          "name": "reasons",
+          "type": null,
+          "default": [],
+          "description": "The reason labels."
+        },
+        {
+          "name": "selected",
+          "type": null,
+          "default": [],
+          "description": "The reasons already chosen."
+        },
+        {
+          "name": "sent",
+          "type": "boolean",
+          "default": false,
+          "description": "True once the feedback is sent."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the form posts; without it the card is read only."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "reasons: is a list of strings; selected: the ones checked; note: the textarea's text.",
+        "url: makes it a POST form (reasons[], note); without it the card is read only.",
+        "sent: true renders the thank-you line alone; re-render with it from the form's Turbo Stream."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_feedback_dialog/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_feedback_dialog/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_feedback_dialog/component.rb",
+      "target": "app/components/community/assistant_ui_elements_feedback_dialog/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_feedback_dialog/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_feedback_dialog/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_feedback_dialog/style.rb",
+      "target": "app/components/community/assistant_ui_elements_feedback_dialog/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_feedback_dialog_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_feedback_dialog_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_feedback_dialog(reasons: [\"Too long\", ...], selected: [], note: \"\", sent: false, url: nil). With url: the card is a POST form: each reason is a checkbox named reasons[] drawn as a pill (a click toggles at once, no script), the textarea is named note, and Send feedback submits. The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_feedback_dialog_controller.js shows the thanks line the moment the form is submitted; answer with a Turbo Stream that re-renders the card (give it an id:) with sent: true. Without url: the card is read only (disabled pills, read-only note, no button). sent: true renders the thank-you line alone."
+}

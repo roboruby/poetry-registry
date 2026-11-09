@@ -1,0 +1,88 @@
+{
+  "name": "assistant-ui-elements-error-state",
+  "type": "registry:component",
+  "title": "Error state",
+  "description": "A soft red alert with a title, a detail line and a Retry button that swaps to a shimmering \"Retrying\" status at once.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b928b701fe12",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-error-state",
+      "url": "https://r.assistant-ui.com/elements-error-state.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-error-state.webp",
+      "width": 1344,
+      "height": 527
+    },
+    "demo": "<%# The error state: with a Retry form, mid-retry, and with no retry URL. %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_error_state(title: \"The model stopped responding\", detail: \"The request timed out after 60 seconds. Nothing was charged.\", retry_url: \"/runs/12/retry\") %>\n  <%= assistant_ui_elements_error_state(title: \"The model stopped responding\", detail: \"The request timed out after 60 seconds. Nothing was charged.\", retrying: true) %>\n  <%= assistant_ui_elements_error_state(title: \"Rate limit reached\", detail: \"Try again in a minute, or switch to a smaller model.\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_error_state",
+      "options": [
+        {
+          "name": "detail",
+          "type": "string",
+          "required": true,
+          "description": "The line under it."
+        },
+        {
+          "name": "retry_url",
+          "type": "string",
+          "description": "The URL the Retry form posts to; without it the button is disabled."
+        },
+        {
+          "name": "retrying",
+          "type": "boolean",
+          "default": false,
+          "description": "Show the Retrying status instead of the alert."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The headline."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "retrying: true renders only the Retrying status (role status); otherwise the alert (role alert).",
+        "Retry is a form_with to retry_url:; with no retry_url the button renders disabled.",
+        "With retry_url the Retrying view is also rendered, hidden; the controller shows it on submit."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_error_state/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_error_state/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_error_state/component.rb",
+      "target": "app/components/community/assistant_ui_elements_error_state/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_error_state/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_error_state/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_error_state/style.rb",
+      "target": "app/components/community/assistant_ui_elements_error_state/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_error_state_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_error_state_controller.js"
+    }
+  ],
+  "docs": "Pass title: and detail:, plus retry_url: for the Retry form (without it the button is disabled). Retry swaps to the Retrying view the moment the form submits; the host answers with a fresh render (retrying: true while it works, then the result) through a Turbo Stream. retrying: true renders the Retrying status alone."
+}

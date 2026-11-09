@@ -1,0 +1,28 @@
+<%
+  message = "The deploy server needs a target before it opens the release. Values go only to this server."
+  fields = [
+    { name: "repository", label: "Repository", value: "", kind: "text", required: true },
+    { name: "strategy", label: "Merge strategy", value: "Squash", kind: "choice", options: ["Rebase", "Merge", "Squash"], required: true },
+    { name: "run_ci", label: "Run CI on push", value: "true", kind: "toggle" },
+    { name: "reviewer", label: "Reviewer", value: "maya", kind: "text" }
+  ]
+  answered = fields.map do |field|
+    case field[:name]
+    when "repository" then field.merge(value: "acme/web")
+    when "run_ci" then field.merge(value: "false")
+    else field
+    end
+  end
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-4">
+  <%= assistant_ui_elements_elicitation_form(id: "elicitation_1", server: "deploy-tools", message: message, fields: fields,
+        state: "request", url: "/elicitations/1", decline_url: "/elicitations/1/decline") %>
+  <%= assistant_ui_elements_elicitation_form(id: "elicitation_2", server: "deploy-tools", message: message, fields: answered,
+        state: "accepted") %>
+  <%= assistant_ui_elements_elicitation_form(id: "elicitation_3", server: "deploy-tools", message: message, fields: answered,
+        state: "declined") %>
+  <template data-probe-accepted>
+    <%= assistant_ui_elements_elicitation_form(id: "elicitation_1", server: "deploy-tools", message: message, fields: answered,
+          state: "accepted") %>
+  </template>
+</div>

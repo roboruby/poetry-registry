@@ -1,0 +1,38 @@
+name: assistant-ui-elements-feedback-dialog
+type: registry:component
+title: Elements Feedback Dialog
+description: A small "What went wrong?" card with reason pills, a note field and Send feedback, that turns into a thank-you line once sent.
+registryDependencies:
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_elements_feedback_dialog(reasons: ["Too long", ...], selected:
+  [], note: "", sent: false, url: nil). With url: the card is a POST form:
+  each reason is a checkbox named reasons[] drawn as a pill (a click toggles
+  at once, no script), the textarea is named note, and Send feedback submits.
+  The Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_elements_feedback_dialog_controller.js
+  shows the thanks line the moment the form is submitted; answer with a Turbo
+  Stream that re-renders the card (give it an id:) with sent: true. Without
+  url: the card is read only (disabled pills, read-only note, no button).
+  sent: true renders the thank-you line alone.
+css: |
+  /* The thanks line fades in over 300ms (tw-animate-css's fade-in). */
+  @keyframes community-assistant-ui-elements-feedback-dialog-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  [data-slot="assistant-ui-elements-feedback-dialog"][data-sent="true"] > [data-slot="assistant-ui-elements-feedback-dialog-status"] {
+    animation: community-assistant-ui-elements-feedback-dialog-fade 300ms ease both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="assistant-ui-elements-feedback-dialog"][data-sent="true"] > [data-slot="assistant-ui-elements-feedback-dialog-status"] {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-feedback-dialog
+  url: https://r.assistant-ui.com/elements-feedback-dialog.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.
