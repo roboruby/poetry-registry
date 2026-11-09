@@ -1,0 +1,42 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content_tag(:div, class: css(:header), "data-slot": "assistant-ui-elements-mcp-server-panel-header") do %>
+    <span class="<%= css(:heading) %>">Servers</span>
+    <%= content_tag(:span, "#{connected_count} of #{items.length} connected", class: css(:count), "data-slot": "assistant-ui-elements-mcp-server-panel-count") %>
+  <% end %>
+  <% items.each do |item| %>
+    <%= element_tag(:div, **server_attributes(item)) do %>
+      <% row = capture do %>
+        <%= helpers.poetry_icon(name: :"chevron-right", "aria-hidden": "true", class: css(:chevron), "data-slot": "assistant-ui-elements-mcp-server-panel-chevron") %>
+        <%= helpers.poetry_icon(name: :plug, "aria-hidden": "true", class: css(:plug)) %>
+        <%= content_tag(:span, item[:name], class: css(:name), "data-slot": "assistant-ui-elements-mcp-server-panel-name") %>
+        <%= content_tag(:span, "#{item[:tools].length} tools", class: css(:tools_count), "data-slot": "assistant-ui-elements-mcp-server-panel-tools-count") %>
+        <%= element_tag(:span, "", "aria-hidden": "true", class: class_names(css(:dot), css(:"dot_#{item[:status].tr('-', '_')}")), "data-slot": "assistant-ui-elements-mcp-server-panel-dot") %>
+        <%= content_tag(:span, label(item), class: "sr-only") %>
+      <% end %>
+      <% if toggleable %>
+        <%= element_tag(:button, row, **row_attributes(item)) %>
+      <% else %>
+        <%= element_tag(:div, row, **row_attributes(item)) %>
+      <% end %>
+      <% if show_panel?(item) %>
+        <%= content_tag(:div, id: panel_id(item), hidden: (toggleable && !expanded?(item)) || nil, class: css(:panel), "data-slot": "assistant-ui-elements-mcp-server-panel-panel") do %>
+          <div class="<%= css(:line) %>">
+            <%= content_tag(:span, item[:transport], class: css(:muted), "data-slot": "assistant-ui-elements-mcp-server-panel-transport") %>
+            <%= content_tag(:span, "· #{label(item)}", class: css(:muted)) %>
+            <% if authorize?(item) %>
+              <%= form_with(url: authorize_url, method: :post, class: css(:form)) do %>
+                <%= hidden_field_tag("server_id", item[:id], id: nil) %>
+                <%= button_tag("Authorize", type: :submit, class: css(:authorize), "data-slot": "assistant-ui-elements-mcp-server-panel-authorize") %>
+              <% end %>
+            <% end %>
+          </div>
+          <div class="<%= css(:tools) %>">
+            <% item[:tools].each do |tool| %>
+              <%= content_tag(:span, tool, class: css(:tool), "data-slot": "assistant-ui-elements-mcp-server-panel-tool") %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

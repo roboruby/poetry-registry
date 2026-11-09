@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-math-block",
+  "type": "registry:component",
+  "title": "Math",
+  "description": "Rendered expressions with the working shown, one step at a time.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "06e335a9662d",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-math-block",
+      "url": "https://r.assistant-ui.com/elements-math-block.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-math-block.webp",
+      "width": 1344,
+      "height": 1011
+    },
+    "demo": "<% m = Community::AssistantUiElementsMathBlockHelper %>\n<% quadratic = [\n  { expression: [\"2x\", m.sup(\"2\"), \" + 3x − 2 = 0\"], note: \"start\" },\n  { expression: [\"x = \", m.frac(over: [\"−3 ± √(3\", m.sup(\"2\"), \" + 16)\"], under: \"4\")], note: \"quadratic formula\" },\n  { expression: [\"x = \", m.frac(over: \"−3 ± 5\", under: \"4\")], note: \"√25 = 5\" },\n  { expression: [\"x = \", m.frac(over: \"1\", under: \"2\"), \" or x = −2\"], note: \"two roots\" }\n] %>\n<% series = [\n  { expression: [\"a\", m.sub(\"1\"), \" + a\", m.sub(\"2\"), \" + … + a\", m.sub(\"n\")], note: \"a sum\" },\n  { expression: m.frac(over: [\"n(a\", m.sub(\"1\"), \" + a\", m.sub(\"n\"), \")\"], under: \"2\"), note: \"arithmetic series\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_math_block(label: \"solve 2x² + 3x − 2 = 0\", steps: quadratic, visible_steps: 3, id: \"quadratic\") %>\n  <%= assistant_ui_elements_math_block(steps: series, visible_steps: series.length) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_math_block",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "A mono caption above the steps."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "required": true,
+          "description": "The steps, each {expression:, note:}."
+        },
+        {
+          "name": "visible_steps",
+          "type": null,
+          "required": true,
+          "description": "How many of the steps show."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is a list of hashes {expression:, note:}; expression is a String, a safe buffer or an Array of them.",
+        "Build fractions, exponents and indexes with Community::AssistantUiElementsMathBlockHelper.frac(over:, under:), .sup(text) and .sub(text); never html_safe caller text.",
+        "visible_steps: is how many steps show (clamped to 0..steps.length)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_math_block/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_math_block/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_math_block/component.rb",
+      "target": "app/components/community/assistant_ui_elements_math_block/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_math_block/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_math_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_math_block/style.rb",
+      "target": "app/components/community/assistant_ui_elements_math_block/style.rb"
+    },
+    {
+      "path": "app/helpers/community/assistant_ui_elements_math_block_helper.rb",
+      "target": "app/helpers/community/assistant_ui_elements_math_block_helper.rb"
+    }
+  ],
+  "docs": "Pass steps: (each {expression:, note:}) and visible_steps: (how many show, clamped to the steps), with an optional mono label:. An expression is a String, a safe buffer or an Array of them; build fractions, exponents and indexes with Community::AssistantUiElementsMathBlockHelper, called by full name: frac(over:, under:), sup(text) and sub(text). Each escapes plain Strings, returns a safe buffer and takes the same values, so pieces nest: m = Community::AssistantUiElementsMathBlockHelper; { expression: [\"x = \", m.frac(over: [\"−3 ± √(3\", m.sup(\"2\"), \" + 16)\"], under: \"4\")], note: \"quadratic formula\" }. Raise visible_steps as the working arrives (re-render the block); each shown step fades and slides in. Pass id: and each step gets the DOM id <id>_step_<index> for a Turbo Stream append."
+}

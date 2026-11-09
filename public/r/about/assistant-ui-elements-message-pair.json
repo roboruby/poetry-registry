@@ -1,0 +1,115 @@
+{
+  "name": "assistant-ui-elements-message-pair",
+  "type": "registry:component",
+  "title": "Message pair",
+  "description": "A user bubble and a streaming assistant reply, with copy and regenerate actions that appear on hover.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "assistant-ui-elements-streaming-text",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9465e6ebd660",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-message-pair",
+      "url": "https://r.assistant-ui.com/elements-message-pair.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-message-pair.webp",
+      "width": 1344,
+      "height": 693
+    },
+    "demo": "<% words = \"Pack layers for Lisbon in March: mornings are cool, afternoons warm up to about eighteen degrees, and a light rain shell covers the odd shower.\".split(\" \") %>\n<% question = \"What should I pack for Lisbon in March?\" %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-8\">\n  <%= assistant_ui_elements_message_pair(user_message: question, words: words, visible_words: words.length, streaming: false,\n        copy: true, regenerate_url: \"/messages/m1/regenerate\", id: \"m1\") %>\n  <%= assistant_ui_elements_message_pair(user_message: question, words: words, visible_words: 9, streaming: true,\n        variant: \"flat\", id: \"m2\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_message_pair",
+      "options": [
+        {
+          "name": "copy",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the copy button, which copies the shown words."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The message's id; the root's DOM id is message_<id>."
+        },
+        {
+          "name": "regenerate_url",
+          "type": "string",
+          "description": "Where the regenerate button posts; without it the button is not rendered."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "Colours the newest two words and shows the caret; data-status running."
+        },
+        {
+          "name": "user_message",
+          "type": "string",
+          "required": true,
+          "description": "The user's line."
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "default": "bubble",
+          "description": "\"bubble\" (a paper bubble) or \"flat\" (plain text at the end)."
+        },
+        {
+          "name": "visible_words",
+          "type": "integer",
+          "required": true,
+          "description": "How many words are shown; clamped to the word count."
+        },
+        {
+          "name": "words",
+          "type": null,
+          "required": true,
+          "description": "The reply's words, an array of strings."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "words: is the reply's word list; visible_words: how many are shown. Raise visible_words and replace the pair by Turbo Stream (DOM id message_<id>) to stream; streaming: true colours the newest two and shows the caret.",
+        "copy: true copies the shown words in the browser; regenerate_url: is where the regenerate button posts."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_message_pair/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_message_pair/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_pair/component.rb",
+      "target": "app/components/community/assistant_ui_elements_message_pair/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_pair/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_message_pair/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_pair/style.rb",
+      "target": "app/components/community/assistant_ui_elements_message_pair/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_message_pair_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_message_pair_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_message_pair(user_message: \"...\", words: reply.split(\" \"), visible_words: 12, streaming: true, variant: \"bubble\" | \"flat\", copy: true, regenerate_url: regenerate_message_path(message), id: message.id). The reply is the first visible_words of words (clamped), composed through assistant-ui-elements-streaming-text; while streaming the newest two take the chart colour and a caret pulses. Stream by replacing the pair (DOM id message_<id>) with a higher visible_words; data-status is \"running\" or \"complete\". copy: true copies the shown words in the browser and relabels the button \"Copied response\" for two seconds; regenerate_url: posts there. The actions row appears while the reply is hovered or holds focus."
+}

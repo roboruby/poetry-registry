@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-loading-state",
+  "type": "registry:component",
+  "title": "Loading state",
+  "description": "A 3x3 grid of cells whose lit trio walks around it, with a shimmering label, for a generation that is still running.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_loading_state/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_loading_state/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:div, class: css(:grid), \"aria-hidden\": \"true\", data: { slot: \"assistant-ui-elements-loading-state-grid\" }) do %>\n    <%= safe_join(cells) %>\n  <% end %>\n  <%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: label, class: css(:label))) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_loading_state/component.rb",
+      "target": "app/components/community/assistant_ui_elements_loading_state/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsLoadingState\n    # A generation loader: a 3x3 grid of small cells whose lit trio walks\n    # around the grid, with a shimmering label under it. The original's\n    # tick: counter was bumped by a timer in its host; here the cycle runs\n    # in CSS, and tick: only picks the frame the server paints (and the\n    # frame reduced motion keeps).\n    #\n    # Adapted from @assistant-ui/elements-loading-state (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_loading_state(label: \"Generating image\") %>\n    # @example\n    #   <%= assistant_ui_elements_loading_state(label: \"Rendering chart\", variant: \"squares\", tick: 4) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_loading_state\n\n      VARIANTS = %w[dots squares rounded].freeze\n      CELL_COUNT = 9\n      CELL_SHAPES = { \"dots\" => \"rounded-full\", \"squares\" => \"rounded-[1px]\", \"rounded\" => \"rounded-[3px]\" }.freeze\n\n      AGENT_RULES = [\n        \"The cycle runs in CSS; tick: only picks the frame painted on the server (offset = tick / 3).\",\n        \"An unknown variant: falls back to dots.\"\n      ].freeze\n\n      option :label, :string, required: true, doc: \"The shimmering label under the grid.\"\n      option :tick, :integer, default: 0, doc: \"Picks the frame painted on the server (the lit trio moves one step every 3 ticks).\"\n      option :variant, :string, default: \"dots\", doc: \"Cell shape: dots, squares or rounded.\"\n\n      part \"assistant-ui-elements-loading-state\", \"The root\", states: { \"data-variant\" => { condition: \"the cell shape\", values: VARIANTS } }\n      part \"assistant-ui-elements-loading-state-grid\", \"The 3x3 grid\"\n      part \"assistant-ui-elements-loading-state-cell\", \"One cell\", states: { \"data-phase\" => \"0 to 8, its place in the cycle\" }\n\n      def root_attributes\n        super({ \"data-variant\" => shape_key })\n      end\n\n      private\n\n      def shape_key = VARIANTS.include?(variant.to_s) ? variant.to_s : \"dots\"\n\n      def pixel_offset = [ tick.to_i, 0 ].max / 3\n\n      def phase(index) = (index * 2 + pixel_offset) % CELL_COUNT\n\n      def cells\n        Array.new(CELL_COUNT) do |index|\n          p = phase(index)\n          element_tag(:span, \"\", class: cell_class(p < 3),\n                                  data: { slot: \"assistant-ui-elements-loading-state-cell\", phase: p })\n        end\n      end\n\n      def cell_class(active)\n        [ css(:cell), CELL_SHAPES.fetch(shape_key), active ? \"opacity-90\" : \"opacity-15\" ].join(\" \")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_loading_state/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_loading_state/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsLoadingState\n    class Preview < Poetry::Core::Preview::Base\n      def dots\n        render_component(label: \"Generating image\")\n      end\n\n      def squares\n        render_component(label: \"Rendering chart\", variant: \"squares\", tick: 4)\n      end\n\n      def rounded\n        render_component(label: \"Composing reply\", variant: \"rounded\", tick: 13)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_loading_state/style.rb",
+      "target": "app/components/community/assistant_ui_elements_loading_state/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsLoadingState\n    # The original's classes.\n    class Style < Poetry::Core::Style\n      base \"flex flex-col items-center gap-4\"\n\n      element :grid, \"grid grid-cols-3 gap-1\"\n      element :cell, \"bg-foreground size-2\"\n      element :label, \"text-muted-foreground relative inline-block text-sm\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass label: and, optionally, variant: (\"dots\", \"squares\" or \"rounded\") and tick:. The cycle runs in CSS, so the host never ticks; tick: only picks the frame the server paints, and the frame reduced motion keeps.",
+  "css": "/* Adapted from assistant-ui's elements-loading-state (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n   One offset step is 300ms (the original's three ~100ms ticks, matched to\n   its duration-300 fade); a cell at phase p is p steps into its cycle. */\n@keyframes community-assistant-ui-elements-loading-state-cell {\n  0% { opacity: .15; }\n  11.111% { opacity: .9; }\n  33.333% { opacity: .9; }\n  44.444% { opacity: .15; }\n  100% { opacity: .15; }\n}\n[data-slot=\"assistant-ui-elements-loading-state-cell\"] {\n  animation: community-assistant-ui-elements-loading-state-cell 2.7s linear infinite;\n}\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"0\"] { animation-delay: -0ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"1\"] { animation-delay: -300ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"2\"] { animation-delay: -600ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"3\"] { animation-delay: -900ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"4\"] { animation-delay: -1200ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"5\"] { animation-delay: -1500ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"6\"] { animation-delay: -1800ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"7\"] { animation-delay: -2100ms; }\n[data-slot=\"assistant-ui-elements-loading-state-cell\"][data-phase=\"8\"] { animation-delay: -2400ms; }\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"assistant-ui-elements-loading-state-cell\"] { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-loading-state",
+      "url": "https://r.assistant-ui.com/elements-loading-state.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "fbce19a10458"
+  }
+}

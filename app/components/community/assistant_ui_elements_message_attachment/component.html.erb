@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% rows.each do |row| %>
+    <% tile = { id: "attachment_#{row[:id]}", class: tile_class(row), data: { slot: "#{SLOT}-item", type: row[:type] } } %>
+    <% inner = capture do %>
+      <% if row[:type] == "image" %>
+        <% if row[:src].present? %>
+          <%= image_tag(row[:src], alt: "", loading: "eager", class: thumb_class(row), data: { slot: "#{SLOT}-thumb" }, "aria-hidden": "true") %>
+        <% else %>
+          <%= element_tag(:span, "", class: thumb_class(row), data: { slot: "#{SLOT}-thumb" }, "aria-hidden": "true") %>
+        <% end %>
+        <%= element_tag(:span, class: css(:image_text)) do %>
+          <%= element_tag(:span, row[:name], class: css(:name), data: { slot: "#{SLOT}-name" }) %>
+          <%= element_tag(:span, meta_text(row), class: mono_class, data: { slot: "#{SLOT}-meta" }) %>
+        <% end %>
+        <%= icon_for(name: :image, class: "text-muted-foreground me-2 size-3.5 shrink-0", "aria-hidden": "true", data: { slot: "#{SLOT}-icon" }) %>
+      <% else %>
+        <%= element_tag(:span, class: css(:icon_box)) do %>
+          <%= icon_for(name: row[:type] == "document" ? :"file-text" : :paperclip, class: "size-3.5 shrink-0", "aria-hidden": "true", data: { slot: "#{SLOT}-icon" }) %>
+        <% end %>
+        <%= element_tag(:span, class: css(:file_text)) do %>
+          <%= element_tag(:span, row[:name], class: css(:name), data: { slot: "#{SLOT}-name" }) %>
+          <%= element_tag(:span, meta_text(row), class: mono_class, data: { slot: "#{SLOT}-meta" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if row[:href] %>
+      <%= link_to(row[:href], **tile) { inner } %>
+    <% else %>
+      <%= element_tag(:div, **tile) { inner } %>
+    <% end %>
+  <% end %>
+<% end %>

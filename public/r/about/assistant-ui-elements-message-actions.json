@@ -1,0 +1,107 @@
+{
+  "name": "assistant-ui-elements-message-actions",
+  "type": "registry:component",
+  "title": "Message actions",
+  "description": "The row of ghost buttons under an assistant message, to copy it, mark it helpful or unhelpful, regenerate it, or open more actions.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "908eb3956ba3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-message-actions",
+      "url": "https://r.assistant-ui.com/elements-message-actions.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-message-actions.webp",
+      "width": 1344,
+      "height": 646
+    },
+    "demo": "<% text = \"The fastest route is the coastal train, about 40 minutes.\" %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <% [\n    { message_id: \"m1\", reaction_url: \"/messages/m1/reaction\", regenerate_url: \"/messages/m1/regenerate\" },\n    { message_id: \"m2\", reaction: \"up\", copied: true, reaction_url: \"/messages/m2/reaction\", regenerate_url: \"/messages/m2/regenerate\" },\n    { message_id: \"m3\", reaction: \"down\", regenerating: true, reaction_url: \"/messages/m3/reaction\", regenerate_url: \"/messages/m3/regenerate\" },\n    {}\n  ].each do |options| %>\n    <div class=\"flex flex-col gap-1.5\">\n      <p class=\"text-foreground/90 text-sm leading-relaxed\"><%= text %></p>\n      <%= assistant_ui_elements_message_actions(text: text, **options) %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_message_actions",
+      "options": [
+        {
+          "name": "copied",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the copied state (check icon, success colour)."
+        },
+        {
+          "name": "message_id",
+          "type": "string",
+          "description": "Sent as message_id with every form and in the more event's detail."
+        },
+        {
+          "name": "reaction",
+          "type": "string",
+          "variants": [
+            "up",
+            "down"
+          ],
+          "description": "The current reaction: \"up\", \"down\" or nil."
+        },
+        {
+          "name": "reaction_url",
+          "type": "string",
+          "description": "Where helpful and unhelpful post reaction; without it both are disabled."
+        },
+        {
+          "name": "regenerate_url",
+          "type": "string",
+          "description": "Where regenerate posts; without it the button is disabled."
+        },
+        {
+          "name": "regenerating",
+          "type": "boolean",
+          "default": false,
+          "description": "Spins the regenerate icon."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The message text the copy button writes to the clipboard."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "text: is what the copy button writes to the clipboard (browser only; copied: true renders the copied state).",
+        "reaction_url: receives POST reaction=\"up\" | \"down\" | \"\" (\"\" clears); regenerate_url: receives POST. Both carry message_id when given. Without a url the control renders disabled.",
+        "reaction: (\"up\", \"down\" or nil) and regenerating: are the server's state; answer each POST with a Turbo Stream replacing the row. More dispatches community--assistant-ui-elements-message-actions:more { message_id }."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_message_actions/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_message_actions/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_actions/component.rb",
+      "target": "app/components/community/assistant_ui_elements_message_actions/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_actions/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_message_actions/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_actions/style.rb",
+      "target": "app/components/community/assistant_ui_elements_message_actions/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_message_actions_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_message_actions_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_message_actions(text:, copied: false, reaction: nil, regenerating: false, reaction_url: nil, regenerate_url: nil, message_id: nil). Copy writes text: to the clipboard in the browser and shows a check for two seconds. Helpful and unhelpful POST reaction (\"up\", \"down\", or \"\" when the pressed one is pressed again) to reaction_url:; regenerate POSTs to regenerate_url:; both send message_id when given, show their new state at once, and render disabled without their url. Answer each POST with a Turbo Stream replacing the row with the new reaction: or regenerating:. More dispatches community--assistant-ui-elements-message-actions:more with detail { message_id } for the host to open its own menu."
+}

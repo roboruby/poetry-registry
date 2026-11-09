@@ -1,0 +1,35 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: class_names(paper, css(:running)), data: { slot: "assistant-ui-elements-message-queue-running" }) do %>
+    <%= element_tag(:span, class: css(:live), data: { slot: "assistant-ui-elements-message-queue-live" }) do %>
+      <%= element_tag(:span, "", class: css(:ping)) %>
+      <%= element_tag(:span, "", class: css(:dot)) %>
+    <% end %>
+    <%= element_tag(:span, running, class: css(:running_text)) %>
+    <%= element_tag(:span, "running", class: class_names(mono, css(:running_label))) %>
+  <% end %>
+
+  <% if items.any? %>
+    <%= element_tag(:div, class: css(:summary), data: { slot: "assistant-ui-elements-message-queue-summary" }) do %>
+      <%= element_tag(:span, "#{items.size} queued", class: class_names(mono, css(:muted))) %>
+      <%= element_tag(:span, "sends when this finishes", class: class_names(mono, css(:muted))) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:ul, class: css(:list), data: { slot: "assistant-ui-elements-message-queue-list" }) do %>
+    <% items.each_with_index do |message, index| %>
+      <%= element_tag(:li, id: "queued_message_#{message[:id]}", class: class_names(field, css(:item)), data: { slot: "assistant-ui-elements-message-queue-item" }) do %>
+        <%= element_tag(:span, (index + 1).to_s, class: class_names(mono, css(:number))) %>
+        <%= element_tag(:span, message[:text], class: css(:text)) %>
+        <%= render(Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: css(:arrow), "aria-hidden": "true")) %>
+        <% if cancel_url.present? %>
+          <%= form_with(url: cancel_url, method: :delete, class: css(:cancel_form)) do %>
+            <%= hidden_field_tag("message_id", message[:id], id: nil) %>
+            <%= button_tag(type: "submit", class: class_names(ghost, css(:cancel)), "aria-label": "Remove \"#{message[:text]}\" from the queue", data: { slot: "assistant-ui-elements-message-queue-cancel" }) do %>
+              <%= render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:x), "aria-hidden": "true")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

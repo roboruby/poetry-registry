@@ -1,0 +1,39 @@
+<%= element_tag(:div, **root_attributes, data: { selectable: selectable.to_s }) do %>
+  <%= element_tag(:div, class: css(:map), data: { slot: "assistant-ui-elements-map-answer-map" }) do %>
+    <%= element_tag(:svg, viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true", class: css(:svg)) do %>
+      <% HORIZONTAL.each do |y| %>
+        <%= element_tag(:line, "", x1: "0", x2: "100", y1: y, y2: y, class: css(:line), "stroke-width": "0.6", data: { slot: "assistant-ui-elements-map-answer-grid-line" }) %>
+      <% end %>
+      <% VERTICAL.each do |x| %>
+        <%= element_tag(:line, "", x1: x, x2: x, y1: "0", y2: "100", class: css(:line), "stroke-width": "0.6", data: { slot: "assistant-ui-elements-map-answer-grid-line" }) %>
+      <% end %>
+      <% if route? %>
+        <%= element_tag(:polyline, "", points: route_points, fill: "none", "stroke-width": "1.2", "stroke-dasharray": "3 2", "stroke-linecap": "round", class: css(:route), data: { slot: "assistant-ui-elements-map-answer-route" }) %>
+      <% end %>
+    <% end %>
+    <% items.each do |item| %>
+      <% if selectable %>
+        <%= element_tag(:button, type: "button", **pin_attributes(item), data: pin_attributes(item)[:data].merge(action_data)) do %>
+          <%= element_tag(:span, "", class: css(:dot), data: { slot: "assistant-ui-elements-map-answer-pin-dot" }) %>
+        <% end %>
+      <% else %>
+        <%= element_tag(:span, role: "img", **pin_attributes(item)) do %>
+          <%= element_tag(:span, "", class: css(:dot), data: { slot: "assistant-ui-elements-map-answer-pin-dot" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, class: css(:list), data: { slot: "assistant-ui-elements-map-answer-list" }) do %>
+    <% items.each do |item| %>
+      <% inner = capture do %>
+        <%= element_tag(:span, item[:label], class: css(:label), data: { slot: "assistant-ui-elements-map-answer-label" }) %>
+        <%= element_tag(:span, item[:detail], class: class_names(mono_class, css(:detail)), data: { slot: "assistant-ui-elements-map-answer-detail" }) %>
+      <% end %>
+      <% if selectable %>
+        <%= element_tag(:button, inner, type: "button", **row_attributes(item), data: row_attributes(item)[:data].merge(action_data)) %>
+      <% else %>
+        <%= element_tag(:div, inner, **row_attributes(item)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,78 @@
+{
+  "name": "assistant-ui-elements-message-queue",
+  "type": "registry:component",
+  "title": "Message queue",
+  "description": "The running message above a numbered list of follow-ups waiting to send, each with an optional remove button.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c73f77b2c748",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-message-queue",
+      "url": "https://r.assistant-ui.com/elements-message-queue.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-message-queue.webp",
+      "width": 1344,
+      "height": 674
+    },
+    "demo": "<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_message_queue(\n    running: \"Summarising the three vendor proposals into one table\",\n    queued: [\n      { id: \"q1\", text: \"Then draft an email to the team with the table\" },\n      { id: \"q2\", text: \"Flag anything over budget\" },\n      { id: \"q3\", text: \"Book a review slot for Thursday afternoon with procurement and legal\" }\n    ],\n    cancel_url: \"/queue\"\n  ) %>\n  <%= assistant_ui_elements_message_queue(running: \"Searching flights to Porto\", queued: []) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_message_queue",
+      "options": [
+        {
+          "name": "cancel_url",
+          "type": "string",
+          "default": null,
+          "description": "DELETE target for removing a queued message; absent hides the buttons."
+        },
+        {
+          "name": "queued",
+          "type": null,
+          "default": [],
+          "description": "Waiting messages {id:, text:}, in order."
+        },
+        {
+          "name": "running",
+          "type": null,
+          "default": "",
+          "description": "Text of the message being worked on."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "queued: are hashes {id:, text:}; each item's DOM id is queued_message_<id>.",
+        "cancel_url: absent renders no remove buttons; present, each is a DELETE form with a hidden message_id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_message_queue/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_message_queue/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_queue/component.rb",
+      "target": "app/components/community/assistant_ui_elements_message_queue/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_queue/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_message_queue/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_queue/style.rb",
+      "target": "app/components/community/assistant_ui_elements_message_queue/style.rb"
+    }
+  ],
+  "docs": "Pass running: (the text being worked on) and queued: as hashes {id:, text:}. Pass cancel_url: to show a remove button on each queued message; it is a form that sends DELETE to that url with a hidden message_id. Without the url no button renders. Each queued item has the DOM id queued_message_<id>."
+}

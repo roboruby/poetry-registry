@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= button_tag(type: :button, class: css(:copy), "aria-label": copied ? "Copied response" : "Copy response",
+                 data: target_data("copy", slot: slot("copy"), action: "click->#{CONTROLLER}#copy")) do %>
+    <%= icon(:copy, :copy_icon, "copy-icon") %>
+    <%= icon(:check, :check_icon, "check-icon") %>
+  <% end %>
+  <% [ [ "up", "Mark response helpful", :"thumbs-up" ], [ "down", "Mark response unhelpful", :"thumbs-down" ] ].each do |kind, label, icon_name| %>
+    <% if reaction_url.present? %>
+      <%= form_with(url: reaction_url, method: :post, class: css(:form)) do %>
+        <%= message_field %>
+        <%= reaction_button(kind, label, icon_name) %>
+      <% end %>
+    <% else %>
+      <%= reaction_button(kind, label, icon_name) %>
+    <% end %>
+  <% end %>
+  <% if regenerate_url.present? %>
+    <%= form_with(url: regenerate_url, method: :post, class: css(:form), data: target_data("regenerateForm")) do %>
+      <%= message_field %>
+      <%= button_tag(type: :submit, class: css(:button), "aria-label": "Regenerate response", data: { slot: slot("regenerate") }) do %>
+        <%= icon(:"refresh-cw", :regenerate_icon) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= button_tag(type: :button, disabled: true, class: css(:button), "aria-label": "Regenerate response", data: { slot: slot("regenerate") }) do %>
+      <%= icon(:"refresh-cw", :regenerate_icon) %>
+    <% end %>
+  <% end %>
+  <%= button_tag(type: :button, class: css(:button), "aria-label": "More response actions", "aria-haspopup": "menu",
+                 data: { slot: slot("more"), action: "click->#{CONTROLLER}#more" }) do %>
+    <%= icon(:ellipsis, :icon) %>
+  <% end %>
+<% end %>

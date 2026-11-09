@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-memory-chips",
+  "type": "registry:component",
+  "title": "Memory",
+  "description": "A header and a row of rounded chips for what the assistant remembered, with new and updated memories in blue and an optional forget button per chip.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_memory_chips/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_memory_chips/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:div, class: css(:header), data: { slot: \"assistant-ui-elements-memory-chips-header\" }) do %>\n    <%= render(Poetry::Ui::Icon::Component.new(name: :brain, class: css(:icon), \"aria-hidden\": \"true\")) %>\n    <%= element_tag(:span, count_label, class: count_class, data: { slot: \"assistant-ui-elements-memory-chips-count\" }) %>\n  <% end %>\n  <%= element_tag(:div, class: css(:list), data: { slot: \"assistant-ui-elements-memory-chips-list\" }) do %>\n    <% rows.each do |chip| %>\n      <%= element_tag(:span, id: \"memory_#{chip[:id]}\", class: chip_class(chip), data: { slot: \"assistant-ui-elements-memory-chips-chip\", change: chip[:change] }) do %>\n        <%= chip[:text] %>\n        <% if forget_url.present? %>\n          <%= form_with(url: forget_url, method: :delete, class: \"contents\") do %>\n            <%= hidden_field_tag(:memory_id, chip[:id], id: nil) %>\n            <%= button_tag(type: \"submit\", class: forget_class, \"aria-label\": \"Forget \\\"#{chip[:text]}\\\"\", data: { slot: \"assistant-ui-elements-memory-chips-forget\" }) do %>\n              <%= render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:forget_icon), \"aria-hidden\": \"true\")) %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_memory_chips/component.rb",
+      "target": "app/components/community/assistant_ui_elements_memory_chips/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMemoryChips\n    # A small header (\"remembered 2\" or \"memory\") over a wrapping row of\n    # rounded chips. Added and updated chips are blue, existing ones sit on\n    # the field surface, and each chip fades and scales in. With a forget_url\n    # each chip carries an x button that submits a DELETE with its memory_id.\n    #\n    # Adapted from @assistant-ui/elements-memory-chips (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_memory_chips(chips: [{ id: \"m1\", text: \"Vegetarian\", change: \"added\" }], forget_url: \"/memories\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_memory_chips\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"chips: are hashes {id:, text:, change:}; change is the string added, updated or existing.\",\n        \"The header counts chips whose change is not existing; with none it reads memory.\",\n        \"forget_url: is optional; without it no forget button renders. Each button submits a DELETE with a hidden memory_id.\",\n        \"Each chip's DOM id is memory_<id>.\"\n      ].freeze\n\n      option :chips, ActiveModel::Type::Value.new, default: [], doc: \"Memories {id:, text:, change:}, in order.\"\n      option :forget_url, :string, default: nil, doc: \"URL each chip's forget button deletes to; absent means no button.\"\n\n      part \"assistant-ui-elements-memory-chips\", \"The root\"\n      part \"assistant-ui-elements-memory-chips-header\", \"The icon and count row\"\n      part \"assistant-ui-elements-memory-chips-count\", \"The count text\"\n      part \"assistant-ui-elements-memory-chips-list\", \"The chip row\"\n      part \"assistant-ui-elements-memory-chips-chip\", \"One memory\",\n           states: { \"data-change\" => { condition: \"the memory's change\", values: %w[added updated existing] } }\n      part \"assistant-ui-elements-memory-chips-forget\", \"A chip's forget button\"\n\n      def rows\n        Array(chips).map { |chip| chip.to_h.symbolize_keys.merge(change: chip.to_h.symbolize_keys[:change].to_s) }\n      end\n\n      def fresh = rows.count { |chip| chip[:change] != \"existing\" }\n\n      def count_label = fresh.positive? ? \"remembered #{fresh}\" : \"memory\"\n\n      def chip_class(chip)\n        base = \"group flex items-center gap-1 rounded-full py-1 pr-1 pl-2.5 text-xs\"\n        tone = chip[:change] == \"existing\" ? \"#{SURFACES::FIELD} text-muted-foreground\" : \"bg-chart-2/12 text-chart-2\"\n        \"#{base} #{tone}\"\n      end\n\n      def forget_class = \"#{SURFACES::GHOST_BUTTON} size-4\"\n\n      def count_class = \"#{SURFACES::MONO} text-muted-foreground\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_memory_chips/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_memory_chips/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMemoryChips\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(forget_url: \"/memories\", chips: [\n          { id: \"m1\", text: \"Prefers metric units\", change: \"added\" },\n          { id: \"m2\", text: \"Works in Lisbon\", change: \"updated\" },\n          { id: \"m3\", text: \"Vegetarian\", change: \"existing\" }\n        ])\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_memory_chips/style.rb",
+      "target": "app/components/community/assistant_ui_elements_memory_chips/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMemoryChips\n    # The original's root, header and chip row classes.\n    class Style < Poetry::Core::Style\n      base \"flex w-full max-w-sm flex-col gap-2\"\n\n      element :header, \"flex items-center gap-1.5\"\n      element :icon, \"text-muted-foreground size-3.5 shrink-0\"\n      element :list, \"flex flex-wrap gap-1.5\"\n      element :forget_icon, \"size-2.5 shrink-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass chips: as hashes {id:, text:, change: \"added\" | \"updated\" | \"existing\"}. The header reads \"remembered N\" for the added and updated chips, else \"memory\". Pass forget_url: to show an x button on each chip: it submits a DELETE with a hidden memory_id. Without it the chips are read-only.",
+  "css": "@keyframes community-assistant-ui-elements-memory-chips-in {\n  from { opacity: 0; scale: 0.95; }\n  to { opacity: 1; scale: 1; }\n}\n[data-slot=\"assistant-ui-elements-memory-chips-chip\"] {\n  animation: community-assistant-ui-elements-memory-chips-in 300ms both;\n}\n@media (prefers-reduced-motion: reduce) {\n  [data-slot=\"assistant-ui-elements-memory-chips-chip\"] { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-memory-chips",
+      "url": "https://r.assistant-ui.com/elements-memory-chips.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "3b536f579758"
+  }
+}

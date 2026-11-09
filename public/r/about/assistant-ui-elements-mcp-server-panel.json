@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-elements-mcp-server-panel",
+  "type": "registry:component",
+  "title": "Server panel",
+  "description": "A list of MCP servers with a connected count, status dots and a single-open disclosure of each server's transport, status and tools.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "78d6248b1c0f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-mcp-server-panel",
+      "url": "https://r.assistant-ui.com/elements-mcp-server-panel.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-mcp-server-panel.webp",
+      "width": 1344,
+      "height": 1049
+    },
+    "demo": "<%\n  servers = [\n    { id: \"github\", name: \"GitHub\", transport: \"stdio\", status: \"connected\", tools: %w[search_issues create_pr list_repos] },\n    { id: \"linear\", name: \"Linear\", transport: \"sse\", status: \"needs-auth\", tools: %w[create_issue update_issue] },\n    { id: \"postgres\", name: \"Postgres (analytics)\", transport: \"stdio\", status: \"connecting\", tools: %w[query describe_table list_schemas explain] },\n    { id: \"figma\", name: \"Figma\", transport: \"http\", status: \"failed\", tools: [] }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_mcp_server_panel(servers: servers, expanded_id: \"linear\", toggleable: true, authorize_url: \"/mcp/authorize\") %>\n  <%= assistant_ui_elements_mcp_server_panel(servers: servers.first(2), expanded_id: \"github\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_mcp_server_panel",
+      "options": [
+        {
+          "name": "authorize_url",
+          "type": "string",
+          "description": "Where Authorize posts server_id; without it the button is dropped."
+        },
+        {
+          "name": "expanded_id",
+          "type": "string",
+          "description": "The id of the server whose panel is open."
+        },
+        {
+          "name": "servers",
+          "type": null,
+          "default": [],
+          "description": "Each { id:, name:, transport:, status:, tools: [] }."
+        },
+        {
+          "name": "toggleable",
+          "type": "boolean",
+          "default": false,
+          "description": "true makes rows buttons that open one server at a time."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "servers: is [{id:, name:, transport:, status:, tools: []}]; status is connected, connecting, needs-auth or failed (anything else reads as failed).",
+        "toggleable: true makes each row a button and opens one server at a time in the browser (event toggle {id, expanded}); false shows only expanded_id:'s panel.",
+        "authorize_url: draws Authorize on a needs-auth server's open panel, posting server_id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_mcp_server_panel/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_mcp_server_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mcp_server_panel/component.rb",
+      "target": "app/components/community/assistant_ui_elements_mcp_server_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mcp_server_panel/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_mcp_server_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mcp_server_panel/style.rb",
+      "target": "app/components/community/assistant_ui_elements_mcp_server_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_mcp_server_panel_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_mcp_server_panel_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_mcp_server_panel(servers: [{ id:, name:, transport:, status:, tools: [] }], expanded_id: nil, toggleable: false, authorize_url: nil). status is connected, connecting, needs-auth or failed (anything else reads as failed). toggleable: true makes each row a button; a small controller opens one server at a time and dispatches community--assistant-ui-elements-mcp-server-panel:toggle with { id, expanded }. With false only expanded_id:'s panel renders. authorize_url: draws Authorize on an open needs-auth server, a form posting server_id."
+}

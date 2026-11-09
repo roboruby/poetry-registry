@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-memory-chips-header" }) do %>
+    <%= render(Poetry::Ui::Icon::Component.new(name: :brain, class: css(:icon), "aria-hidden": "true")) %>
+    <%= element_tag(:span, count_label, class: count_class, data: { slot: "assistant-ui-elements-memory-chips-count" }) %>
+  <% end %>
+  <%= element_tag(:div, class: css(:list), data: { slot: "assistant-ui-elements-memory-chips-list" }) do %>
+    <% rows.each do |chip| %>
+      <%= element_tag(:span, id: "memory_#{chip[:id]}", class: chip_class(chip), data: { slot: "assistant-ui-elements-memory-chips-chip", change: chip[:change] }) do %>
+        <%= chip[:text] %>
+        <% if forget_url.present? %>
+          <%= form_with(url: forget_url, method: :delete, class: "contents") do %>
+            <%= hidden_field_tag(:memory_id, chip[:id], id: nil) %>
+            <%= button_tag(type: "submit", class: forget_class, "aria-label": "Forget \"#{chip[:text]}\"", data: { slot: "assistant-ui-elements-memory-chips-forget" }) do %>
+              <%= render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:forget_icon), "aria-hidden": "true")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
