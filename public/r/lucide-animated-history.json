@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-history",
+  "type": "registry:component",
+  "title": "History (animated)",
+  "description": "The Lucide history icon, whose arrow swings back while the hour and minute hands turn backwards and hold for as long as it is hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_history/component.html.erb",
+      "target": "app/components/community/lucide_animated_history/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <g data-slot=\"lucide-animated-history-arrow\">\n      <path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/>\n      <path d=\"M3 3v5h5\"/>\n    </g>\n    <%= element_tag(:line, \"\", \"data-slot\": \"lucide-animated-history-hour\", x1: 12, y1: 12, x2: 12, y2: 7) %>\n    <%= element_tag(:line, \"\", \"data-slot\": \"lucide-animated-history-minute\", x1: 12, y1: 12, x2: 16, y2: 14) %>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_history/component.rb",
+      "target": "app/components/community/lucide_animated_history/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHistory\n    # The Lucide history icon, animated: the arrow swings back on a spring\n    # while the hour hand makes a full turn backwards and the minute hand\n    # turns back an eighth, and all three hold their pose for as long as the\n    # hover lasts. It renders at rest and animates with CSS on hover or\n    # keyboard focus, or while a host element marked\n    # data-lucide-animated-host is hovered or focused (trigger: :host), or\n    # while a script sets data-animate=\"true\". Decorative: hidden from\n    # assistive technology, so the link or button around it carries the label.\n    #\n    # Adapted from lucide-animated/history (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_history(size: 16, trigger: :host) %> View history\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_history\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-history\", \"The inline root holding the svg\"\n      part \"lucide-animated-history-arrow\", \"The counter-clockwise arrow, which swings back\"\n      part \"lucide-animated-history-hour\", \"The hour hand, which turns a full circle backwards\"\n      part \"lucide-animated-history-minute\", \"The minute hand, which turns back an eighth\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-history\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_history/preview.rb",
+      "target": "app/components/community/lucide_animated_history/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHistory\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_history/style.rb",
+      "target": "app/components/community/lucide_animated_history/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHistory\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_history(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's history (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-history-arrow\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n[data-slot=\"lucide-animated-history-hour\"] {\n  transform-box: fill-box;\n  transform-origin: 0% 100%;\n}\n[data-slot=\"lucide-animated-history-minute\"] {\n  transform-box: fill-box;\n  transform-origin: 0% 0%;\n}\n@keyframes community-lucide-animated-history-arrow {\n  0% { rotate: 0deg; }\n  100% { rotate: -50deg; }\n}\n@keyframes community-lucide-animated-history-hour {\n  0% { rotate: 0deg; }\n  100% { rotate: -360deg; }\n}\n@keyframes community-lucide-animated-history-minute {\n  0% { rotate: 0deg; }\n  100% { rotate: -45deg; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n      [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-history\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-history\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-history-arrow\"] {\n    animation: community-lucide-animated-history-arrow 0.531s linear(0.0, 0.051, 0.168, 0.313, 0.461, 0.596, 0.711, 0.804, 0.876, 0.929, 0.966, 0.99, 1.005, 1.013, 1.017, 1.017, 1.016, 1.014, 1.011, 1.009, 1.006, 1.004, 1.003, 1.002, 1) both;\n  }\n  :is(\n      [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-history\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-history\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-history-hour\"] {\n    animation: community-lucide-animated-history-hour 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;\n  }\n  :is(\n      [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-history\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-history\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-history\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-history-minute\"] {\n    animation: community-lucide-animated-history-minute 0.5s cubic-bezier(0.42, 0, 0.58, 1) both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "history",
+      "url": "https://lucide-animated.com/r/history.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c6dc7ebc8849"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-heart-handshake",
+  "type": "registry:component",
+  "title": "Heart handshake (animated)",
+  "description": "The Lucide heart-handshake icon, which squeezes and wobbles on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_heart_handshake/component.html.erb",
+      "target": "app/components/community/lucide_animated_heart_handshake/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"lucide-animated-heart-handshake-svg\" xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_heart_handshake/component.rb",
+      "target": "app/components/community/lucide_animated_heart_handshake/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHeartHandshake\n    # The Lucide heart-handshake icon, animated: the heart squeezes and wobbles on hover or keyboard\n    # focus. It renders at rest and animates with CSS, or while a host\n    # element marked data-lucide-animated-host is hovered or focused\n    # (trigger: :host), or while a script sets data-animate=\"true\".\n    # Decorative: hidden from assistive technology, so the link or button\n    # around it carries the label.\n    #\n    # Adapted from lucide-animated/heart-handshake (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_heart_handshake(size: 20, trigger: :host) %> Volunteer\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_heart_handshake\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-heart-handshake\", \"The inline root holding the svg\"\n      part \"lucide-animated-heart-handshake-svg\", \"The svg itself, which squeezes and wobbles\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-heart-handshake\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_heart_handshake/preview.rb",
+      "target": "app/components/community/lucide_animated_heart_handshake/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHeartHandshake\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_heart_handshake/style.rb",
+      "target": "app/components/community/lucide_animated_heart_handshake/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedHeartHandshake\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_heart_handshake(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's heart-handshake (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-heart-handshake-svg\"] {\n  transform-origin: 50% 50%;\n}\n@keyframes community-lucide-animated-heart-handshake-wobble {\n  0% { scale: 1; rotate: 0deg; }\n  15% { scale: 0.9; rotate: 0deg; }\n  30% { scale: 1; rotate: 0deg; }\n  40% { scale: 1; rotate: -7deg; }\n  55% { scale: 1; rotate: 7deg; }\n  75% { scale: 1; rotate: -3deg; }\n  100% { scale: 1; rotate: 0deg; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-heart-handshake\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-heart-handshake\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-heart-handshake\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-heart-handshake\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-heart-handshake-svg\"] {\n      animation: community-lucide-animated-heart-handshake-wobble 0.7s cubic-bezier(0.42, 0, 0.58, 1) both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "heart-handshake",
+      "url": "https://lucide-animated.com/r/heart-handshake.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e56c08467ca1"
+  }
+}
