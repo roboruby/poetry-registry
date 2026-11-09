@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **map_attributes) do %>
+    <%= render map_component do %>
+      <%= element_tag(:div, **element_attributes(:controls, { "hidden" => true })) do %>
+        <%= element_tag(:button, **element_attributes(:zoom_in, { "type" => "button", "aria-label" => "Zoom in", "title" => "Zoom in" })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:control_icon), "aria-hidden": "true") %>
+        <% end %>
+        <%= element_tag(:button, **element_attributes(:zoom_out, { "type" => "button", "aria-label" => "Zoom out", "title" => "Zoom out" })) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :minus, class: css(:control_icon), "aria-hidden": "true") %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:span, "Loading map", **element_attributes(:loading)) %>
+    <% end %>
+    <% valid_places.each do |place| %>
+      <template data-community--assistant-ui-elements-geo-map-target="marker"><%= element_tag(:div, **marker_attributes(place)) do %><span class="<%= css(:dot) %>"></span><% end %></template>
+    <% end %>
+  <% end %>
+  <%= element_tag(:ol, **element_attributes(:places)) do %>
+    <% valid_places.each do |place| %>
+      <li>
+        <%= element_tag(:button, **place_attributes(place)) do %>
+          <span class="<%= css(:text) %>">
+            <%= element_tag(:span, place[:label], **element_attributes(:label)) %>
+            <% if place[:description].present? %>
+              <%= element_tag(:span, place[:description], **element_attributes(:description)) %>
+            <% end %>
+          </span>
+          <%= element_tag(:span, coordinates(place), **element_attributes(:coordinates)) %>
+        <% end %>
+      </li>
+    <% end %>
+  <% end %>
+<% end %>

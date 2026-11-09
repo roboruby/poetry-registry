@@ -1,0 +1,51 @@
+<%
+  bubble = capture do
+    concat(element_tag(:span, class: css(:icons)) do
+      safe_join([
+        render(Poetry::Ui::Icon::Component.new(name: :"message-circle", class: css(:chat_icon), "aria-hidden": "true")),
+        render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:close_icon), "aria-hidden": "true"))
+      ])
+    end)
+    if unread?
+      concat(element_tag(:span, unread.to_i, class: css(:unread), "data-slot": "assistant-ui-elements-launcher-bubble-unread", **stimulus_attributes_for(:unread_badge), hidden: (open if toggle) || nil))
+    end
+  end
+%>
+<%= element_tag(:div, **root_attributes) do %>
+  <% if show_panel? %>
+    <%= element_tag(:div, class: css(:panel), "data-slot": "assistant-ui-elements-launcher-bubble-panel", hidden: (toggle && !open) || nil, **stimulus_attributes_for(:panel)) do %>
+      <div class="<%= css(:heading) %>">
+        <span class="<%= css(:greeting) %>" data-slot="assistant-ui-elements-launcher-bubble-greeting"><%= greeting %></span>
+        <span class="<%= css(:reply) %>">typically replies in a minute</span>
+      </div>
+      <div class="<%= css(:prompts) %>" data-slot="assistant-ui-elements-launcher-bubble-prompts">
+        <% if pick_url.present? %>
+          <%= form_with(url: pick_url, method: :post, class: css(:form)) do %>
+            <% prompt_list.each do |text| %>
+              <%= button_tag(text, type: :submit, name: "prompt", value: text, class: css(:prompt), "data-slot": "assistant-ui-elements-launcher-bubble-prompt") %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <% prompt_list.each do |text| %>
+            <span class="<%= css(:prompt_text) %>" data-slot="assistant-ui-elements-launcher-bubble-prompt"><%= text %></span>
+          <% end %>
+        <% end %>
+      </div>
+      <% if start_url.present? %>
+        <%= form_with(url: start_url, method: :post, class: css(:form)) do %>
+          <%= button_tag("Start a conversation", type: :submit, class: css(:start), "data-slot": "assistant-ui-elements-launcher-bubble-start") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if toggle %>
+    <%= button_tag(type: :button, "aria-expanded": open.to_s, "aria-label": label, class: css(:toggle), "data-slot": "assistant-ui-elements-launcher-bubble-toggle", **stimulus_attributes_for(:toggle_button)) do %>
+      <%= bubble %>
+    <% end %>
+  <% elsif !open %>
+    <%= element_tag(:div, class: css(:bubble), "data-slot": "assistant-ui-elements-launcher-bubble-bubble") do %>
+      <%= bubble %>
+    <% end %>
+  <% end %>
+<% end %>

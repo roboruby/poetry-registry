@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Dialog::Component.new(content_class: css(:dialog))) do |dialog| %>
+    <% dialog.with_trigger(compose: true) do |wiring| %>
+      <%= content_tag(:div, class: css(:grid), data: { slot: "assistant-ui-elements-image-gallery-grid" }) do %>
+        <%= safe_join(items.first(visible_count).each_with_index.map { |image, index| thumb(image, index, wiring) }) %>
+      <% end %>
+    <% end %>
+    <% dialog.with_title do %><%= content_tag(:span, "Image 1 of #{total}", data: target("title")) %><% end %>
+    <%= content_tag(:div, class: css(:stage), data: { slot: "assistant-ui-elements-image-gallery-stage" }) do %>
+      <%= safe_join(items.each_with_index.map { |image, index| slide(image, index) }) %>
+    <% end %>
+    <%= content_tag(:div, class: css(:row)) do %>
+      <%= step_button(:previous) %>
+      <%= content_tag(:div, class: css(:info)) do %>
+        <%= safe_join(items.each_with_index.map { |image, index| info(image, index) }) %>
+      <% end %>
+      <%= content_tag(:span, "1 / #{total}", class: css(:counter),
+                      data: { slot: "assistant-ui-elements-image-gallery-counter", **target("counter") }) %>
+      <%= step_button(:next) %>
+    <% end %>
+  <% end %>
+<% end %>

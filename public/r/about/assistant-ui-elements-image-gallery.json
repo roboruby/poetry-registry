@@ -1,0 +1,80 @@
+{
+  "name": "assistant-ui-elements-image-gallery",
+  "type": "registry:component",
+  "title": "Elements Image Gallery",
+  "description": "A grid of image thumbnails with a +n overflow tile that opens a lightbox with captions, sources, a counter and previous / next stepping.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "assistant-ui-elements-href",
+    "dialog",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4f72fd130a4b",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-image-gallery",
+      "url": "https://r.assistant-ui.com/elements-image-gallery.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-image-gallery.webp",
+      "width": 1344,
+      "height": 1040
+    },
+    "demo": "<%\n  unsplash = { label: \"Unsplash\", url: \"https://unsplash.com\" }\n  trip = [\n    { id: \"peaks\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\",\n      alt: \"Mountain peaks rising above a sea of clouds\", caption: \"Above the clouds at sunrise\", source: unsplash },\n    { id: \"lake\", src: \"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\",\n      alt: \"A calm lake below forested mountains\", caption: \"Still water before the hike\", source: unsplash },\n    { id: \"forest\", src: \"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800\",\n      alt: \"Sunlight falling through tall forest trees\", caption: \"The trail through the pines\", source: unsplash },\n    { id: \"valley\", src: \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800\",\n      alt: \"A valley river winding between cliffs\", source: unsplash },\n    { id: \"meadow\", src: \"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800\",\n      alt: \"A winding road through green hills\", caption: \"The drive back down\", source: unsplash },\n    { id: \"grapefruit\", src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-images/grapefruit-slice-332-332.jpg\",\n      alt: \"A slice of grapefruit\", caption: \"Lunch stop\", source: { label: \"MDN sample (CC0)\" } },\n    { id: \"peaks-wide\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600\",\n      alt: \"The cloud sea again, wider\", caption: \"One more of the clouds\", source: unsplash },\n    { id: \"lake-wide\", src: \"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&h=600\",\n      alt: \"The lake from the far shore\", caption: \"Leaving the lake\", source: unsplash }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= assistant_ui_elements_image_gallery(id: \"image_gallery_trip\", images: trip, max_visible: 6) %>\n  <%= assistant_ui_elements_image_gallery(id: \"image_gallery_three\", images: trip.first(3)) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_image_gallery",
+      "options": [
+        {
+          "name": "images",
+          "type": null,
+          "default": [],
+          "description": "The images: {id:, src:, alt:, caption:, source: {label:, url:}} hashes."
+        },
+        {
+          "name": "max_visible",
+          "type": null,
+          "default": 6,
+          "description": "How many thumbnails the grid shows (at least 1)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "images: is a list of {id:, src:, alt:, caption:, source: {label:, url:}} hashes; caption and source are optional.",
+        "max_visible: (default 6) caps the thumbnails; the last one shows +n and the lightbox reaches every image.",
+        "Opening an image dispatches community--assistant-ui-elements-image-gallery:open with detail { id }."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_image_gallery/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_image_gallery/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_image_gallery/component.rb",
+      "target": "app/components/community/assistant_ui_elements_image_gallery/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_image_gallery/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_image_gallery/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_image_gallery/style.rb",
+      "target": "app/components/community/assistant_ui_elements_image_gallery/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_image_gallery_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_image_gallery_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_image_gallery(images:, max_visible: 6). An image is {id:, src:, alt:, caption:, source: {label:, url:}}; caption and source are optional, and a source without a safe url shows its label as plain text. The grid shows max_visible thumbnails (the last carries \"+n\" when there are more); any thumbnail opens one poetry_dialog lightbox at its image, and every image is reachable there with the buttons or ArrowLeft / ArrowRight. Renders nothing for an empty list. The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_image_gallery_controller.js (community--assistant-ui-elements-image-gallery) steps the lightbox, shows the image-off icon for an image that fails, returns focus to the thumbnail on close and dispatches community--assistant-ui-elements-image-gallery:open with detail { id }."
+}

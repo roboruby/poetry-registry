@@ -1,0 +1,28 @@
+<%= element_tag(:article, **root_attributes("data-slot" => root_slot, "data-layout" => (compact? ? "compact" : "card"))) do %>
+  <% if image.present? %>
+    <%= element_tag(:div, class: css(compact? ? :frame_compact : :frame_card), data: { slot: "#{SLOT}-image" }) do %>
+      <%= tag.img(src: image, alt: image_alt.to_s, class: "size-full object-cover",
+                  data: { action: "error->community--assistant-ui-elements-link-preview#imageFailed" }) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, class: css(:body)) do %>
+    <%= element_tag(:div, class: css(:row)) do %>
+      <% if favicon.present? %>
+        <%= tag.img(src: favicon, alt: "", class: "size-4 shrink-0 rounded-sm object-cover",
+                    data: { slot: "#{SLOT}-favicon", action: "error->community--assistant-ui-elements-link-preview#faviconFailed" }) %>
+      <% end %>
+      <%= element_tag(:span, initial, class: css(:initial), hidden: favicon.present?, "aria-hidden": "true", data: { slot: "#{SLOT}-site-initial" }) %>
+      <% if site.present? %>
+        <%= element_tag(:span, site, class: css(:site), data: { slot: "#{SLOT}-site" }) %>
+      <% end %>
+    <% end %>
+    <% if safe_url %>
+      <%= element_tag(:a, href: safe_url, target: "_blank", rel: "noopener noreferrer", class: css(:title), data: { slot: "#{SLOT}-title" }) do %><%= label %><%= element_tag(:span, "(opens in a new tab)", class: "sr-only") %><% end %>
+    <% else %>
+      <%= element_tag(:span, label, class: css(:title_plain), data: { slot: "#{SLOT}-title" }) %>
+    <% end %>
+    <% if description.present? %>
+      <%= element_tag(:span, description, class: css(:description), data: { slot: "#{SLOT}-description" }) %>
+    <% end %>
+  <% end %>
+<% end %>

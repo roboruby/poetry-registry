@@ -1,0 +1,105 @@
+{
+  "name": "assistant-ui-elements-geo-map",
+  "type": "registry:component",
+  "title": "Geo map",
+  "description": "A paper card with a small MapLibre map of places and routes over a list of the places, where a row or a marker selects a place and pans the map to it.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "mapcn-map",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a6fa18bee437",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-geo-map",
+      "url": "https://r.assistant-ui.com/elements-geo-map.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-geo-map.webp",
+      "width": 1344,
+      "height": 1592
+    },
+    "demo": "<%\n  lisbon = [\n    { id: \"time-out\", lat: 38.7071, lng: -9.1459, label: \"Time Out Market\", description: \"Food hall at Cais do Sodré\" },\n    { id: \"lx\", lat: 38.7036, lng: -9.1783, label: \"LX Factory\", description: \"Shops and cafés in an old textile mill\" },\n    { id: \"belem\", lat: 38.6916, lng: -9.2160, label: \"Torre de Belém\", description: \"16th-century fortified tower\" }\n  ]\n  walk = [ { id: \"walk\", points: [ [ 38.7071, -9.1459 ], [ 38.7036, -9.1783 ], [ 38.6916, -9.2160 ] ], label: \"Riverside walk\" } ]\n  office = [ { id: \"hq\", lat: 37.7897, lng: -122.3942, label: \"Office\", description: \"Mission Street, San Francisco\" } ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= assistant_ui_elements_geo_map(places: lisbon, routes: walk) %>\n  <%= assistant_ui_elements_geo_map(places: office, height: 200) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_geo_map",
+      "options": [
+        {
+          "name": "height",
+          "type": "integer",
+          "default": 260,
+          "description": "The map's height in pixels."
+        },
+        {
+          "name": "map_styles",
+          "type": null,
+          "description": "{ light:, dark: } MapLibre style URLs or hashes, passed to mapcn-map; OpenFreeMap by default. Also taken as styles:."
+        },
+        {
+          "name": "places",
+          "type": null,
+          "default": [],
+          "description": "The places: [{id:, lat:, lng:, label:, description:}]."
+        },
+        {
+          "name": "routes",
+          "type": null,
+          "default": [],
+          "description": "Lines between points: [{id:, points: [[lat, lng], ...], label:}]."
+        },
+        {
+          "name": "selected_id",
+          "type": "string",
+          "description": "The place shown as selected; the first valid place when omitted."
+        },
+        {
+          "name": "theme",
+          "type": "string",
+          "variants": [
+            "light",
+            "dark",
+            "auto"
+          ],
+          "default": "auto",
+          "description": "light, dark, or auto (the page's .dark class)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "places: is [{id:, lat:, lng:, label:, description:}]; routes: is [{id:, points: [[lat, lng], ...], label:}].",
+        "Points are [latitude, longitude] as in the original; places with invalid coordinates are left out.",
+        "Listen for community--assistant-ui-elements-geo-map:select ({ id }) to follow the person's pick."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_geo_map/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_geo_map/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_geo_map/component.rb",
+      "target": "app/components/community/assistant_ui_elements_geo_map/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_geo_map/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_geo_map/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_geo_map/style.rb",
+      "target": "app/components/community/assistant_ui_elements_geo_map/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_geo_map_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_geo_map_controller.js"
+    }
+  ],
+  "docs": "<%= assistant_ui_elements_geo_map(places: [{ id: \"lx\", lat: 38.7036, lng: -9.1783, label: \"LX Factory\", description: \"Shops and cafés\" }], routes: [{ id: \"walk\", points: [[38.7071, -9.1459], [38.7036, -9.1783]], label: \"Walk\" }], selected_id: \"lx\", height: 260) %>. Points are [latitude, longitude]; places and route points with invalid coordinates are left out, and a route needs two valid points. The active place is selected_id: or the first valid place. One point centres the map at zoom 13, several fit their bounds, none show the world at zoom 2. theme: is \"auto\" (the page's .dark class), \"light\" or \"dark\"; styles: { light:, dark: } replaces the OpenFreeMap styles (it goes to mapcn-map, so its Content Security Policy notes apply). A row or marker click selects the place locally, pans there and dispatches community--assistant-ui-elements-geo-map:select with { id }; change selected_id: from the server to move the selection."
+}

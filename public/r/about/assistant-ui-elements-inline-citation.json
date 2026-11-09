@@ -1,0 +1,86 @@
+{
+  "name": "assistant-ui-elements-inline-citation",
+  "type": "registry:component",
+  "title": "Inline Citation",
+  "description": "A paragraph of assistant prose with numbered citation chips that open a preview card of each source on hover or focus.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-href",
+    "hover-card"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "90d98f3b0b4e",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-inline-citation",
+      "url": "https://r.assistant-ui.com/elements-inline-citation.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-inline-citation.webp",
+      "width": 1344,
+      "height": 617
+    },
+    "demo": "<%# Two cited paragraphs: sources with a url and a date, and one with neither (no metadata row, no link). %>\n<% prism = { title: \"Ruby 3.4.0 Released\",\n             snippet: \"Ruby 3.4 switches the default parser from parse.y to Prism and adds it as a block parameter.\",\n             url: \"https://www.ruby-lang.org/en/news/2024/12/25/ruby-3-4-0-released/\", published_at: \"2024-12-25\" } %>\n<% yjit = { domain: \"railsatscale.com\", title: \"YJIT 3.4: Even Faster and More Memory-Efficient\",\n            snippet: \"YJIT 3.4 compiles more code with less memory and starts up faster on large Rails apps.\",\n            url: \"https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/\", published_at: \"2025-01-10\" } %>\n<% notes = { title: \"Internal benchmark notes\",\n             snippet: \"Median request time fell 14% after the upgrade, measured over a week of production traffic.\" } %>\n<div class=\"flex w-full min-w-0 flex-col gap-4 pt-44\">\n  <%= assistant_ui_elements_inline_citation do %>Ruby 3.4 made Prism the default parser<%= assistant_ui_elements_inline_citation(kind: :citation, index: 0, source: prism) %>, and YJIT used less memory while running faster<%= assistant_ui_elements_inline_citation(kind: :citation, index: 1, source: yjit) %>.<% end %>\n  <%= assistant_ui_elements_inline_citation do %>Our own numbers agree<%= assistant_ui_elements_inline_citation(kind: :citation, index: 2, source: notes) %>.<% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_inline_citation",
+      "options": [
+        {
+          "name": "index",
+          "type": "integer",
+          "default": 0,
+          "description": "kind: :citation, the source's zero-based position; the chip shows index + 1."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "kind: :citation, renders the card already open (the hover card's open:)."
+        },
+        {
+          "name": "source",
+          "type": null,
+          "default": {},
+          "description": "kind: :citation, { domain:, title:, snippet:, url:, published_at: } (domain falls back to the url's host)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "kind",
+          "type": "symbol",
+          "variants": [
+            "paragraph",
+            "citation"
+          ],
+          "default": "paragraph",
+          "description": "paragraph (InlineCitation) or citation (Citation)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "kind: :paragraph (default) wraps the cited prose; put each kind: :citation chip right after its word, no space.",
+        "source: is { domain:, title:, snippet:, url:, published_at: }; title and snippet are required, url goes through safe_href."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_inline_citation/component.rb",
+      "target": "app/components/community/assistant_ui_elements_inline_citation/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_inline_citation/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_inline_citation/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_inline_citation/style.rb",
+      "target": "app/components/community/assistant_ui_elements_inline_citation/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_inline_citation { ... } renders the cited paragraph (InlineCitation); inside it, put assistant_ui_elements_inline_citation(kind: :citation, index: 0, source: { domain:, title:, snippet:, url:, published_at: }) right after the word it cites, with no space before it. The chip shows index + 1 and opens a Poetry hover card above it at once on hover or keyboard focus (Escape, blur or leaving closes it): the domain (or the url's host) with its initial, the month published (\"Dec 2024\"), the title, the snippet and an \"Open source\" link when the url is safe (Community::AssistantUiElementsHrefHelper.safe_href). open: true renders the card open. Poetry's hover card dispatches poetry:hover-card:open and poetry:hover-card:closed on the root, which stand for the original's onOpenChange."
+}

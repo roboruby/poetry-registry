@@ -1,0 +1,19 @@
+<% stages = [
+  { name: "fetch", weight: 1, description: "Downloading 1,284 rows from the warehouse" },
+  { name: "clean", weight: 2, description: "Dropping duplicates and filling gaps" },
+  { name: "embed", weight: 4, description: "Embedding rows in batches of 64" },
+  { name: "index", weight: 1 }
+] %>
+<% title = "Index the support archive" %>
+<div class="flex w-full min-w-0 flex-col items-start gap-4">
+  <%= assistant_ui_elements_job_progress(class: "shrink-0 min-w-0", title:, stages:, stage_index: 2, stage_progress: 0.4,
+        eta: "~2m left", cancel_url: "/jobs/9/cancel") %>
+  <%= assistant_ui_elements_job_progress(class: "shrink-0 min-w-0", title:, stages:, stage_index: 4, stage_progress: 0, eta: "~2m left",
+        outcome: { status: "success", summary: "Indexed 1,284 rows." }, elapsed_ms: 222_000) %>
+  <%= assistant_ui_elements_job_progress(class: "shrink-0 min-w-0", title:, stages:, stage_index: 4, stage_progress: 0, eta: "~2m left",
+        outcome: { status: "partial", summary: "Indexed 1,190 of 1,284 rows; 94 failed to embed." }, elapsed_ms: 185_000) %>
+  <%= assistant_ui_elements_job_progress(class: "shrink-0 min-w-0", title:, stages:, stage_index: 2, stage_progress: 0.1, eta: "~2m left",
+        outcome: { status: "failed", summary: "The embedding service returned 503." }, elapsed_ms: 61_000) %>
+  <%= assistant_ui_elements_job_progress(class: "shrink-0 min-w-0", title:, stages:, stage_index: 1, stage_progress: 0.5, eta: "~2m left",
+        outcome: { status: "cancelled" }, elapsed_ms: 30_000) %>
+</div>

@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:frame), data: { slot: "assistant-ui-elements-image-generation-frame" }) do %>
+    <%= element_tag(:div, class: css(:dots), "aria-hidden": "true", data: { slot: "assistant-ui-elements-image-generation-dots" }) do %>
+      <%- DOTS.each do |dot| -%>
+        <%= element_tag(:span, "", class: css(:dot), style: dot_style(dot), data: { slot: "assistant-ui-elements-image-generation-dot" }) %>
+      <%- end -%>
+    <% end %>
+    <%= element_tag(:div, "", class: css(:art), "aria-hidden": "true", data: { slot: "assistant-ui-elements-image-generation-art" }) %>
+    <%= element_tag(:span, "1024 × 1024", class: css(:size), data: { slot: "assistant-ui-elements-image-generation-size" }) %>
+  <% end %>
+  <div class="<%= css(:caption) %>">
+    <%= element_tag(:p, class: css(:prompt), data: { slot: "assistant-ui-elements-image-generation-prompt" }) do %>
+      <span data-part="prompt"><%= prompt %></span>
+      <span data-part="generating"><%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: "Generating", class: "relative")) %></span>
+    <% end %>
+    <% if regenerable? %>
+      <%= form_with url: regenerate_url, method: :post, class: css(:form) do %>
+        <%= button_tag(type: :submit, "aria-label": "Regenerate image", "aria-hidden": (generating ? "true" : nil), disabled: generating, class: css(:regenerate), data: { slot: "assistant-ui-elements-image-generation-regenerate", community__assistant_ui_elements_image_generation_target: "regenerate" }) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"refresh-cw", class: css(:icon), "aria-hidden": "true") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

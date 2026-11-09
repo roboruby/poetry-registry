@@ -1,0 +1,27 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= content_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :shield, class: css(:icon), "aria-hidden": "true")), class: css(:icon_box), "data-slot": "assistant-ui-elements-guardrail-notice-icon") %>
+    <%= content_tag(:span, title, class: css(:title), "data-slot": "assistant-ui-elements-guardrail-notice-title") %>
+    <%= content_tag(:span, policy, class: css(:policy), "data-slot": "assistant-ui-elements-guardrail-notice-policy") %>
+  </div>
+  <%= content_tag(:p, explanation, class: css(:explanation), "data-slot": "assistant-ui-elements-guardrail-notice-explanation") %>
+  <% if choices.any? %>
+    <% list = capture do %>
+      <%= content_tag(:div, class: css(:alternatives), "data-slot": "assistant-ui-elements-guardrail-notice-alternatives") do %>
+        <span class="<%= css(:label) %>">try instead</span>
+        <% choices.each do |choice| %>
+          <% if pick_url.present? %>
+            <%= button_tag(choice, type: :submit, name: "alternative", value: choice, class: css(:alternative_button), "data-slot": "assistant-ui-elements-guardrail-notice-alternative") %>
+          <% else %>
+            <%= content_tag(:span, choice, class: css(:alternative), "data-slot": "assistant-ui-elements-guardrail-notice-alternative") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if pick_url.present? %>
+      <%= form_with(url: pick_url, method: :post, class: css(:form)) { list } %>
+    <% else %>
+      <%= list %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,78 @@
+{
+  "name": "assistant-ui-elements-flow-graph",
+  "type": "registry:component",
+  "title": "Flow graph",
+  "description": "A small flow of steps drawn as nodes joined by curved edges, with the drawn ones firm and the rest faint.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b13a9f97b460",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-flow-graph",
+      "url": "https://r.assistant-ui.com/elements-flow-graph.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-flow-graph.webp",
+      "width": 1344,
+      "height": 632
+    },
+    "demo": "<% nodes = [\n  { id: \"plan\", label: \"plan\", column: 0, row: 0, state: \"done\" },\n  { id: \"search\", label: \"search\", column: 1, row: 0, state: \"done\" },\n  { id: \"fetch\", label: \"fetch\", column: 1, row: 1, state: \"active\" },\n  { id: \"draft\", label: \"draft\", column: 2, row: 0, state: \"pending\" },\n  { id: \"review\", label: \"review\", column: 3, row: 0, state: \"pending\" }\n]\nedges = [\n  { from: \"plan\", to: \"search\" }, { from: \"plan\", to: \"fetch\" }, { from: \"search\", to: \"draft\" },\n  { from: \"fetch\", to: \"draft\" }, { from: \"draft\", to: \"review\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_flow_graph(nodes: nodes, edges: edges, visible_count: 5) %>\n  <%= assistant_ui_elements_flow_graph(nodes: nodes, edges: edges, visible_count: 3) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_flow_graph",
+      "options": [
+        {
+          "name": "edges",
+          "type": null,
+          "default": [],
+          "description": "Links: an array of { from:, to: } hashes naming node ids."
+        },
+        {
+          "name": "nodes",
+          "type": null,
+          "default": [],
+          "description": "Steps: an array of { id:, label:, column:, row:, state: } hashes."
+        },
+        {
+          "name": "visible_count",
+          "type": "integer",
+          "default": 0,
+          "description": "How many nodes, from the first, are drawn."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "nodes: is an array of { id:, label:, column:, row:, state: } with state \"done\", \"active\" or \"pending\"; edges: is an array of { from:, to: } by node id.",
+        "visible_count: is how many nodes, in order, are drawn so far; re-render with a larger one as the work goes on."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_flow_graph/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_flow_graph/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_flow_graph/component.rb",
+      "target": "app/components/community/assistant_ui_elements_flow_graph/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_flow_graph/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_flow_graph/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_flow_graph/style.rb",
+      "target": "app/components/community/assistant_ui_elements_flow_graph/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_flow_graph(nodes: [{ id: \"plan\", label: \"plan\", column: 0, row: 0, state: \"done\" }, ...], edges: [{ from: \"plan\", to: \"search\" }], visible_count: 3). state is \"done\", \"active\" or \"pending\"; active wears the theme's chart-2. Only the first visible_count nodes are drawn; edges between drawn nodes are firm, the others faint. Re-render with a larger visible_count (a Turbo morph) as steps appear. A wide graph scrolls inside its card."
+}

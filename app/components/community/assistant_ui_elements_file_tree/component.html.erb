@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:header, { "class" => css(:header) })) do %>
+    <%= element_tag(:span, "#{file_count} files changed", **element_attributes(:count, { "class" => css(:count) })) %>
+    <%= element_tag(:span, **element_attributes(:totals, { "class" => css(:totals) })) do %>
+      <span class="text-success">+<%= total_additions %></span> <span class="text-destructive">−<%= total_deletions %></span>
+    <% end %>
+  <% end %>
+  <div class="<%= css(:list) %>">
+    <% visible_nodes.each do |node| %>
+      <%= element_tag(:div, **row_attributes(node)) do %>
+        <% if node[:kind].to_s == "folder" %>
+          <%= icon(:"chevron-down", :chevron) %>
+          <%= icon(:folder, :folder_icon) %>
+          <%= element_tag(:span, node[:name].to_s, **element_attributes(:name, { "class" => css(:folder_name) })) %>
+        <% else %>
+          <%= icon(:file, :file_icon) %>
+          <%= element_tag(:span, node[:name].to_s, **element_attributes(:name, { "class" => css(:file_name) })) %>
+          <%= element_tag(:span, **element_attributes(:counts, { "class" => css(:counts) })) do %>
+            <% if node[:additions].to_i > 0 %><span class="text-success">+<%= node[:additions] %></span><% end %> <% if node[:deletions].to_i > 0 %><span class="text-destructive">−<%= node[:deletions] %></span><% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

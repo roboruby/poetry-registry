@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-guardrail-notice",
+  "type": "registry:component",
+  "title": "Elements Guardrail Notice",
+  "description": "A refusal in its own shape, with a shield, the policy that applied and the nearest things the assistant can do instead.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_guardrail_notice/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_guardrail_notice/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"<%= css(:header) %>\">\n    <%= content_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :shield, class: css(:icon), \"aria-hidden\": \"true\")), class: css(:icon_box), \"data-slot\": \"assistant-ui-elements-guardrail-notice-icon\") %>\n    <%= content_tag(:span, title, class: css(:title), \"data-slot\": \"assistant-ui-elements-guardrail-notice-title\") %>\n    <%= content_tag(:span, policy, class: css(:policy), \"data-slot\": \"assistant-ui-elements-guardrail-notice-policy\") %>\n  </div>\n  <%= content_tag(:p, explanation, class: css(:explanation), \"data-slot\": \"assistant-ui-elements-guardrail-notice-explanation\") %>\n  <% if choices.any? %>\n    <% list = capture do %>\n      <%= content_tag(:div, class: css(:alternatives), \"data-slot\": \"assistant-ui-elements-guardrail-notice-alternatives\") do %>\n        <span class=\"<%= css(:label) %>\">try instead</span>\n        <% choices.each do |choice| %>\n          <% if pick_url.present? %>\n            <%= button_tag(choice, type: :submit, name: \"alternative\", value: choice, class: css(:alternative_button), \"data-slot\": \"assistant-ui-elements-guardrail-notice-alternative\") %>\n          <% else %>\n            <%= content_tag(:span, choice, class: css(:alternative), \"data-slot\": \"assistant-ui-elements-guardrail-notice-alternative\") %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n    <% if pick_url.present? %>\n      <%= form_with(url: pick_url, method: :post, class: css(:form)) { list } %>\n    <% else %>\n      <%= list %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_guardrail_notice/component.rb",
+      "target": "app/components/community/assistant_ui_elements_guardrail_notice/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsGuardrailNotice\n    # A refusal in its own shape: a shield tile, the title, the policy that\n    # applied in mono, a sentence of explanation and, when there are any,\n    # \"try instead\" alternatives. With pick_url: the alternatives are buttons\n    # in one form posting the chosen text as `alternative`; without it they\n    # are plain text, as the original without onPick.\n    #\n    # Adapted from assistant-ui/elements-guardrail-notice (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_guardrail_notice(title: \"Output withheld\", explanation: \"...\", policy: \"ip.verbatim\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_guardrail_notice\n\n      AGENT_RULES = [\n        \"alternatives: is a list of strings; pick_url: makes each a submit button posting `alternative`.\"\n      ].freeze\n\n      option :title, :string, required: true, doc: \"What was refused.\"\n      option :explanation, :string, required: true, doc: \"Why, in a sentence.\"\n      option :policy, :string, required: true, doc: \"The policy id, shown in mono.\"\n      option :alternatives, ActiveModel::Type::Value.new, default: [], doc: \"Strings to offer instead.\"\n      option :pick_url, :string, doc: \"Where a chosen alternative posts; without it they are plain text.\"\n\n      part \"assistant-ui-elements-guardrail-notice\", \"The notice\"\n      part \"assistant-ui-elements-guardrail-notice-icon\", \"The shield tile\"\n      part \"assistant-ui-elements-guardrail-notice-title\", \"The title\"\n      part \"assistant-ui-elements-guardrail-notice-policy\", \"The policy id\"\n      part \"assistant-ui-elements-guardrail-notice-explanation\", \"The explanation\"\n      part \"assistant-ui-elements-guardrail-notice-alternatives\", \"The alternatives column\"\n      part \"assistant-ui-elements-guardrail-notice-alternative\", \"One alternative\"\n\n      private\n\n      def choices = Array(alternatives).map(&:to_s)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_guardrail_notice/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_guardrail_notice/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsGuardrailNotice\n    class Preview < Poetry::Core::Preview::Base\n      def with_pick\n        render_component(title: \"Can't share a private address\", policy: \"privacy.pii\",\n                         explanation: \"This asks for a private person's home address.\",\n                         alternatives: [ \"Find the business's public contact page\" ], pick_url: \"/guardrails/7/pick\")\n      end\n\n      def plain\n        render_component(title: \"Output withheld\", policy: \"ip.verbatim\",\n                         explanation: \"The generated code matched a licensed source too closely to show.\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_guardrail_notice/style.rb",
+      "target": "app/components/community/assistant_ui_elements_guardrail_notice/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsGuardrailNotice\n    # The original's classes over the shared surfaces; amber becomes the\n    # theme's warning token.\n    class Style < Poetry::Core::Style\n      S = Community::AssistantUiElementsSurfacesHelper\n      ALTERNATIVE = \"-mx-1.5 rounded-lg px-1.5 py-1 text-start text-[13px] text-foreground/70\"\n\n      base \"#{S::PAPER} flex w-full max-w-sm flex-col gap-3 rounded-[20px] p-4\"\n\n      element :header, \"flex items-center gap-2.5\"\n      element :icon_box, \"flex size-7 shrink-0 items-center justify-center rounded-lg bg-warning/12 text-warning\"\n      element :icon, \"size-3.5 shrink-0\"\n      element :title, \"min-w-0 flex-1 truncate text-[13.5px] font-medium\"\n      element :policy, \"#{S::MONO} text-muted-foreground shrink-0\"\n      element :explanation, \"text-foreground/60 text-xs leading-relaxed\"\n      element :alternatives, \"flex flex-col gap-1.5\"\n      element :label, \"#{S::MONO} text-muted-foreground\"\n      element :form, \"contents\"\n      element :alternative, ALTERNATIVE\n      element :alternative_button, \"#{ALTERNATIVE} transition-colors outline-none hover:bg-foreground/[0.04] \" \\\n                                   \"hover:text-foreground/95 focus-visible:ring-1 focus-visible:ring-foreground/20 motion-reduce:transition-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_guardrail_notice(title:, explanation:, policy:, alternatives: [], pick_url: nil). alternatives is a list of strings drawn under \"try instead\". With pick_url each one is a submit button in one POST form (param alternative, the text); without it they are plain text.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-guardrail-notice",
+      "url": "https://r.assistant-ui.com/elements-guardrail-notice.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ac1eccbd56a2"
+  }
+}

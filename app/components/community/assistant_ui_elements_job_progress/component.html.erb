@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= render Poetry::Ui::Icon::Component.new(name: icon_name, class: icon_class, "aria-hidden": "true", data: { slot: "assistant-ui-elements-job-progress-icon" }) %>
+    <%= element_tag(:span, title, class: css(:title), data: { slot: "assistant-ui-elements-job-progress-title" }) %>
+    <%= element_tag(:span, class: class_names(mono_class, css(:meta)), data: { slot: "assistant-ui-elements-job-progress-meta" }) do %><% if elapsed %><%= element_tag(:time, elapsed[:label], datetime: elapsed[:date_time]) %><% elsif !running? %><%= status_word %><% else %><%= eta %><% end %><% end %>
+    <% if cancellable? %>
+      <%= form_with url: cancel_url, method: :post, class: css(:form) do %>
+        <%= button_tag(type: :submit, "aria-label": "Cancel the job", class: css(:cancel), data: { slot: "assistant-ui-elements-job-progress-cancel" }) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:cancel_icon), "aria-hidden": "true") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= element_tag(:span, role: "progressbar", "aria-label": "#{title} progress", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": announced_value, class: css(:bar), data: { slot: "assistant-ui-elements-job-progress-bar" }) do %>
+    <%= element_tag(:span, "", class: fill_class, style: "width: #{width}", data: { slot: "assistant-ui-elements-job-progress-fill" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:stages), data: { slot: "assistant-ui-elements-job-progress-stages" }) do %>
+    <div class="<%= css(:stage_row) %>">
+      <% stage_list.each_with_index do |item, i| %>
+        <%= element_tag(:span, item[:name], class: class_names(mono_class, i == stage ? css(:stage_current) : css(:stage_other)), data: { slot: "assistant-ui-elements-job-progress-stage", current: (i == stage ? "true" : nil) }) %>
+      <% end %>
+    </div>
+    <% if current && current[:description].present? %>
+      <%= element_tag(:p, current[:description], class: css(:description), data: { slot: "assistant-ui-elements-job-progress-description" }) %>
+    <% end %>
+  <% end %>
+  <% if outcome_hash && outcome_hash[:summary].present? %>
+    <%= element_tag(:p, outcome_hash[:summary], class: css(:summary), data: { slot: "assistant-ui-elements-job-progress-summary" }) %>
+  <% end %>
+  <%= element_tag(:span, announcement, class: "sr-only", role: "status", data: { slot: "assistant-ui-elements-job-progress-announcement" }) %>
+<% end %>
