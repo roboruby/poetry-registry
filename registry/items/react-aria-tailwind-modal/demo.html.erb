@@ -1,0 +1,36 @@
+<div class="react-aria-tailwind-modal w-full min-w-0 flex flex-col gap-6 items-start">
+  <%# The trigger opens the real, restyled dialog. %>
+  <%= poetry_dialog do |dialog| %>
+    <% dialog.with_trigger(variant: :outline) { "Sign up" } %>
+    <% dialog.with_title { "Sign up" } %>
+    <% dialog.with_description { "Create an account to get started." } %>
+    <%= element_tag(:p, "First name and last name are all we need to begin.", class: "text-sm") %>
+    <% dialog.with_footer do %>
+      <%= poetry_button(variant: :outline) { "Cancel" } %>
+      <%= poetry_button { "Sign up" } %>
+    <% end %>
+  <% end %>
+
+  <%# A native modal opens only from script, so the open state is shown in place: the blurred overlay and the restyled frame, light then dark. %>
+  <% [nil, "dark"].each do |scheme| %>
+    <%= tag.div(class: ["w-full min-w-0 rounded-lg bg-background", scheme]) do %>
+      <div class="react-aria-tailwind-modal relative w-full min-w-0 overflow-hidden rounded-lg px-4 py-12 flex justify-center">
+        <div aria-hidden="true" class="absolute inset-0 grid grid-cols-3 gap-3 p-4">
+          <% 6.times do %><div class="rounded-md bg-muted"></div><% end %>
+        </div>
+        <div aria-hidden="true" class="absolute inset-0 bg-black/50 backdrop-blur-lg"></div>
+        <div data-slot="dialog-content" class="relative grid gap-4 p-6">
+          <div data-slot="dialog-header" class="flex flex-col gap-2">
+            <h2 data-slot="dialog-title" class="text-lg font-semibold leading-none">Sign up</h2>
+            <p class="text-sm text-muted-foreground">Create an account to get started.</p>
+          </div>
+          <p class="text-sm">First name and last name are all we need to begin.</p>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <%= poetry_button(variant: :outline) { "Cancel" } %>
+            <%= poetry_button { "Sign up" } %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,156 @@
+/* react-aria-tailwind-popover - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind Popover (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_popover
+   through its data-slot seam, scoped to .react-aria-tailwind-popover (on
+   an ancestor of body, or on the panel itself via content_class). Add
+   react-aria-tailwind-popover-arrow for the original's showArrow. */
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover) {
+  --community-react-aria-tailwind-popover-gap: 4px;
+  --community-react-aria-tailwind-popover-x: 0px;
+  --community-react-aria-tailwind-popover-y: 0px;
+  --community-react-aria-tailwind-popover-from-x: 0px;
+  --community-react-aria-tailwind-popover-from-y: 0px;
+  @apply rounded-xl border border-foreground/10 bg-popover text-popover-foreground shadow-2xl;
+  background-clip: padding-box;
+  outline: 0;
+  translate: var(--community-react-aria-tailwind-popover-x) var(--community-react-aria-tailwind-popover-y);
+}
+/* Dark: a translucent glass over a heavy blur. */
+.dark :is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover) {
+  @apply bg-popover/70 backdrop-blur-2xl backdrop-saturate-200;
+}
+/* The arrow takes 4px more room: 12px from the trigger instead of 8px. */
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"] {
+  --community-react-aria-tailwind-popover-gap: 8px;
+}
+/* Poetry's side_offset (4px) plus the gap puts the panel 8px off the
+   trigger; entry and exit start 4px closer, so it slides from that side. */
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-side="bottom"] {
+  --community-react-aria-tailwind-popover-y: var(--community-react-aria-tailwind-popover-gap);
+  --community-react-aria-tailwind-popover-from-y: calc(var(--community-react-aria-tailwind-popover-gap) - 4px);
+}
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-side="top"] {
+  --community-react-aria-tailwind-popover-y: calc(var(--community-react-aria-tailwind-popover-gap) * -1);
+  --community-react-aria-tailwind-popover-from-y: calc(4px - var(--community-react-aria-tailwind-popover-gap));
+}
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-side="right"] {
+  --community-react-aria-tailwind-popover-x: var(--community-react-aria-tailwind-popover-gap);
+  --community-react-aria-tailwind-popover-from-x: calc(var(--community-react-aria-tailwind-popover-gap) - 4px);
+}
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-side="left"] {
+  --community-react-aria-tailwind-popover-x: calc(var(--community-react-aria-tailwind-popover-gap) * -1);
+  --community-react-aria-tailwind-popover-from-x: calc(4px - var(--community-react-aria-tailwind-popover-gap));
+}
+/* Beats Poetry's zoom-and-slide keyframes on both states. */
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-open] {
+  animation: community-react-aria-tailwind-popover-in 200ms ease-out;
+}
+:is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-closed] {
+  animation: community-react-aria-tailwind-popover-out 150ms ease-in forwards;
+}
+@keyframes community-react-aria-tailwind-popover-in {
+  from {
+    opacity: 0;
+    translate: var(--community-react-aria-tailwind-popover-from-x) var(--community-react-aria-tailwind-popover-from-y);
+  }
+}
+@keyframes community-react-aria-tailwind-popover-out {
+  to {
+    opacity: 0;
+    translate: var(--community-react-aria-tailwind-popover-from-x) var(--community-react-aria-tailwind-popover-from-y);
+  }
+}
+/* The 12px arrow, outside the panel's edge: ::before is the border-coloured
+   point, ::after the panel-coloured fill 1px inside it, covering the edge. */
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::before,
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::before {
+  @apply bg-foreground/10;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::after {
+  @apply bg-popover;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="bottom"]::before,
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="bottom"]::after {
+  left: 50%;
+  translate: -50% 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="bottom"]::before {
+  top: -7px;
+  width: 12px;
+    height: 6px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="bottom"]::after {
+  top: -6px;
+  width: 10px;
+    height: 5px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="top"]::before,
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="top"]::after {
+  left: 50%;
+  translate: -50% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="top"]::before {
+  bottom: -7px;
+  width: 12px;
+    height: 6px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="top"]::after {
+  bottom: -6px;
+  width: 10px;
+    height: 5px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="right"]::before,
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="right"]::after {
+  top: 50%;
+  translate: 0 -50%;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="right"]::before {
+  left: -7px;
+  width: 6px;
+    height: 12px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="right"]::after {
+  left: -6px;
+  width: 5px;
+    height: 10px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="left"]::before,
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="left"]::after {
+  top: 50%;
+  translate: 0 -50%;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="left"]::before {
+  right: -7px;
+  width: 6px;
+    height: 12px;
+}
+:is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"][data-side="left"]::after {
+  right: -6px;
+  width: 5px;
+    height: 10px;
+}
+@media (forced-colors: active) {
+  :is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover),
+  :is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::after {
+    background: Canvas;
+  }
+  :is(.react-aria-tailwind-popover-arrow [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover-arrow)[data-align="center"]::before {
+    background: ButtonBorder;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-open],
+  :is(.react-aria-tailwind-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-tailwind-popover)[data-closed] {
+    animation: none;
+  }
+}
+

@@ -1,0 +1,92 @@
+name: react-aria-tailwind-modal
+type: registry:style
+title: React Aria Tailwind modal
+description: A restyle of Poetry's dialog after React Aria's Tailwind Modal, with a blurred half-black overlay, a rounded-2xl frame with a hairline border and deep shadow, frosted glass in dark mode, and a quick zoom on entry and exit.
+traits:
+  - glass
+restyles: dialog
+docs: >-
+  Put the react-aria-tailwind-modal class on any element around a
+  poetry_dialog (on body for the whole app). It restyles the dialog's overlay,
+  frame and enter/exit motion; content padding and title styles belong to the
+  react-aria-tailwind-dialog item. Dark mode follows Poetry's .dark class.
+  Markup, slots and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind Modal (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_dialog
+     through its data-slot seam, scoped to .react-aria-tailwind-modal.
+     The overlay's black/50 + backdrop-blur-lg goes on ::backdrop; the
+     frame takes rounded-2xl, shadow-2xl and a hairline border in theme
+     tokens. Motion replaces the theme's fade-and-zoom-95 entry with
+     React Aria's fade + zoom-in-105 / zoom-out-95, on the scale property. */
+  .react-aria-tailwind-modal [data-slot="dialog-content"] {
+    width: 100%;
+    max-width: min(90vw, 450px);
+    max-height: 90dvh;
+    text-align: left;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl, 1rem);
+    background-color: var(--popover);
+    background-clip: padding-box;
+    color: var(--popover-foreground);
+    box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--color-black) 25%, transparent);
+    outline: none;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+  .dark .react-aria-tailwind-modal [data-slot="dialog-content"],
+  .dark.react-aria-tailwind-modal [data-slot="dialog-content"] {
+    background-color: color-mix(in oklab, var(--popover) 70%, transparent);
+    -webkit-backdrop-filter: blur(40px) saturate(2);
+    backdrop-filter: blur(40px) saturate(2);
+  }
+  .react-aria-tailwind-modal [data-slot="dialog-content"]::backdrop {
+    background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .react-aria-tailwind-modal [data-slot="dialog-content"][data-open] {
+    animation:
+      community-react-aria-tailwind-modal-fade 200ms ease-out,
+      community-react-aria-tailwind-modal-zoom-in 200ms ease-out;
+  }
+  .react-aria-tailwind-modal [data-slot="dialog-content"][data-open]::backdrop {
+    animation: community-react-aria-tailwind-modal-fade 200ms ease-out;
+  }
+  .react-aria-tailwind-modal [data-slot="dialog-content"][data-closed] {
+    animation:
+      community-react-aria-tailwind-modal-fade 200ms ease-in reverse forwards,
+      community-react-aria-tailwind-modal-zoom-out 200ms ease-in forwards;
+  }
+  .react-aria-tailwind-modal [data-slot="dialog-content"][data-closed]::backdrop {
+    animation: community-react-aria-tailwind-modal-fade 200ms ease-in reverse forwards;
+  }
+  @keyframes community-react-aria-tailwind-modal-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes community-react-aria-tailwind-modal-zoom-in {
+    from { scale: 1.05; }
+    to { scale: 1; }
+  }
+  @keyframes community-react-aria-tailwind-modal-zoom-out {
+    from { scale: 1; }
+    to { scale: 0.95; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-tailwind-modal [data-slot="dialog-content"],
+    .react-aria-tailwind-modal [data-slot="dialog-content"]::backdrop {
+      animation: none !important;
+    }
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-modal [data-slot="dialog-content"] {
+      background-color: Canvas;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-modal
+  url: https://react-aria.adobe.com/registry/tailwind-modal.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
