@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-drum",
+  "type": "registry:component",
+  "title": "Drum (animated)",
+  "description": "Lucide's drum icon whose two sticks rock and settle in turn while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_drum/component.html.erb",
+      "target": "app/components/community/lucide_animated_drum/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-drum-stick-left\", d: \"m2 2 8 8\") %>\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-drum-stick-right\", d: \"m22 2-8 8\") %>\n    <%= element_tag(:ellipse, \"\", cx: \"12\", cy: \"9\", rx: \"10\", ry: \"5\") %>\n    <%= element_tag(:path, \"\", d: \"M7 13.4v7.9\") %>\n    <%= element_tag(:path, \"\", d: \"M12 14v8\") %>\n    <%= element_tag(:path, \"\", d: \"M17 13.4v7.9\") %>\n    <%= element_tag(:path, \"\", d: \"M2 9v8a10 5 0 0 0 20 0V9\") %>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_drum/component.rb",
+      "target": "app/components/community/lucide_animated_drum/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedDrum\n    # Lucide's drum icon that beats: hovered, the two sticks rock back and forth, the right one a beat behind the left, for as long as the hover lasts.\n    # The server renders the icon at rest; the motion is CSS keyframes from\n    # this item's stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/drum (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # paths with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_drum %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_drum(size: 16, trigger: :host) %> Play beat\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_drum\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-drum\", \"The inline root holding the icon\"\n    part \"lucide-animated-drum-stick-left\", \"A drumstick: rocks about its centre\"\n    part \"lucide-animated-drum-stick-right\", \"The other drumstick: rocks a beat later\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_drum/preview.rb",
+      "target": "app/components/community/lucide_animated_drum/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedDrum\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_drum/style.rb",
+      "target": "app/components/community/lucide_animated_drum/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedDrum\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_drum(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's drum (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-drum-stick-left\"],\n[data-slot=\"lucide-animated-drum-stick-right\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n@keyframes community-lucide-animated-drum-beat-left {\n  0% { rotate: -10deg; }\n  50% { rotate: 10deg; }\n  100% { rotate: 0deg; }\n}\n@keyframes community-lucide-animated-drum-beat-right {\n  0% { rotate: 10deg; }\n  50% { rotate: -10deg; }\n  100% { rotate: 0deg; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-drum\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-drum\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-drum\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-drum\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-drum-stick-left\"] {\n    /* rotate -10, 10, 0 deg: 0.5s easeOut per segment, 0.1s delay holding -10deg, reversing forever. */\n    animation: community-lucide-animated-drum-beat-left 0.5s cubic-bezier(0, 0, 0.58, 1) 0.1s infinite alternate both;\n  }\n  :is(\n    [data-slot=\"lucide-animated-drum\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-drum\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-drum\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-drum\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-drum-stick-right\"] {\n    /* rotate 10, -10, 0 deg: same timing, 0.2s delay holding 10deg. */\n    animation: community-lucide-animated-drum-beat-right 0.5s cubic-bezier(0, 0, 0.58, 1) 0.2s infinite alternate both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "drum",
+      "url": "https://lucide-animated.com/r/drum.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e9ffbce6fcb9"
+  }
+}
