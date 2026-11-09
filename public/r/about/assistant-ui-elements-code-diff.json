@@ -1,0 +1,84 @@
+{
+  "name": "assistant-ui-elements-code-diff",
+  "type": "registry:component",
+  "title": "Code diff",
+  "description": "A unified diff with tinted additions and removals, sized for chat.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0f66d3a97173",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-code-diff",
+      "url": "https://r.assistant-ui.com/elements-code-diff.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-code-diff.webp",
+      "width": 1344,
+      "height": 744
+    },
+    "demo": "<%\n  lines = [\n    { kind: \"context\", text: \"class OrdersController < ApplicationController\" },\n    { kind: \"context\", text: \"  def index\" },\n    { kind: \"removed\", text: \"    @orders = Order.all\" },\n    { kind: \"removed\", text: \"    @total = @orders.sum(:amount)\" },\n    { kind: \"added\", text: \"    @orders = Order.recent.includes(:customer).page(params[:page])\" },\n    { kind: \"added\", text: \"    @total = Order.where(id: @orders.map(&:id)).sum(:amount) # summed across only the visible page of results to keep the query cheap\" },\n    { kind: \"added\", text: \"    fresh_when(@orders)\" },\n    { kind: \"context\", text: \"  end\" },\n    { kind: \"context\", text: \"\" },\n    { kind: \"context\", text: \"  def show\" },\n    { kind: \"context\", text: \"    @order = Order.find(params[:id])\" },\n    { kind: \"context\", text: \"  end\" },\n    { kind: \"context\", text: \"end\" }\n  ]\n%>\n<div class=\"w-full min-w-0\">\n  <%= assistant_ui_elements_code_diff(filename: \"app/controllers/orders_controller.rb\", additions: 3, deletions: 2, lines: lines) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_code_diff",
+      "options": [
+        {
+          "name": "additions",
+          "type": "integer",
+          "default": 0,
+          "description": "The added-lines count."
+        },
+        {
+          "name": "deletions",
+          "type": "integer",
+          "default": 0,
+          "description": "The removed-lines count."
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "description": "The file name in the header."
+        },
+        {
+          "name": "lines",
+          "type": null,
+          "default": [],
+          "description": "Rows as {kind:, text:}."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "lines: is a list of {kind: 'context' | 'added' | 'removed', text:}; additions: and deletions: are the counts shown in the header."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_code_diff/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_code_diff/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_diff/component.rb",
+      "target": "app/components/community/assistant_ui_elements_code_diff/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_diff/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_code_diff/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_diff/style.rb",
+      "target": "app/components/community/assistant_ui_elements_code_diff/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_code_diff(filename: \"app/models/user.rb\", additions: 2, deletions: 1, lines: [{kind: \"context\", text: \"...\"}, {kind: \"added\", text: \"...\"}, {kind: \"removed\", text: \"...\"}]). Rows fade in one after another, 60 ms apart; a Turbo replace of the component replays them. A long line scrolls sideways."
+}

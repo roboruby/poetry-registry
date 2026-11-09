@@ -1,0 +1,118 @@
+{
+  "name": "assistant-ui-assistant-modal",
+  "type": "registry:component",
+  "title": "Assistant Modal",
+  "description": "A round assistant button fixed to the page corner that opens a resizable chat window with a Threads list and New Thread.",
+  "registryDependencies": [
+    "assistant-ui-thread",
+    "assistant-ui-thread-list",
+    "assistant-ui-tooltip-icon-button",
+    "bubble",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "842e9304846f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "assistant-modal",
+      "url": "https://r.assistant-ui.com/assistant-modal.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-assistant-modal.webp",
+      "width": 1344,
+      "height": 1376
+    },
+    "demo": "<%# The window open over a page, with the thread block inside and four threads behind the Threads toggle. %>\n<% start = Date.current.in_time_zone %>\n<% threads = [\n  { id: \"t1\", title: \"Streaming replies with Turbo\", status: \"regular\", updated_at: start + 2.seconds },\n  { id: \"t2\", title: \"Bucketing sign-ups by week\", status: \"regular\", updated_at: start + 1.second },\n  { id: \"t3\", title: \"Deploying Rails to Cloudflare\", status: \"regular\", updated_at: start - 3.hours },\n  { id: \"t4\", title: \"Postgres connection limits\", status: \"regular\", updated_at: start - 3.days }\n] %>\n<div class=\"flex min-h-[640px] w-full min-w-0 flex-col gap-3 p-4\">\n  <h1 class=\"font-semibold\">Dashboard</h1>\n  <p class=\"max-w-prose text-muted-foreground\">The assistant lives in the corner of every page. Its window opens above the round button, and the Threads button in its header lays the conversation list over the chat.</p>\n  <%= assistant_ui_assistant_modal(title: \"Bucketing sign-ups by week\", threads:, current_id: \"t2\", new_url: \"#new-thread\",\n                                   thread_url: \"#thread-:id\", rename_url: \"/threads/:id\", archive_url: \"/threads/:id/archive\",\n                                   delete_url: \"/threads/:id\", open: true) do %>\n    <%= render \"blocks/assistant_ui_thread\", state: :complete, chat_id: \"assistant-modal-thread\" %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_assistant_modal",
+      "options": [
+        {
+          "name": "archive_url",
+          "type": "string",
+          "description": "The thread list's Archive target, a template with :id."
+        },
+        {
+          "name": "current_id",
+          "type": null,
+          "description": "The id of the thread on screen."
+        },
+        {
+          "name": "delete_url",
+          "type": "string",
+          "description": "The thread list's Delete target, a template with :id."
+        },
+        {
+          "name": "new_url",
+          "type": "string",
+          "required": true,
+          "description": "Where New Thread goes (a link)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the window open."
+        },
+        {
+          "name": "rename_url",
+          "type": "string",
+          "description": "The thread list's Rename target, a template with :id."
+        },
+        {
+          "name": "thread_url",
+          "type": "string",
+          "required": true,
+          "description": "A thread's page, a template with :id."
+        },
+        {
+          "name": "threads",
+          "type": null,
+          "default": [],
+          "description": "The threads for the list, {id:, title:, status:, updated_at:} hashes."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The current thread's title; New Chat when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the chat itself, such as render \"blocks/assistant_ui_thread\"; the window gives it its whole body.",
+        "threads: are assistant_ui_thread_list's {id:, title:, status:, updated_at:} hashes; thread_url:, rename_url:, archive_url: and delete_url: are its templates with :id and pass straight through.",
+        "new_url: is a link; title: is the current thread's title (New Chat when blank)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_assistant_modal/component.html.erb",
+      "target": "app/components/community/assistant_ui_assistant_modal/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_modal/component.rb",
+      "target": "app/components/community/assistant_ui_assistant_modal/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_modal/preview.rb",
+      "target": "app/components/community/assistant_ui_assistant_modal/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_modal/style.rb",
+      "target": "app/components/community/assistant_ui_assistant_modal/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_assistant_modal_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_assistant_modal_controller.js"
+    }
+  ],
+  "docs": "Wrap the chat in it: assistant_ui_assistant_modal(title: @thread&.title, threads: @threads, current_id: @thread&.id, new_url: new_thread_path, thread_url: \"/threads/:id\") { render \"blocks/assistant_ui_thread\", state: :complete, chat_id: \"modal-thread\" }. threads: are assistant_ui_thread_list's {id:, title:, status:, updated_at:} hashes, and rename_url:, archive_url: and delete_url: pass through to it. title: is the heading (New Chat when blank); the Threads toggle is disabled while there are none. open: true server-renders the window open. The window resizes from its top corner (drag, arrow keys, Shift for 64px, Enter or double click to reset) and remembers the size in localStorage \"aui-modal-size\". Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_assistant_modal_controller.js (identifier community--assistant-ui-assistant-modal); poetry:add adds it to the controllers manifest."
+}

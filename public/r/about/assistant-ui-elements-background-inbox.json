@@ -1,0 +1,67 @@
+{
+  "name": "assistant-ui-elements-background-inbox",
+  "type": "registry:component",
+  "title": "Background runs",
+  "description": "A small inbox of runs working elsewhere, with a count of what is ready and a collect button per run.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0fd63baa0906",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-background-inbox",
+      "url": "https://r.assistant-ui.com/elements-background-inbox.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-background-inbox.webp",
+      "width": 1344,
+      "height": 968
+    },
+    "demo": "<% runs = [\n  { id: \"r1\", title: \"Summarize the Q3 report\", state: \"ready\", elapsed: \"2:14\", summary: \"12 pages, 4 findings\" },\n  { id: \"r2\", title: \"Draft the release notes\", state: \"ready\", elapsed: \"1:32\", summary: \"Ready to review\" },\n  { id: \"r3\", title: \"Crawl the docs site\", state: \"running\", elapsed: \"0:48\" },\n  { id: \"r4\", title: \"Export the invoices\", state: \"failed\", elapsed: \"0:09\", summary: \"Permission denied\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-wrap items-start gap-6\">\n  <%= assistant_ui_elements_background_inbox(runs: runs, collect_url: \"/runs/:id/collect\") %>\n  <%= assistant_ui_elements_background_inbox(runs: runs.reject { |r| r[:state] == \"ready\" }.map { |r| r.merge(id: \"plain_#{r[:id]}\") }) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_background_inbox",
+      "options": [
+        {
+          "name": "collect_url",
+          "type": "string",
+          "description": "POST address for collecting a run, with :id standing for the run's id."
+        },
+        {
+          "name": "runs",
+          "type": null,
+          "default": [],
+          "description": "The runs, an array of hashes with string or symbol keys."
+        }
+      ],
+      "styles": [],
+      "slots": []
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_background_inbox/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_background_inbox/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_background_inbox/component.rb",
+      "target": "app/components/community/assistant_ui_elements_background_inbox/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_background_inbox/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_background_inbox/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_background_inbox/style.rb",
+      "target": "app/components/community/assistant_ui_elements_background_inbox/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_background_inbox(runs: [...], collect_url: \"/runs/:id/collect\"). Each run is {id:, title:, state:, elapsed:, summary:} with state a plain string (running, ready or failed). The header counts the ready runs, or the runs in flight when none is ready. With collect_url:, whose :id is replaced by the run's id, every run becomes a form that POSTs there and a running one is disabled; without it the rows are plain. A row's DOM id is background_run_<id> and it carries data-state, so the host can replace one through a Turbo Stream as a run finishes."
+}

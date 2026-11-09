@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-agent-status",
+  "type": "registry:component",
+  "title": "Agent status",
+  "description": "A runtime task summary pill with an optional tray listing every task in the thread.",
+  "registryDependencies": [
+    "assistant-ui-elements-agent-status",
+    "assistant-ui-elements-task-card",
+    "assistant-ui-elements-task",
+    "assistant-ui-elements-surfaces",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "af3c869e6c30",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "agent-status",
+      "url": "https://r.assistant-ui.com/agent-status.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-agent-status.webp",
+      "width": 1344,
+      "height": 388
+    },
+    "demo": "<%\n  now = (Time.now.to_f * 1000).to_i\n  ago = ->(seconds) { now - (seconds * 1000) }\n  running = [\n    { id: \"r1\", message_id: \"m1\", tool_name: \"task\", args: { description: \"Searching the docs for rate limits\" },\n      status: \"running\", timing: { started_at: ago.(12) }, depth: 0 },\n    { id: \"r2\", message_id: \"m1\", tool_name: \"read_file\", args: { path: \"config/routes.rb\" },\n      status: \"complete\", timing: { started_at: ago.(30), completed_at: ago.(28) }, depth: 0 }\n  ]\n  waiting = [\n    { id: \"w1\", message_id: \"m2\", tool_name: \"deploy\", args: { title: \"Deploy to staging\" },\n      status: \"requires-action\", timing: { started_at: ago.(41) }, depth: 0 },\n    { id: \"w2\", message_id: \"m2\", tool_name: \"run_tests\", args: {},\n      status: \"complete\", timing: { started_at: ago.(95), completed_at: ago.(60) }, depth: 0 }\n  ]\n  tray = [\n    { id: \"t1\", message_id: \"m3\", tool_name: \"task\", args: { description: \"Audit the billing module\", subagent_type: \"explorer\" },\n      status: \"running\", timing: { started_at: ago.(74) }, depth: 0 },\n    { id: \"t2\", message_id: \"m3\", tool_name: \"grep\", args: { query: \"Invoice#total\" },\n      status: \"complete\", timing: { started_at: ago.(70), completed_at: ago.(66) }, depth: 1 },\n    { id: \"t3\", message_id: \"m3\", tool_name: \"task\", args: { description: \"Find flaky specs\", subagent_type: \"tester\" },\n      status: \"complete\", timing: { started_at: ago.(180), completed_at: ago.(55) }, depth: 0 },\n    { id: \"t4\", message_id: \"m3\", tool_name: \"task\", args: { description: \"Draft the release notes\", model: \"haiku\" },\n      status: \"running\", timing: { started_at: ago.(9) }, depth: 0 },\n    { id: \"t5\", message_id: \"m3\", tool_name: \"deploy\", args: { title: \"Approve the staging deploy\" },\n      status: \"requires-action\", timing: { started_at: ago.(20) }, depth: 0 },\n    { id: \"t6\", message_id: \"m3\", tool_name: \"fetch\", args: { prompt: \"Read the vendor changelog\" },\n      status: \"error\", is_error: true, timing: { started_at: ago.(48), completed_at: ago.(44) }, depth: 0 },\n    { id: \"t7\", message_id: \"m3\", tool_name: \"task\", args: { description: \"Rename the legacy columns\" },\n      status: \"error\", reason: \"cancelled\", timing: { started_at: ago.(40), completed_at: ago.(38) }, depth: 0 }\n  ]\n%>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-4\">\n  <%= assistant_ui_agent_status(tasks: running) %>\n  <%= assistant_ui_agent_status(tasks: waiting) %>\n  <div class=\"flex w-full justify-end\">\n    <%= assistant_ui_agent_status(tasks: tray, tray: true) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_agent_status",
+      "options": [
+        {
+          "name": "tasks",
+          "type": null,
+          "default": [],
+          "description": "The thread's tasks, in order."
+        },
+        {
+          "name": "tray",
+          "type": "boolean",
+          "default": false,
+          "description": "true opens a popover listing every task (the original's TaskTray)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "tasks: is the thread's task list in order: { id:, message_id:, tool_name:, args:, status:, reason:, is_error:, timing: { started_at:, completed_at: }, depth: }.",
+        "status is running, requires-action, complete or error; timing is epoch milliseconds.",
+        "tray: false renders nothing unless a task runs or waits; tray: true renders nothing only when there are no tasks.",
+        "The pill is assistant_ui_elements_agent_status; the clocks are assistant_ui_elements_task."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_agent_status/component.html.erb",
+      "target": "app/components/community/assistant_ui_agent_status/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_agent_status/component.rb",
+      "target": "app/components/community/assistant_ui_agent_status/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_agent_status/preview.rb",
+      "target": "app/components/community/assistant_ui_agent_status/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_agent_status/style.rb",
+      "target": "app/components/community/assistant_ui_agent_status/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_agent_status_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_agent_status_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_agent_status(tasks:, tray: false). tasks: is the thread's task list in order, each { id:, message_id:, tool_name:, args:, status:, reason:, is_error:, timing: { started_at:, completed_at: }, depth: } with status running, requires-action, complete or error and timing in epoch milliseconds (string or symbol keys). tray: false renders the pill only while a task runs or waits: the one running task's label, or \"2 of 5 tasks running\", \"1 task waiting for input\", with the earliest running task's clock. tray: true always renders the pill (once there is a task) with a chevron that opens a popover listing every task, four at a time behind \"Show N more\"; closing it returns to the first page. The pure functions are class methods: Component.summarize(tasks), summary_state(summary), summary_label(summary). The host sends a fresh component through a Turbo Stream as tasks change; the paging controller (app/javascript/controllers/community/assistant_ui_agent_status_controller.js) is added to the manifest by poetry:add."
+}

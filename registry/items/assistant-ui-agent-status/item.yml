@@ -1,0 +1,32 @@
+name: assistant-ui-agent-status
+type: registry:component
+title: Agent status
+description: A runtime task summary pill with an optional tray listing every task in the thread.
+registryDependencies:
+  - assistant-ui-elements-agent-status
+  - assistant-ui-elements-task-card
+  - assistant-ui-elements-task
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_agent_status(tasks:, tray: false). tasks: is the thread's task
+  list in order, each { id:, message_id:, tool_name:, args:, status:, reason:,
+  is_error:, timing: { started_at:, completed_at: }, depth: } with status
+  running, requires-action, complete or error and timing in epoch milliseconds
+  (string or symbol keys). tray: false renders the pill only while a task runs
+  or waits: the one running task's label, or "2 of 5 tasks running", "1 task
+  waiting for input", with the earliest running task's clock. tray: true
+  always renders the pill (once there is a task) with a chevron that opens a
+  popover listing every task, four at a time behind "Show N more"; closing it
+  returns to the first page. The pure functions are class methods:
+  Component.summarize(tasks), summary_state(summary), summary_label(summary).
+  The host sends a fresh component through a Turbo Stream as tasks change; the
+  paging controller
+  (app/javascript/controllers/community/assistant_ui_agent_status_controller.js)
+  is added to the manifest by poetry:add.
+source:
+  registry: "@assistant-ui"
+  item: agent-status
+  url: https://r.assistant-ui.com/agent-status.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

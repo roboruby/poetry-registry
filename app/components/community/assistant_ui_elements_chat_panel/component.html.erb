@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content_tag(:div, class: css(:messages), "data-slot": "assistant-ui-elements-chat-panel-messages") do %>
+    <% visible_rows.each do |m| %>
+      <% if m[:role] == "user" %>
+        <%= content_tag(:div, m[:text], id: "message_#{m[:id]}", class: css(:user), "data-role": "user", "data-status": m[:status].presence,
+                        "data-slot": "assistant-ui-elements-chat-panel-message") %>
+      <% else %>
+        <%= content_tag(:p, m[:text], id: "message_#{m[:id]}", class: css(:assistant), "data-role": m[:role], "data-status": m[:status].presence,
+                        "data-slot": "assistant-ui-elements-chat-panel-message") %>
+      <% end %>
+    <% end %>
+    <% if show_typing? %>
+      <%= content_tag(:div, class: css(:typing), "data-slot": "assistant-ui-elements-chat-panel-typing", role: "status", "aria-label": "Typing") do %>
+        <% DELAYS.each do |delay| %>
+          <%= content_tag(:span, "", class: css(:dot), style: "--community-chat-panel-delay: #{delay}", "aria-hidden": "true") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= content_tag(:div, class: css(:composer), "data-slot": "assistant-ui-elements-chat-panel-composer") do %>
+    <span class="<%= css(:placeholder) %>"><%= placeholder %></span>
+    <% if url.present? %>
+      <%= form_with(url: url, method: :post, class: css(:form)) do %>
+        <%= button_tag(type: :submit, "aria-label": "Send", class: css(:send)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: css(:send_icon), "aria-hidden": "true") %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= button_tag(type: :button, disabled: true, "aria-label": "Send", class: css(:send)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: css(:send_icon), "aria-hidden": "true") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

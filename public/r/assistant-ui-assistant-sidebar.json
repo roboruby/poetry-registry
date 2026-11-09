@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-assistant-sidebar",
+  "type": "registry:component",
+  "title": "Assistant sidebar",
+  "description": "A page with an assistant thread beside it, split by a draggable handle.",
+  "registryDependencies": [
+    "assistant-ui-thread",
+    "resizable"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_assistant_sidebar/component.html.erb",
+      "target": "app/components/community/assistant_ui_assistant_sidebar/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= render(Poetry::Ui::Resizable::Component.new(direction: :horizontal, class: \"h-full\")) do |group| %>\n    <% group.with_panel(default_size: 50, classes: \"h-full min-h-0 overflow-hidden\") { content } %>\n    <%# the slot is a ViewComponent slot object, not a String: to_s renders it, or the panel's capture drops it %>\n    <% group.with_panel(default_size: 50, classes: \"h-full min-h-0 overflow-hidden\") { thread.to_s } %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_sidebar/component.rb",
+      "target": "app/components/community/assistant_ui_assistant_sidebar/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiAssistantSidebar\n    # A page with an assistant beside it: the host's content on the left, the\n    # thread on the right, and a draggable handle between them. It composes\n    # Poetry's resizable group (horizontal, two panels at 50/50 by default) and\n    # fills its parent's height, so the host gives the root a height and the\n    # thread's own scroller works.\n    #\n    # Adapted from assistant-ui's assistant-sidebar (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example\n    #   <%= assistant_ui_assistant_sidebar(class: \"h-screen\") do |sidebar| %>\n    #     <%= render \"pages/settings\" %>\n    #     <% sidebar.with_thread { render \"blocks/assistant_ui_thread\", chat_id: \"sidebar\" } %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_assistant_sidebar\n\n      AGENT_RULES = [\n        \"The block is the host's page (left panel); the thread goes in with_thread (right panel), usually the assistant-ui-thread block.\",\n        \"Give the root a height (h-screen, h-[560px]); both panels fill it and scroll their own content.\"\n      ].freeze\n\n      renders_one :thread, doc: \"The assistant thread, drawn in the right panel.\"\n\n      part \"assistant-ui-assistant-sidebar\", \"The root, filling its parent's height\"\n\n      def root_attributes\n        super({ class: \"h-full w-full min-w-0\" })\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_sidebar/preview.rb",
+      "target": "app/components/community/assistant_ui_assistant_sidebar/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiAssistantSidebar\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(class: \"h-96 rounded-xl border\") do |sidebar|\n          sidebar.with_thread { \"The assistant thread goes here.\" }\n          \"The host's page goes here.\"\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_assistant_sidebar/style.rb",
+      "target": "app/components/community/assistant_ui_assistant_sidebar/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiAssistantSidebar\n    # The root fills its parent; the panels carry their own classes.\n    class Style < Poetry::Core::Style\n      base \"block h-full w-full min-w-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass the host's page as the block and the thread in with_thread (render the assistant-ui-thread block there). The two panels start 50/50 and the handle resizes them; give the root a height, since both panels fill it.",
+  "css": "/* Poetry's handle has no z-index, so the thread's positioned scroller in the\n   next panel covers its hit area; lift it above both panels. */\n[data-slot=\"assistant-ui-assistant-sidebar\"] [data-slot=\"resizable-handle\"] {\n  z-index: 10;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "assistant-sidebar",
+      "url": "https://r.assistant-ui.com/assistant-sidebar.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "609cb8d117ab"
+  }
+}

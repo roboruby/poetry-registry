@@ -1,0 +1,43 @@
+<%= element_tag(:div, **root_attributes(root_extra)) do %>
+  <%= render(Poetry::Ui::Popover::Component.new(**popover_options)) do |popover| %>
+    <% popover.with_trigger(compose: true) do |wiring| %>
+      <%= element_tag(:span, class: css(:trigger), **wiring) do %>
+        <%= render(Community::AssistantUiTooltipIconButton::Component.new(
+              tooltip: trigger_label(open), side: :left, class: css(:button),
+              "aria-haspopup": "dialog", "aria-expanded": open.to_s, "aria-controls": wiring[:"aria-controls"])) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :bot, class: css(:closed_icon)) %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:open_icon)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <div data-slot="assistant-ui-assistant-modal-content" class="<%= css(:content) %>">
+      <%= element_tag(:button, "", type: "button", class: css(:handle), "aria-label": t("community.assistant_ui_assistant_modal.resize", default: "Resize Assistant"),
+                      data: { slot: "assistant-ui-assistant-modal-resize-handle" }) %>
+      <div data-slot="assistant-ui-assistant-modal-header" class="<%= css(:header) %>">
+        <h2 id="<%= heading_id %>" tabindex="-1" data-slot="assistant-ui-assistant-modal-title" class="<%= css(:title) %>"><%= heading %></h2>
+        <div class="<%= css(:actions) %>">
+          <span data-slot="assistant-ui-assistant-modal-threads" class="contents">
+            <%= render(Community::AssistantUiTooltipIconButton::Component.new(
+                  tooltip: t("community.assistant_ui_assistant_modal.threads", default: "Threads"), side: :bottom,
+                  disabled: !threads?, "aria-pressed": "false", class: css(:threads))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :history, class: css(:action_icon)) %>
+            <% end %>
+          </span>
+          <span data-slot="assistant-ui-assistant-modal-new" class="contents">
+            <%= render(Community::AssistantUiTooltipIconButton::Component.new(
+                  tooltip: t("community.assistant_ui_assistant_modal.new_thread", default: "New Thread"), side: :bottom,
+                  href: new_url, class: css(:new))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:action_icon)) %>
+            <% end %>
+          </span>
+        </div>
+      </div>
+      <div data-slot="assistant-ui-assistant-modal-body" class="<%= css(:body) %>">
+        <div data-slot="assistant-ui-assistant-modal-thread" class="<%= css(:thread) %>"><%= content %></div>
+        <div data-slot="assistant-ui-assistant-modal-thread-list" class="<%= css(:list) %>" hidden>
+          <%= render Community::AssistantUiThreadList::Component.new(**list_options) %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>

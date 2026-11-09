@@ -1,0 +1,39 @@
+<%
+  now = (Time.now.to_f * 1000).to_i
+  ago = ->(seconds) { now - (seconds * 1000) }
+  running = [
+    { id: "r1", message_id: "m1", tool_name: "task", args: { description: "Searching the docs for rate limits" },
+      status: "running", timing: { started_at: ago.(12) }, depth: 0 },
+    { id: "r2", message_id: "m1", tool_name: "read_file", args: { path: "config/routes.rb" },
+      status: "complete", timing: { started_at: ago.(30), completed_at: ago.(28) }, depth: 0 }
+  ]
+  waiting = [
+    { id: "w1", message_id: "m2", tool_name: "deploy", args: { title: "Deploy to staging" },
+      status: "requires-action", timing: { started_at: ago.(41) }, depth: 0 },
+    { id: "w2", message_id: "m2", tool_name: "run_tests", args: {},
+      status: "complete", timing: { started_at: ago.(95), completed_at: ago.(60) }, depth: 0 }
+  ]
+  tray = [
+    { id: "t1", message_id: "m3", tool_name: "task", args: { description: "Audit the billing module", subagent_type: "explorer" },
+      status: "running", timing: { started_at: ago.(74) }, depth: 0 },
+    { id: "t2", message_id: "m3", tool_name: "grep", args: { query: "Invoice#total" },
+      status: "complete", timing: { started_at: ago.(70), completed_at: ago.(66) }, depth: 1 },
+    { id: "t3", message_id: "m3", tool_name: "task", args: { description: "Find flaky specs", subagent_type: "tester" },
+      status: "complete", timing: { started_at: ago.(180), completed_at: ago.(55) }, depth: 0 },
+    { id: "t4", message_id: "m3", tool_name: "task", args: { description: "Draft the release notes", model: "haiku" },
+      status: "running", timing: { started_at: ago.(9) }, depth: 0 },
+    { id: "t5", message_id: "m3", tool_name: "deploy", args: { title: "Approve the staging deploy" },
+      status: "requires-action", timing: { started_at: ago.(20) }, depth: 0 },
+    { id: "t6", message_id: "m3", tool_name: "fetch", args: { prompt: "Read the vendor changelog" },
+      status: "error", is_error: true, timing: { started_at: ago.(48), completed_at: ago.(44) }, depth: 0 },
+    { id: "t7", message_id: "m3", tool_name: "task", args: { description: "Rename the legacy columns" },
+      status: "error", reason: "cancelled", timing: { started_at: ago.(40), completed_at: ago.(38) }, depth: 0 }
+  ]
+%>
+<div class="w-full min-w-0 flex flex-col items-start gap-4">
+  <%= assistant_ui_agent_status(tasks: running) %>
+  <%= assistant_ui_agent_status(tasks: waiting) %>
+  <div class="flex w-full justify-end">
+    <%= assistant_ui_agent_status(tasks: tray, tray: true) %>
+  </div>
+</div>

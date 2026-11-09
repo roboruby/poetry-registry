@@ -1,0 +1,31 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if tray %>
+    <%= render(Poetry::Ui::Popover::Component.new(align: :end, content_class: css(:panel), label: "Tasks")) do |popover| %>
+      <% popover.with_trigger(compose: true) do |wiring| %>
+        <%= element_tag(:button, **trigger_attributes(wiring)) do %>
+          <%= pill { |status| status.with_trailing { chevron } } %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:ul, **element_attributes(:tray, { "aria-label" => "Tasks" })) do %>
+        <% list.each_with_index do |task, index| %>
+          <% state = self.class.state_of(task) %>
+          <% meta = TASKS.task_meta(task[:args]) %>
+          <%= element_tag(:li, **item_attributes(task, index)) do %>
+            <%= state_icon(state) %>
+            <%= element_tag(:span, state, class: "sr-only") %>
+            <%= element_tag(:span, TASKS.task_label(task[:tool_name], task[:args]), class: css(:label)) %>
+            <% if meta %>
+              <%= element_tag(:span, meta, class: css(:meta)) %>
+            <% end %>
+            <%= clock(timing: task[:timing], running: task_running?(task), class: css(:elapsed)) %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:li, **more_row_attributes) do %>
+          <%= element_tag(:button, **element_attributes(:tray_more, { "type" => "button" })) do %>Show <%= element_tag(:span, [ hidden_count, page_size ].min, data: { "community--assistant-ui-agent-status-target": "count" }) %> more<% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= pill %>
+  <% end %>
+<% end %>

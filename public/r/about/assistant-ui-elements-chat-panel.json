@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-elements-chat-panel",
+  "type": "registry:component",
+  "title": "Elements Chat Panel",
+  "description": "A small chat panel with user bubbles, assistant paragraphs, typing dots and a pill composer with a round send button.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "00e7409aded9",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-chat-panel",
+      "url": "https://r.assistant-ui.com/elements-chat-panel.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-chat-panel.webp",
+      "width": 1344,
+      "height": 1208
+    },
+    "demo": "<%\n  messages = [\n    { id: \"cp1\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Can you summarize the release notes?\" } ] },\n    { id: \"cp2\", role: \"assistant\", status: \"complete\", parts: [ { type: \"text\", text: \"Sure. Two bug fixes, a faster search index and a new settings page.\" } ] },\n    { id: \"cp3\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Which fix matters most?\" } ] }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_1\", messages: messages, placeholder: \"Message the assistant\", url: \"/messages\", typing: true, class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_2\", messages: messages.first(2), placeholder: \"Message the assistant\", class: \"w-full min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_chat_panel",
+      "options": [
+        {
+          "name": "messages",
+          "type": null,
+          "default": [],
+          "description": "Messages [{id:, role:, parts:, status:}]."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": true,
+          "description": "The composer's placeholder text."
+        },
+        {
+          "name": "typing",
+          "type": "boolean",
+          "default": false,
+          "description": "Show the typing dots."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the send button posts; without it the button is disabled."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "messages: is [{id:, role: \"user\" | \"assistant\", parts: [{type: \"text\", text:}], status:}]; each root is #message_<id>.",
+        "typing: true, or a last assistant message with status \"running\" and no text, shows the dots.",
+        "url: is where the send button posts; without it the button is disabled."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_chat_panel/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_chat_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_chat_panel/component.rb",
+      "target": "app/components/community/assistant_ui_elements_chat_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_chat_panel/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_chat_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_chat_panel/style.rb",
+      "target": "app/components/community/assistant_ui_elements_chat_panel/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_chat_panel(messages:, placeholder:, url: nil, typing: false). messages are [{id:, role: \"user\" | \"assistant\", parts: [{type: \"text\", text:}], status:}]; only text parts are drawn. Each message root is #message_<id> with data-role, so a Turbo Stream can append or replace it. The typing dots show when typing: true or when the last message is an assistant one with status \"running\" and no text yet. The composer is the placeholder in a pill and a send button; with url: the button submits a POST form to it, without it the button is disabled. There is no text field, as in the original."
+}

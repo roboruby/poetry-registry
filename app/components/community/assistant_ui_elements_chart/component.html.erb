@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div data-slot="assistant-ui-elements-chart-header" class="<%= css(:header) %>">
+    <span data-slot="assistant-ui-elements-chart-label" class="<%= css(:label) %>"><%= label %></span>
+    <% unless delta.nil? %>
+      <span data-slot="assistant-ui-elements-chart-delta" data-trend="<%= direction %>" class="<%= delta_class %>"><%= delta %></span>
+    <% end %>
+  </div>
+  <span data-slot="assistant-ui-elements-chart-value" class="<%= css(:value) %>"><%= value %></span>
+  <%= element_tag(:svg, viewBox: "0 0 #{W} #{H}", role: "img", "aria-label" => "#{label}: #{value}", class: css(:svg),
+                  preserveAspectRatio: "none", "data-slot" => "assistant-ui-elements-chart-svg") do %>
+    <%= element_tag(:line, "", x1: "0", x2: W, y1: H - PAD, y2: H - PAD, class: css(:baseline), "stroke-width" => "1",
+                    "vector-effect" => "non-scaling-stroke", "data-slot" => "assistant-ui-elements-chart-baseline") %>
+    <% if variant == "bars" %>
+      <% bars.each do |bar| %>
+        <%= element_tag(:rect, "", x: bar[:x], y: bar[:y], width: bar[:width], height: bar[:height], rx: "1.5",
+                        class: bar_class(bar[:index]), style: "--community-assistant-ui-elements-chart-delay: #{bar[:index] * 40}ms",
+                        "data-slot" => "assistant-ui-elements-chart-bar") %>
+      <% end %>
+    <% else %>
+      <% if variant == "area" && shown.length > 1 %>
+        <%= element_tag(:path, "", d: area_path, class: css(:area), "data-slot" => "assistant-ui-elements-chart-area") %>
+      <% end %>
+      <%= element_tag(:polyline, "", points: line_points, fill: "none", "stroke-width" => "1.75", "stroke-linecap" => "round",
+                      "stroke-linejoin" => "round", "vector-effect" => "non-scaling-stroke", class: css(:line),
+                      "data-slot" => "assistant-ui-elements-chart-line") %>
+      <% if last %>
+        <%= element_tag(:circle, "", cx: num(last[0]), cy: num(last[1]), r: "3", class: css(:dot),
+                        "data-slot" => "assistant-ui-elements-chart-dot") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

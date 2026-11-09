@@ -1,0 +1,20 @@
+<%
+  lines = [
+    { kind: "context", text: "class OrdersController < ApplicationController" },
+    { kind: "context", text: "  def index" },
+    { kind: "removed", text: "    @orders = Order.all" },
+    { kind: "removed", text: "    @total = @orders.sum(:amount)" },
+    { kind: "added", text: "    @orders = Order.recent.includes(:customer).page(params[:page])" },
+    { kind: "added", text: "    @total = Order.where(id: @orders.map(&:id)).sum(:amount) # summed across only the visible page of results to keep the query cheap" },
+    { kind: "added", text: "    fresh_when(@orders)" },
+    { kind: "context", text: "  end" },
+    { kind: "context", text: "" },
+    { kind: "context", text: "  def show" },
+    { kind: "context", text: "    @order = Order.find(params[:id])" },
+    { kind: "context", text: "  end" },
+    { kind: "context", text: "end" }
+  ]
+%>
+<div class="w-full min-w-0">
+  <%= assistant_ui_elements_code_diff(filename: "app/controllers/orders_controller.rb", additions: 3, deletions: 2, lines: lines) %>
+</div>

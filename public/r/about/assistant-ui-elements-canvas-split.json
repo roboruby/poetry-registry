@@ -1,0 +1,126 @@
+{
+  "name": "assistant-ui-elements-canvas-split",
+  "type": "registry:component",
+  "title": "Canvas",
+  "description": "The thread steps aside and the document takes the room, still being written as you read.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1d72084dfdf0",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-canvas-split",
+      "url": "https://r.assistant-ui.com/elements-canvas-split.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-canvas-split.webp",
+      "width": 1344,
+      "height": 1432
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= assistant_ui_elements_canvas_split(title: \"Q3 launch plan\", version: 3, saved: true, close_url: \"#canvas-closed\") do |canvas| %>\n    <% canvas.with_message(speaker: \"user\") { \"Draft a launch plan for the Q3 release, one page.\" } %>\n    <% canvas.with_message(speaker: \"assistant\") { \"Here's a first pass in the canvas. I kept it to the five things that have to happen before launch day.\" } %>\n    <% canvas.with_line(heading: true) { \"Q3 launch plan\" } %>\n    <% canvas.with_line { \"Freeze the feature set two weeks out and cut the release branch.\" } %>\n    <% canvas.with_line { \"Run the beta with the forty design partners and triage what they find daily.\" } %>\n    <% canvas.with_line { \"Write the changelog, the docs pages and the launch post together.\" } %>\n    <% canvas.with_line { \"Brief support on the three changes most likely to raise tickets.\" } %>\n    <% canvas.with_line { \"Launch on a Tuesday morning, with the team on call through Thursday.\" } %>\n  <% end %>\n\n  <%= assistant_ui_elements_canvas_split(title: \"Q3 launch plan\", version: 4, saved: false, writing: true) do |canvas| %>\n    <% canvas.with_message(speaker: \"user\") { \"Add a section on pricing.\" } %>\n    <% canvas.with_message(speaker: \"assistant\") { \"Writing it now, under the launch steps.\" } %>\n    <% canvas.with_line(heading: true) { \"Pricing\" } %>\n    <% canvas.with_line { \"Keep the free tier as it is and move the team plan to per-seat billing.\" } %>\n    <% canvas.with_line { \"Existing teams keep their current price for twelve months.\" } %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_canvas_split",
+      "options": [
+        {
+          "name": "close_url",
+          "type": "string",
+          "description": "Where the close control links; without it the control is disabled."
+        },
+        {
+          "name": "copy",
+          "type": "boolean",
+          "default": true,
+          "description": "false disables the copy button."
+        },
+        {
+          "name": "saved",
+          "type": "boolean",
+          "default": false,
+          "description": "true shows \"saved\" with a check; false shows \"editing\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The document's title, in the header and the copy button's name."
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "default": 1,
+          "description": "The document's version, shown as v<version>."
+        },
+        {
+          "name": "writing",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the pulsing caret after the last line; the root's data-status is running."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "messages",
+          "many": true,
+          "description": "One thread message: speaker: \"user\" or \"assistant\", id: and class: optional; the block is its text.",
+          "setter_args": {
+            "message": 0
+          },
+          "yieldless": [
+            "message"
+          ]
+        },
+        {
+          "name": "lines",
+          "many": true,
+          "description": "One document line: heading: true for the title line, id: and class: optional; the block is its text.",
+          "setter_args": {
+            "line": 0
+          },
+          "yieldless": [
+            "line"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "with_message(speaker: \"user\" | \"assistant\") { text } fills the thread column; with_line(heading: false) { text } fills the document body, in order. Pass id: to either for a stable DOM id a Turbo Stream can target.",
+        "The server sets writing: (the caret, data-status running) and saved: (saved or editing); replace the canvas or append lines by Turbo Stream as the document is written.",
+        "close_url: is where the close control links; leave it out and the control is disabled. copy: false disables copy."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_canvas_split/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_canvas_split/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_canvas_split/component.rb",
+      "target": "app/components/community/assistant_ui_elements_canvas_split/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_canvas_split/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_canvas_split/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_canvas_split/style.rb",
+      "target": "app/components/community/assistant_ui_elements_canvas_split/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_canvas_split_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_canvas_split_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_canvas_split(title: \"Launch plan\", version: 3, saved: true, close_url: thread_path) with with_message(speaker: \"user\" | \"assistant\") { text } blocks for the thread column and with_line(heading: false) { text } blocks for the document body. The panel is an @container: the thread sits above the document in a narrow one and beside it (15rem wide, 20rem tall) at @xl. Pass writing: true while the document is being written (a pulsing caret, data-status=\"running\") and saved: false for \"editing\"; the server flips both, and streams lines in by Turbo Stream (give with_line an id:). The copy button writes the body's text to the clipboard (copy: false disables it); the close control links to close_url: and is disabled without it."
+}

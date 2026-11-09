@@ -1,0 +1,146 @@
+// The conversation map's scroll-spy: finds the thread viewport (the element
+// whose DOM id the viewport value names, else the nearest scrollable
+// ancestor of the first message_<id> element), and on scroll and resize
+// (one measure per animation frame, passive listeners) marks the turn
+// crossing the reading line active and the turns on screen in view, by
+// setting on the merged map's ticks the same attributes and bar classes it
+// renders. A tick's click scrolls only that viewport, smoothly, to the turn
+// (scrollIntoView would drag every scrollable ancestor) and dispatches
+// community--assistant-ui-conversation-map:select with {id}.
+//
+// Adapted from @assistant-ui/conversation-map (MIT, Copyright (c) 2026
+// AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
+import { Controller } from "@hotwired/stimulus"
+
+const TICK = '[data-slot="assistant-ui-elements-conversation-map-tick"]'
+// A message scrolled to the top lands a fraction of a pixel below it, which
+// would otherwise hand the active tick to the turn before.
+const TOP_TOLERANCE = 1
+
+// The line a message has to cross to count as the one being read: the top of
+// the viewport for most of a thread, sliding to the bottom across the final
+// screenful so the last screen's turns stay reachable.
+const readingLine = (viewport) => {
+  const rect = viewport.getBoundingClientRect()
+  const height = viewport.clientHeight
+  if (height <= 0) return rect.top + TOP_TOLERANCE
+
+  const remaining = viewport.scrollHeight - height - viewport.scrollTop
+  const descent = Math.min(1, Math.max(0, (height - remaining) / height))
+  return rect.top + rect.height * descent + TOP_TOLERANCE
+}
+
+const scrollable = (node) => {
+  const overflow = getComputedStyle(node).overflowY
+  return overflow === "auto" || overflow === "scroll" || overflow === "overlay"
+}
+
+export default class extends Controller {
+  static values = { members: Array, viewport: String, activeBar: String, inViewBar: String, restBar: String }
+  static events = ["select"]
+
+  #viewport = null
+  #frame = 0
+  #observer = null
+  #schedule = () => { if (!this.#frame) this.#frame = requestAnimationFrame(() => this.#measure()) }
+  #onMorph = (event) => { if (this.element.contains(event.target) || event.target.contains?.(this.element)) this.#attach() }
+  #onClick = (event) => this.#select(event)
+
+  connect() {
+    document.addEventListener("turbo:morph-element", this.#onMorph)
+    // Capture, so the merged map's own scrollIntoView never runs.
+    this.element.addEventListener("click", this.#onClick, true)
+    this.#attach()
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:morph-element", this.#onMorph)
+    this.element.removeEventListener("click", this.#onClick, true)
+    this.#detach()
+  }
+
+  membersValueChanged() { if (this.#viewport) this.#attach() }
+
+  #attach() {
+    const viewport = this.#findViewport()
+    if (viewport !== this.#viewport) {
+      this.#detach()
+      this.#viewport = viewport
+      if (viewport) {
+        viewport.addEventListener("scroll", this.#schedule, { passive: true })
+        this.#observer = new ResizeObserver(this.#schedule)
+        this.#observer.observe(viewport)
+      }
+    }
+    this.#schedule()
+  }
+
+  #detach() {
+    if (this.#frame) cancelAnimationFrame(this.#frame)
+    this.#frame = 0
+    this.#viewport?.removeEventListener("scroll", this.#schedule)
+    this.#observer?.disconnect()
+    this.#observer = null
+    this.#viewport = null
+  }
+
+  #findViewport() {
+    if (this.viewportValue) return document.getElementById(this.viewportValue)
+    const [first] = this.membersValue[0] || []
+    let node = first === undefined ? null : document.getElementById(`message_${first}`)?.parentElement
+    while (node && node !== document.body && !scrollable(node)) node = node.parentElement
+    return node && node !== document.body ? node : document.scrollingElement
+  }
+
+  #measure() {
+    this.#frame = 0
+    const viewport = this.#viewport
+    if (!viewport) return
+
+    const view = viewport.getBoundingClientRect()
+    const line = readingLine(viewport)
+    let current
+    const onScreen = []
+    for (const [id, head] of this.membersValue) {
+      const element = document.getElementById(`message_${id}`)
+      if (!element) continue
+      const box = element.getBoundingClientRect()
+      if (box.top >= view.bottom) break
+
+      if (box.top <= line) current = head
+      if (box.bottom > view.top && !onScreen.includes(head)) onScreen.push(head)
+    }
+    this.#paint(current ?? this.membersValue[0]?.[1], onScreen)
+  }
+
+  // The merged map's server render, re-applied tick by tick.
+  #paint(activeId, visibleIds) {
+    this.element.querySelectorAll(TICK).forEach((tick) => {
+      const id = tick.dataset.entryId
+      const active = id === activeId
+      const inView = active || visibleIds.includes(id)
+      tick.toggleAttribute("data-active", active)
+      tick.toggleAttribute("data-in-view", inView)
+      if (active) tick.setAttribute("aria-current", "true")
+      else tick.removeAttribute("aria-current")
+      const bar = tick.firstElementChild
+      if (bar) bar.className = active ? this.activeBarValue : inView ? this.inViewBarValue : this.restBarValue
+    })
+  }
+
+  #select(event) {
+    const tick = event.target.closest?.(TICK)
+    if (!tick || !this.element.contains(tick)) return
+    event.stopPropagation()
+
+    const id = tick.dataset.entryId
+    const viewport = this.#viewport
+    const element = document.getElementById(`message_${id}`)
+    if (viewport && element) {
+      const top = element.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      viewport.scrollTo({ top, behavior: reduce ? "auto" : "smooth" })
+    }
+    this.dispatch("select", { detail: { id } })
+  }
+}

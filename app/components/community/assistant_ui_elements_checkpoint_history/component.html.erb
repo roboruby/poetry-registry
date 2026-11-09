@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:span, "Checkpoints", class: css(:title), data: { slot: "assistant-ui-elements-checkpoint-history-title" }) %>
+  <% rows.each do |row| %>
+    <%= element_tag(:div, id: "checkpoint_#{row[:id]}", class: row_class(row), data: { slot: "assistant-ui-elements-checkpoint-history-row", current: row[:current].to_s }) do %>
+      <%= element_tag(:span, "", class: dot_class(row), "aria-hidden": "true", data: { slot: "assistant-ui-elements-checkpoint-history-dot" }) %>
+      <%= element_tag(:span, class: css(:text)) do %>
+        <%= element_tag(:span, row[:label], class: css(:label), data: { slot: "assistant-ui-elements-checkpoint-history-label" }) %>
+        <%= element_tag(:span, "#{row[:at]} · #{row[:files]} files", class: class_names(mono_class, "text-muted-foreground"), data: { slot: "assistant-ui-elements-checkpoint-history-meta" }) %>
+      <% end %>
+      <% if row[:current] %>
+        <%= element_tag(:span, "current", class: class_names(mono_class, "text-muted-foreground shrink-0"), data: { slot: "assistant-ui-elements-checkpoint-history-current" }) %>
+      <% elsif restore_url.present? %>
+        <%= form_with(url: restore_path(row[:id]), method: :post, class: "shrink-0") do %>
+          <%= element_tag(:button, type: "submit", "aria-label": "Restore to #{row[:label]}", class: css(:restore), data: { slot: "assistant-ui-elements-checkpoint-history-restore" }) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :"rotate-ccw", class: "size-2.5") %>
+            Restore
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

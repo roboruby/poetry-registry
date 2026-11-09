@@ -1,0 +1,60 @@
+name: assistant-ui-assistant-modal
+type: registry:component
+title: Assistant Modal
+description: A round assistant button fixed to the page corner that opens a resizable chat window with a Threads list and New Thread.
+registryDependencies:
+  - assistant-ui-thread
+  - assistant-ui-thread-list
+  - assistant-ui-tooltip-icon-button
+docs: >-
+  Wrap the chat in it: assistant_ui_assistant_modal(title: @thread&.title,
+  threads: @threads, current_id: @thread&.id, new_url: new_thread_path,
+  thread_url: "/threads/:id") { render "blocks/assistant_ui_thread", state:
+  :complete, chat_id: "modal-thread" }. threads: are
+  assistant_ui_thread_list's {id:, title:, status:, updated_at:} hashes, and
+  rename_url:, archive_url: and delete_url: pass through to it. title: is the
+  heading (New Chat when blank); the Threads toggle is disabled while there
+  are none. open: true server-renders the window open. The window resizes from
+  its top corner (drag, arrow keys, Shift for 64px, Enter or double click to
+  reset) and remembers the size in localStorage "aui-modal-size". Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_assistant_modal_controller.js
+  (identifier community--assistant-ui-assistant-modal); poetry:add adds it to
+  the controllers manifest.
+css: |
+  /* Adapted from assistant-ui's assistant-modal (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-assistant-modal-handle {
+    clip-path: polygon(0 0, 100% 0, 100% 6px, 6px 6px, 6px 100%, 0 100%);
+  }
+  [dir="rtl"] .community-assistant-ui-assistant-modal-handle,
+  .community-assistant-ui-assistant-modal-handle:dir(rtl) {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 6px) 100%, calc(100% - 6px) 6px, 0 6px);
+  }
+  .community-assistant-ui-assistant-modal-panel [data-slot="assistant-ui-thread"] {
+    background-color: inherit;
+  }
+  .community-assistant-ui-assistant-modal-panel [data-slot="assistant-ui-thread-footer"] {
+    background-color: var(--popover);
+  }
+  .community-assistant-ui-assistant-modal-panel [data-slot="message-scroller-viewport"] {
+    scrollbar-gutter: stable both-edges;
+  }
+  .community-assistant-ui-assistant-modal-panel[data-open] [data-slot="assistant-ui-thread-footer"] {
+    animation: community-assistant-ui-assistant-modal-footer 300ms cubic-bezier(0.32, 0.72, 0, 1) 100ms backwards;
+  }
+  @keyframes community-assistant-ui-assistant-modal-footer {
+    from { opacity: 0; translate: 0 0.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-assistant-modal-panel[data-open] [data-slot="assistant-ui-thread-footer"] {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: assistant-modal
+  url: https://r.assistant-ui.com/assistant-modal.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

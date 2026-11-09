@@ -1,0 +1,37 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-background-inbox-header" }) do %>
+    <%= element_tag(:span, "Running elsewhere", class: css(:heading)) %>
+    <%= element_tag(:span, count_text, class: count_class, data: { slot: "assistant-ui-elements-background-inbox-count" }) %>
+  <% end %>
+
+  <% rows.each do |run| %>
+    <% inner = capture do %>
+      <%= element_tag(:span, class: css(:icon_box), "aria-hidden": "true", data: { slot: "assistant-ui-elements-background-inbox-icon" }) do %>
+        <% if run[:state] == "running" %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :"loader-2", class: "text-muted-foreground size-3 animate-spin motion-reduce:animate-none") %>
+        <% elsif run[:state] == "failed" %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :x, class: "size-3 text-destructive") %>
+        <% else %>
+          <%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3 text-success") %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:span, class: css(:body)) do %>
+        <%= element_tag(:span, run[:title], class: title_class(run), data: { slot: "assistant-ui-elements-background-inbox-title" }) %>
+        <% if run[:summary].present? %>
+          <%= element_tag(:span, run[:summary], class: class_names(mono, css(:summary)), data: { slot: "assistant-ui-elements-background-inbox-summary" }) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:span, run[:elapsed], class: class_names(mono, css(:elapsed)), data: { slot: "assistant-ui-elements-background-inbox-elapsed" }) %>
+    <% end %>
+
+    <% if collect_url.present? %>
+      <%= form_with(url: collect_path(run), method: :post, id: row_id(run), class: "contents",
+                    data: { slot: "assistant-ui-elements-background-inbox-row", state: run[:state] }) do %>
+        <%= button_tag(inner, type: :submit, disabled: run[:state] == "running", class: row_class(run)) %>
+      <% end %>
+    <% else %>
+      <%= element_tag(:div, inner, id: row_id(run), class: row_class(run),
+                      data: { slot: "assistant-ui-elements-background-inbox-row", state: run[:state] }) %>
+    <% end %>
+  <% end %>
+<% end %>

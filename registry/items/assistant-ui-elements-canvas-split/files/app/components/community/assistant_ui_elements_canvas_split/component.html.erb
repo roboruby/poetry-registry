@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= tag.div(class: css(:split)) do %>
+    <%= element_tag(:div, **element_attributes(:thread)) do %>
+      <% message_list.each do |message| %>
+        <%= element_tag(:div, **item_attributes(message, :message, :"message_#{message[:speaker]}")) do %><%= capture(&message[:block]) %><% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:document)) do %>
+      <%= element_tag(:div, **element_attributes(:header)) do %>
+        <%= helpers.poetry_icon(name: :"file-text", class: css(:file_icon)) %>
+        <%= tag.span(title, class: css(:title)) %>
+        <%= tag.span("v#{version}", class: css(:version)) %>
+        <% if saved %>
+          <%= tag.span(class: css(:saved)) do %>
+            <%= tag.span(class: css(:saved_label)) do %><%= helpers.poetry_icon(name: :check, class: css(:check_icon)) %>saved<% end %>
+          <% end %>
+        <% else %>
+          <%= tag.span("editing", class: css(:editing)) %>
+        <% end %>
+        <%= element_tag(:button, **copy_attributes.merge("class" => css(:button))) do %><%= helpers.poetry_icon(name: :copy, class: css(:button_icon)) %><% end %>
+        <%= element_tag(close_url.present? ? :a : :button, **close_attributes.merge("class" => css(:button))) do %><%= helpers.poetry_icon(name: :x, class: css(:button_icon)) %><% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:body)) do %>
+        <% line_list.each do |line| %>
+          <%= element_tag(:p, **item_attributes(line, :line, line[:heading] ? :line_heading : :line_text)) do %><%= capture(&line[:block]) %><% end %>
+        <% end %>
+        <% if writing %>
+          <%= element_tag(:span, "", **element_attributes(:caret, { "aria-hidden" => "true", "class" => css(:caret) })) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
