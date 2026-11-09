@@ -1,0 +1,20 @@
+<%
+  rows = [
+    { id: "ra-tcb-checked", text: "Checked", checked: true },
+    { id: "ra-tcb-unchecked", text: "Unchecked", checked: false },
+    { id: "ra-tcb-mixed", text: "Indeterminate", checked: :indeterminate },
+    { id: "ra-tcb-invalid", text: "Invalid", checked: false, invalid: true },
+    { id: "ra-tcb-invalid-checked", text: "Invalid and checked", checked: true, invalid: true },
+    { id: "ra-tcb-disabled", text: "Disabled", checked: false, disabled: true },
+    { id: "ra-tcb-disabled-checked", text: "Disabled and checked", checked: true, disabled: true },
+    { id: "ra-tcb-disabled-invalid", text: "Disabled and invalid", checked: true, disabled: true, invalid: true },
+    { id: "ra-tcb-desc", text: "Subscribe", checked: true, hint: "Get the weekly digest in your inbox." }
+  ]
+%>
+<div class="react-aria-tailwind-checkbox flex w-full min-w-0 flex-col gap-4">
+  <% rows.each do |r| %>
+    <%= poetry_field(id: r[:id], label_text: r[:text], hint: r[:hint], orientation: :horizontal) do |field| %>
+      <%= poetry_checkbox(checked: r[:checked], disabled: r[:disabled] || false, name: r[:id].tr("-", "_"), **field.control_attributes, **(r[:invalid] ? { aria: { invalid: "true" } } : {})) %>
+    <% end %>
+  <% end %>
+</div>

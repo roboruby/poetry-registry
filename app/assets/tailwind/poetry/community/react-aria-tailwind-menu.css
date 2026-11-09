@@ -1,0 +1,166 @@
+/* react-aria-tailwind-menu - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind Menu (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of
+   poetry_dropdown_menu through its data-slot seam, scoped to
+   .react-aria-tailwind-menu (on an ancestor of body, or on each panel via
+   content_class). Panel look follows react-aria-tailwind-popover, the row
+   look react-aria-tailwind-listbox's dropdown item. Colours map to tokens. */
+
+/* The panel: root menu and submenus. */
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
+    .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu) {
+  --community-react-aria-tailwind-menu-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
+  --community-react-aria-tailwind-menu-on-fill: var(--background);
+  --community-react-aria-tailwind-menu-x: 0px;
+  --community-react-aria-tailwind-menu-y: 0px;
+  --community-react-aria-tailwind-menu-slide-x: 0px;
+  --community-react-aria-tailwind-menu-slide-y: 0px;
+  @apply rounded-xl border border-foreground/10 bg-popover p-1 text-sm text-popover-foreground shadow-2xl;
+  background-clip: padding-box;
+  outline: 0;
+  width: max-content;
+  min-width: max(150px, var(--anchor-width, 0px));
+  animation: none;
+  transition: opacity 200ms, translate 200ms;
+  translate: var(--community-react-aria-tailwind-menu-x) var(--community-react-aria-tailwind-menu-y);
+}
+.dark :is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
+    .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu) {
+  @apply bg-popover/70 backdrop-blur-2xl backdrop-saturate-200;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
+    .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu)::before {
+  display: none;
+}
+/* 8px off the trigger (Poetry's side_offset is 4), sliding in from 4px closer. */
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu)[data-side="bottom"] {
+  --community-react-aria-tailwind-menu-y: 4px;
+  --community-react-aria-tailwind-menu-slide-y: -4px;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu)[data-side="top"] {
+  --community-react-aria-tailwind-menu-y: -4px;
+  --community-react-aria-tailwind-menu-slide-y: 4px;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu)[data-side="right"] {
+  --community-react-aria-tailwind-menu-x: 4px;
+  --community-react-aria-tailwind-menu-slide-x: -4px;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu)[data-side="left"] {
+  --community-react-aria-tailwind-menu-x: -4px;
+  --community-react-aria-tailwind-menu-slide-x: 4px;
+}
+/* A submenu overlaps its row by 2px and rises 4px so its first item lines up. */
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu)[data-side="right"] {
+  --community-react-aria-tailwind-menu-x: -2px;
+  --community-react-aria-tailwind-menu-y: -4px;
+  --community-react-aria-tailwind-menu-slide-x: -4px;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu)[data-side="left"] {
+  --community-react-aria-tailwind-menu-x: 2px;
+  --community-react-aria-tailwind-menu-y: -4px;
+  --community-react-aria-tailwind-menu-slide-x: 4px;
+}
+:is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
+    .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu):is([data-starting-style], [data-closed]) {
+  opacity: 0;
+  translate: calc(var(--community-react-aria-tailwind-menu-x) + var(--community-react-aria-tailwind-menu-slide-x))
+             calc(var(--community-react-aria-tailwind-menu-y) + var(--community-react-aria-tailwind-menu-slide-y));
+}
+
+/* Rows: items, checkbox and radio items, submenu rows (DropdownItem). */
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
+  @apply m-0 gap-4 rounded-lg px-3 py-2 text-sm font-normal text-popover-foreground opacity-100;
+}
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) svg {
+  color: currentColor;
+}
+/* The check column: 12px start, a 16px check and a 16px gap. */
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]),
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-group"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]):has(> :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-group"]))
+    > :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub"] > [data-slot="dropdown-menu-sub-trigger"]) {
+  padding-inline-start: calc(var(--spacing) * 11);
+}
+.react-aria-tailwind-menu [data-slot$="-item-indicator"] {
+  @apply size-4;
+  inset-inline-start: calc(var(--spacing) * 3);
+}
+.react-aria-tailwind-menu [data-slot$="-item-indicator"] svg {
+  stroke-width: 2px;
+}
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"])[data-state="checked"],
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"])[aria-checked="true"] {
+  @apply font-semibold;
+}
+/* Pressed rows take the neutral wash; an open submenu row the 60% one. */
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]):active {
+  @apply bg-muted text-popover-foreground;
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-trigger"][aria-expanded="true"] {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  @apply text-popover-foreground;
+}
+/* The focused row (hover moves focus in Poetry's menus): the ring fill. */
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]:not([aria-expanded="true"])):is(:focus, [data-highlighted]) {
+  background-color: var(--community-react-aria-tailwind-menu-fill);
+  color: var(--community-react-aria-tailwind-menu-on-fill);
+}
+/* Disabled comes last and out-specifies the focus fill: a disabled row
+   has muted text (the listbox port's disabled colour) and no fill, also
+   when highlighted. */
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"])[data-disabled],
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"])[data-disabled]:is(:focus, :active, [data-highlighted]) {
+  background-color: transparent;
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-trigger"] svg {
+  @apply absolute end-2 size-4;
+  margin-inline-start: auto;
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-trigger"] {
+  position: relative;
+}
+
+/* Sections: a sticky, blurred header flush with the panel's edges. */
+.react-aria-tailwind-menu [data-slot="dropdown-menu-group"]:first-child {
+  margin-top: -5px;
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-group"]::after {
+  content: "";
+  display: block;
+  height: 5px;
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-label"] {
+  top: -5px;
+  margin: -1px calc(var(--spacing) * -1) 0;
+  box-shadow: none;
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  @apply sticky z-10 truncate border-y border-border px-4 py-1 text-sm font-semibold text-muted-foreground backdrop-blur-md select-none;
+}
+.react-aria-tailwind-menu [data-slot="dropdown-menu-label"] + * {
+  margin-top: calc(var(--spacing) * 1);
+}
+.react-aria-tailwind-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) > [data-slot="dropdown-menu-label"]:first-child {
+  margin-top: -5px;
+}
+
+/* Separators: a hairline inset 12px, 4px above and below. */
+.react-aria-tailwind-menu [data-slot="dropdown-menu-separator"] {
+  @apply bg-transparent;
+  height: auto;
+  margin: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
+      .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu) {
+    transition: none;
+  }
+}
+

@@ -1,0 +1,33 @@
+{
+  "name": "react-aria-tailwind-checkboxgroup",
+  "type": "registry:style",
+  "title": "React Aria Tailwind CheckboxGroup",
+  "description": "A restyle of Poetry's checkbox group after React Aria's Tailwind CheckboxGroup, a column of 18px checkboxes with 8px gaps under a small label, with description and error text.",
+  "registryDependencies": [
+    "react-aria-tailwind-field",
+    "checkbox"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "05244177f78e",
+    "javascript": "none",
+    "source": {
+      "registry": "@react-aria",
+      "item": "tailwind-checkboxgroup",
+      "url": "https://react-aria.adobe.com/registry/tailwind-checkboxgroup.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "restyles": "checkbox",
+    "screenshot": {
+      "path": "screenshots/react-aria-tailwind-checkboxgroup.webp",
+      "width": 2304,
+      "height": 672
+    },
+    "demo": "<%\n  prefs_class = Class.new do\n    include ActiveModel::Model\n    attr_accessor :sports, :channels, :plan, :locked\n    def self.name = \"Prefs\"\n  end\n  prefs = prefs_class.new(sports: %w[soccer baseball], channels: [], plan: %w[email], locked: %w[sms])\n  prefs.errors.add(:channels, \"need at least one choice.\")\n  \n  sports = [[\"Soccer\", \"soccer\"], [\"Baseball\", \"baseball\"], [\"Basketball\", \"basketball\"]]\n  channels = [[\"Email\", \"email\"], [\"SMS\", \"sms\"], [\"Push\", \"push\"]]\n%>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <%= form_with(model: prefs, as: :prefs, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-tailwind-checkboxgroup w-full min-w-0 max-w-xs\") do |f| %>\n    <%= f.checkbox_group :sports, sports, label: \"Favorite sports\", hint: \"Pick as many as you like.\", value_method: :last, label_method: :first %>\n  <% end %>\n  <%= form_with(model: prefs, as: :prefs, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-tailwind-checkboxgroup w-full min-w-0 max-w-xs\") do |f| %>\n    <%= f.checkbox_group :channels, channels, label: \"Notify me by\", value_method: :last, label_method: :first %>\n  <% end %>\n  <%\n    # Disabled groups are built from the parts so every box is really disabled\n    # (the form builder's checkbox_group(disabled:) only marks the group div).\n    disabled_groups = [\n      { key: :plan, label: \"Disabled group\", hint: \"Managed by your admin.\", checked: %w[email] },\n      { key: :locked, label: \"Disabled and invalid\", error: \"Locked by your admin.\", checked: %w[sms] }\n    ]\n  %>\n  <% disabled_groups.each do |g| %>\n    <%= form_with(model: prefs, as: :prefs, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"react-aria-tailwind-checkboxgroup w-full min-w-0 max-w-xs\") do |f| %>\n      <% field = Poetry::Ui::Field::Component.new(id: \"prefs_#{g[:key]}\", label_text: g[:label], hint: g[:hint], error: g[:error], group: true) %>\n      <%= hidden_field_tag(\"prefs[#{g[:key]}][]\", \"\", id: nil) %>\n      <%= render(field) do %>\n        <%= poetry_checkbox_group(class: \"flex flex-col gap-2\", id: \"prefs_#{g[:key]}\", disabled: true, **field.control_attributes.slice(:\"aria-labelledby\", :\"aria-describedby\")) do %>\n          <% channels.each do |label, value| %>\n            <div class=\"flex items-center gap-2\">\n              <%= poetry_checkbox_group_item(name: \"prefs[#{g[:key]}][]\", value: value, checked: g[:checked].include?(value), unchecked_value: nil, id: \"prefs_#{g[:key]}_#{value}\", disabled: true) %>\n              <%= poetry_label(for_id: \"prefs_#{g[:key]}_#{value}\") { label } %>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>"
+  },
+  "files": [],
+  "docs": "Add the react-aria-tailwind-checkboxgroup class to the form_with that holds f.checkbox_group (or a wrapper around a bare poetry_checkbox_group). Items stack in a column with an 8px gap; the label, hint and error follow react-aria-tailwind-field's rules, restated here so the item stands alone. A disabled group pales its boxes and their labels, and wins over invalid. Markup and options stay Poetry's."
+}

@@ -1,0 +1,149 @@
+name: react-aria-tailwind-checkbox
+type: registry:style
+title: React Aria Tailwind Checkbox
+description: A restyle of Poetry's checkbox after React Aria's Tailwind Checkbox, an 18px rounded-sm box with a 1px border that fills with the foreground colour when checked, turns destructive when invalid and pales when disabled, with a description indented under the label.
+restyles: checkbox
+registryDependencies:
+  - react-aria-tailwind-field
+docs: >-
+  Add the react-aria-tailwind-checkbox class to an element around
+  poetry_checkbox (or the form_with that holds f.check_box). Put the checkbox
+  in a poetry_field with orientation: :horizontal so the label and hint sit
+  beside it; the hint indents to the label. Mark an invalid box with
+  aria-invalid "true". A disabled box wins over invalid and checked. Markup
+  and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind Checkbox (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_checkbox
+     through its data-slot seam, scoped to .react-aria-tailwind-checkbox.
+     The original's tailwind-variants order is selected, then invalid, then
+     disabled, each later one overriding --color; the rules below keep that
+     order. Colours follow the theme's tokens. */
+  .react-aria-tailwind-checkbox [data-slot="field"][data-orientation="horizontal"] {
+    column-gap: calc(var(--spacing) * 2);
+    row-gap: var(--spacing);
+    align-items: center;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-checkbox label[data-slot="field-label"],
+  .react-aria-tailwind-checkbox label[data-slot="label"] {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 400;
+    color: var(--foreground);
+    cursor: default;
+    transition: color 150ms;
+  }
+  .react-aria-tailwind-checkbox [data-slot="field-description"] {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--muted-foreground);
+  }
+  .react-aria-tailwind-checkbox [data-slot="field-error"] {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--destructive);
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"] {
+    --color: color-mix(in oklab, var(--foreground) 40%, var(--background));
+    --checkmark-color: var(--background);
+    box-sizing: border-box;
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color);
+    box-shadow: none;
+    background: var(--background);
+    outline: 0 solid var(--ring);
+    outline-offset: 2px;
+    transition: background-color 150ms, border-color 150ms, outline-width 150ms;
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:active {
+    --color: color-mix(in oklab, var(--foreground) 60%, var(--background));
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:focus-visible {
+    outline-width: 2px;
+    box-shadow: none;
+  }
+  /* selected */
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][data-checked],
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][data-indeterminate] {
+    --color: var(--foreground);
+    background: var(--color);
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][data-checked]:active,
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][data-indeterminate]:active {
+    --color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+  }
+  /* invalid */
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][aria-invalid="true"] {
+    --color: var(--destructive);
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][aria-invalid="true"]:active {
+    --color: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][aria-invalid="true"][data-checked],
+  .react-aria-tailwind-checkbox [data-slot="checkbox"][aria-invalid="true"][data-indeterminate] {
+    background: var(--color);
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"] [data-slot="checkbox-indicator"] {
+    width: 100%;
+    height: 100%;
+    color: var(--checkmark-color);
+    pointer-events: none;
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"] svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+  /* disabled, last so it beats checked and invalid */
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled,
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled:active,
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled[aria-invalid="true"] {
+    --color: var(--border);
+    --checkmark-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+    opacity: 1;
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled[data-checked],
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled[data-indeterminate] {
+    background: var(--color);
+  }
+  .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled:not([data-checked]):not([data-indeterminate]) {
+    background: var(--background);
+  }
+  .react-aria-tailwind-checkbox [data-slot="field"]:has([data-slot="checkbox"]:disabled) [data-slot="field-label"],
+  .react-aria-tailwind-checkbox [data-slot="field"]:has([data-slot="checkbox"]:disabled) [data-slot="field-description"] {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-checkbox [data-slot="checkbox"][data-checked],
+    .react-aria-tailwind-checkbox [data-slot="checkbox"][data-indeterminate] {
+      --color: Highlight;
+      --checkmark-color: HighlightText;
+    }
+    .react-aria-tailwind-checkbox [data-slot="checkbox"][aria-invalid="true"] {
+      --color: Mark;
+    }
+    .react-aria-tailwind-checkbox [data-slot="checkbox"]:disabled {
+      --color: GrayText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-tailwind-checkbox [data-slot="checkbox"],
+    .react-aria-tailwind-checkbox label[data-slot="field-label"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-checkbox
+  url: https://react-aria.adobe.com/registry/tailwind-checkbox.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

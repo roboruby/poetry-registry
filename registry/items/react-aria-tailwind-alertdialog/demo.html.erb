@@ -1,0 +1,40 @@
+<%
+  scope = "react-aria-tailwind-alertdialog react-aria-tailwind-dialog react-aria-tailwind-button"
+  variants = [
+    { key: :info, title: "Update available", icon: :info, body: "A new version is ready. Installing restarts the app and takes about a minute.", action: "Install now", action_variant: :default },
+    { key: :destructive, title: "Delete project?", icon: "circle-alert", body: "This permanently removes the project and its files. This cannot be undone.", action: "Delete", action_variant: :destructive }
+  ]
+%>
+<div class="w-full min-w-0 flex flex-col gap-6 items-start">
+  <%# Real dialogs: each trigger opens the restyled alert dialog. %>
+  <div class="flex flex-wrap gap-2">
+    <% variants.each do |v| %>
+      <%= poetry_alert_dialog(content_class: scope, key: v[:key]) do |dialog| %>
+        <% dialog.with_trigger(variant: :outline) { v[:title].delete_suffix("?") } %>
+        <% dialog.with_media { tag.span(poetry_icon(name: v[:icon]), "data-variant": v[:key].to_s) } %>
+        <% dialog.with_title { v[:title] } %>
+        <% dialog.with_description { v[:body] } %>
+        <% dialog.with_cancel(variant: :secondary, autofocus: false) { "Cancel" } %>
+        <% dialog.with_action(variant: v[:action_variant], autofocus: true) { v[:action] } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A native modal opens only on click, so the same markup is shown in place: info, destructive, and destructive with a disabled action. %>
+  <% [[:info, false], [:destructive, false], [:destructive, true]].each do |key, disabled| %>
+    <% v = variants.find { |x| x[:key] == key } %>
+    <div class="react-aria-tailwind-alertdialog react-aria-tailwind-dialog react-aria-tailwind-button w-full max-w-md min-w-0">
+      <div data-slot="alert-dialog-content" class="react-aria-tailwind-alertdialog relative w-full min-w-0 rounded-2xl border bg-popover text-popover-foreground shadow-lg">
+        <div data-slot="alert-dialog-header">
+          <div data-slot="alert-dialog-media"><%= tag.span(poetry_icon(name: v[:icon]), "data-variant": key.to_s) %></div>
+          <h2 data-slot="alert-dialog-title"><%= v[:title] %></h2>
+          <p data-slot="alert-dialog-description"><%= v[:body] %></p>
+        </div>
+        <div data-slot="alert-dialog-footer">
+          <%= poetry_button(variant: :secondary) { "Cancel" } %>
+          <%= poetry_button(variant: v[:action_variant], disabled: disabled) { v[:action] } %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

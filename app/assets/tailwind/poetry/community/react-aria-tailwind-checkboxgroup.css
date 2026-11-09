@@ -1,0 +1,155 @@
+/* react-aria-tailwind-checkboxgroup - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind CheckboxGroup (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_checkbox_group
+   through its data-slot seam, scoped to .react-aria-tailwind-checkboxgroup.
+   The group's own look (flex-col gap-2) is here; its checkboxes take the
+   group's rules below rather than a dependency on the checkbox restyle.
+   Order follows the original's tailwind-variants: selected, then invalid
+   (the group's invalid state reaches every box), then disabled last, so a
+   disabled group wins over invalid and checked. Colours follow the theme. */
+.react-aria-tailwind-checkboxgroup [data-slot="field"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  color: var(--foreground);
+}
+.react-aria-tailwind-checkboxgroup label[data-slot="field-label"] {
+  width: fit-content;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: default;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="field-description"] {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="field-error"] {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 400;
+  color: var(--destructive);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  font-family: var(--font-sans);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"] > div {
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"] label[data-slot="label"] {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  color: var(--foreground);
+  cursor: default;
+  transition: color 150ms;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"] {
+  --color: color-mix(in oklab, var(--foreground) 40%, var(--background));
+  --checkmark-color: var(--background);
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 4.5);
+  height: calc(var(--spacing) * 4.5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color);
+  box-shadow: none;
+  background: var(--background);
+  outline: 0 solid var(--ring);
+  outline-offset: 2px;
+  transition: background-color 150ms, border-color 150ms, outline-width 150ms;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:active {
+  --color: color-mix(in oklab, var(--foreground) 60%, var(--background));
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:focus-visible {
+  outline-width: 2px;
+  box-shadow: none;
+}
+/* selected */
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-checked],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-indeterminate] {
+  --color: var(--foreground);
+  background: var(--color);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-checked]:active,
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-indeterminate]:active {
+  --color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+/* invalid: the group's state (the field's data-invalid, or aria-invalid on the group) reaches every box */
+.react-aria-tailwind-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox"],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][aria-invalid="true"] [data-slot="checkbox"] {
+  --color: var(--destructive);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox"]:active,
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][aria-invalid="true"] [data-slot="checkbox"]:active {
+  --color: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"] [data-slot="checkbox-indicator"] {
+  width: 100%;
+  height: 100%;
+  color: var(--checkmark-color);
+  pointer-events: none;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"] svg {
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+}
+/* disabled group, last so it beats checked and invalid */
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"]:active,
+.react-aria-tailwind-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox-group"][disabled] [data-slot="checkbox"],
+.react-aria-tailwind-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox"]:disabled,
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:disabled,
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:disabled:active {
+  --color: var(--border);
+  --checkmark-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  opacity: 1;
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:disabled:not([data-checked]):not([data-indeterminate]),
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"]:not([data-checked]):not([data-indeterminate]) {
+  background: var(--background);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:disabled[data-checked],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox"]:disabled[data-indeterminate],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"][data-checked],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"][data-indeterminate] {
+  background: var(--color);
+}
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] label[data-slot="label"],
+.react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"]:has([data-slot="checkbox"]:disabled) label[data-slot="label"] {
+  color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+@media (forced-colors: active) {
+  .react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-checked],
+  .react-aria-tailwind-checkboxgroup [data-slot="checkbox"][data-indeterminate] {
+    --color: Highlight;
+    --checkmark-color: HighlightText;
+  }
+  .react-aria-tailwind-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox"] {
+    --color: Mark;
+  }
+  .react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"][disabled] [data-slot="checkbox"] {
+    --color: GrayText;
+  }
+  .react-aria-tailwind-checkboxgroup [data-slot="field-error"] {
+    color: Mark;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-tailwind-checkboxgroup [data-slot="checkbox"],
+  .react-aria-tailwind-checkboxgroup [data-slot="checkbox-group"] label[data-slot="label"] {
+    transition: none;
+  }
+}
+

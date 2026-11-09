@@ -1,0 +1,258 @@
+name: react-aria-tailwind-combobox
+type: registry:component
+title: Combo box (Tailwind)
+description: React Aria's Tailwind ComboBox look over the css combo box, a 36px rounded field group with a quiet chevron button and a filtered list in a large rounded popup with check-marked dropdown rows.
+registryDependencies:
+  - react-aria-css-combobox
+  - react-aria-tailwind-field
+  - react-aria-tailwind-popover
+  - react-aria-tailwind-listbox
+docs: >-
+  Call react_aria_tailwind_combobox with react_aria_css_combobox's options:
+  label:, items: ({ value:, label:, disabled: }), selection_mode: (:single or
+  :multiple), selected:, placeholder:, description:, error_message:, name:
+  (hidden fields), open:, disabled: and value_placeholder:. In multiple mode a
+  small line under the field names the selection. Filtering, keyboard,
+  selection and the community--react-aria-css-combobox:change event are the
+  composed css combo box's (its controller, unchanged); the label, description
+  and error wear react-aria-tailwind-field, the popup
+  react-aria-tailwind-popover, and the highlighted row the
+  react-aria-tailwind-listbox fill.
+css: |
+  /* Adapted from React Aria's tailwind-combobox (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The Tailwind look over the
+     composed react-aria-css-combobox, scoped to .react-aria-tailwind-combobox.
+     Selectors carry the css combo box's own slots so they outrank its
+     stylesheet and react-aria-css-form's. */
+  .react-aria-tailwind-combobox [data-slot="react-aria-css-combobox"] {
+    @apply w-50 max-w-full text-foreground;
+    .react-aria-css-form {
+      gap: 0;
+    }
+    [data-slot="field"] {
+      gap: var(--spacing);
+    }
+    label[data-slot="field-label"] {
+      margin-bottom: 0;
+    }
+    [data-slot="field-description"],
+    [data-slot="field-error"] {
+      margin-top: 0;
+    }
+    /* React Aria shows the description beside the error. */
+    [data-slot="field"][data-invalid="true"] [data-slot="field-description"] {
+      display: block;
+    }
+
+    /* FieldGroup: the bordered 36px surface. Border order follows the
+       original's tailwind-variants: focus-within, then invalid, then
+       disabled (disabled+invalid shows the disabled border); its hover
+       class is a variant and so still darkens a resting, invalid or
+       disabled group. */
+    [data-slot="react-aria-css-combobox-field"] {
+      box-sizing: border-box;
+      height: calc(var(--spacing) * 9);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--background);
+      outline: 0 solid var(--ring);
+      outline-offset: 2px;
+      transition: border-color 150ms, outline-width 150ms;
+      &:focus-within {
+        border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+      }
+      &:has([aria-invalid="true"]) {
+        border-color: var(--destructive);
+      }
+      &:has(:disabled) {
+        border-color: color-mix(in oklab, var(--border) 50%, transparent);
+      }
+      &:hover:not(:focus-within) {
+        border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+      }
+      &:has(:focus-visible) {
+        outline-width: 2px;
+      }
+    }
+
+    /* Input: borderless inside the group. */
+    [data-slot="react-aria-css-combobox-input"] {
+      &,
+      &:focus,
+      &:focus-visible,
+      &[aria-invalid="true"] {
+        flex: 1 1 0%;
+        min-width: 0;
+        height: auto;
+        min-height: calc(var(--spacing) * 9);
+        margin: 0;
+        padding: 0 var(--spacing) 0 calc(var(--spacing) * 3);
+        border: 0;
+        border-radius: 0;
+        outline: none;
+        box-shadow: none;
+        background: var(--background);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        color: var(--foreground);
+        -webkit-tap-highlight-color: transparent;
+      }
+      &::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+      }
+      &:disabled,
+      &:disabled::placeholder {
+        color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+        opacity: 1;
+      }
+    }
+
+    /* FieldButton: quiet, 24px wide, 4px from the group's end. */
+    [data-slot="react-aria-css-combobox-button"] {
+      width: calc(var(--spacing) * 6);
+      height: auto;
+      margin: 0 var(--spacing) 0 0;
+      padding: var(--spacing);
+      flex-shrink: 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      box-shadow: none;
+      color: var(--muted-foreground);
+      scale: none;
+      outline: 0 solid var(--ring);
+      outline-offset: 0;
+      transition-property: background-color, color;
+      transition-duration: 150ms;
+      &:hover:not(:disabled) {
+        background: color-mix(in oklab, var(--foreground) 5%, transparent);
+      }
+      &:active:not(:disabled) {
+        background: color-mix(in oklab, var(--foreground) 10%, transparent);
+      }
+      &:focus-visible {
+        outline-width: 2px;
+      }
+      &:disabled {
+        background: transparent;
+        color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+        opacity: 1;
+      }
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
+    /* ComboBoxValue: the multiple-selection line. */
+    [data-slot="react-aria-css-combobox-value"] {
+      margin-top: 0;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      color: var(--muted-foreground);
+    }
+
+    /* Popover: react-aria-tailwind-popover's panel, 8px under the field
+       (the css combo box positions with no side offset), as wide as it. */
+    [data-slot="popover-content"].react-aria-css-popover {
+      --community-react-aria-tailwind-popover-gap: 8px;
+      display: block;
+      width: var(--anchor-width);
+      max-height: calc(var(--spacing) * 75);
+      padding: 0;
+      overflow: auto;
+      filter: none;
+      transition: opacity 150ms;
+      translate: var(--community-react-aria-tailwind-popover-x) var(--community-react-aria-tailwind-popover-y);
+    }
+    [data-slot="popover-content"].react-aria-css-popover::before {
+      content: none;
+    }
+
+    /* ListBox inside the popover. */
+    [data-slot="react-aria-css-combobox-list"] {
+      box-sizing: border-box;
+      max-height: inherit;
+      padding: var(--spacing);
+      overflow: auto;
+      outline: 0;
+      clip-path: inset(0 0 0 0 round 0.75rem);
+    }
+
+    /* DropdownItem: label, then a 20px column holding the selected check. */
+    [data-slot="react-aria-css-combobox-item"] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 5);
+      align-items: center;
+      column-gap: calc(var(--spacing) * 4);
+      min-height: 0;
+      margin: 0;
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 400;
+      color: var(--popover-foreground);
+      &[data-selected] {
+        padding-right: var(--spacing);
+      }
+      &:active:not([data-disabled], [data-focused]) {
+        background-color: var(--accent);
+      }
+      &[data-focused] {
+        background-color: var(--community-react-aria-tailwind-listbox-fill);
+        color: var(--community-react-aria-tailwind-listbox-on-fill);
+      }
+      /* Disabled after the rest: a disabled row never takes the highlight. */
+      &[data-disabled] {
+        background-color: transparent;
+        color: var(--community-react-aria-tailwind-listbox-disabled);
+      }
+      > span:last-child {
+        grid-column: 1;
+        grid-row: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 400;
+      }
+      &[data-selected] > span:last-child {
+        font-weight: 600;
+      }
+      > span:first-child {
+        display: flex;
+        position: static;
+        grid-column: 2;
+        grid-row: 1;
+        translate: none;
+        visibility: hidden;
+      }
+      &[data-selected] > span:first-child {
+        visibility: visible;
+      }
+      > span:first-child svg {
+        width: 1rem;
+        height: 1rem;
+        stroke-width: 2;
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-combobox [data-slot="react-aria-css-combobox-field"] {
+      border-color: ButtonBorder;
+      background: Field;
+    }
+    .react-aria-tailwind-combobox [data-slot="react-aria-css-combobox-item"][data-focused] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-combobox
+  url: https://react-aria.adobe.com/registry/tailwind-combobox.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
