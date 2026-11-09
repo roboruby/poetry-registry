@@ -13,7 +13,7 @@ module Community
 
       variant :variant, {
         default: "flex w-full max-w-62.5 min-h-25 max-h-75 flex-col rounded-xl border-[0.5px] border-border bg-popover " \
-                 "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring " \
+                 "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring " \
                  "data-empty:items-center data-empty:justify-center data-empty:italic",
         dropdown: "block w-full max-h-[inherit] rounded-[inherit] data-empty:min-h-8 data-empty:p-2"
       }
@@ -27,7 +27,7 @@ module Community
       element :item, "group/item relative mx-1 box-border flex min-h-8 cursor-default flex-col justify-center rounded-lg px-3 py-1 " \
                      "text-popover-foreground outline-none transition-[background-color,color,border-radius] duration-200 " \
                      "[-webkit-tap-highlight-color:transparent] motion-reduce:transition-none " \
-                     "not-data-disabled:active:bg-accent focus-visible:z-2 focus-visible:outline-2 " \
+                     "not-data-disabled:active:bg-accent focus-visible:z-2 focus-visible:outline-solid focus-visible:outline-2 " \
                      "focus-visible:-outline-offset-2 focus-visible:outline-ring " \
                      "data-selected:bg-primary data-selected:text-primary-foreground " \
                      "data-selected:not-data-disabled:active:bg-primary/90 " \
