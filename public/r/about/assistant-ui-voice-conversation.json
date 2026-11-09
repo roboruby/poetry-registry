@@ -1,0 +1,102 @@
+{
+  "name": "assistant-ui-voice-conversation",
+  "type": "registry:component",
+  "title": "Voice conversation",
+  "description": "The live call screen bound to a thread's voice session, showing the orb, caption, last two voice turns, mute and end call.",
+  "registryDependencies": [
+    "assistant-ui-elements-voice-conversation"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "6ccc6718d12a",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "voice-conversation",
+      "url": "https://r.assistant-ui.com/voice-conversation.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-voice-conversation.webp",
+      "width": 1344,
+      "height": 2249
+    },
+    "demo": "<% messages = [\n  { id: \"m1\", role: \"user\", parts: [ { type: \"text\", text: \"Typed earlier: what is on today?\" } ], metadata: {} },\n  { id: \"m2\", role: \"user\", parts: [ { type: \"text\", text: \"Can you move my 3pm with Priya to tomorrow?\" } ], metadata: { modality: \"voice\" } },\n  { id: \"m3\", role: \"assistant\", parts: [ { type: \"text\", text: \"Done. It is now Tuesday at 3pm, \" }, { type: \"text\", text: \"and I sent Priya the new invite.\" } ], metadata: { modality: \"voice\" } },\n  { id: \"m4\", role: \"user\", parts: [ { type: \"text\", text: \"Thanks. Anything else on my calendar today?\" } ], metadata: { modality: \"voice\" } }\n] %>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <%= assistant_ui_voice_conversation(voice: { status: \"running\", muted: false, mode: \"speaking\" }, messages: messages, session_start: 1, amplitude: 0.7, mute_url: \"/voice/mute\", end_url: \"/voice/end\", id: \"voice_conversation_1\") %>\n  <%= assistant_ui_voice_conversation(voice: { status: \"running\", muted: true, mode: \"listening\" }, messages: messages.first(2), amplitude: 0.35, mute_url: \"/voice/mute\", end_url: \"/voice/end\", id: \"voice_conversation_2\") %>\n  <%= assistant_ui_voice_conversation(voice: { status: \"starting\" }, messages: [], id: \"voice_conversation_3\", class: \"shadow-sm\") %>\n  <%= assistant_ui_voice_conversation(voice: nil, id: \"voice_conversation_4\") %>\n  <%= assistant_ui_voice_conversation(voice: { status: \"ended\" }, id: \"voice_conversation_5\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_voice_conversation",
+      "options": [
+        {
+          "name": "amplitude",
+          "type": "float",
+          "default": 0.0,
+          "description": "Audio level, 0 to 1."
+        },
+        {
+          "name": "end_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for ending the call."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the always-rendered wrapper."
+        },
+        {
+          "name": "messages",
+          "type": null,
+          "default": [],
+          "description": "The thread's messages {id:, role:, parts:, metadata:}."
+        },
+        {
+          "name": "mute_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for the mute toggle."
+        },
+        {
+          "name": "session_start",
+          "type": "integer",
+          "default": 0,
+          "description": "Index in messages where the current session began."
+        },
+        {
+          "name": "voice",
+          "type": null,
+          "default": null,
+          "description": "The voice session {status:, muted:, mode:}, or nil."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "voice: is nil or {status: \"starting\" | \"running\" | \"ended\", muted:, mode:}; the card shows only while starting or running.",
+        "messages: is the thread; only turns with metadata modality \"voice\" at or after session_start: are shown, the last two.",
+        "mute_url: posts muted=true|false (the new value); end_url: posts to end the call."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/component.html.erb",
+      "target": "app/components/community/assistant_ui_voice_conversation/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/component.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/preview.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/style.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/style.rb"
+    }
+  ],
+  "docs": "Pass voice: (nil, or {status: \"starting\" | \"running\" | \"ended\", muted:, mode:}), messages: (the thread), session_start: (the index where this session began), amplitude: (0 to 1), mute_url: and end_url: (POST targets) and id:. The wrapper always renders, so a Turbo Stream can replace it by id; it is empty until a session is starting or running. Component.voice_mode and Component.voice_transcript are the original's helpers."
+}

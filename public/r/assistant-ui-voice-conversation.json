@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-voice-conversation",
+  "type": "registry:component",
+  "title": "Voice conversation",
+  "description": "The live call screen bound to a thread's voice session, showing the orb, caption, last two voice turns, mute and end call.",
+  "registryDependencies": [
+    "assistant-ui-elements-voice-conversation"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/component.html.erb",
+      "target": "app/components/community/assistant_ui_voice_conversation/component.html.erb",
+      "content": "<%= element_tag(:div, id: id.presence, class: wrapper_class, data: { slot: \"assistant-ui-voice-conversation\", status: status_name, mode: mode_name }) do %>\n  <% if mode %>\n    <%= render(Community::AssistantUiElementsVoiceConversation::Component.new(mode: mode, amplitude: amplitude, transcript: turns, muted: muted?, mute_url: mute_url, end_url: end_url, class: html_attributes[:class])) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/component.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiVoiceConversation\n    # The live call screen bound to a thread's voice session. The host owns\n    # the session and the thread and passes them in; this derives the mode,\n    # picks the voice turns since the session began and renders the elements\n    # voice conversation card with the last two. The wrapper always renders\n    # (empty while there is no live session) so a Turbo Stream always has a\n    # target to replace by id.\n    #\n    # Adapted from @assistant-ui/voice-conversation (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_voice_conversation(voice: { status: \"running\", muted: false, mode: \"listening\" }, messages: thread.messages, session_start: 3, amplitude: 0.4, mute_url: \"/voice/mute\", end_url: \"/voice/end\", id: \"voice_conversation\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_voice_conversation\n\n      AGENT_RULES = [\n        \"voice: is nil or {status: \\\"starting\\\" | \\\"running\\\" | \\\"ended\\\", muted:, mode:}; the card shows only while starting or running.\",\n        \"messages: is the thread; only turns with metadata modality \\\"voice\\\" at or after session_start: are shown, the last two.\",\n        \"mute_url: posts muted=true|false (the new value); end_url: posts to end the call.\"\n      ].freeze\n\n      option :voice, ActiveModel::Type::Value.new, default: nil, doc: \"The voice session {status:, muted:, mode:}, or nil.\"\n      option :messages, ActiveModel::Type::Value.new, default: [], doc: \"The thread's messages {id:, role:, parts:, metadata:}.\"\n      option :session_start, :integer, default: 0, doc: \"Index in messages where the current session began.\"\n      option :amplitude, :float, default: 0.0, doc: \"Audio level, 0 to 1.\"\n      option :mute_url, :string, default: nil, doc: \"POST target for the mute toggle.\"\n      option :end_url, :string, default: nil, doc: \"POST target for ending the call.\"\n      option :id, :string, default: nil, doc: \"DOM id of the always-rendered wrapper.\"\n\n      part \"assistant-ui-voice-conversation\", \"The always-rendered wrapper\"\n\n      # The voice mode the card shows (the original's deriveVoiceMode).\n      #\n      # @param voice [Hash, nil] the session {status:, muted:, mode:}\n      # @return [String, nil] nil with no session or an ended one, \"connecting\" while starting, else the session's mode\n      def self.voice_mode(voice)\n        return nil if voice.nil?\n        session = voice.to_h.transform_keys(&:to_sym)\n        status = session[:status].to_s\n        return nil if status == \"ended\"\n        return \"connecting\" if status == \"starting\"\n        session[:mode]&.to_s\n      end\n\n      # The voice turns since the session began (the original's useVoiceTranscript).\n      #\n      # @param messages [Array<Hash>] the thread\n      # @param start [Integer] index where the session began\n      # @return [Array<Hash>] turns {id:, role: \"user\" | \"assistant\", text:}\n      def self.voice_transcript(messages, start: 0)\n        Array(messages).drop(start.to_i).filter_map do |message|\n          message = message.to_h.transform_keys(&:to_sym)\n          metadata = (message[:metadata] || {}).to_h.transform_keys(&:to_sym)\n          next unless metadata[:modality].to_s == \"voice\"\n          text = Array(message[:parts]).filter_map do |part|\n            part = part.to_h.transform_keys(&:to_sym)\n            part[:text].to_s if part[:type].to_s == \"text\"\n          end.join\n          { id: message[:id], role: message[:role].to_s == \"user\" ? \"user\" : \"assistant\", text: text }\n        end\n      end\n\n      def mode = @mode ||= self.class.voice_mode(voice)\n      def mode_name = mode || \"none\"\n      def session = voice.nil? ? {} : voice.to_h.transform_keys(&:to_sym)\n      def status_name = voice.nil? ? \"none\" : session[:status].to_s\n      def muted? = session[:muted] == true || session[:muted].to_s == \"true\"\n      def turns = self.class.voice_transcript(messages, start: session_start).last(2)\n      def wrapper_class = \"contents\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/preview.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiVoiceConversation\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          voice: { status: \"running\", muted: false, mode: \"speaking\" },\n          messages: [\n            { id: \"m1\", role: \"user\", parts: [ { type: \"text\", text: \"Can you move my 3pm with Priya to tomorrow?\" } ], metadata: { modality: \"voice\" } },\n            { id: \"m2\", role: \"assistant\", parts: [ { type: \"text\", text: \"Done. It is now Tuesday at 3pm.\" } ], metadata: { modality: \"voice\" } }\n          ],\n          amplitude: 0.7,\n          mute_url: \"/voice/mute\",\n          end_url: \"/voice/end\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice_conversation/style.rb",
+      "target": "app/components/community/assistant_ui_voice_conversation/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiVoiceConversation\n    # The wrapper adds no layout of its own; the card carries every class.\n    class Style < Poetry::Core::Style\n      base \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass voice: (nil, or {status: \"starting\" | \"running\" | \"ended\", muted:, mode:}), messages: (the thread), session_start: (the index where this session began), amplitude: (0 to 1), mute_url: and end_url: (POST targets) and id:. The wrapper always renders, so a Turbo Stream can replace it by id; it is empty until a session is starting or running. Component.voice_mode and Component.voice_transcript are the original's helpers.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "voice-conversation",
+      "url": "https://r.assistant-ui.com/voice-conversation.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "6ccc6718d12a"
+  }
+}
