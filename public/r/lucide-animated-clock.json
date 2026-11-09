@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-clock",
+  "type": "registry:component",
+  "title": "Clock (animated)",
+  "description": "Lucide's clock icon whose hands sweep round the dial while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_clock/component.html.erb",
+      "target": "app/components/community/lucide_animated_clock/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <circle cx=\"12\" cy=\"12\" r=\"10\" />\n    <line data-slot=\"lucide-animated-clock-hour\" x1=\"12\" y1=\"12\" x2=\"12\" y2=\"6\" />\n    <line data-slot=\"lucide-animated-clock-minute\" x1=\"12\" y1=\"12\" x2=\"16\" y2=\"12\" />\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_clock/component.rb",
+      "target": "app/components/community/lucide_animated_clock/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedClock\n    # Lucide's clock icon whose hands sweep round the dial while hovered. The server renders the icon at rest; hovered, hour hand 0 to 360deg in 0.6s cubic-bezier(0.4, 0, 0.2, 1); minute hand 0 to 45deg in 0.5s easeInOut; both held.\n    # The motion is CSS keyframes from this item's stylesheet and holds still\n    # under reduced motion.\n    #\n    # Adapted from lucide-animated/clock (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # icon with motion/react variants; here they are CSS keyframes and any\n    # spring is a linear() easing computed from the same stiffness and damping.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_clock %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_clock(size: 20, trigger: :host) %> Show time\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_clock\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n          part \"lucide-animated-clock\", \"The inline root holding the icon\"\n          part \"lucide-animated-clock-hour\", \"The hour hand: sweeps a full turn and holds\"\n          part \"lucide-animated-clock-minute\", \"The minute hand: swings 45 degrees and holds\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_clock/preview.rb",
+      "target": "app/components/community/lucide_animated_clock/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedClock\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_clock/style.rb",
+      "target": "app/components/community/lucide_animated_clock/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedClock\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_clock. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/clock (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-clock-hour\"],\n[data-slot=\"lucide-animated-clock-minute\"] {\n  /* Each hand turns about the dial centre (12, 12): the lines' own boxes have zero width or height. */\n  transform-box: view-box;\n  transform-origin: 12px 12px;\n}\n@keyframes community-lucide-animated-clock-hour {\n    from { rotate: 0deg; }\n    to { rotate: 360deg; }\n  }\n  @keyframes community-lucide-animated-clock-minute {\n    from { rotate: 0deg; }\n    to { rotate: 45deg; }\n  }\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n      [data-slot=\"lucide-animated-clock\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-clock\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-clock\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-clock\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-clock-hour\"] {\n      /* rotate 0 to 360deg: 0.6s cubic-bezier(0.4, 0, 0.2, 1), held. */\n      animation: community-lucide-animated-clock-hour 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;\n    }\n  :is(\n      [data-slot=\"lucide-animated-clock\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-clock\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-clock\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-clock\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-clock-minute\"] {\n      /* rotate 0 to 45deg: 0.5s easeInOut, held. */\n      animation: community-lucide-animated-clock-minute 0.5s cubic-bezier(0.42, 0, 0.58, 1) both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "clock",
+      "url": "https://lucide-animated.com/r/clock.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4b56364856f9"
+  }
+}

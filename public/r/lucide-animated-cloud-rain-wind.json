@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-cloud-rain-wind",
+  "type": "registry:component",
+  "title": "Cloud rain wind (animated)",
+  "description": "The Lucide cloud-rain-wind icon, whose three slanted rain lines pulse in turn on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_cloud_rain_wind/component.html.erb",
+      "target": "app/components/community/lucide_animated_cloud_rain_wind/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/>\n    <path data-slot=\"lucide-animated-cloud-rain-wind-line-1\" d=\"m9.2 22 3-7\"/>\n    <path data-slot=\"lucide-animated-cloud-rain-wind-line-2\" d=\"m9 13-3 7\"/>\n    <path data-slot=\"lucide-animated-cloud-rain-wind-line-3\" d=\"m17 13-3 7\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_cloud_rain_wind/component.rb",
+      "target": "app/components/community/lucide_animated_cloud_rain_wind/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCloudRainWind\n    # The Lucide cloud-rain-wind icon, animated: its three slanted rain lines pulse in turn on hover or focus. It\n    # renders at rest and animates with CSS on hover or keyboard focus, or\n    # while a host element marked data-lucide-animated-host is hovered or\n    # focused (trigger: :host), or while a script sets data-animate=\"true\".\n    # Decorative: hidden from assistive technology, so the link or button\n    # around it carries the label.\n    #\n    # Adapted from lucide-animated/cloud-rain-wind (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_cloud_rain_wind(size: 16, trigger: :host) %> View radar\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_cloud_rain_wind\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-cloud-rain-wind\", \"The inline root holding the svg\"\n      part \"lucide-animated-cloud-rain-wind-line-1\", \"A slanted rain line, which fades to 20% and back in a loop, each one 0.2s after the last\"\n      part \"lucide-animated-cloud-rain-wind-line-2\", \"A slanted rain line, which fades to 20% and back in a loop, each one 0.2s after the last\"\n      part \"lucide-animated-cloud-rain-wind-line-3\", \"A slanted rain line, which fades to 20% and back in a loop, each one 0.2s after the last\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-cloud-rain-wind\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_cloud_rain_wind/preview.rb",
+      "target": "app/components/community/lucide_animated_cloud_rain_wind/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCloudRainWind\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_cloud_rain_wind/style.rb",
+      "target": "app/components/community/lucide_animated_cloud_rain_wind/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCloudRainWind\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_cloud_rain_wind(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's cloud-rain-wind (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-cloud-rain-wind-pulse {\n  0% { opacity: 1; }\n  50% { opacity: 0.2; }\n  100% { opacity: 1; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-cloud-rain-wind-line-1\"] {\n    animation: community-lucide-animated-cloud-rain-wind-pulse 1s cubic-bezier(0.42, 0, 0.58, 1) infinite both;\n  }\n  :is(\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-cloud-rain-wind-line-2\"] {\n    animation: community-lucide-animated-cloud-rain-wind-pulse 1s cubic-bezier(0.42, 0, 0.58, 1) 0.2s infinite both;\n  }\n  :is(\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-cloud-rain-wind\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-cloud-rain-wind\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-cloud-rain-wind-line-3\"] {\n    animation: community-lucide-animated-cloud-rain-wind-pulse 1s cubic-bezier(0.42, 0, 0.58, 1) 0.4s infinite both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "cloud-rain-wind",
+      "url": "https://lucide-animated.com/r/cloud-rain-wind.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "42af3cf09765"
+  }
+}

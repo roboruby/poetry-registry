@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-circle-gauge",
+  "type": "registry:component",
+  "title": "Circle gauge (animated)",
+  "description": "Lucide's circle-gauge icon whose dial turns while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_circle_gauge/component.html.erb",
+      "target": "app/components/community/lucide_animated_circle_gauge/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" data-slot=\"lucide-animated-circle-gauge-svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M15.6 2.7a10 10 0 1 0 5.7 5.7\" />\n    <circle cx=\"12\" cy=\"12\" r=\"2\" />\n    <path d=\"M13.4 10.6 19 5\" />\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_circle_gauge/component.rb",
+      "target": "app/components/community/lucide_animated_circle_gauge/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCircleGauge\n    # Lucide's circle-gauge icon whose dial turns while hovered. The server renders the icon at rest; hovered, the dial turns 72 degrees and holds there for as long as the hover lasts.\n    # The motion is CSS keyframes from this item's stylesheet and holds still\n    # under reduced motion.\n    #\n    # Adapted from lucide-animated/circle-gauge (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # icon with motion/react variants; here they are CSS keyframes and any\n    # spring is a linear() easing computed from the same stiffness and damping.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_circle_gauge %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_circle_gauge(size: 20, trigger: :host) %> Check speed\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_circle_gauge\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n          part \"lucide-animated-circle-gauge\", \"The inline root holding the icon\"\n          part \"lucide-animated-circle-gauge-svg\", \"The whole icon: turns 72 degrees and holds\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_circle_gauge/preview.rb",
+      "target": "app/components/community/lucide_animated_circle_gauge/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCircleGauge\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_circle_gauge/style.rb",
+      "target": "app/components/community/lucide_animated_circle_gauge/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCircleGauge\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_circle_gauge. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/circle-gauge (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-circle-gauge-turn {\n    from { rotate: 0deg; }\n    to { rotate: 72deg; }\n  }\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n      [data-slot=\"lucide-animated-circle-gauge\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-circle-gauge\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-circle-gauge\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-circle-gauge\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-circle-gauge-svg\"] {\n      /* rotate 0 to 72deg on the whole svg: spring stiffness 500, damping 25 (561ms), held. */\n      animation: community-lucide-animated-circle-gauge-turn 561ms linear(0.0, 0.111, 0.353, 0.618, 0.844, 1.001, 1.088, 1.119, 1.112, 1.086, 1.054, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1) both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "circle-gauge",
+      "url": "https://lucide-animated.com/r/circle-gauge.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "223bf0e52eb9"
+  }
+}
