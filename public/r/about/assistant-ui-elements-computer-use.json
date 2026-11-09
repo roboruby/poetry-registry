@@ -1,0 +1,79 @@
+{
+  "name": "assistant-ui-elements-computer-use",
+  "type": "registry:component",
+  "title": "Computer use",
+  "description": "The screen the agent is driving, with a cursor trail and what it is doing right now.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bcb0040005ae",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-computer-use",
+      "url": "https://r.assistant-ui.com/elements-computer-use.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-computer-use.webp",
+      "width": 1344,
+      "height": 1042
+    },
+    "demo": "<% bar = \"bg-foreground/[0.04] dark:bg-foreground/[0.06] rounded-md\" %>\n<% signup = [\n  { id: \"s1\", action: \"click\", target: \"Email\", x: 30, y: 28 },\n  { id: \"s2\", action: \"type\", target: \"ada@example.com\", x: 38, y: 30 },\n  { id: \"s3\", action: \"click\", target: \"Password\", x: 32, y: 52 },\n  { id: \"s4\", action: \"click\", target: \"Create account\", x: 50, y: 80 }\n] %>\n<% search = [\n  { id: \"q1\", action: \"click\", target: \"Search box\", x: 45, y: 35 },\n  { id: \"q2\", action: \"type\", target: \"poetry components\", x: 55, y: 36 }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_computer_use(url: \"https://app.example.com/signup\", steps: signup, active_index: 2) do %>\n    <div class=\"flex flex-col gap-2.5 px-5 py-4\">\n      <div class=\"bg-foreground/15 h-3 w-24 rounded-md\"></div>\n      <div class=\"<%= bar %> h-6 w-3/5\"></div>\n      <div class=\"<%= bar %> h-6 w-3/5\"></div>\n      <div class=\"bg-foreground/80 mt-1 h-7 w-2/5 self-center rounded-md\"></div>\n    </div>\n  <% end %>\n\n  <%= assistant_ui_elements_computer_use(url: \"https://search.example.com\", steps: search, active_index: 0) do %>\n    <div class=\"flex flex-col items-center gap-3 px-5 py-5\">\n      <div class=\"bg-foreground/15 h-3 w-20 rounded-md\"></div>\n      <div class=\"<%= bar %> h-7 w-3/4 rounded-full\"></div>\n      <div class=\"flex w-3/4 flex-col gap-1.5\">\n        <div class=\"<%= bar %> h-2 w-full\"></div>\n        <div class=\"<%= bar %> h-2 w-2/3\"></div>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_computer_use",
+      "options": [
+        {
+          "name": "active_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The step the cursor is on; clamped to the steps."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": "dynamic",
+          "description": "The agent's steps: {id:, action:, target:, x:, y:}, x and y in percent."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "The address shown in the window bar."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is an array of {id:, action:, target:, x:, y:} with x and y as percentages of the screen; the block is the screen.",
+        "The server sets active_index:; morph the component to move the cursor. An out of range index is clamped."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_computer_use/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_computer_use/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_computer_use/component.rb",
+      "target": "app/components/community/assistant_ui_elements_computer_use/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_computer_use/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_computer_use/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_computer_use/style.rb",
+      "target": "app/components/community/assistant_ui_elements_computer_use/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_computer_use(url: \"https://app.example.com/signup\", steps: steps, active_index: 2) { the screen } where a step is {id:, action:, target:, x:, y:} with x and y as percentages of the screen area. The block is the screen itself (the page the agent sees, drawn or an image); the cursor sits at the active step and the last three steps trail behind it as fading dots. The footer shows the action, its target and the step count. The server sets active_index; a Turbo morph to a new index glides the cursor, since it eases left and top over 500 ms. An out of range index is clamped to the steps."
+}

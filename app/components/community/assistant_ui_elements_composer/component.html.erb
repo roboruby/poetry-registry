@@ -1,0 +1,148 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= form_with(url: url, method: :post, class: css(:form), data: { composer_form: true }) do %>
+    <%= element_tag(:button, "", type: "submit", class: css(:default_submit), tabindex: "-1", "aria-hidden": "true") %>
+    <% if model_list.any? %>
+      <%= hidden_field_tag("model", chosen_model, id: nil, "data-composer-model-input": true) %>
+    <% end %>
+    <% if command_list.any? %>
+      <%- matches = slash_matches -%>
+      <%= element_tag(:div, **menu_attributes(:slash, matches.any?, label: "Commands")) do %>
+        <% command_list.each do |command| %>
+          <%- active = matches.first.equal?(command) -%>
+          <%= element_tag(:button, **item_attributes(active, "data-name": command[:name].to_s, hidden: !matches.include?(command))) do %>
+            <%= icon(command[:icon].presence || :terminal, css(:command_icon)) %>
+            <span class="<%= css(:command_name) %>">/<%= command[:name] %></span>
+            <span class="<%= css(:command_description) %>"><%= command[:description] %></span>
+            <%= element_tag(:kbd, "↵", class: css(:kbd), hidden: !active, "data-composer-kbd": true) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if person_list.any? %>
+      <%- matches = mention_matches -%>
+      <%= element_tag(:div, **menu_attributes(:mention, matches.any?, label: "People")) do %>
+        <% person_list.each do |person| %>
+          <%= element_tag(:button, **item_attributes(matches.first.equal?(person), "data-name": person[:name].to_s, hidden: !matches.include?(person))) do %>
+            <span class="<%= css(:avatar) %>"><%= person[:name].to_s[0] %></span>
+            <span class="<%= css(:person_name) %>"><%= person[:name] %></span>
+            <span class="<%= css(:mono) %>"><%= person[:role] %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:bar)) do %>
+      <% if attachment_list.any? %>
+        <%= element_tag(:div, **element_attributes(:attachments)) do %>
+          <% attachment_list.each do |attachment| %>
+            <%- state = attachment[:state].to_s -%>
+            <%= element_tag(:div, **element_attributes(:attachment, { "data-state" => state })) do %>
+              <span class="<%= css(:attachment_icon) %>"><%= icon(attachment_icon(attachment)) %></span>
+              <span class="<%= css(:attachment_text) %>">
+                <span class="<%= css(:attachment_name) %>"><%= attachment[:name] %></span>
+                <span class="<%= css(state == "error" ? :attachment_meta_error : :attachment_meta) %>"><%= attachment[:meta] %></span>
+              </span>
+              <span class="<%= css(:attachment_end) %>">
+                <% if state == "uploading" %>
+                  <%= icon(:"loader-circle", css(:spinner)) %>
+                <% elsif state == "done" && remove_url.present? %>
+                  <%= element_tag(:button, **remove_attributes(attachment)) do %><%= icon(:x) %><% end %>
+                <% elsif state == "done" %>
+                  <%= icon(:check, css(:done)) %>
+                <% end %>
+              </span>
+              <% if state == "uploading" %>
+                <%= element_tag(:span, "", class: css(:progress), style: progress_style(attachment), "aria-hidden": "true") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if voice? %>
+        <%= hidden_field_tag(name, text, id: nil) %>
+        <%= element_tag(:div, **element_attributes(:voice, recording? ? { "data-recording" => "" } : {})) do %>
+          <% if recording? %>
+            <%= element_tag(:span, "", class: css(:voice_dot), "aria-hidden": "true") %>
+          <% end %>
+          <%= element_tag(:div, class: css(:voice_bars), "aria-hidden": "true") do %><% BARS.each do |bar| %><%= element_tag(:span, "", class: class_names(css(:voice_bar), css(recording? ? :voice_bar_live : :voice_bar_flat)), style: "height: #{bar_height(bar)}px") %><% end %><% end %>
+          <% if recording? %>
+            <span class="<%= css(:mono) %>"><%= clock %></span>
+          <% else %>
+            <%= render Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: "Transcribing", class: css(:voice_label)) %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= element_tag(:input, **element_attributes(:input, { "type" => "text", "name" => name, "value" => text, "placeholder" => placeholder, "autocomplete" => "off",
+                                                                     "aria-label" => placeholder, "data-composer-input" => true })) %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:toolbar)) do %>
+        <div class="<%= css(:actions) %>">
+          <%= element_tag(:button, **attach_attributes) do %><%= icon(:plus) %><% end %>
+          <% if model_list.any? %>
+            <div class="<%= css(:model) %>">
+              <%= element_tag(:div, **menu_attributes(:model, false, label: "Models")) do %>
+                <% model_list.each do |entry| %>
+                  <%- selected = entry[:name].to_s == chosen_model -%>
+                  <%= element_tag(:button, **item_attributes(selected, "data-name": entry[:name].to_s, "aria-pressed": selected.to_s)) do %>
+                    <span class="<%= css(:model_name) %>"><%= entry[:name] %></span>
+                    <span class="<%= css(:mono) %>"><%= entry[:meta] %></span>
+                    <span class="<%= css(:check_slot) %>"><%= icon(:check, css(:check), hidden: !selected, "data-composer-check": true) %></span>
+                  <% end %>
+                <% end %>
+              <% end %>
+              <%= element_tag(:button, type: "button", "aria-expanded": "false", "aria-controls": menu_id(:model), "aria-haspopup": "true", **element_attributes(:model_trigger)) do %>
+                <span data-composer-model-label><%= chosen_model %></span>
+                <%= icon(:"chevron-down", css(:chevron)) %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <div class="<%= css(:actions) %>">
+          <% if usage %>
+            <%= element_tag(:div, **element_attributes(:context)) do %>
+              <%= element_tag(:div, **element_attributes(:context_panel)) do %>
+                <div class="<%= css(:context_head) %>">
+                  <p class="<%= css(:context_title) %>">Context</p>
+                  <p class="<%= css(warn? ? :context_percent_warn : :context_percent) %>"><%= percent %>%</p>
+                </div>
+                <div class="<%= css(:context_track) %>">
+                  <% SEGMENTS.each do |(_, key)| %>
+                    <%= element_tag(:span, "", class: class_names(css(:context_segment), css(:"segment_#{key}")), style: segment_style(key)) %>
+                  <% end %>
+                </div>
+                <div class="<%= css(:context_rows) %>">
+                  <% SEGMENTS.each do |(label, key)| %>
+                    <div class="<%= css(:context_row) %>">
+                      <%= element_tag(:span, "", class: class_names(css(:context_dot), css(:"segment_#{key}")), "aria-hidden": "true") %>
+                      <span class="<%= css(:context_label) %>"><%= label %></span>
+                      <span class="<%= css(:mono) %>"><%= number(usage_data[key]) %>k</span>
+                    </div>
+                  <% end %>
+                </div>
+                <div class="<%= css(:context_rule) %>"></div>
+                <div class="<%= css(:context_total) %>">
+                  <span>Total</span>
+                  <span class="<%= css(:mono) %>"><%= number(used) %>k / <%= number(total) %>k</span>
+                </div>
+              <% end %>
+              <%= element_tag(:button, type: "button", "aria-label": "Context usage", class: css(warn? ? :context_button_warn : :context_button)) do %>
+                <svg viewBox="0 0 16 16" class="<%= css(:ring) %>" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6" fill="none" stroke-width="2.5" class="<%= css(:ring_track) %>"></circle>
+                  <%= tag.circle(cx: 8, cy: 8, r: 6, fill: "none", "stroke-width": 2.5, "stroke-linecap": "round", class: css(:ring_fill),
+                                 "stroke-dasharray": CIRCUMFERENCE.round(3), "stroke-dashoffset": ring_offset) %>
+                </svg>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:button, **element_attributes(:voice_button, { "type" => "button", "class" => css(recording? ? :voice_button_ink : :voice_button_ghost),
+                                                                       "aria-label" => recording? ? "Stop recording" : "Start voice input" })) do %>
+            <% if recording? %><%= icon(:square, css(:voice_stop_icon)) %><% else %><%= icon(:mic, css(:mic_icon)) %><% end %>
+          <% end %>
+          <%= element_tag(:button, **send_attributes) do %>
+            <%= icon(:"arrow-up", class_names(css(:send_arrow), css(streaming ? :swap_out : :swap_in)), "data-composer-swap": "send") %>
+            <%= icon(:square, class_names(css(:send_square), css(streaming ? :swap_in : :swap_out)), "data-composer-swap": "stop") %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

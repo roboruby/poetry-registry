@@ -1,0 +1,27 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:span, run_cost, class: css(:run), data: { slot: "assistant-ui-elements-cost-meter-run" }) %>
+    <%= element_tag(:span, "this run", class: css(:label)) %>
+    <%= element_tag(:span, "#{session_cost} session", class: css(:session), data: { slot: "assistant-ui-elements-cost-meter-session" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:bar), data: { slot: "assistant-ui-elements-cost-meter-bar" }) do %>
+    <% segments.each do |line, width, i| %>
+      <%= element_tag(:span, "", role: "meter", "aria-label": "#{line[:model]} cost share", "aria-valuemin": 0, "aria-valuemax": 100,
+            "aria-valuenow": RANGE.announced(width), class: class_names(css(:segment), segment_color(i)),
+            style: "width: #{width}%", data: { slot: "assistant-ui-elements-cost-meter-segment" }) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:lines)) do %>
+    <% rows.each do |line| %>
+      <%= element_tag(:div, class: css(:line), data: { slot: "assistant-ui-elements-cost-meter-line" }) do %>
+        <%= element_tag(:span, line[:model], class: css(:model)) %>
+        <%= element_tag(:span, class: css(:figures)) do %>
+          <%= element_tag(:span, tokens_text(line), class: css(:tokens), data: { slot: "assistant-ui-elements-cost-meter-tokens" }) %>
+          <%= element_tag(:span, line[:cost], class: css(:cost), data: { slot: "assistant-ui-elements-cost-meter-cost" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

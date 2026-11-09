@@ -1,0 +1,26 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <span class="<%= css(:title) %>">Context</span>
+    <%= content_tag(:span, "#{fmt(used)} / #{fmt(limit)}", class: css(:total), data: { slot: "assistant-ui-elements-context-breakdown-total", pressure: ("high" if pressure > 0.85) }) %>
+  </div>
+  <div data-slot="assistant-ui-elements-context-breakdown-bar" class="<%= css(:bar) %>">
+    <% rows.each do |row| %>
+      <% next if row[:announced].zero? %>
+      <%= element_tag(:span, "", "data-slot": "assistant-ui-elements-context-breakdown-segment", role: "meter", "aria-label": "#{row[:label]} context usage", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": row[:announced], "aria-valuetext": "#{fmt(row[:tokens])} of #{fmt(limit)}", class: "#{css(:segment)} #{row[:tint]}", style: "width: #{row[:width]}%") %>
+    <% end %>
+  </div>
+  <div class="<%= css(:rows) %>">
+    <% rows.each do |row| %>
+      <div data-slot="assistant-ui-elements-context-breakdown-row" class="<%= css(:row) %>">
+        <span aria-hidden="true" class="<%= css(:dot) %> <%= row[:tint] %>"></span>
+        <span class="<%= css(:label) %>"><%= row[:label] %></span>
+        <span class="<%= css(:count) %>"><%= fmt(row[:tokens]) %></span>
+      </div>
+    <% end %>
+    <div data-slot="assistant-ui-elements-context-breakdown-headroom" class="<%= css(:row) %>">
+      <span aria-hidden="true" class="<%= css(:headroom_dot) %>"></span>
+      <span class="<%= css(:muted_label) %>">Headroom</span>
+      <span class="<%= css(:count) %>"><%= fmt(headroom) %></span>
+    </div>
+  </div>
+<% end %>

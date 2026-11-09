@@ -1,0 +1,27 @@
+<%= element_tag(:div, **root_tag_attributes) do %>
+  <%= element_tag(:div, class: css(:column)) do %>
+    <%= form_with(url: url.presence || "#", method: :get, class: css(:pill)) do %>
+      <%= helpers.poetry_icon(name: :search, class: css(:icon)) %>
+      <%= element_tag(:input, "", type: "text", name: "q", value: query, placeholder: "Find in conversation",
+                      "aria-label": "Find in conversation", autocomplete: "off", class: css(:input),
+                      data: { slot: "#{SLOT}-input" }) %>
+      <%= element_tag(:span, count_text, class: css(:count), data: { slot: "#{SLOT}-count" }) %>
+      <% if rows.any? %>
+        <%= step_button(-1, "Previous match", :"chevron-up") %>
+        <%= step_button(1, "Next match", :"chevron-down") %>
+      <% end %>
+    <% end %>
+    <% rows.each_with_index do |hit, i| %>
+      <%= element_tag(:div, class: css(:snippet),
+                      data: { slot: "#{SLOT}-snippet", hit_id: hit[:id], active: (i == index).to_s }) do %>
+        <span class="<%= css(:muted) %>"><%= hit[:before] %></span><%= element_tag(:span, hit[:match], class: css(:match), data: { slot: "#{SLOT}-match" }) %><span class="<%= css(:muted) %>"><%= hit[:after] %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, class: css(:rail), data: { slot: "#{SLOT}-rail" }) do %>
+    <% rows.each_with_index do |hit, i| %>
+      <%= element_tag(:span, "", "aria-hidden": "true", class: css(:tick), style: "top: #{tick_position(hit)}%",
+                      data: { slot: "#{SLOT}-tick", active: (i == index).to_s }) %>
+    <% end %>
+  <% end %>
+<% end %>

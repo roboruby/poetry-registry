@@ -1,0 +1,157 @@
+{
+  "name": "assistant-ui-elements-composer",
+  "type": "registry:component",
+  "title": "Composer",
+  "description": "The unified chat input, with attachment chips, slash commands, @mentions, a model menu, voice and a context ring in one surface.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b8b89a888b1b",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-composer",
+      "url": "https://r.assistant-ui.com/elements-composer.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-composer.webp",
+      "width": 1344,
+      "height": 1646
+    },
+    "demo": "<%\n  commands = [\n    { name: \"summarize\", description: \"Condense the thread so far\", icon: \"list\" },\n    { name: \"translate\", description: \"Into another language\", icon: \"languages\" },\n    { name: \"explain\", description: \"Walk through the reasoning\", icon: \"lightbulb\" },\n    { name: \"plan\", description: \"Break the work into steps\", icon: \"list-checks\" },\n    { name: \"search\", description: \"Look it up on the web\", icon: \"search\" }\n  ]\n  people = [\n    { name: \"Ada\", role: \"agent\" }, { name: \"Grace\", role: \"human\" },\n    { name: \"Linus\", role: \"agent\" }, { name: \"Margaret\", role: \"human\" }\n  ]\n  models = [ { name: \"Opus 4.5\", meta: \"200k\" }, { name: \"Sonnet 4.5\", meta: \"1M\" }, { name: \"Haiku 4.5\", meta: \"200k\" } ]\n  attachments = [\n    { name: \"roadmap-q3.png\", meta: \"Uploading\", state: \"uploading\", progress: 40, kind: \"image\" },\n    { name: \"notes.md\", meta: \"4 KB\", state: \"done\", kind: \"text\" },\n    { name: \"export.zip\", meta: \"Too large\", state: \"error\", kind: \"archive\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-lg flex-col gap-16 pt-56\">\n  <%= assistant_ui_elements_composer(url: \"/runs/1/messages\", attachments: attachments, commands: commands, people: people,\n        models: models, usage: { system: 4, tools: 18, messages: 96, total: 200 },\n        attach_url: \"/runs/1/attachments\", remove_url: \"/runs/1/attachments/remove\", stop_url: \"/runs/1/stop\") %>\n  <%= assistant_ui_elements_composer(url: \"/runs/1/messages\", value: \"Draft release notes from the merged pull requests\",\n        commands: commands, people: people, models: models, model: \"Sonnet 4.5\", streaming: true,\n        usage: { system: 4, tools: 30, messages: 150, total: 200 },\n        attach_url: \"/runs/1/attachments\", stop_url: \"/runs/1/stop\") %>\n  <%= assistant_ui_elements_composer(url: \"/runs/1/messages\", voice: \"recording\", seconds: 7, models: models,\n        usage: { system: 4, tools: 18, messages: 40, total: 200 }, attach_url: \"/runs/1/attachments\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_composer",
+      "options": [
+        {
+          "name": "attach_url",
+          "type": "string",
+          "description": "Where the attach button posts; disabled without it."
+        },
+        {
+          "name": "attachments",
+          "type": null,
+          "default": [],
+          "description": "Chips: {name:, meta:, state:, progress:, kind:}."
+        },
+        {
+          "name": "commands",
+          "type": null,
+          "default": [],
+          "description": "Slash commands: {name:, description:, icon:}."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "description": "The chosen model's name; the first model when absent."
+        },
+        {
+          "name": "models",
+          "type": null,
+          "default": [],
+          "description": "Models for the model menu: {name:, meta:}."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "message",
+          "description": "The field's name."
+        },
+        {
+          "name": "people",
+          "type": null,
+          "default": [],
+          "description": "Mentionable people: {name:, role:}."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": "Ask anything",
+          "description": "The field's placeholder."
+        },
+        {
+          "name": "remove_url",
+          "type": "string",
+          "description": "Where a done chip's remove button posts its name (param attachment)."
+        },
+        {
+          "name": "seconds",
+          "type": "integer",
+          "default": 0,
+          "description": "Seconds recorded, shown as 0:SS and driving the bars."
+        },
+        {
+          "name": "stop_url",
+          "type": "string",
+          "description": "Where the stop button posts while streaming."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "A reply is streaming: send becomes stop."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "Where the form posts the message (and the model)."
+        },
+        {
+          "name": "usage",
+          "type": null,
+          "description": "Context usage {system:, tools:, messages:, total:} in thousands."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": "",
+          "description": "The field's text."
+        },
+        {
+          "name": "voice",
+          "type": "string",
+          "description": "nil, \"recording\" or \"transcribing\"."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "attachments: are {name:, meta:, state: \"uploading\"|\"done\"|\"error\", progress:, kind: \"image\"|\"text\"|\"archive\"}.",
+        "commands: are {name:, description:, icon:} (a lucide name), people: {name:, role: \"agent\"|\"human\"}, models: {name:, meta:}.",
+        "usage: is {system:, tools:, messages:, total:} in thousands; voice: is nil, \"recording\" or \"transcribing\" with seconds:.",
+        "Every action is a URL in the one form: url: (send), attach_url:, remove_url: (param attachment), stop_url: (while streaming)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_composer/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_composer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_composer/component.rb",
+      "target": "app/components/community/assistant_ui_elements_composer/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_composer/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_composer/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_composer/style.rb",
+      "target": "app/components/community/assistant_ui_elements_composer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_composer_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_composer_controller.js"
+    }
+  ],
+  "docs": "Render `assistant_ui_elements_composer(url: messages_path)` and pass what the composer offers: attachments: ({name:, meta:, state: \"uploading\" | \"done\" | \"error\", progress:, kind: \"image\" | \"text\" | \"archive\"}), commands: ({name:, description:, icon:} with a lucide icon name), people: ({name:, role: \"agent\" | \"human\"}), models: ({name:, meta:}) with model: the chosen name, usage: ({system:, tools:, messages:, total:} in thousands), voice: (nil, \"recording\" or \"transcribing\") with seconds:, and streaming:. One form posts the field (name:, \"message\") and a hidden \"model\" input to url:; attach_url:, remove_url: (the chip's name as \"attachment\") and stop_url: (while streaming) are buttons in that form. Re-render the composer through a Turbo Stream as uploads progress or a run streams. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_composer_controller.js (community--assistant-ui-elements-composer); poetry:add adds it to config/controllers_manifest.json. It filters the slash and mention menus as you type, keeps menus inside the composer, and dispatches community--assistant-ui-elements-composer:voice when the voice button is pressed."
+}

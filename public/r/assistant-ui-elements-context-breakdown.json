@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-context-breakdown",
+  "type": "registry:component",
+  "title": "Context breakdown",
+  "description": "A meter of how a model's context window is spent, a stacked bar by segment with a legend and the headroom left.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_context_breakdown/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_context_breakdown/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"<%= css(:header) %>\">\n    <span class=\"<%= css(:title) %>\">Context</span>\n    <%= content_tag(:span, \"#{fmt(used)} / #{fmt(limit)}\", class: css(:total), data: { slot: \"assistant-ui-elements-context-breakdown-total\", pressure: (\"high\" if pressure > 0.85) }) %>\n  </div>\n  <div data-slot=\"assistant-ui-elements-context-breakdown-bar\" class=\"<%= css(:bar) %>\">\n    <% rows.each do |row| %>\n      <% next if row[:announced].zero? %>\n      <%= element_tag(:span, \"\", \"data-slot\": \"assistant-ui-elements-context-breakdown-segment\", role: \"meter\", \"aria-label\": \"#{row[:label]} context usage\", \"aria-valuemin\": 0, \"aria-valuemax\": 100, \"aria-valuenow\": row[:announced], \"aria-valuetext\": \"#{fmt(row[:tokens])} of #{fmt(limit)}\", class: \"#{css(:segment)} #{row[:tint]}\", style: \"width: #{row[:width]}%\") %>\n    <% end %>\n  </div>\n  <div class=\"<%= css(:rows) %>\">\n    <% rows.each do |row| %>\n      <div data-slot=\"assistant-ui-elements-context-breakdown-row\" class=\"<%= css(:row) %>\">\n        <span aria-hidden=\"true\" class=\"<%= css(:dot) %> <%= row[:tint] %>\"></span>\n        <span class=\"<%= css(:label) %>\"><%= row[:label] %></span>\n        <span class=\"<%= css(:count) %>\"><%= fmt(row[:tokens]) %></span>\n      </div>\n    <% end %>\n    <div data-slot=\"assistant-ui-elements-context-breakdown-headroom\" class=\"<%= css(:row) %>\">\n      <span aria-hidden=\"true\" class=\"<%= css(:headroom_dot) %>\"></span>\n      <span class=\"<%= css(:muted_label) %>\">Headroom</span>\n      <span class=\"<%= css(:count) %>\"><%= fmt(headroom) %></span>\n    </div>\n  </div>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_context_breakdown/component.rb",
+      "target": "app/components/community/assistant_ui_elements_context_breakdown/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsContextBreakdown\n    # How a model's context window is spent: a header with used / limit, a\n    # stacked bar with one meter per segment, a legend row per segment and\n    # the headroom left.\n    #\n    # Adapted from assistant-ui elements-context-breakdown (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_context_breakdown(segments: [{ label: \"System\", tokens: 3200 }], limit: 200_000) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_context_breakdown\n\n      Range = Community::AssistantUiElementsRangeHelper\n\n      AGENT_RULES = [\n        \"segments: is an array of { label:, tokens:, tint: nil }; tint is a background class, nil takes bg-chart-1 to bg-chart-5 by position.\",\n        \"limit: is the window size in tokens; the total warns above 85 percent.\"\n      ].freeze\n\n      option :segments, ActiveModel::Type::Value.new, default: [].freeze, doc: \"Segments: an array of { label:, tokens:, tint: nil } hashes.\"\n      option :limit, :integer, default: 0, doc: \"The context window size, in tokens.\"\n\n      part \"assistant-ui-elements-context-breakdown\", \"The card\"\n      part \"assistant-ui-elements-context-breakdown-total\", \"The used / limit figure\",\n           states: { \"data-pressure\" => { condition: \"used above 85 percent of the limit\", values: %w[high] } }\n      part \"assistant-ui-elements-context-breakdown-bar\", \"The stacked bar\"\n      part \"assistant-ui-elements-context-breakdown-segment\", \"One segment's meter in the bar\"\n      part \"assistant-ui-elements-context-breakdown-row\", \"One legend row\"\n      part \"assistant-ui-elements-context-breakdown-headroom\", \"The headroom legend row\"\n\n      private\n\n      def rows\n        @rows ||= segments.each_with_index.map do |segment, index|\n          segment = segment.to_h.symbolize_keys\n          tokens = segment[:tokens].to_i\n          width = Range.pct(tokens, limit)\n          {\n            label: segment[:label].to_s,\n            tokens:,\n            width:,\n            announced: Range.announced(width),\n            tint: segment[:tint].presence || Style::TINTS[index % Style::TINTS.size]\n          }\n        end\n      end\n\n      def used = rows.sum { it[:tokens] }\n\n      def pressure = limit.zero? ? 0 : used.fdiv(limit)\n\n      def headroom = [ 0, limit - used ].max\n\n      def fmt(number) = helpers.number_with_delimiter(number, delimiter: \",\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_context_breakdown/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_context_breakdown/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsContextBreakdown\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          segments: [\n            { label: \"System\", tokens: 3_200 },\n            { label: \"Tools\", tokens: 12_400 },\n            { label: \"Messages\", tokens: 48_900 },\n            { label: \"Files\", tokens: 20_100 }\n          ],\n          limit: 200_000\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_context_breakdown/style.rb",
+      "target": "app/components/community/assistant_ui_elements_context_breakdown/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsContextBreakdown\n    # Style dictionary: the paper card, the stacked bar and the legend rows.\n    class Style < Poetry::Core::Style\n      base \"#{Community::AssistantUiElementsSurfacesHelper::PAPER} flex w-full max-w-sm flex-col gap-3 rounded-2xl p-4\"\n\n      # Default tints by position, written whole so Tailwind builds them.\n      TINTS = %w[bg-chart-1 bg-chart-2 bg-chart-3 bg-chart-4 bg-chart-5].freeze\n\n      element :header, \"flex items-baseline justify-between\"\n      element :title, \"text-[13.5px] font-medium\"\n      element :total, \"#{Community::AssistantUiElementsSurfacesHelper::MONO} tabular-nums text-muted-foreground data-[pressure=high]:text-warning\"\n      element :bar, \"bg-foreground/[0.06] inset-ring-border flex h-2 w-full overflow-hidden rounded-full inset-ring forced-colors:border\"\n      element :segment, \"h-full transition-[width] duration-500 ease-out forced-color-adjust-none motion-reduce:transition-none\"\n      element :rows, \"flex flex-col gap-1.5\"\n      element :row, \"flex items-center gap-2\"\n      element :dot, \"size-2 shrink-0 rounded-full forced-color-adjust-none\"\n      element :headroom_dot, \"bg-foreground/[0.08] inset-ring-border size-2 shrink-0 rounded-full inset-ring forced-colors:border\"\n      element :label, \"min-w-0 flex-1 truncate text-[13px] text-foreground/70\"\n      element :muted_label, \"min-w-0 flex-1 truncate text-[13px] text-muted-foreground\"\n      element :count, \"#{Community::AssistantUiElementsSurfacesHelper::MONO} shrink-0 tabular-nums text-muted-foreground\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass segments: as an array of { label:, tokens:, tint: nil } and limit: as the window size. tint is a background class; when nil the segments take bg-chart-1 to bg-chart-5 by position. The total turns warning-coloured above 85 percent of the limit. Renders on the server, no JavaScript.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-context-breakdown",
+      "url": "https://r.assistant-ui.com/elements-context-breakdown.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "dbb9a9fd5fa7"
+  }
+}

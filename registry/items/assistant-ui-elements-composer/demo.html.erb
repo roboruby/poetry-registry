@@ -1,0 +1,30 @@
+<%
+  commands = [
+    { name: "summarize", description: "Condense the thread so far", icon: "list" },
+    { name: "translate", description: "Into another language", icon: "languages" },
+    { name: "explain", description: "Walk through the reasoning", icon: "lightbulb" },
+    { name: "plan", description: "Break the work into steps", icon: "list-checks" },
+    { name: "search", description: "Look it up on the web", icon: "search" }
+  ]
+  people = [
+    { name: "Ada", role: "agent" }, { name: "Grace", role: "human" },
+    { name: "Linus", role: "agent" }, { name: "Margaret", role: "human" }
+  ]
+  models = [ { name: "Opus 4.5", meta: "200k" }, { name: "Sonnet 4.5", meta: "1M" }, { name: "Haiku 4.5", meta: "200k" } ]
+  attachments = [
+    { name: "roadmap-q3.png", meta: "Uploading", state: "uploading", progress: 40, kind: "image" },
+    { name: "notes.md", meta: "4 KB", state: "done", kind: "text" },
+    { name: "export.zip", meta: "Too large", state: "error", kind: "archive" }
+  ]
+%>
+<div class="flex w-full min-w-0 max-w-lg flex-col gap-16 pt-56">
+  <%= assistant_ui_elements_composer(url: "/runs/1/messages", attachments: attachments, commands: commands, people: people,
+        models: models, usage: { system: 4, tools: 18, messages: 96, total: 200 },
+        attach_url: "/runs/1/attachments", remove_url: "/runs/1/attachments/remove", stop_url: "/runs/1/stop") %>
+  <%= assistant_ui_elements_composer(url: "/runs/1/messages", value: "Draft release notes from the merged pull requests",
+        commands: commands, people: people, models: models, model: "Sonnet 4.5", streaming: true,
+        usage: { system: 4, tools: 30, messages: 150, total: 200 },
+        attach_url: "/runs/1/attachments", stop_url: "/runs/1/stop") %>
+  <%= assistant_ui_elements_composer(url: "/runs/1/messages", voice: "recording", seconds: 7, models: models,
+        usage: { system: 4, tools: 18, messages: 40, total: 200 }, attach_url: "/runs/1/attachments") %>
+</div>

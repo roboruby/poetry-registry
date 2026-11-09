@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-connection-state",
+  "type": "registry:component",
+  "title": "Connection state",
+  "description": "A small pill that says the stream dropped, is reconnecting or was picked back up, with a Reconnect button.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0dc5cda8d956",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-connection-state",
+      "url": "https://r.assistant-ui.com/elements-connection-state.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-connection-state.webp",
+      "width": 1344,
+      "height": 488
+    },
+    "demo": "<div class=\"w-full min-w-0 flex flex-col items-start gap-3\">\n  <%= assistant_ui_elements_connection_state(phase: \"dropped\", retry_url: \"/runs/1/reconnect\") %>\n  <%= assistant_ui_elements_connection_state(phase: \"reconnecting\", attempt: 3) %>\n  <%= assistant_ui_elements_connection_state(phase: \"resumed\", resumed_tokens: 412) %>\n  <p class=\"text-xs text-muted-foreground\">Online renders nothing:</p>\n  <%= assistant_ui_elements_connection_state(phase: \"online\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_connection_state",
+      "options": [
+        {
+          "name": "attempt",
+          "type": "integer",
+          "description": "Reconnecting: the attempt number."
+        },
+        {
+          "name": "phase",
+          "type": "string",
+          "required": true,
+          "description": "online, dropped, reconnecting or resumed."
+        },
+        {
+          "name": "resumed_tokens",
+          "type": "integer",
+          "description": "Resumed: how many tokens arrived after the gap."
+        },
+        {
+          "name": "retry_url",
+          "type": "string",
+          "description": "Dropped: the URL the Reconnect form posts to; without it the button is disabled."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "phase: is a plain string: online (renders nothing), dropped, reconnecting or resumed; it lands on data-phase.",
+        "Reconnect is a form_with to retry_url:; with no retry_url the button renders disabled.",
+        "attempt: shows in the reconnecting phase and resumed_tokens: in the resumed phase, only when given."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_connection_state/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_connection_state/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_connection_state/component.rb",
+      "target": "app/components/community/assistant_ui_elements_connection_state/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_connection_state/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_connection_state/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_connection_state/style.rb",
+      "target": "app/components/community/assistant_ui_elements_connection_state/style.rb"
+    }
+  ],
+  "docs": "Pass phase: (\"online\" renders nothing, \"dropped\", \"reconnecting\" or \"resumed\"), plus attempt: for reconnecting and resumed_tokens: for resumed. Reconnect is a form posting to retry_url:; without one the button is disabled. The host owns the phase: send a fresh pill through a Turbo Stream and it fades in again (reduced motion keeps it still)."
+}

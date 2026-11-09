@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if dropped? %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :"cloud-off", class: class_names(css(:icon), css(:warn)), "aria-hidden": "true", data: { slot: "assistant-ui-elements-connection-state-icon" }) %>
+    <%= element_tag(:span, "Connection lost. The run kept going on the server.", class: css(:label), data: { slot: "assistant-ui-elements-connection-state-label" }) %>
+    <% if retry_url.present? %>
+      <%= form_with url: retry_url, method: :post, class: css(:form) do %>
+        <%= button_tag("Reconnect", type: :submit, class: css(:retry), data: { slot: "assistant-ui-elements-connection-state-retry" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag("Reconnect", type: :button, disabled: true, class: css(:retry), data: { slot: "assistant-ui-elements-connection-state-retry" }) %>
+    <% end %>
+  <% elsif reconnecting? %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :"loader-2", class: class_names(css(:icon), css(:spin)), "aria-hidden": "true", data: { slot: "assistant-ui-elements-connection-state-icon" }) %>
+    <%= element_tag(:span, "Reconnecting", class: css(:label), data: { slot: "assistant-ui-elements-connection-state-label" }) %>
+    <% if attempt.present? %>
+      <%= element_tag(:span, "attempt #{attempt}", class: class_names(mono_class, css(:meta)), data: { slot: "assistant-ui-elements-connection-state-meta" }) %>
+    <% end %>
+  <% elsif resumed? %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :check, class: class_names(css(:icon), css(:ok)), "aria-hidden": "true", data: { slot: "assistant-ui-elements-connection-state-icon" }) %>
+    <%= element_tag(:span, "Picked the stream back up.", class: css(:label), data: { slot: "assistant-ui-elements-connection-state-label" }) %>
+    <% if resumed_tokens.present? %>
+      <%= element_tag(:span, "+#{resumed_tokens} tokens", class: class_names(mono_class, css(:meta)), data: { slot: "assistant-ui-elements-connection-state-meta" }) %>
+    <% end %>
+  <% end %>
+<% end %>

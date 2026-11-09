@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:row) %>">
+    <% option_list.each do |option| %>
+      <% recommended = option[:id] == recommended_id.to_s %>
+      <%= element_tag(:div, data: { slot: "assistant-ui-elements-comparison-card-option", recommended: (recommended ? "true" : nil) },
+            class: css(recommended ? :option_pick : :option)) do %>
+        <div class="<%= css(:titles) %>">
+          <span class="<%= css(:title_row) %>">
+            <span class="<%= css(:name) %>"><%= option[:name] %></span>
+            <% if recommended %>
+              <span data-slot="assistant-ui-elements-comparison-card-pick" class="<%= css(:pick) %>">pick</span>
+            <% end %>
+          </span>
+          <span class="<%= css(:headline) %>"><%= option[:headline] %></span>
+        </div>
+        <div class="<%= css(:traits) %>">
+          <% Array(trait_labels).each_with_index do |label, i| %>
+            <% trait = option[:traits][i] %>
+            <% absent = trait.blank? %>
+            <%= element_tag(:span, data: { slot: "assistant-ui-elements-comparison-card-trait", absent: (absent ? "true" : nil) }, class: css(:trait)) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: (absent ? :minus : :check), class: "size-3 shrink-0 #{absent ? 'text-muted-foreground' : 'text-success'}") %>
+              <span class="<%= css(absent ? :trait_text_absent : :trait_text) %>"><%= absent ? label : trait %></span>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+  <p data-slot="assistant-ui-elements-comparison-card-reason" class="<%= css(:reason) %>"><%= reason %></p>
+<% end %>

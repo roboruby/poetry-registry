@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-elements-command-palette",
+  "type": "registry:component",
+  "title": "Command palette",
+  "description": "Everything the app can do, one keystroke away and grouped by where it acts, a search input over grouped commands with their shortcut keys.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "command"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d11e5ed44a1a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-command-palette",
+      "url": "https://r.assistant-ui.com/elements-command-palette.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-command-palette.webp",
+      "width": 1344,
+      "height": 1054
+    },
+    "demo": "<% commands = [\n  { id: \"search\", label: \"Search threads\", group: \"Navigation\", keys: [ \"⌘\", \"K\" ] },\n  { id: \"settings\", label: \"Open settings\", group: \"Navigation\", keys: [ \"⌘\", \",\" ] },\n  { id: \"history\", label: \"Go to history\", group: \"Navigation\", keys: [ \"⌘\", \"H\" ] },\n  { id: \"new-thread\", label: \"New thread\", group: \"Thread\", keys: [ \"⌘\", \"N\" ] },\n  { id: \"rename\", label: \"Rename thread\", group: \"Thread\", keys: [] },\n  { id: \"archive\", label: \"Archive thread\", group: \"Thread\", keys: [ \"⌘\", \"⌫\" ] },\n  { id: \"switch-model\", label: \"Switch model\", group: \"Model\", keys: [ \"⌘\", \"M\" ] },\n  { id: \"reasoning\", label: \"Toggle reasoning\", group: \"Model\", keys: [ \"⌘\", \"R\" ] }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-6\">\n  <%= assistant_ui_elements_command_palette(commands: commands, active_id: \"settings\", run_url: \"/commands/run\") %>\n  <%= assistant_ui_elements_command_palette(commands: commands, query: \"zzz\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_command_palette",
+      "options": [
+        {
+          "name": "active_id",
+          "type": "string",
+          "description": "The highlighted command's id (the first visible one when absent)."
+        },
+        {
+          "name": "commands",
+          "type": null,
+          "default": [],
+          "description": "The commands: hashes {id:, label:, group:, keys: []}."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "default": "",
+          "description": "The query the input opens with; the list renders filtered by it."
+        },
+        {
+          "name": "run_url",
+          "type": "string",
+          "description": "Where a picked command's id posts; nothing posts without it."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "commands: is a list of hashes {id:, label:, group:, keys: []} (string keys work); groups show in first-appearance order.",
+        "Pass run_url: and picking a command (Enter or a click) posts id=<command id> to it; without run_url: nothing posts.",
+        "query: fills the input and the server renders the filtered list; active_id: seats the highlight."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_command_palette/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_command_palette/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_command_palette/component.rb",
+      "target": "app/components/community/assistant_ui_elements_command_palette/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_command_palette/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_command_palette/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_command_palette/style.rb",
+      "target": "app/components/community/assistant_ui_elements_command_palette/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_command_palette_controller.js; poetry:add adds it to config/controllers_manifest.json. Pass commands: as hashes {id:, label:, group:, keys: []} (string keys work); one group shows per distinct group: in first-appearance order. active_id: seats the highlight, query: fills the input and the server renders the list filtered by it. Pass run_url: and picking a command (Enter or a click) posts id=<command id> to that route; without it nothing posts. It is poetry_command underneath, so filtering, arrow keys (wrapping) and aria-activedescendant are Poetry's."
+}

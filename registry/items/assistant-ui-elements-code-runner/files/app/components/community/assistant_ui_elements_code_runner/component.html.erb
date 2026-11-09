@@ -1,0 +1,36 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div data-slot="assistant-ui-elements-code-runner-header" class="<%= css(:header) %>">
+    <span data-slot="assistant-ui-elements-code-runner-language" class="<%= css(:language) %>"><%= language %></span>
+    <% if show_duration? %>
+      <span data-slot="assistant-ui-elements-code-runner-duration" class="<%= css(:duration) %>"><%= duration_ms %>ms</span>
+    <% end %>
+    <% if running? %>
+      <%= button_tag(icon_tag(:"loader-circle", :spinner), type: :button, disabled: true, "aria-label": "Run this snippet",
+                     class: css(:run), "data-slot": "assistant-ui-elements-code-runner-run") %>
+    <% elsif run_url.present? %>
+      <%= form_with(url: run_url, method: :post, class: "contents") do %>
+        <%= button_tag(icon_tag(:play, :play), type: :submit, "aria-label": "Run this snippet",
+                       class: css(:run), "data-slot": "assistant-ui-elements-code-runner-run") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <pre data-slot="assistant-ui-elements-code-runner-code" class="<%= css(:code) %>"><code class="<%= css(:code_text) %>"><%= code %></code></pre>
+
+  <% unless state == "idle" %>
+    <div data-slot="assistant-ui-elements-code-runner-output" class="<%= css(:output) %>">
+      <span class="<%= css(:output_label) %>">output</span>
+      <div class="<%= css(:scroll) %>">
+        <div class="<%= css(:surface) %>">
+          <% lines.each_with_index do |line, i| %>
+            <%= content_tag(:span, line, class: css(state == "error" ? :line_error : :line), style: "animation-delay: #{i * 80}ms",
+                            "data-slot": "assistant-ui-elements-code-runner-line") %>
+          <% end %>
+        </div>
+      </div>
+      <% if running? %>
+        <span aria-hidden="true" data-slot="assistant-ui-elements-code-runner-caret" class="<%= css(:caret) %>"></span>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

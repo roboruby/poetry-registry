@@ -1,0 +1,88 @@
+{
+  "name": "assistant-ui-elements-conversation-search",
+  "type": "registry:component",
+  "title": "Search in conversation",
+  "description": "A find-in-conversation pill with a match count, previous and next buttons, the active match's snippet and a rail of ticks showing where the matches sit.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "94cd8b52ce85",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-conversation-search",
+      "url": "https://r.assistant-ui.com/elements-conversation-search.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-conversation-search.webp",
+      "width": 1344,
+      "height": 525
+    },
+    "demo": "<% hits = [\n  { id: \"m2\", before: \"Start by running the \", match: \"deploy\", after: \" script from a clean worktree, never your dev checkout.\", position: 8 },\n  { id: \"m5\", before: \"The staging \", match: \"deploy\", after: \" finished in two minutes and the health check came back green.\", position: 31 },\n  { id: \"m9\", before: \"If the migration fails, roll back the \", match: \"deploy\", after: \" before touching the database.\", position: 57 },\n  { id: \"m14\", before: \"After the production \", match: \"deploy\", after: \", watch the error rate for ten minutes.\", position: 88 }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Four matches for \"deploy\", the second active (Previous and Next wrap around)</p>\n    <%= assistant_ui_elements_conversation_search(query: \"deploy\", hits: hits, active_index: 1, url: \"/threads/1/search\") %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">No matches for \"zebra\"</p>\n    <%= assistant_ui_elements_conversation_search(query: \"zebra\", hits: [], active_index: 0, url: \"/threads/1/search\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_conversation_search",
+      "options": [
+        {
+          "name": "active_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The match shown, clamped into range."
+        },
+        {
+          "name": "hits",
+          "type": null,
+          "default": [],
+          "description": "The matches: [{id:, before:, match:, after:, position:}]."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "default": "",
+          "description": "The search text the field shows."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where Enter in the field submits the query (GET, as q)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "hits: is [{id:, before:, match:, after:, position:}], position the percent down the conversation.",
+        "Enter submits a GET with q to url:; the host re-renders the hits."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_search/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_conversation_search/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_search/component.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_search/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_search/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_search/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_search/style.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_search/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_conversation_search_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_conversation_search_controller.js"
+    }
+  ],
+  "docs": "Pass the host's search result: assistant_ui_elements_conversation_search(query: \"deploy\", hits: hits, active_index: 1, url: thread_search_path(thread)). A hit is {id:, before:, match:, after:, position:}, position being the percent down the conversation. Enter in the field submits a GET with the query as q to url, so the host re-renders the hits. Previous and Next step through the hits in the browser with wrap-around, update the count, the shown snippet and the rail, and dispatch community--assistant-ui-elements-conversation-search:step with {id, index} in detail so the host can scroll to the hit. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_conversation_search_controller.js; poetry:add adds it to config/controllers_manifest.json."
+}

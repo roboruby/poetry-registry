@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-comparison-card",
+  "type": "registry:component",
+  "title": "Comparison",
+  "description": "Options weighed side by side, with the pick named and argued.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_comparison_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_comparison_card/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"<%= css(:row) %>\">\n    <% option_list.each do |option| %>\n      <% recommended = option[:id] == recommended_id.to_s %>\n      <%= element_tag(:div, data: { slot: \"assistant-ui-elements-comparison-card-option\", recommended: (recommended ? \"true\" : nil) },\n            class: css(recommended ? :option_pick : :option)) do %>\n        <div class=\"<%= css(:titles) %>\">\n          <span class=\"<%= css(:title_row) %>\">\n            <span class=\"<%= css(:name) %>\"><%= option[:name] %></span>\n            <% if recommended %>\n              <span data-slot=\"assistant-ui-elements-comparison-card-pick\" class=\"<%= css(:pick) %>\">pick</span>\n            <% end %>\n          </span>\n          <span class=\"<%= css(:headline) %>\"><%= option[:headline] %></span>\n        </div>\n        <div class=\"<%= css(:traits) %>\">\n          <% Array(trait_labels).each_with_index do |label, i| %>\n            <% trait = option[:traits][i] %>\n            <% absent = trait.blank? %>\n            <%= element_tag(:span, data: { slot: \"assistant-ui-elements-comparison-card-trait\", absent: (absent ? \"true\" : nil) }, class: css(:trait)) do %>\n              <%= render Poetry::Ui::Icon::Component.new(name: (absent ? :minus : :check), class: \"size-3 shrink-0 #{absent ? 'text-muted-foreground' : 'text-success'}\") %>\n              <span class=\"<%= css(absent ? :trait_text_absent : :trait_text) %>\"><%= absent ? label : trait %></span>\n            <% end %>\n          <% end %>\n        </div>\n      <% end %>\n    <% end %>\n  </div>\n  <p data-slot=\"assistant-ui-elements-comparison-card-reason\" class=\"<%= css(:reason) %>\"><%= reason %></p>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_comparison_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_comparison_card/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsComparisonCard\n    # Options weighed side by side: each shows its name, a headline and one row\n    # per trait label (a check and the trait, or a minus and the label when the\n    # option lacks it), the recommended one marked \"pick\", then the reason.\n    #\n    # Adapted from assistant-ui's elements-comparison-card (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example Two options\n    #   <%= assistant_ui_elements_comparison_card(trait_labels: [\"Setup\"], recommended_id: \"pg\", reason: \"Simpler.\",\n    #         options: [{ id: \"pg\", name: \"Postgres\", headline: \"Server\", traits: [\"Managed\"] }]) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_comparison_card\n\n      option :trait_labels, ActiveModel::Type::Value.new, default: [], doc: \"List of trait names, one row each.\"\n      option :options, ActiveModel::Type::Value.new, default: [], doc: \"List of { id:, name:, headline:, traits: [String or false] }.\"\n      option :recommended_id, :string, doc: \"The id of the recommended option.\"\n      option :reason, :string, doc: \"A sentence arguing the pick.\"\n\n      part \"assistant-ui-elements-comparison-card-option\", \"One option column\",\n           states: { \"data-recommended\" => { condition: \"false\", values: %w[true] } }\n      part \"assistant-ui-elements-comparison-card-pick\", \"The pick marker\"\n      part \"assistant-ui-elements-comparison-card-trait\", \"One trait row\",\n           states: { \"data-absent\" => { condition: \"false\", values: %w[true] } }\n      part \"assistant-ui-elements-comparison-card-reason\", \"The reason paragraph\"\n\n      # @api private\n      def option_list\n        Array(options).map do |o|\n          h = o.to_h.symbolize_keys\n          { id: h[:id].to_s, name: h[:name].to_s, headline: h[:headline].to_s, traits: Array(h[:traits]) }\n        end\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_comparison_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_comparison_card/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsComparisonCard\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          trait_labels: [ \"Zero setup\", \"Concurrent writes\" ], recommended_id: \"pg\",\n          reason: \"Postgres handles concurrent writers; SQLite is simpler to start.\",\n          options: [\n            { id: \"pg\", name: \"Postgres\", headline: \"Server database\", traits: [ \"Managed hosting\", \"Many writers\" ] },\n            { id: \"sqlite\", name: \"SQLite\", headline: \"File database\", traits: [ \"Nothing to run\", false ] }\n          ]\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_comparison_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_comparison_card/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsComparisonCard\n    # Style dictionary: the paper card, option columns (field, or the chart-2\n    # tint for the pick), trait rows and the reason.\n    class Style < Poetry::Core::Style\n      S = Community::AssistantUiElementsSurfacesHelper\n\n      base \"#{S::PAPER} flex w-full max-w-md flex-col gap-3 rounded-2xl p-4\"\n\n      element :row, \"flex gap-2\"\n      element :option, \"#{S::FIELD} flex min-w-0 flex-1 flex-col gap-2 rounded-xl p-3 transition-colors\"\n      element :option_pick, \"bg-chart-2/[0.07] flex min-w-0 flex-1 flex-col gap-2 rounded-xl p-3 transition-colors\"\n      element :titles, \"flex flex-col gap-0.5\"\n      element :title_row, \"flex items-baseline gap-1.5\"\n      element :name, \"truncate text-[13px] font-medium\"\n      element :pick, \"#{S::MONO} text-chart-2 shrink-0\"\n      element :headline, \"text-muted-foreground truncate text-xs\"\n      element :traits, \"flex flex-col gap-1\"\n      element :trait, \"flex items-center gap-1.5 text-xs\"\n      element :trait_text, \"text-foreground/65 min-w-0 truncate\"\n      element :trait_text_absent, \"text-muted-foreground min-w-0 truncate\"\n      element :reason, \"text-muted-foreground text-xs leading-relaxed\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_comparison_card(trait_labels: [\"Setup\", \"Scale\"], options: [{ id: \"pg\", name: \"Postgres\", headline: \"Server database\", traits: [\"Managed\", false] }], recommended_id: \"pg\", reason: \"Why this one.\"). A trait that is false or missing shows a minus and the trait label.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-comparison-card",
+      "url": "https://r.assistant-ui.com/elements-comparison-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "2ef93c550669"
+  }
+}

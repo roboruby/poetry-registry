@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:bar)) do %>
+    <%= tag.span(class: css(:dots)) do %>
+      <% self.class::DOTS.each do |tint| %><%= tag.span("", "aria-hidden": "true", class: "#{css(:dot)} #{tint}") %><% end %>
+    <% end %>
+    <%= element_tag(:span, url, **element_attributes(:url)) %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:screen)) do %>
+    <%= content %>
+    <% trail.each_with_index do |step, i| %>
+      <%= element_tag(:span, "", **element_attributes(:trail, { "aria-hidden" => "true", "style" => trail_style(step, i) })) %>
+    <% end %>
+    <% if active %>
+      <%= element_tag(:span, **element_attributes(:cursor, { "aria-hidden" => "true", "style" => position(active) })) do %><%= helpers.poetry_icon(name: :"mouse-pointer-2", class: css(:cursor_icon)) %><% end %>
+    <% end %>
+  <% end %>
+  <% if active %>
+    <%= element_tag(:div, **element_attributes(:footer)) do %>
+      <%= tag.span(value(active, :action), class: css(:action)) %>
+      <%= tag.span(value(active, :target), class: css(:target)) %>
+      <%= element_tag(:span, "#{index + 1}/#{step_list.size}", **element_attributes(:count)) %>
+    <% end %>
+  <% end %>
+<% end %>

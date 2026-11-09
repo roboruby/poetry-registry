@@ -1,0 +1,100 @@
+{
+  "name": "assistant-ui-elements-code-runner",
+  "type": "registry:component",
+  "title": "Elements Code Runner",
+  "description": "A code snippet with a run button, run time and an output block that streams in line by line.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dd1764750434",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-code-runner",
+      "url": "https://r.assistant-ui.com/elements-code-runner.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-code-runner.webp",
+      "width": 1344,
+      "height": 945
+    },
+    "demo": "<div class=\"grid w-full min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-2\">\n  <%= assistant_ui_elements_code_runner(language: \"ruby\", code: \"numbers = [1, 2, 3]\\nputs numbers.sum\", run_url: \"/runs/1/run\") %>\n  <%= assistant_ui_elements_code_runner(language: \"ruby\", code: \"numbers = [1, 2, 3]\\nputs numbers.sum\", state: \"running\",\n                                        output: [ \"Booting interpreter\", \"Loading numbers\" ]) %>\n  <%= assistant_ui_elements_code_runner(language: \"ruby\", code: \"numbers = [1, 2, 3]\\nputs numbers.sum\", state: \"ok\",\n                                        output: [ \"Booting interpreter\", \"Running\", \"6\" ], duration_ms: 42, run_url: \"/runs/1/run\") %>\n  <%= assistant_ui_elements_code_runner(language: \"ruby\", code: \"raise \\\"boom\\\" if numbers.empty?\", state: \"error\",\n                                        output: [ \"demo.rb:1:in '<main>': boom (RuntimeError)\", \"  from demo.rb:1:in 'Kernel#load'\" ],\n                                        duration_ms: 118, run_url: \"/runs/1/run\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_code_runner",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "The snippet."
+        },
+        {
+          "name": "duration_ms",
+          "type": "integer",
+          "description": "How long the run took, in milliseconds."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": true,
+          "description": "The language label."
+        },
+        {
+          "name": "output",
+          "type": null,
+          "default": [],
+          "description": "Output lines."
+        },
+        {
+          "name": "run_url",
+          "type": "string",
+          "description": "Where the play button posts."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "variants": [
+            "idle",
+            "running",
+            "ok",
+            "error"
+          ],
+          "default": "idle",
+          "description": "idle, running, ok or error."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "state: is idle, running, ok or error; the server sets it. output: is an array of line strings, shown unless idle.",
+        "run_url: draws the play button as a POST form; state running draws a disabled spinner instead and no form."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_code_runner/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_code_runner/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_runner/component.rb",
+      "target": "app/components/community/assistant_ui_elements_code_runner/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_runner/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_code_runner/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_code_runner/style.rb",
+      "target": "app/components/community/assistant_ui_elements_code_runner/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_code_runner(language:, code:, state: \"idle\", output: [], duration_ms: nil, run_url: nil). state is idle, running, ok or error (the root carries it as data-state). run_url draws the play button as a POST form; the host answers with a Turbo Stream that re-renders the runner (give it an id:) with the new state: and output:. While state is running the button is a disabled spinner and the output ends with a pulsing caret. Output lines fade in 80 ms apart; error lines take the destructive colour."
+}

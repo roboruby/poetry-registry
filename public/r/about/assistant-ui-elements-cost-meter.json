@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-cost-meter",
+  "type": "registry:component",
+  "title": "Cost meter",
+  "description": "What the run spent, split by model, against the session total.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3c546ab836af",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-cost-meter",
+      "url": "https://r.assistant-ui.com/elements-cost-meter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-cost-meter.webp",
+      "width": 1344,
+      "height": 429
+    },
+    "demo": "<% lines = [\n  { model: \"claude-opus\", input_tokens: 48_200, output_tokens: 3_950, cost: \"$0.31\", share: 0.74 },\n  { model: \"claude-haiku\", input_tokens: 912_500, output_tokens: 12_000, cost: \"$0.08\", share: 0.19 },\n  { model: \"embeddings\", input_tokens: 999_950, output_tokens: 0, cost: \"$0.03\", share: 0.07 }\n] %>\n<div class=\"grid w-full min-w-0 items-start gap-4 sm:grid-cols-2\">\n  <%= assistant_ui_elements_cost_meter(run_cost: \"$0.42\", session_cost: \"$3.18\", lines:) %>\n  <%= assistant_ui_elements_cost_meter(run_cost: \"$0.31\", session_cost: \"$3.18\", lines: [ lines.first.merge(share: 1) ]) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_cost_meter",
+      "options": [
+        {
+          "name": "lines",
+          "type": null,
+          "default": [],
+          "description": "Per-model lines: { model:, input_tokens:, output_tokens:, cost:, share: }."
+        },
+        {
+          "name": "run_cost",
+          "type": "string",
+          "required": true,
+          "description": "The run's cost, preformatted."
+        },
+        {
+          "name": "session_cost",
+          "type": "string",
+          "required": true,
+          "description": "The session's cost, preformatted."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "lines: is a list of { model:, input_tokens:, output_tokens:, cost:, share: } hashes; share is 0..1 and cost is a preformatted string.",
+        "A line whose share rounds to 0 draws no segment in the bar but keeps its row."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_cost_meter/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_cost_meter/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_cost_meter/component.rb",
+      "target": "app/components/community/assistant_ui_elements_cost_meter/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_cost_meter/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_cost_meter/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_cost_meter/style.rb",
+      "target": "app/components/community/assistant_ui_elements_cost_meter/style.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_cost_meter/tokens.rb",
+      "target": "app/components/community/assistant_ui_elements_cost_meter/tokens.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_cost_meter(run_cost: \"$0.42\", session_cost: \"$3.18\", lines: [{ model: \"claude-opus\", input_tokens: 48_200, output_tokens: 3_950, cost: \"$0.31\", share: 0.74 }]). Costs are preformatted strings; share is 0..1 and sets the width of the model's segment in the bar (the first two segments are the chart colour, the rest neutral). Token counts print as 950, 48.2k, 1M. Send a new meter through a Turbo Stream as the run spends."
+}
