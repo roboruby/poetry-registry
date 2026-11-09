@@ -1,0 +1,58 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if receipt? %>
+    <% if chosen.empty? %>
+      <%= content_tag(:span, "Nothing selected", class: css(:empty), "data-slot": "assistant-ui-elements-option-list-empty") %>
+    <% else %>
+      <% chosen.each do |row| %>
+        <%= element_tag(:div, **option_data(row, "data-selected" => "true", "class" => css(:receipt_row))) do %>
+          <span class="<%= css(:lead) %>">
+            <%= icon_tag(:check, :receipt_check) %>
+            <span class="sr-only">Selected:</span>
+          </span>
+          <%= option_text(row) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% elsif open? %>
+    <%= form_with(url: confirm_url, method: :post, class: css(:form),
+                  data: { action: "submit->community--assistant-ui-elements-option-list#commit" }) do %>
+      <% rows.each do |row| %>
+        <%= option_button(row) do %>
+          <% if multiple? %>
+            <span class="<%= css(:lead) %>" aria-hidden="true">
+              <%= content_tag(:span, icon_tag(:check, :checkbox_check), class: css(:checkbox), "data-slot": "assistant-ui-elements-option-list-checkbox") %>
+            </span>
+          <% else %>
+            <%= content_tag(:span, icon_tag(:"loader-circle", :spinner), class: css(:lead), "aria-hidden": "true", hidden: true,
+                            "data-slot": "assistant-ui-elements-option-list-spinner") %>
+          <% end %>
+          <%= option_text(row) %>
+        <% end %>
+      <% end %>
+      <% if multiple? %>
+        <% selected_ids.each do |id| %>
+          <%= hidden_field_tag("ids[]", id, id: nil) %>
+        <% end %>
+      <% end %>
+      <% if error.present? %>
+        <%= content_tag(:p, error, role: "alert", class: css(:error), "data-slot": "assistant-ui-elements-option-list-error") %>
+      <% end %>
+      <% if multiple? %>
+        <div class="<%= css(:footer) %>">
+          <%= content_tag(:span, "#{count} of #{max_count}", class: css(:count), "data-slot": "assistant-ui-elements-option-list-count") %>
+          <%= button_tag(type: :submit, name: nil, **confirm_attributes) do %>
+            <%= content_tag(:span, icon_tag(:"loader-circle", :confirm_spinner), class: "contents", "aria-hidden": "true", hidden: true,
+                            "data-slot": "assistant-ui-elements-option-list-spinner") %>
+            <%= confirm_label %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% rows.each do |row| %>
+      <%= element_tag(:div, **option_data(row, "data-unavailable" => (row[:disabled] == true).to_s, "class" => css(:display_row))) do %>
+        <%= option_text(row) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

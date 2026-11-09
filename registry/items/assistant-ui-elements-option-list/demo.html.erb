@@ -1,0 +1,22 @@
+<%
+  databases = [
+    { id: "postgres", label: "PostgreSQL", description: "Relational, strong consistency, JSON columns" },
+    { id: "sqlite", label: "SQLite", description: "One file, no server, great for a single node" },
+    { id: "dynamo", label: "DynamoDB", description: "Managed key-value, pay per request", disabled: true }
+  ]
+  steps = [
+    { id: "tests", label: "Write the tests first" },
+    { id: "types", label: "Add type signatures" },
+    { id: "docs", label: "Update the README" },
+    { id: "bench", label: "Run the benchmarks", description: "Takes about four minutes" }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-6">
+  <%= assistant_ui_elements_option_list(id: "options_q1", options: databases, confirm_url: "/questions/q1/answer") %>
+  <%= assistant_ui_elements_option_list(id: "options_q2", options: steps, selection_mode: "multiple", default_value: [ "tests" ],
+                                        min_selections: 1, max_selections: 2, confirm_url: "/questions/q2/answer", confirm_label: "Apply") %>
+  <%= assistant_ui_elements_option_list(id: "options_q3", options: databases, confirm_url: "/questions/q3/answer",
+                                        error: "The agent stopped before it could read your answer. Try again.") %>
+  <%= assistant_ui_elements_option_list(id: "options_q4", options: databases, choice: [ "sqlite" ]) %>
+  <%= assistant_ui_elements_option_list(id: "options_q5", options: steps) %>
+</div>

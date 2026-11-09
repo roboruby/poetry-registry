@@ -1,0 +1,18 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if insert_url.present? %>
+    <%= form_with(url: insert_url, method: :post, html: element_attributes(:form)) do %>
+      <%= hidden_field_tag(:prompt_id, selected ? selected[:id] : "", id: nil) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:search)) do %>
+    <%= helpers.poetry_icon(name: :bookmark, class: css(:icon), "aria-hidden": "true") %>
+    <%= input_markup %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:list, { id: list_id, role: "listbox", "aria-label": "Saved prompts" })) do %>
+    <% prompt_list.each do |prompt| %>
+      <%= option_markup(prompt) %>
+    <% end %>
+  <% end %>
+  <%= empty_markup %>
+  <%= preview_markup %>
+<% end %>

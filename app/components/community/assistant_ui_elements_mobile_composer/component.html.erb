@@ -1,0 +1,38 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if action_url.present? %>
+    <%= form_with(url: action_url, method: :post, class: css(:actions), data: { slot: "assistant-ui-elements-mobile-composer-actions" }) do %>
+      <% action_list.each do |action| %>
+        <%= element_tag(:button, action, **action_attributes(action)) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= element_tag(:div, **element_attributes(:actions)) do %>
+      <% action_list.each do |action| %>
+        <%= element_tag(:button, action, **action_attributes(action)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%- row = capture do -%>
+    <%= element_tag(:button, **attach_attributes) do %><%= icon(:plus, css(:plus_icon)) %><% end %>
+    <%= element_tag(:div, **element_attributes(:field)) do %>
+      <%= text_field_tag(:message, text, **input_attributes) %>
+      <%= icon(:mic, css(:mic), hidden: text.present?, "data-slot": "assistant-ui-elements-mobile-composer-mic") %>
+    <% end %>
+    <% if round_button? %>
+      <%= element_tag(:button, **send_attributes) do %>
+        <% if running %>
+          <%= icon(:square, css(:stop_icon)) %>
+        <% else %>
+          <%= icon(:"arrow-up", css(:send_icon)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <%- end -%>
+  <% if round_button? %>
+    <%= form_with(url: form_url, method: :post, class: css(:row)) do %><%= row %><% end %>
+  <% else %>
+    <%= element_tag(:div, row, class: css(:row)) %>
+  <% end %>
+  <%= element_tag(:span, "", **element_attributes(:home_bar, { "aria-hidden" => "true" })) %>
+  <%= element_tag(:span, "return to send", **element_attributes(:hint)) %>
+<% end %>

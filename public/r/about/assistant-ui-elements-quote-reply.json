@@ -1,0 +1,102 @@
+{
+  "name": "assistant-ui-elements-quote-reply",
+  "type": "registry:component",
+  "title": "Quote reply",
+  "description": "A message with a highlighted selection, a floating Quote, Explain and Rewrite toolbar under it, and the quoted text a reply carries.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c9bc12cf8895",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-quote-reply",
+      "url": "https://r.assistant-ui.com/elements-quote-reply.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-quote-reply.webp",
+      "width": 1344,
+      "height": 995
+    },
+    "demo": "<% actions = [\n  { key: \"quote\", label: \"Quote\", icon: \"quote\" },\n  { key: \"explain\", label: \"Explain\", icon: \"explain\" },\n  { key: \"rewrite\", label: \"Rewrite\", icon: \"rewrite\" }\n] %>\n<% before = \"The migration runs in two phases. \" %>\n<% selection = \"First, every row is copied to the new table while writes continue,\" %>\n<% after = \" then a short lock swaps the tables in place.\" %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-8\">\n  <%= assistant_ui_elements_quote_reply(before: before, selection: selection, after: after, actions: actions, toolbar_visible: true, action_url: \"/threads/t1/quote\") %>\n  <%= assistant_ui_elements_quote_reply(before: before, selection: selection, after: after, actions: actions, toolbar_visible: false, quoted: selection) %>\n  <%= assistant_ui_elements_quote_reply(before: before, selection: selection, after: after, actions: actions, toolbar_visible: true) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_quote_reply",
+      "options": [
+        {
+          "name": "action_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for the toolbar; absent hides the toolbar."
+        },
+        {
+          "name": "actions",
+          "type": null,
+          "default": [],
+          "description": "Toolbar actions {key:, label:, icon:}."
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "default": "",
+          "description": "Text after the selection."
+        },
+        {
+          "name": "before",
+          "type": "string",
+          "default": "",
+          "description": "Text before the selection."
+        },
+        {
+          "name": "quoted",
+          "type": "string",
+          "default": null,
+          "description": "Quoted text shown under 'replying to'."
+        },
+        {
+          "name": "selection",
+          "type": "string",
+          "default": "",
+          "description": "The highlighted text."
+        },
+        {
+          "name": "toolbar_visible",
+          "type": "boolean",
+          "default": false,
+          "description": "Show the toolbar under the text."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "actions: are hashes {key:, label:, icon:}; icon is quote, explain or rewrite.",
+        "action_url: absent renders no toolbar even when toolbar_visible is true; present, the toolbar is a POST form and each button submits its key."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_quote_reply/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_quote_reply/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quote_reply/component.rb",
+      "target": "app/components/community/assistant_ui_elements_quote_reply/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quote_reply/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_quote_reply/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quote_reply/style.rb",
+      "target": "app/components/community/assistant_ui_elements_quote_reply/style.rb"
+    }
+  ],
+  "docs": "Pass before:, selection:, after: (the message text split around the highlight) and actions: as hashes {key:, label:, icon:} with icon \"quote\", \"explain\" or \"rewrite\". With toolbar_visible: true and action_url: the toolbar renders as a form that POSTs the chosen action's key (param \"key\") to action_url; without the url the toolbar slot stays empty, as the original does without onAction. Pass quoted: to show the \"replying to\" block."
+}

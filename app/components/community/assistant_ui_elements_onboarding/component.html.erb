@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes(data: { step: current })) do %>
+  <%= element_tag(:div, class: css(:step), data: { slot: "assistant-ui-elements-onboarding-step" }) do %>
+    <%= element_tag(:span, "#{current + 1} of #{list.length}", class: class_names(mono, css(:counter)), data: { slot: "assistant-ui-elements-onboarding-counter" }) %>
+    <%= element_tag(:span, step[:title], class: css(:title), data: { slot: "assistant-ui-elements-onboarding-title" }) %>
+    <%= element_tag(:p, step[:body], class: css(:body), data: { slot: "assistant-ui-elements-onboarding-body" }) %>
+    <%= element_tag(:span, step[:example], class: class_names(field, css(:example)), data: { slot: "assistant-ui-elements-onboarding-example" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:footer)) do %>
+    <%= element_tag(:span, class: css(:dots), data: { slot: "assistant-ui-elements-onboarding-dots" }) do %>
+      <%- list.each_index do |i| -%>
+        <%= content_tag(:span, "", aria: { hidden: true }, class: class_names(css(:dot), i == current ? css(:dot_current) : css(:dot_other)), data: { slot: "assistant-ui-elements-onboarding-dot", current: (i == current).to_s }) %>
+      <%- end -%>
+    <% end %>
+
+    <% if skip_url.present? %>
+      <%= form_with(url: skip_url, method: :post, class: css(:skip_form)) do %>
+        <%= hidden_field_tag("step", current, id: nil) %>
+        <%= button_tag("Skip", type: "submit", class: css(:skip), data: { slot: "assistant-ui-elements-onboarding-skip" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag("Skip", type: "button", class: class_names(css(:skip_form), css(:skip)), data: { slot: "assistant-ui-elements-onboarding-skip" }) %>
+    <% end %>
+
+    <% if next_url.present? %>
+      <%= form_with(url: next_url, method: :post, class: "contents") do %>
+        <%= hidden_field_tag("step", current, id: nil) %>
+        <%= button_tag(next_label, type: "submit", class: class_names(ink, css(:next)), data: { slot: "assistant-ui-elements-onboarding-next" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(next_label, type: "button", class: class_names(ink, css(:next)), data: { slot: "assistant-ui-elements-onboarding-next" }) %>
+    <% end %>
+  <% end %>
+<% end %>

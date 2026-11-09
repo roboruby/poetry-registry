@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-number-ticker",
+  "type": "registry:component",
+  "title": "Number ticker",
+  "description": "An odometer number whose digit columns slide to the new value when the server renders it.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_number_ticker/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_number_ticker/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:span, glyphs, class: css(:number), aria: { label: formatted }, data: { slot: \"assistant-ui-elements-number-ticker-number\" }) %>\n  <%= element_tag(:span, label, class: class_names(mono, css(:label)), data: { slot: \"assistant-ui-elements-number-ticker-label\" }) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_number_ticker/component.rb",
+      "target": "app/components/community/assistant_ui_elements_number_ticker/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsNumberTicker\n    # An odometer: each digit is a window over a column of 0 to 9 that slides\n    # to the digit when the server renders a new value (a Turbo morph changes\n    # data-digit in place and the CSS transition plays).\n    #\n    # Adapted from @assistant-ui/elements-number-ticker (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_number_ticker(value: 1284, label: \"tokens streamed\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_number_ticker\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"value: is formatted like JavaScript's toLocaleString('en-US'): grouping commas, at most three decimals, trailing zeros dropped.\"\n      ].freeze\n\n      option :value, ActiveModel::Type::Value.new, default: 0, doc: \"The number shown.\"\n      option :label, :string, default: \"\", doc: \"Caption under the number.\"\n\n      part \"assistant-ui-elements-number-ticker\", \"The ticker root\"\n      part \"assistant-ui-elements-number-ticker-number\", \"The row of digits\"\n      part \"assistant-ui-elements-number-ticker-window\", \"One digit's window\"\n      part \"assistant-ui-elements-number-ticker-column\", \"The sliding column of 0 to 9\"\n      part \"assistant-ui-elements-number-ticker-char\", \"A comma, dot or minus\"\n      part \"assistant-ui-elements-number-ticker-label\", \"The caption\"\n\n      # JavaScript's toLocaleString(\"en-US\"): max 3 fraction digits, half up.\n      def formatted\n        number = BigDecimal(value.to_s).round(3, BigDecimal::ROUND_HALF_UP)\n        text = number.abs.to_s(\"F\")\n        text = text.sub(/\\.0\\z/, \"\").sub(/(\\.\\d*?)0+\\z/, '\\1')\n        whole, fraction = text.split(\".\")\n        out = ActiveSupport::NumberHelper.number_to_delimited(whole)\n        out += \".#{fraction}\" if fraction.present?\n        number.negative? ? \"-#{out}\" : out\n      end\n\n      def glyphs\n        safe_join(formatted.each_char.map do |char|\n          if char.match?(/\\d/)\n            element_tag(:span, class: css(:window), data: { slot: \"assistant-ui-elements-number-ticker-window\" }) do\n              element_tag(:span, class: css(:column), data: { slot: \"assistant-ui-elements-number-ticker-column\", digit: char }) do\n                safe_join((0..9).map { |i| element_tag(:span, i.to_s, class: css(:cell)) })\n              end\n            end\n          else\n            element_tag(:span, char, class: css(:char), data: { slot: \"assistant-ui-elements-number-ticker-char\" })\n          end\n        end)\n      end\n\n      private\n\n      def mono = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_number_ticker/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_number_ticker/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsNumberTicker\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(value: 1234.5678, label: \"tokens streamed\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_number_ticker/style.rb",
+      "target": "app/components/community/assistant_ui_elements_number_ticker/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsNumberTicker\n    # The original's root, number, window, column and cell classes.\n    class Style < Poetry::Core::Style\n      base \"flex flex-col items-center gap-2.5\"\n\n      element :number, \"flex text-3xl font-medium tracking-tight tabular-nums\"\n      element :window, \"inline-flex h-[1.15em] overflow-hidden\"\n      element :column, \"community-assistant-ui-elements-number-ticker-column flex flex-col\"\n      element :cell, \"h-[1.15em] leading-[1.15]\"\n      element :char, \"h-[1.15em] leading-[1.15]\"\n      element :label, \"text-muted-foreground\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass value: (any number) and label:. Digits are formatted like en-US toLocaleString (commas, up to three decimals). Re-render with a new value (a Turbo morph or stream) and each digit column slides to its new digit.",
+  "css": "/* Adapted from @assistant-ui/elements-number-ticker (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   translateY(-d * 1.15em) as the translate property, 500ms. */\n.community-assistant-ui-elements-number-ticker-column {\n  transition: translate 500ms cubic-bezier(0.32, 0.72, 0, 1);\n}\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"0\"] { translate: 0 0; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"1\"] { translate: 0 -1.15em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"2\"] { translate: 0 -2.30em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"3\"] { translate: 0 -3.45em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"4\"] { translate: 0 -4.60em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"5\"] { translate: 0 -5.75em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"6\"] { translate: 0 -6.90em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"7\"] { translate: 0 -8.05em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"8\"] { translate: 0 -9.20em; }\n.community-assistant-ui-elements-number-ticker-column[data-digit=\"9\"] { translate: 0 -10.35em; }\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-number-ticker-column { transition: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-number-ticker",
+      "url": "https://r.assistant-ui.com/elements-number-ticker.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "fcfc95f2c671"
+  }
+}

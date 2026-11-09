@@ -1,0 +1,111 @@
+{
+  "name": "assistant-ui-elements-mobile-composer",
+  "type": "registry:component",
+  "title": "Mobile composer",
+  "description": "A phone's bottom-edge chat composer, with action chips, an attach button, the message field with its mic and a round Send or Stop button, that trades the chips for a \"return to send\" hint while the keyboard is up.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2d07adf46c83",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-mobile-composer",
+      "url": "https://r.assistant-ui.com/elements-mobile-composer.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-mobile-composer.webp",
+      "width": 1344,
+      "height": 2025
+    },
+    "demo": "<%\n  actions = [ \"Summarise this\", \"Translate\", \"Make it shorter\", \"Explain like I'm five\" ]\n  urls = { action_url: \"/chat/actions\", send_url: \"/chat/messages\", stop_url: \"/chat/stop\" }\n  frame = \"w-full max-w-[19rem] bg-muted rounded-[28px] pt-24 overflow-hidden\"\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <div class=\"<%= frame %>\">\n    <%= assistant_ui_elements_mobile_composer(actions: actions, attachable: true, **urls) %>\n  </div>\n  <div class=\"<%= frame %>\">\n    <%= assistant_ui_elements_mobile_composer(value: \"Book a table for two at 8\", keyboard_open: true, actions: actions, attachable: true, **urls) %>\n  </div>\n  <div class=\"<%= frame %>\">\n    <%= assistant_ui_elements_mobile_composer(value: \"Book a table for two at 8\", running: true, actions: actions, attachable: true, **urls) %>\n  </div>\n  <div class=\"<%= frame %>\">\n    <%= assistant_ui_elements_mobile_composer(actions: actions) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_mobile_composer",
+      "options": [
+        {
+          "name": "action_url",
+          "type": "string",
+          "description": "Where a chip posts its action (param action); chips are disabled without it."
+        },
+        {
+          "name": "actions",
+          "type": null,
+          "default": [],
+          "description": "Action chips, as strings."
+        },
+        {
+          "name": "attachable",
+          "type": "boolean",
+          "default": false,
+          "description": "Enables the plus button, which dispatches :attach."
+        },
+        {
+          "name": "keyboard_open",
+          "type": "boolean",
+          "default": false,
+          "description": "The keyboard is up: the hint replaces the chips and the home bar."
+        },
+        {
+          "name": "running",
+          "type": "boolean",
+          "default": false,
+          "description": "A reply is running: the round button is Stop."
+        },
+        {
+          "name": "send_url",
+          "type": "string",
+          "description": "Where the form posts the message (param message)."
+        },
+        {
+          "name": "stop_url",
+          "type": "string",
+          "description": "Where Stop posts while running."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": "",
+          "description": "The field's text."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the field's text, keyboard_open: the host's keyboard state, running: a reply is streaming.",
+        "actions: are plain strings, posted as \"action\" to action_url:; disabled chips without it.",
+        "send_url: takes the \"message\" field; stop_url: is Stop while running; no round button without either.",
+        "attachable: true enables the plus button, which only dispatches :attach for the host's own picker."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_mobile_composer/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_mobile_composer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mobile_composer/component.rb",
+      "target": "app/components/community/assistant_ui_elements_mobile_composer/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mobile_composer/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_mobile_composer/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_mobile_composer/style.rb",
+      "target": "app/components/community/assistant_ui_elements_mobile_composer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_mobile_composer_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_mobile_composer_controller.js"
+    }
+  ],
+  "docs": "Render `assistant_ui_elements_mobile_composer(actions: [\"Summarise this\", \"Translate\"], action_url: chat_actions_path, send_url: chat_messages_path, stop_url: chat_stop_path)`. value: is the field's text, keyboard_open: the host's keyboard state, running: a reply is streaming (the round button becomes Stop, submitting the form to stop_url: through formaction). The input row is one form_with to send_url: carrying the field as \"message\"; each chip is a submit button posting its text as \"action\" to action_url: (disabled without it); the round button renders only with send_url: or stop_url:. attachable: true enables the plus button. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_mobile_composer_controller.js (community--assistant-ui-elements-mobile-composer); poetry:add adds it to config/controllers_manifest.json. It shows the mic only while the field is empty, disables Send while it is empty, submits on Enter (not Shift+Enter, not while an IME composes), opens the keyboard layout while the field has focus, and dispatches community--assistant-ui-elements-mobile-composer:focus and :attach (the plus button) for the host to open its own picker."
+}

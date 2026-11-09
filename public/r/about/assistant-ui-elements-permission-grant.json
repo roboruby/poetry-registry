@@ -1,0 +1,99 @@
+{
+  "name": "assistant-ui-elements-permission-grant",
+  "type": "registry:component",
+  "title": "Permission grant",
+  "description": "A card asking to grant an agent a capability, listing what it reaches, with Deny, This session and Always buttons or a receipt chip once decided.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5e971dd0c007",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-permission-grant",
+      "url": "https://r.assistant-ui.com/elements-permission-grant.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-permission-grant.webp",
+      "width": 1344,
+      "height": 1734
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_permission_grant(id: \"grant_calendar\", capability: \"Read your calendar\", requester: \"Scheduling agent\",\n        reach: [ \"Event titles and times for the next 30 days\", \"Attendee names and email addresses\", \"Free/busy status of shared calendars\" ],\n        scope: \"pending\", grant_url: \"/permissions/calendar\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_permission_grant(capability: \"Send email as you\", requester: \"Inbox assistant\",\n        reach: [ \"Draft and send messages from matt@example.com\", \"Read replies in the same threads\" ],\n        scope: \"always\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_permission_grant(capability: \"Run shell commands\", requester: \"Code runner\",\n        reach: [ \"Execute commands in /workspace\", \"Network access to package registries\" ],\n        scope: \"denied\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_permission_grant(capability: \"Use your microphone\", requester: \"Voice mode\",\n        reach: [ \"Live audio while voice mode is on\" ], scope: \"pending\", class: \"w-full min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_permission_grant",
+      "options": [
+        {
+          "name": "capability",
+          "type": "string",
+          "required": true,
+          "description": "What is being asked for."
+        },
+        {
+          "name": "grant_url",
+          "type": "string",
+          "description": "Where the buttons post scope; without it a pending card shows a chip."
+        },
+        {
+          "name": "reach",
+          "type": null,
+          "default": [],
+          "description": "Strings: what the grant reaches."
+        },
+        {
+          "name": "requester",
+          "type": "string",
+          "required": true,
+          "description": "Who is asking."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "variants": [
+            "pending",
+            "session",
+            "always",
+            "denied"
+          ],
+          "default": "pending",
+          "description": "pending, session, always or denied."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "scope: is pending, session, always or denied; the server sets it.",
+        "grant_url: draws one form whose buttons post scope=denied|session|always; without it a pending card shows a pending chip."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_permission_grant/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_permission_grant/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_permission_grant/component.rb",
+      "target": "app/components/community/assistant_ui_elements_permission_grant/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_permission_grant/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_permission_grant/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_permission_grant/style.rb",
+      "target": "app/components/community/assistant_ui_elements_permission_grant/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_permission_grant_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_permission_grant_controller.js"
+    }
+  ],
+  "docs": "Pass capability:, requester: and reach: (a list of strings). scope: is \"pending\", \"session\", \"always\" or \"denied\". While pending, grant_url: draws one form that posts scope=denied|session|always to that url; without it a \"pending\" chip shows. Any other scope shows a receipt chip. Pass id: so a Turbo Stream can replace the card; a small controller then moves focus from the vanished buttons to the receipt."
+}

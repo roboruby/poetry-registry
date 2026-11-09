@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-quota-banner",
+  "type": "registry:component",
+  "title": "Quota banner",
+  "description": "How much of a quota is left, when it resets, and a button to get more, with a meter that turns warning then destructive as it runs out.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_quota_banner/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_quota_banner/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(data: { level: level })) do %>\n  <%= element_tag(:div, class: css(:top)) do %>\n    <%= element_tag(:span, \"#{left} #{unit} left\", class: class_names(css(:left), left_tone), data: { slot: \"assistant-ui-elements-quota-banner-left\" }) %>\n    <%= element_tag(:span, \"resets in #{resets_in}\", class: class_names(mono, css(:resets)), data: { slot: \"assistant-ui-elements-quota-banner-resets\" }) %>\n  <% end %>\n\n  <%= element_tag(:span, role: \"meter\", class: css(:meter), \"aria-label\": \"#{unit} used\", \"aria-valuemin\": 0, \"aria-valuemax\": 100, \"aria-valuenow\": valuenow, \"aria-valuetext\": \"#{used} of #{limit} #{unit} used\", data: { slot: \"assistant-ui-elements-quota-banner-meter\" }) do %>\n    <%= element_tag(:span, \"\", class: class_names(css(:fill), fill_tone), style: \"width: #{share}%\", data: { slot: \"assistant-ui-elements-quota-banner-fill\" }) %>\n  <% end %>\n\n  <%= element_tag(:div, class: css(:bottom)) do %>\n    <%= element_tag(:span, \"#{used} of #{limit} used\", class: class_names(mono, css(:used)), data: { slot: \"assistant-ui-elements-quota-banner-used\" }) %>\n    <% if upgrade_url.present? %>\n      <%= form_with(url: upgrade_url, method: :post, class: css(:form)) do %>\n        <%= button_tag(upgrade_label, type: \"submit\", class: class_names(ink, css(:upgrade)), data: { slot: \"assistant-ui-elements-quota-banner-upgrade\" }) %>\n      <% end %>\n    <% else %>\n      <%= button_tag(upgrade_label, type: \"button\", class: class_names(ink, css(:upgrade)), data: { slot: \"assistant-ui-elements-quota-banner-upgrade\" }) %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quota_banner/component.rb",
+      "target": "app/components/community/assistant_ui_elements_quota_banner/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsQuotaBanner\n    # How much of a quota is left, when it resets, and the way to get more.\n    # The meter warns from 90% used and turns destructive at the limit. With\n    # upgrade_url: the button is a form that POSTs there.\n    #\n    # Adapted from @assistant-ui/elements-quota-banner (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_quota_banner(used: 46, limit: 50, unit: \"messages\", resets_in: \"3h\", upgrade_label: \"Upgrade\", upgrade_url: \"/billing/upgrade\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_quota_banner\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n      RANGE = Community::AssistantUiElementsRangeHelper\n\n      AGENT_RULES = [\n        \"upgrade_url: absent renders an inert button; present, the button is a POST form.\",\n        \"The root's data-level is ok, tight (90% or more used) or exhausted (limit reached).\"\n      ].freeze\n\n      option :used, :integer, default: 0, doc: \"Amount used.\"\n      option :limit, :integer, default: 0, doc: \"Quota size.\"\n      option :unit, :string, default: \"\", doc: \"What is counted, e.g. messages.\"\n      option :resets_in, :string, default: \"\", doc: \"Time until reset, e.g. 3h 12m.\"\n      option :upgrade_label, :string, default: \"\", doc: \"Label of the upgrade button.\"\n      option :upgrade_url, :string, default: nil, doc: \"POST target of the upgrade button; absent renders an inert button.\"\n\n      part \"assistant-ui-elements-quota-banner\", \"The banner root\"\n      part \"assistant-ui-elements-quota-banner-left\", \"The amount left\"\n      part \"assistant-ui-elements-quota-banner-resets\", \"The reset time\"\n      part \"assistant-ui-elements-quota-banner-meter\", \"The meter track\"\n      part \"assistant-ui-elements-quota-banner-fill\", \"The meter fill\"\n      part \"assistant-ui-elements-quota-banner-used\", \"The used of limit text\"\n      part \"assistant-ui-elements-quota-banner-upgrade\", \"The upgrade button\"\n\n      def left = [ 0, limit - used ].max\n      def ratio = limit.zero? ? 0 : used.fdiv(limit)\n      def exhausted? = limit.positive? && left.zero?\n      def tight? = !exhausted? && ratio >= 0.9\n      def level = exhausted? ? \"exhausted\" : (tight? ? \"tight\" : \"ok\")\n      def share = RANGE.pct(used, limit)\n      def valuenow = RANGE.announced(share)\n\n      private\n\n      def paper = SURFACES::PAPER\n      def mono = SURFACES::MONO\n      def ink = SURFACES::INK_BUTTON\n\n      def left_tone\n        return \"text-destructive\" if exhausted?\n\n        \"text-warning\" if tight?\n      end\n\n      def fill_tone\n        return \"bg-destructive\" if exhausted?\n\n        tight? ? \"bg-warning\" : \"bg-foreground/40\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quota_banner/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_quota_banner/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsQuotaBanner\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(used: 12, limit: 50, unit: \"messages\", resets_in: \"3h 12m\", upgrade_label: \"Upgrade\", upgrade_url: \"/billing/upgrade\")\n      end\n\n      def tight\n        render_component(used: 46, limit: 50, unit: \"messages\", resets_in: \"3h 12m\", upgrade_label: \"Upgrade\", upgrade_url: \"/billing/upgrade\")\n      end\n\n      def exhausted\n        render_component(used: 50, limit: 50, unit: \"messages\", resets_in: \"41m\", upgrade_label: \"Get more\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_quota_banner/style.rb",
+      "target": "app/components/community/assistant_ui_elements_quota_banner/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsQuotaBanner\n    # The original's banner, meter and button classes.\n    class Style < Poetry::Core::Style\n      base \"#{Community::AssistantUiElementsSurfacesHelper::PAPER} flex w-full max-w-sm flex-col gap-2.5 rounded-2xl p-3.5\"\n\n      element :top, \"flex items-baseline gap-2\"\n      element :left, \"text-[13.5px] font-medium\"\n      element :resets, \"text-muted-foreground ms-auto tabular-nums\"\n      element :meter, \"bg-foreground/[0.06] inset-ring-border h-1 w-full overflow-hidden rounded-full inset-ring forced-colors:border\"\n      element :fill, \"block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none\"\n      element :bottom, \"flex items-center gap-2\"\n      element :used, \"text-muted-foreground tabular-nums\"\n      element :upgrade, \"ms-auto flex h-7 items-center rounded-full px-3 text-xs font-medium\"\n      element :form, \"ms-auto flex\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass used:, limit:, unit:, resets_in: and upgrade_label:. Pass upgrade_url: to make the button a form that POSTs to that url; without it the button is inert, as the original is without a callback. The root carries data-level (ok, tight at 90% or more, exhausted at the limit).",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-quota-banner",
+      "url": "https://r.assistant-ui.com/elements-quota-banner.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "16b2b304c182"
+  }
+}

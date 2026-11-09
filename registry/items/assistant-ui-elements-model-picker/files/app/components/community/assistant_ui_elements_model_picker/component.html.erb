@@ -1,0 +1,36 @@
+<%- root_data = select_url.present? ? { controller: CONTROLLER } : {} -%>
+<%= element_tag(:div, **root_attributes(data: root_data)) do %>
+  <% families.each do |family| %>
+    <%= element_tag(:div, class: css(:family), data: { slot: "assistant-ui-elements-model-picker-family" }) do %>
+      <%= element_tag(:span, family, class: class_names(mono, css(:family_label)), data: { slot: "assistant-ui-elements-model-picker-family-label" }) %>
+      <% items.select { |model| model[:family] == family }.each do |model| %>
+        <% row = capture do %>
+          <%= element_tag(:span, class: css(:check_box)) do %>
+            <%= render(Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), "aria-hidden": "true", data: { slot: "assistant-ui-elements-model-picker-check" })) %>
+          <% end %>
+          <%= element_tag(:span, class: css(:middle)) do %>
+            <%= element_tag(:span, model[:name], class: css(:name), data: { slot: "assistant-ui-elements-model-picker-name" }) %>
+            <%= element_tag(:span, class: css(:capabilities)) do %>
+              <% Array(model[:capabilities]).each do |capability| %>
+                <%= element_tag(:span, capability, class: class_names(field, mono, css(:capability)), data: { slot: "assistant-ui-elements-model-picker-capability" }) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:span, class: css(:right)) do %>
+            <%= element_tag(:span, model[:context], class: class_names(mono, css(:meta)), data: { slot: "assistant-ui-elements-model-picker-context" }) %>
+            <%= element_tag(:span, model[:price], class: class_names(mono, css(:meta)), data: { slot: "assistant-ui-elements-model-picker-price" }) %>
+          <% end %>
+        <% end %>
+        <% if select_url.present? %>
+          <%= form_with(url: select_url, method: :post, class: css(:form)) do %>
+            <%= hidden_field_tag("model_id", model[:id], id: nil) %>
+            <%= button_tag(row, type: "submit", class: class_names(css(:row), css(:row_interactive)), "aria-pressed": selected?(model).to_s,
+                           data: { slot: "assistant-ui-elements-model-picker-row", model_id: model[:id], action: "click->#{CONTROLLER}#pick" }) %>
+          <% end %>
+        <% else %>
+          <%= element_tag(:div, row, class: css(:row), "aria-current": (selected?(model) ? "true" : nil), data: { slot: "assistant-ui-elements-model-picker-row", model_id: model[:id] }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

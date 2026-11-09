@@ -1,0 +1,37 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= content_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :"key-round", class: css(:icon), "aria-hidden": "true")),
+                    class: css(:tile), "data-slot": "assistant-ui-elements-permission-grant-icon") %>
+    <div class="<%= css(:heading) %>">
+      <%= content_tag(:span, capability, class: css(:capability), "data-slot": "assistant-ui-elements-permission-grant-capability") %>
+      <%= content_tag(:span, "requested by #{requester}", class: css(:requester), "data-slot": "assistant-ui-elements-permission-grant-requester") %>
+    </div>
+  </div>
+
+  <%= content_tag(:div, class: css(:reach), "data-slot": "assistant-ui-elements-permission-grant-reach") do %>
+    <span class="<%= css(:reach_label) %>">this grants</span>
+    <% reach_items.each do |item| %>
+      <%= content_tag(:span, class: css(:reach_item), "data-slot": "assistant-ui-elements-permission-grant-reach-item") do %>
+        <%= content_tag(:span, "", aria: { hidden: true }, class: css(:dot)) %>
+        <%= item %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= content_tag(:div, class: css(:actions), "data-slot": "assistant-ui-elements-permission-grant-actions") do %>
+    <% if pending? && grant_url.present? %>
+      <%= form_with(url: grant_url, method: :post, class: css(:form)) do %>
+        <%= button_tag("Deny", type: "submit", name: "scope", value: "denied", class: css(:ghost_button),
+                       data: { slot: "assistant-ui-elements-permission-grant-deny" }) %>
+        <%= button_tag("This session", type: "submit", name: "scope", value: "session", class: css(:ghost_button),
+                       data: { slot: "assistant-ui-elements-permission-grant-session" }) %>
+        <%= button_tag("Always", type: "submit", name: "scope", value: "always", class: css(:always_button),
+                       data: { slot: "assistant-ui-elements-permission-grant-always" }) %>
+      <% end %>
+    <% elsif pending? %>
+      <%= content_tag(:span, "pending", class: css(:chip), "data-slot": "assistant-ui-elements-permission-grant-pending") %>
+    <% else %>
+      <%= content_tag(:span, receipt_text, tabindex: "-1", class: css(:chip), "data-slot": "assistant-ui-elements-permission-grant-receipt") %>
+    <% end %>
+  <% end %>
+<% end %>

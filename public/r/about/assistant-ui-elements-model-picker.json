@@ -1,0 +1,82 @@
+{
+  "name": "assistant-ui-elements-model-picker",
+  "type": "registry:component",
+  "title": "Model picker",
+  "description": "Models grouped by family with context size, price and capability chips, the chosen one checked.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d4305736b934",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-model-picker",
+      "url": "https://r.assistant-ui.com/elements-model-picker.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-model-picker.webp",
+      "width": 1344,
+      "height": 1765
+    },
+    "demo": "<%- models = [\n  { id: \"sonnet\", name: \"Claude Sonnet 4.5\", family: \"Anthropic\", context: \"200k\", price: \"$3 / $15\", capabilities: %w[vision tools reasoning] },\n  { id: \"haiku\", name: \"Claude Haiku 4.5\", family: \"Anthropic\", context: \"200k\", price: \"$1 / $5\", capabilities: %w[vision tools] },\n  { id: \"gpt\", name: \"GPT-5\", family: \"OpenAI\", context: \"400k\", price: \"$1.25 / $10\", capabilities: %w[vision tools reasoning] },\n  { id: \"gpt-mini\", name: \"GPT-5 mini\", family: \"OpenAI\", context: \"400k\", price: \"$0.25 / $2\", capabilities: %w[tools] },\n  { id: \"gemini\", name: \"Gemini 2.5 Pro\", family: \"Google\", context: \"1M\", price: \"$1.25 / $10\", capabilities: %w[vision tools audio] }\n] -%>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_model_picker(models: models, selected_id: \"sonnet\", select_url: \"/chat/model\") %>\n  <%= assistant_ui_elements_model_picker(models: models, selected_id: \"gemini\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_model_picker",
+      "options": [
+        {
+          "name": "models",
+          "type": null,
+          "default": [],
+          "description": "Pickable models {id:, name:, family:, context:, price:, capabilities:}."
+        },
+        {
+          "name": "select_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for choosing a model; absent makes the picker read-only."
+        },
+        {
+          "name": "selected_id",
+          "type": "string",
+          "default": null,
+          "description": "The id of the selected model."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "models: are hashes {id:, name:, family:, context:, price:, capabilities: []}; families appear in first-seen order.",
+        "select_url: absent renders read-only rows (aria-current on the selected); present, each row posts a hidden model_id and the host re-renders the picker."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_model_picker/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_model_picker/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_picker/component.rb",
+      "target": "app/components/community/assistant_ui_elements_model_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_picker/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_model_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_model_picker/style.rb",
+      "target": "app/components/community/assistant_ui_elements_model_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_model_picker_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_model_picker_controller.js"
+    }
+  ],
+  "docs": "Pass models: as hashes {id:, name:, family:, context:, price:, capabilities: []} and selected_id:. Pass select_url: to make each row a form that posts model_id to that url (the host answers with a Turbo Stream re-rendering the picker); the controller moves the check at once and dispatches select {id}. Without the url the rows are read-only and the selected one carries aria-current."
+}

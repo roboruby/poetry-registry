@@ -1,0 +1,43 @@
+name: assistant-ui-elements-option-list
+type: registry:component
+title: Option list
+description: A list of options the agent asks the person to pick from, single or multiple with a cap and a confirm, that turns into a receipt of the answer.
+registryDependencies:
+  - assistant-ui-elements-surfaces
+  - assistant-ui-elements-range
+docs: >-
+  assistant_ui_elements_option_list(options: [{id:, label:, description:,
+  disabled:}], selection_mode: "single" | "multiple", default_value: [ids],
+  min_selections: 1, max_selections: (all), confirm_url:, confirm_label:
+  "Confirm", choice: [ids], error:, id:). With choice: it renders the receipt
+  of those options (focusable, no input); with confirm_url: the open list, one
+  form posting ids[] to that url (single mode commits on pick, multiple mode
+  on the confirm button, between min and max selections; no ids[] at all means
+  none); with neither, a plain list. Answer with a Turbo Stream that replaces
+  the list by its id: with choice: on success, or with error: when the answer
+  was rejected (it reopens the list with the message). The Stimulus controller
+  at
+  app/javascript/controllers/community/assistant_ui_elements_option_list_controller.js
+  (community--assistant-ui-elements-option-list) keeps the multiple selection,
+  shows pending at once on submit, and moves focus to the receipt.
+css: |
+  /* Adapted from @assistant-ui/elements-option-list (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
+     tw-animate's fade-in zoom-in-90, 200ms, on a checkbox's check. */
+  .community-assistant-ui-elements-option-list-check {
+    animation: community-assistant-ui-elements-option-list-in 200ms ease both;
+  }
+  @keyframes community-assistant-ui-elements-option-list-in {
+    from { opacity: 0; scale: 0.9; }
+    to { opacity: 1; scale: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-option-list-check { animation: none; }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-option-list
+  url: https://r.assistant-ui.com/elements-option-list.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

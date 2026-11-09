@@ -1,0 +1,84 @@
+{
+  "name": "assistant-ui-elements-onboarding",
+  "type": "registry:component",
+  "title": "Onboarding",
+  "description": "A paper card that walks through steps one at a time, with a counter, an example, progress dots and Skip and Next buttons.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f1c256ab335f",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-onboarding",
+      "url": "https://r.assistant-ui.com/elements-onboarding.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-onboarding.webp",
+      "width": 1344,
+      "height": 1586
+    },
+    "demo": "<% steps = [\n  { title: \"Ask anything\", body: \"Type a question in plain words. The assistant answers in the thread and keeps the context.\", example: \"What changed in our Q3 churn numbers?\" },\n  { title: \"Attach your files\", body: \"Drop a PDF, a spreadsheet or a screenshot and refer to it by name.\", example: \"Summarise pricing.pdf in five bullets\" },\n  { title: \"Run tools\", body: \"The assistant can search, run code and draft emails. It asks before anything with side effects.\", example: \"Draft a reply to the last email from Dana\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_onboarding(steps: steps, index: 0, next_url: \"/onboarding/next\", skip_url: \"/onboarding/skip\") %>\n  <%= assistant_ui_elements_onboarding(steps: steps, index: 2, next_url: \"/onboarding/next\", skip_url: \"/onboarding/skip\") %>\n  <%= assistant_ui_elements_onboarding(steps: steps, index: 1) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_onboarding",
+      "options": [
+        {
+          "name": "index",
+          "type": null,
+          "default": 0,
+          "description": "Current step, clamped into range."
+        },
+        {
+          "name": "next_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for Next/Start; absent leaves the button inert."
+        },
+        {
+          "name": "skip_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for Skip; absent leaves the button inert."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": [],
+          "description": "Steps {title:, body:, example:}."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: are hashes {title:, body:, example:}; empty steps render nothing.",
+        "next_url:/skip_url: absent render the button inert (type=button); present, each is a POST form with a hidden step."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_onboarding/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_onboarding/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_onboarding/component.rb",
+      "target": "app/components/community/assistant_ui_elements_onboarding/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_onboarding/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_onboarding/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_onboarding/style.rb",
+      "target": "app/components/community/assistant_ui_elements_onboarding/style.rb"
+    }
+  ],
+  "docs": "Pass steps: as hashes {title:, body:, example:} and index: for the current step (clamped into range; no steps renders nothing). next_url: and skip_url: each make the button a POST form carrying a hidden step (the current index); the host answers by re-rendering the card at the next index. Without a url the button renders inert, as the original does without its callback."
+}

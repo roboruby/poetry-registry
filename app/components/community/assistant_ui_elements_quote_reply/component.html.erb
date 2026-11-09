@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:p, class: css(:text), data: { slot: "assistant-ui-elements-quote-reply-text" }) do %>
+    <%= safe_join([
+      element_tag(:span, before, class: css(:context)),
+      element_tag(:span, selection, class: css(:selection), data: { slot: "assistant-ui-elements-quote-reply-selection" }),
+      element_tag(:span, after, class: css(:context))
+    ]) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:slot)) do %>
+    <% if show_toolbar? %>
+      <%= form_with(url: action_url, method: :post, class: class_names(floating, css(:toolbar)), data: { slot: "assistant-ui-elements-quote-reply-toolbar" }) do %>
+        <% items.each do |action| %>
+          <%= button_tag(type: "submit", name: "key", value: action[:key], class: css(:action), data: { slot: "assistant-ui-elements-quote-reply-action", key: action[:key] }) do %>
+            <%= render(Poetry::Ui::Icon::Component.new(name: icon_for(action), class: css(:icon), "aria-hidden": "true")) %><%= action[:label] %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if quoted.present? %>
+    <%= element_tag(:div, class: css(:quoted), data: { slot: "assistant-ui-elements-quote-reply-quoted" }) do %>
+      <%= element_tag(:span, "replying to", class: class_names(mono, css(:muted))) %>
+      <%= element_tag(:div, quoted, class: css(:quote_text)) %>
+    <% end %>
+  <% end %>
+<% end %>

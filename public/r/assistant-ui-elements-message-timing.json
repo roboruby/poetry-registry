@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-message-timing",
+  "type": "registry:component",
+  "title": "Timing footer",
+  "description": "A wrapping row of monospace label and value stats under a message, live-coloured while it streams.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_message_timing/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_message_timing/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(data: { streaming: streaming ? \"true\" : \"false\" })) do %>\n  <% items.each do |stat| %>\n    <%= element_tag(:span, class: css(:stat), data: { slot: \"assistant-ui-elements-message-timing-stat\" }) do %>\n      <%= element_tag(:span, stat[:label], class: class_names(mono, \"text-muted-foreground\"), data: { slot: \"assistant-ui-elements-message-timing-label\" }) %>\n      <%= element_tag(:span, stat[:value], class: class_names(mono, \"tabular-nums\", value_tone), data: { slot: \"assistant-ui-elements-message-timing-value\" }) %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_timing/component.rb",
+      "target": "app/components/community/assistant_ui_elements_message_timing/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMessageTiming\n    # A row of small monospace stats under a message (time to first token,\n    # tokens per second, total time, cost). While the message streams the\n    # values take the live accent; settled, they are muted.\n    #\n    # Adapted from @assistant-ui/elements-message-timing (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_message_timing(stats: [{ label: \"ttft\", value: \"380ms\" }], streaming: false) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_message_timing\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"stats: are hashes {label:, value:} of strings; empty renders the empty root.\",\n        \"streaming: true gives the values the live accent; the server sets data-streaming and re-renders when streaming ends.\"\n      ].freeze\n\n      option :stats, ActiveModel::Type::Value.new, default: [], doc: \"Stats {label:, value:}, in order.\"\n      option :streaming, :boolean, default: false, doc: \"Whether the message is still streaming.\"\n\n      part \"assistant-ui-elements-message-timing\", \"The row root\"\n      part \"assistant-ui-elements-message-timing-stat\", \"One label and value\"\n      part \"assistant-ui-elements-message-timing-label\", \"A stat's label\"\n      part \"assistant-ui-elements-message-timing-value\", \"A stat's value\"\n\n      def items\n        Array(stats).map { |stat| stat.to_h.symbolize_keys }\n      end\n\n      private\n\n      def mono = SURFACES::MONO\n      def live = SURFACES::LIVE\n      def value_tone = streaming ? live : \"text-muted-foreground\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_timing/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_message_timing/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMessageTiming\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          stats: [ { label: \"ttft\", value: \"380ms\" }, { label: \"total\", value: \"4.2s\" }, { label: \"tokens\", value: \"2,318\" } ],\n          streaming: false\n        )\n      end\n\n      def streaming\n        render_component(\n          stats: [ { label: \"ttft\", value: \"412ms\" }, { label: \"tok/s\", value: \"38.6\" } ],\n          streaming: true\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_message_timing/style.rb",
+      "target": "app/components/community/assistant_ui_elements_message_timing/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsMessageTiming\n    # The original's row classes; the entrance is the item's keyframe.\n    class Style < Poetry::Core::Style\n      base \"community-assistant-ui-elements-message-timing flex w-full max-w-sm flex-wrap items-center gap-x-3 gap-y-1\"\n\n      element :stat, \"flex items-baseline gap-1\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass stats: as hashes {label:, value:} (strings) and streaming: true while the message is still arriving; the values then take the live accent. The root carries data-streaming, so a Turbo Stream that re-renders the row when streaming ends settles the colour. Empty stats render the empty root.",
+  "css": "/* Adapted from @assistant-ui/elements-message-timing (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   tw-animate's fade-in, 500ms, both fill. */\n.community-assistant-ui-elements-message-timing {\n  animation: community-assistant-ui-elements-message-timing-in 500ms ease both;\n}\n@keyframes community-assistant-ui-elements-message-timing-in {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-message-timing { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-message-timing",
+      "url": "https://r.assistant-ui.com/elements-message-timing.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "6f737180693c"
+  }
+}

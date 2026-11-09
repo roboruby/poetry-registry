@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes(data: { level: level })) do %>
+  <%= element_tag(:div, class: css(:top)) do %>
+    <%= element_tag(:span, "#{left} #{unit} left", class: class_names(css(:left), left_tone), data: { slot: "assistant-ui-elements-quota-banner-left" }) %>
+    <%= element_tag(:span, "resets in #{resets_in}", class: class_names(mono, css(:resets)), data: { slot: "assistant-ui-elements-quota-banner-resets" }) %>
+  <% end %>
+
+  <%= element_tag(:span, role: "meter", class: css(:meter), "aria-label": "#{unit} used", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": valuenow, "aria-valuetext": "#{used} of #{limit} #{unit} used", data: { slot: "assistant-ui-elements-quota-banner-meter" }) do %>
+    <%= element_tag(:span, "", class: class_names(css(:fill), fill_tone), style: "width: #{share}%", data: { slot: "assistant-ui-elements-quota-banner-fill" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:bottom)) do %>
+    <%= element_tag(:span, "#{used} of #{limit} used", class: class_names(mono, css(:used)), data: { slot: "assistant-ui-elements-quota-banner-used" }) %>
+    <% if upgrade_url.present? %>
+      <%= form_with(url: upgrade_url, method: :post, class: css(:form)) do %>
+        <%= button_tag(upgrade_label, type: "submit", class: class_names(ink, css(:upgrade)), data: { slot: "assistant-ui-elements-quota-banner-upgrade" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(upgrade_label, type: "button", class: class_names(ink, css(:upgrade)), data: { slot: "assistant-ui-elements-quota-banner-upgrade" }) %>
+    <% end %>
+  <% end %>
+<% end %>

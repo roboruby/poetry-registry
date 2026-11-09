@@ -1,0 +1,119 @@
+{
+  "name": "assistant-ui-elements-option-list",
+  "type": "registry:component",
+  "title": "Option list",
+  "description": "A list of options the agent asks the person to pick from, single or multiple with a cap and a confirm, that turns into a receipt of the answer.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "fb0d457804c9",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-option-list",
+      "url": "https://r.assistant-ui.com/elements-option-list.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-option-list.webp",
+      "width": 1344,
+      "height": 2124
+    },
+    "demo": "<%\n  databases = [\n    { id: \"postgres\", label: \"PostgreSQL\", description: \"Relational, strong consistency, JSON columns\" },\n    { id: \"sqlite\", label: \"SQLite\", description: \"One file, no server, great for a single node\" },\n    { id: \"dynamo\", label: \"DynamoDB\", description: \"Managed key-value, pay per request\", disabled: true }\n  ]\n  steps = [\n    { id: \"tests\", label: \"Write the tests first\" },\n    { id: \"types\", label: \"Add type signatures\" },\n    { id: \"docs\", label: \"Update the README\" },\n    { id: \"bench\", label: \"Run the benchmarks\", description: \"Takes about four minutes\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_option_list(id: \"options_q1\", options: databases, confirm_url: \"/questions/q1/answer\") %>\n  <%= assistant_ui_elements_option_list(id: \"options_q2\", options: steps, selection_mode: \"multiple\", default_value: [ \"tests\" ],\n                                        min_selections: 1, max_selections: 2, confirm_url: \"/questions/q2/answer\", confirm_label: \"Apply\") %>\n  <%= assistant_ui_elements_option_list(id: \"options_q3\", options: databases, confirm_url: \"/questions/q3/answer\",\n                                        error: \"The agent stopped before it could read your answer. Try again.\") %>\n  <%= assistant_ui_elements_option_list(id: \"options_q4\", options: databases, choice: [ \"sqlite\" ]) %>\n  <%= assistant_ui_elements_option_list(id: \"options_q5\", options: steps) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_option_list",
+      "options": [
+        {
+          "name": "choice",
+          "type": null,
+          "description": "The committed answer (ids); renders the receipt."
+        },
+        {
+          "name": "confirm_label",
+          "type": "string",
+          "default": "Confirm"
+        },
+        {
+          "name": "confirm_url",
+          "type": "string",
+          "description": "Where the answer posts as ids[]; without it the list only displays."
+        },
+        {
+          "name": "default_value",
+          "type": null,
+          "default": [],
+          "description": "Ids selected at the start."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "description": "Why the last answer was rejected, shown under the options."
+        },
+        {
+          "name": "max_selections",
+          "type": null,
+          "description": "The most options a multiple selection may hold (default: all)."
+        },
+        {
+          "name": "min_selections",
+          "type": null,
+          "default": 1,
+          "description": "The fewest options a multiple selection confirms with."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "default": [],
+          "description": "Rows of [{id:, label:, description:, disabled:}]."
+        },
+        {
+          "name": "selection_mode",
+          "type": "string",
+          "variants": [
+            "single",
+            "multiple"
+          ],
+          "default": "single",
+          "description": "single (picking commits) or multiple (checkboxes and a confirm)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "options: is [{id:, label:, description:, disabled:}]; ids are compared as strings.",
+        "choice: (an array of ids) renders the receipt; confirm_url: renders the open list; neither renders a plain list.",
+        "The open list posts ids[] to confirm_url; answer with a Turbo Stream replacing the list by its id: with choice: on success or error: on a rejected answer."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_option_list/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_option_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_option_list/component.rb",
+      "target": "app/components/community/assistant_ui_elements_option_list/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_option_list/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_option_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_option_list/style.rb",
+      "target": "app/components/community/assistant_ui_elements_option_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_option_list_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_option_list_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_option_list(options: [{id:, label:, description:, disabled:}], selection_mode: \"single\" | \"multiple\", default_value: [ids], min_selections: 1, max_selections: (all), confirm_url:, confirm_label: \"Confirm\", choice: [ids], error:, id:). With choice: it renders the receipt of those options (focusable, no input); with confirm_url: the open list, one form posting ids[] to that url (single mode commits on pick, multiple mode on the confirm button, between min and max selections; no ids[] at all means none); with neither, a plain list. Answer with a Turbo Stream that replaces the list by its id: with choice: on success, or with error: when the answer was rejected (it reopens the list with the message). The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_option_list_controller.js (community--assistant-ui-elements-option-list) keeps the multiple selection, shows pending at once on submit, and moves focus to the receipt."
+}
