@@ -1,0 +1,55 @@
+<% if orb %>
+  <%= element_tag(:span, **element_attributes(:orb)) do %>
+    <%= render Community::AssistantUiElementsVoice::Component.new(state: orb_state, variant: variant, volume: volume, class: @html_attributes[:class]) %>
+  <% end %>
+<% else %>
+  <%= element_tag(:div, **root_attributes) do %>
+    <%= element_tag(:span, "", **element_attributes(:dot, { "aria-hidden" => "true" })) %>
+
+    <%= element_tag(:span, **element_attributes(:connect)) do %>
+      <% if connect_url.present? %>
+        <%= form_with(url: connect_url, method: :post, class: "contents", data: { action: "submit->community--assistant-ui-voice#submitted", community__assistant_ui_voice_step_param: "connect" }) do %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: :default, size: :sm, type: :submit, disabled: thread_running, class: "gap-1.5 rounded-lg")) do %>
+            <%= render(Poetry::Ui::Icon::Component.new(name: :phone, class: "size-4", "aria-hidden": "true")) %>Connect
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render(Poetry::Ui::Button::Component.new(variant: :default, size: :sm, type: :button, disabled: thread_running, class: "gap-1.5 rounded-lg")) do %>
+          <%= render(Poetry::Ui::Icon::Component.new(name: :phone, class: "size-4", "aria-hidden": "true")) %>Connect
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= element_tag(:span, "Connecting...", **element_attributes(:connecting)) %>
+
+    <%= element_tag(:span, **element_attributes(:unmute)) do %>
+      <% if unmute_url.present? %>
+        <%= form_with(url: unmute_url, method: :post, class: "contents", data: { action: "submit->community--assistant-ui-voice#submitted", community__assistant_ui_voice_step_param: "unmute" }) do %>
+          <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Unmute", type: :submit)) { render(Poetry::Ui::Icon::Component.new(name: :"mic-off", "aria-hidden": "true")) } %>
+        <% end %>
+      <% else %>
+        <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Unmute")) { render(Poetry::Ui::Icon::Component.new(name: :"mic-off", "aria-hidden": "true")) } %>
+      <% end %>
+    <% end %>
+
+    <%= element_tag(:span, **element_attributes(:mute)) do %>
+      <% if mute_url.present? %>
+        <%= form_with(url: mute_url, method: :post, class: "contents", data: { action: "submit->community--assistant-ui-voice#submitted", community__assistant_ui_voice_step_param: "mute" }) do %>
+          <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Mute", type: :submit)) { render(Poetry::Ui::Icon::Component.new(name: :mic, "aria-hidden": "true")) } %>
+        <% end %>
+      <% else %>
+        <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Mute")) { render(Poetry::Ui::Icon::Component.new(name: :mic, "aria-hidden": "true")) } %>
+      <% end %>
+    <% end %>
+
+    <%= element_tag(:span, **element_attributes(:disconnect)) do %>
+      <% if disconnect_url.present? %>
+        <%= form_with(url: disconnect_url, method: :post, class: "contents", data: { action: "submit->community--assistant-ui-voice#submitted", community__assistant_ui_voice_step_param: "disconnect" }) do %>
+          <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Disconnect", type: :submit, class: "text-destructive hover:text-destructive")) { render(Poetry::Ui::Icon::Component.new(name: :"phone-off", "aria-hidden": "true")) } %>
+        <% end %>
+      <% else %>
+        <%= render(Community::AssistantUiTooltipIconButton::Component.new(tooltip: "Disconnect", class: "text-destructive hover:text-destructive")) { render(Poetry::Ui::Icon::Component.new(name: :"phone-off", "aria-hidden": "true")) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

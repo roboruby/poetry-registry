@@ -1,0 +1,153 @@
+{
+  "name": "assistant-ui-threadlist-sidebar",
+  "type": "registry:component",
+  "title": "Thread List Sidebar",
+  "description": "An app shell for a chat, with a sidebar of the person's threads between a brand link and a View Source link, beside the host's page.",
+  "registryDependencies": [
+    "assistant-ui-thread-list",
+    "assistant-ui-elements-href",
+    "icon",
+    "sidebar"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4db6b18c093f",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "threadlist-sidebar",
+      "url": "https://r.assistant-ui.com/threadlist-sidebar.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-threadlist-sidebar.webp",
+      "width": 1344,
+      "height": 1184
+    },
+    "demo": "<%# The shell in a bounded box: the column is contained (absolute, full height of the box) by the classes on the box, where a host page lets it pin to the viewport. %>\n<% start = Date.current.in_time_zone %>\n<% threads = [\n  { id: \"t1\", title: \"Plan the Solid Queue migration\", status: \"regular\", updated_at: start + 2.hours },\n  { id: \"t2\", title: \"Draft the release notes\", status: \"regular\", updated_at: start + 1.hour },\n  { id: \"t3\", title: \"Why is CI slow on main?\", status: \"regular\", updated_at: start - 3.hours, running: true },\n  { id: \"t4\", title: \"Kamal deploy checklist\", status: \"regular\", updated_at: start - 7.days }\n] %>\n<div class=\"relative h-[34rem] w-full min-w-0 overflow-hidden rounded-xl border bg-background [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0 [&_[data-slot=sidebar-container]]:absolute [&_[data-slot=sidebar-container]]:h-full\">\n  <%= assistant_ui_threadlist_sidebar(threads:, current_id: \"t1\", class: \"h-full\",\n                                      new_url: \"/threads/new\", thread_url: \"/threads/:id\", rename_url: \"/threads/:id\",\n                                      archive_url: \"/threads/:id/archive\", delete_url: \"/threads/:id\") do %>\n    <header class=\"flex h-14 shrink-0 items-center gap-2 border-b px-4\">\n      <%= poetry_sidebar_trigger %>\n      <%= poetry_separator(orientation: :vertical, class: \"h-4 data-vertical:self-center\") %>\n      <h1 class=\"truncate text-sm font-medium\">Plan the Solid Queue migration</h1>\n    </header>\n    <div class=\"flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4\">\n      <div class=\"ms-auto max-w-[80%] rounded-2xl bg-muted px-4 py-2.5 text-sm\">We run Sidekiq on Redis today. What does moving to Solid Queue take?</div>\n      <div class=\"max-w-[90%] text-sm leading-relaxed\">\n        <p>Three steps: add the gem and run its installer, point Active Job at it in production, and move your recurring jobs into <code class=\"rounded bg-muted px-1 font-mono text-xs\">config/recurring.yml</code>.</p>\n        <p class=\"mt-2 text-muted-foreground\">Run both queues side by side for a day before you switch the adapter.</p>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_threadlist_sidebar",
+      "options": [
+        {
+          "name": "archive_url",
+          "type": "string",
+          "description": "Where Archive posts, a template with :id."
+        },
+        {
+          "name": "collapsible",
+          "type": "symbol",
+          "default": "offcanvas",
+          "description": "Poetry's sidebar collapse mode: offcanvas, icon or none (none drops the rail)."
+        },
+        {
+          "name": "current_id",
+          "type": null,
+          "description": "The id of the thread on screen."
+        },
+        {
+          "name": "delete_url",
+          "type": "string",
+          "description": "Where Delete sends DELETE, a template with :id."
+        },
+        {
+          "name": "home_url",
+          "type": "string",
+          "default": "https://assistant-ui.com",
+          "description": "The header link (opens in a new tab); nil drops it."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the thread list's skeleton."
+        },
+        {
+          "name": "new_url",
+          "type": "string",
+          "description": "Where New Thread goes."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": true,
+          "description": "Expanded at first paint; feed it from the sidebar_state cookie."
+        },
+        {
+          "name": "rename_url",
+          "type": "string",
+          "description": "Where Rename sends PATCH, a template with :id."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "default": "left",
+          "description": "Which edge the column hangs on: left or right."
+        },
+        {
+          "name": "source_url",
+          "type": "string",
+          "default": "https://github.com/assistant-ui/assistant-ui",
+          "description": "The footer View Source link (opens in a new tab); nil drops it."
+        },
+        {
+          "name": "thread_url",
+          "type": "string",
+          "required": true,
+          "description": "A thread's page, a template with :id."
+        },
+        {
+          "name": "threads",
+          "type": null,
+          "default": [],
+          "description": "The thread list's threads, {id:, title:, status:, updated_at:} hashes."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "assistant-ui",
+          "description": "The header link's name."
+        },
+        {
+          "name": "today",
+          "type": null,
+          "description": "The day the thread list's date groups count from."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "default": "sidebar",
+          "description": "The column treatment: sidebar, floating or inset."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the page beside the column (the sidebar's inset): put poetry_sidebar_trigger in it.",
+        "threads:, current_id: and the *_url: templates are the assistant-ui-thread-list options, passed through.",
+        "home_url: and source_url: are the header and footer links; nil drops that link."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_threadlist_sidebar/component.html.erb",
+      "target": "app/components/community/assistant_ui_threadlist_sidebar/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_threadlist_sidebar/component.rb",
+      "target": "app/components/community/assistant_ui_threadlist_sidebar/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_threadlist_sidebar/preview.rb",
+      "target": "app/components/community/assistant_ui_threadlist_sidebar/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_threadlist_sidebar/style.rb",
+      "target": "app/components/community/assistant_ui_threadlist_sidebar/style.rb"
+    }
+  ],
+  "docs": "Wrap the chat page in it: the block is the page beside the column (Poetry's sidebar inset), and poetry_sidebar_trigger belongs in that page. collapsible: (offcanvas, icon or none; none drops the edge rail), side:, variant: and open: go to poetry_sidebar (feed open: from cookies[:sidebar_state] != \"false\"). threads:, current_id:, loading:, today:, new_url:, thread_url:, rename_url:, archive_url: and delete_url: go to assistant-ui-thread-list unchanged (see its docs). The header links to home_url: under title: and the footer to source_url: (\"GitHub, View Source\"), both in a new tab; they default to assistant-ui's site and repository, pass your own, or nil to drop one. The column is Poetry's fixed full-height sidebar, a sheet below the md breakpoint."
+}

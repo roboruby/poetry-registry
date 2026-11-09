@@ -1,0 +1,64 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if group? %>
+    <%= element_tag(:div, **element_attributes(:group)) do %>
+      <%= element_tag(:div, summary, **element_attributes(:group_summary)) %>
+      <% group.each_with_index do |lane_part, index| %>
+        <%= element_tag(:div, lane(lane_part), **lane_attributes(index)) %>
+      <% end %>
+      <% if paged? %>
+        <%= element_tag(:button, more_label, **element_attributes(:group_more, { "type" => "button" })) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render(Community::AssistantUiElementsTaskCard::Component.new(**card_options)) do |card| %>
+      <% if actions? %>
+        <% card.with_actions do %>
+          <%= element_tag(:div, **element_attributes(:approval)) do %>
+            <% if decide? %>
+              <%= form_with(url: approval_url, method: :post, scope: :approval, class: css(:form)) do %>
+                <%= hidden_ids %>
+                <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+                <div class="<%= css(:row) %>">
+                  <% ordered, primary = ordered_options %>
+                  <% if ordered.any? %>
+                    <% ordered.each do |option| %>
+                      <%= decision_button(option_label(option), primary: option.equal?(primary), name: "approval[option_id]", value: option[:id]) %>
+                    <% end %>
+                  <% else %>
+                    <%= decision_button("Allow", primary: true, name: "approval[approved]", value: "true") %>
+                    <%= decision_button("Deny", primary: false, name: "approval[approved]", value: "false") %>
+                  <% end %>
+                </div>
+              <% end %>
+            <% elsif prompt %>
+              <p class="<%= css(:prompt) %>"><%= prompt %></p>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if show_error? || result? %>
+        <% card.with_result do %>
+          <% if show_error? %>
+            <%= element_tag(:div, **element_attributes(:error)) do %>
+              <p class="<%= css(:error_header) %>"><%= cancelled? ? "Cancelled reason:" : "Error:" %></p>
+              <p class="<%= css(:error_reason) %>"><%= format_value(task[:error]) %></p>
+            <% end %>
+          <% end %>
+          <% if result? %>
+            <% if result_string? %>
+              <%= element_tag(:p, task[:result], **element_attributes(:result, { "class" => css(:result_text) })) %>
+            <% else %>
+              <%= element_tag(:pre, format_value(task[:result], pretty: true), **element_attributes(:result, { "class" => css(:result_code) })) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% messages.each do |message| %>
+        <%= element_tag(:div, **message_attributes(message)) do %>
+          <%= element_tag(:span, role_label(message), **element_attributes(:role)) %>
+          <% message_parts(message).each do |nested| %><%= nested_part(nested) %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

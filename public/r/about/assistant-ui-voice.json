@@ -1,0 +1,124 @@
+{
+  "name": "assistant-ui-voice",
+  "type": "registry:component",
+  "title": "Voice control",
+  "description": "A voice session's control bar with a status dot, Connect, Mute and Disconnect, or the voice orb for the same session state.",
+  "registryDependencies": [
+    "assistant-ui-elements-voice",
+    "assistant-ui-tooltip-icon-button",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c4a0b344d03c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "voice",
+      "url": "https://r.assistant-ui.com/voice.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-voice.webp",
+      "width": 1344,
+      "height": 918
+    },
+    "demo": "<%\n  running = { status: \"running\", muted: false, mode: \"listening\" }\n  urls = { mute_url: \"/voice/mute\", unmute_url: \"/voice/unmute\", disconnect_url: \"/voice/disconnect\" }\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <div class=\"w-full max-w-md rounded-xl border\">\n    <%= assistant_ui_voice(voice: nil, connect_url: \"/voice/connect\", id: \"voice_bar_1\") %>\n  </div>\n  <div class=\"w-full max-w-md rounded-xl border\">\n    <%= assistant_ui_voice(voice: nil, thread_running: true, connect_url: \"/voice/connect\", id: \"voice_bar_2\") %>\n  </div>\n  <div class=\"w-full max-w-md rounded-xl border\">\n    <%= assistant_ui_voice(voice: { status: \"starting\" }, id: \"voice_bar_3\") %>\n  </div>\n  <div class=\"w-full max-w-md rounded-xl border\">\n    <%= assistant_ui_voice(voice: running, id: \"voice_bar_4\", **urls) %>\n  </div>\n  <div class=\"w-full max-w-md rounded-xl border\">\n    <%= assistant_ui_voice(voice: running.merge(muted: true), id: \"voice_bar_5\", **urls) %>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-4\">\n    <%= assistant_ui_voice(voice: nil, orb: true) %>\n    <%= assistant_ui_voice(voice: { status: \"running\", muted: false, mode: \"speaking\" }, orb: true, variant: \"blue\", volume: 0.6) %>\n    <%= assistant_ui_voice(voice: running.merge(muted: true), orb: true, class: \"size-12\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_voice",
+      "options": [
+        {
+          "name": "connect_url",
+          "type": "string",
+          "description": "Where Connect posts."
+        },
+        {
+          "name": "disconnect_url",
+          "type": "string",
+          "description": "Where Disconnect posts."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The bar's DOM id, for a Turbo Stream to replace."
+        },
+        {
+          "name": "mute_url",
+          "type": "string",
+          "description": "Where Mute posts."
+        },
+        {
+          "name": "orb",
+          "type": "boolean",
+          "default": false,
+          "description": "Render the voice orb instead of the bar."
+        },
+        {
+          "name": "thread_running",
+          "type": "boolean",
+          "default": false,
+          "description": "The thread is running or awaiting action: Connect is disabled."
+        },
+        {
+          "name": "unmute_url",
+          "type": "string",
+          "description": "Where Unmute posts."
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "default": "default",
+          "description": "The orb palette: default, blue, violet or emerald."
+        },
+        {
+          "name": "voice",
+          "type": null,
+          "description": "The session: nil or {status:, muted:, mode:}."
+        },
+        {
+          "name": "volume",
+          "type": "float",
+          "default": 0.0,
+          "description": "The orb's audio level, 0 to 1."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "voice: is nil or {status: 'starting'|'running'|'ended', muted: bool, mode: 'listening'|'speaking'}; the host owns it.",
+        "Each action is a form to connect_url:, mute_url:, unmute_url: or disconnect_url:; replace the bar by its id: with a Turbo Stream to settle.",
+        "orb: true renders the voice orb for the same session instead of the bar."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_voice/component.html.erb",
+      "target": "app/components/community/assistant_ui_voice/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice/component.rb",
+      "target": "app/components/community/assistant_ui_voice/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice/preview.rb",
+      "target": "app/components/community/assistant_ui_voice/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_voice/style.rb",
+      "target": "app/components/community/assistant_ui_voice/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_voice_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_voice_controller.js"
+    }
+  ],
+  "docs": "Pass the session the host owns as voice: nil or {status: \"starting\" | \"running\" | \"ended\", muted: false, mode: \"listening\" | \"speaking\"}. assistant_ui_voice(voice: voice, thread_running: false, connect_url: \"/voice/connect\", mute_url: \"/voice/mute\", unmute_url: \"/voice/unmute\", disconnect_url: \"/voice/disconnect\", id: \"voice_bar\") renders the bar; each control is a form posting to its url, and a missing url renders a plain button. thread_running: disables Connect while the thread is running. orb: true (with variant: and volume:) renders the voice orb with its state derived from the session. Community::AssistantUiVoice::Component.orb_state(voice) returns the derived state. The controller community--assistant-ui-voice flips the bar at once on submit and restores it if the request fails; reply with a Turbo Stream replace of the bar's id for the truth."
+}

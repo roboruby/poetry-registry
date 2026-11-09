@@ -1,0 +1,84 @@
+{
+  "name": "assistant-ui-elements-trace-waterfall",
+  "type": "registry:component",
+  "title": "Trace waterfall",
+  "description": "A trace of spans drawn as bars along a shared time axis, nested by depth, each with its duration.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "5f09d3d3303b",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-trace-waterfall",
+      "url": "https://r.assistant-ui.com/elements-trace-waterfall.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-trace-waterfall.webp",
+      "width": 1344,
+      "height": 788
+    },
+    "demo": "<% spans = [\n  { id: \"s1\", name: \"POST /orders\", depth: 0, start_ms: 0, duration_ms: 840, status: \"completed\" },\n  { id: \"s2\", name: \"authenticate\", depth: 1, start_ms: 4, duration_ms: 38, status: \"completed\" },\n  { id: \"s3\", name: \"Order.create\", depth: 1, start_ms: 46, duration_ms: 212, status: \"completed\" },\n  { id: \"s4\", name: \"INSERT orders\", depth: 2, start_ms: 60, duration_ms: 140, status: \"completed\" },\n  { id: \"s5\", name: \"Stripe charge\", depth: 1, start_ms: 262, duration_ms: 410, status: \"failed\" },\n  { id: \"s6\", name: \"enqueue receipt\", depth: 1, start_ms: 676, duration_ms: 6, status: \"completed\" },\n  { id: \"s7\", name: \"render json\", depth: 1, start_ms: 690, duration_ms: 150, status: \"running\" }\n] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_trace_waterfall(spans: spans, total_ms: 840, visible_count: 7, id: \"trace_1\") %>\n  <%= assistant_ui_elements_trace_waterfall(spans: spans, total_ms: 840, visible_count: 3) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_trace_waterfall",
+      "options": [
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id of the root."
+        },
+        {
+          "name": "spans",
+          "type": null,
+          "default": [],
+          "description": "Spans {id:, name:, depth:, start_ms:, duration_ms:, status:}."
+        },
+        {
+          "name": "total_ms",
+          "type": "integer",
+          "default": 0,
+          "description": "Length of the time axis in milliseconds."
+        },
+        {
+          "name": "visible_count",
+          "type": "integer",
+          "default": 0,
+          "description": "How many spans show."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "spans: are hashes {id:, name:, depth:, start_ms:, duration_ms:, status:}; status is running, completed or failed.",
+        "visible_count: shows the first N spans; the host raises it (replacing the root by id:) to reveal more."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_trace_waterfall/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_trace_waterfall/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_trace_waterfall/component.rb",
+      "target": "app/components/community/assistant_ui_elements_trace_waterfall/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_trace_waterfall/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_trace_waterfall/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_trace_waterfall/style.rb",
+      "target": "app/components/community/assistant_ui_elements_trace_waterfall/style.rb"
+    }
+  ],
+  "docs": "Pass spans: as hashes {id:, name:, depth:, start_ms:, duration_ms:, status:} (status is running, completed or failed), total_ms: for the axis length and visible_count: for how many spans show. A running bar pulses, a failed one is red. id: sets the DOM id of the root so the host can replace it."
+}

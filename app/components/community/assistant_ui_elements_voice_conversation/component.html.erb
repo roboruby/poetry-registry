@@ -1,0 +1,56 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% orb_attrs = { class: css(:orb), "aria-label": "Interrupt the assistant", data: { slot: "assistant-ui-elements-voice-conversation-orb" } } %>
+  <% orb_inner = capture do %>
+    <%= element_tag(:span, "", class: halo_class, "aria-hidden": "true", data: { slot: "assistant-ui-elements-voice-conversation-halo" }) %>
+    <%= element_tag(:span, "", class: ring_class, "aria-hidden": "true", data: { slot: "assistant-ui-elements-voice-conversation-ring" }) %>
+    <%= element_tag(:span, "", class: core_class, "aria-hidden": "true", data: { slot: "assistant-ui-elements-voice-conversation-core" }) %>
+  <% end %>
+  <% if can_interrupt? %>
+    <%= form_with(url: interrupt_url, method: :post, class: css(:form)) do %>
+      <%= button_tag(orb_inner, type: "submit", **orb_attrs) %>
+    <% end %>
+  <% else %>
+    <%= button_tag(orb_inner, type: "button", disabled: true, **orb_attrs) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:labels)) do %>
+    <%= element_tag(:span, caption, class: css(:caption), data: { slot: "assistant-ui-elements-voice-conversation-caption" }) %>
+    <%= element_tag(:span, hint, class: class_names(mono, css(:hint)), data: { slot: "assistant-ui-elements-voice-conversation-hint" }) %>
+    <%= element_tag(:span, "Mic off", class: class_names(mono, css(:hint_muted)), data: { slot: "assistant-ui-elements-voice-conversation-hint-muted" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:transcript), data: { slot: "assistant-ui-elements-voice-conversation-transcript" }) do %>
+    <% turns.each do |turn| %>
+      <%= element_tag(:div, class: css(:turn), data: { slot: "assistant-ui-elements-voice-conversation-turn", role: turn[:role] }) do %>
+        <%= element_tag(:span, turn_user?(turn) ? "you" : "ai", class: class_names(mono, css(:role), turn_user?(turn) ? css(:role_user) : css(:role_assistant))) %>
+        <%= element_tag(:span, turn[:text], class: class_names(css(:text), turn_user?(turn) ? css(:text_user) : css(:text_assistant))) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:controls)) do %>
+    <% mute_inner = capture do %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :mic, class: css(:icon_on), "aria-hidden": "true")) %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :"mic-off", class: css(:icon_off), "aria-hidden": "true")) %>
+    <% end %>
+    <% mute_attrs = { class: class_names(ghost, css(:mute)), "aria-pressed": muted.to_s, "aria-label": (muted ? "Turn the microphone on" : "Turn the microphone off"), data: { slot: "assistant-ui-elements-voice-conversation-mute", community__assistant_ui_elements_voice_conversation_target: "mute" } } %>
+    <% if mute_url.present? %>
+      <%= form_with(url: mute_url, method: :post, class: css(:form), data: { community__assistant_ui_elements_voice_conversation_target: "form", action: "submit->#{Community::AssistantUiElementsVoiceConversation::Component::CONTROLLER}#toggle turbo:submit-end->#{Community::AssistantUiElementsVoiceConversation::Component::CONTROLLER}#settle" }) do %>
+        <%= hidden_field_tag("muted", (!muted).to_s, id: nil, data: { community__assistant_ui_elements_voice_conversation_target: "field" }) %>
+        <%= button_tag(mute_inner, type: "submit", **mute_attrs) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(mute_inner, type: "button", disabled: true, **mute_attrs) %>
+    <% end %>
+
+    <% end_inner = render(Poetry::Ui::Icon::Component.new(name: :"phone-off", class: css(:end_icon), "aria-hidden": "true")) %>
+    <% end_attrs = { class: css(:end), "aria-label": "End the call", data: { slot: "assistant-ui-elements-voice-conversation-end" } } %>
+    <% if end_url.present? %>
+      <%= form_with(url: end_url, method: :post, class: css(:form)) do %>
+        <%= button_tag(end_inner, type: "submit", **end_attrs) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(end_inner, type: "button", disabled: true, **end_attrs) %>
+    <% end %>
+  <% end %>
+<% end %>

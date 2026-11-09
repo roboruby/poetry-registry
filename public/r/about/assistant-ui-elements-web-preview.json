@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-elements-web-preview",
+  "type": "registry:component",
+  "title": "Web preview",
+  "description": "Chrome around a preview frame the host passes in, with a reload button, the origin in a URL pill, an open-in-new-tab button and a shimmering loading state.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-href",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9e0fff54e7b7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-web-preview",
+      "url": "https://r.assistant-ui.com/elements-web-preview.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-web-preview.webp",
+      "width": 1344,
+      "height": 922
+    },
+    "demo": "<%# Two previews: a loaded page with reload and open, and one still loading. %>\n<% srcdoc = '<!doctype html><html><body style=\"font-family:system-ui,sans-serif;margin:16px\"><h1 style=\"font-size:20px;margin:0 0 6px\">Weekly digest</h1><p style=\"margin:0;color:#555\">Three stories this week.</p></body></html>' %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= assistant_ui_elements_web_preview(origin: \"https://preview.fireweekly.dev\", loading: false, reload_url: \"/previews/1/reload\", external_url: \"https://example.com\", id: \"preview_1\") do %>\n    <%= tag.iframe(sandbox: \"\", title: \"Preview\", srcdoc: srcdoc, class: \"block h-36 w-full border-0 bg-background\") %>\n  <% end %>\n\n  <%= assistant_ui_elements_web_preview(origin: \"http://localhost:3000/orders\", loading: true, id: \"preview_2\") do %>\n    <%= tag.div(\"Orders\", class: \"p-4 text-sm\") %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_web_preview",
+      "options": [
+        {
+          "name": "external_url",
+          "type": "string",
+          "description": "Where the open button goes, in a new tab; without it the button does nothing."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "true hides the content and shimmers a loading label."
+        },
+        {
+          "name": "origin",
+          "type": "string",
+          "required": true,
+          "description": "The address shown in the URL pill."
+        },
+        {
+          "name": "reload_url",
+          "type": "string",
+          "description": "POST target of the reload button; without it the button does nothing."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the preview frame; pass one already sandboxed. The component enforces no isolation.",
+        "reload_url: is a POST target; the host replies with the root (by its id) and loading: false. external_url: is opened in a new tab through safe_href."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_web_preview/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_web_preview/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_web_preview/component.rb",
+      "target": "app/components/community/assistant_ui_elements_web_preview/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_web_preview/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_web_preview/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_web_preview/style.rb",
+      "target": "app/components/community/assistant_ui_elements_web_preview/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_web_preview_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_web_preview_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_web_preview(origin: \"https://preview.example.dev\", loading: false, reload_url: reload_path, external_url: page_url, id: \"preview_1\") { frame } renders the block as given. It enforces no isolation of its own, so pass an already-sandboxed frame (an iframe with sandbox=\"\" or a restrictive token list). reload_url: makes the reload button a POST form; without it the button renders and does nothing, as the original's does without onReload. external_url: (through safe_href) makes the open button a link that opens a new tab; without it, or when the address is not safe, it is a plain button. loading: true hides the content and shimmers \"Loading preview\"; reload submits flip it at once in the browser, and the host's Turbo Stream reply (replace by the root's id with loading: false) ends the load. A failed submit puts the server's state back."
+}

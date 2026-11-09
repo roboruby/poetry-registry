@@ -1,0 +1,26 @@
+<%# The shell in a bounded box: the column is contained (absolute, full height of the box) by the classes on the box, where a host page lets it pin to the viewport. %>
+<% start = Date.current.in_time_zone %>
+<% threads = [
+  { id: "t1", title: "Plan the Solid Queue migration", status: "regular", updated_at: start + 2.hours },
+  { id: "t2", title: "Draft the release notes", status: "regular", updated_at: start + 1.hour },
+  { id: "t3", title: "Why is CI slow on main?", status: "regular", updated_at: start - 3.hours, running: true },
+  { id: "t4", title: "Kamal deploy checklist", status: "regular", updated_at: start - 7.days }
+] %>
+<div class="relative h-[34rem] w-full min-w-0 overflow-hidden rounded-xl border bg-background [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0 [&_[data-slot=sidebar-container]]:absolute [&_[data-slot=sidebar-container]]:h-full">
+  <%= assistant_ui_threadlist_sidebar(threads:, current_id: "t1", class: "h-full",
+                                      new_url: "/threads/new", thread_url: "/threads/:id", rename_url: "/threads/:id",
+                                      archive_url: "/threads/:id/archive", delete_url: "/threads/:id") do %>
+    <header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+      <%= poetry_sidebar_trigger %>
+      <%= poetry_separator(orientation: :vertical, class: "h-4 data-vertical:self-center") %>
+      <h1 class="truncate text-sm font-medium">Plan the Solid Queue migration</h1>
+    </header>
+    <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <div class="ms-auto max-w-[80%] rounded-2xl bg-muted px-4 py-2.5 text-sm">We run Sidekiq on Redis today. What does moving to Solid Queue take?</div>
+      <div class="max-w-[90%] text-sm leading-relaxed">
+        <p>Three steps: add the gem and run its installer, point Active Job at it in production, and move your recurring jobs into <code class="rounded bg-muted px-1 font-mono text-xs">config/recurring.yml</code>.</p>
+        <p class="mt-2 text-muted-foreground">Run both queues side by side for a day before you switch the adapter.</p>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes(id: id, data: { searching: searching ? "true" : "false" })) do %>
+  <%= element_tag(:span, class: class_names(field, css(:query)), data: { slot: "assistant-ui-elements-web-search-query" }) do %>
+    <%= render(Poetry::Ui::Icon::Component.new(name: :search, class: css(:search_icon), "aria-hidden": "true")) %>
+    <%= query %>
+  <% end %>
+  <%= element_tag(:div, class: css(:status), data: { slot: "assistant-ui-elements-web-search-status" }) do %>
+    <% if searching %>
+      <%= helpers.assistant_ui_elements_surfaces(kind: :shimmer, class: "relative inline-block leading-none") { "Searching" } %>
+    <% else %>
+      <%= element_tag(:span, "Read 3 sources", class: css(:fade)) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, class: css(:results), data: { slot: "assistant-ui-elements-web-search-results" }) do %>
+    <% rows.each do |row| %>
+      <%= element_tag(:div, class: css(:result), data: { slot: "assistant-ui-elements-web-search-result" }) do %>
+        <%= element_tag(:span, initial(row), class: css(:initial), data: { slot: "assistant-ui-elements-web-search-initial" }) %>
+        <%= element_tag(:span, row[:title], class: css(:title), data: { slot: "assistant-ui-elements-web-search-title" }) %>
+        <%= element_tag(:span, row[:domain], class: class_names(mono, css(:domain)), data: { slot: "assistant-ui-elements-web-search-domain" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:bar)) do %>
+    <% reload_icon = render(Poetry::Ui::Icon::Component.new(name: :"rotate-cw", class: class_names(css(:icon), css(:spin)), "aria-hidden": "true")) %>
+    <% if reload_url.present? %>
+      <%= form_with(url: reload_url, method: :post, class: css(:reload_form)) do %>
+        <%= button_tag(reload_icon, type: "submit", **reload_attributes.symbolize_keys) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(reload_icon, type: "button", **reload_attributes.symbolize_keys) %>
+    <% end %>
+
+    <%= element_tag(:span, **element_attributes(:url, { "class" => css(:url) })) do %>
+      <%= element_tag(:span, origin, class: css(:origin)) %>
+    <% end %>
+
+    <%= element_tag(external_href ? :a : :button, **external_attributes) do %><%= render(Poetry::Ui::Icon::Component.new(name: :"external-link", class: css(:icon), "aria-hidden": "true")) %><% end %>
+  <% end %>
+
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <%= element_tag(:div, **element_attributes(:content, { "aria-hidden" => loading ? "true" : "false" })) do %><%= content %><% end %>
+    <%= element_tag(:div, **element_attributes(:loading)) do %>
+      <%= helpers.assistant_ui_elements_surfaces(kind: :shimmer, class: css(:label)) { "Loading preview" } %>
+    <% end %>
+  <% end %>
+<% end %>

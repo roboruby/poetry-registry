@@ -1,0 +1,18 @@
+<%= element_tag(:div, **root_attributes(id: id)) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:span, "Trace", class: css(:title)) %>
+    <%= element_tag(:span, "#{total_ms}ms", class: class_names(mono, css(:total)), data: { slot: "assistant-ui-elements-trace-waterfall-total" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:list)) do %>
+    <% rows.each do |item| %>
+      <%= element_tag(:div, class: css(:row), data: { slot: "assistant-ui-elements-trace-waterfall-span", status: item[:status] }) do %>
+        <%= element_tag(:span, item[:name], class: css(:name), style: name_style(item), data: { slot: "assistant-ui-elements-trace-waterfall-name" }) %>
+        <%= element_tag(:span, role: "img", "aria-label": label_for(item), class: css(:track), data: { slot: "assistant-ui-elements-trace-waterfall-track" }) do %>
+          <%= element_tag(:span, "", class: bar_class(item), style: bar_style(item), data: { slot: "assistant-ui-elements-trace-waterfall-bar" }) %>
+        <% end %>
+        <%= element_tag(:span, item[:duration_ms].to_s, class: class_names(mono, css(:duration)), data: { slot: "assistant-ui-elements-trace-waterfall-duration" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

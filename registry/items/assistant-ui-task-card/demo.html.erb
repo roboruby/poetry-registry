@@ -1,0 +1,62 @@
+<%
+  now = (Time.now.to_f * 1000).to_i
+  research = {
+    id: "task_research", type: "tool-call", tool_call_id: "call_research", tool_name: "research",
+    args: { topic: "Solid Queue vs Sidekiq" }, status: "complete",
+    timing: { started_at: now - 48_000, completed_at: now - 6_600 },
+    result: "Solid Queue keeps jobs in the app's own database and suits most Rails 8 apps; Sidekiq still wins on raw throughput with Redis.",
+    messages: [
+      { id: "r1", role: "user", parts: [ { id: "r1t", type: "text", text: "Compare **Solid Queue** and **Sidekiq** for a Rails 8 app on one Postgres database." } ] },
+      { id: "r2", role: "assistant", parts: [
+        { id: "r2c", type: "tool-call", tool_call_id: "call_search", tool_name: "web_search",
+          args: { query: "Solid Queue vs Sidekiq throughput" }, status: "complete",
+          result: "Solid Queue uses FOR UPDATE SKIP LOCKED polling; Sidekiq processes jobs from Redis lists." },
+        { id: "r2t", type: "text", text: "Solid Queue needs no Redis and runs inside Puma with the plugin. Sidekiq is faster under heavy load." }
+      ] }
+    ]
+  }
+  lane = ->(id, description, status, **rest) do
+    { id: id, type: "tool-call", tool_call_id: "call_#{id}", tool_name: "task",
+      args: { description: description, subagent_type: "explorer" }, status: status,
+      messages: [ { id: "#{id}_m", role: "user", parts: [ { id: "#{id}_t", type: "text", text: description } ] } ] }.merge(rest)
+  end
+  group = [
+    lane.call("lane_audit", "Audit the billing module", "running", timing: { started_at: now - 7_000 }),
+    lane.call("lane_pr", "Open the upgrade pull request", "requires-action",
+              timing: { started_at: now - 21_000 },
+              approval: { id: "approval_pr", prompt: "Allow the agent to open a pull request?",
+                          options: [ { id: "allow", kind: "allow-once" }, { id: "reject", kind: "reject-once" } ] }),
+    lane.call("lane_specs", "Find flaky specs", "complete", timing: { started_at: now - 140_000, completed_at: now - 15_000 },
+              result: "Two specs depend on wall-clock time; both now freeze it with travel_to."),
+    lane.call("lane_docs", "Draft the release notes", "complete", timing: { started_at: now - 30_000, completed_at: now - 18_400 },
+              result: { sections: 3, words: 412 }),
+    lane.call("lane_issues", "Triage GitHub issues", "error", timing: { started_at: now - 12_000, completed_at: now - 9_000 },
+              error: "Rate limited by GitHub")
+  ]
+  nested = {
+    id: "task_release", type: "tool-call", tool_call_id: "call_release", tool_name: "task",
+    args: { description: "Prepare the 2.1 release", subagent_type: "planner" }, status: "complete",
+    timing: { started_at: now - 95_000, completed_at: now - 2_000 },
+    result: "Release branch cut and changelog drafted.",
+    messages: [
+      { id: "n1", role: "user", parts: [ { id: "n1t", type: "text", text: "Cut the 2.1 release branch and draft the changelog." } ] },
+      { id: "n2", role: "assistant", parts: [
+        { id: "n2c", type: "tool-call", tool_call_id: "call_changelog", tool_name: "task",
+          args: { description: "Draft the changelog", subagent_type: "writer" }, status: "complete",
+          timing: { started_at: now - 60_000, completed_at: now - 20_000 },
+          result: "Changelog drafted with 14 entries.",
+          messages: [
+            { id: "n3", role: "user", parts: [ { id: "n3t", type: "text", text: "Summarize the merged pull requests since 2.0." } ] },
+            { id: "n4", role: "assistant", parts: [ { id: "n4t", type: "text", text: "Grouped 14 pull requests into Added, Changed and Fixed." } ] }
+          ] },
+        { id: "n2t", type: "text", text: "Branch `release-2.1` is cut and the changelog is ready for review." }
+      ] },
+      { id: "n5", role: "system", parts: [ { id: "n5t", type: "text", text: "Run finished." } ] }
+    ]
+  }
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-8">
+  <%= assistant_ui_task_card(part: research) %>
+  <%= assistant_ui_task_card(parts: group, approval_url: "/approvals") %>
+  <%= assistant_ui_task_card(part: nested) %>
+</div>

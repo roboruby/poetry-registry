@@ -1,0 +1,39 @@
+name: assistant-ui-task-card
+type: registry:component
+title: Task card
+description: A runtime task card with its sub-agent's nested transcript, ticking time, approval controls, error and result, and grouped task lanes with a summary and Show more.
+registryDependencies:
+  - assistant-ui-elements-task-card
+  - assistant-ui-elements-task
+  - assistant-ui-markdown-text
+  - assistant-ui-tool-fallback
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_task_card(part:) renders one task: a tool-call part {id:, type:
+  "tool-call", tool_call_id:, tool_name:, args:, result:, is_error:, status:
+  "running" | "requires-action" | "complete" | "error", reason:, error:,
+  timing: {started_at:, completed_at:} (epoch ms), approval:, interrupt:,
+  messages: [{id:, role: "user" | "assistant" | "system", parts: [...]}]},
+  symbol or string keys. Each transcript message shows its role (instruction,
+  agent, system); its text parts render through assistant_ui_markdown_text and
+  its tool calls through another task card when they carry messages:, else
+  assistant_ui_tool_fallback. assistant_ui_task_card(parts: [...]) renders a
+  group: a group of one is that task alone; more read "N tasks · N running · N
+  waiting · N failed", show the first four lanes and a Show N more button.
+  With an id: a task's root is "part_<id>" with data-status, so a Turbo Stream
+  replaces it as it moves on. A waiting task with a pending approval posts to
+  approval_url: (approval[tool_call_id], approval[id], approval[option_id] or
+  approval[approved]); without the url, or with can_answer: false, only the
+  prompt shows. answer_url: passes to nested tool fallbacks. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_task_card_controller.js
+  (community--assistant-ui-task-card, added to the manifest by poetry:add)
+  that reveals the next lanes at once and keeps the reader's count across a
+  Turbo morph.
+source:
+  registry: "@assistant-ui"
+  item: task-card
+  url: https://r.assistant-ui.com/task-card.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-typing-indicator",
+  "type": "registry:component",
+  "title": "Typing indicator",
+  "description": "Three bouncing dots, in a paper pill or bare, that show the assistant is writing.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_typing_indicator/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_typing_indicator/component.html.erb",
+      "content": "<% label = \"Assistant is typing\" %>\n<% dots = safe_join(3.times.map { element_tag(:span, \"\", \"aria-hidden\": \"true\", class: css(:dot), data: { slot: \"assistant-ui-elements-typing-indicator-dot\" }) }) %>\n<% if bare? %>\n  <%= element_tag(:div, dots, **root_attributes(role: \"status\", \"aria-label\": label, class: css(:dots), data: { variant: \"bare\" })) %>\n<% else %>\n  <%= element_tag(:div, **root_attributes(class: class_names(paper, css(:bubble)), data: { variant: \"bubble\" })) do %>\n    <%= element_tag(:div, dots, role: \"status\", \"aria-label\": label, class: css(:dots), data: { slot: \"assistant-ui-elements-typing-indicator-dots\" }) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_typing_indicator/component.rb",
+      "target": "app/components/community/assistant_ui_elements_typing_indicator/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTypingIndicator\n    # Three bouncing dots that say the assistant is writing: a paper pill\n    # (variant \"bubble\") or just the dots row (variant \"bare\").\n    #\n    # Adapted from @assistant-ui/elements-typing-indicator (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_typing_indicator(variant: \"bare\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_typing_indicator\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"variant: \\\"bubble\\\" (default, a paper pill) or \\\"bare\\\" (the dots row alone).\",\n        \"The dots animate with CSS only; reduced motion leaves them still.\"\n      ].freeze\n\n      option :variant, :string, default: \"bubble\", doc: \"\\\"bubble\\\" or \\\"bare\\\".\"\n\n      part \"assistant-ui-elements-typing-indicator-dots\", \"The status row holding the dots (bubble variant)\"\n      part \"assistant-ui-elements-typing-indicator-dot\", \"One dot\"\n\n      def bare? = variant.to_s == \"bare\"\n\n      private\n\n      def paper = SURFACES::PAPER\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_typing_indicator/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_typing_indicator/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTypingIndicator\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(variant: \"bubble\")\n      end\n\n      def bare\n        render_component(variant: \"bare\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_typing_indicator/style.rb",
+      "target": "app/components/community/assistant_ui_elements_typing_indicator/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTypingIndicator\n    # The original's pill, status row and dot classes.\n    class Style < Poetry::Core::Style\n      base \"\"\n\n      element :bubble, \"w-fit rounded-full px-4 py-3.5\"\n      element :dots, \"flex gap-1\"\n      element :dot, \"community-assistant-ui-elements-typing-indicator-dot bg-foreground/40 size-1.5 rounded-full\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_typing_indicator(variant: \"bubble\") renders the dots in a paper pill; variant: \"bare\" renders the dots row alone, for inline use. Class and other attributes reach the root. The bounce is CSS only and stops under reduced motion.",
+  "css": "/* Adapted from @assistant-ui/elements-typing-indicator (MIT, Copyright (c)\n   2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   Tailwind's bounce on `translate`, 1.1s, the three dots offset by\n   -0.32s, -0.16s and 0s. */\n.community-assistant-ui-elements-typing-indicator-dot {\n  animation: community-assistant-ui-elements-typing-indicator-bounce 1.1s infinite;\n}\n.community-assistant-ui-elements-typing-indicator-dot:nth-child(1) { animation-delay: -0.32s; }\n.community-assistant-ui-elements-typing-indicator-dot:nth-child(2) { animation-delay: -0.16s; }\n.community-assistant-ui-elements-typing-indicator-dot:nth-child(3) { animation-delay: 0s; }\n@keyframes community-assistant-ui-elements-typing-indicator-bounce {\n  0%, 100% { translate: 0 -25%; animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }\n  50% { translate: 0 0; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-typing-indicator-dot { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-typing-indicator",
+      "url": "https://r.assistant-ui.com/elements-typing-indicator.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "6eabf3274e17"
+  }
+}
