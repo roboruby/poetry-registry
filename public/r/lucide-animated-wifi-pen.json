@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-wifi-pen",
+  "type": "registry:component",
+  "title": "Wifi pen (animated)",
+  "description": "Lucide's wifi-pen icon whose pen wobbles twice while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_wifi_pen/component.html.erb",
+      "target": "app/components/community/lucide_animated_wifi_pen/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M2 8.82a15 15 0 0 1 20 0\" />\n    <path data-slot=\"lucide-animated-wifi-pen-pen\" d=\"M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />\n    <path d=\"M5 12.859a10 10 0 0 1 10.5-2.222\" />\n    <path d=\"M8.5 16.429a5 5 0 0 1 3-1.406\" />\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_wifi_pen/component.rb",
+      "target": "app/components/community/lucide_animated_wifi_pen/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedWifiPen\n    # Lucide's wifi-pen icon, animated: hovered, the pen wobbles twice. The server\n    # renders the icon at rest; the motion is CSS keyframes from this item's\n    # stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/wifi-pen (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # paths with motion/react variants; the timing is CSS keyframes computed\n    # from the same transitions.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_wifi_pen %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_wifi_pen(size: 20, trigger: :host) %> Edit network\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_wifi_pen\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-wifi-pen\", \"The inline root holding the icon\"\n      part \"lucide-animated-wifi-pen-pen\", \"The pen: wobbles twice\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_wifi_pen/preview.rb",
+      "target": "app/components/community/lucide_animated_wifi_pen/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedWifiPen\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_wifi_pen/style.rb",
+      "target": "app/components/community/lucide_animated_wifi_pen/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedWifiPen\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_wifi_pen. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/wifi-pen (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-wifi-pen-pen\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n@keyframes community-lucide-animated-wifi-pen-wobble-rotate {\n  0% { rotate: -0.3deg; }\n  50% { rotate: 0.2deg; }\n  100% { rotate: -0.4deg; }\n}\n@keyframes community-lucide-animated-wifi-pen-wobble-move {\n  0% { translate: 0 0; }\n  33.333% { translate: -0.5px 1px; }\n  66.667% { translate: 1px -0.5px; }\n  100% { translate: 0 0; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  /* rotate [-0.3, 0.2, -0.4] and x/y four-stop paths, each 0.5s easeInOut, two iterations. */\n  :is(\n    [data-slot=\"lucide-animated-wifi-pen\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-wifi-pen\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-wifi-pen\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-wifi-pen\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-wifi-pen-pen\"] {\n    animation:\n      community-lucide-animated-wifi-pen-wobble-rotate 0.5s cubic-bezier(0.42, 0, 0.58, 1) 2 both,\n      community-lucide-animated-wifi-pen-wobble-move 0.5s cubic-bezier(0.42, 0, 0.58, 1) 2 both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "wifi-pen",
+      "url": "https://lucide-animated.com/r/wifi-pen.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c82e3b1eee47"
+  }
+}
