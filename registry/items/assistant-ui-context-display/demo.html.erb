@@ -1,0 +1,25 @@
+<% window = 200_000 %>
+<% user = { id: "u1", role: "user", parts: [ { type: "text", text: "Summarize the repo." } ], status: "complete", metadata: {} } %>
+<% thread = ->(id, metadata) { [ user, { id:, role: "assistant", parts: [], status: "complete", metadata: } ] } %>
+<% threads = [
+  [ "Metadata usage", thread.call("a1", { usage: { input_tokens: 31_000, output_tokens: 9_200, cached_input_tokens: 8_000 } }) ],
+  [ "Custom usage", thread.call("a2", { custom: { "usage" => { "input_tokens" => 128_000, "output_tokens" => 20_000, "reasoning_tokens" => 12_000 } } }) ],
+  [ "Steps", thread.call("a3", { steps: [ { usage: { input_tokens: 70_000, output_tokens: 18_000 } }, { usage: { input_tokens: 76_000, output_tokens: 12_500, output_token_details: { reasoning_tokens: 9_000 } } } ] }) ]
+] %>
+<div class="grid w-full min-w-0 items-start gap-4">
+  <% threads.each do |label, messages| %>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border p-3">
+      <span class="w-28 text-xs font-medium text-muted-foreground"><%= label %></span>
+      <%= assistant_ui_context_display(variant: :ring, model_context_window: window, messages:) %>
+      <%= assistant_ui_context_display(variant: :bar, model_context_window: window, messages:) %>
+      <%= assistant_ui_context_display(variant: :text, model_context_window: window, messages:) %>
+    </div>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border p-3">
+    <span class="w-28 text-xs font-medium text-muted-foreground">usage: passed</span>
+    <% usage = { total_tokens: 186_500, input_tokens: 120_000, output_tokens: 50_500, reasoning_tokens: 16_000 } %>
+    <%= assistant_ui_context_display(variant: :ring, model_context_window: window, usage:) %>
+    <%= assistant_ui_context_display(variant: :bar, model_context_window: window, usage:) %>
+    <%= assistant_ui_context_display(variant: :text, model_context_window: window, usage:) %>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<%
+  task = Community::AssistantUiElementsTaskHelper
+  now = (Time.now.to_f * 1000).to_i
+  states = [ [ "running", nil, false ], [ "requires-action", nil, false ], [ "error", "cancelled", false ],
+             [ "error", nil, false ], [ "complete", nil, true ], [ "complete", nil, false ] ]
+  samples = [
+    [ "Task", { description: "  Audit the billing module  ", prompt: "ignored" } ],
+    [ "Agent", { "prompt" => "Find flaky specs", "subagent_type" => "explorer" } ],
+    [ "Search", { query: "" , "name" => "Index" } ],
+    [ "Plain", { count: 3 } ],
+    [ "NoArgs", nil ]
+  ]
+  durations = [ 0, 999, 1_000, 4_250, 9_999, 10_000, 59_999, 60_000, 125_000, 3_725_000 ]
+  cell = "px-3 py-2"
+%>
+<div class="w-full min-w-0 space-y-4">
+  <div>
+    <h2 class="text-lg font-semibold">Task helpers</h2>
+    <p class="text-sm text-muted-foreground">What the task and subagent tool views read from a tool call. Page size <code class="font-mono text-xs"><%= task::TASK_PAGE_SIZE %></code>.</p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border p-3 text-sm">
+    <span class="flex items-center gap-2">Running since 5s ago <%= assistant_ui_elements_task(timing: { started_at: now - 5_000 }, running: true) %></span>
+    <span class="flex items-center gap-2">Completed in 12.4s <%= assistant_ui_elements_task(timing: { started_at: now - 60_000, completed_at: now - 47_600 }, running: false) %></span>
+  </div>
+
+  <div class="w-full overflow-x-auto rounded-lg border">
+    <table class="w-full min-w-[420px] text-left text-sm">
+      <thead class="bg-muted/50 text-muted-foreground">
+        <tr><th class="<%= cell %> font-medium">status, reason, is_error</th><th class="<%= cell %> font-medium">task_state_of</th></tr>
+      </thead>
+      <tbody>
+        <% states.each do |status, reason, is_error| %>
+          <tr class="border-t">
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= [ status, reason, is_error ].inspect %></code></td>
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= task.task_state_of(status, reason:, is_error:) %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="w-full overflow-x-auto rounded-lg border">
+    <table class="w-full min-w-[480px] text-left text-sm">
+      <thead class="bg-muted/50 text-muted-foreground">
+        <tr><th class="<%= cell %> font-medium">tool_name, args</th><th class="<%= cell %> font-medium">task_label</th><th class="<%= cell %> font-medium">task_meta</th></tr>
+      </thead>
+      <tbody>
+        <% samples.each do |tool_name, args| %>
+          <tr class="border-t align-top">
+            <td class="<%= cell %>"><code class="font-mono text-xs break-all"><%= tool_name.inspect %>, <%= args.inspect %></code></td>
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= task.task_label(tool_name, args).inspect %></code></td>
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= task.task_meta(args).inspect %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="w-full overflow-x-auto rounded-lg border">
+    <table class="w-full min-w-[260px] text-left text-sm">
+      <thead class="bg-muted/50 text-muted-foreground">
+        <tr><th class="<%= cell %> font-medium">ms</th><th class="<%= cell %> font-medium">format_elapsed</th></tr>
+      </thead>
+      <tbody>
+        <% durations.each do |ms| %>
+          <tr class="border-t">
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= ms %></code></td>
+            <td class="<%= cell %>"><code class="font-mono text-xs"><%= task.format_elapsed(ms) %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

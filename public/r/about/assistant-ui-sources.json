@@ -1,0 +1,102 @@
+{
+  "name": "assistant-ui-sources",
+  "type": "registry:component",
+  "title": "Sources",
+  "description": "A source part of an assistant message drawn as a chip, a favicon link to the cited page or a badge naming the cited document.",
+  "registryDependencies": [
+    "assistant-ui-badge",
+    "assistant-ui-elements-href",
+    "badge",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "69c6fd53208d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "sources",
+      "url": "https://r.assistant-ui.com/sources.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-sources.webp",
+      "width": 1344,
+      "height": 556
+    },
+    "demo": "<% url = ->(id, href, title = nil) { { id: id, type: \"source\", source_type: \"url\", url: href, title: title } } %>\n<% json = JSON.parse('{\"id\":\"src_json\",\"type\":\"source\",\"source_type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/Ruby_(programming_language)\",\"title\":\"Ruby (programming language)\"}') %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"flex flex-wrap items-center gap-2\">\n    <%= assistant_ui_sources(part: url.(\"s1\", \"https://github.com/rails/rails\", \"rails/rails: Ruby on Rails\")) %>\n    <%= assistant_ui_sources(part: url.(\"s2\", \"https://www.ruby-lang.org/en/news/\", \"Ruby News\")) %>\n    <%= assistant_ui_sources(part: json) %>\n    <%= assistant_ui_sources(part: url.(\"s3\", \"https://rubyonrails.org/2024/11/7/rails-8-no-paas-required\")) %>\n    <%= assistant_ui_sources(part: url.(\"s4\", \"/guides/streaming-responses\", \"Streaming responses in practice\")) %>\n    <%= assistant_ui_sources(part: url.(\"s5\", \"javascript:alert(1)\", \"Unsafe link\")) %>\n    <%= assistant_ui_sources(part: { id: \"d1\", type: \"source\", source_type: \"document\", title: \"quarterly-report.pdf\" }) %>\n    <%= assistant_ui_sources(part: { id: \"d2\", type: \"source\", source_type: \"document\", title: \"Onboarding handbook, second edition.docx\" }) %>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-2\">\n    <% %i[outline secondary muted ghost info warning success destructive].each do |variant| %>\n      <%= assistant_ui_sources(part: url.(\"v_#{variant}\", \"https://github.com\", variant.to_s.capitalize), variant: variant) %>\n    <% end %>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-2\">\n    <% %i[sm default lg].each do |size| %>\n      <%= assistant_ui_sources(part: url.(\"z_#{size}\", \"https://www.ruby-lang.org\", \"Size #{size}\"), size: size) %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_sources",
+      "options": [
+        {
+          "name": "favicon_url",
+          "type": null,
+          "default": "https://icons.duckduckgo.com/ip3/%{domain}.ico",
+          "description": "The favicon address: a string with %{domain}, or a lambda taking the domain."
+        },
+        {
+          "name": "part",
+          "type": null,
+          "required": true,
+          "description": "The source part, a hash with symbol or string keys."
+        }
+      ],
+      "styles": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "A url chip's padding: sm, default or lg (lg also sets text-sm)."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "secondary",
+            "muted",
+            "ghost",
+            "info",
+            "warning",
+            "success",
+            "destructive"
+          ],
+          "default": "outline",
+          "description": "A url chip's look: outline, secondary, muted, ghost, info, warning, success or destructive."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "part: is a source part hash {id:, type: \"source\", source_type: \"url\" | \"document\", url:, title:}, symbol or string keys; a url source needs url:, and its href passes through safe_href (an unsafe url renders a span, no link).",
+        "favicon_url: is a format string with %{domain} (or a lambda taking the domain); a failed favicon is replaced by the domain's first letter. Host attributes (target:, rel:, data-*) land on a url source's link."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_sources/component.rb",
+      "target": "app/components/community/assistant_ui_sources/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_sources/preview.rb",
+      "target": "app/components/community/assistant_ui_sources/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_sources/style.rb",
+      "target": "app/components/community/assistant_ui_sources/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_sources_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_sources_controller.js"
+    }
+  ],
+  "docs": "Pass part: a source part hash {id:, type: \"source\", source_type: \"url\" | \"document\", url:, title:} with symbol or string keys (a JSON column's hash works as it is). A url source is a link chip opening in a new tab, with the site's favicon and the title (the domain, then the url, when it has none); its url passes through Community::AssistantUiElementsHrefHelper.safe_href, and an unsafe url renders the same chip as a span with no link. Host attributes (target:, rel:, data-*) land on the link and win over the defaults (_blank, noopener noreferrer). variant: (outline, secondary, muted, ghost, info, warning, success, destructive) and size: (sm, default, lg) style the url chip. favicon_url: is a string with %{domain} (default DuckDuckGo's icon service) or a lambda taking the domain; a favicon that fails is replaced by the domain's first letter. A document source is a secondary assistant-ui badge with a file icon. With an id: the root is \"part_<id>\" with data-status. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_sources_controller.js (identifier community--assistant-ui-sources); poetry:add adds it to the controllers manifest."
+}

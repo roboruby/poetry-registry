@@ -1,0 +1,83 @@
+{
+  "name": "assistant-ui-context-display",
+  "type": "registry:component",
+  "title": "Context display (thread-wired)",
+  "description": "The context-window meter that reads its token usage from the thread's newest assistant message.",
+  "registryDependencies": [
+    "assistant-ui-elements-context-display"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "035a3cd8cbdb",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "context-display",
+      "url": "https://r.assistant-ui.com/context-display.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-context-display.webp",
+      "width": 1344,
+      "height": 608
+    },
+    "demo": "<% window = 200_000 %>\n<% user = { id: \"u1\", role: \"user\", parts: [ { type: \"text\", text: \"Summarize the repo.\" } ], status: \"complete\", metadata: {} } %>\n<% thread = ->(id, metadata) { [ user, { id:, role: \"assistant\", parts: [], status: \"complete\", metadata: } ] } %>\n<% threads = [\n  [ \"Metadata usage\", thread.call(\"a1\", { usage: { input_tokens: 31_000, output_tokens: 9_200, cached_input_tokens: 8_000 } }) ],\n  [ \"Custom usage\", thread.call(\"a2\", { custom: { \"usage\" => { \"input_tokens\" => 128_000, \"output_tokens\" => 20_000, \"reasoning_tokens\" => 12_000 } } }) ],\n  [ \"Steps\", thread.call(\"a3\", { steps: [ { usage: { input_tokens: 70_000, output_tokens: 18_000 } }, { usage: { input_tokens: 76_000, output_tokens: 12_500, output_token_details: { reasoning_tokens: 9_000 } } } ] }) ]\n] %>\n<div class=\"grid w-full min-w-0 items-start gap-4\">\n  <% threads.each do |label, messages| %>\n    <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border p-3\">\n      <span class=\"w-28 text-xs font-medium text-muted-foreground\"><%= label %></span>\n      <%= assistant_ui_context_display(variant: :ring, model_context_window: window, messages:) %>\n      <%= assistant_ui_context_display(variant: :bar, model_context_window: window, messages:) %>\n      <%= assistant_ui_context_display(variant: :text, model_context_window: window, messages:) %>\n    </div>\n  <% end %>\n  <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border p-3\">\n    <span class=\"w-28 text-xs font-medium text-muted-foreground\">usage: passed</span>\n    <% usage = { total_tokens: 186_500, input_tokens: 120_000, output_tokens: 50_500, reasoning_tokens: 16_000 } %>\n    <%= assistant_ui_context_display(variant: :ring, model_context_window: window, usage:) %>\n    <%= assistant_ui_context_display(variant: :bar, model_context_window: window, usage:) %>\n    <%= assistant_ui_context_display(variant: :text, model_context_window: window, usage:) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_context_display",
+      "options": [
+        {
+          "name": "messages",
+          "type": null,
+          "description": "The thread's messages, oldest first, each { role:, metadata: }."
+        },
+        {
+          "name": "model_context_window",
+          "type": "integer",
+          "required": true,
+          "description": "The model's context window, in tokens."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "default": "top",
+          "description": "Where the tooltip opens: top, right, bottom or left."
+        },
+        {
+          "name": "usage",
+          "type": null,
+          "description": "Token usage hash; wins over messages."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "default": "ring",
+          "description": "The preset: ring, bar or text."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "usage: wins; otherwise the newest assistant message in messages: whose metadata carries usage (metadata[:usage], then metadata[:custom][:usage], then the sum of metadata[:steps][i][:usage]) is read.",
+        "Nothing renders when no usage is found."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_context_display/component.rb",
+      "target": "app/components/community/assistant_ui_context_display/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_context_display/preview.rb",
+      "target": "app/components/community/assistant_ui_context_display/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_context_display/style.rb",
+      "target": "app/components/community/assistant_ui_context_display/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_context_display(model_context_window: 200_000, messages: @messages, variant: :ring). Messages are { role:, metadata: }; the newest assistant message whose metadata has usage (metadata[:usage], metadata[:custom][:usage] or summed metadata[:steps][i][:usage]) feeds the meter. usage: passed directly wins. Variants are :ring, :bar and :text; side: places the tooltip. Nothing renders without usage."
+}

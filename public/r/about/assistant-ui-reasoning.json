@@ -1,0 +1,94 @@
+{
+  "name": "assistant-ui-reasoning",
+  "type": "registry:component",
+  "title": "Reasoning",
+  "description": "A reasoning group of an assistant message, its parts drawn as Markdown in the collapsible reasoning panel, shimmering only while the message and a part in the group are running.",
+  "registryDependencies": [
+    "assistant-ui-elements-reasoning",
+    "assistant-ui-markdown-text"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "42130c56af5c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "reasoning",
+      "url": "https://r.assistant-ui.com/reasoning.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-reasoning.webp",
+      "width": 1344,
+      "height": 1377
+    },
+    "demo": "<%\n  finished = {\n    id: \"m1\", role: \"assistant\", status: \"complete\",\n    parts: [\n      { id: \"r1\", type: \"reasoning\", status: \"complete\", duration: 4,\n        text: \"The user wants search on `articles` without a new service. Postgres can do it:\\n\\n- a generated `tsvector` column\\n- a GIN index on it\\n- a `search` scope ranked by `ts_rank`\" },\n      { id: \"r2\", type: \"reasoning\", status: \"complete\", duration: 3,\n        text: \"Elasticsearch would be **overkill** for a blog this size, so the answer leads with the migration.\" },\n      { id: \"t1\", type: \"text\", status: \"complete\", text: \"Add a generated column...\" }\n    ]\n  }\n  # A host reading a JSON column gets string keys.\n  running = JSON.parse(<<~JSON)\n    { \"id\": \"m2\", \"role\": \"assistant\", \"status\": \"running\",\n      \"parts\": [\n        { \"id\": \"r3\", \"type\": \"reasoning\", \"status\": \"complete\", \"duration\": 2,\n          \"text\": \"Saturday is fixed: they land late Friday and want to stay on foot.\" },\n        { \"id\": \"r4\", \"type\": \"reasoning\", \"status\": \"running\",\n          \"text\": \"Comparing bases for the walk:\\\\n\\\\n1. **Alfama** is closest to the viewpoint\\\\n2. **Baixa** is flat and near the train to Belém\\\\n\\\\nWeighing those, a single base in Baixa with a tram up to\" }\n      ] }\n  JSON\n  stale = {\n    id: \"m3\", role: \"assistant\", status: \"complete\",\n    parts: [\n      { id: \"r5\", type: \"reasoning\", status: \"running\", duration: 5,\n        text: \"The stream closed before this part was marked complete; the message is finished, so the label stays still.\" }\n    ]\n  }\n%>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col gap-2\">\n  <%= assistant_ui_reasoning(message: finished, start_index: 0, end_index: 1) %>\n  <%= assistant_ui_reasoning(message: finished.merge(id: \"m1b\", parts: finished[:parts].map { _1.merge(id: \"#{_1[:id]}b\") }), end_index: 1, open: true) %>\n  <%= assistant_ui_reasoning(message: running) %>\n  <%= assistant_ui_reasoning(message: stale, variant: \"muted\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_reasoning",
+      "options": [
+        {
+          "name": "end_index",
+          "type": "integer",
+          "description": "The group's last part index (inclusive); defaults to the last part."
+        },
+        {
+          "name": "message",
+          "type": null,
+          "required": true,
+          "description": "The assistant message, a hash with symbol or string keys."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The panel's resting state once streaming ends."
+        },
+        {
+          "name": "start_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The group's first part index in message parts (inclusive)."
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "default": "outline",
+          "description": "outline, ghost or muted (the panel's variants)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "message: is {id:, role:, parts:, status:}, symbol or string keys; start_index:/end_index: bound the group (inclusive, default every part); only parts with type \"reasoning\" in that range are drawn.",
+        "Streaming is the message's status \"running\" and a part in the range with status \"running\"; the server flips both.",
+        "variant: and open: pass through to the reasoning panel."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_reasoning/component.html.erb",
+      "target": "app/components/community/assistant_ui_reasoning/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_reasoning/component.rb",
+      "target": "app/components/community/assistant_ui_reasoning/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_reasoning/preview.rb",
+      "target": "app/components/community/assistant_ui_reasoning/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_reasoning/style.rb",
+      "target": "app/components/community/assistant_ui_reasoning/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_reasoning_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_reasoning_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_reasoning(message:, start_index: 0, end_index: nil) draws the reasoning parts of message[:parts] from start_index to end_index (inclusive, default every part) as one group. The message is {id:, role:, parts:, status:} and a part {id:, type: \"reasoning\", text:, status:, duration:}, symbol or string keys; durations sum into \"Reasoning (Ns)\". The label shimmers and the panel holds open only while the message status is \"running\" and a part in the range is \"running\". open: and variant: (outline, ghost, muted) pass to the panel. The panel's root is part_<first part id> with data-status, so the host streams by replacing it with a Turbo Stream. A lone reasoning part with no group is assistant_ui_markdown_text on its own. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_reasoning_controller.js (community--assistant-ui-reasoning) that holds the thread's scroll while the panel animates; poetry:add adds it to config/controllers_manifest.json."
+}

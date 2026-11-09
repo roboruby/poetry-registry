@@ -1,0 +1,32 @@
+<%
+  tsx_code = <<~TS
+    type Message = { id: string; role: "user" | "assistant" };
+
+    export const Greeting = ({ name }: { name: string }) => (
+      <p className="text-sm">Hello, {name}! Welcome back to the assistant, we kept your last conversation.</p>
+    );
+  TS
+  py_code = <<~PY
+    def greet(name: str) -> str:
+        # Long lines scroll inside the block instead of widening the page.
+        return f"Hello, {name}! Welcome back to the assistant, we kept your last conversation."
+  PY
+  rb_code = <<~RB
+    def greet(name)
+      puts "Hello, \#{name}"
+    end
+  RB
+%>
+<div class="flex w-full min-w-0 max-w-[340px] flex-col gap-6">
+  <% [["tsx", tsx_code], ["python", py_code], ["ruby", rb_code]].each do |lang, code| %>
+    <div class="flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border/50">
+      <div class="flex items-center justify-between bg-muted px-4 py-2 text-xs text-muted-foreground">
+        <span><%= lang %></span>
+        <% if lang == "ruby" %><span>not registered, plain</span><% end %>
+      </div>
+      <div class="w-full min-w-0 bg-muted/30 text-sm">
+        <%= assistant_ui_syntax_highlighter(code: code, language: lang) %>
+      </div>
+    </div>
+  <% end %>
+</div>

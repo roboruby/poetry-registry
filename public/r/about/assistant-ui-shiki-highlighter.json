@@ -1,0 +1,77 @@
+{
+  "name": "assistant-ui-shiki-highlighter",
+  "type": "registry:component",
+  "title": "Shiki Highlighter",
+  "description": "The adapter that hands a Markdown code fence to the Shiki highlighter and renders it plain while the message part is still running.",
+  "registryDependencies": [
+    "assistant-ui-elements-shiki-highlighter"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9cff6825a431",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "shiki-highlighter",
+      "url": "https://r.assistant-ui.com/shiki-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-shiki-highlighter.webp",
+      "width": 1344,
+      "height": 830
+    },
+    "demo": "<%\n  code = <<~RUBY\n    class Greeter\n      def greet(name)\n        puts \"Hello, \\#{name}!\"\n      end\n    end\n  RUBY\n  running = \"def settle(items)\\n  items.map do |item|\\n    item.sort\"\n  header = \"flex items-center justify-between rounded-t-xl border border-border/50 bg-muted px-3.5 py-1.5 text-xs text-muted-foreground\"\n%>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col gap-6\">\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Complete part</p>\n    <div class=\"flex w-full min-w-0 flex-col\">\n      <div class=\"<%= header %>\"><span>ruby</span></div>\n      <%= assistant_ui_shiki_highlighter(code: code, language: \"ruby\", part: { id: \"p1\", type: \"text\", status: \"complete\" }) %>\n    </div>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-sm text-muted-foreground\">Running part, plain</p>\n    <div class=\"flex w-full min-w-0 flex-col\">\n      <div class=\"<%= header %>\"><span>ruby</span></div>\n      <%= assistant_ui_shiki_highlighter(code: running, language: \"ruby\", part: { \"id\" => \"p2\", \"type\" => \"text\", \"status\" => \"running\" }) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_shiki_highlighter",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "default": "",
+          "description": "The fence source, without the ``` lines."
+        },
+        {
+          "name": "highlight_lines",
+          "type": null,
+          "description": "1-based line positions to tint."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The lexer name, such as ruby or typescript."
+        },
+        {
+          "name": "part",
+          "type": null,
+          "description": "The message part the fence sits in; its status decides whether the code is still streaming."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "code: is the fence source without the ``` lines; language: is its info string.",
+        "part: is the message part holding the fence; status \"running\" renders plain, anything else (or no part) highlighted."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_shiki_highlighter(code: fence_source, language: \"ruby\", part: part, highlight_lines: [2]). code: is the fence's source; part: is the message part hash holding it (symbol or string keys), and a status of \"running\" renders the code plain in the same container while anything else, or no part, renders it highlighted. class: passes through. In a host's Markdown renderer (Redcarpet, Commonmarker, kramdown), call it from the code-block handler with the fence language and the enclosing part, so the Turbo Stream that flips the part to \"complete\" re-renders the block highlighted. Colours follow the theme's --syntax-* tokens; theme: is not taken. Highlighting needs gem \"rouge\" in the host, as the base does."
+}

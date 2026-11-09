@@ -1,0 +1,72 @@
+{
+  "name": "assistant-ui-heat-graph",
+  "type": "registry:component",
+  "title": "Heat Graph",
+  "description": "A GitHub-style activity heatmap of the past year, one column per week, with month and weekday labels, a legend and a tooltip on each day.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "20c39e9e1c64",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "heat-graph",
+      "url": "https://r.assistant-ui.com/heat-graph.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-heat-graph.webp",
+      "width": 1344,
+      "height": 764
+    },
+    "demo": "<%\n  last = Date.new(2026, 11, 8)\n  year = (0...365).map do |offset|\n    day = last - offset\n    wave = ((Math.sin(offset / 23.0) + 1) * 4).round\n    quiet = (150..185).cover?(offset) || (300..320).cover?(offset)\n    weekend = day.saturday? || day.sunday?\n    count = quiet ? 0 : [wave + ((offset * 7919) % 5) - (weekend ? 5 : 0), 0].max\n    { date: day.iso8601, count: count }\n  end\n  sprint = (0...24).map { |offset| { \"date\" => last - offset, \"count\" => [(offset * 37) % 9 - 2, 0].max } }\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-10\">\n  <%= assistant_ui_heat_graph(data: year, end_date: last) %>\n  <div class=\"max-w-xs\">\n    <%= assistant_ui_heat_graph(data: sprint, end_date: last) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_heat_graph",
+      "options": [
+        {
+          "name": "data",
+          "type": null,
+          "default": [],
+          "description": "Days of activity: an array of { date:, count: } hashes (string or symbol keys; a Date, Time or YYYY-MM-DD string)."
+        },
+        {
+          "name": "end_date",
+          "type": null,
+          "description": "The last day shown; today (Date.current) when omitted."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "data: is one { date:, count: } per day; days missing from it count zero, and counts on the same day add up.",
+        "end_date: is the last day shown (today by default); the graph covers the 52 weeks before it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_heat_graph/component.html.erb",
+      "target": "app/components/community/assistant_ui_heat_graph/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_heat_graph/component.rb",
+      "target": "app/components/community/assistant_ui_heat_graph/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_heat_graph/preview.rb",
+      "target": "app/components/community/assistant_ui_heat_graph/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_heat_graph/style.rb",
+      "target": "app/components/community/assistant_ui_heat_graph/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_heat_graph_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_heat_graph_controller.js"
+    }
+  ],
+  "docs": "<%= assistant_ui_heat_graph(data: @days.map { |day| { date: day.date, count: day.commits } }) %>. data: is one { date:, count: } per day (string or symbol keys; a Date, a Time or a YYYY-MM-DD string); missing days count zero and repeated days add up. The graph ends on end_date: (Date.current when omitted) and starts on the Monday of the week 364 days before it. Levels are the package's automatic five: ceil(count / max * 4). The server renders the whole graph; a Stimulus controller at app/javascript/controllers/community/assistant_ui_heat_graph_controller.js shows the tooltip on hover or focus and moves focus with the arrow keys. Shades use the theme's chart-2 token."
+}

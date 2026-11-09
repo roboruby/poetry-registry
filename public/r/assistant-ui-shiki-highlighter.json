@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-shiki-highlighter",
+  "type": "registry:component",
+  "title": "Shiki Highlighter",
+  "description": "The adapter that hands a Markdown code fence to the Shiki highlighter and renders it plain while the message part is still running.",
+  "registryDependencies": [
+    "assistant-ui-elements-shiki-highlighter"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiShikiHighlighter\n    # The adapter between a Markdown renderer and the Shiki highlighter: it\n    # takes a code fence and the message part the fence sits in, and draws the\n    # code through assistant_ui_elements_shiki_highlighter with streaming: set\n    # from the part. A part whose status is \"running\" renders the code plain in\n    # the same container; a complete part, an error part or no part at all\n    # renders it highlighted. The original's node, components and theme options\n    # are not taken (colours follow the --syntax-* tokens).\n    #\n    # The part is a hash, symbol or string keys: { id:, type: \"text\", text:, status: \"running\" | \"complete\" | \"error\" }.\n    #\n    # Adapted from assistant-ui's shiki-highlighter (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example In a host's Markdown renderer, from the code-block handler\n    #   <%= assistant_ui_shiki_highlighter(code: fence_source, language: fence_lang, part: part) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_shiki_highlighter\n\n      AGENT_RULES = [\n        \"code: is the fence source without the ``` lines; language: is its info string.\",\n        \"part: is the message part holding the fence; status \\\"running\\\" renders plain, anything else (or no part) highlighted.\"\n      ].freeze\n\n      option :code, :string, default: \"\", doc: \"The fence source, without the ``` lines.\"\n      option :language, :string, default: \"text\", doc: \"The lexer name, such as ruby or typescript.\"\n      option :part, ActiveModel::Type::Value.new, doc: \"The message part the fence sits in; its status decides whether the code is still streaming.\"\n      option :highlight_lines, ActiveModel::Type::Value.new, doc: \"1-based line positions to tint.\"\n\n      part \"assistant-ui-shiki-highlighter\", \"The root (the base highlighter's root keeps its assistant-ui-elements-shiki-highlighter names)\"\n\n      # The base highlighter with streaming taken from the part.\n      # @api private\n      def call\n        render Community::AssistantUiElementsShikiHighlighter::Component.new(\n          code: code.to_s, language: language, highlight_lines: highlight_lines,\n          streaming: streaming?, class: @html_attributes[:class]\n        )\n      end\n\n      private\n\n      def streaming?\n        return false if part.blank?\n\n        part.to_h.with_indifferent_access[:status].to_s == \"running\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiShikiHighlighter\n    class Preview < Poetry::Core::Preview::Base\n      CODE = \"def greet(name)\\n  puts \\\"Hello, \\#{name}\\\"\\nend\\n\"\n\n      def default = render_component(code: CODE, language: \"ruby\", part: { id: \"p1\", type: \"text\", status: \"complete\" })\n\n      def streaming = render_component(code: \"def greet(name)\\n  puts\", language: \"ruby\", part: { id: \"p2\", type: \"text\", status: \"running\" })\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_shiki_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_shiki_highlighter/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiShikiHighlighter\n    # Style dictionary: none of its own; the base highlighter draws everything.\n    class Style < Poetry::Core::Style\n      base \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_shiki_highlighter(code: fence_source, language: \"ruby\", part: part, highlight_lines: [2]). code: is the fence's source; part: is the message part hash holding it (symbol or string keys), and a status of \"running\" renders the code plain in the same container while anything else, or no part, renders it highlighted. class: passes through. In a host's Markdown renderer (Redcarpet, Commonmarker, kramdown), call it from the code-block handler with the fence language and the enclosing part, so the Turbo Stream that flips the part to \"complete\" re-renders the block highlighted. Colours follow the theme's --syntax-* tokens; theme: is not taken. Highlighting needs gem \"rouge\" in the host, as the base does.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "shiki-highlighter",
+      "url": "https://r.assistant-ui.com/shiki-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "9cff6825a431"
+  }
+}

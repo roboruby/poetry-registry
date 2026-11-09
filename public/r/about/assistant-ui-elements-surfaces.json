@@ -1,0 +1,109 @@
+{
+  "name": "assistant-ui-elements-surfaces",
+  "type": "registry:component",
+  "title": "Elements Surfaces",
+  "description": "The surface classes the assistant-ui elements share (paper, field, ghost and ink buttons, swaps, mono, live, code scroll) with a shimmering label and a width-easing swap label.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "57e582ce43d3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-surfaces",
+      "url": "https://r.assistant-ui.com/elements-surfaces.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-surfaces.webp",
+      "width": 1344,
+      "height": 1132
+    },
+    "demo": "<%# A specimen sheet of the assistant-ui elements' shared surfaces. %>\n<% s = Community::AssistantUiElementsSurfacesHelper %>\n<div class=\"w-full min-w-0 space-y-5 text-sm\">\n  <section class=\"space-y-2\">\n    <h3 class=\"font-medium\">Surfaces</h3>\n    <div class=\"grid grid-cols-2 gap-3\">\n      <%= tag.div class: \"#{s::PAPER} rounded-xl p-3\" do %>\n        <div class=\"font-medium\">Paper</div>\n        <div class=\"text-muted-foreground\">A message card</div>\n      <% end %>\n      <%= tag.div class: \"#{s::FLOATING} rounded-xl p-3 shadow-lg\" do %>\n        <div class=\"font-medium\">Floating</div>\n        <div class=\"text-muted-foreground\">A popover</div>\n      <% end %>\n      <%= tag.div class: \"#{s::FIELD} rounded-xl px-3 py-2 text-muted-foreground\" do %>Field: a composer<% end %>\n      <%= tag.button \"Interactive field\", type: \"button\", class: \"#{s::FIELD_INTERACTIVE} rounded-xl px-3 py-2 text-left\" %>\n    </div>\n  </section>\n\n  <section class=\"space-y-2\">\n    <h3 class=\"font-medium\">Buttons</h3>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <%= tag.button type: \"button\", class: \"#{s::GHOST_BUTTON} size-8\", \"aria-label\": \"Copy\" do %><%= poetry_icon(name: :copy, class: \"size-4\") %><% end %>\n      <%= tag.button type: \"button\", class: \"#{s::GHOST_BUTTON} size-8\", \"aria-label\": \"Regenerate\" do %><%= poetry_icon(name: :\"refresh-cw\", class: \"size-4\") %><% end %>\n      <%= tag.button type: \"button\", class: \"#{s::GHOST_BUTTON} gap-1.5 px-3 py-1.5\" do %><%= poetry_icon(name: :paperclip, class: \"size-4\") %>Attach<% end %>\n      <%= tag.button type: \"button\", class: \"#{s::INK_BUTTON} flex size-8 items-center justify-center rounded-full\", \"aria-label\": \"Send\" do %><%= poetry_icon(name: :\"arrow-up\", class: \"size-4\") %><% end %>\n      <%= tag.button type: \"button\", class: \"#{s::INK_BUTTON} rounded-full px-3 py-1.5 font-medium\" do %>Run tool<% end %>\n    </div>\n  </section>\n\n  <section class=\"space-y-2\">\n    <h3 class=\"font-medium\">Text</h3>\n    <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1\">\n      <span class=\"<%= s::MONO %> text-muted-foreground\">gpt-4o · 1,284 tokens</span>\n      <span class=\"<%= s::LIVE %> inline-flex items-center gap-1.5\"><%= poetry_icon(name: :\"loader-circle\", class: \"size-3.5 animate-spin motion-reduce:animate-none\") %>Running search_web</span>\n    </div>\n    <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1\">\n      <%= assistant_ui_elements_surfaces(kind: :shimmer) { \"Thinking about your trip\" } %>\n      <%= assistant_ui_elements_surfaces(kind: :shimmer, text: \"Thought for 4s\", active: false, class: \"text-muted-foreground\") %>\n    </div>\n  </section>\n\n  <section class=\"space-y-2\">\n    <h3 class=\"font-medium\">Code scroll</h3>\n    <%= tag.div class: \"#{s::FIELD} #{s::CODE_SCROLL} rounded-lg py-2\" do %>\n      <%= tag.div class: \"#{s::CODE_SURFACE} #{s::MONO}\" do %>\n        <% [\"$ bundle exec rails generate poetry:add assistant-ui-elements-surfaces --skip-existing --verbose\",\n            \"  create  app/helpers/community/assistant_ui_elements_surfaces_helper.rb\",\n            \"  create  app/components/community/assistant_ui_elements_surfaces/component.rb\"].each do |line| %>\n          <div class=\"whitespace-pre px-3 leading-5\"><%= line %></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"space-y-2\">\n    <h3 class=\"font-medium\">Swap label</h3>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <% [0, 1].each do |state| %>\n        <%= tag.button type: \"button\", class: \"#{s::GHOST_BUTTON} gap-1.5 px-3 py-1.5\" do %>\n          <%= assistant_ui_elements_surfaces(kind: :swap, active: state) do |swap| %>\n            <% swap.with_layer { safe_join([poetry_icon(name: :copy, class: \"size-4\"), \"Copy\"]) } %>\n            <% swap.with_layer { safe_join([poetry_icon(name: :check, class: \"size-4\"), \"Copied\"]) } %>\n          <% end %>\n        <% end %>\n      <% end %>\n      <%= tag.span class: \"#{s::FIELD} rounded-full px-3 py-1.5\" do %>\n        <%= assistant_ui_elements_surfaces(kind: :swap, labels: [\"Show reasoning\", \"Hide\"], active: 1) %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_surfaces",
+      "options": [
+        {
+          "name": "active",
+          "type": null,
+          "description": "shimmer: true or false (default true). swap: the shown layer, 0 or 1 (default 0)."
+        },
+        {
+          "name": "labels",
+          "type": null,
+          "default": [],
+          "description": "kind: :swap, the two labels as strings."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "kind: :shimmer, the label when no block is given."
+        }
+      ],
+      "styles": [
+        {
+          "name": "kind",
+          "type": "symbol",
+          "variants": [
+            "shimmer",
+            "swap"
+          ],
+          "default": "shimmer",
+          "description": "shimmer (ShimmerLabel) or swap (SwapLabel)."
+        }
+      ],
+      "slots": [
+        {
+          "name": "layers",
+          "many": true,
+          "description": "kind: :swap, one of its two labels (an icon and text, say); in place of labels:.",
+          "setter_args": {
+            "layer": 0
+          },
+          "yieldless": [
+            "layer"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "kind: :shimmer wraps the block (or text:) in a span the highlight sweeps while active: is true; the server flips it.",
+        "kind: :swap takes two labels: (strings) or two with_layer blocks, and active: 0 or 1."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_surfaces/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_surfaces/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_surfaces/component.rb",
+      "target": "app/components/community/assistant_ui_elements_surfaces/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_surfaces/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_surfaces/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_surfaces/style.rb",
+      "target": "app/components/community/assistant_ui_elements_surfaces/style.rb"
+    },
+    {
+      "path": "app/helpers/community/assistant_ui_elements_surfaces_helper.rb",
+      "target": "app/helpers/community/assistant_ui_elements_surfaces_helper.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_surfaces_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_surfaces_controller.js"
+    }
+  ],
+  "docs": "The classes are frozen strings on Community::AssistantUiElementsSurfacesHelper, called by full name: PAPER, FLOATING, FIELD, FIELD_INTERACTIVE, PRESSABLE, GHOST_BUTTON, INK_BUTTON, ICON_SWAP with ICON_SWAP_IN/OUT, LABEL_SWAP with LABEL_SWAP_IN/OUT, COLLAPSE_PANEL, LIVE (the theme's chart-2), MONO, CODE_SCROLL with CODE_SURFACE (the scroller and the one block wrapping all its rows), SWAP_BOX and SHIMMER (put it on any element to sweep its text). assistant_ui_elements_surfaces(kind: :shimmer) { \"Thinking\" } is ShimmerLabel: active: false (set by the server when the work ends) leaves plain text. assistant_ui_elements_surfaces(kind: :swap, labels: [\"Copy\", \"Copied\"], active: 1) is SwapLabel; pass two with_layer blocks for richer labels. Both layers render with the active one shown, and the Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_surfaces_controller.js (community--assistant-ui-elements-surfaces) eases the box's width to the shown one; a Turbo morph or a change to its active value swaps them."
+}

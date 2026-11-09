@@ -1,0 +1,38 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:scroller), "data-slot" => "assistant-ui-heat-graph-scroller", **stimulus_attributes_for(:scroller)) do %>
+    <div class="<%= css(:body) %>">
+      <div data-slot="assistant-ui-heat-graph-months" class="<%= css(:months) %>" style="<%= months_style %>" aria-hidden="true">
+        <% month_labels.each do |column, label| %>
+          <span class="<%= css(:month) %>" style="grid-column: <%= column + 1 %>; grid-row: 1"><%= label %></span>
+        <% end %>
+      </div>
+      <div class="<%= css(:rows) %>">
+        <div data-slot="assistant-ui-heat-graph-days" class="<%= css(:days) %>" aria-hidden="true">
+          <% day_labels.each do |label| %>
+            <span class="<%= css(:day) %>"><%= label %></span>
+          <% end %>
+        </div>
+        <%= element_tag(:div, class: css(:grid), style: grid_style, role: "group",
+                        "aria-label" => t("community.assistant_ui_heat_graph.title", default: "Contributions"),
+                        "data-slot" => "assistant-ui-heat-graph-grid", **stimulus_attributes_for(:grid)) do %>
+          <% cells.each do |cell| %>
+            <%= element_tag(:div, "", **cell_attributes(cell)) %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <div data-slot="assistant-ui-heat-graph-legend" class="<%= css(:legend) %>">
+    <span><%= t("community.assistant_ui_heat_graph.less", default: "Less") %></span>
+    <% levels.times do |level| %>
+      <%= element_tag(:div, "", class: css(:"legend_#{level}")) %>
+    <% end %>
+    <span><%= t("community.assistant_ui_heat_graph.more", default: "More") %></span>
+  </div>
+  <%= element_tag(:div, class: css(:tooltip), role: "tooltip", hidden: true, "aria-hidden" => "true",
+                  "data-slot" => "assistant-ui-heat-graph-tooltip", **stimulus_attributes_for(:tooltip)) do %>
+    <%= element_tag(:strong, "", **stimulus_attributes_for(:tooltip_count)) %>
+    <%= t("community.assistant_ui_heat_graph.on", default: "on") %>
+    <%= element_tag(:span, "", **stimulus_attributes_for(:tooltip_date)) %>
+  <% end %>
+<% end %>

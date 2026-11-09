@@ -1,0 +1,18 @@
+<%
+  last = Date.new(2026, 11, 8)
+  year = (0...365).map do |offset|
+    day = last - offset
+    wave = ((Math.sin(offset / 23.0) + 1) * 4).round
+    quiet = (150..185).cover?(offset) || (300..320).cover?(offset)
+    weekend = day.saturday? || day.sunday?
+    count = quiet ? 0 : [wave + ((offset * 7919) % 5) - (weekend ? 5 : 0), 0].max
+    { date: day.iso8601, count: count }
+  end
+  sprint = (0...24).map { |offset| { "date" => last - offset, "count" => [(offset * 37) % 9 - 2, 0].max } }
+%>
+<div class="flex w-full min-w-0 flex-col gap-10">
+  <%= assistant_ui_heat_graph(data: year, end_date: last) %>
+  <div class="max-w-xs">
+    <%= assistant_ui_heat_graph(data: sprint, end_date: last) %>
+  </div>
+</div>

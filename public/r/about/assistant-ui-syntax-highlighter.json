@@ -1,0 +1,71 @@
+{
+  "name": "assistant-ui-syntax-highlighter",
+  "type": "registry:component",
+  "title": "Syntax highlighter",
+  "description": "The code surface of a markdown code block, highlighted on the server for js, jsx, ts, tsx and python and plain for other languages.",
+  "registryDependencies": [
+    "code-block"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "990a1a1d5682",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "syntax-highlighter",
+      "url": "https://r.assistant-ui.com/syntax-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-syntax-highlighter.webp",
+      "width": 1344,
+      "height": 1084
+    },
+    "demo": "<%\n  tsx_code = <<~TS\n    type Message = { id: string; role: \"user\" | \"assistant\" };\n\n    export const Greeting = ({ name }: { name: string }) => (\n      <p className=\"text-sm\">Hello, {name}! Welcome back to the assistant, we kept your last conversation.</p>\n    );\n  TS\n  py_code = <<~PY\n    def greet(name: str) -> str:\n        # Long lines scroll inside the block instead of widening the page.\n        return f\"Hello, {name}! Welcome back to the assistant, we kept your last conversation.\"\n  PY\n  rb_code = <<~RB\n    def greet(name)\n      puts \"Hello, \\#{name}\"\n    end\n  RB\n%>\n<div class=\"flex w-full min-w-0 max-w-[340px] flex-col gap-6\">\n  <% [[\"tsx\", tsx_code], [\"python\", py_code], [\"ruby\", rb_code]].each do |lang, code| %>\n    <div class=\"flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border/50\">\n      <div class=\"flex items-center justify-between bg-muted px-4 py-2 text-xs text-muted-foreground\">\n        <span><%= lang %></span>\n        <% if lang == \"ruby\" %><span>not registered, plain</span><% end %>\n      </div>\n      <div class=\"w-full min-w-0 bg-muted/30 text-sm\">\n        <%= assistant_ui_syntax_highlighter(code: code, language: lang) %>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_syntax_highlighter",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "description": "The source text; leading and trailing blank lines are trimmed."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "text",
+          "description": "The fence language. js, jsx, ts, tsx and python are coloured; anything else is plain."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Highlighting needs gem \"rouge\" in the host Gemfile; without it the code renders plain, same markup.",
+        "Only js, jsx, ts, tsx and python are coloured, as in the original; every other language renders plain."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/component.html.erb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_syntax_highlighter(code:, language:). Fills the markdown code block's code slot: no copy button, no border, radius or background, 1.5rem 1rem padding, full width, so the surface of the pre around it shows. The code is highlighted on the server by Poetry's code block, which needs gem \"rouge\" in the host Gemfile; without it the code renders plain. As in the original, js, jsx, ts and tsx share one tsx grammar and python has its own; every other language renders plain. Colours follow the theme's --syntax-* tokens in light and dark alike. Long lines scroll inside the block."
+}

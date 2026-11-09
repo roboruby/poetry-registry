@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-syntax-highlighter",
+  "type": "registry:component",
+  "title": "Syntax highlighter",
+  "description": "The code surface of a markdown code block, highlighted on the server for js, jsx, ts, tsx and python and plain for other languages.",
+  "registryDependencies": [
+    "code-block"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/component.html.erb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(data: { language: language.presence || \"text\" })) do %>\n  <%= render Poetry::Ui::CodeBlock::Component.new(**code_options) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/component.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiSyntaxHighlighter\n    # The code surface of a markdown code block: Poetry's code block with no\n    # copy button, no border, radius or background of its own, so the markdown\n    # pre's surface shows through. Highlighting runs on the server (Rouge).\n    # Like the original's Prism registration, only js, jsx, ts and tsx (all\n    # one tsx grammar) and python are coloured; any other language renders\n    # plain. Colours follow the theme's --syntax-* tokens.\n    #\n    # Adapted from assistant-ui's syntax-highlighter (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A markdown code part\n    #   <%= assistant_ui_syntax_highlighter(code: part[:text], language: \"tsx\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_syntax_highlighter\n\n      LEXERS = {\n        \"js\" => \"tsx\", \"jsx\" => \"tsx\", \"ts\" => \"tsx\", \"tsx\" => \"tsx\",\n        \"python\" => \"python\"\n      }.freeze\n\n      AGENT_RULES = [\n        \"Highlighting needs gem \\\"rouge\\\" in the host Gemfile; without it the code renders plain, same markup.\",\n        \"Only js, jsx, ts, tsx and python are coloured, as in the original; every other language renders plain.\"\n      ].freeze\n\n      option :code, :string, required: true, doc: \"The source text; leading and trailing blank lines are trimmed.\"\n      option :language, :string, default: \"text\", doc: \"The fence language. js, jsx, ts, tsx and python are coloured; anything else is plain.\"\n\n      part \"assistant-ui-syntax-highlighter\", \"The root around the code block\"\n\n      private\n\n      def lexer = LEXERS.fetch(language.to_s.downcase, \"text\")\n\n      def code_options\n        { code: code.to_s.strip, language: lexer, copy: false, label: t(\"community.assistant_ui_syntax_highlighter.label\", default: \"Code\") }\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/preview.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiSyntaxHighlighter\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(code: \"const sum = (a: number, b: number) => a + b;\", language: \"tsx\")\n      end\n\n      def python\n        render_component(code: \"def greet(name):\\n    print(f\\\"Hello, {name}\\\")\", language: \"python\")\n      end\n\n      def unregistered\n        render_component(code: \"def greet(name)\\n  puts name\\nend\", language: \"ruby\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_syntax_highlighter/style.rb",
+      "target": "app/components/community/assistant_ui_syntax_highlighter/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiSyntaxHighlighter\n    # Style dictionary: the root only; the code block's parts are restyled by\n    # the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"assistant-ui-syntax-highlighter w-full min-w-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_syntax_highlighter(code:, language:). Fills the markdown code block's code slot: no copy button, no border, radius or background, 1.5rem 1rem padding, full width, so the surface of the pre around it shows. The code is highlighted on the server by Poetry's code block, which needs gem \"rouge\" in the host Gemfile; without it the code renders plain. As in the original, js, jsx, ts and tsx share one tsx grammar and python has its own; every other language renders plain. Colours follow the theme's --syntax-* tokens in light and dark alike. Long lines scroll inside the block.",
+  "css": "/* Adapted from assistant-ui's syntax-highlighter (MIT, Copyright (c) 2026\n   AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */\n.assistant-ui-syntax-highlighter [data-slot=\"code-block\"] {\n  width: 100%;\n  margin: 0;\n  border-width: 0;\n  border-radius: 0;\n  background: transparent;\n  box-shadow: none;\n}\n.assistant-ui-syntax-highlighter [data-slot=\"code-block-content\"] {\n  margin: 0;\n  padding: 1.5rem 1rem;\n  overflow-x: auto;\n  background: transparent;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "syntax-highlighter",
+      "url": "https://r.assistant-ui.com/syntax-highlighter.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "990a1a1d5682"
+  }
+}

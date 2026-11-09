@@ -1,0 +1,72 @@
+<%# A specimen sheet of the assistant-ui elements' shared surfaces. %>
+<% s = Community::AssistantUiElementsSurfacesHelper %>
+<div class="w-full min-w-0 space-y-5 text-sm">
+  <section class="space-y-2">
+    <h3 class="font-medium">Surfaces</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <%= tag.div class: "#{s::PAPER} rounded-xl p-3" do %>
+        <div class="font-medium">Paper</div>
+        <div class="text-muted-foreground">A message card</div>
+      <% end %>
+      <%= tag.div class: "#{s::FLOATING} rounded-xl p-3 shadow-lg" do %>
+        <div class="font-medium">Floating</div>
+        <div class="text-muted-foreground">A popover</div>
+      <% end %>
+      <%= tag.div class: "#{s::FIELD} rounded-xl px-3 py-2 text-muted-foreground" do %>Field: a composer<% end %>
+      <%= tag.button "Interactive field", type: "button", class: "#{s::FIELD_INTERACTIVE} rounded-xl px-3 py-2 text-left" %>
+    </div>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="font-medium">Buttons</h3>
+    <div class="flex flex-wrap items-center gap-2">
+      <%= tag.button type: "button", class: "#{s::GHOST_BUTTON} size-8", "aria-label": "Copy" do %><%= poetry_icon(name: :copy, class: "size-4") %><% end %>
+      <%= tag.button type: "button", class: "#{s::GHOST_BUTTON} size-8", "aria-label": "Regenerate" do %><%= poetry_icon(name: :"refresh-cw", class: "size-4") %><% end %>
+      <%= tag.button type: "button", class: "#{s::GHOST_BUTTON} gap-1.5 px-3 py-1.5" do %><%= poetry_icon(name: :paperclip, class: "size-4") %>Attach<% end %>
+      <%= tag.button type: "button", class: "#{s::INK_BUTTON} flex size-8 items-center justify-center rounded-full", "aria-label": "Send" do %><%= poetry_icon(name: :"arrow-up", class: "size-4") %><% end %>
+      <%= tag.button type: "button", class: "#{s::INK_BUTTON} rounded-full px-3 py-1.5 font-medium" do %>Run tool<% end %>
+    </div>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="font-medium">Text</h3>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="<%= s::MONO %> text-muted-foreground">gpt-4o · 1,284 tokens</span>
+      <span class="<%= s::LIVE %> inline-flex items-center gap-1.5"><%= poetry_icon(name: :"loader-circle", class: "size-3.5 animate-spin motion-reduce:animate-none") %>Running search_web</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <%= assistant_ui_elements_surfaces(kind: :shimmer) { "Thinking about your trip" } %>
+      <%= assistant_ui_elements_surfaces(kind: :shimmer, text: "Thought for 4s", active: false, class: "text-muted-foreground") %>
+    </div>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="font-medium">Code scroll</h3>
+    <%= tag.div class: "#{s::FIELD} #{s::CODE_SCROLL} rounded-lg py-2" do %>
+      <%= tag.div class: "#{s::CODE_SURFACE} #{s::MONO}" do %>
+        <% ["$ bundle exec rails generate poetry:add assistant-ui-elements-surfaces --skip-existing --verbose",
+            "  create  app/helpers/community/assistant_ui_elements_surfaces_helper.rb",
+            "  create  app/components/community/assistant_ui_elements_surfaces/component.rb"].each do |line| %>
+          <div class="whitespace-pre px-3 leading-5"><%= line %></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="font-medium">Swap label</h3>
+    <div class="flex flex-wrap items-center gap-2">
+      <% [0, 1].each do |state| %>
+        <%= tag.button type: "button", class: "#{s::GHOST_BUTTON} gap-1.5 px-3 py-1.5" do %>
+          <%= assistant_ui_elements_surfaces(kind: :swap, active: state) do |swap| %>
+            <% swap.with_layer { safe_join([poetry_icon(name: :copy, class: "size-4"), "Copy"]) } %>
+            <% swap.with_layer { safe_join([poetry_icon(name: :check, class: "size-4"), "Copied"]) } %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= tag.span class: "#{s::FIELD} rounded-full px-3 py-1.5" do %>
+        <%= assistant_ui_elements_surfaces(kind: :swap, labels: ["Show reasoning", "Hide"], active: 1) %>
+      <% end %>
+    </div>
+  </section>
+</div>

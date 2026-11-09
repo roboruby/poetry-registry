@@ -1,0 +1,35 @@
+<%
+  finished = {
+    id: "m1", role: "assistant", status: "complete",
+    parts: [
+      { id: "r1", type: "reasoning", status: "complete", duration: 4,
+        text: "The user wants search on `articles` without a new service. Postgres can do it:\n\n- a generated `tsvector` column\n- a GIN index on it\n- a `search` scope ranked by `ts_rank`" },
+      { id: "r2", type: "reasoning", status: "complete", duration: 3,
+        text: "Elasticsearch would be **overkill** for a blog this size, so the answer leads with the migration." },
+      { id: "t1", type: "text", status: "complete", text: "Add a generated column..." }
+    ]
+  }
+  # A host reading a JSON column gets string keys.
+  running = JSON.parse(<<~JSON)
+    { "id": "m2", "role": "assistant", "status": "running",
+      "parts": [
+        { "id": "r3", "type": "reasoning", "status": "complete", "duration": 2,
+          "text": "Saturday is fixed: they land late Friday and want to stay on foot." },
+        { "id": "r4", "type": "reasoning", "status": "running",
+          "text": "Comparing bases for the walk:\\n\\n1. **Alfama** is closest to the viewpoint\\n2. **Baixa** is flat and near the train to Belém\\n\\nWeighing those, a single base in Baixa with a tram up to" }
+      ] }
+  JSON
+  stale = {
+    id: "m3", role: "assistant", status: "complete",
+    parts: [
+      { id: "r5", type: "reasoning", status: "running", duration: 5,
+        text: "The stream closed before this part was marked complete; the message is finished, so the label stays still." }
+    ]
+  }
+%>
+<div class="flex w-full min-w-0 max-w-xl flex-col gap-2">
+  <%= assistant_ui_reasoning(message: finished, start_index: 0, end_index: 1) %>
+  <%= assistant_ui_reasoning(message: finished.merge(id: "m1b", parts: finished[:parts].map { _1.merge(id: "#{_1[:id]}b") }), end_index: 1, open: true) %>
+  <%= assistant_ui_reasoning(message: running) %>
+  <%= assistant_ui_reasoning(message: stale, variant: "muted") %>
+</div>
