@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-chess-king",
+  "type": "registry:component",
+  "title": "Chess king (animated)",
+  "description": "Lucide's chess-king icon that rocks side to side and lifts when hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_chess_king/component.html.erb",
+      "target": "app/components/community/lucide_animated_chess_king/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" overflow=\"visible\" aria-hidden=\"true\" focusable=\"false\">\n      <g data-slot=\"lucide-animated-chess-king-piece\">\n        <path d=\"M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z\" />\n        <path d=\"m6.7 18-1-1C4.35 15.682 3 14.09 3 12a5 5 0 0 1 4.95-5c1.584 0 2.7.455 4.05 1.818C13.35 7.455 14.466 7 16.05 7A5 5 0 0 1 21 12c0 2.082-1.359 3.673-2.7 5l-1 1\" />\n        <path d=\"M10 4h4\" />\n        <path d=\"M12 2v6.818\" />\n      </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_king/component.rb",
+      "target": "app/components/community/lucide_animated_chess_king/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessKing\n    # Lucide's chess-king icon: hovered, the whole piece rocks side to side and lifts, then settles.\n    # The server renders the icon at rest; the motion is CSS keyframes from\n    # this item's stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/chess-king (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # paths with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_chess_king %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_chess_king(size: 20, trigger: :host) %> Your move\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_chess_king\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-chess-king\", \"The inline root holding the icon\"\n      part \"lucide-animated-chess-king-piece\", \"The piece (a group): rocks and lifts, then settles\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_king/preview.rb",
+      "target": "app/components/community/lucide_animated_chess_king/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessKing\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_chess_king/style.rb",
+      "target": "app/components/community/lucide_animated_chess_king/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedChessKing\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_chess_king. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/chess-king (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-chess-king-piece\"] {\n  transform-box: view-box;\n  transform-origin: 12px 22px;\n}\n@keyframes community-lucide-animated-chess-king-rock {\n  0% { rotate: 0deg; translate: 0 0px; }\n  18% { rotate: -10deg; translate: 0 -3px; }\n  38% { rotate: 10deg; translate: 0 -3px; }\n  55% { rotate: -6deg; translate: 0 -2px; }\n  70% { rotate: 6deg; translate: 0 -2px; }\n  85% { rotate: -2deg; translate: 0 -1px; }\n  100% { rotate: 0deg; translate: 0 0px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n    [data-slot=\"lucide-animated-chess-king\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-chess-king\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-chess-king\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-chess-king\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-chess-king-piece\"] {\n    /* rotate and y share one 1.1s easeInOut tween with the original's times. */\n    animation: community-lucide-animated-chess-king-rock 1.1s cubic-bezier(0.42, 0, 0.58, 1);\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "chess-king",
+      "url": "https://lucide-animated.com/r/chess-king.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d0cae734ecfb"
+  }
+}
