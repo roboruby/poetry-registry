@@ -1,0 +1,166 @@
+name: react-aria-tailwind-listbox
+type: registry:component
+title: List box (Tailwind)
+description: React Aria's Tailwind ListBox look over the css list box, with a solid selection fill that joins adjacent items, a menu-style dropdown row with check marks and sticky blurred section headers.
+registryDependencies:
+  - react-aria-css-listbox
+docs: >-
+  Call react_aria_tailwind_listbox with react_aria_css_listbox's options:
+  items: ({ value:, label:, description:, disabled: }, or { section:, items:
+  [...] } for a sticky header), selection_mode: (:none, :single, :multiple),
+  selected:, label:, name: (hidden fields), loading: and empty_text:. variant:
+  :default is the 200px bordered list, where adjacent selected items join;
+  variant: :dropdown is the menu-style list for a popover, filled while
+  focused, with a check on the selected item. class: on the root caps the
+  height (class: "max-h-64") and the list scrolls under its headers.
+  Selection, keyboard, typeahead and the
+  community--react-aria-css-listbox:change event are the composed css list
+  box's; the fill is the theme's ring mixed into its foreground, with the
+  background as its text.
+css: |
+  /* Adapted from React Aria's tailwind-listbox (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The Tailwind look over the
+     composed react-aria-css-listbox, scoped to .react-aria-tailwind-listbox.
+     Selectors carry the css list box's own attributes so they outrank its
+     stylesheet. */
+  .react-aria-tailwind-listbox {
+    --community-react-aria-tailwind-listbox-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
+    --community-react-aria-tailwind-listbox-on-fill: var(--background);
+    --community-react-aria-tailwind-listbox-disabled: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] {
+    max-height: inherit;
+    min-height: calc(var(--spacing) * 0);
+    @apply w-full max-w-none p-1;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant][data-empty] {
+    min-height: calc(var(--spacing) * 25);
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] {
+    @apply rounded-lg border border-border bg-background text-foreground;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] {
+    @apply text-popover-foreground;
+  }
+
+  /* ListBoxItem: a compact row; a solid fill when selected. */
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"] {
+    --community-react-aria-css-listbox-rule: transparent;
+    min-height: calc(var(--spacing) * 0);
+    margin: calc(var(--spacing) * 0);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+    align-items: flex-start;
+    transition-property: none;
+    @apply rounded-md text-sm text-foreground;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"]:not([data-selected], [data-disabled]):is(:hover, :active) {
+    @apply bg-accent;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"]:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-ring;
+    outline-style: solid;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"][data-selected] {
+    background-color: var(--community-react-aria-tailwind-listbox-fill);
+    color: var(--community-react-aria-tailwind-listbox-on-fill);
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"][data-selected]:focus-visible {
+    outline-color: var(--community-react-aria-tailwind-listbox-on-fill);
+    outline-offset: -4px;
+  }
+  /* Adjacent selected items join: square inner corners, a hairline between. */
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"][data-selected]:has(+ [data-selected]) {
+    --community-react-aria-css-listbox-rule: color-mix(in oklab, var(--community-react-aria-tailwind-listbox-on-fill) 20%, transparent);
+    @apply rounded-b-none;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"][data-selected] + [data-selected] {
+    @apply rounded-t-none;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-item"][data-selected]:has(+ [data-selected])::after {
+    left: calc(var(--spacing) * 4);
+    right: calc(var(--spacing) * 4);
+    width: auto;
+    border-bottom-width: 1px;
+  }
+
+  /* DropdownItem: label, then a 20px column holding the selected check. */
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-item"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 5);
+    align-items: center;
+    column-gap: calc(var(--spacing) * 4);
+    min-height: calc(var(--spacing) * 0);
+    margin: calc(var(--spacing) * 0);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    @apply rounded-lg text-sm font-normal text-popover-foreground;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-item"][data-selected] {
+    padding-right: calc(var(--spacing) * 1);
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-item"]:focus {
+    background-color: var(--community-react-aria-tailwind-listbox-fill);
+    color: var(--community-react-aria-tailwind-listbox-on-fill);
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-label"] {
+    grid-column: 1;
+    grid-row: 1;
+    @apply truncate font-normal;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-selected] [data-slot="react-aria-css-listbox-label"] {
+    @apply font-semibold;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-description"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-check"] {
+    display: flex;
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    @apply translate-y-0;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-check"] svg {
+    stroke-width: 2;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="dropdown"] [data-slot="react-aria-css-listbox-item"]:not([data-selected]) [data-slot="react-aria-css-listbox-check"] {
+    visibility: hidden;
+  }
+
+  /* Both variants: the label's weight, and the disabled text. */
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant="default"] [data-slot="react-aria-css-listbox-label"] {
+    @apply font-normal;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-item"][data-disabled] {
+    color: var(--community-react-aria-tailwind-listbox-disabled);
+  }
+
+  /* DropdownSection: a sticky, blurred header flush with the list's edges. */
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-section"]:first-of-type {
+    margin-top: -5px;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-section"]::after {
+    content: "";
+    display: block;
+    height: 5px;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-section"]:last-of-type::after {
+    display: none;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-section"][role] [data-slot="react-aria-css-listbox-header"] {
+    top: -5px;
+    margin: -1px calc(var(--spacing) * -1) 0;
+    box-shadow: none;
+    background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+    @apply z-10 truncate border-y border-border px-4 py-1 text-sm font-semibold text-muted-foreground backdrop-blur-md;
+  }
+  .react-aria-tailwind-listbox [data-slot="react-aria-css-listbox"][data-variant] [data-slot="react-aria-css-listbox-header"] + [data-slot="react-aria-css-listbox-item"] {
+    margin-top: calc(var(--spacing) * 1);
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-listbox
+  url: https://react-aria.adobe.com/registry/tailwind-listbox.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

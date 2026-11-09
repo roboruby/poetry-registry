@@ -1,0 +1,50 @@
+<%
+  account_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :name, :handle
+    def self.name = "Account"
+  end
+  account = account_class.new(name: "Ada Lovelace", handle: "ada")
+  search = Poetry::Ui::Field::Component.new(id: "ria-tw-field-search", label_text: "Search", hint: "Find a project by name.")
+  email = Poetry::Ui::Field::Component.new(id: "ria-tw-field-email", label_text: "Email", error: "Please enter a valid email address.")
+  price = Poetry::Ui::Field::Component.new(id: "ria-tw-field-price", label_text: "Price", hint: "Billed monthly.")
+  locked = Poetry::Ui::Field::Component.new(id: "ria-tw-field-locked", label_text: "Workspace", hint: "Only owners can rename it.")
+%>
+<div class="react-aria-tailwind-field flex w-full min-w-0 max-w-xs flex-col gap-6">
+  <%= form_with(model: account, as: :account, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "flex flex-col gap-6") do |f| %>
+    <%= f.field :name, label: "Name", hint: "As it appears on your ID." %>
+    <%= f.field :handle, label: "Handle", hint: "Handles cannot be changed.", disabled: true %>
+  <% end %>
+  <%= render(search) do %>
+    <%= poetry_input_group do %>
+      <%= poetry_input_group_addon do %>
+        <%= poetry_icon(name: :search) %>
+      <% end %>
+      <%= poetry_input_group_input(name: "q", placeholder: "Search projects", **search.control_attributes.transform_keys(&:to_sym)) %>
+    <% end %>
+  <% end %>
+  <%= render(email) do %>
+    <%= poetry_input_group do %>
+      <%= poetry_input_group_addon do %>
+        <%= poetry_icon(name: :mail) %>
+      <% end %>
+      <%= poetry_input_group_input(name: "email", value: "ada@", **email.control_attributes.transform_keys(&:to_sym)) %>
+    <% end %>
+  <% end %>
+  <%= render(price) do %>
+    <%= poetry_input_group do %>
+      <%= poetry_input_group_input(name: "price", placeholder: "0.00", **price.control_attributes.transform_keys(&:to_sym)) %>
+      <%= poetry_input_group_addon(align: :"inline-end") do %>
+        <%= poetry_input_group_text { "USD" } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render(locked) do %>
+    <%= poetry_input_group do %>
+      <%= poetry_input_group_addon do %>
+        <%= poetry_icon(name: :lock) %>
+      <% end %>
+      <%= poetry_input_group_input(name: "workspace", value: "Analytical Engines", disabled: true, **locked.control_attributes.transform_keys(&:to_sym)) %>
+    <% end %>
+  <% end %>
+</div>

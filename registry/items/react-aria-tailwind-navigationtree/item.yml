@@ -1,0 +1,183 @@
+name: react-aria-tailwind-navigationtree
+type: registry:style
+title: React Aria Tailwind NavigationTree
+description: A restyle of Poetry's tree after React Aria's Tailwind NavigationTree, a 224px bordered scrolling panel of link rows with a leading-edge pill on hover, the chevron at the row's end turning as a parent opens, 16px level indents and semibold section headers.
+restyles: tree
+docs: >-
+  Add the react-aria-tailwind-navigationtree class to an element around
+  poetry_tree. A lone tree becomes React Aria's panel (1px border, background,
+  rounded-lg, 4px padding, 224px wide, 288px tall before it scrolls, 2px
+  between rows). For sections, wrap the trees in a nav: the nav becomes the
+  panel, and a heading (h2 to h6) directly before each tree is styled as the
+  section header (14px semibold, 4px 8px), with 16px before every section but
+  the first; pass the heading's text as the tree's label:. Rows indent 16px a
+  level, the label is a 14px link with 6px 8px padding, a hovered link shows a
+  2px pill at its leading edge, and the chevron sits at the row's end in a
+  24px box (a leaf keeps the space) and rotates 90 degrees as its parent
+  expands. The current page's pill (in the ring colour) keys on
+  aria-current="page" on the label link, which poetry_tree does not yet emit.
+  Colours follow the token map: white surface to background, neutral text to
+  foreground, borders to border, the chevron and hover pill to
+  muted-foreground, the blue current pill and focus outline to ring.
+css: |
+  /* Adapted from React Aria's Tailwind NavigationTree (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
+     its data-slot seam, scoped to .react-aria-tailwind-navigationtree. */
+  .react-aria-tailwind-navigationtree [data-slot="tree"],
+  .react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    box-sizing: border-box;
+    width: calc(var(--spacing) * 56);
+    max-width: 100%;
+    max-height: calc(var(--spacing) * 72);
+    overflow: auto;
+    padding: var(--spacing);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    color: var(--foreground);
+    outline: none;
+  }
+  /* Inside a sectioned nav the nav is the panel; each tree is bare. */
+  .react-aria-tailwind-navigationtree nav [data-slot="tree"] {
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .react-aria-tailwind-navigationtree nav:has([data-slot="tree"]) {
+    gap: 0;
+  }
+  .react-aria-tailwind-navigationtree :is(h2, h3, h4, h5, h6):has(+ [data-slot="tree"]) {
+    margin: 0;
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree"] + :is(h2, h3, h4, h5, h6, [data-slot="tree"]) {
+    margin-top: calc(var(--spacing) * 4);
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    padding-inline-start: calc((var(--poetry-tree-level, 1) - 1) * var(--spacing) * 4);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    cursor: default;
+    user-select: none;
+    outline: none;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"]:hover {
+    background-color: transparent;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-disabled] {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-label"] {
+    position: relative;
+    display: block;
+    flex: 1 1 0%;
+    min-width: 0;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    cursor: default;
+  }
+  .react-aria-tailwind-navigationtree a[data-slot="tree-item-label"] {
+    cursor: pointer;
+  }
+  /* The leading-edge indicator: a 2px, 1lh pill inside the link. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--spacing) * 0.5);
+    top: 50%;
+    translate: 0 -50%;
+    display: none;
+    width: calc(var(--spacing) * 0.5);
+    height: 1lh;
+    border-radius: calc(infinity * 1px);
+    background: var(--muted-foreground);
+    forced-color-adjust: none;
+  }
+  .react-aria-tailwind-navigationtree a[data-slot="tree-item-label"]:hover::before {
+    display: block;
+  }
+  /* The current page keeps its pill, in the ring colour, even on hover. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-label"][aria-current="page"]::before {
+    display: block;
+    background: var(--ring);
+  }
+  /* The chevron moves to the row's end; a leaf keeps its 24px space. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"],
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
+    order: 1;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--muted-foreground);
+    rotate: none;
+    cursor: default;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    rotate: 0deg;
+    transition: rotate 200ms ease-in-out;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-expanded] [data-slot="tree-item-toggle"] svg {
+    rotate: 90deg;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"] svg {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]:is(:hover, [aria-current="page"])::before {
+      background: Highlight;
+    }
+    .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-disabled] {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-navigationtree
+  url: https://react-aria.adobe.com/registry/tailwind-navigationtree.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

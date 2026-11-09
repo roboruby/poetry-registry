@@ -1,0 +1,46 @@
+name: react-aria-tailwind-colorwheel
+type: registry:component
+title: Color wheel (Tailwind)
+description: A hue ring over a checkerboard that a person drags around, or steps with the arrow keys, to pick a hue, with the ringed Tailwind thumb filled with the hue under it.
+registryDependencies:
+  - react-aria-css-colorwheel
+  - react-aria-tailwind-colorthumb
+docs: >-
+  Pass hue: (degrees, 0 to 359), name: to submit it with a form, label:
+  (default "Hue") for its accessible name, and disabled: to grey it out. The
+  wheel is a 200px ring (outer radius 100, inner 74, as the original fixes
+  them). Drag on the ring or the thumb, or focus it and use the arrow keys (1
+  degree) and Page Up / Page Down (15), which wrap around. It runs on
+  react-aria-css-colorwheel's Stimulus controller and placement, so each
+  change dispatches community--react-aria-css-colorwheel:change with detail {
+  hue, color }; the thumb is react-aria-tailwind-colorthumb, which grows while
+  the wheel has keyboard focus.
+css: |
+  /* Adapted from React Aria's tailwind-colorwheel (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The hue ramp is the item's data;
+     the checkerboard under it and the disabled fill follow the theme. */
+  .community-react-aria-tailwind-colorwheel .community-react-aria-css-colorwheel-track {
+    background:
+      conic-gradient(from 90deg, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)),
+      repeating-conic-gradient(var(--muted) 0% 25%, var(--background) 0% 50%) 50% / 16px 16px;
+  }
+  .community-react-aria-tailwind-colorwheel[data-disabled] .community-react-aria-css-colorwheel-track {
+    background: color-mix(in oklab, var(--foreground) 18%, var(--background));
+  }
+  @media (forced-colors: active) {
+    .community-react-aria-tailwind-colorwheel[data-disabled] .community-react-aria-css-colorwheel-track {
+      background: GrayText;
+    }
+  }
+  /* The shared controller writes the hue to the css thumb's property; the
+     Tailwind thumb reads it, falling back to the hue the server rendered. */
+  .community-react-aria-tailwind-colorwheel [data-slot="react-aria-tailwind-colorthumb"]:not([data-disabled]) {
+    background-color: var(--react-aria-css-colorthumb-color, var(--react-aria-tailwind-colorthumb-color));
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-colorwheel
+  url: https://react-aria.adobe.com/registry/tailwind-colorwheel.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
