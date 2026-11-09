@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-map-pin-check",
+  "type": "registry:component",
+  "title": "Map pin check (animated)",
+  "description": "Lucide's map-pin-check icon that lifts and draws its check while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_map_pin_check/component.html.erb",
+      "target": "app/components/community/lucide_animated_map_pin_check/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"lucide-animated-map-pin-check-svg\" xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M19.43 12.935c.357-.967.57-1.955.57-2.935a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 1.202 0 32.197 32.197 0 0 0 .813-.728\" />\n    <%= element_tag(:circle, \"\", cx: \"12\", cy: \"10\", r: \"3\") %>\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-map-pin-check-check\", d: \"m16 18 2 2 4-4\", pathLength: \"1\") %>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_map_pin_check/component.rb",
+      "target": "app/components/community/lucide_animated_map_pin_check/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMapPinCheck\n    # Lucide's map-pin-check icon: hovered, the whole icon lifts and settles a\n    # little higher, and its check draws itself in. The server renders\n    # the icon at rest; the motion is CSS keyframes from this item's\n    # stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/map-pin-check (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # svg and its check with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_map_pin_check %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_map_pin_check(size: 16, trigger: :host) %> Confirm location\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_map_pin_check\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-map-pin-check\", \"The inline root holding the icon\"\n      part \"lucide-animated-map-pin-check-svg\", \"The svg: lifts and settles\"\n      part \"lucide-animated-map-pin-check-check\", \"The check: draws itself in\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_map_pin_check/preview.rb",
+      "target": "app/components/community/lucide_animated_map_pin_check/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMapPinCheck\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_map_pin_check/style.rb",
+      "target": "app/components/community/lucide_animated_map_pin_check/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMapPinCheck\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_map_pin_check. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/map-pin-check (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-map-pin-check-lift {\n  0% { translate: 0 0; }\n  60% { translate: 0 -5px; }\n  100% { translate: 0 -3px; }\n}\n@keyframes community-lucide-animated-map-pin-check-draw {\n  from { stroke-dasharray: 0 1; }\n  to { stroke-dasharray: 1 1; }\n}\n@keyframes community-lucide-animated-map-pin-check-fade {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n      [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-map-pin-check\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-map-pin-check-svg\"] {\n    /* y: 0, -5, -3 over 0.5s easeOut per segment, held while hovered. */\n    animation: community-lucide-animated-map-pin-check-lift 0.5s cubic-bezier(0, 0, 0.58, 1) both;\n  }\n  :is(\n      [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-map-pin-check\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-map-pin-check\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-map-pin-check-check\"] {\n    /* draw 0.3s easeOut after 0.3s; opacity 0.1s easeOut after 0.3s. */\n    animation:\n      community-lucide-animated-map-pin-check-draw 0.3s cubic-bezier(0, 0, 0.58, 1) 0.3s both,\n      community-lucide-animated-map-pin-check-fade 0.1s cubic-bezier(0, 0, 0.58, 1) 0.3s both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "map-pin-check",
+      "url": "https://lucide-animated.com/r/map-pin-check.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7dc6afed64d1"
+  }
+}

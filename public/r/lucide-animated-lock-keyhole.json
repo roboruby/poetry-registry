@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-lock-keyhole",
+  "type": "registry:component",
+  "title": "Lock keyhole (animated)",
+  "description": "Lucide's lock-keyhole icon that wobbles while its shackle shortens on hover.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_lock_keyhole/component.html.erb",
+      "target": "app/components/community/lucide_animated_lock_keyhole/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\" data-slot=\"lucide-animated-lock-keyhole-svg\">\n    <circle cx=\"12\" cy=\"16\" r=\"1\" />\n    <rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" />\n    <path data-slot=\"lucide-animated-lock-keyhole-shackle\" pathLength=\"1\" d=\"M7 10V7a5 5 0 0 1 10 0v3\" />\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_lock_keyhole/component.rb",
+      "target": "app/components/community/lucide_animated_lock_keyhole/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedLockKeyhole\n    # Lucide's lock-keyhole icon, animated: hovered, it wobbles and its shackle shortens.\n    # The server renders the icon at rest; the motion is CSS keyframes from\n    # this item's stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/lock-keyhole (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # icon with motion/react variants.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_lock_keyhole %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_lock_keyhole(size: 20, trigger: :host) %> Lock\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_lock_keyhole\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-lock-keyhole\", \"The inline root holding the icon\"\n      part \"lucide-animated-lock-keyhole-svg\", \"The whole icon: wobbles about its centre\"\n      part \"lucide-animated-lock-keyhole-shackle\", \"The shackle: draws shorter\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_lock_keyhole/preview.rb",
+      "target": "app/components/community/lucide_animated_lock_keyhole/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedLockKeyhole\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_lock_keyhole/style.rb",
+      "target": "app/components/community/lucide_animated_lock_keyhole/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedLockKeyhole\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_lock_keyhole. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/lock-keyhole (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-lock-keyhole-svg\"] {\n  transform-origin: center;\n}\n@keyframes community-lucide-animated-lock-keyhole-wobble {\n  0% { rotate: -3deg; scale: 0.95; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }\n  33.333% { rotate: 1deg; scale: 1.05; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }\n  66.667% { rotate: -2deg; scale: 0.98; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }\n  100% { rotate: 0deg; scale: 1; }\n}\n@keyframes community-lucide-animated-lock-keyhole-shackle {\n  from { stroke-dasharray: 1 1; }\n  to { stroke-dasharray: 0.7 1; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-lock-keyhole\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-lock-keyhole-svg\"] {\n    /* rotate -3, 1, -2, 0 deg and scale 0.95, 1.05, 0.98, 1 over 1s, one ease per segment; the first stop is not rest. */\n    animation: community-lucide-animated-lock-keyhole-wobble 1s linear;\n  }\n  :is(\n    [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-lock-keyhole\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-lock-keyhole\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-lock-keyhole-shackle\"] {\n    /* pathLength 1 to 0.7, 0.3s, held while hovered. */\n    animation: community-lucide-animated-lock-keyhole-shackle 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "lock-keyhole",
+      "url": "https://lucide-animated.com/r/lock-keyhole.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "73a6b41c4b98"
+  }
+}
