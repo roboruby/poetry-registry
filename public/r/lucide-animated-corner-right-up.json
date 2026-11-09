@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-corner-right-up",
+  "type": "registry:component",
+  "title": "Corner right up (animated)",
+  "description": "The Lucide corner-right-up icon, whose arrow stretches upward and settles back on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_corner_right_up/component.html.erb",
+      "target": "app/components/community/lucide_animated_corner_right_up/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"lucide-animated-corner-right-up-svg\" xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"m10 9 5-5 5 5\"/>\n    <path d=\"M4 20h7a4 4 0 0 0 4-4V4\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_corner_right_up/component.rb",
+      "target": "app/components/community/lucide_animated_corner_right_up/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCornerRightUp\n    # The Lucide corner-right-up icon, animated: stretches up once on hover or focus.\n    # It renders at rest and animates with CSS on hover or keyboard focus, or\n    # while a host element marked data-lucide-animated-host is hovered or\n    # focused (trigger: :host), or while a script sets data-animate=\"true\".\n    # Decorative: hidden from assistive technology, so the link or button\n    # around it carries the label.\n    #\n    # Adapted from lucide-animated/corner-right-up (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_corner_right_up(size: 16, trigger: :host) %> Go to parent\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_corner_right_up\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n    part \"lucide-animated-corner-right-up\", \"The inline root holding the svg\"\n    part \"lucide-animated-corner-right-up-svg\", \"The whole svg, which stretches vertically and translates up once\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-corner-right-up\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_corner_right_up/preview.rb",
+      "target": "app/components/community/lucide_animated_corner_right_up/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCornerRightUp\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_corner_right_up/style.rb",
+      "target": "app/components/community/lucide_animated_corner_right_up/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedCornerRightUp\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_corner_right_up(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's corner-right-up (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-corner-right-up-stretch {\n  0% { scale: 1 1; translate: 0 0; }\n  50% { scale: 1 1.15; translate: 0 -2px; }\n  100% { scale: 1 1; translate: 0 0; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-corner-right-up\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-corner-right-up\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-corner-right-up\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-corner-right-up\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-corner-right-up-svg\"] {\n    animation: community-lucide-animated-corner-right-up-stretch 0.45s cubic-bezier(0.42, 0, 0.58, 1);\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "corner-right-up",
+      "url": "https://lucide-animated.com/r/corner-right-up.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "08540a27c64e"
+  }
+}

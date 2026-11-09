@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-construction",
+  "type": "registry:component",
+  "title": "Construction (animated)",
+  "description": "The Lucide construction icon, whose barrier stripes scroll sideways on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_construction/component.html.erb",
+      "target": "app/components/community/lucide_animated_construction/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <%= tag.clipPath(id: tile_clip_id, clipPathUnits: \"userSpaceOnUse\") do %>\n        <%= element_tag(:rect, \"\", x: \"0\", y: \"0\", width: \"6\", height: \"14\") %>\n      <% end %>\n      <%= tag.clipPath(id: barrier_clip_id, clipPathUnits: \"userSpaceOnUse\") do %>\n        <%= element_tag(:rect, \"\", x: \"2\", y: \"6\", width: \"20\", height: \"8\", rx: \"1\") %>\n      <% end %>\n    </defs>\n    <%= tag.g(\"clip-path\": \"url(##{barrier_clip_id})\") do %>\n      <g data-slot=\"lucide-animated-construction-stripes\">\n        <% TILE_OFFSETS.each do |offset| %>\n          <%= tag.g(transform: \"translate(#{offset} 0)\", \"clip-path\": \"url(##{tile_clip_id})\") do %>\n            <%= element_tag(:path, \"\", d: \"M-4 -2 L14 30\", stroke: \"currentColor\", \"stroke-width\": \"2\") %>\n          <% end %>\n        <% end %>\n      </g>\n    <% end %>\n    <rect height=\"8\" rx=\"1\" width=\"20\" x=\"2\" y=\"6\"/>\n    <path d=\"M17 14v7\"/>\n    <path d=\"M7 14v7\"/>\n    <path d=\"M17 3v3\"/>\n    <path d=\"M7 3v3\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_construction/component.rb",
+      "target": "app/components/community/lucide_animated_construction/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedConstruction\n    # The Lucide construction icon, animated: the barrier's diagonal stripes\n    # scroll sideways, one stripe width a second, for as long as it is\n    # triggered. It renders at rest and animates with CSS on hover or\n    # keyboard focus, or while a host element marked\n    # data-lucide-animated-host is hovered or focused (trigger: :host), or\n    # while a script sets data-animate=\"true\". Decorative: hidden from\n    # assistive technology, so the link or button around it carries the\n    # label.\n    #\n    # The original fills the barrier with an SVG pattern and animates the\n    # pattern's x attribute, which CSS cannot reach. This port draws the same\n    # pattern tiles as clipped stripe groups inside a clip of the barrier\n    # rect and translates them instead. Its clip ids are unique per render.\n    #\n    # Adapted from lucide-animated/construction (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_construction(size: 16, trigger: :host) %> Track progress\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_construction\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      # Pattern tiles, 6 units wide, that cover the barrier (x 2 to 22) at\n      # every point of the 6-unit scroll.\n      TILE_OFFSETS = [ -6, 0, 6, 12, 18 ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-construction\", \"The inline root holding the svg\"\n      part \"lucide-animated-construction-stripes\", \"The barrier's stripe tiles, which scroll 6 units a second\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-construction\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n\n      def base_id = @base_id ||= poetry_instance_id(\"lucide-animated-construction\")\n\n      def tile_clip_id = \"#{base_id}-tile\"\n\n      def barrier_clip_id = \"#{base_id}-barrier\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_construction/preview.rb",
+      "target": "app/components/community/lucide_animated_construction/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedConstruction\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_construction/style.rb",
+      "target": "app/components/community/lucide_animated_construction/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedConstruction\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_construction(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. The stripes keep scrolling for as long as it is triggered. It takes the text colour, its clip ids are unique per render so it can appear many times on a page, and it holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's construction (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-construction-stripes {\n  0% { translate: 0 0; }\n  100% { translate: 6px 0; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-construction\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-construction\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-construction\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-construction\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-construction-stripes\"] {\n    animation: community-lucide-animated-construction-stripes 1s linear infinite;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "construction",
+      "url": "https://lucide-animated.com/r/construction.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4e3b8d2e99ea"
+  }
+}
