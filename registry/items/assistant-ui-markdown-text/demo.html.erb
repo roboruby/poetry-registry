@@ -1,0 +1,39 @@
+<% answer = <<~MD
+     ## Adding full-text search
+
+     Postgres can do this without a new service. Add a **generated column** with `tsvector` and index it, as the [Rails guides](https://guides.rubyonrails.org/active_record_postgresql.html) show.
+
+     1. Write the migration
+     2. Add a scope on the model
+        - rank with `ts_rank`
+        - keep the query in one place
+     3. Call it from the controller
+
+     | Approach | Setup | Speed |
+     | :-- | :-: | --: |
+     | `ILIKE` | none | slow |
+     | `tsvector` | one migration | fast |
+     | Elasticsearch | a cluster | fast |
+
+     > Index the column, or every search scans the whole table.
+
+     ```ruby
+     class Article < ApplicationRecord
+       scope :search, ->(q) {
+         where("searchable @@ websearch_to_tsquery(?)", q)
+       }
+     end
+     ```
+
+     ---
+
+     That covers ~~most~~ *nearly all* blog-sized apps.
+   MD
+   parts = JSON.parse([
+     { id: "demo_txt_1", type: "text", text: answer, status: "complete" },
+     { id: "demo_txt_2", type: "text", text: "Next I'll check which columns you search most:\n\n- `title`\n- `body`", status: "running" }
+   ].to_json) %>
+<div class="w-full min-w-0 max-w-2xl flex flex-col gap-8 text-foreground">
+  <%= assistant_ui_markdown_text(part: parts[0]) %>
+  <%= assistant_ui_markdown_text(part: parts[1]) %>
+</div>

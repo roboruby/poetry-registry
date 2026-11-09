@@ -1,0 +1,95 @@
+{
+  "name": "assistant-ui-tool-group",
+  "type": "registry:component",
+  "title": "Tool group",
+  "description": "A collapsible wrapper around consecutive tool calls, with a \"N tool calls\" trigger, a running state and three looks.",
+  "registryDependencies": [
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "42895b8d7312",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "tool-group",
+      "url": "https://r.assistant-ui.com/tool-group.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-tool-group.webp",
+      "width": 1344,
+      "height": 738
+    },
+    "demo": "<% card = ->(name, detail) { tag.div(class: \"rounded-md border bg-card px-3 py-2 text-xs\") { safe_join([tag.b(name), \" \", tag.span(detail, class: \"text-muted-foreground\")]) } } %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Outline, closed</p>\n    <%= assistant_ui_tool_group(count: 3, id: \"tools_outline\") do %>\n      <%= card.(\"search_docs\", \"query: tool groups\") %>\n      <%= card.(\"read_file\", \"README.md\") %>\n      <%= card.(\"summarize\", \"3 passages\") %>\n    <% end %>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Muted, open</p>\n    <%= assistant_ui_tool_group(count: 2, variant: :muted, open: true, id: \"tools_muted\") do %>\n      <%= card.(\"get_weather\", \"Lisbon\") %>\n      <%= card.(\"get_forecast\", \"5 days\") %>\n    <% end %>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Ghost, a call running</p>\n    <%= assistant_ui_tool_group(count: 1, variant: :ghost, active: true, id: \"tools_ghost\") do %>\n      <%= card.(\"run_query\", \"running\") %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_tool_group",
+      "options": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "default": false,
+          "description": "A call is running: the loader spins and the label shimmers."
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "required": true,
+          "description": "How many tool calls the group holds."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "DOM id for a Turbo Stream replace."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Starts expanded."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "ghost",
+            "muted"
+          ],
+          "default": "outline",
+          "description": "The look: outline, ghost or muted."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "count: is the number of tool calls the block holds; the label reads '1 tool call' or 'N tool calls'.",
+        "active: true while a call runs (spinner, shimmering label, data-status=running); the host flips it with a Turbo Stream replace of the element with id:.",
+        "The block is the group's tool-call cards; each direct child fades in when the panel opens."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_tool_group/component.html.erb",
+      "target": "app/components/community/assistant_ui_tool_group/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_tool_group/component.rb",
+      "target": "app/components/community/assistant_ui_tool_group/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_tool_group/preview.rb",
+      "target": "app/components/community/assistant_ui_tool_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_tool_group/style.rb",
+      "target": "app/components/community/assistant_ui_tool_group/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_tool_group(count: 3) { ...the tool-call cards... }. active: true shows the spinner and shimmer while a call runs; variant: is outline, ghost or muted; open: starts it expanded; id: gives the element a DOM id so a Turbo Stream can replace it."
+}

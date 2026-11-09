@@ -1,0 +1,155 @@
+{
+  "name": "assistant-ui-diff-viewer",
+  "type": "registry:component",
+  "title": "Diff Viewer",
+  "description": "A code diff with highlighted additions and deletions, from a unified patch or two texts, unified or side by side, with line numbers, file headers, stats and copy.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ed9bf5e9573a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "diff-viewer",
+      "url": "https://r.assistant-ui.com/diff-viewer.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-diff-viewer.webp",
+      "width": 1344,
+      "height": 1371
+    },
+    "demo": "<%\n  patch = <<~DIFF\n    diff --git a/src/greet.ts b/src/greet.ts\n    index 3b18e51..a1f9c2d 100644\n    --- a/src/greet.ts\n    +++ b/src/greet.ts\n    @@ -1,6 +1,7 @@\n     export function greet(name: string) {\n    -  return \"Hello, \" + name;\n    +  const greeting = `Hello, ${name}`;\n    +  return greeting;\n     }\n     \n    -export const VERSION = \"1.0.0\";\n    +export const VERSION = \"1.1.0\";\n  DIFF\n  before = \"def total(items)\\n  sum = 0\\n  items.each { |item| sum += item.price }\\n  sum\\nend\\n\"\n  after = \"def total(items)\\n  items.sum(&:price)\\nend\\n\"\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= assistant_ui_diff_viewer(patch: patch, show_icon: true) %>\n  <div class=\"w-full min-w-0 overflow-x-auto\">\n    <div class=\"min-w-[560px]\">\n      <%= assistant_ui_diff_viewer(patch: patch, view_mode: :split, show_icon: true) %>\n    </div>\n  </div>\n  <%= assistant_ui_diff_viewer(old_text: before, new_text: after, old_name: \"cart.rb\", new_name: \"app/models/cart.rb\", variant: :muted, size: :sm, max_collapsed_lines: 4) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_diff_viewer",
+      "options": [
+        {
+          "name": "copyable",
+          "type": "boolean",
+          "default": true,
+          "description": "The header's copy button, which copies the file's unified diff."
+        },
+        {
+          "name": "max_collapsed_lines",
+          "type": "integer",
+          "description": "A file with more rendered rows than this opens clipped under a Show all toggle."
+        },
+        {
+          "name": "new_name",
+          "type": "string",
+          "description": "The new file's name, with new_text:."
+        },
+        {
+          "name": "new_text",
+          "type": "string",
+          "description": "The text after the change."
+        },
+        {
+          "name": "old_name",
+          "type": "string",
+          "description": "The old file's name, with old_text:."
+        },
+        {
+          "name": "old_text",
+          "type": "string",
+          "description": "The text before the change, compared with new_text: when there is no patch:."
+        },
+        {
+          "name": "patch",
+          "type": "string",
+          "description": "A unified diff, as git diff prints it; several files render one after another."
+        },
+        {
+          "name": "show_icon",
+          "type": "boolean",
+          "default": false,
+          "description": "The file-extension badge before the name."
+        },
+        {
+          "name": "show_line_numbers",
+          "type": "boolean",
+          "default": true,
+          "description": "The line-number gutter."
+        },
+        {
+          "name": "show_stats",
+          "type": "boolean",
+          "default": true,
+          "description": "The +added and -removed counts in the header."
+        },
+        {
+          "name": "view_mode",
+          "type": "symbol",
+          "variants": [
+            "unified",
+            "split"
+          ],
+          "default": "unified",
+          "description": "unified (one column) or split (old left, new right)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "default",
+            "lg"
+          ],
+          "default": "default",
+          "description": "The type: sm 11px, default 12.5px, lg 13.5px."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "ghost",
+            "muted"
+          ],
+          "default": "default",
+          "description": "The panel: default (a border and faint fill), ghost (none) or muted (a stronger fill)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "Pass patch: (a unified diff, several files allowed) or old_text: and new_text:, never both; patch: wins.",
+        "A file header (name, stats, copy) shows only when the file has a name: from the patch's ---/+++ lines, or old_name:/new_name: with texts.",
+        "max_collapsed_lines: clips each file longer than that many rendered rows under a Show all toggle."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_diff_viewer/component.html.erb",
+      "target": "app/components/community/assistant_ui_diff_viewer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_diff_viewer/component.rb",
+      "target": "app/components/community/assistant_ui_diff_viewer/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_diff_viewer/diff.rb",
+      "target": "app/components/community/assistant_ui_diff_viewer/diff.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_diff_viewer/preview.rb",
+      "target": "app/components/community/assistant_ui_diff_viewer/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_diff_viewer/style.rb",
+      "target": "app/components/community/assistant_ui_diff_viewer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_diff_viewer_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_diff_viewer_controller.js"
+    }
+  ],
+  "docs": "Pass patch: a unified diff (git diff output; several files render one after another), or old_text: and new_text: (with old_name:/new_name: for a header) to compare two texts line by line; everything is worked out on the server. view_mode: :unified or :split; show_line_numbers:, show_icon: (the extension badge), show_stats: and copyable: (the header's copy button, which writes the file's unified diff) toggle the pieces; variant: (default, ghost, muted) and size: (sm, default, lg) are the original's. max_collapsed_lines: clips a longer file under a Show all toggle. Added and removed lines take the theme's success and destructive colours; set --diff-add-bg, --diff-add-rule, --diff-add-text (and the del- and -dark twins) on any ancestor to recolour them. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_diff_viewer_controller.js (identifier community--assistant-ui-diff-viewer) for the toggle; copy rides Poetry's clipboard-text controller."
+}

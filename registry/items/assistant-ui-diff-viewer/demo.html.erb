@@ -1,0 +1,28 @@
+<%
+  patch = <<~DIFF
+    diff --git a/src/greet.ts b/src/greet.ts
+    index 3b18e51..a1f9c2d 100644
+    --- a/src/greet.ts
+    +++ b/src/greet.ts
+    @@ -1,6 +1,7 @@
+     export function greet(name: string) {
+    -  return "Hello, " + name;
+    +  const greeting = `Hello, ${name}`;
+    +  return greeting;
+     }
+     
+    -export const VERSION = "1.0.0";
+    +export const VERSION = "1.1.0";
+  DIFF
+  before = "def total(items)\n  sum = 0\n  items.each { |item| sum += item.price }\n  sum\nend\n"
+  after = "def total(items)\n  items.sum(&:price)\nend\n"
+%>
+<div class="flex w-full min-w-0 flex-col gap-6">
+  <%= assistant_ui_diff_viewer(patch: patch, show_icon: true) %>
+  <div class="w-full min-w-0 overflow-x-auto">
+    <div class="min-w-[560px]">
+      <%= assistant_ui_diff_viewer(patch: patch, view_mode: :split, show_icon: true) %>
+    </div>
+  </div>
+  <%= assistant_ui_diff_viewer(old_text: before, new_text: after, old_name: "cart.rb", new_name: "app/models/cart.rb", variant: :muted, size: :sm, max_collapsed_lines: 4) %>
+</div>

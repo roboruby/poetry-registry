@@ -1,0 +1,81 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if new_url.present? %>
+    <%= render(Poetry::Ui::Button::Component.new(**new_attributes)) do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:new_icon)) %>
+      <span class="<%= css(:new_label) %>"><%= t("community.assistant_ui_thread_list.new_thread", default: "New Thread") %></span>
+    <% end %>
+  <% end %>
+  <% if rows.any? %>
+    <div data-slot="assistant-ui-thread-list-search" class="<%= css(:search) %>">
+      <%= render Poetry::Ui::Icon::Component.new(name: :search, class: css(:search_icon)) %>
+      <%= render Poetry::Ui::Input::Component.new(type: "search", placeholder: t("community.assistant_ui_thread_list.search", default: "Search threads"),
+                                                 "aria-label": t("community.assistant_ui_thread_list.search", default: "Search threads"),
+                                                 autocomplete: "off", class: css(:search_input), **stimulus_attributes_for(:search)) %>
+    </div>
+  <% end %>
+  <div data-slot="assistant-ui-thread-list-items" class="<%= css(:items) %>">
+    <% if loading %>
+      <div role="status" aria-label="<%= t("community.assistant_ui_thread_list.loading", default: "Loading threads") %>" data-slot="assistant-ui-thread-list-skeleton" class="<%= css(:skeleton_list) %>">
+        <% 5.times do %>
+          <div aria-hidden="true" class="<%= css(:skeleton_row) %>">
+            <%= render Poetry::Ui::Skeleton::Component.new(class: css(:skeleton)) %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div data-slot="assistant-ui-thread-list-empty" class="<%= css(:empty) %>" hidden><%= t("community.assistant_ui_thread_list.empty", default: "No threads found") %></div>
+      <% groups.each do |label, group_rows| %>
+        <%= element_tag(:div, **(label ? { role: "group", "aria-labelledby": group_label_id(label) } : {}), class: (css(:group) if label), style: ("display: contents" unless label), data: { slot: "assistant-ui-thread-list-group" }) do %>
+          <% if label %>
+            <div id="<%= group_label_id(label) %>" data-slot="assistant-ui-thread-list-group-label" class="<%= css(:group_label) %>"><%= label %></div>
+          <% end %>
+          <% group_rows.each do |row| %>
+            <%= element_tag(:div, **row_attributes(row)) do %>
+              <%= element_tag(:a, **trigger_attributes(row)) do %>
+                <% if row[:running] %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:running), "aria-hidden": "true", "data-slot": "assistant-ui-thread-list-item-running") %>
+                <% end %>
+                <span data-slot="assistant-ui-thread-list-item-title" class="<%= css(:title) %>"><%= title_of(row) %></span>
+                <% if row[:running] %><span class="sr-only"><%= t("community.assistant_ui_thread_list.running", default: "Running") %></span><% end %>
+              <% end %>
+              <% if rename_url.present? %>
+                <%= form_with url: url_for_thread(rename_url, row), method: :patch, class: css(:rename_form), html: { hidden: true },
+                              data: { slot: "assistant-ui-thread-list-item-rename" } do %>
+                  <%= render Poetry::Ui::Input::Component.new(name: "title", value: row[:title].to_s, autocomplete: "off",
+                                                             "aria-label": t("community.assistant_ui_thread_list.rename_label", default: "Rename thread"),
+                                                             class: css(:rename_input), **stimulus_attributes_for(:rename_input)) %>
+                <% end %>
+              <% end %>
+              <% if menu? %>
+                <%= render(Poetry::Ui::DropdownMenu::Component.new(key: "assistant-ui-thread-list-#{row[:id]}-more", side: :right, align: :start,
+                                                                   side_offset: 6, content_class: css(:menu))) do |menu| %>
+                  <% menu.with_trigger(variant: :ghost, size: :"icon-xs", label: t("community.assistant_ui_thread_list.more", default: "More options"), class: css(:more)) do %>
+                    <%= render Poetry::Ui::Icon::Component.new(name: :ellipsis, class: css(:more_icon)) %>
+                  <% end %>
+                  <% if rename_url.present? %>
+                    <% menu.with_item(class: css(:menu_item), data: { assistant_ui_thread_list_rename: row[:id].to_s }) do %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :pencil, class: css(:menu_icon)) %>
+                      <%= t("community.assistant_ui_thread_list.rename", default: "Rename") %>
+                    <% end %>
+                  <% end %>
+                  <% if archive_url.present? %>
+                    <% menu.with_item(submit: url_for_thread(archive_url, row), method: :post, class: css(:menu_item)) do %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :archive, class: css(:menu_icon)) %>
+                      <%= t("community.assistant_ui_thread_list.archive", default: "Archive") %>
+                    <% end %>
+                  <% end %>
+                  <% if delete_url.present? %>
+                    <% menu.with_item(submit: url_for_thread(delete_url, row), method: :delete, variant: :destructive, class: css(:menu_item)) do %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :trash, class: css(:menu_icon)) %>
+                      <%= t("community.assistant_ui_thread_list.delete", default: "Delete") %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,70 @@
+name: assistant-ui-markdown-text
+type: registry:component
+title: Markdown text
+description: An assistant text part's Markdown rendered on the server with chat-sized headings, lists, tables and links, code blocks under a language header with Copy, and a pulsing dot while it streams.
+registryDependencies:
+  - assistant-ui-tooltip-icon-button
+  - assistant-ui-elements-href
+docs: >-
+  Pass part: a text part {id:, type: "text", text:, status: "running" |
+  "complete" | "error"} (symbol or string keys, as a JSON column returns
+  them), or text: the Markdown alone. With an id the root is part_<id> with
+  data-status, so the host streams by replacing it (turbo_stream.replace) with
+  the longer text; while status is "running" a dot pulses after the last
+  block. Commonmarker or Redcarpet renders when the host bundles one (GFM
+  tables, strikethrough, autolinks, footnotes); otherwise a built-in renderer
+  covers ATX headings, paragraphs, emphasis, strong, strike, inline code,
+  links, images, fenced code, nested lists, blockquotes, rules and pipe
+  tables. Raw HTML never passes through, and every href and src goes through
+  Community::AssistantUiElementsHrefHelper.safe_href. Each fenced block gets a
+  header with its language and a Copy button (Poetry's clipboard-text
+  controller); the copy glyph turns to a check for a beat. To render one
+  language with your own component, render it in a block of your own: there is
+  no components: override.
+css: |
+  /* Adapted from assistant-ui's markdown-text and @assistant-ui/react-markdown
+     styles/dot.css (MIT, Copyright (c) 2026 AgentbaseAI Inc.),
+     https://github.com/assistant-ui/assistant-ui. */
+  @keyframes community-assistant-ui-markdown-text-pulse {
+    50% { opacity: 0.5; }
+  }
+  @keyframes community-assistant-ui-markdown-text-copy {
+    from { opacity: 0; scale: 0.75; }
+  }
+  @keyframes community-assistant-ui-markdown-text-check {
+    from { opacity: 0; scale: 0.5; }
+  }
+  [data-slot="assistant-ui-markdown-text-copy-icon"] {
+    animation: community-assistant-ui-markdown-text-copy 150ms;
+  }
+  [data-slot="assistant-ui-markdown-text-check-icon"] {
+    animation: community-assistant-ui-markdown-text-check 200ms ease-out;
+  }
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]):empty::after,
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]) > :where(:not(ol):not(ul):not(pre)):last-child::after,
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]) > pre:last-child code::after,
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]) > :where(:is(ol, ul):last-child) > :where(li:last-child:not(:has(* > li)))::after,
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]) > :where(:is(ol, ul):last-child) > :where(li:last-child) > :where(:is(ol, ul):last-child) > :where(li:last-child:not(:has(* > li)))::after,
+  :where([data-slot="assistant-ui-markdown-text"][data-status="running"]) > :where(:is(ol, ul):last-child) > :where(li:last-child) > :where(:is(ol, ul):last-child) > :where(li:last-child) > :where(:is(ol, ul):last-child) > :where(li:last-child)::after {
+    animation: community-assistant-ui-markdown-text-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    content: "\25CF";
+    content: "\25CF" / "";
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="assistant-ui-markdown-text-copy-icon"],
+    [data-slot="assistant-ui-markdown-text-check-icon"],
+    [data-slot="assistant-ui-markdown-text"] ::after,
+    [data-slot="assistant-ui-markdown-text"]::after {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: markdown-text
+  url: https://r.assistant-ui.com/markdown-text.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

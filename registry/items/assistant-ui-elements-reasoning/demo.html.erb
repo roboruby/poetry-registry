@@ -1,0 +1,18 @@
+<%
+  done = {
+    id: "r1", type: "reasoning", status: "complete", duration: 6,
+    text: "The photo shows terracotta roofs falling to the river with a castle wall on the left, which reads as Alfama from the Graça side.\n\nThey arrive late Friday, so Saturday should start slow and stay on foot near the viewpoint."
+  }
+  # A host reading a JSON column gets string keys.
+  streaming = JSON.parse(<<~JSON)
+    [{ "id": "r2", "type": "reasoning", "status": "running",
+       "text": "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops.\\n\\nAlfama is closest to the viewpoint and the tram stop, but the lanes are loud on Friday nights and the hills are steep with luggage.\\n\\nBaixa sits between both days: flat streets, the river a few minutes away, and the train to Belém leaves from Cais do Sodré, a short walk west.\\n\\nPríncipe Real is quieter and greener, with good dinners, but it adds a climb back every evening and puts Belém two changes away.\\n\\nThey asked for a slow Saturday on foot, so distance to the viewpoint matters more than nightlife. Sunday's showers after four favour a base where a museum is close.\\n\\nWeighing those, Alfama wins for Saturday and Baixa for Sunday; a single base in Baixa with a tram up to Graça in the morning" }]
+  JSON
+  muted = { id: "r3", type: "reasoning", status: "complete", duration: 3,
+            text: "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops." }
+%>
+<div class="flex w-full min-w-0 max-w-xl flex-col gap-2">
+  <%= assistant_ui_elements_reasoning(parts: [done]) %>
+  <%= assistant_ui_elements_reasoning(parts: streaming) %>
+  <%= assistant_ui_elements_reasoning(parts: [muted], variant: :muted, open: true) %>
+</div>

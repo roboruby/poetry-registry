@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-message-timing",
+  "type": "registry:component",
+  "title": "Message timing",
+  "description": "A reply's streaming stats as a small time badge with a tooltip of first token, total, speed and chunks.",
+  "registryDependencies": [
+    "tooltip"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_message_timing/component.rb",
+      "target": "app/components/community/assistant_ui_message_timing/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMessageTiming\n    # A reply's streaming stats as a small badge: the total time on a\n    # monospace button, and a tooltip on hover and keyboard focus with the\n    # first token, total, speed and chunk count. Renders nothing when the\n    # timing has no total_stream_time. Meant for a message's action bar,\n    # beside copy and reload.\n    #\n    # Adapted from assistant-ui's message-timing (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example In an action bar\n    #   <%= assistant_ui_message_timing(timing: message.dig(:metadata, :timing)) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_message_timing\n\n      SIDES = %i[top right bottom left].freeze\n\n      AGENT_RULES = [\n        \"timing: is {first_token_time:, total_stream_time:, tokens_per_second:, total_chunks:} (ms, ms, float, integer); string keys work. \" \\\n        \"Without total_stream_time nothing renders.\",\n        \"First token and Speed rows show only when their values are present.\"\n      ].freeze\n\n      option :timing, ActiveModel::Type::Value.new, doc: \"The message's timing hash: first_token_time, total_stream_time (ms), tokens_per_second, total_chunks.\"\n      option :side, :symbol, default: :right, doc: \"Where the tooltip opens: top, right, bottom or left.\"\n      option :open, :boolean, default: false, doc: \"Server-renders the tooltip open.\"\n\n      validates :side, inclusion: { in: SIDES }\n\n      part \"assistant-ui-message-timing\", \"The tooltip's root around the badge and its bubble, with no box of its own\"\n      part \"message-timing-popover\", \"The tooltip bubble with the rows\"\n\n      # Nothing to show until the stream has a total.\n      def render?\n        data[:total_stream_time] != nil\n      end\n\n      # @api private\n      def call\n        render(Poetry::Ui::Tooltip::Component.new(**tooltip_options)) do |tip|\n          tip.with_trigger(compose: true) do |wiring|\n            content_tag(:button, format_ms(data[:total_stream_time]), **trigger_attributes(wiring))\n          end\n          rows_html\n        end\n      end\n\n      private\n\n      def data = @data ||= timing.to_h.with_indifferent_access\n\n      def tooltip_options\n        options = { side:, side_offset: 8, open:, delay_duration: 0, identity: self.class.component_title,\n                    content_class: css(:popover), class: css(:tooltip), data: { slot: root_slot } }\n        stable_key ? options.merge(key: stable_key) : options\n      end\n\n      def trigger_attributes(wiring)\n        own = { type: \"button\", \"aria-label\": \"Message timing\", class: css(:trigger) }\n        Poetry::Core::HTML::Attributes.merged(own, wiring).symbolize_keys\n      end\n\n      def rows\n        list = []\n        list << [ \"First token\", format_ms(data[:first_token_time]) ] unless data[:first_token_time].nil?\n        list << [ \"Total\", format_ms(data[:total_stream_time]) ]\n        list << [ \"Speed\", \"#{format('%.1f', data[:tokens_per_second].to_f)} tok/s\" ] unless data[:tokens_per_second].nil?\n        list << [ \"Chunks\", data[:total_chunks].to_s ]\n        list\n      end\n\n      def rows_html\n        content_tag(:div, class: css(:grid), data: { slot: \"message-timing-popover\" }) do\n          safe_join(rows.map do |label, value|\n            content_tag(:div, class: css(:row)) do\n              content_tag(:span, label, class: css(:label)) + content_tag(:span, value, class: css(:value))\n            end\n          end)\n        end\n      end\n\n      # formatTimingMs: under a second whole milliseconds, else seconds to two places.\n      def format_ms(ms)\n        return \"—\" if ms.nil?\n        return \"#{ms.to_f.round}ms\" if ms.to_f < 1000\n\n        \"#{format('%.2f', ms.to_f / 1000)}s\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_message_timing/preview.rb",
+      "target": "app/components/community/assistant_ui_message_timing/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMessageTiming\n    class Preview < Poetry::Core::Preview::Base\n      def full = render_component(timing: { first_token_time: 420, total_stream_time: 3180, tokens_per_second: 41.7, total_chunks: 128 }, open: true)\n      def total_only = render_component(timing: { \"total_stream_time\" => 640, \"total_chunks\" => 9 })\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_message_timing/style.rb",
+      "target": "app/components/community/assistant_ui_message_timing/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiMessageTiming\n    # Style dictionary: the badge button, the popover bubble (passed to the\n    # tooltip, which moves it to body) and the label and value rows.\n    class Style < Poetry::Core::Style\n      base \"contents\"\n\n      element :tooltip, \"contents\"\n      element :trigger, \"flex items-center rounded-md p-1 font-mono text-xs tabular-nums text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground\"\n      element :popover, \"border bg-popover px-3 py-2 text-popover-foreground [&_[data-slot=tooltip-arrow]]:hidden\"\n      element :grid, \"grid min-w-35 gap-1.5 text-xs\"\n      element :row, \"flex items-center justify-between gap-4\"\n      element :label, \"text-muted-foreground\"\n      element :value, \"font-mono tabular-nums\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass timing: the message's {first_token_time:, total_stream_time:, tokens_per_second:, total_chunks:} (ms, ms, float, integer): assistant_ui_message_timing(timing: message[:metadata][:timing]). Place it in a message's action bar beside copy and reload. It renders nothing without total_stream_time; the First token and Speed rows appear only when present. side: places the tooltip (right by default); open: renders it open.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "message-timing",
+      "url": "https://r.assistant-ui.com/message-timing.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c0c9400828c0"
+  }
+}

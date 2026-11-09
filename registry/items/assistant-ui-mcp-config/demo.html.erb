@@ -1,0 +1,20 @@
+<%# Three servers: a connected connector, a connector waiting on OAuth, and
+    custom servers in error and disconnected, the last one as a host loads
+    it from a JSON column (string keys). The second copy is a host's
+    re-render after a failed add: the form opens with what was typed. %>
+<% servers = [
+     { id: "github", name: "GitHub", kind: "connector", connection_state: "connected" },
+     { id: "linear", name: "Linear", kind: "connector", connection_state: "auth_required",
+       authorization_url: "https://linear.app/oauth/authorize?client_id=demo" },
+     { id: "docs", name: "Internal docs", kind: "custom", connection_state: "error",
+       last_error: { message: "401 Unauthorized: the server rejected the bearer token." } },
+     JSON.parse('{"id": "search", "name": "Web search", "kind": "custom", "connection_state": "disconnected"}')
+   ] %>
+<% urls = { connect_url: "/mcp/connections", disconnect_url: "/mcp/disconnections",
+            remove_url: "/mcp/servers", add_url: "/mcp/servers" } %>
+<div class="flex w-full min-w-0 flex-wrap items-center gap-3">
+  <%= assistant_ui_mcp_config(servers:, **urls) %>
+  <%= assistant_ui_mcp_config(servers:, **urls,
+        add_values: { name: "Analytics", url: "analytics.internal/mcp", auth: "bearer" },
+        add_error: "Enter a URL that starts with http:// or https://.") %>
+</div>

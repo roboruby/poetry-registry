@@ -1,0 +1,104 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Dialog::Component.new(content_class: css(:content), key: dialog_key)) do |dialog| %>
+    <% dialog.with_trigger(variant: :outline, size: :sm, class: css(:trigger), "data-slot": "assistant-ui-mcp-config-trigger") do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :plug, class: "size-4") %>
+      MCP servers
+    <% end %>
+    <% dialog.with_title { "MCP servers" } %>
+    <% dialog.with_description { "Connect to Model Context Protocol servers to expose their tools to this assistant." } %>
+    <div class="<%= css(:sections) %>">
+      <% [[:connectors, "Connectors", connectors], [:custom, "Custom servers", custom_servers]].each do |kind, heading, list| %>
+        <% if kind == :custom %><%= render Poetry::Ui::Separator::Component.new %><% end %>
+        <%= element_tag(:section, **section_attributes(kind)) do %>
+          <h3 class="<%= css(:section_title) %>"><%= heading %></h3>
+          <div class="<%= css(:list) %>">
+            <% list.each do |server| %>
+              <%= element_tag(:div, **card_attributes(server)) do %>
+                <div class="<%= css(:card_row) %>">
+                  <div class="<%= css(:avatar) %>">
+                    <% if server[:icon_src] %>
+                      <%= tag.img(src: server[:icon_src], alt: server[:name].to_s, class: css(:avatar_image)) %>
+                    <% else %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :server, class: "size-4") %>
+                    <% end %>
+                  </div>
+                  <div class="<%= css(:identity) %>">
+                    <span class="<%= css(:name) %>"><%= server[:name] %></span>
+                    <div class="<%= css(:status_line) %>">
+                      <%= render(Poetry::Ui::Badge::Component.new(variant: status_variant(server), class: "assistant-ui-badge")) do %>
+                        <% if server[:state] == "connecting" %><%= render Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spinner)) %><% end %>
+                        <%= status_label(server) %>
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="<%= css(:card_actions) %>">
+                    <div class="<%= css(:actions) %>">
+                      <% if connectable?(server) %>
+                        <%= server_form(connect_url, :post, server) do %>
+                          <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :sm, class: css(:action), **key_for(server, :connect))) do %>
+                            <%= render Poetry::Ui::Icon::Component.new(name: :"plug-zap", class: "size-3.5") %> Connect
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                      <% if authorizable?(server) %>
+                        <%= render(Poetry::Ui::Button::Component.new(href: server[:oauth_href], size: :sm, class: css(:action), **key_for(server, :authorize))) { "Authorize" } %>
+                      <% end %>
+                      <% if disconnectable?(server) %>
+                        <%= server_form(disconnect_url, :post, server) do %>
+                          <%= render(Poetry::Ui::Button::Component.new(type: :submit, variant: :outline, size: :sm, class: css(:action), **key_for(server, :disconnect))) { "Disconnect" } %>
+                        <% end %>
+                      <% end %>
+                    </div>
+                    <% if removable?(server) %>
+                      <%= server_form(remove_url, :delete, server) do %>
+                        <%= render(Poetry::Ui::Button::Component.new(type: :submit, variant: :ghost, size: :"icon-sm", label: "Remove #{server[:name]}",
+                                                                     class: css(:remove), **key_for(server, :remove))) do %>
+                          <%= render Poetry::Ui::Icon::Component.new(name: :"trash-2", class: "size-4") %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+                <% if server[:error_message] %>
+                  <div class="<%= css(:error) %>" data-slot="assistant-ui-mcp-config-error">
+                    <%= render Poetry::Ui::Icon::Component.new(name: :"shield-alert", class: css(:error_icon)) %>
+                    <span class="<%= css(:error_text) %>"><%= server[:error_message] %></span>
+                  </div>
+                <% end %>
+                <div role="status" class="sr-only"></div>
+              <% end %>
+            <% end %>
+          </div>
+          <% if kind == :custom && add_url.present? %>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :outline, class: css(:add_trigger), hidden: form_open?, key: :add,
+                                                         **stimulus_attributes_for(:add_trigger))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: "size-4") %> Add server
+            <% end %>
+            <%= form_with(url: add_url, scope: :server, namespace: form_namespace, builder: Poetry::Ui::FormBuilder,
+                          html: add_form_attributes) do |f| %>
+              <div class="<%= css(:add_header) %>">
+                <h4 class="<%= css(:add_title) %>">New server</h4>
+                <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-sm", label: "Close form", class: css(:close), key: :add_close,
+                                                             **stimulus_attributes_for(:add_close))) do %>
+                  <%= render Poetry::Ui::Icon::Component.new(name: :x, class: "size-4") %>
+                <% end %>
+              </div>
+              <%= f.field :name, label: "Name", placeholder: "My MCP server", value: values[:name].to_s, "data-assistant-ui-mcp-config-first": "" %>
+              <%= f.field :url, label: "URL", type: "url", placeholder: "https://example.com/mcp", value: values[:url].to_s %>
+              <%= f.native_select :auth, AUTH_CHOICES, label: "Auth", selected: values[:auth].presence || "none", class: "w-full" %>
+              <%= content_tag(:div, f.field(:token, label: "Bearer token", type: "password", disabled: !bearer?),
+                              hidden: !bearer?, data: { assistant_ui_mcp_config_auth: "bearer" }) %>
+              <% if add_error.present? %>
+                <p class="<%= css(:add_error) %>" role="alert"><%= add_error %></p>
+              <% end %>
+              <div class="<%= css(:add_buttons) %>">
+                <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: :add_cancel, **stimulus_attributes_for(:add_close))) { "Cancel" } %>
+                <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :sm, key: :add_submit)) { "Add server" } %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

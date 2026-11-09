@@ -1,0 +1,106 @@
+{
+  "name": "assistant-ui-mcp-config",
+  "type": "registry:component",
+  "title": "MCP Config Dialog",
+  "description": "An MCP servers button opening a dialog that lists connectors and custom servers with their status, errors and connect, authorize, disconnect and remove actions, and an add-server form.",
+  "registryDependencies": [
+    "assistant-ui-badge",
+    "assistant-ui-elements-href",
+    "badge",
+    "button",
+    "dialog",
+    "icon",
+    "separator"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ec0c52c5fc01",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "mcp-config",
+      "url": "https://r.assistant-ui.com/mcp-config.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-mcp-config.webp",
+      "width": 1344,
+      "height": 160
+    },
+    "demo": "<%# Three servers: a connected connector, a connector waiting on OAuth, and\n    custom servers in error and disconnected, the last one as a host loads\n    it from a JSON column (string keys). The second copy is a host's\n    re-render after a failed add: the form opens with what was typed. %>\n<% servers = [\n     { id: \"github\", name: \"GitHub\", kind: \"connector\", connection_state: \"connected\" },\n     { id: \"linear\", name: \"Linear\", kind: \"connector\", connection_state: \"auth_required\",\n       authorization_url: \"https://linear.app/oauth/authorize?client_id=demo\" },\n     { id: \"docs\", name: \"Internal docs\", kind: \"custom\", connection_state: \"error\",\n       last_error: { message: \"401 Unauthorized: the server rejected the bearer token.\" } },\n     JSON.parse('{\"id\": \"search\", \"name\": \"Web search\", \"kind\": \"custom\", \"connection_state\": \"disconnected\"}')\n   ] %>\n<% urls = { connect_url: \"/mcp/connections\", disconnect_url: \"/mcp/disconnections\",\n            remove_url: \"/mcp/servers\", add_url: \"/mcp/servers\" } %>\n<div class=\"flex w-full min-w-0 flex-wrap items-center gap-3\">\n  <%= assistant_ui_mcp_config(servers:, **urls) %>\n  <%= assistant_ui_mcp_config(servers:, **urls,\n        add_values: { name: \"Analytics\", url: \"analytics.internal/mcp\", auth: \"bearer\" },\n        add_error: \"Enter a URL that starts with http:// or https://.\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_mcp_config",
+      "options": [
+        {
+          "name": "add_error",
+          "type": "string",
+          "description": "Why the last add failed; the form opens with it."
+        },
+        {
+          "name": "add_url",
+          "type": "string",
+          "description": "POSTed server[name], server[url], server[auth] and server[token] to add a custom server."
+        },
+        {
+          "name": "add_values",
+          "type": null,
+          "description": "What the add form shows again: {name:, url:, auth:}."
+        },
+        {
+          "name": "connect_url",
+          "type": "string",
+          "description": "POSTed server_id to connect a server."
+        },
+        {
+          "name": "disconnect_url",
+          "type": "string",
+          "description": "POSTed server_id to disconnect a server."
+        },
+        {
+          "name": "remove_url",
+          "type": "string",
+          "description": "DELETEd server_id to remove a custom server."
+        },
+        {
+          "name": "servers",
+          "type": null,
+          "default": [],
+          "description": "The servers' state, connectors and custom servers (see AGENT_RULES)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "servers: is an array of hashes {id:, name:, kind: \"connector\" | \"custom\", icon:, connection_state:, last_error:, authorization_url:}; connection_state is connected, connecting, auth_required, auth_pending, error or disconnected.",
+        "Each action posts to its URL with server_id; leave a URL out and its button is not shown.",
+        "To show the add form again with what was typed and why it failed, pass add_values: and add_error:."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_mcp_config/component.html.erb",
+      "target": "app/components/community/assistant_ui_mcp_config/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mcp_config/component.rb",
+      "target": "app/components/community/assistant_ui_mcp_config/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mcp_config/preview.rb",
+      "target": "app/components/community/assistant_ui_mcp_config/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_mcp_config/style.rb",
+      "target": "app/components/community/assistant_ui_mcp_config/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_mcp_config_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_mcp_config_controller.js"
+    }
+  ],
+  "docs": "<%= assistant_ui_mcp_config(servers: ..., connect_url:, disconnect_url:, remove_url:, add_url:) %>. The host owns the MCP connections. servers: is an array of hashes (string or symbol keys): id:, name:, kind: (\"connector\" or \"custom\"; only custom servers can be removed), icon: (an image URL), connection_state: (connected, connecting, auth_required, auth_pending, error or disconnected; camelCase authRequired works too), last_error: ({message:} or a string) and authorization_url: (the OAuth link shown as Authorize while auth is required). Connect and Disconnect POST server_id to connect_url: and disconnect_url:, Remove DELETEs server_id to remove_url:, and the add form POSTs server[name], server[url], server[auth] (none, bearer, oauth) and server[token] to add_url:; a URL left out hides its action. To re-show the add form after a failed add, pass add_values: ({name:, url:, auth:}) and add_error:. Each card has the DOM id mcp_server_<id> for Turbo Stream replaces. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_mcp_config_controller.js that folds the add form open and shut and shows the token field; poetry:add adds it to config/controllers_manifest.json."
+}

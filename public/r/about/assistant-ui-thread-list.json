@@ -1,0 +1,116 @@
+{
+  "name": "assistant-ui-thread-list",
+  "type": "registry:component",
+  "title": "Thread List",
+  "description": "A sidebar list of conversations with New Thread, search as you type, date groups and a per-thread menu to rename, archive or delete.",
+  "registryDependencies": [
+    "button",
+    "dropdown-menu",
+    "icon",
+    "input",
+    "skeleton"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9cab3d7d5a80",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "thread-list",
+      "url": "https://r.assistant-ui.com/thread-list.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-thread-list.webp",
+      "width": 1344,
+      "height": 892
+    },
+    "demo": "<%# Six threads across Today, Yesterday and Earlier (one current, one running, one untitled), and the loading state. %>\n<% start = Date.current.in_time_zone %>\n<% threads = [\n  { id: \"t1\", title: \"Streaming replies with Turbo\", status: \"regular\", updated_at: start + 2.seconds, running: true },\n  { id: \"t2\", title: \"Pricing page copy\", status: \"regular\", updated_at: start + 1.second },\n  { \"id\" => \"t3\", \"title\" => \"Deploying Rails to Cloudflare\", \"status\" => \"regular\", \"updated_at\" => (start - 2.hours).iso8601 },\n  { id: \"t4\", title: nil, status: \"regular\", updated_at: start - 5.hours },\n  { id: \"t5\", title: \"Postgres connection limits\", status: \"regular\", updated_at: start - 3.days },\n  { id: \"t6\", title: \"Weekly digest outline for the November issue\", status: \"regular\", updated_at: start - 6.days },\n  { id: \"t7\", title: \"Old experiment\", status: \"archived\", updated_at: start - 2.days }\n] %>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <div class=\"w-64 max-w-full shrink-0 rounded-lg border bg-background p-2\">\n    <%= assistant_ui_thread_list(threads:, current_id: \"t2\", new_url: \"#new-thread\", thread_url: \"#thread-:id\",\n                                 rename_url: \"/threads/:id\", archive_url: \"/threads/:id/archive\", delete_url: \"/threads/:id\") %>\n  </div>\n  <div class=\"w-64 max-w-full shrink-0 rounded-lg border bg-background p-2\">\n    <%= assistant_ui_thread_list(loading: true, new_url: \"#new-thread\", thread_url: \"#thread-:id\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_thread_list",
+      "options": [
+        {
+          "name": "archive_url",
+          "type": "string",
+          "description": "Where Archive posts, a template with :id."
+        },
+        {
+          "name": "current_id",
+          "type": null,
+          "description": "The id of the thread on screen; nil marks New Thread active."
+        },
+        {
+          "name": "delete_url",
+          "type": "string",
+          "description": "Where Delete sends DELETE, a template with :id."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows five skeleton rows in place of the threads."
+        },
+        {
+          "name": "new_url",
+          "type": "string",
+          "description": "Where New Thread goes (a link)."
+        },
+        {
+          "name": "rename_url",
+          "type": "string",
+          "description": "Where Rename sends PATCH with the title param, a template with :id."
+        },
+        {
+          "name": "thread_url",
+          "type": "string",
+          "required": true,
+          "description": "A thread's page, a template with :id."
+        },
+        {
+          "name": "threads",
+          "type": null,
+          "default": [],
+          "description": "The threads, {id:, title:, status:, updated_at:} hashes, in the host's order."
+        },
+        {
+          "name": "today",
+          "type": null,
+          "description": "The day the date groups count from; Date.current by default."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "threads: is an array of {id:, title:, status: \"regular\" | \"archived\", updated_at:} hashes; archived ones are not listed.",
+        "thread_url:, rename_url:, archive_url: and delete_url: are templates with :id, such as \"/threads/:id\".",
+        "Rename sends PATCH with title; Archive POST; Delete DELETE. Leave a URL out to drop its menu item."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_thread_list/component.html.erb",
+      "target": "app/components/community/assistant_ui_thread_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_thread_list/component.rb",
+      "target": "app/components/community/assistant_ui_thread_list/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_thread_list/preview.rb",
+      "target": "app/components/community/assistant_ui_thread_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_thread_list/style.rb",
+      "target": "app/components/community/assistant_ui_thread_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_thread_list_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_thread_list_controller.js"
+    }
+  ],
+  "docs": "Pass threads: as {id:, title:, status: \"regular\" | \"archived\", updated_at:} hashes (string or symbol keys; running: true shows the spinner), current_id:, and the URLs: new_url: (a link), thread_url: (a link per thread), rename_url: (PATCH with title), archive_url: (POST) and delete_url: (DELETE). Each per-thread URL is a template whose :id is replaced by the thread's id, such as \"/threads/:id\"; leave one out to drop its menu item. Threads are grouped Today, Yesterday and Earlier by updated_at against today: (Date.current by default) and archived ones are not listed. loading: true shows the skeleton. Each row has the DOM id thread_list_item_<id> for Turbo Streams. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_thread_list_controller.js (identifier community--assistant-ui-thread-list) for search and inline rename; poetry:add adds it to the controllers manifest."
+}

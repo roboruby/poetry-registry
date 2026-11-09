@@ -1,0 +1,35 @@
+<% weather = { city: "Lisbon", unit: "celsius" } %>
+<% from_json = JSON.parse('{"id":"tc_json","type":"tool-call","tool_call_id":"call_json","tool_name":"search_docs","args":{"query":"turbo streams","limit":3},"result":[{"title":"Turbo Streams","url":"https://turbo.hotwired.dev/handbook/streams"}],"status":"complete","elapsed_ms":640}') %>
+<div class="flex w-full min-w-0 max-w-xl flex-col gap-3">
+  <%= assistant_ui_tool_fallback(part: { id: "tc_done", type: "tool-call", tool_call_id: "call_done", tool_name: "get_weather",
+                                         args: weather, result: { temperature: 21, conditions: "Sunny", wind_kph: 14 },
+                                         status: "complete", elapsed_ms: 1840 }) %>
+  <%= assistant_ui_tool_fallback(part: from_json, open: true) %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_run", type: "tool-call", tool_call_id: "call_run", tool_name: "browse_page",
+                                         args: { url: "https://example.com/pricing" }, status: "running", elapsed_ms: 4280 }) %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_err", type: "tool-call", tool_call_id: "call_err", tool_name: "run_query",
+                                         args: { sql: "SELECT * FROM orders WHERE total > 100" }, status: "error", reason: "error",
+                                         error: "relation \"orders\" does not exist", elapsed_ms: 312 }, open: true) %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_cancel", type: "tool-call", tool_call_id: "call_cancel", tool_name: "send_email",
+                                         args: { to: "team@example.com", subject: "Weekly report" }, status: "error", reason: "cancelled",
+                                         error: "Stopped by the user", elapsed_ms: 75_400 }, open: true) %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_approve", type: "tool-call", tool_call_id: "call_approve", tool_name: "deploy_app",
+                                         args: { environment: "production", ref: "main" }, status: "requires-action",
+                                         approval: { id: "ap_deploy", prompt: "Deploy main to production?", allow_freeform: true,
+                                                     options: [{ id: "once", kind: "allow-once" }, { id: "always", kind: "allow-always", confirm: { title: "Always allow deploys?", description: "Future deploys of this app run without asking." }, grants: ["deploy_app:production"] },
+                                                               { id: "deny", kind: "reject-once" }] } },
+                                 approval_url: "/tool_calls/call_approve/approval") %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_ask", type: "tool-call", tool_call_id: "call_ask", tool_name: "ask_user",
+                                         args: { topic: "trip" }, status: "requires-action",
+                                         approval: { id: "ap_ask", display: "questions", dismissible: true,
+                                                     questions: [{ id: "season", header: "Trip", prompt: "When do you want to travel?",
+                                                                   options: [{ id: "spring", label: "Spring" }, { id: "summer", label: "Summer" },
+                                                                             { id: "autumn", label: "Autumn" }] },
+                                                                 { id: "notes", prompt: "Anything we should plan around?" }] } },
+                                 answer_url: "/tool_calls/call_ask/answer") %>
+  <%= assistant_ui_tool_fallback(part: { id: "tc_settled", type: "tool-call", tool_call_id: "call_settled", tool_name: "write_file",
+                                         args: { path: "notes/todo.md" }, status: "complete", result: "Wrote 12 lines",
+                                         approval: { id: "ap_settled", prompt: "Write notes/todo.md?", approved: true, option_id: "once",
+                                                     options: [{ id: "once", kind: "allow-once" }, { id: "deny", kind: "reject-once" }] } },
+                                 open: true) %>
+</div>

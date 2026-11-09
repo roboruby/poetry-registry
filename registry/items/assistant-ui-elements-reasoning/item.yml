@@ -1,0 +1,76 @@
+name: assistant-ui-elements-reasoning
+type: registry:component
+title: Reasoning Panel
+description: A collapsible reasoning group for an assistant message with a shimmering "Reasoning (Ns)" label, soft fades and a live text preview pinned to the newest tokens while it streams.
+docs: >-
+  Pass parts: the reasoning parts of one group, hashes {id:, type:
+  "reasoning", text:, status:, duration:} with symbol or string keys (or text:
+  for one). duration: is whole seconds and the label sums the parts' unless
+  you pass duration:. streaming: true, or any part with status "running",
+  shimmers the label, holds the panel open and keeps the text pinned to its
+  newest line; open: is the resting state once streaming ends. variant: is
+  outline, ghost or muted. The root is "part_<id>" of the first part (or
+  group_id:) with data-status, and data-streaming while it runs, so a Turbo
+  Stream can morph or replace it as tokens arrive. A content block replaces
+  the plain-text rendering (pass host-rendered Markdown). Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/assistant_ui_elements_reasoning_controller.js
+  (community--assistant-ui-elements-reasoning); poetry:add adds it to
+  config/controllers_manifest.json.
+css: |
+  /* Adapted from assistant-ui's elements-reasoning (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-elements-reasoning-shimmer {
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--muted-foreground) 0%, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%, var(--muted-foreground) 100%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: community-assistant-ui-elements-reasoning-shimmer 1.6s linear infinite;
+  }
+  @keyframes community-assistant-ui-elements-reasoning-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+  .community-assistant-ui-elements-reasoning-fade-top {
+    background-image: linear-gradient(to bottom, var(--background), transparent);
+    animation: community-assistant-ui-elements-reasoning-fade 200ms ease-out both;
+  }
+  .community-assistant-ui-elements-reasoning-fade-bottom {
+    background-image: linear-gradient(to top, var(--background), transparent);
+    animation: community-assistant-ui-elements-reasoning-fade 200ms ease-out both;
+  }
+  [data-variant="muted"] > div > [data-slot="collapsible-content"] > .community-assistant-ui-elements-reasoning-fade-top {
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--muted) 50%, var(--background)), transparent);
+  }
+  [data-variant="muted"] > div > [data-slot="collapsible-content"] > .community-assistant-ui-elements-reasoning-fade-bottom {
+    background-image: linear-gradient(to top, color-mix(in oklab, var(--muted) 50%, var(--background)), transparent);
+  }
+  [data-slot="collapsible-content"][data-open] > .community-assistant-ui-elements-reasoning-text {
+    animation: community-assistant-ui-elements-reasoning-enter 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  @keyframes community-assistant-ui-elements-reasoning-fade {
+    from { opacity: 0; }
+  }
+  @keyframes community-assistant-ui-elements-reasoning-enter {
+    from { opacity: 0; translate: 0 -1rem; filter: blur(2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-reasoning-shimmer {
+      animation: none;
+      color: inherit;
+      background-image: none;
+    }
+    .community-assistant-ui-elements-reasoning-fade-top,
+    .community-assistant-ui-elements-reasoning-fade-bottom,
+    [data-slot="collapsible-content"][data-open] > .community-assistant-ui-elements-reasoning-text {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-reasoning
+  url: https://r.assistant-ui.com/elements-reasoning.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

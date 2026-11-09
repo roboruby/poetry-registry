@@ -1,0 +1,20 @@
+<%# Six threads across Today, Yesterday and Earlier (one current, one running, one untitled), and the loading state. %>
+<% start = Date.current.in_time_zone %>
+<% threads = [
+  { id: "t1", title: "Streaming replies with Turbo", status: "regular", updated_at: start + 2.seconds, running: true },
+  { id: "t2", title: "Pricing page copy", status: "regular", updated_at: start + 1.second },
+  { "id" => "t3", "title" => "Deploying Rails to Cloudflare", "status" => "regular", "updated_at" => (start - 2.hours).iso8601 },
+  { id: "t4", title: nil, status: "regular", updated_at: start - 5.hours },
+  { id: "t5", title: "Postgres connection limits", status: "regular", updated_at: start - 3.days },
+  { id: "t6", title: "Weekly digest outline for the November issue", status: "regular", updated_at: start - 6.days },
+  { id: "t7", title: "Old experiment", status: "archived", updated_at: start - 2.days }
+] %>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-6">
+  <div class="w-64 max-w-full shrink-0 rounded-lg border bg-background p-2">
+    <%= assistant_ui_thread_list(threads:, current_id: "t2", new_url: "#new-thread", thread_url: "#thread-:id",
+                                 rename_url: "/threads/:id", archive_url: "/threads/:id/archive", delete_url: "/threads/:id") %>
+  </div>
+  <div class="w-64 max-w-full shrink-0 rounded-lg border bg-background p-2">
+    <%= assistant_ui_thread_list(loading: true, new_url: "#new-thread", thread_url: "#thread-:id") %>
+  </div>
+</div>

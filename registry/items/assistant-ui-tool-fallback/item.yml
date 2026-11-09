@@ -1,0 +1,62 @@
+name: assistant-ui-tool-fallback
+type: registry:component
+title: Tool Fallback
+description: The default renderer for a tool call with no UI of its own, a disclosure with its status, run time, arguments, result, error, and the approval or question controls a waiting call offers.
+docs: >-
+  Pass part: a tool-call part {id:, type: "tool-call", tool_call_id:,
+  tool_name:, args:, args_text:, result:, is_error:, status:, reason:, error:,
+  elapsed_ms:, response_delivery_status:, interrupt:, approval:}, symbol or
+  string keys. status is "running" (spinner, shimmering label),
+  "requires-action" (opens by default), "complete" or "error" (reason:
+  "cancelled" reads as cancelled; error: is the message shown); elapsed_ms: is
+  the run time; response_delivery_status: "queued" reads "Reply queued, not
+  sent yet". open: true/false overrides the initial state. With an id: the
+  root is "part_<id>" with data-status, so a Turbo Stream replaces it as the
+  call moves on. approval: is {id:, prompt:, display: nil | "select" | "text"
+  | "questions", dismissible:, allow_freeform:, options: [{id:, kind:
+  "allow-once" | "allow-always" | "reject-once" | "reject-always" | custom,
+  label:, description:, confirm: true | {title:, description:}, grants: []}],
+  questions: [{id:, header:, prompt:, multiple:, allow_freeform:, options:
+  [{id:, label:, description:}]}]} while pending; once settled it adds
+  approved: true/false or resolution: "cancelled" | "expired", with
+  option_id:, is_automatic:, text:, reason: and answers: {question_id =>
+  {option_ids: [], text:}}, and renders a receipt. Decisions post to
+  approval_url: and answers to answer_url: (defaults to approval_url:), as
+  approval[tool_call_id], approval[id] and one of approval[approved]
+  ("true"/"false"), approval[option_id], approval[text] (the note or typed
+  answer) or approval[answers][<question id>][option_ids][] / [text]; Dismiss
+  posts approval[approved]=false alone. Without either URL only the prompt
+  shows. approval_error: shows the host's refusal under the controls. Includes
+  a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_tool_fallback_controller.js
+  (identifier community--assistant-ui-tool-fallback) for question picks and
+  the confirm step.
+css: |
+  /* Adapted from assistant-ui's tool-fallback (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-tool-fallback-shimmer {
+    color: transparent;
+    background-image: linear-gradient(90deg, var(--muted-foreground) 0%, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%, var(--muted-foreground) 100%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: community-assistant-ui-tool-fallback-shimmer 1.6s linear infinite;
+  }
+  @keyframes community-assistant-ui-tool-fallback-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-tool-fallback-shimmer {
+      animation: none;
+      color: inherit;
+      background-image: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: tool-fallback
+  url: https://r.assistant-ui.com/tool-fallback.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

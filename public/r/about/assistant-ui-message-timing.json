@@ -1,0 +1,78 @@
+{
+  "name": "assistant-ui-message-timing",
+  "type": "registry:component",
+  "title": "Message timing",
+  "description": "A reply's streaming stats as a small time badge with a tooltip of first token, total, speed and chunks.",
+  "registryDependencies": [
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c0c9400828c0",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "message-timing",
+      "url": "https://r.assistant-ui.com/message-timing.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-message-timing.webp",
+      "width": 1344,
+      "height": 704
+    },
+    "demo": "<% full = { first_token_time: 420, total_stream_time: 3180, tokens_per_second: 41.7, total_chunks: 128 } %>\n<% from_json = JSON.parse('{\"total_stream_time\": 640, \"total_chunks\": 9}') %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">All four values, tooltip open</p>\n    <div class=\"flex items-center gap-1 pb-24 text-muted-foreground\">\n      <%= poetry_button(variant: :ghost, size: :icon, label: \"Copy\", class: \"size-6 p-1\") { poetry_icon(name: :copy) } %>\n      <%= poetry_button(variant: :ghost, size: :icon, label: \"Refresh\", class: \"size-6 p-1\") { poetry_icon(name: :\"refresh-cw\") } %>\n      <%= assistant_ui_message_timing(timing: full, side: :bottom, open: true) %>\n    </div>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">String keys, no first token or speed (hover or focus the badge)</p>\n    <div class=\"flex items-center gap-1 text-muted-foreground\">\n      <%= poetry_button(variant: :ghost, size: :icon, label: \"Copy\", class: \"size-6 p-1\") { poetry_icon(name: :copy) } %>\n      <%= assistant_ui_message_timing(timing: from_json, side: :top) %>\n    </div>\n  </div>\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">No total_stream_time: the badge renders nothing</p>\n    <div class=\"flex items-center gap-1 text-muted-foreground\">\n      <%= poetry_button(variant: :ghost, size: :icon, label: \"Copy\", class: \"size-6 p-1\") { poetry_icon(name: :copy) } %>\n      <%= assistant_ui_message_timing(timing: { total_chunks: 4 }) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_message_timing",
+      "options": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the tooltip open."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "default": "right",
+          "description": "Where the tooltip opens: top, right, bottom or left."
+        },
+        {
+          "name": "timing",
+          "type": null,
+          "description": "The message's timing hash: first_token_time, total_stream_time (ms), tokens_per_second, total_chunks."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "timing: is {first_token_time:, total_stream_time:, tokens_per_second:, total_chunks:} (ms, ms, float, integer); string keys work. Without total_stream_time nothing renders.",
+        "First token and Speed rows show only when their values are present."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_message_timing/component.rb",
+      "target": "app/components/community/assistant_ui_message_timing/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_message_timing/preview.rb",
+      "target": "app/components/community/assistant_ui_message_timing/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_message_timing/style.rb",
+      "target": "app/components/community/assistant_ui_message_timing/style.rb"
+    }
+  ],
+  "docs": "Pass timing: the message's {first_token_time:, total_stream_time:, tokens_per_second:, total_chunks:} (ms, ms, float, integer): assistant_ui_message_timing(timing: message[:metadata][:timing]). Place it in a message's action bar beside copy and reload. It renders nothing without total_stream_time; the First token and Speed rows appear only when present. side: places the tooltip (right by default); open: renders it open."
+}

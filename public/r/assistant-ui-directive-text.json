@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-directive-text",
+  "type": "registry:component",
+  "title": "Directive Text",
+  "description": "The text message part that renders mention directives as inline chips in user messages.",
+  "registryDependencies": [
+    "assistant-ui-elements-directive-text"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_directive_text/component.html.erb",
+      "target": "app/components/community/assistant_ui_directive_text/component.html.erb",
+      "content": "<%= element_tag(:p, **root_attributes) do %><%= render(Community::AssistantUiElementsDirectiveText::Component.new(text: text_part[:text].to_s, icons: icons, fallback_icon: fallback_icon)) %><% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_directive_text/component.rb",
+      "target": "app/components/community/assistant_ui_directive_text/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiDirectiveText\n    # The text message part that shows `:type[label]{name=id}` directives as\n    # inline chips: a thin adapter over the directive text base, which parses\n    # and draws the chips. It takes a text part hash\n    # `{ id:, type: \"text\", text:, status: }` (symbol or string keys). With an\n    # id the root is \"part_<id>\", so a Turbo Stream can replace it as the\n    # server flips its data-status. The root is a paragraph-like block that\n    # keeps the text's line breaks.\n    #\n    # The syntax is assistant-ui's default formatter's. A custom formatter is\n    # a host concern: the host passes text already written in this syntax.\n    #\n    # Adapted from assistant-ui's directive-text (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A user message with two mentions\n    #   <%= assistant_ui_directive_text(part: { id: \"p1\", type: \"text\", text: \"Read :file[README.md] with :tool[grep]\" }, icons: { \"file\" => \"file-text\" }, fallback_icon: \"wrench\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_directive_text\n\n      AGENT_RULES = [\n        \"part: is a text part hash {id:, type: \\\"text\\\", text:, status:}, symbol or string keys; \" \\\n        \"icons: maps a directive type to a lucide icon name and fallback_icon: names the icon for any other type.\"\n      ].freeze\n\n      option :part, ActiveModel::Type::Value.new, required: true, doc: \"The text part, a hash with symbol or string keys.\"\n      option :icons, ActiveModel::Type::Value.new, default: {}, doc: \"Maps a directive type to a lucide icon name.\"\n      option :fallback_icon, :string, doc: \"The lucide icon name for a type icons: does not list.\"\n\n      part \"assistant-ui-directive-text\", \"The text part root; \\\"part_<id>\\\" when the part has an id\",\n           states: { \"data-status\" => { condition: \"the part's status\", values: %w[running complete error] } }\n\n      def root_attributes\n        attrs = { \"data-status\" => status }\n        attrs[\"id\"] = \"part_#{text_part[:id]}\" if text_part[:id].present?\n        super(attrs)\n      end\n\n      private\n\n      def text_part = @text_part ||= part.to_h.with_indifferent_access\n\n      def status = text_part[:status].presence&.to_s || \"complete\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_directive_text/preview.rb",
+      "target": "app/components/community/assistant_ui_directive_text/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiDirectiveText\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(part: { id: \"preview\", type: \"text\", text: \"Summarize :file[README.md] using :tool[grep]\" },\n                         icons: { \"file\" => \"file-text\" }, fallback_icon: \"wrench\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_directive_text/style.rb",
+      "target": "app/components/community/assistant_ui_directive_text/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiDirectiveText\n    # Style dictionary for the directive text part: a wrapping paragraph that\n    # keeps the text's line breaks.\n    class Style < Poetry::Core::Style\n      base \"whitespace-pre-wrap break-words\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_directive_text(part:, icons: {}, fallback_icon: nil) takes a text part {id:, type: \"text\", text:, status:} and draws its :type[label]{name=id} directives as chips through the directive text base. With an id the root is part_<id> and carries data-status, so a Turbo Stream can replace it. icons: maps a type to a lucide icon name. A custom formatter is the host's: pass text already in this syntax.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "directive-text",
+      "url": "https://r.assistant-ui.com/directive-text.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "8894027133fe"
+  }
+}

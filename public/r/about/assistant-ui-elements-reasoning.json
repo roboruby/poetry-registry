@@ -1,0 +1,110 @@
+{
+  "name": "assistant-ui-elements-reasoning",
+  "type": "registry:component",
+  "title": "Reasoning Panel",
+  "description": "A collapsible reasoning group for an assistant message with a shimmering \"Reasoning (Ns)\" label, soft fades and a live text preview pinned to the newest tokens while it streams.",
+  "registryDependencies": [
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e3007aa60d70",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-reasoning",
+      "url": "https://r.assistant-ui.com/elements-reasoning.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-reasoning.webp",
+      "width": 1344,
+      "height": 1098
+    },
+    "demo": "<%\n  done = {\n    id: \"r1\", type: \"reasoning\", status: \"complete\", duration: 6,\n    text: \"The photo shows terracotta roofs falling to the river with a castle wall on the left, which reads as Alfama from the Graça side.\\n\\nThey arrive late Friday, so Saturday should start slow and stay on foot near the viewpoint.\"\n  }\n  # A host reading a JSON column gets string keys.\n  streaming = JSON.parse(<<~JSON)\n    [{ \"id\": \"r2\", \"type\": \"reasoning\", \"status\": \"running\",\n       \"text\": \"Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops.\\\\n\\\\nAlfama is closest to the viewpoint and the tram stop, but the lanes are loud on Friday nights and the hills are steep with luggage.\\\\n\\\\nBaixa sits between both days: flat streets, the river a few minutes away, and the train to Belém leaves from Cais do Sodré, a short walk west.\\\\n\\\\nPríncipe Real is quieter and greener, with good dinners, but it adds a climb back every evening and puts Belém two changes away.\\\\n\\\\nThey asked for a slow Saturday on foot, so distance to the viewpoint matters more than nightlife. Sunday's showers after four favour a base where a museum is close.\\\\n\\\\nWeighing those, Alfama wins for Saturday and Baixa for Sunday; a single base in Baixa with a tram up to Graça in the morning\" }]\n  JSON\n  muted = { id: \"r3\", type: \"reasoning\", status: \"complete\", duration: 3,\n            text: \"Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops.\" }\n%>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col gap-2\">\n  <%= assistant_ui_elements_reasoning(parts: [done]) %>\n  <%= assistant_ui_elements_reasoning(parts: streaming) %>\n  <%= assistant_ui_elements_reasoning(parts: [muted], variant: :muted, open: true) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_reasoning",
+      "options": [
+        {
+          "name": "duration",
+          "type": "integer",
+          "description": "Whole seconds spent reasoning; defaults to the sum of the parts' duration:."
+        },
+        {
+          "name": "group_id",
+          "type": "string",
+          "description": "The root DOM id; defaults to \"part_<id>\" of the first part."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The resting state: open when not streaming (the original's defaultOpen)."
+        },
+        {
+          "name": "parts",
+          "type": null,
+          "default": [],
+          "description": "The reasoning parts of this group, hashes with symbol or string keys."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "The reasoning is still arriving (also true when a part's status is \"running\")."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "One reasoning text, when there are no parts."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "outline",
+            "ghost",
+            "muted"
+          ],
+          "default": "outline",
+          "description": "outline (a border), ghost (none) or muted (a muted fill)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "parts: is a list of reasoning part hashes {id:, type: \"reasoning\", text:, status:, duration:}, symbol or string keys; text: is a shortcut for one part with no id.",
+        "streaming: true (or any part with status \"running\") shimmers the label and holds the panel open; the server flips it.",
+        "A content block replaces the plain-text rendering of the parts (pass host-rendered Markdown there)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_reasoning/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning/component.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning/style.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_reasoning_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_reasoning_controller.js"
+    }
+  ],
+  "docs": "Pass parts: the reasoning parts of one group, hashes {id:, type: \"reasoning\", text:, status:, duration:} with symbol or string keys (or text: for one). duration: is whole seconds and the label sums the parts' unless you pass duration:. streaming: true, or any part with status \"running\", shimmers the label, holds the panel open and keeps the text pinned to its newest line; open: is the resting state once streaming ends. variant: is outline, ghost or muted. The root is \"part_<id>\" of the first part (or group_id:) with data-status, and data-streaming while it runs, so a Turbo Stream can morph or replace it as tokens arrive. A content block replaces the plain-text rendering (pass host-rendered Markdown). Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_reasoning_controller.js (community--assistant-ui-elements-reasoning); poetry:add adds it to config/controllers_manifest.json."
+}

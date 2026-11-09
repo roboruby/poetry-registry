@@ -1,0 +1,95 @@
+{
+  "name": "assistant-ui-elements-context-display",
+  "type": "registry:component",
+  "title": "Context display",
+  "description": "A compact context-window meter, as a ring, a bar or plain text, whose tooltip breaks the token usage down.",
+  "registryDependencies": [
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "363838432eef",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-context-display",
+      "url": "https://r.assistant-ui.com/elements-context-display.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-context-display.webp",
+      "width": 1344,
+      "height": 972
+    },
+    "demo": "<% window = 200_000 %>\n<% levels = [\n  [\"Normal\", { total_tokens: 48_200, input_tokens: 31_000, cached_input_tokens: 8_000, output_tokens: 9_200 }],\n  [\"Warning\", { total_tokens: 148_000, input_tokens: 92_000, cached_input_tokens: 12_000, output_tokens: 32_000, reasoning_tokens: 12_000 }],\n  [\"Critical\", { total_tokens: 186_500, input_tokens: 120_000, output_tokens: 50_500, reasoning_tokens: 16_000 }]\n] %>\n<div class=\"grid w-full min-w-0 items-start gap-4\">\n  <% levels.each do |label, usage| %>\n    <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border p-3\">\n      <span class=\"w-16 text-xs font-medium text-muted-foreground\"><%= label %></span>\n      <%= assistant_ui_elements_context_display(variant: :ring, model_context_window: window, usage:) %>\n      <%= assistant_ui_elements_context_display(variant: :bar, model_context_window: window, usage:) %>\n      <%= assistant_ui_elements_context_display(variant: :text, model_context_window: window, usage:) %>\n    </div>\n  <% end %>\n  <div class=\"rounded-lg border p-3 pb-48\">\n    <%= assistant_ui_elements_context_display(variant: :ring, model_context_window: window, side: :bottom, open: true,\n          usage: levels[1].last) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_context_display",
+      "options": [
+        {
+          "name": "model_context_window",
+          "type": "integer",
+          "required": true,
+          "description": "The model's context window, in tokens."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Server-renders the tooltip open."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "default": "top",
+          "description": "Where the tooltip opens: top, right, bottom or left."
+        },
+        {
+          "name": "usage",
+          "type": null,
+          "description": "Token usage hash; nothing renders without it."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "ring",
+            "bar",
+            "text"
+          ],
+          "default": "ring",
+          "description": "The preset: ring, bar or text."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "usage: is { total_tokens:, input_tokens:, cached_input_tokens:, output_tokens:, reasoning_tokens: }; the bar is the provider's total against model_context_window:.",
+        "Nothing renders when usage is nil or empty, so it is safe to place before the first reply."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_context_display/component.rb",
+      "target": "app/components/community/assistant_ui_elements_context_display/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_context_display/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_context_display/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_context_display/style.rb",
+      "target": "app/components/community/assistant_ui_elements_context_display/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_context_display(variant: :ring, model_context_window: 200_000, usage: { total_tokens: 148_000, input_tokens: 92_000, output_tokens: 56_000 }). Variants are :ring, :bar and :text; side: places the tooltip. Usage keys are total_tokens, input_tokens, cached_input_tokens, output_tokens and reasoning_tokens; nothing renders when usage is nil or empty. Fill and text turn warning from 65 percent and destructive above 85."
+}

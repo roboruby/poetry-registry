@@ -1,0 +1,73 @@
+<% if files.empty? %>
+  <%= element_tag(:pre, empty_label, "data-slot": "assistant-ui-diff-viewer", class: css(:empty)) %>
+<% else %>
+  <%= element_tag(:div, **root_attributes) do %>
+    <% files.each_with_index do |file, index| %>
+      <% file_rows = rows(file) %>
+      <% collapsible = collapsible?(file_rows.length) %>
+      <% content_id = "#{base_id}-#{index}" %>
+      <%= element_tag(:div, **file_attributes(collapsible)) do %>
+        <% if display_name(file).present? %>
+          <%= element_tag(:div, **header_attributes(file)) do %>
+            <% if show_icon && extension(file) %>
+              <span data-slot="assistant-ui-diff-viewer-file-badge" class="<%= css(:badge) %>"><%= extension(file) %></span>
+            <% end %>
+            <span class="<%= css(:name) %>">
+              <% if renamed?(file) %>
+                <span class="<%= css(:old_name) %>"><%= file.old_name %></span><span class="<%= css(:arrow) %>"> &rarr; </span><span class="<%= css(:new_name) %>"><%= file.new_name %></span>
+              <% else %>
+                <%= display_name(file) %>
+              <% end %>
+            </span>
+            <% if show_stats && (file.additions.positive? || file.deletions.positive?) %>
+              <span data-slot="assistant-ui-diff-viewer-stats" class="<%= css(:stats) %>">
+                <span class="<%= css(:added) %>">+<%= file.additions %></span>
+                <span class="<%= css(:removed) %>">&minus;<%= file.deletions %></span>
+              </span>
+            <% end %>
+            <% if copyable %>
+              <%= element_tag(:button, **copy_attributes(file)) do %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :copy, class: css(:icon_copy)) %>
+                <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:icon_check)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, id: content_id, "data-slot": "assistant-ui-diff-viewer-content", class: css(:content)) do %>
+          <% file_rows.each_with_index do |row, row_index| %>
+            <% hidden = collapsible && row_index >= max_collapsed_lines %>
+            <% if split? %>
+              <% left, right = row %>
+              <%= element_tag(:div, "data-slot": "assistant-ui-diff-viewer-split-line", class: row_class(:split_line, hidden)) do %>
+                <%= element_tag(:div, "data-slot": "assistant-ui-diff-viewer-split-left", "data-type": left&.type || :empty, class: css(:split_left)) do %>
+                  <% if show_line_numbers %><span data-slot="assistant-ui-diff-viewer-line-number" class="<%= css(:number) %>"><%= left&.old_number %></span><% end %>
+                  <%= element_tag(:span, side_indicator(left, :left), "data-slot": "assistant-ui-diff-viewer-indicator", "data-type": left&.type || :empty, class: css(:indicator)) %>
+                  <%= element_tag(:span, left&.content.to_s, "data-slot": "assistant-ui-diff-viewer-line-content", class: css(:text)) %>
+                <% end %>
+                <%= element_tag(:div, "data-slot": "assistant-ui-diff-viewer-split-right", "data-type": right&.type || :empty, class: css(:split_right)) do %>
+                  <% if show_line_numbers %><span data-slot="assistant-ui-diff-viewer-line-number" class="<%= css(:number) %>"><%= right&.new_number %></span><% end %>
+                  <%= element_tag(:span, side_indicator(right, :right), "data-slot": "assistant-ui-diff-viewer-indicator", "data-type": right&.type || :empty, class: css(:indicator)) %>
+                  <%= element_tag(:span, right&.content.to_s, "data-slot": "assistant-ui-diff-viewer-line-content", class: css(:text)) %>
+                <% end %>
+              <% end %>
+            <% else %>
+              <%= element_tag(:div, "data-slot": "assistant-ui-diff-viewer-line", "data-type": row.type, class: row_class(:line, hidden)) do %>
+                <% if show_line_numbers %><span data-slot="assistant-ui-diff-viewer-line-number" class="<%= css(:number) %>"><%= line_number(row) %></span><% end %>
+                <%= element_tag(:span, INDICATORS[row.type], "data-slot": "assistant-ui-diff-viewer-indicator", "data-type": row.type, class: css(:indicator)) %>
+                <%= element_tag(:span, row.content, "data-slot": "assistant-ui-diff-viewer-line-content", class: css(:text)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if collapsible %>
+          <div class="<%= css(:footer) %>">
+            <%= element_tag(:button, **toggle_attributes(content_id)) do %>
+              <span class="<%= css(:when_collapsed) %>"><%= show_all_label(file_rows.length) %></span>
+              <span class="<%= css(:when_expanded) %>"><%= show_less_label %></span>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

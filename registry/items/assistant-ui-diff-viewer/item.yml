@@ -1,0 +1,59 @@
+name: assistant-ui-diff-viewer
+type: registry:component
+title: Diff Viewer
+description: A code diff with highlighted additions and deletions, from a unified patch or two texts, unified or side by side, with line numbers, file headers, stats and copy.
+docs: >-
+  Pass patch: a unified diff (git diff output; several files render one after
+  another), or old_text: and new_text: (with old_name:/new_name: for a header)
+  to compare two texts line by line; everything is worked out on the server.
+  view_mode: :unified or :split; show_line_numbers:, show_icon: (the extension
+  badge), show_stats: and copyable: (the header's copy button, which writes
+  the file's unified diff) toggle the pieces; variant: (default, ghost, muted)
+  and size: (sm, default, lg) are the original's. max_collapsed_lines: clips a
+  longer file under a Show all toggle. Added and removed lines take the
+  theme's success and destructive colours; set --diff-add-bg, --diff-add-rule,
+  --diff-add-text (and the del- and -dark twins) on any ancestor to recolour
+  them. Includes a Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_diff_viewer_controller.js
+  (identifier community--assistant-ui-diff-viewer) for the toggle; copy rides
+  Poetry's clipboard-text controller.
+css: |
+  /* Adapted from assistant-ui's diff-viewer (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+     The original's green-500 / red-500 are the theme's success and
+     destructive tokens; its --diff-* overrides still win. */
+  [data-slot="assistant-ui-diff-viewer"] {
+    --_aui-diff-add-bg: color-mix(in oklab, var(--success) 8%, transparent);
+    --_aui-diff-del-bg: color-mix(in oklab, var(--destructive) 8%, transparent);
+    --_aui-diff-add-text: var(--diff-add-text, var(--success));
+    --_aui-diff-del-text: var(--diff-del-text, var(--destructive));
+  }
+  .dark [data-slot="assistant-ui-diff-viewer"] {
+    --_aui-diff-add-bg: color-mix(in oklab, var(--success) 15%, transparent);
+    --_aui-diff-del-bg: color-mix(in oklab, var(--destructive) 15%, transparent);
+    --_aui-diff-add-text: var(--diff-add-text-dark, var(--success));
+    --_aui-diff-del-text: var(--diff-del-text-dark, var(--destructive));
+  }
+  :is([data-slot="assistant-ui-diff-viewer-line"], [data-slot="assistant-ui-diff-viewer-split-left"],
+      [data-slot="assistant-ui-diff-viewer-split-right"])[data-type="add"] {
+    background-color: var(--diff-add-bg, var(--_aui-diff-add-bg));
+    box-shadow: inset 2px 0 0 var(--diff-add-rule, var(--success));
+  }
+  :is([data-slot="assistant-ui-diff-viewer-line"], [data-slot="assistant-ui-diff-viewer-split-left"],
+      [data-slot="assistant-ui-diff-viewer-split-right"])[data-type="del"] {
+    background-color: var(--diff-del-bg, var(--_aui-diff-del-bg));
+    box-shadow: inset 2px 0 0 var(--diff-del-rule, var(--destructive));
+  }
+  [data-slot="assistant-ui-diff-viewer-indicator"][data-type="add"] {
+    color: var(--_aui-diff-add-text);
+  }
+  [data-slot="assistant-ui-diff-viewer-indicator"][data-type="del"] {
+    color: var(--_aui-diff-del-text);
+  }
+source:
+  registry: "@assistant-ui"
+  item: diff-viewer
+  url: https://r.assistant-ui.com/diff-viewer.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

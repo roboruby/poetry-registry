@@ -1,0 +1,26 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Collapsible::Component.new(**collapsible_options)) do |collapsible| %>
+    <% collapsible.with_trigger(compose: true) do |wiring| %>
+      <%= trigger_button(wiring) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :brain, class: css(:icon), data: { slot: "assistant-ui-elements-reasoning-trigger-icon" }) %>
+        <%= element_tag(:span, label, class: label_class, data: { slot: "assistant-ui-elements-reasoning-label" }) %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:chevron), data: { slot: "assistant-ui-elements-reasoning-trigger-chevron" }) %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, "", class: css(:fade_top), data: { slot: "assistant-ui-elements-reasoning-fade" }) %>
+    <%= element_tag(:div, class: css(:text), data: { slot: "assistant-ui-elements-reasoning-text" }, "aria-busy": streaming?.to_s, **stimulus_attributes_for(:text)) do %>
+      <%= element_tag(:div, class: css(:body), **stimulus_attributes_for(:body)) do %>
+        <% if content? %>
+          <%= content %>
+        <% else %>
+          <% items.each do |part| %>
+            <%= element_tag(:div, paragraphs(part), **part_attributes(part)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if streaming? %>
+      <%= element_tag(:div, "", class: css(:fade_bottom), data: { slot: "assistant-ui-elements-reasoning-fade" }) %>
+    <% end %>
+  <% end %>
+<% end %>

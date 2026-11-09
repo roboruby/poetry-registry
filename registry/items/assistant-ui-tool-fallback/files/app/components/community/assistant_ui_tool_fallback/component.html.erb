@@ -1,0 +1,160 @@
+<% ctl = "community--assistant-ui-tool-fallback" %>
+<%= render(Poetry::Ui::Collapsible::Component.new(open: open?, content_class: css(:content), **root_attributes.except("data-component").symbolize_keys)) do |collapsible| %>
+  <% collapsible.with_trigger(compose: true) do |wiring| %>
+    <%= element_tag(:button, **element_attributes(:trigger, { "type" => "button" }.merge(wiring.to_h.except("data-slot")))) do %>
+      <%= icon(status_icon, running? ? :icon_running : :icon) %>
+      <span class="<%= label_class %>"><%= label %>: <b><%= tool_name %></b></span>
+      <% if duration %><%= element_tag(:span, duration, **element_attributes(:duration)) %><% end %>
+      <%= icon(:"chevron-down", :chevron) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <% if error_text %>
+      <%= element_tag(:div, **element_attributes(:error)) do %>
+        <p class="<%= css(:error_header) %>"><%= cancelled? ? tr(:cancelled_reason, "Cancelled reason:") : tr(:error, "Error:") %></p>
+        <p class="<%= css(:error_reason) %>"><%= error_text %></p>
+      <% end %>
+    <% end %>
+    <% if args_text.present? %>
+      <%= element_tag(:div, **element_attributes(:args, { "class" => cancelled? ? css(:args_cancelled) : css(:args) })) do %>
+        <pre class="<%= css(:code) %>"><%= args_text %></pre>
+      <% end %>
+    <% end %>
+    <% if render_approval? && approval_mode == :receipt %>
+      <%= element_tag(:div, **element_attributes(:receipt, { "data-outcome" => receipt[:outcome], "tabindex" => -1 })) do %>
+        <% if prompt %><p class="<%= css(:receipt_prompt) %>"><%= prompt %></p><% end %>
+        <p class="<%= css(:receipt_label) %>">
+          <%= icon(RECEIPT_ICONS.fetch(receipt[:outcome]), :receipt_icon, "aria-hidden": "true") %>
+          <span class="<%= css(:receipt_outcome) %>"><%= receipt[:label] %></span>
+          <% if receipt[:option] %><span class="<%= css(:muted) %>">· <%= receipt[:option] %></span><% end %>
+        </p>
+        <% receipt_answers.each do |(heading, answer)| %>
+          <p class="<%= css(:receipt_answer) %>"><span class="<%= css(:muted) %>"><%= heading %></span> · <%= answer %></p>
+        <% end %>
+        <% receipt_notes.each do |note| %><p class="<%= css(:receipt_note) %>"><%= note %></p><% end %>
+      <% end %>
+    <% elsif render_approval? && approval_mode %>
+      <%= element_tag(:div, **element_attributes(:approval, { "data-mode" => approval_mode, "tabindex" => -1,
+            "class" => approval_mode == :questions ? css(:approval_questions) : css(:approval) })) do %>
+        <% if approval_mode == :prompt %>
+          <p class="<%= css(:prompt) %>"><%= prompt %></p>
+        <% else %>
+          <%= form_with(url: form_url, method: :post, scope: :approval, builder: Poetry::Ui::FormBuilder, namespace: dom_base,
+                        class: approval_mode == :questions ? css(:form_questions) : css(:form)) do |f| %>
+            <%= hidden_ids %>
+            <% dismiss = capture do %>
+              <% if dismissible? %><%= action_button(tr(:dismiss, "Dismiss"), type: :submit, form: dismiss_form_id) %><% end %>
+            <% end %>
+            <% answer_field = capture do %>
+              <% if accepts_text? %>
+                <div class="<%= css(:answer) %>">
+                  <%= f.field(:text, as: :textarea, label: false, aria_label: question? ? (prompt || tr(:answer, "Answer")) : tr(:note, "Note"),
+                              placeholder: question? ? tr(:type_answer, "Type your answer") : tr(:add_note, "Add a note to your decision")) %>
+                  <% if question? %>
+                    <div class="<%= css(:row) %>"><%= action_button(tr(:send, "Send"), variant: :default, type: :submit) %><%= dismiss %></div>
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+            <% if approval_mode == :questions %>
+              <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+              <% questions.each do |question| %>
+                <% options = Array(question[:options]).map { _1.to_h.with_indifferent_access } %>
+                <%= element_tag(:div, role: "group", "aria-label": question[:prompt], class: css(:question), "data-slot": "assistant-ui-tool-fallback-question",
+                                "data-question": question[:id], "data-accepts-text": question_accepts_text?(question).to_s, "data-#{ctl}-target": "question") do %>
+                  <p class="<%= css(:question_prompt) %>"><% if question[:header].present? %><span class="<%= css(:question_header) %>"><%= question[:header] %></span><% end %><%= question[:prompt] %></p>
+                  <% if options.any? %>
+                    <div class="<%= described?(options) ? css(:column) : css(:row) %>">
+                      <% options.each do |option| %>
+                        <%= action_button(element: described?(options) ? :choice_described : :choice, "aria-pressed": "false",
+                              data: { action: "#{ctl}#toggle", "#{ctl}-target": "choice", question: question[:id], multiple: (question[:multiple] == true).to_s }) do %>
+                          <span><%= option[:label] || option[:id] %></span>
+                          <% if option[:description].present? %><span class="<%= css(:option_description) %>"><%= option[:description] %></span><% end %>
+                        <% end %>
+                        <%= hidden_field_tag("approval[answers][#{question[:id]}][option_ids][]", option[:id], id: nil, disabled: true) %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                  <% if question_accepts_text?(question) %>
+                    <%= f.fields_for(:answers) do |answers| %>
+                      <%= answers.fields_for(question[:id].to_s) do |answer| %>
+                        <%= answer.field(:text, as: :textarea, label: false, aria_label: question[:prompt],
+                                         placeholder: options.any? ? tr(:or_type, "Or type an answer") : tr(:type_answer, "Type your answer"),
+                                         data: { action: "input->#{ctl}#refresh", "#{ctl}-target": "typed" }) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+              <div class="<%= css(:row) %>">
+                <%= action_button(tr(:send, "Send"), variant: :default, type: :submit, disabled: true, data: { "#{ctl}-target": "send" }) %>
+                <% if dismissible? %><%= action_button(tr(:dismiss, "Dismiss"), type: :submit, form: dismiss_form_id) %><% end %>
+              </div>
+            <% elsif approval_mode == :options %>
+              <% ordered, primary, no_refusal = ordered_options %>
+              <%= tag.div(class: css(:form), data: { "#{ctl}-target": "choices" }) do %>
+                <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+                <div class="<%= css(:row) %>">
+                  <% ordered.each do |option| %>
+                    <% variant = option.equal?(primary) ? :default : :outline %>
+                    <% if option[:confirm].present? %>
+                      <%= action_button(option_label(option), variant: variant,
+                            data: { action: "#{ctl}#confirm", option: option[:id], "#{ctl}-target": "opener" }) %>
+                    <% else %>
+                      <%= action_button(option_label(option), variant: variant, type: :submit, name: "approval[option_id]", value: option[:id]) %>
+                    <% end %>
+                  <% end %>
+                  <% if no_refusal && !question? %>
+                    <%= action_button(tr(:deny, "Deny"), type: :submit, name: "approval[approved]", value: "false") %>
+                  <% end %>
+                  <% unless accepts_text? %><%= dismiss %><% end %>
+                </div>
+                <%= answer_field %>
+              <% end %>
+              <% confirm_options.each do |option| %>
+                <%= element_tag(:div, **element_attributes(:confirm, { "hidden" => true, "tabindex" => -1, "data-option" => option[:id],
+                      "data-#{ctl}-target" => "confirm" })) do %>
+                  <p class="<%= css(:confirm_title) %>"><%= confirm_title(option) %></p>
+                  <% if confirm_description(option) %><p class="<%= css(:confirm_description) %>"><%= confirm_description(option) %></p><% end %>
+                  <% if Array(option[:grants]).any? %>
+                    <ul class="<%= css(:grants) %>">
+                      <% Array(option[:grants]).each do |grant| %><li><code class="<%= css(:grant) %>"><%= grant %></code></li><% end %>
+                    </ul>
+                  <% end %>
+                  <div class="<%= css(:row) %>">
+                    <%= action_button(tr(:confirm, "Confirm"), variant: :default, type: :submit, name: "approval[option_id]", value: option[:id]) %>
+                    <%= action_button(tr(:back, "Back"), data: { action: "#{ctl}#back" }) %>
+                  </div>
+                <% end %>
+              <% end %>
+            <% elsif approval_mode == :question %>
+              <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+              <%= answer_field %>
+              <% if !accepts_text? && dismissible? %><div class="<%= css(:row) %>"><%= dismiss %></div><% end %>
+            <% else %>
+              <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+              <div class="<%= css(:row) %>">
+                <%= action_button(tr(:allow, "Allow"), variant: :default, type: :submit, name: "approval[approved]", value: "true") %>
+                <%= action_button(tr(:deny, "Deny"), type: :submit, name: "approval[approved]", value: "false") %>
+              </div>
+              <%= answer_field %>
+            <% end %>
+          <% end %>
+          <% if approval_error.present? %><p role="alert" class="<%= css(:approval_error) %>"><%= approval_error %></p><% end %>
+          <% if dismissible? %>
+            <%= form_with(url: form_url, method: :post, id: dismiss_form_id, class: css(:dismiss_form)) do %>
+              <%= hidden_ids %>
+              <%= hidden_field_tag("approval[approved]", "false", id: nil) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if result? %>
+      <%= element_tag(:div, **element_attributes(:result)) do %>
+        <p class="<%= css(:result_header) %>"><%= tr(:result, "Result:") %></p>
+        <pre class="<%= css(:result_code) %>"><%= result_text %></pre>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
