@@ -1,0 +1,132 @@
+name: react-aria-tailwind-tokenfield
+type: registry:component
+title: React Aria Tailwind TokenField
+description: A text field after React Aria's Tailwind TokenField whose hashtags and mentions render as round tinted pills inside a rounded-lg bordered surface that darkens on hover and focus.
+registryDependencies:
+  - react-aria-css-tokenfield
+  - react-aria-tailwind-field
+docs: >-
+  react_aria_tailwind_tokenfield takes the same options as
+  react_aria_css_tokenfield, which it subclasses: value: (plain text; runs
+  pattern: matches, by default #hashtags and @usernames followed by
+  whitespace, render as pills), label: or aria_label:, description:,
+  placeholder:, allows_newlines: (Enter adds a line and the surface grows to
+  100px), disabled: (the surface stops editing and greys its text, border and
+  pills) and name: to post the plain text. It runs the css port's controller,
+  so it dispatches community--react-aria-css-tokenfield:change with { value }
+  and, single-line, :submit on Enter. Label and description wear the
+  react-aria-tailwind-field restyle.
+css: |
+  /* Adapted from React Aria's Tailwind TokenField (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. Over the css port's rules,
+     scoped to .react-aria-tailwind-tokenfield: the Field kit's border
+     (neutral-300, darker on hover and focus-within, paler disabled), the
+     2px ring on keyboard focus, and pills tinted from the ring colour where
+     the original used blue-100/blue-700, primary when selected. */
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"] {
+    box-sizing: border-box;
+    min-height: calc(var(--spacing) * 9 + 2px);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: none;
+    outline: 0 solid var(--ring);
+    outline-offset: 2px;
+    transition: border-color 150ms, outline-width 150ms, color 150ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"] {
+    background: var(--background);
+    box-shadow: none;
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][aria-multiline="true"] {
+    min-height: 100px;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:hover:not([data-disabled]) {
+    border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:focus,
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:focus-within {
+    border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+    outline: 0 solid var(--ring);
+    outline-offset: 2px;
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:focus-visible {
+    outline-width: 2px;
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] {
+    border-color: color-mix(in oklab, var(--border) 50%, transparent);
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    cursor: default;
+    user-select: none;
+  }
+  .react-aria-tailwind-tokenfield[data-community--react-aria-css-tokenfield-disabled-value="true"] [data-slot="field-description"] {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"] {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--spacing) * 5);
+    padding: 1px calc(var(--spacing) * 2);
+    margin: 0 calc(var(--spacing) * 0.5);
+    border-radius: 9999px;
+    white-space: nowrap;
+    cursor: default;
+    background-color: color-mix(in oklab, var(--ring) 18%, var(--background));
+    color: color-mix(in oklab, var(--ring) 60%, var(--foreground));
+    transition: background-color 150ms, color 150ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"]::selection {
+    background-color: transparent;
+  }
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"][data-selected] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* Disabled comes last, so a disabled field's pills stay grey even when a
+     selection covers them, as the original's group-data-disabled utilities
+     outrank its selected ones. */
+  .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] [data-slot="react-aria-css-tokenfield-token"] {
+    background-color: var(--muted);
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"] {
+      border-color: ButtonBorder;
+      background: Field;
+    }
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:focus-within {
+      border-color: Highlight;
+    }
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] {
+      border-color: GrayText;
+    }
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"][data-selected] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] [data-slot="react-aria-css-tokenfield-token"] {
+      color: GrayText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"],
+    .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-tokenfield
+  url: https://react-aria.adobe.com/registry/tailwind-tokenfield.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

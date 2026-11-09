@@ -1,0 +1,89 @@
+name: react-aria-tailwind-tooltip
+type: registry:style
+title: React Aria Tailwind tooltip
+description: A restyle of Poetry's tooltip after React Aria's Tailwind Tooltip, with a dark bordered bubble, a small pointer arrow, a soft drop shadow and a fade that slides in from the trigger's side.
+restyles: tooltip
+docs: >-
+  A restyle of poetry_tooltip. The bubble portals to body while open, so pass
+  content_class: "react-aria-tailwind-tooltip" on each tooltip (or put the
+  class on html or body for the whole app); a wrapper div around the tooltip
+  loses the bubble once it opens. Slots, options and behaviour stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind Tooltip (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_tooltip
+     through its data-slot seam, scoped to .react-aria-tailwind-tooltip (on
+     an ancestor of body, or on the bubble itself via content_class). */
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip) {
+    --community-react-aria-tailwind-tooltip-gap: 6px;
+    --community-react-aria-tailwind-tooltip-slide: 2px;
+    --community-react-aria-tailwind-tooltip-x: 0px;
+    --community-react-aria-tailwind-tooltip-y: 0px;
+    --community-react-aria-tailwind-tooltip-from-x: 0px;
+    --community-react-aria-tailwind-tooltip-from-y: 0px;
+    --community-react-aria-tailwind-tooltip-edge: color-mix(in oklab, var(--primary) 70%, black);
+    @apply box-border rounded-lg border bg-primary px-3 py-1.5 text-xs text-primary-foreground;
+    border-color: var(--community-react-aria-tailwind-tooltip-edge);
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+    outline: none;
+    will-change: transform;
+    translate: var(--community-react-aria-tailwind-tooltip-x) var(--community-react-aria-tailwind-tooltip-y);
+    transition: opacity 200ms ease-out, translate 200ms ease-out;
+    animation: community-react-aria-tailwind-tooltip-in 200ms ease-out;
+  }
+  .dark :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip) {
+    --community-react-aria-tailwind-tooltip-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip)[data-side="top"] {
+    --community-react-aria-tailwind-tooltip-y: calc(var(--community-react-aria-tailwind-tooltip-gap) * -1);
+    --community-react-aria-tailwind-tooltip-from-y: calc(var(--community-react-aria-tailwind-tooltip-slide) - var(--community-react-aria-tailwind-tooltip-gap));
+  }
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip)[data-side="bottom"] {
+    --community-react-aria-tailwind-tooltip-y: var(--community-react-aria-tailwind-tooltip-gap);
+    --community-react-aria-tailwind-tooltip-from-y: calc(var(--community-react-aria-tailwind-tooltip-gap) - var(--community-react-aria-tailwind-tooltip-slide));
+  }
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip)[data-side="right"] {
+    --community-react-aria-tailwind-tooltip-x: var(--community-react-aria-tailwind-tooltip-gap);
+    --community-react-aria-tailwind-tooltip-from-x: calc(var(--community-react-aria-tailwind-tooltip-gap) - var(--community-react-aria-tailwind-tooltip-slide));
+  }
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip)[data-side="left"] {
+    --community-react-aria-tailwind-tooltip-x: calc(var(--community-react-aria-tailwind-tooltip-gap) * -1);
+    --community-react-aria-tailwind-tooltip-from-x: calc(var(--community-react-aria-tailwind-tooltip-slide) - var(--community-react-aria-tailwind-tooltip-gap));
+  }
+  /* Exit: 150ms ease-in, fading and sliding back toward the trigger. */
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip)[data-closed] {
+    opacity: 0;
+    animation: none;
+    transition: opacity 150ms ease-in, translate 150ms ease-in;
+    translate: var(--community-react-aria-tailwind-tooltip-from-x) var(--community-react-aria-tailwind-tooltip-from-y);
+  }
+  /* The arrow: Poetry's diamond becomes the original's 8px by 4px pointer.
+     Popper still pins and rotates the wrapper toward the trigger. */
+  :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip) [data-slot="tooltip-arrow"] > span {
+    display: block;
+    width: 8px;
+    height: 4px;
+    rotate: none;
+    translate: none;
+    border-radius: 0;
+    @apply bg-primary;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  @keyframes community-react-aria-tailwind-tooltip-in {
+    from {
+      opacity: 0;
+      translate: var(--community-react-aria-tailwind-tooltip-from-x) var(--community-react-aria-tailwind-tooltip-from-y);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.react-aria-tailwind-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].react-aria-tailwind-tooltip) {
+      transition: none;
+      animation: none;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-tooltip
+  url: https://react-aria.adobe.com/registry/tailwind-tooltip.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

@@ -1,0 +1,146 @@
+name: react-aria-tailwind-tree
+type: registry:style
+title: React Aria Tailwind Tree
+description: A restyle of Poetry's tree after React Aria's Tailwind Tree, a 192px bordered panel of tight text-sm rows with a 32px chevron button that turns 90 degrees as a parent opens.
+restyles: tree
+docs: >-
+  Add the react-aria-tailwind-tree class to an element around poetry_tree (or
+  to body for the whole app). The tree becomes React Aria's Tailwind panel
+  (192px wide, 1px border, large radius, scrolls when it overflows); rows are
+  text-sm with 12px gutters, a background that darkens on hover and press, a
+  2px inset focus ring, and rounded top and bottom corners on the first and
+  last row; the chevron is a 32px button before the label, indented 12px a
+  level, turning 90 degrees on an open parent; a disabled row greys out.
+  Markup and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind Tree (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
+     its data-slot seam, scoped to .react-aria-tailwind-tree. */
+  .react-aria-tailwind-tree [data-slot="tree"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    box-sizing: border-box;
+    width: 12rem;
+    max-width: 100%;
+    overflow: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--foreground);
+    outline: none;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+    padding-inline-start: calc(var(--spacing) * 3 + (var(--poetry-tree-level, 1) - 1) * 0.75rem);
+    border: 0;
+    border-top: 1px solid transparent;
+    border-radius: 0;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: none;
+    outline: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    cursor: default;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark .react-aria-tailwind-tree [data-slot="tree-item"],
+  .react-aria-tailwind-tree.dark [data-slot="tree-item"] {
+    border-top-color: var(--border);
+  }
+  /* A leaf keeps the chevron button's 32px box (Poetry's own spacer), so labels
+     align and the row stays as tall as a parent's. */
+  .react-aria-tailwind-tree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:first-child {
+    border-top-width: 0;
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:not(:has(~ [data-slot="tree-item"]:not([hidden]))) {
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:hover:not([data-disabled]),
+  .react-aria-tailwind-tree [data-slot="tree-item"]:active:not([data-disabled]) {
+    background: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled] {
+    color: var(--muted-foreground);
+    opacity: 1;
+    z-index: 10;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item-label"] {
+    color: inherit;
+    font-size: inherit;
+  }
+  /* The chevron: a 32px button before the label, an 18px icon turning 90
+     degrees on an open parent. A leaf keeps the same 32px of space. */
+  .react-aria-tailwind-tree [data-slot="tree-item-toggle"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted-foreground);
+    rotate: none;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled] [data-slot="tree-item-toggle"] {
+    color: var(--muted-foreground);
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item-toggle"] svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    rotate: 0deg;
+    transition: rotate 200ms ease-in-out;
+  }
+  .react-aria-tailwind-tree [data-slot="tree-item"][data-expanded] [data-slot="tree-item-toggle"] svg {
+    rotate: 90deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-tailwind-tree [data-slot="tree-item-toggle"] svg {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled],
+    .react-aria-tailwind-tree [data-slot="tree-item"][data-disabled] [data-slot="tree-item-toggle"] {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-tree
+  url: https://react-aria.adobe.com/registry/tailwind-tree.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work
