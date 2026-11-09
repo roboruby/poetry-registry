@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-send",
+  "type": "registry:component",
+  "title": "Send (animated)",
+  "description": "Lucide's send icon whose plane flies off while a trail draws behind it, on hover.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_send/component.html.erb",
+      "target": "app/components/community/lucide_animated_send/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" overflow=\"visible\" aria-hidden=\"true\" focusable=\"false\">\n    <g data-slot=\"lucide-animated-send-plane\">\n      <path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" />\n      <path d=\"m21.854 2.147-10.94 10.939\" />\n    </g>\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-send-trail\", d: \"M -3 28 C -0.5 26.8 1.6 24.6 3.3 22 C 4.8 19.7 5.2 17.6 4.2 16.1 C 3.2 14.7 1.4 14.5 0.3 15.8 C -0.9 17.2 -0.6 19.4 1.2 20.4 C 3.4 21.5 6.4 19.4 9 15.8\", fill: \"none\", stroke: \"currentColor\", \"stroke-width\": 1, \"stroke-dasharray\": \"2 2\", pathLength: 1) %>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_send/component.rb",
+      "target": "app/components/community/lucide_animated_send/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedSend\n    # Lucide's send icon whose plane flies off while a trail draws behind it, on hover. The server renders the icon at rest; the motion is a\n    # CSS keyframe from this item's stylesheet and holds still under reduced\n    # motion.\n    #\n    # Adapted from lucide-animated/send (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the SVG with motion/react\n    # variants; any spring is a CSS linear() easing computed from the same\n    # stiffness and damping.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_send %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_send(size: 16, trigger: :host) %> Send message\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_send\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-send\", \"The inline root holding the icon\"\n      part \"lucide-animated-send-plane\", \"The plane: moves up and right and shrinks\"\n      part \"lucide-animated-send-trail\", \"The trail: draws in behind the plane\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_send/preview.rb",
+      "target": "app/components/community/lucide_animated_send/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedSend\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 16, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_send/style.rb",
+      "target": "app/components/community/lucide_animated_send/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedSend\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_send. It animates on its own hover by default; pass trigger: :host and mark a parent with data-lucide-animated-host to run it while that parent is hovered or keyboard-focused, or set data-animate=\"true\" on the icon from a script. Reduced motion keeps it at rest.",
+  "css": "/* Adapted from lucide-animated/send (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-send-fly {\n  from { translate: 0 0; scale: 1; }\n  to { translate: 3px -3px; scale: 0.8; }\n}\n@keyframes community-lucide-animated-send-draw {\n  from { opacity: 0; translate: -3px 3px; stroke-dasharray: 0 1; }\n  to { opacity: 1; translate: 0 0; stroke-dasharray: 1 1; }\n}\n[data-slot=\"lucide-animated-send-plane\"],\n[data-slot=\"lucide-animated-send-trail\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n[data-slot=\"lucide-animated-send-trail\"] {\n  opacity: 0;\n  translate: -3px 3px;\n  stroke-dasharray: 0 1;\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-send\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-send\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-send\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-send\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-send-plane\"] {\n    /* x 3, y -3, scale 0.8: duration 0.5s easeOut, held. */\n    animation: community-lucide-animated-send-fly 0.5s cubic-bezier(0, 0, 0.58, 1) both;\n  }\n  :is(\n    [data-slot=\"lucide-animated-send\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-send\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-send\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-send\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-send-trail\"] {\n    /* opacity 1, pathLength 1, translate 0: 0.55s easeOut after 0.1s, held. */\n    animation: community-lucide-animated-send-draw 0.55s cubic-bezier(0, 0, 0.58, 1) 0.1s both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "send",
+      "url": "https://lucide-animated.com/r/send.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "01b3ee2c240e"
+  }
+}

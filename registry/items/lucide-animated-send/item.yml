@@ -1,0 +1,60 @@
+name: lucide-animated-send
+type: registry:component
+title: Send (animated)
+description: Lucide's send icon whose plane flies off while a trail draws behind it, on hover.
+traits:
+  - animated
+docs: >-
+  Render it with lucide_animated_send. It animates on its own hover by
+  default; pass trigger: :host and mark a parent with
+  data-lucide-animated-host to run it while that parent is hovered or
+  keyboard-focused, or set data-animate="true" on the icon from a script.
+  Reduced motion keeps it at rest.
+css: |
+  /* Adapted from lucide-animated/send (MIT, Copyright (c) 2024-2026
+     pqoqubbw), https://github.com/pqoqubbw/icons. */
+  @keyframes community-lucide-animated-send-fly {
+    from { translate: 0 0; scale: 1; }
+    to { translate: 3px -3px; scale: 0.8; }
+  }
+  @keyframes community-lucide-animated-send-draw {
+    from { opacity: 0; translate: -3px 3px; stroke-dasharray: 0 1; }
+    to { opacity: 1; translate: 0 0; stroke-dasharray: 1 1; }
+  }
+  [data-slot="lucide-animated-send-plane"],
+  [data-slot="lucide-animated-send-trail"] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-slot="lucide-animated-send-trail"] {
+    opacity: 0;
+    translate: -3px 3px;
+    stroke-dasharray: 0 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(
+      [data-slot="lucide-animated-send"][data-trigger="self"]:hover,
+      :is(a, button, [role="button"], [tabindex]):focus-visible [data-slot="lucide-animated-send"][data-trigger="self"],
+      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="lucide-animated-send"][data-trigger="host"],
+      [data-slot="lucide-animated-send"][data-animate="true"]
+    ) [data-slot="lucide-animated-send-plane"] {
+      /* x 3, y -3, scale 0.8: duration 0.5s easeOut, held. */
+      animation: community-lucide-animated-send-fly 0.5s cubic-bezier(0, 0, 0.58, 1) both;
+    }
+    :is(
+      [data-slot="lucide-animated-send"][data-trigger="self"]:hover,
+      :is(a, button, [role="button"], [tabindex]):focus-visible [data-slot="lucide-animated-send"][data-trigger="self"],
+      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="lucide-animated-send"][data-trigger="host"],
+      [data-slot="lucide-animated-send"][data-animate="true"]
+    ) [data-slot="lucide-animated-send-trail"] {
+      /* opacity 1, pathLength 1, translate 0: 0.55s easeOut after 0.1s, held. */
+      animation: community-lucide-animated-send-draw 0.55s cubic-bezier(0, 0, 0.58, 1) 0.1s both;
+    }
+  }
+source:
+  registry: "@lucide-animated"
+  item: send
+  url: https://lucide-animated.com/r/send.json
+  repository: pqoqubbw/icons
+  license: MIT
+  copyright: Copyright (c) 2024-2026 pqoqubbw
