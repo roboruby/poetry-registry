@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-message-circle-plus",
+  "type": "registry:component",
+  "title": "Message circle plus (animated)",
+  "description": "The Lucide message-circle-plus icon, a speech bubble whose plus bar draws in, vertical stroke first and horizontal stroke after, on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_message_circle_plus/component.html.erb",
+      "target": "app/components/community/lucide_animated_message_circle_plus/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke_width_attribute %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-message-circle-plus-vertical\", d: \"M12 8v8\", pathLength: 1) %>\n    <%= element_tag(:path, \"\", \"data-slot\": \"lucide-animated-message-circle-plus-horizontal\", d: \"M8 12h8\", pathLength: 1) %>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_message_circle_plus/component.rb",
+      "target": "app/components/community/lucide_animated_message_circle_plus/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMessageCirclePlus\n    # Lucide's message-circle-plus icon: a speech bubble whose plus bar draws in, vertical stroke first and horizontal stroke after, when hovered. The\n    # server renders the icon at rest; the motion is CSS keyframes from this\n    # item's stylesheet and holds still under reduced motion.\n    #\n    # Adapted from lucide-animated/message-circle-plus (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons. The original drives the\n    # paths with motion/react variants; here they are CSS keyframes.\n    #\n    # @example On its own hover\n    #   <%= lucide_animated_message_circle_plus %>\n    # @example Driven by the button around it\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_message_circle_plus(size: 20, trigger: :host) %> New message\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_message_circle_plus\n\n      TRIGGERS = %i[self host].freeze\n\n      AGENT_RULES = [\n        \"A decorative icon: it is aria-hidden, so the link or button around it carries the words.\",\n        \"trigger: :self animates on its own hover; :host animates while the nearest data-lucide-animated-host \" \\\n        \"element is hovered or focused; data-animate=\\\"true\\\" set by a script starts it.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in pixels.\"\n      option :stroke_width, :float, default: 2, doc: \"The stroke width in the 24-unit viewBox.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \"What starts the animation: :self its own hover, :host the nearest \" \\\n                                     \"data-lucide-animated-host element's hover or focus.\"\n\n      validates :trigger, inclusion: { in: TRIGGERS }\n\n      part \"lucide-animated-message-circle-plus\", \"The inline root holding the icon\"\n      part \"lucide-animated-message-circle-plus-vertical\", \"The vertical bar: draws in first\"\n      part \"lucide-animated-message-circle-plus-horizontal\", \"The horizontal bar: draws in 0.2s later\"\n\n      # The stroke width as the SVG attribute: 2, not 2.0.\n      def stroke_width_attribute\n        width = stroke_width.to_f\n        width == width.round ? width.round : width\n      end\n\n      # The root: which trigger starts the animation.\n      def root_attributes\n        super(\"data-trigger\" => trigger)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_message_circle_plus/preview.rb",
+      "target": "app/components/community/lucide_animated_message_circle_plus/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMessageCirclePlus\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large = render_component(size: 40)\n      def host = render_component(size: 20, trigger: :host)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_message_circle_plus/style.rb",
+      "target": "app/components/community/lucide_animated_message_circle_plus/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedMessageCirclePlus\n    # Style dictionary for the icon: an inline box that sits in a line of\n    # text, a button or a link. The motion lives in the item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_message_circle_plus(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's message-circle-plus (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-message-circle-plus-draw {\n  0% { stroke-dasharray: 0 1; opacity: 0; }\n  100% { stroke-dasharray: 1 1; opacity: 1; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-message-circle-plus\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-message-circle-plus-vertical\"] {\n      animation: community-lucide-animated-message-circle-plus-draw 0.4s cubic-bezier(0.42, 0, 0.58, 1) both;\n    }\n    :is(\n      [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-message-circle-plus\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-message-circle-plus\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-message-circle-plus-horizontal\"] {\n      animation: community-lucide-animated-message-circle-plus-draw 0.4s cubic-bezier(0.42, 0, 0.58, 1) 0.2s both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "message-circle-plus",
+      "url": "https://lucide-animated.com/r/message-circle-plus.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b6b5070ab556"
+  }
+}
