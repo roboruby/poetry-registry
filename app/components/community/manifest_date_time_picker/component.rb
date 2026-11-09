@@ -50,6 +50,7 @@ module Community
       AGENT_RULES = [
         "available_dates: is a list of Dates (or ISO date strings); only those days can be picked.",
         "available_time_slots: is a list of strings such as \"11:30am\", offered for every available date.",
+        "now: (a Time or ISO 8601 string) fixes today and the zones' clock times; without it they follow the clock.",
         "Next only dispatches community--manifest-date-time-picker:next with { date, time, timezone }; the host page books the slot."
       ].freeze
 
@@ -63,6 +64,7 @@ module Community
             value :time, from: :time_value
             value :offset, from: :week_offset
             value :zone, from: :zone_value
+            value :now, from: :now_value, if: :fixed_now?
             action :pick_zone, on: "poetry:command:select"
           end
         end
@@ -126,6 +128,8 @@ module Community
       option :selected_date, ActiveModel::Type::Value.new, doc: "The day picked on first render: a Date or ISO date string."
       option :selected_time, :string, doc: "The slot picked on first render; needs selected_date."
       option :month, ActiveModel::Type::Value.new, doc: "The month shown first (any day in it); the selected date's month, or this month."
+      option :now, ActiveModel::Type::Value.new,
+             doc: "The moment the picker treats as now (a Time or ISO 8601 string): today's dot and the zones' clock times; the clock otherwise."
 
       validates :week_starts_on, inclusion: { in: WEEK_STARTS.keys }
 
@@ -160,7 +164,7 @@ module Community
       def time_value = picked_time.to_s
       def has_date = picked_date.present?
 
-      def shown_month = @shown_month ||= (to_date(month) || picked_date || Date.current).beginning_of_month
+      def shown_month = @shown_month ||= (to_date(month) || picked_date || today).beginning_of_month
       def month_value = shown_month.strftime("%Y-%m")
       def month_label = shown_month.strftime("%B %Y")
 
@@ -178,7 +182,18 @@ module Community
         available.include?(date) ? "available" : "unavailable"
       end
 
-      def today?(date) = date == Date.current
+      def today?(date) = date == today
+
+      def reference_time
+        @reference_time ||= if now.blank? then Time.current
+        elsif now.respond_to?(:in_time_zone) && !now.is_a?(String) then now.in_time_zone
+        else Time.zone.parse(now.to_s) || Time.current
+        end
+      end
+
+      def today = fixed_now? ? reference_time.to_date : Date.current
+      def fixed_now? = now.present?
+      def now_value = (reference_time.to_f * 1000).to_i
 
       def date_header = picked_date ? picked_date.strftime("%A, %B %-d") : ""
 
@@ -187,7 +202,7 @@ module Community
       def zone_label = "#{zone[:name]} (#{time_in(zone[:iana])})"
 
       def time_in(iana)
-        Time.current.in_time_zone(iana).strftime("%-l:%M %P")
+        reference_time.in_time_zone(iana).strftime("%-l:%M %P")
       rescue ArgumentError, TZInfo::InvalidTimezoneIdentifier
         ""
       end

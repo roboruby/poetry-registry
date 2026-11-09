@@ -12,7 +12,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "87d392d2df1f",
+    "version": "6bbf09a7a66b",
     "javascript": "stimulus",
     "source": {
       "registry": "@manifest",
@@ -27,7 +27,7 @@
       "width": 1344,
       "height": 2152
     },
-    "demo": "<%\n  first_month = Date.current.beginning_of_month\n  openings = [first_month, first_month.next_month].flat_map do |month|\n    (1..28).step(2).map { month + _1 - 1 }.reject { _1.saturday? || _1.sunday? }\n  end\n  slots = %w[9:00am 10:00am 11:30am 1:00pm 2:30pm 4:00pm]\n  picked = openings.find { _1 >= Date.current } || openings.last\n%>\n<div class=\"flex w-full min-w-0 flex-col items-stretch gap-8\">\n  <%= manifest_date_time_picker(title: \"Select a Date & Time\", available_dates: openings,\n        available_time_slots: slots, timezone: \"Eastern Time - US & Canada\") %>\n  <%= manifest_date_time_picker(title: \"Book a demo call\", available_dates: openings, available_time_slots: slots,\n        timezone: \"Paris, Berlin, Amsterdam\", week_starts_on: :monday,\n        selected_date: picked, selected_time: \"11:30am\") %>\n</div>",
+    "demo": "<%\n  # A fixed now and fixed months, so the demo's text is the same on every render.\n  now = Time.utc(2026, 11, 10, 15, 30)\n  first_month = Date.new(2026, 11, 1)\n  openings = [first_month, first_month.next_month].flat_map do |month|\n    (1..28).step(2).map { month + _1 - 1 }.reject { _1.saturday? || _1.sunday? }\n  end\n  slots = %w[9:00am 10:00am 11:30am 1:00pm 2:30pm 4:00pm]\n  picked = openings.find { _1 >= now.to_date } || openings.last\n%>\n<div class=\"flex w-full min-w-0 flex-col items-stretch gap-8\">\n  <%= manifest_date_time_picker(title: \"Select a Date & Time\", available_dates: openings,\n        available_time_slots: slots, timezone: \"Eastern Time - US & Canada\", now:) %>\n  <%= manifest_date_time_picker(title: \"Book a demo call\", available_dates: openings, available_time_slots: slots,\n        timezone: \"Paris, Berlin, Amsterdam\", week_starts_on: :monday,\n        selected_date: picked, selected_time: \"11:30am\", now:) %>\n</div>",
     "component": {
       "helper": "manifest_date_time_picker",
       "options": [
@@ -47,6 +47,11 @@
           "name": "month",
           "type": null,
           "description": "The month shown first (any day in it); the selected date's month, or this month."
+        },
+        {
+          "name": "now",
+          "type": null,
+          "description": "The moment the picker treats as now (a Time or ISO 8601 string): today's dot and the zones' clock times; the clock otherwise."
         },
         {
           "name": "selected_date",
@@ -97,6 +102,7 @@
       "agent_rules": [
         "available_dates: is a list of Dates (or ISO date strings); only those days can be picked.",
         "available_time_slots: is a list of strings such as \"11:30am\", offered for every available date.",
+        "now: (a Time or ISO 8601 string) fixes today and the zones' clock times; without it they follow the clock.",
         "Next only dispatches community--manifest-date-time-picker:next with { date, time, timezone }; the host page books the slot."
       ]
     }

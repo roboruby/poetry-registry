@@ -4,7 +4,8 @@
 // shows Next beside it, and Next dispatches
 // community--manifest-date-time-picker:next with { date, time, timezone }.
 // Picking a zone in the popover's command list relabels the trigger and
-// closes the popover. The server renders the first state; this only moves it.
+// closes the popover. A now value from the server fixes today and the
+// zones' clock times. The server renders the first state; this only moves it.
 //
 // Adapted from manifest's date-time-picker (MIT, Copyright (c) 2026 MNFST,
 // Inc), https://github.com/mnfst/manifest.
@@ -19,9 +20,9 @@ const parse = (value) => {
   const [y, m, d] = value.split("-").map(Number)
   return new Date(y, m - 1, d || 1)
 }
-const timeIn = (zone) => {
+const timeIn = (zone, at) => {
   try {
-    return new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date()).toLowerCase()
+    return new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit", hour12: true }).format(at).toLowerCase()
   } catch {
     return ""
   }
@@ -29,14 +30,14 @@ const timeIn = (zone) => {
 
 export default class extends Controller {
   static targets = ["monthLabel", "day", "zoneLabel", "dateHeader", "slot", "proceed"]
-  static values = { month: String, available: Array, selected: String, time: String, offset: Number, zone: String }
+  static values = { month: String, available: Array, selected: String, time: String, offset: Number, zone: String, now: Number }
   static events = ["next"]
 
   #month = null
   #reapply = () => queueMicrotask(() => this.#reflect())
 
   connect() {
-    this.#month = parse(this.monthValue || iso(new Date()))
+    this.#month = parse(this.monthValue || iso(this.#now()))
     this.#refreshTimes()
     this.element.addEventListener("turbo:morph-element", this.#reapply)
   }
@@ -85,7 +86,7 @@ export default class extends Controller {
     const name = event.detail.label || item.querySelector("[data-slot=command-item-text]")?.textContent?.trim()
     const list = item.closest("[data-slot=command]") ?? item.parentElement
     list?.querySelectorAll("[data-slot=command-item]").forEach((other) => other.toggleAttribute("data-current", other === item))
-    if (this.hasZoneLabelTarget) this.zoneLabelTarget.textContent = `${name} (${timeIn(this.zoneValue)})`
+    if (this.hasZoneLabelTarget) this.zoneLabelTarget.textContent = `${name} (${timeIn(this.zoneValue, this.#now())})`
     const input = list?.querySelector("[data-slot=command-input]")
     if (input && input.value) {
       input.value = ""
@@ -99,7 +100,7 @@ export default class extends Controller {
     const month = this.#month.getMonth()
     const leading = (new Date(year, month, 1).getDay() - this.offsetValue + 7) % 7
     const used = Math.ceil((leading + new Date(year, month + 1, 0).getDate()) / 7) * 7
-    const today = iso(new Date())
+    const today = iso(this.#now())
     const available = new Set(this.availableValue)
 
     if (this.hasMonthLabelTarget) this.monthLabelTarget.textContent = `${MONTHS[month]} ${year}`
@@ -132,13 +133,18 @@ export default class extends Controller {
   #refreshTimes() {
     this.element.querySelectorAll("[data-slot=command-item][data-iana]").forEach((item) => {
       const shortcut = item.querySelector("[data-slot=command-shortcut]")
-      if (shortcut) shortcut.textContent = timeIn(item.dataset.iana)
+      if (shortcut) shortcut.textContent = timeIn(item.dataset.iana, this.#now())
     })
     if (this.hasZoneLabelTarget) {
       const current = this.element.querySelector("[data-slot=command-item][data-current]")
       const name = current?.querySelector("[data-slot=command-item-text]")?.textContent?.trim()
-      if (name) this.zoneLabelTarget.textContent = `${name} (${timeIn(this.zoneValue)})`
+      if (name) this.zoneLabelTarget.textContent = `${name} (${timeIn(this.zoneValue, this.#now())})`
     }
+  }
+
+  // The host's fixed now (epoch ms) when it passes one, else the clock.
+  #now() {
+    return this.hasNowValue && this.nowValue ? new Date(this.nowValue) : new Date()
   }
 
   #popover() {

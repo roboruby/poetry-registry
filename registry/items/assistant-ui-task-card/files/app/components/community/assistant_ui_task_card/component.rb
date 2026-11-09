@@ -40,7 +40,7 @@ module Community
       AGENT_RULES = [
         "part: is one task (a tool-call part with messages:); parts: is a group of them. Pass one or the other.",
         "status is \"running\", \"requires-action\", \"complete\" or \"error\" (reason: \"cancelled\", error: the message); " \
-        "timing: is {started_at:, completed_at:} in epoch ms and ticks while the task runs or waits.",
+        "timing: is {started_at:, completed_at:} in epoch ms and ticks while the task runs or waits, unless now: (epoch ms) fixes the time it is measured against.",
         "A pending approval posts to approval_url: as approval[tool_call_id], approval[id] and approval[option_id] " \
         "or approval[approved]; can_answer: false (the thread cannot answer tool calls) leaves only the prompt."
       ].freeze
@@ -70,6 +70,8 @@ module Community
       option :answer_url, :string, doc: "Where a nested tool fallback's answers post; defaults to approval_url:."
       option :can_answer, :boolean, default: true,
              doc: "The thread can answer tool calls (the original's answerToolCall capability); false shows only the prompt."
+      option :now, :integer,
+             doc: "The time to measure a running task's elapsed time against, in epoch ms; set, the clock renders that text and does not tick (defaults to the clock)."
 
       part "assistant-ui-task-card", "The root: one task (\"part_<id>\" with data-status) or a group",
            states: { "data-status" => { condition: "a single task's status", values: %w[running requires-action complete error] } }
@@ -131,7 +133,7 @@ module Community
       end
 
       def lane(lane_part)
-        render self.class.new(part: lane_part, approval_url:, answer_url:, can_answer:)
+        render self.class.new(part: lane_part, approval_url:, answer_url:, can_answer:, now:)
       end
 
       # -- one task
@@ -149,7 +151,9 @@ module Community
         return if ms.nil?
 
         timing = task[:timing].to_h.with_indifferent_access
-        if clock_running? && timing[:completed_at].nil?
+        if clock_running? && timing[:completed_at].nil? && now
+          TASK.format_elapsed(TASK.elapsed_ms(timing, running: true, now:))
+        elsif clock_running? && timing[:completed_at].nil?
           render(Community::AssistantUiElementsTask::Component.new(timing: timing, running: true, class: "text-[11px]"))
         else
           TASK.format_elapsed(ms)
@@ -179,7 +183,7 @@ module Community
           render Community::AssistantUiMarkdownText::Component.new(part: nested)
         when "tool-call"
           if nested.key?(:messages)
-            render self.class.new(part: nested, approval_url:, answer_url:, can_answer:)
+            render self.class.new(part: nested, approval_url:, answer_url:, can_answer:, now:)
           else
             render Community::AssistantUiToolFallback::Component.new(part: nested, approval_url:, answer_url:)
           end

@@ -38,6 +38,7 @@ module Community
         "tasks: is the thread's task list in order: { id:, message_id:, tool_name:, args:, status:, reason:, is_error:, timing: { started_at:, completed_at: }, depth: }.",
         "status is running, requires-action, complete or error; timing is epoch milliseconds.",
         "tray: false renders nothing unless a task runs or waits; tray: true renders nothing only when there are no tasks.",
+        "now: (epoch ms) fixes the time running clocks measure against; they then do not tick.",
         "The pill is assistant_ui_elements_agent_status; the clocks are assistant_ui_elements_task."
       ].freeze
 
@@ -62,6 +63,8 @@ module Community
 
       option :tasks, ActiveModel::Type::Value.new, default: [], doc: "The thread's tasks, in order."
       option :tray, :boolean, default: false, doc: "true opens a popover listing every task (the original's TaskTray)."
+      option :now, :integer,
+             doc: "The time running clocks measure against, in epoch ms; set, they show that text and do not tick (defaults to the clock)."
 
       part "assistant-ui-agent-status", "The root of either variant"
       part "assistant-ui-agent-status-tray", "The task list in the popover"
@@ -144,6 +147,9 @@ module Community
       end
 
       def clock(timing:, running:, **options)
+        # A fixed now stands for the end of a running task, so the merged
+        # clock draws that elapsed time and does not tick.
+        timing = timing.to_h.symbolize_keys.merge(completed_at: now) if now && running && timing.to_h.symbolize_keys[:completed_at].nil?
         render Community::AssistantUiElementsTask::Component.new(timing:, running:, **options)
       end
 

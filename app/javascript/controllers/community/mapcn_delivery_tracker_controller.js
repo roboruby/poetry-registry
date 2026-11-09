@@ -1,4 +1,5 @@
-// The delivery tracker's live part: fetches the road route from routeUrl
+// The delivery tracker's live part: takes the road route from the route
+// value ({ coordinates, duration, distance }) or fetches it from routeUrl
 // (OSRM's JSON with GeoJSON geometry), draws it on the mapcn map as the road
 // still ahead with the stretch already covered on top, pins the store, the
 // door and the courier (at progress along the route), and fills in the
@@ -65,7 +66,7 @@ function line(coordinates) {
 
 export default class extends Controller {
   static targets = ["courier", "pickup", "dropoff", "eta", "duration", "distance"]
-  static values = { routeUrl: String, progress: Number, pickup: Array, dropoff: Array }
+  static values = { route: Object, routeUrl: String, progress: Number, pickup: Array, dropoff: Array }
 
   connect() {
     this.markers = []
@@ -84,7 +85,8 @@ export default class extends Controller {
         this.map = map
         this.maplibregl = maplibregl
         this.#placeMarkers()
-        this.#fetchRoute(connection)
+        if (this.#givenRoute()) this.#useRoute(this.#givenRoute())
+        else this.#fetchRoute(connection)
       })
       .catch(() => {})
   }
@@ -97,7 +99,20 @@ export default class extends Controller {
     this.markers = []
   }
 
-  async #fetchRoute(connection) {
+// A route the server passed in, when it has one with coordinates.
+#givenRoute() {
+  const route = this.hasRouteValue ? this.routeValue : null
+  return Array.isArray(route?.coordinates) && route.coordinates.length > 1 ? route : null
+}
+
+#useRoute(route) {
+  this.route = { coordinates: route.coordinates, duration: route.duration, distance: route.distance }
+  this.#drawLines()
+  this.#placeCourier()
+  this.mapRoot.setAttribute("data-community--mapcn-map-loading-value", "false")
+}
+
+async #fetchRoute(connection) {
     try {
       const response = await fetch(this.routeUrlValue)
       const data = await response.json()

@@ -1,11 +1,15 @@
 <%# poetry:block title="Delivery tracker" description="Live order tracking: the order's items and total, pickup time and remaining travel, and a map with the road route, the stretch already covered, the courier and an ETA." keywords="delivery, tracking, order, courier, route, map, eta" %>
 <%# Adapted from mapcn's delivery-tracker (MIT, Copyright (c) 2025 Anmoldeep Singh),
     https://github.com/anmolsaini16/mapcn. Built on mapcn-map.
-    Replace the sample order below with your own. The route comes from
-    route_url (OSRM's public demo server by default; any service answering
-    OSRM's JSON with GeoJSON geometry will do), fetched in the browser by
-    community--mapcn-delivery-tracker, which draws it, cuts it at progress,
-    places the courier there and fills the remaining time and distance. %>
+    Replace the sample order below with your own. The route is route (the
+    road's coordinates with its duration in seconds and distance in metres,
+    here one OSRM answer recorded for the sample stops), or, with route set
+    to nil, it comes from route_url (OSRM's public demo server by default;
+    any service answering OSRM's JSON with GeoJSON geometry will do),
+    fetched in the browser. community--mapcn-delivery-tracker draws it,
+    cuts it at progress, places the courier there and, for a fetched route,
+    fills the remaining time and distance (the server writes them for a
+    given one). %>
 <%
   meals = [
     { name: "Spicy Tofu Grain Bowl", price: "$44.00", quantity: 1 },
@@ -15,6 +19,33 @@
   pickup = [ -73.9445, 40.6885 ]   # [lng, lat]
   dropoff = [ -73.959, 40.685 ]
   progress = 0.45                  # share of the route already covered
+  # The road route between the stops (OSRM, recorded 2026-11-09). Set it to
+  # nil to fetch the route from route_url in the browser instead.
+  route = {
+    duration: 201.5, distance: 1591.2,
+    coordinates: [ [ -73.944484, 40.688419 ], [ -73.944828, 40.68838 ], [ -73.944911, 40.68837 ], [ -73.945007, 40.688359 ],
+                   [ -73.947662, 40.688054 ], [ -73.947748, 40.688044 ], [ -73.947844, 40.688033 ], [ -73.9489, 40.687911 ],
+                   [ -73.949063, 40.687893 ], [ -73.94959, 40.687838 ], [ -73.950932, 40.687679 ], [ -73.951028, 40.687667 ],
+                   [ -73.951136, 40.687655 ], [ -73.954583, 40.687256 ], [ -73.954684, 40.687245 ], [ -73.954796, 40.687232 ],
+                   [ -73.956748, 40.687007 ], [ -73.956841, 40.686996 ], [ -73.956828, 40.686931 ], [ -73.956714, 40.686342 ],
+                   [ -73.956699, 40.686263 ], [ -73.956686, 40.686199 ], [ -73.956566, 40.685608 ], [ -73.95655, 40.68553 ],
+                   [ -73.956538, 40.685468 ], [ -73.956418, 40.684872 ], [ -73.956403, 40.684801 ], [ -73.956507, 40.684789 ],
+                   [ -73.959046, 40.684497 ], [ -73.959132, 40.684487 ], [ -73.959228, 40.684974 ] ]
+  }
+  # The remaining time and distance, formatted as the controller formats a fetched route's.
+  left = 1 - progress
+  remaining_duration = if route
+    minutes = (route[:duration] * left / 60).round
+    minutes < 60 ? "#{minutes} min" : "#{minutes / 60}h #{minutes % 60}m"
+  else
+    "--"
+  end
+  remaining_distance = if route
+    meters = route[:distance] * left
+    meters < 1000 ? "#{meters.round} m" : format("%.1f km", meters / 1000)
+  else
+    "--"
+  end
   route_url = "https://router.project-osrm.org/route/v1/driving/#{pickup.join(",")};#{dropoff.join(",")}?overview=full&geometries=geojson"
   bounds = [ pickup.zip(dropoff).map(&:min), pickup.zip(dropoff).map(&:max) ]
   center = pickup.zip(dropoff).map(&:sum).map { _1 / 2 }
@@ -22,6 +53,7 @@
 <%= tag.div class: "mx-auto grid w-full min-w-0 max-w-[1200px] rounded-xl border bg-sidebar md:grid-cols-[1.05fr_1fr]",
       data: { controller: "community--mapcn-delivery-tracker",
               "community--mapcn-delivery-tracker-route-url-value": route_url,
+              "community--mapcn-delivery-tracker-route-value": (route.to_json if route),
               "community--mapcn-delivery-tracker-progress-value": progress,
               "community--mapcn-delivery-tracker-pickup-value": pickup.to_json,
               "community--mapcn-delivery-tracker-dropoff-value": dropoff.to_json } do %>
@@ -59,8 +91,8 @@
       <%= poetry_card(content_class: "space-y-2") do %>
         <p class="text-sm text-muted-foreground">Remaining travel</p>
         <p class="flex items-baseline gap-1.5 text-sm font-medium">
-          <%= tag.span "--", data: { "community--mapcn-delivery-tracker-target": "duration" } %>
-          <%= tag.span "--", class: "font-normal text-muted-foreground", data: { "community--mapcn-delivery-tracker-target": "distance" } %>
+          <%= tag.span remaining_duration, data: { "community--mapcn-delivery-tracker-target": "duration" } %>
+          <%= tag.span remaining_distance, class: "font-normal text-muted-foreground", data: { "community--mapcn-delivery-tracker-target": "distance" } %>
         </p>
       <% end %>
     </div>
@@ -84,7 +116,7 @@
         <div class="relative grid size-9 place-items-center rounded-full bg-chart-2 shadow-md">
           <%= poetry_icon(name: :truck, class: "size-4 text-background") %>
           <div class="absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md">
-            <%= tag.span "--", data: { "community--mapcn-delivery-tracker-target": "eta" } %> away
+            <%= tag.span remaining_duration, data: { "community--mapcn-delivery-tracker-target": "eta" } %> away
             <span class="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b bg-popover"></span>
           </div>
         </div>
