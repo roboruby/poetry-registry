@@ -1,0 +1,119 @@
+{
+  "name": "assistant-ui-elements-read-aloud",
+  "type": "registry:component",
+  "title": "Read aloud",
+  "description": "A paragraph read aloud, with spoken words dimmed, the current word highlighted, play/pause, progress, time and playback speed.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "da37aec1551d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-read-aloud",
+      "url": "https://r.assistant-ui.com/elements-read-aloud.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-read-aloud.webp",
+      "width": 1344,
+      "height": 1031
+    },
+    "demo": "<% words = \"The quarterly numbers came in above plan, driven mostly by the new self serve tier and lower churn in the second month.\".split %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_read_aloud(words: words, spoken_index: 7, playing: true, rate: 1.25, elapsed: \"0:04\", duration: \"0:11\", toggle_url: \"/read_aloud/m1/toggle\", rate_url: \"/read_aloud/m1/rate\", id: \"read_aloud_m1\") %>\n  <%= assistant_ui_elements_read_aloud(words: words, spoken_index: 0, playing: false, rate: 1, elapsed: \"0:00\", duration: \"0:11\", toggle_url: \"/read_aloud/m2/toggle\", rate_url: \"/read_aloud/m2/rate\", id: \"read_aloud_m2\") %>\n  <%= assistant_ui_elements_read_aloud(words: words, spoken_index: 21, playing: false, rate: 2, elapsed: \"0:11\", duration: \"0:11\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_read_aloud",
+      "options": [
+        {
+          "name": "duration",
+          "type": "string",
+          "default": "0:00",
+          "description": "Total time label."
+        },
+        {
+          "name": "elapsed",
+          "type": "string",
+          "default": "0:00",
+          "description": "Elapsed time label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id the host re-renders the card by."
+        },
+        {
+          "name": "playing",
+          "type": "boolean",
+          "default": false,
+          "description": "Whether speech is playing."
+        },
+        {
+          "name": "rate",
+          "type": null,
+          "default": 1,
+          "description": "Playback speed, shown as e.g. 1.25×."
+        },
+        {
+          "name": "rate_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for the speed button; absent renders a plain button."
+        },
+        {
+          "name": "spoken_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The current word's position; earlier words are spoken."
+        },
+        {
+          "name": "toggle_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for play/pause (playing=true|false); absent renders a plain button."
+        },
+        {
+          "name": "words",
+          "type": null,
+          "default": [],
+          "description": "The words, in order."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "words: is an array of strings; spoken_index: is the current word (words before it are spoken, past the end means all spoken).",
+        "toggle_url:/rate_url: absent render the same buttons with no form. Re-render the card by id: as speech advances."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_read_aloud/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_read_aloud/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_read_aloud/component.rb",
+      "target": "app/components/community/assistant_ui_elements_read_aloud/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_read_aloud/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_read_aloud/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_read_aloud/style.rb",
+      "target": "app/components/community/assistant_ui_elements_read_aloud/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_read_aloud_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_read_aloud_controller.js"
+    }
+  ],
+  "docs": "Pass words: (array of strings), spoken_index:, playing:, rate:, elapsed: and duration: (labels). toggle_url: makes play/pause a POST form sending playing=true|false, and rate_url: makes the speed button a POST form (the server picks the next rate); without them the buttons render with no form. Pass id: so the host can re-render the card as speech advances. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_read_aloud_controller.js that flips play/pause at once; poetry:add adds it to config/controllers_manifest.json."
+}

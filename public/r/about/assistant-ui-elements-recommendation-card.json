@@ -1,0 +1,102 @@
+{
+  "name": "assistant-ui-elements-recommendation-card",
+  "type": "registry:component",
+  "title": "Recommendation card",
+  "description": "A card with a question, a recommended answer, a confidence meter and Alternatives and Accept buttons, or a receipt chip once accepted.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "203674f9bb32",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-recommendation-card",
+      "url": "https://r.assistant-ui.com/elements-recommendation-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-recommendation-card.webp",
+      "width": 1344,
+      "height": 1106
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_recommendation_card(id: \"recommendation_r1\", question: \"Which plan fits a five person team?\",\n        confidence_label: \"high confidence\", accepted_label: \"Switched to Team\",\n        accept_url: \"/recommendations/r1/accept\", alternatives_url: \"/recommendations/r1/alternatives\", class: \"w-full min-w-0\") do %>Team plan. You get shared projects and SSO, and at five seats it costs less than five Pro seats.<% end %>\n  <%= assistant_ui_elements_recommendation_card(id: \"recommendation_r2\", state: \"accepted\", question: \"Which plan fits a five person team?\",\n        confidence_label: \"high confidence\", accepted_label: \"Switched to Team\", class: \"w-full min-w-0\") do %>Team plan. You get shared projects and SSO, and at five seats it costs less than five Pro seats.<% end %>\n  <%= assistant_ui_elements_recommendation_card(question: \"Should the import run tonight?\", confidence_label: \"medium confidence\",\n        accepted_label: \"Scheduled for 1:00\", class: \"w-full min-w-0\") do %>Yes. Traffic is lowest between 1 and 4 am and the last backup finished an hour ago.<% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_recommendation_card",
+      "options": [
+        {
+          "name": "accept_url",
+          "type": "string",
+          "description": "Where Accept posts."
+        },
+        {
+          "name": "accepted_label",
+          "type": "string",
+          "required": true,
+          "description": "Receipt text once accepted."
+        },
+        {
+          "name": "alternatives_url",
+          "type": "string",
+          "description": "Where Alternatives posts."
+        },
+        {
+          "name": "confidence_label",
+          "type": "string",
+          "required": true,
+          "description": "Text beside the confidence bars."
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": true,
+          "description": "The question."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "variants": [
+            "idle",
+            "accepted"
+          ],
+          "default": "idle",
+          "description": "idle or accepted."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "state: is idle or accepted; the server sets it and replaces the card by its id: when it changes.",
+        "accept_url: and alternatives_url: each draw a POST form; without one the button is inert."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_recommendation_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_recommendation_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_recommendation_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_recommendation_card/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_recommendation_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_recommendation_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_recommendation_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_recommendation_card/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_recommendation_card_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_recommendation_card_controller.js"
+    }
+  ],
+  "docs": "Pass question:, confidence_label: and accepted_label:, with the recommendation's text as the block. state: is \"idle\" or \"accepted\". accept_url: and alternatives_url: each draw a POST form around their button; without one the button is inert. Pass id: so a Turbo Stream can replace the card; a small controller then moves focus from the vanished buttons to the receipt."
+}

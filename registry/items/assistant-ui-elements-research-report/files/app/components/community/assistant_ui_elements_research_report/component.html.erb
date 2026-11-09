@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes(id: id)) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-research-report-header" }) do %>
+    <%= element_tag(:span, title, class: css(:title), data: { slot: "assistant-ui-elements-research-report-title" }) %>
+    <%= element_tag(:span, summary, class: class_names(mono, css(:summary)), data: { slot: "assistant-ui-elements-research-report-summary" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:list), data: { slot: "assistant-ui-elements-research-report-sections" }) do %>
+    <% items.each do |section| %>
+      <%= element_tag(:div, id: section_id(section), class: css(:section), data: { slot: "assistant-ui-elements-research-report-section", state: section[:state].to_s }) do %>
+        <%= element_tag(:div, class: css(:row)) do %>
+          <%= element_tag(:span, class: css(:marker), data: { slot: "assistant-ui-elements-research-report-marker" }) do %>
+            <% case section[:state].to_s %>
+            <% when "done" %>
+              <%= render(Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), "aria-hidden": "true")) %>
+            <% when "writing" %>
+              <%= render(Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: class_names(css(:spinner), live), "aria-hidden": "true")) %>
+            <% else %>
+              <%= content_tag(:span, "", aria: { hidden: true }, class: css(:dot)) %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:span, section[:heading], class: heading_class(section), data: { slot: "assistant-ui-elements-research-report-heading" }) %>
+          <% if section[:sources].to_i > 0 %>
+            <%= element_tag(:span, "#{section[:sources]} src", class: class_names(mono, css(:sources)), data: { slot: "assistant-ui-elements-research-report-sources" }) %>
+          <% end %>
+        <% end %>
+        <% if section[:preview].present? %>
+          <%= element_tag(:p, section[:preview], class: css(:preview), data: { slot: "assistant-ui-elements-research-report-preview" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

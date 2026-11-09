@@ -1,0 +1,103 @@
+{
+  "name": "assistant-ui-elements-reasoning-panel",
+  "type": "registry:component",
+  "title": "Reasoning Panel",
+  "description": "A collapsible trace that streams reasoning steps along a timeline, then settles into a summary.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3166bcec84b6",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-reasoning-panel",
+      "url": "https://r.assistant-ui.com/elements-reasoning-panel.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-reasoning-panel.webp",
+      "width": 1344,
+      "height": 1129
+    },
+    "demo": "<%\n  steps = [\n    { title: \"Reading the error\", body: \"The stack trace points at the session store, not the controller.\" },\n    { title: \"Checking the config\", body: \"Redis is set as the cache store but the session store still uses cookies.\" },\n    { title: \"Forming a fix\", body: \"Move sessions to the cache store and set an expiry so old keys are cleared.\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_reasoning_panel(steps: steps, visible_steps: 2, streaming: true, open: true, resting_label: \"Thought for 12s\", elapsed: \"8s\", id: \"reasoning_1\") %>\n  <%= assistant_ui_elements_reasoning_panel(steps: steps, visible_steps: 3, streaming: false, open: true, resting_label: \"Thought for 12s\") %>\n  <%= assistant_ui_elements_reasoning_panel(steps: steps, visible_steps: 3, streaming: false, open: false, resting_label: \"Thought for 12s\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_reasoning_panel",
+      "options": [
+        {
+          "name": "elapsed",
+          "type": "string",
+          "description": "Elapsed time shown beside \"Thinking\" while streaming."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root DOM id, for a Turbo Stream to target."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The panel starts open."
+        },
+        {
+          "name": "resting_label",
+          "type": "string",
+          "default": "",
+          "description": "The label once streaming ends, e.g. \"Thought for 12s\"."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": [],
+          "description": "The reasoning steps, hashes {title:, body:}."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "The reasoning is still arriving."
+        },
+        {
+          "name": "visible_steps",
+          "type": "integer",
+          "default": 0,
+          "description": "How many of the steps show."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is [{title:, body:}] (symbol or string keys); visible_steps: how many show. Re-render the panel by its id as visible_steps grows.",
+        "streaming: true shimmers \"Thinking\" and pulses the last visible step; false shows resting_label:.",
+        "open: is the starting state only; the browser toggles it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning_panel/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_reasoning_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning_panel/component.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning_panel/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_reasoning_panel/style.rb",
+      "target": "app/components/community/assistant_ui_elements_reasoning_panel/style.rb"
+    }
+  ],
+  "docs": "Pass steps: (hashes {title:, body:}), visible_steps: (how many show), streaming:, open: (the starting state; the browser toggles it), resting_label: (\"Thought for 12s\"), elapsed: (shown beside the shimmering \"Thinking\" while streaming) and id: so the host can re-render the panel with a Turbo Stream as visible_steps grows and streaming flips to false. The last visible step pulses while streaming. No controller of its own."
+}

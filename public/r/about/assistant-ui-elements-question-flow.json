@@ -1,0 +1,98 @@
+{
+  "name": "assistant-ui-elements-question-flow",
+  "type": "registry:component",
+  "title": "Question flow",
+  "description": "A short run of questions the agent asks one at a time, each an option list, with a counter, progress and Back, that turns into a receipt of the answers.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-option-list"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e224e295a1ce",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-question-flow",
+      "url": "https://r.assistant-ui.com/elements-question-flow.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-question-flow.webp",
+      "width": 1344,
+      "height": 2453
+    },
+    "demo": "<%\n  steps = [\n    { id: \"stack\", question: \"Which database should the new service use?\", description: \"Pick the one you want me to set up.\",\n      options: [\n        { id: \"postgres\", label: \"PostgreSQL\", description: \"Relational, strong consistency\" },\n        { id: \"sqlite\", label: \"SQLite\", description: \"One file, no server\" },\n        { id: \"dynamo\", label: \"DynamoDB\", description: \"Managed key-value\", disabled: true }\n      ] },\n    { id: \"extras\", question: \"What should I add while I am there?\", description: \"Pick up to two.\",\n      selection_mode: \"multiple\", min_selections: 1, max_selections: 2,\n      options: [ { id: \"tests\", label: \"Tests\" }, { id: \"ci\", label: \"A CI workflow\" }, { id: \"docs\", label: \"README section\" } ] },\n    { id: \"deploy\", question: \"Deploy when it is done?\",\n      options: [ { id: \"yes\", label: \"Yes, to staging\" }, { id: \"no\", label: \"No, leave it for me\" } ] }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_question_flow(id: \"flow_1\", steps: steps, complete_url: \"/questions/flow1/answers\", complete_label: \"Start\") %>\n  <%= assistant_ui_elements_question_flow(id: \"flow_2\", steps: steps, default_value: { \"stack\" => [ \"sqlite\" ], \"extras\" => [ \"tests\", \"ci\" ] },\n                                          error: \"I could not start the job. Try again.\", complete_url: \"/questions/flow1/answers\") %>\n  <%= assistant_ui_elements_question_flow(steps: steps, choice: { \"stack\" => [ \"postgres\" ], \"extras\" => [ \"tests\", \"docs\" ], \"deploy\" => [ \"no\" ] }) %>\n  <%= assistant_ui_elements_question_flow(steps: steps.first(2)) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_question_flow",
+      "options": [
+        {
+          "name": "choice",
+          "type": null,
+          "description": "The committed answers, {step_id => [ids]}; renders the receipt."
+        },
+        {
+          "name": "complete_label",
+          "type": "string",
+          "default": "Submit",
+          "description": "The last step's confirm label (the others read Next)."
+        },
+        {
+          "name": "complete_url",
+          "type": "string",
+          "description": "Where the last step posts answers[<step_id>][]; without it the flow only displays."
+        },
+        {
+          "name": "default_value",
+          "type": null,
+          "default": {},
+          "description": "Answers selected at the start, {step_id => [ids]}."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "description": "Why the answers were rejected; reopens the flow on its last step with the message."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": [],
+          "description": "The questions, in order."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is [{id:, question:, description:, options: [{id:, label:, description:, disabled:}], selection_mode:, min_selections:, max_selections:}]; ids are compared as strings.",
+        "choice: ({step_id => [ids]}) renders the receipt; complete_url: renders the open flow; neither displays every step.",
+        "The last step posts answers[<step_id>][] for every step to complete_url (the last list's own ids[] rides along); answer with a Turbo Stream replacing the flow by its id: with choice: on success or error: and default_value: on a rejection."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_question_flow/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_question_flow/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_question_flow/component.rb",
+      "target": "app/components/community/assistant_ui_elements_question_flow/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_question_flow/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_question_flow/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_question_flow/style.rb",
+      "target": "app/components/community/assistant_ui_elements_question_flow/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_question_flow_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_question_flow_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_question_flow(steps: [{id:, question:, description:, options: [{id:, label:, description:, disabled:}], selection_mode: \"single\" | \"multiple\", min_selections:, max_selections:}], default_value: {step_id => [ids]}, complete_url:, complete_label: \"Submit\", choice: {step_id => [ids]}, error:, id:). With choice: it renders the receipt of each answered question (focusable, no input); with complete_url: the open flow, one step at a time, each step an assistant_ui_elements_option_list; with neither, every question and its options. Next and Back step in the browser; the last step posts ONE request to complete_url carrying every step's answer as answers[<step_id>][] (the last list's own ids[] rides along; ignore it). Answer with a Turbo Stream that replaces the flow by its id: with choice: on success, or with error: and default_value: when the answers were rejected (it reopens on the last step with the answers kept and the message). The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_question_flow_controller.js (community--assistant-ui-elements-question-flow) steps, keeps each answer, moves focus into each step, and moves focus to the receipt."
+}

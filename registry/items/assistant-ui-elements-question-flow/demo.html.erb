@@ -1,0 +1,22 @@
+<%
+  steps = [
+    { id: "stack", question: "Which database should the new service use?", description: "Pick the one you want me to set up.",
+      options: [
+        { id: "postgres", label: "PostgreSQL", description: "Relational, strong consistency" },
+        { id: "sqlite", label: "SQLite", description: "One file, no server" },
+        { id: "dynamo", label: "DynamoDB", description: "Managed key-value", disabled: true }
+      ] },
+    { id: "extras", question: "What should I add while I am there?", description: "Pick up to two.",
+      selection_mode: "multiple", min_selections: 1, max_selections: 2,
+      options: [ { id: "tests", label: "Tests" }, { id: "ci", label: "A CI workflow" }, { id: "docs", label: "README section" } ] },
+    { id: "deploy", question: "Deploy when it is done?",
+      options: [ { id: "yes", label: "Yes, to staging" }, { id: "no", label: "No, leave it for me" } ] }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-6">
+  <%= assistant_ui_elements_question_flow(id: "flow_1", steps: steps, complete_url: "/questions/flow1/answers", complete_label: "Start") %>
+  <%= assistant_ui_elements_question_flow(id: "flow_2", steps: steps, default_value: { "stack" => [ "sqlite" ], "extras" => [ "tests", "ci" ] },
+                                          error: "I could not start the job. Try again.", complete_url: "/questions/flow1/answers") %>
+  <%= assistant_ui_elements_question_flow(steps: steps, choice: { "stack" => [ "postgres" ], "extras" => [ "tests", "docs" ], "deploy" => [ "no" ] }) %>
+  <%= assistant_ui_elements_question_flow(steps: steps.first(2)) %>
+</div>

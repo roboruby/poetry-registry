@@ -1,0 +1,42 @@
+<%
+  lines_h1 = [
+    { kind: "context", text: "  def expired?" },
+    { kind: "removed", text: "    created_at < 1.day.ago" },
+    { kind: "added", text: "    last_seen_at < IDLE_TIMEOUT.ago" },
+    { kind: "context", text: "  end" }
+  ]
+  lines_h2 = [
+    { kind: "context", text: "  def touch!" },
+    { kind: "added", text: "    return if last_seen_at&.after?(1.minute.ago)" },
+    { kind: "added", text: "" },
+    { kind: "context", text: "    update_column(:last_seen_at, Time.current)" }
+  ]
+  lines_h3 = [
+    { kind: "removed", text: "  scope :live, -> { where(revoked: false) }" },
+    { kind: "added", text: "  scope :live, -> { where(revoked_at: nil) }" }
+  ]
+%>
+<div class="w-full min-w-0 flex flex-col items-start gap-6">
+  <%= assistant_ui_elements_reviewable_diff(
+    filename: "app/models/session.rb", id: "review_r1",
+    keep_url: "/reviews/r1/keep", discard_url: "/reviews/r1/discard", apply_url: "/reviews/r1/apply",
+    hunks: [
+      { id: "h1", range: "@@ -12,4 +12,5 @@", decision: "kept", lines: lines_h1 },
+      { id: "h2", range: "@@ -30,3 +31,6 @@", decision: "pending", lines: lines_h2 },
+      { id: "h3", range: "@@ -48,2 +52,2 @@", decision: "pending", lines: lines_h3 }
+    ]
+  ) %>
+  <%= assistant_ui_elements_reviewable_diff(
+    filename: "app/models/session.rb", id: "review_r2",
+    keep_url: "/reviews/r2/keep", discard_url: "/reviews/r2/discard", apply_url: "/reviews/r2/apply",
+    hunks: [
+      { id: "h1", range: "@@ -12,4 +12,5 @@", decision: "kept", lines: lines_h1 },
+      { id: "h2", range: "@@ -30,3 +31,6 @@", decision: "kept", lines: lines_h2 },
+      { id: "h3", range: "@@ -48,2 +52,2 @@", decision: "discarded", lines: lines_h3 }
+    ]
+  ) %>
+  <%= assistant_ui_elements_reviewable_diff(
+    filename: "app/models/session.rb", id: "review_r3",
+    hunks: [{ id: "h3", range: "@@ -48,2 +52,2 @@", decision: "pending", lines: lines_h3 }]
+  ) %>
+</div>

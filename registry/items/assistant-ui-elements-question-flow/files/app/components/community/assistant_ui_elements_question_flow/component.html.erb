@@ -1,0 +1,32 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if receipt? %>
+    <% answered.each do |row, labels| %>
+      <%= content_tag(:div, class: css(:answer), "data-slot": "assistant-ui-elements-question-flow-answer", "data-step-id": row[:id].to_s) do %>
+        <%= content_tag(:span, row[:question], class: css(:answer_question), "data-slot": "assistant-ui-elements-question-flow-answer-question") %>
+        <%= content_tag(:span, labels, class: css(:answer_labels), "data-slot": "assistant-ui-elements-question-flow-answer-labels") %>
+      <% end %>
+    <% end %>
+  <% elsif !open? %>
+    <% rows.each do |row| %>
+      <%= element_tag(:div, **step_attributes(row, :display_step)) do %>
+        <%= question_header(row, :display_header) %>
+        <%= display_list(row) %>
+      <% end %>
+    <% end %>
+  <% elsif total.positive? %>
+    <div class="<%= css(:toolbar) %>" data-slot="assistant-ui-elements-question-flow-toolbar">
+      <%= content_tag(:span, "#{current + 1} of #{total}", class: css(:counter), "data-slot": "assistant-ui-elements-question-flow-counter") %>
+      <%= back_button %>
+    </div>
+    <%= element_tag(:div, **progress_attributes) do %>
+      <%= element_tag(:div, "", "class" => css(:progress_fill), "style" => "width: #{width(current)}%",
+                              "data-slot" => "assistant-ui-elements-question-flow-progress-fill") %>
+    <% end %>
+    <% rows.each_with_index do |row, index| %>
+      <%= element_tag(:div, **step_attributes(row, :step, **(index == current ? {} : { "hidden" => true }))) do %>
+        <%= question_header(row, :header) %>
+        <div><%= open_list(row, index) %></div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,55 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-reviewable-diff-header" }) do %>
+    <%= element_tag(:span, filename, class: css(:filename), data: { slot: "assistant-ui-elements-reviewable-diff-filename" }) %>
+    <%= element_tag(:span, "#{kept_count} of #{items.size} kept", class: class_names(mono, css(:kept)), data: { slot: "assistant-ui-elements-reviewable-diff-kept" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:hunks)) do %>
+    <% items.each do |hunk| %>
+      <%= element_tag(:div, id: hunk_id(hunk), class: css(:hunk), data: { slot: "assistant-ui-elements-reviewable-diff-hunk", hunk_id: hunk[:id], decision: hunk[:decision] }) do %>
+        <%= element_tag(:div, class: css(:bar)) do %>
+          <%= element_tag(:span, hunk[:range], class: class_names(mono, css(:range)), data: { slot: "assistant-ui-elements-reviewable-diff-range" }) %>
+          <%= element_tag(:span, class: css(:actions), data: { slot: "assistant-ui-elements-reviewable-diff-actions" }) do %>
+            <% if actionable?(hunk) %>
+              <% if discard_url.present? %>
+                <%= form_with(url: discard_url, method: :post, class: css(:form)) do %>
+                  <%= button_tag(type: "submit", name: "hunk_id", value: hunk[:id], class: css(:discard), "aria-label": "Discard hunk #{hunk[:range]}", data: { slot: "assistant-ui-elements-reviewable-diff-discard" }) do %>
+                    <%= render(Poetry::Ui::Icon::Component.new(name: :x, class: css(:icon), "aria-hidden": "true")) %>Discard
+                  <% end %>
+                <% end %>
+              <% end %>
+              <% if keep_url.present? %>
+                <%= form_with(url: keep_url, method: :post, class: css(:form)) do %>
+                  <%= button_tag(type: "submit", name: "hunk_id", value: hunk[:id], class: css(:keep), "aria-label": "Keep hunk #{hunk[:range]}", data: { slot: "assistant-ui-elements-reviewable-diff-keep" }) do %>
+                    <%= render(Poetry::Ui::Icon::Component.new(name: :check, class: css(:icon), "aria-hidden": "true")) %>Keep
+                  <% end %>
+                <% end %>
+              <% end %>
+              <%= element_tag(:span, hunk[:decision], hidden: true, class: class_names(mono, css(:decision)), data: { slot: "assistant-ui-elements-reviewable-diff-decision", decision: hunk[:decision] }) %>
+            <% else %>
+              <%= element_tag(:span, hunk[:decision], class: class_names(mono, css(:decision)), data: { slot: "assistant-ui-elements-reviewable-diff-decision", decision: hunk[:decision] }) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, class: class_names(code_scroll, css(:lines)), data: { slot: "assistant-ui-elements-reviewable-diff-lines" }) do %>
+          <%= element_tag(:div, class: code_surface) do %>
+            <% hunk[:lines].each do |line| %>
+              <%= element_tag(:div, class: css(:line), data: { slot: "assistant-ui-elements-reviewable-diff-line", kind: line[:kind] }) do %>
+                <%= element_tag(:span, gutter(line), class: css(:gutter), data: { slot: "assistant-ui-elements-reviewable-diff-gutter" }) %><%= element_tag(:span, line[:text].to_s) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:footer), data: { slot: "assistant-ui-elements-reviewable-diff-footer" }) do %>
+    <%= element_tag(:span, left_text, class: class_names(mono, css(:left)), data: { slot: "assistant-ui-elements-reviewable-diff-left" }) %>
+    <% if apply_url.present? %>
+      <%= form_with(url: apply_url, method: :post, class: css(:form)) do %>
+        <%= button_tag("Apply #{kept_count}", type: "submit", disabled: pending_count.positive?, class: class_names(ink_button, css(:apply)), data: { slot: "assistant-ui-elements-reviewable-diff-apply" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

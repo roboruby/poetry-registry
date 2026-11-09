@@ -1,0 +1,27 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:span, class: css(:query), data: { slot: "assistant-ui-elements-retrieval-chunks-query" }) do %><%= render Poetry::Ui::Icon::Component.new(name: :database, class: css(:query_icon), "aria-hidden": "true") %><%= query %><% end %>
+
+  <%= element_tag(:div, class: css(:status), data: { slot: "assistant-ui-elements-retrieval-chunks-status" }) do %>
+    <% if searching %>
+      <%= helpers.assistant_ui_elements_surfaces(kind: :shimmer, class: "relative inline-block leading-none") { "Retrieving" } %>
+    <% else %>
+      <%= element_tag(:span, "#{chunk_list.length} passages above threshold", class: css(:count)) %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:list), data: { slot: "assistant-ui-elements-retrieval-chunks-chunks" }) do %>
+    <% shown.each do |chunk| %>
+      <%= element_tag(:div, id: chunk_dom_id(chunk), class: css(:chunk), data: { slot: "assistant-ui-elements-retrieval-chunks-chunk" }) do %>
+        <div class="<%= css(:row) %>">
+          <%= element_tag(:span, chunk[:source], class: css(:source), data: { slot: "assistant-ui-elements-retrieval-chunks-source" }) %>
+          <%= element_tag(:span, chunk[:locator], class: class_names(SURFACES::MONO, css(:locator)), data: { slot: "assistant-ui-elements-retrieval-chunks-locator" }) %>
+          <%= element_tag(:span, score_text(chunk), class: score_class(chunk), data: { slot: "assistant-ui-elements-retrieval-chunks-score", high: (high?(chunk) ? "true" : nil) }) %>
+        </div>
+        <%= element_tag(:p, chunk[:text], class: css(:text), data: { slot: "assistant-ui-elements-retrieval-chunks-text" }) %>
+        <%= element_tag(:span, role: "meter", "aria-label": "#{chunk[:source]} relevance score", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": announced_value(chunk), "aria-valuetext": "#{score_text(chunk)} of 1.00", class: css(:meter), data: { slot: "assistant-ui-elements-retrieval-chunks-meter" }) do %>
+          <%= element_tag(:span, "", class: css(:fill), style: "width: #{width(chunk)}", data: { slot: "assistant-ui-elements-retrieval-chunks-meter-fill" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

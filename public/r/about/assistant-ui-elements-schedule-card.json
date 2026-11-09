@@ -1,0 +1,99 @@
+{
+  "name": "assistant-ui-elements-schedule-card",
+  "type": "registry:component",
+  "title": "Schedule card",
+  "description": "A scheduled task with its cadence, a pause and resume switch, the next run and a list of recent runs.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "288e81c86787",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-schedule-card",
+      "url": "https://r.assistant-ui.com/elements-schedule-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-schedule-card.webp",
+      "width": 1344,
+      "height": 1374
+    },
+    "demo": "<% runs = [ { id: \"r1\", at: \"Today, 9:00\", ok: true }, { id: \"r2\", at: \"Yesterday, 9:00\", ok: true }, { id: \"r3\", at: \"Mon, 9:00\", ok: false } ] %>\n<div class=\"w-full min-w-0 flex flex-col items-start gap-6\">\n  <%= assistant_ui_elements_schedule_card(\n    name: \"Morning inbox digest\", cadence: \"every weekday · 9:00\", next_run: \"Tomorrow, 9:00\",\n    enabled: true, history: runs, toggle_url: \"/schedules/digest/toggle\", id: \"schedule_digest\"\n  ) %>\n  <%= assistant_ui_elements_schedule_card(\n    name: \"Weekly dependency audit\", cadence: \"mondays · 6:00\", next_run: \"Mon, 6:00\",\n    enabled: false, history: [ { id: \"a1\", at: \"Mon, 6:00\", ok: true } ], toggle_url: \"/schedules/audit/toggle\"\n  ) %>\n  <%= assistant_ui_elements_schedule_card(\n    name: \"Nightly backup check\", cadence: \"daily · 2:30\", next_run: \"Tonight, 2:30\",\n    enabled: true, history: runs\n  ) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_schedule_card",
+      "options": [
+        {
+          "name": "cadence",
+          "type": "string",
+          "required": true,
+          "description": "How often it runs, in words (every weekday · 9:00)."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "default": false,
+          "description": "true when the schedule is running; false shows paused."
+        },
+        {
+          "name": "history",
+          "type": null,
+          "default": [],
+          "description": "Recent runs [{id:, at:, ok:}]."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The task's name."
+        },
+        {
+          "name": "next_run",
+          "type": "string",
+          "required": true,
+          "description": "When it runs next; shown while enabled."
+        },
+        {
+          "name": "toggle_url",
+          "type": "string",
+          "description": "Where the switch posts enabled=true|false; without it the switch is inert."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "history: is [{id:, at:, ok:}], newest first (id: is the host's, not rendered); ok: true draws a check, false a cross.",
+        "toggle_url: absent renders the switch as an inert button; present, it posts enabled=true|false and the server replies with the card re-rendered (same id:)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_schedule_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_schedule_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_schedule_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_schedule_card/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_schedule_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_schedule_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_schedule_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_schedule_card/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_schedule_card_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_schedule_card_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_schedule_card(name:, cadence:, next_run:, enabled:, history:, toggle_url: nil, id: nil). history: is [{id:, at:, ok:}]. With toggle_url: the switch is a form posting enabled=true|false; it flips in the browser at once and the card you render in reply (same id:, by Turbo Stream or morph) is the truth. Without the url the switch is an inert button. While paused the next row dims and reads \"paused\"."
+}

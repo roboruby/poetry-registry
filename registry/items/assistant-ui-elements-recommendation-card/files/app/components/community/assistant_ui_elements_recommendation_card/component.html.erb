@@ -1,0 +1,38 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content_tag(:p, question, class: css(:question), "data-slot": "assistant-ui-elements-recommendation-card-question") %>
+  <%= content_tag(:p, content, class: css(:body), "data-slot": "assistant-ui-elements-recommendation-card-body") %>
+
+  <%= content_tag(:div, class: css(:footer), "data-slot": "assistant-ui-elements-recommendation-card-footer") do %>
+    <% if idle? %>
+      <%= content_tag(:div, class: css(:confidence), "data-slot": "assistant-ui-elements-recommendation-card-confidence") do %>
+        <%= content_tag(:span, aria: { hidden: true }, class: css(:bars), "data-slot": "assistant-ui-elements-recommendation-card-bars") do %>
+          <% %i[bar_short bar_mid bar_tall].each do |height| %>
+            <%= content_tag(:span, "", class: [css(:bar), css(height)].join(" "), "data-slot": "assistant-ui-elements-recommendation-card-bar") %>
+          <% end %>
+        <% end %>
+        <%= content_tag(:span, confidence_label, class: css(:label), "data-slot": "assistant-ui-elements-recommendation-card-confidence-label") %>
+      <% end %>
+      <%= content_tag(:div, class: css(:actions), "data-slot": "assistant-ui-elements-recommendation-card-actions") do %>
+        <% if alternatives_url.present? %>
+          <%= form_with(url: alternatives_url, method: :post, class: css(:form)) do %>
+            <%= button_tag("Alternatives", type: "submit", class: css(:alternatives), data: { slot: "assistant-ui-elements-recommendation-card-alternatives" }) %>
+          <% end %>
+        <% else %>
+          <%= button_tag("Alternatives", type: "button", class: css(:alternatives), data: { slot: "assistant-ui-elements-recommendation-card-alternatives" }) %>
+        <% end %>
+        <% if accept_url.present? %>
+          <%= form_with(url: accept_url, method: :post, class: css(:form)) do %>
+            <%= button_tag("Accept", type: "submit", class: css(:accept), data: { slot: "assistant-ui-elements-recommendation-card-accept" }) %>
+          <% end %>
+        <% else %>
+          <%= button_tag("Accept", type: "button", class: css(:accept), data: { slot: "assistant-ui-elements-recommendation-card-accept" }) %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= content_tag(:div, tabindex: "-1", class: css(:receipt), "data-slot": "assistant-ui-elements-recommendation-card-receipt") do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), "aria-hidden": "true") %>
+        <%= accepted_label %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

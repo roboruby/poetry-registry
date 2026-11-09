@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes("data-slot" => "assistant-ui-elements-reasoning-effort", "data-spent" => spent, id: id)) do %>
+  <%= element_tag(:div, class: css(:header), data: { slot: "assistant-ui-elements-reasoning-effort-header" }) do %>
+    <%= element_tag(:span, "Thinking", class: css(:title), data: { slot: "assistant-ui-elements-reasoning-effort-title" }) %>
+    <%= element_tag(:span, "#{fmt(spent)} / #{fmt(budget)}", class: class_names(mono, css(:total)), data: { slot: "assistant-ui-elements-reasoning-effort-total" }) %>
+  <% end %>
+
+  <% if selectable? %>
+    <%= form_with(url: select_url, method: :post, class: class_names(field, css(:levels)), data: { slot: "assistant-ui-elements-reasoning-effort-levels", action: "submit->community--assistant-ui-elements-reasoning-effort#select turbo:submit-end->community--assistant-ui-elements-reasoning-effort#settled" }) do %>
+      <% items.each do |level| %>
+        <%= button_tag(level[:label], type: "submit", name: "key", value: level[:key], class: level_class(level), "aria-pressed": active?(level).to_s, data: { slot: "assistant-ui-elements-reasoning-effort-level", key: level[:key], budget: level[:budget] }) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= element_tag(:div, class: class_names(field, css(:levels)), data: { slot: "assistant-ui-elements-reasoning-effort-levels" }) do %>
+      <% items.each do |level| %>
+        <%= element_tag(:span, level[:label], class: level_class(level), "aria-current": (active?(level) ? "true" : nil), data: { slot: "assistant-ui-elements-reasoning-effort-level", key: level[:key] }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:span, role: "progressbar", "aria-label": "Thinking budget used", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": valuenow, "aria-valuetext": valuetext, class: css(:meter), data: { slot: "assistant-ui-elements-reasoning-effort-meter" }) do %>
+    <%= element_tag(:span, "", class: css(:fill), style: "width: #{width}", data: { slot: "assistant-ui-elements-reasoning-effort-meter-fill" }) %>
+  <% end %>
+<% end %>

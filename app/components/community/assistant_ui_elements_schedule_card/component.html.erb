@@ -1,0 +1,33 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:span, class: css(:tile), data: { slot: "assistant-ui-elements-schedule-card-icon" }) do %>
+      <%= icon_tag(:clock, :clock) %>
+    <% end %>
+    <%= element_tag(:div, class: css(:titles)) do %>
+      <%= element_tag(:span, name, class: css(:name), data: { slot: "assistant-ui-elements-schedule-card-name" }) %>
+      <%= element_tag(:span, cadence, class: class_names(mono, css(:muted)), data: { slot: "assistant-ui-elements-schedule-card-cadence" }) %>
+    <% end %>
+    <% if toggle_url.present? %>
+      <%= form_with(url: toggle_url, method: :post, class: css(:form)) { switch_button } %>
+    <% else %>
+      <%= switch_button %>
+    <% end %>
+  <% end %>
+
+  <%= element_tag(:div, class: class_names(field, css(:next)), data: { slot: "assistant-ui-elements-schedule-card-next" }) do %>
+    <%= element_tag(:span, "next", class: class_names(mono, css(:muted))) %>
+    <%= element_tag(:span, next_run, class: css(:next_value), data: { slot: "assistant-ui-elements-schedule-card-next-value" }) %>
+    <%= element_tag(:span, "paused", class: css(:paused), data: { slot: "assistant-ui-elements-schedule-card-paused" }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:history), data: { slot: "assistant-ui-elements-schedule-card-history" }) do %>
+    <%= element_tag(:span, "recent runs", class: class_names(mono, css(:muted))) %>
+    <% runs.each do |run| %>
+      <%= element_tag(:div, class: css(:run), data: { slot: "assistant-ui-elements-schedule-card-run", ok: run[:ok] ? "true" : "false" }) do %>
+        <%= icon_tag(run[:ok] ? :check : :x, run[:ok] ? :ok : :failed) %>
+        <%= element_tag(:span, run[:at], class: css(:run_at), data: { slot: "assistant-ui-elements-schedule-card-run-at" }) %>
+        <%= element_tag(:span, run[:ok] ? "ok" : "failed", class: class_names(mono, css(:run_status)), data: { slot: "assistant-ui-elements-schedule-card-run-status" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

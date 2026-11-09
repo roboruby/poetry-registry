@@ -1,0 +1,44 @@
+<%= element_tag(:div, **root_attributes(id: id.presence, data: { playing: playing.to_s })) do %>
+  <%= element_tag(:p, class: css(:words), data: { slot: "assistant-ui-elements-read-aloud-words" }) do %>
+    <%= safe_join(word_list.each_with_index.map { |word, i|
+          element_tag(:span, "#{word} ", class: css(:word), data: { slot: "assistant-ui-elements-read-aloud-word", state: word_state(i) })
+        }) %>
+  <% end %>
+
+  <%= element_tag(:div, class: css(:controls), data: { slot: "assistant-ui-elements-read-aloud-controls" }) do %>
+    <% toggle_content = capture do %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :play, class: css(:play_icon), "aria-hidden": "true", data: { slot: "assistant-ui-elements-read-aloud-play-icon" })) %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :pause, class: css(:pause_icon), "aria-hidden": "true", data: { slot: "assistant-ui-elements-read-aloud-pause-icon" })) %>
+    <% end %>
+    <% if toggle_url.present? %>
+      <%= form_with(url: toggle_url, method: :post, class: css(:form), data: { community__assistant_ui_elements_read_aloud_target: "form", action: "submit->community--assistant-ui-elements-read-aloud#submitted turbo:submit-end->community--assistant-ui-elements-read-aloud#settled" }) do %>
+        <%= button_tag(toggle_content, type: "submit", name: "playing", value: (!playing).to_s, "aria-label": toggle_label,
+                       class: class_names(ghost, css(:toggle)),
+                       data: { slot: "assistant-ui-elements-read-aloud-toggle" }.merge(community__assistant_ui_elements_read_aloud_target: "toggle")) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(toggle_content, name: nil, type: "button", "aria-label": toggle_label, class: class_names(ghost, css(:toggle)),
+                     data: { slot: "assistant-ui-elements-read-aloud-toggle" }.merge(community__assistant_ui_elements_read_aloud_target: "toggle")) %>
+    <% end %>
+
+    <%= element_tag(:span, role: "progressbar", "aria-label": "Read aloud progress", "aria-valuemin": 0, "aria-valuemax": 100,
+                    "aria-valuenow": announced, "aria-valuetext": "#{elapsed} of #{duration}", class: css(:progress),
+                    data: { slot: "assistant-ui-elements-read-aloud-progress" }) do %>
+      <%= element_tag(:span, "", class: css(:fill), style: "width: #{progress}%", data: { slot: "assistant-ui-elements-read-aloud-progress-fill" }) %>
+    <% end %>
+
+    <%= element_tag(:span, "#{elapsed} / #{duration}", class: class_names(mono, css(:time)), data: { slot: "assistant-ui-elements-read-aloud-time" }) %>
+
+    <% rate_class = class_names(field, mono, css(:rate)) %>
+    <% rate_label_text = "Playback speed, currently #{rate_text} times" %>
+    <% if rate_url.present? %>
+      <%= form_with(url: rate_url, method: :post, class: css(:form)) do %>
+        <%= button_tag(rate_label, name: nil, type: "submit", "aria-label": rate_label_text, class: rate_class, data: { slot: "assistant-ui-elements-read-aloud-rate" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(rate_label, name: nil, type: "button", "aria-label": rate_label_text, class: rate_class, data: { slot: "assistant-ui-elements-read-aloud-rate" }) %>
+    <% end %>
+
+    <%= render(Poetry::Ui::Icon::Component.new(name: :"volume-2", class: css(:volume), "aria-hidden": "true", data: { slot: "assistant-ui-elements-read-aloud-volume" })) %>
+  <% end %>
+<% end %>
