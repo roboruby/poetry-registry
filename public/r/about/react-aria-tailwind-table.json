@@ -1,0 +1,33 @@
+{
+  "name": "react-aria-tailwind-table",
+  "type": "registry:style",
+  "title": "React Aria Tailwind Table",
+  "description": "A restyle of Poetry's table and data table after React Aria's Tailwind Table, a bordered rounded scroll container with a sticky blurred header, a sort arrow on the sorted column, and blue-tinted selected rows.",
+  "registryDependencies": [
+    "react-aria-tailwind-checkbox",
+    "table"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "81985763b74e",
+    "javascript": "none",
+    "source": {
+      "registry": "@react-aria",
+      "item": "tailwind-table",
+      "url": "https://react-aria.adobe.com/registry/tailwind-table.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "restyles": "table",
+    "screenshot": {
+      "path": "screenshots/react-aria-tailwind-table.webp",
+      "width": 2304,
+      "height": 1270
+    },
+    "demo": "<%\n  people = [\n    [\"Games\", \"File folder\", \"6/7/2020\"], [\"Program Files\", \"File folder\", \"4/7/2021\"],\n    [\"bootmgr\", \"System file\", \"11/20/2010\"], [\"log.txt\", \"Text Document\", \"1/18/2016\"],\n    [\"Users\", \"File folder\", \"3/2/2019\"], [\"Windows\", \"File folder\", \"8/14/2018\"],\n    [\"pagefile.sys\", \"System file\", \"9/1/2022\"], [\"notes.md\", \"Text Document\", \"2/11/2023\"],\n    [\"Downloads\", \"File folder\", \"5/30/2023\"], [\"setup.exe\", \"Application\", \"7/4/2021\"]\n  ].each_with_index.map { |(n, t, d), i| { id: \"f#{i}\", name: n, type: t, date: d, selected: i == 1, disabled: n == \"pagefile.sys\" } }\n  pokemon_row = Struct.new(:id, :name, :kind, :level, keyword_init: true)\n  pokemon = [\n    pokemon_row.new(id: 1, name: \"Bulbasaur\", kind: \"Grass\", level: 14),\n    pokemon_row.new(id: 2, name: \"Charizard\", kind: \"Fire, Flying\", level: 67),\n    pokemon_row.new(id: 3, name: \"Pikachu\", kind: \"Electric\", level: 32),\n    pokemon_row.new(id: 4, name: \"Squirtle\", kind: \"Water\", level: 12)\n  ].sort_by(&:name)\n  state = Poetry::Ui::DataTable::State.new(sort: \"name\", dir: \"asc\", sortable: %w[name kind level])\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= poetry_checkbox_group(class: \"react-aria-tailwind-table react-aria-tailwind-checkbox w-full min-w-0\", \"aria-label\": \"Files\") do %>\n    <%= poetry_table(sticky_header: true, scroll_label: \"Files\", container_class: \"max-h-80\") do %>\n      <%= poetry_table_caption(class: \"sr-only\") { \"Files with their type and the date they were modified.\" } %>\n      <%= poetry_table_header do %>\n        <%= poetry_table_row do %>\n          <%= poetry_table_head { poetry_checkbox_group_all(checked: :indeterminate, label: \"Select all files\") } %>\n          <%= poetry_table_head { \"Name\" } %>\n          <%= poetry_table_head { \"Type\" } %>\n          <%= poetry_table_head { \"Date Modified\" } %>\n        <% end %>\n      <% end %>\n      <%= poetry_table_body do %>\n        <% people.each do |f| %>\n          <%= poetry_table_row(key: f[:id], **(f[:disabled] ? { data: { disabled: \"\" } } : {})) do %>\n            <%= poetry_table_cell { poetry_checkbox_group_item(key: \"select-#{f[:id]}\", checked: f[:selected], disabled: f[:disabled], label: \"Select #{f[:name]}\") } %>\n            <%= poetry_table_cell { f[:name] } %>\n            <%= poetry_table_cell { f[:type] } %>\n            <%= poetry_table_cell { f[:date] } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <div class=\"react-aria-tailwind-table w-full min-w-0\">\n    <%= poetry_data_table(rows: pokemon, state: state, path: ->(p) { \"?#{p.to_query}\" }, filter: false,\n                          caption: \"Pokémon sorted by name\", selectable: ->(row) { row.id }) do |table| %>\n      <% table.with_column(\"Name\", key: :name, sortable: true) { |row| row.name } %>\n      <% table.with_column(\"Type\", key: :kind, sortable: true) { |row| row.kind } %>\n      <% table.with_column(\"Level\", key: :level, sortable: true) { |row| row.level.to_s } %>\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "Add the react-aria-tailwind-table class to an element around poetry_table (give it sticky_header: true and a scroll_label: to pin the header while the 320px container scrolls) or poetry_data_table. For selection with poetry_table, put a visual-only poetry_checkbox_group_item in a leading cell of each row (and poetry_checkbox_group_all in the header) inside a poetry_checkbox_group, with react-aria-tailwind-checkbox on the same wrapper. A row with a checked box is selected at once in the browser. A disabled row carries data-disabled and a disabled checkbox. poetry_data_table's sort links are styled too: the arrow shows on the sorted column and flips when descending. Markup and options stay Poetry's."
+}

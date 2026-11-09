@@ -1,0 +1,19 @@
+<%
+  prefs_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :animal, :pet, :shelter, :open
+    def self.name = "Prefs"
+  end
+  prefs = prefs_class.new(animal: "cat", pet: "kangaroo", shelter: "dog", open: "dog")
+  animals = [["Aardvark", "aardvark"], ["Cat", "cat"], ["Dog", "dog"], ["Kangaroo", "kangaroo"], ["Panda", "panda"], ["Snake", "snake"]]
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8 pb-64">
+  <%= form_with(model: prefs, as: :prefs, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-field react-aria-tailwind-select flex w-full min-w-0 max-w-xs flex-col gap-6") do |f| %>
+    <%= f.poetry_select :animal, animals, label: "Favorite animal", include_blank: "Select an animal" %>
+    <%= f.poetry_select :pet, animals, label: "Pet", hint: "Pick the one you would adopt." %>
+    <%= f.poetry_select :shelter, animals, label: "Shelter", hint: "Closed for renovation.", disabled: true %>
+  <% end %>
+  <%= form_with(model: prefs, as: :open, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-field react-aria-tailwind-select w-full min-w-0 max-w-xs") do |f| %>
+    <%= f.poetry_select :open, animals, label: "Open", include_blank: "Select an animal", open: true %>
+  <% end %>
+</div>

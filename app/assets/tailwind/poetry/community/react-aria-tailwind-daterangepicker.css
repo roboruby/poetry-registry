@@ -1,0 +1,127 @@
+/* react-aria-tailwind-daterangepicker - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's tailwind-daterangepicker (Apache-2.0, Copyright
+   Adobe), https://github.com/adobe/react-spectrum. What DateRangePicker.tsx
+   adds over the merged Tailwind restyles: the FieldGroup surface holding
+   both dates, the date fields with their own chrome unset inside it, the
+   dash, and the FieldButton look on the popover trigger. Colours follow
+   the theme: white -> background, neutral borders -> border, neutral-600
+   button -> muted-foreground, blue-600 focus ring -> ring. */
+.react-aria-tailwind-daterangepicker {
+  [data-slot="react-aria-tailwind-daterangepicker-group"] {
+    border-color: var(--border);
+    outline: 0 solid var(--ring);
+    outline-offset: 2px;
+    transition: border-color 150ms, outline-width 150ms;
+    -webkit-tap-highlight-color: transparent;
+    &:hover {
+      border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+    }
+    &:focus-within {
+      border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+    }
+    &:has(:focus-visible) {
+      outline-width: 2px;
+    }
+    &[data-invalid] {
+      border-color: var(--destructive);
+    }
+    &[data-disabled] {
+      border-color: color-mix(in oklab, var(--border) 50%, transparent);
+      cursor: default;
+    }
+  }
+  /* The open popover's trigger keeps the field looking focused. */
+  [data-slot="popover"]:has([data-slot="popover-trigger"][aria-expanded="true"]) [data-slot="react-aria-tailwind-daterangepicker-group"] {
+    border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+  }
+  /* Each date field sheds its own field chrome inside the group. */
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] > [data-slot="date-field"] {
+    display: block;
+    width: auto;
+    flex: none;
+  }
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] > [data-slot="date-field"]:last-child {
+    flex: 1;
+  }
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] [data-slot="date-field"] [data-slot="date-field-group"],
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding-block: 0 !important;
+    padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 2) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: var(--text-sm) !important;
+    line-height: normal !important;
+    opacity: 1 !important;
+  }
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] > [data-slot="date-field"]:last-child [data-slot="date-field-group"],
+  [data-slot="react-aria-tailwind-daterangepicker-fields"] > [data-slot="date-field"]:last-child:not([data-enhanced]) [data-slot="date-field-input"] {
+    padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 3) !important;
+  }
+  [data-slot="react-aria-tailwind-daterangepicker-dash"] {
+    color: var(--foreground);
+  }
+  [data-slot="react-aria-tailwind-daterangepicker-group"][data-disabled] [data-slot="react-aria-tailwind-daterangepicker-dash"] {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+  /* FieldButton: quiet, padded, a foreground tint on hover and press. */
+  [data-slot="popover-trigger"][data-slot="popover-trigger"] {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+    cursor: default;
+    outline: 0 solid var(--ring);
+    outline-offset: 0;
+    transition-property: background-color, color;
+    transition-duration: 150ms;
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+    &:active:not(:disabled) {
+      background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+    &:focus-visible {
+      outline-width: 2px;
+      box-shadow: none;
+    }
+    &:disabled {
+      background: transparent;
+      color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+      opacity: 1;
+    }
+  }
+}
+.dark .react-aria-tailwind-daterangepicker [data-slot="popover-trigger"][data-slot="popover-trigger"] {
+  &:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  &:active:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  .react-aria-tailwind-daterangepicker [data-slot="react-aria-tailwind-daterangepicker-group"] {
+    border-color: ButtonBorder;
+    background: Field;
+  }
+  .react-aria-tailwind-daterangepicker [data-slot="react-aria-tailwind-daterangepicker-dash"] {
+    color: ButtonText;
+  }
+  .react-aria-tailwind-daterangepicker [data-slot="react-aria-tailwind-daterangepicker-group"][data-disabled] [data-slot="react-aria-tailwind-daterangepicker-dash"] {
+    color: GrayText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-tailwind-daterangepicker [data-slot="react-aria-tailwind-daterangepicker-group"],
+  .react-aria-tailwind-daterangepicker [data-slot="popover-trigger"] {
+    transition: none;
+  }
+}
+

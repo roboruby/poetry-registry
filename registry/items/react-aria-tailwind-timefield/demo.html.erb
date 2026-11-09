@@ -1,0 +1,21 @@
+<%
+  meeting_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :starts_at, :ends_at, :doors_at
+    def self.name = "Meeting"
+  end
+  meeting = meeting_class.new(starts_at: Time.utc(2026, 11, 8, 9, 30), ends_at: Time.utc(2026, 11, 8, 17, 0), doors_at: Time.utc(2026, 11, 8, 8, 0))
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-8">
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: meeting, as: :meeting, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-field react-aria-tailwind-timefield flex flex-col gap-6") do |f| %>
+      <%= f.time_field :starts_at, label: "Event time" %>
+      <%= f.time_field :ends_at, label: "Ends at", hint: "Local time of the venue." %>
+    <% end %>
+  </div>
+  <div class="w-full min-w-0 max-w-xs">
+    <%= form_with(model: meeting, as: :meeting, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-field react-aria-tailwind-timefield flex flex-col gap-6") do |f| %>
+      <%= f.time_field :doors_at, label: "Doors open", disabled: true %>
+    <% end %>
+  </div>
+</div>

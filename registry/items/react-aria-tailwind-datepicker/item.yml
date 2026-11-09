@@ -1,0 +1,128 @@
+name: react-aria-tailwind-datepicker
+type: registry:component
+title: React Aria Tailwind DatePicker
+description: A date picker after React Aria's Tailwind DatePicker, a 36px rounded-lg segmented date field with a quiet calendar button inside its right edge that opens a calendar popover, with label, description and error text.
+registryDependencies:
+  - react-aria-css-datepicker
+  - react-aria-tailwind-field
+  - react-aria-tailwind-datefield
+  - react-aria-tailwind-calendar
+  - react-aria-tailwind-button
+  - react-aria-tailwind-popover
+docs: >-
+  react_aria_tailwind_datepicker(name: "event[date]", label: "Event date",
+  value: Date.new(2026, 11, 12)). Type a date into the segments or press the
+  calendar button (or focus it and press Enter) to pick one from the calendar;
+  the two stay in step through the merged react-aria-css-datepicker
+  controller. The date posts as ISO yyyy-mm-dd through the date field's native
+  input, with or without JS. description: adds help text, error_message: the
+  error line (and the invalid colours), min:/max: bound the calendar and the
+  field, disabled: disables the field and the button so the calendar cannot
+  open.
+css: |
+  /* Adapted from React Aria's Tailwind DatePicker (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. What DatePicker.tsx adds over the
+     merged react-aria-tailwind-* restyles: the field row (Poetry's popover
+     root holding the date field as its anchor and the trigger) at least
+     208px wide, and the FieldButton (w-6 mr-1 outline-offset-0) inside the
+     field's right edge. The tailwind-fieldbutton restyle reaches only a
+     button in an input-group addon, so its look is written here for the
+     popover trigger. Colours are theme tokens. */
+  .react-aria-tailwind-datepicker {
+    max-width: 100%;
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: min(208px, 100%);
+    height: calc(var(--spacing) * 9);
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover-anchor"] {
+    flex: 1;
+    min-width: 0;
+  }
+  .react-aria-tailwind-datepicker.react-aria-tailwind-datepicker [data-slot="date-field-group"],
+  .react-aria-tailwind-datepicker.react-aria-tailwind-datepicker [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+    width: 100%;
+    padding-right: calc(var(--spacing) * 10);
+  }
+  /* The FieldGroup darkens while its button is hovered or focused too. */
+  .react-aria-tailwind-datepicker [data-slot="popover"]:has(> [data-slot="popover-trigger"]:hover:not(:disabled)) [data-slot="date-field-group"] {
+    border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"]:has(> [data-slot="popover-trigger"]:focus-visible) [data-slot="date-field-group"] {
+    border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+  }
+  /* FieldButton: quiet, p-1 rounded-md, muted icon, a foreground tint on
+     hover and press, sitting 4px in from the field's right edge. */
+  .react-aria-tailwind-datepicker.react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    min-width: 0;
+    margin-left: calc(var(--spacing) * -7);
+    margin-right: var(--spacing);
+    padding: var(--spacing);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+    cursor: default;
+    transition-property: background-color, color;
+    transition-duration: 150ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:active:not(:disabled),
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"][aria-expanded="true"] {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .dark .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .dark .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:active:not(:disabled),
+  .dark .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"][aria-expanded="true"] {
+    background: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 0;
+    box-shadow: none;
+  }
+  .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:disabled {
+    background: transparent;
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    opacity: 1;
+    pointer-events: none;
+  }
+  .react-aria-tailwind-datepicker[data-disabled],
+  .react-aria-tailwind-datepicker[data-disabled] [data-slot="date-field-group"] {
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] {
+      color: ButtonText;
+    }
+    .react-aria-tailwind-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:disabled {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-datepicker
+  url: https://react-aria.adobe.com/registry/tailwind-datepicker.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

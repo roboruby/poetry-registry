@@ -1,0 +1,17 @@
+<%
+  profile_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :name, :email, :username, :handle
+    def self.name = "Profile"
+  end
+  profile = profile_class.new(handle: "ada")
+  profile.errors.add(:email, "is not a valid address.")
+%>
+<div class="w-full min-w-0 max-w-xs">
+  <%= form_with(model: profile, as: :profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "react-aria-tailwind-field react-aria-tailwind-textfield flex flex-col gap-4") do |f| %>
+    <%= f.field :name, label: "Name", placeholder: "Ada Lovelace" %>
+    <%= f.field :username, label: "Username", hint: "Letters and numbers only." %>
+    <%= f.field :email, label: "Email", placeholder: "you@example.com", invalid: true %>
+    <%= f.field :handle, label: "Handle", disabled: true %>
+  <% end %>
+</div>

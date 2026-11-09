@@ -1,0 +1,243 @@
+/* react-aria-tailwind-commandpalette - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind CommandPalette (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of
+   poetry_command_dialog through its data-slot seam, scoped to
+   .react-aria-tailwind-commandpalette (poetry_command_dialog has no
+   content_class, so the class sits on an ancestor; the native dialog stays
+   a DOM descendant of it). The frame restates react-aria-tailwind-modal,
+   the search row react-aria-tailwind-searchfield and the rows
+   react-aria-tailwind-menu on Command's own parts, because the palette's
+   engine owns its input and listbox. Colours map to theme tokens. */
+
+/* The frame: modal look, 450px at most, the palette filling it. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"] {
+  width: 100%;
+  max-width: min(90vw, 450px);
+  max-height: 90dvh;
+  padding: 0;
+  box-sizing: border-box;
+  text-align: left;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-2xl, 1rem);
+  background-color: var(--popover);
+  background-clip: padding-box;
+  color: var(--popover-foreground);
+  box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--color-black) 25%, transparent);
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --community-react-aria-tailwind-commandpalette-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
+  --community-react-aria-tailwind-commandpalette-on-fill: var(--background);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"]:is([open], :not(dialog)) {
+  display: flex;
+  flex-direction: column;
+}
+.dark .react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"],
+.dark.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"] {
+  background-color: color-mix(in oklab, var(--popover) 70%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(2);
+  backdrop-filter: blur(40px) saturate(2);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"]::backdrop {
+  background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"][data-open] {
+  animation:
+    community-react-aria-tailwind-commandpalette-fade 200ms ease-out,
+    community-react-aria-tailwind-commandpalette-zoom-in 200ms ease-out;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"][data-open]::backdrop {
+  animation: community-react-aria-tailwind-commandpalette-fade 200ms ease-out;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"][data-closed] {
+  animation:
+    community-react-aria-tailwind-commandpalette-fade 200ms ease-in reverse forwards,
+    community-react-aria-tailwind-commandpalette-zoom-out 200ms ease-in forwards;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"][data-closed]::backdrop {
+  animation: community-react-aria-tailwind-commandpalette-fade 200ms ease-in reverse forwards;
+}
+@keyframes community-react-aria-tailwind-commandpalette-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes community-react-aria-tailwind-commandpalette-zoom-in {
+  from { scale: 1.05; }
+  to { scale: 1; }
+}
+@keyframes community-react-aria-tailwind-commandpalette-zoom-out {
+  from { scale: 1; }
+  to { scale: 0.95; }
+}
+
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: inherit;
+  border-radius: 0;
+  background: transparent;
+  color: var(--popover-foreground);
+}
+
+/* The search row: React Aria's SearchField, a bordered rounded-lg group, m-2. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"] {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  box-sizing: border-box;
+  height: calc(var(--spacing) * 9);
+  margin: calc(var(--spacing) * 2);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: none;
+  color: var(--foreground);
+  outline: 0 solid var(--ring);
+  outline-offset: 2px;
+  transition: border-color 150ms, outline-width 150ms;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"]:hover {
+  border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"]:focus-within {
+  border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input-wrapper"]:has(:focus-visible) {
+  outline-width: 2px;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-search-icon"] {
+  display: flex;
+  margin: 0 0 0 calc(var(--spacing) * 2);
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-search-icon"] svg {
+  width: 1rem;
+  height: 1rem;
+  opacity: 1;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input"] {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: calc(var(--spacing) * 9);
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2);
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+  box-shadow: none;
+  outline: none;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--foreground);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input"]::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-input"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The list: React Aria's Menu, p-1, filling what the field leaves. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-list"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: calc(var(--spacing) * 1);
+  overflow-y: auto;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  clip-path: inset(0 0 0 0 round 0.75rem);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-empty"] {
+  padding: calc(var(--spacing) * 2) 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--popover-foreground);
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-group"] {
+  padding: 0;
+  color: var(--popover-foreground);
+}
+
+/* Rows: DropdownItem, rounded-lg px-3 py-2, the ring fill for the highlight. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] {
+  @apply m-0 gap-4 rounded-lg px-3 py-2 text-sm font-normal text-popover-foreground opacity-100;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] svg {
+  color: currentColor;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"]:active {
+  @apply bg-muted text-popover-foreground;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-highlighted] {
+  background-color: var(--community-react-aria-tailwind-commandpalette-fill);
+  color: var(--community-react-aria-tailwind-commandpalette-on-fill);
+}
+/* Disabled comes last and out-specifies the highlight fill. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-disabled],
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-disabled]:is(:active, [data-highlighted]) {
+  background-color: transparent;
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  opacity: 1;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-shortcut"] {
+  @apply ms-auto text-xs tracking-normal;
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* Sections: a blurred full-width header between hairlines. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-group"]:first-child {
+  margin-top: -5px;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-group"]::after {
+  content: "";
+  display: block;
+  height: 5px;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-group-heading"] {
+  top: -5px;
+  margin: -1px calc(var(--spacing) * -1) 0;
+  box-shadow: none;
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  @apply sticky z-10 truncate border-y border-border px-4 py-1 text-sm font-semibold text-muted-foreground backdrop-blur-md select-none;
+}
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-group-heading"] + * {
+  margin-top: calc(var(--spacing) * 1);
+}
+
+/* Separators: a hairline inset 12px, 4px above and below. */
+.react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="command-separator"] {
+  @apply bg-transparent;
+  height: auto;
+  margin: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"],
+  .react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"]::backdrop {
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .react-aria-tailwind-commandpalette [data-slot="command-dialog"] [data-slot="dialog-content"] {
+    background-color: Canvas;
+  }
+}
+

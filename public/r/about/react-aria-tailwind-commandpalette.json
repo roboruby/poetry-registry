@@ -1,0 +1,35 @@
+{
+  "name": "react-aria-tailwind-commandpalette",
+  "type": "registry:style",
+  "title": "React Aria Tailwind CommandPalette",
+  "description": "A restyle of Poetry's command dialog after React Aria's Tailwind CommandPalette, a rounded-2xl modal holding a bordered search field over a menu with a blue-grey filled highlight row and blurred section headers.",
+  "registryDependencies": [
+    "react-aria-tailwind-modal",
+    "react-aria-tailwind-searchfield",
+    "react-aria-tailwind-menu",
+    "command-dialog"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0645c98c0183",
+    "javascript": "none",
+    "source": {
+      "registry": "@react-aria",
+      "item": "tailwind-commandpalette",
+      "url": "https://react-aria.adobe.com/registry/tailwind-commandpalette.json",
+      "repository": "https://github.com/adobe/react-spectrum",
+      "license": "Apache-2.0",
+      "copyright": "copyright notice that is included in or attached to the work"
+    },
+    "restyles": "command-dialog",
+    "screenshot": {
+      "path": "screenshots/react-aria-tailwind-commandpalette.webp",
+      "width": 2304,
+      "height": 1304
+    },
+    "demo": "<% groups = [\n  [\"File\", [[\"new-file\", \"Create new file…\", false], [\"new-folder\", \"Create new folder…\", false]]],\n  [\"Issue\", [[\"assign\", \"Assign to…\", false], [\"assign-me\", \"Assign to me\", false], [\"status\", \"Change status…\", false], [\"archive\", \"Archive issue\", true]]],\n  [\"Labels\", [[\"label-add\", \"Add label…\", false], [\"label-remove\", \"Remove label…\", false]]]\n] %>\n<div class=\"react-aria-tailwind-commandpalette w-full min-w-0 flex flex-col gap-6 items-start\">\n  <%# The trigger (or Cmd+J, Ctrl+J elsewhere) opens the real, restyled palette. %>\n  <div class=\"flex flex-wrap items-center gap-3\">\n    <%= poetry_command_dialog(hotkey: \"meta+j\", placeholder: \"Search commands\", list_label: \"Commands\") do |palette| %>\n      <% palette.with_trigger(variant: :outline) { \"Open Command Palette\" } %>\n      <% palette.with_empty { \"No results found.\" } %>\n      <% groups.each do |heading, items| %>\n        <% palette.with_group(heading: heading) do |group| %>\n          <% items.each do |value, label, disabled| %>\n            <% group.with_item(value: value, disabled: disabled) { label } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n    <%= element_tag(:span, \"or press ⌘J\", class: \"text-sm text-muted-foreground\") %>\n  </div>\n\n  <%# A native modal opens only from script, so this shows the open state in place: the overlay and the restyled panel. %>\n  <div class=\"w-full min-w-0 rounded-lg bg-black/50 px-2 py-10 flex justify-center\">\n    <div data-slot=\"command-dialog\" class=\"w-full min-w-0 flex justify-center\">\n      <div data-slot=\"dialog-content\">\n        <%= poetry_command(id: \"react-aria-tailwind-commandpalette-preview\", \"aria-label\": \"Search commands\", placeholder: \"Search commands\", list_label: \"Commands\", value: \"assign\") do |command| %>\n          <% command.with_empty { \"No results found.\" } %>\n          <% groups.each do |heading, items| %>\n            <% command.with_group(heading: heading) do |group| %>\n              <% items.each do |value, label, disabled| %>\n                <% group.with_item(value: value, disabled: disabled) { label } %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_command_dialog. Put the class react-aria-tailwind-commandpalette on an ancestor of the palette (body for the whole app): it draws the blurred overlay and the 450 px rounded frame, turns the input row into React Aria's bordered search field and the list into its Menu (filled highlight row, muted disabled rows, full-width section headers from with_group headings). React Aria's palette opens on Cmd+J (Ctrl+J elsewhere): pass hotkey: \"meta+j\". Pass with_empty { \"No results found.\" } for the original's empty text. Slots, filtering and keyboard stay Poetry's."
+}

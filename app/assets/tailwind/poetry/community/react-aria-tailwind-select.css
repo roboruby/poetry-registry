@@ -1,0 +1,205 @@
+/* react-aria-tailwind-select - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind Select (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_select through
+   its data-slot seam, scoped to .react-aria-tailwind-select. The popup follows
+   tailwind-popover, the rows tailwind-listbox's dropdown item, the label and
+   description tailwind-field; colours are Poetry tokens. */
+.react-aria-tailwind-select {
+  --community-react-aria-tailwind-select-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
+  --community-react-aria-tailwind-select-on-fill: var(--background);
+}
+.react-aria-tailwind-select [data-slot="select"] {
+  position: relative;
+  width: 100%;
+  color: var(--foreground);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 180px;
+  height: calc(var(--spacing) * 9);
+  gap: calc(var(--spacing) * 4);
+  padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 3);
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-align: start;
+  cursor: default;
+  box-shadow: none;
+  outline: 0 solid var(--ring);
+  outline-offset: 2px;
+  transition: background-color 150ms, border-color 150ms, outline-width 150ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--foreground) 8%, var(--background));
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:active:not(:disabled),
+.react-aria-tailwind-select [data-slot="select-trigger"][data-popup-open]:not(:disabled) {
+  background: color-mix(in oklab, var(--foreground) 12%, var(--background));
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:focus-visible {
+  outline-width: 2px;
+}
+.react-aria-tailwind-select [data-slot="select-trigger"][aria-invalid="true"] {
+  outline: 1px solid var(--destructive);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"][aria-invalid="true"]:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:disabled {
+  opacity: 1;
+  border-color: transparent;
+  background: var(--muted);
+  color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"] [data-slot="select-value"] {
+  flex: 1;
+  display: block;
+  text-align: start;
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.react-aria-tailwind-select [data-slot="select-trigger"][data-placeholder] [data-slot="select-value"] {
+  color: var(--muted-foreground);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:disabled [data-slot="select-value"] {
+  color: inherit;
+}
+.react-aria-tailwind-select [data-slot="select-trigger"] > svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  opacity: 1;
+  color: var(--muted-foreground);
+}
+.react-aria-tailwind-select [data-slot="select-trigger"]:disabled > svg {
+  color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+
+/* The popup: the popover's rounded-xl hairline panel, at least the trigger's width. */
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"] {
+  min-width: var(--anchor-width);
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--popover);
+  background-clip: padding-box;
+  background-image: none;
+  backdrop-filter: none;
+  color: var(--popover-foreground);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  outline: 0;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"]::before {
+  display: none;
+}
+.dark :is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"] {
+  background: color-mix(in oklab, var(--popover) 70%, transparent);
+  backdrop-filter: blur(40px) saturate(2);
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-viewport"] {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--spacing) * 1);
+  border-radius: var(--radius-xl);
+  outline: 0;
+}
+
+/* Dropdown rows: label, then a 20px column holding the check. */
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"] {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(var(--spacing) * 4);
+  min-height: 0;
+  margin: 0;
+  width: auto;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--popover-foreground);
+  outline: none;
+  cursor: default;
+  transition: none;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-selected] {
+  padding-right: calc(var(--spacing) * 1);
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:is(:focus, :focus-visible, [data-highlighted]) {
+  background: var(--community-react-aria-tailwind-select-fill) !important;
+  color: var(--community-react-aria-tailwind-select-on-fill) !important;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-disabled] {
+  opacity: 1;
+  pointer-events: none;
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-text"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-selected] [data-slot="select-item-text"] {
+  font-weight: 600;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-indicator"] {
+  position: static;
+  inset: auto;
+  translate: none;
+  order: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+}
+/* The 20px column stays reserved while unselected. */
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:not([data-selected]) > [data-slot="select-item-indicator"] {
+  visibility: hidden;
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-indicator"] svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2;
+}
+
+/* Sections: a quiet header, muted. */
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-label"] {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-separator"] {
+  margin: calc(var(--spacing) * 1) 0;
+  background: var(--border);
+}
+@media (forced-colors: active) {
+  .react-aria-tailwind-select [data-slot="select-trigger"]:disabled {
+    color: GrayText;
+  }
+  :is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:is(:focus, [data-highlighted]) {
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-tailwind-select [data-slot="select-trigger"] {
+    transition: none;
+  }
+}
+
