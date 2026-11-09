@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-blocks",
+  "type": "registry:component",
+  "title": "Blocks (animated)",
+  "description": "Lucide's blocks icon, whose loose block slides down and to the left while hovered.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_blocks/component.html.erb",
+      "target": "app/components/community/lucide_animated_blocks/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3\"/>\n    <path data-slot=\"lucide-animated-blocks-block\" d=\"M14 3h7v7h-7z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_blocks/component.rb",
+      "target": "app/components/community/lucide_animated_blocks/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBlocks\n    # The Lucide blocks icon, animated: the loose block springs down and left. It renders at rest and\n    # animates with CSS on hover or keyboard focus, or while a host element\n    # marked data-lucide-animated-host is hovered or focused (trigger: :host),\n    # or while a script sets data-animate=\"true\". Decorative: hidden from\n    # assistive technology, so the link or button around it carries the label.\n    #\n    # Adapted from lucide-animated/blocks (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_blocks(size: 20, trigger: :host) %> Add block\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_blocks\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n    part \"lucide-animated-blocks\", \"The inline root holding the svg\"\n    part \"lucide-animated-blocks-block\", \"The loose square block, which springs 4 units left and down\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-blocks\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_blocks/preview.rb",
+      "target": "app/components/community/lucide_animated_blocks/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBlocks\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_blocks/style.rb",
+      "target": "app/components/community/lucide_animated_blocks/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBlocks\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_blocks(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's blocks (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n[data-slot=\"lucide-animated-blocks-block\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n@keyframes community-lucide-animated-blocks-block {\n  0% { translate: 0 0; }\n  100% { translate: -4px 4px; }\n}\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-blocks\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-blocks\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-blocks\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-blocks\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-blocks-block\"] {\n      animation: community-lucide-animated-blocks-block 561ms linear(0.0, 0.111, 0.353, 0.618, 0.844, 1.001, 1.088, 1.119, 1.112, 1.086, 1.054, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1) both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "blocks",
+      "url": "https://lucide-animated.com/r/blocks.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ace749218411"
+  }
+}

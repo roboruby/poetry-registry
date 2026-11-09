@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-bookmark-minus",
+  "type": "registry:component",
+  "title": "Bookmark minus (animated)",
+  "description": "The Lucide bookmark-minus icon, whose bookmark wobbles and minus draws itself on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_bookmark_minus/component.html.erb",
+      "target": "app/components/community/lucide_animated_bookmark_minus/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path data-slot=\"lucide-animated-bookmark-minus-bookmark\" d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/>\n    <line data-slot=\"lucide-animated-bookmark-minus-minus\" pathLength=\"1\" stroke-dasharray=\"1 1\" x1=\"15\" x2=\"9\" y1=\"10\" y2=\"10\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_bookmark_minus/component.rb",
+      "target": "app/components/community/lucide_animated_bookmark_minus/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBookmarkMinus\n    # The Lucide bookmark-minus icon, animated. It renders at rest and animates\n    # with CSS on hover or keyboard focus, or while a host element marked\n    # data-lucide-animated-host is hovered or focused (trigger: :host), or\n    # while a script sets data-animate=\"true\". Decorative: hidden from\n    # assistive technology, so the link or button around it carries the\n    # label.\n    #\n    # Adapted from lucide-animated/bookmark-minus (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_bookmark_minus(size: 16, trigger: :host) %> Remove bookmark\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_bookmark_minus\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-bookmark-minus\", \"The inline root holding the svg\"\n      part \"lucide-animated-bookmark-minus-bookmark\", \"The bookmark outline, which squashes and stretches\"\n      part \"lucide-animated-bookmark-minus-minus\", \"The minus line, which draws itself in\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-bookmark-minus\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_bookmark_minus/preview.rb",
+      "target": "app/components/community/lucide_animated_bookmark_minus/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBookmarkMinus\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_bookmark_minus/style.rb",
+      "target": "app/components/community/lucide_animated_bookmark_minus/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedBookmarkMinus\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_bookmark_minus(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated's bookmark-minus (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n  [data-slot=\"lucide-animated-bookmark-minus-bookmark\"],\n  [data-slot=\"lucide-animated-bookmark-minus-minus\"] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n  @keyframes community-lucide-animated-bookmark-minus-bookmark {\n    0% { scale: 1 1; }\n    25% { scale: 0.9 1.3; }\n    50% { scale: 1.1 0.9; }\n    75% { scale: 0.95 1.05; }\n    100% { scale: 1 1; }\n  }\n  @keyframes community-lucide-animated-bookmark-minus-minus {\n    0% { stroke-dashoffset: 1; }\n    100% { stroke-dashoffset: 0; }\n  }\n@media (prefers-reduced-motion: no-preference) {\n    :is(\n      [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-bookmark-minus\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-bookmark-minus-bookmark\"] {\n      animation: community-lucide-animated-bookmark-minus-bookmark 0.6s cubic-bezier(0, 0, 0.58, 1) both;\n    }\n    :is(\n      [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"self\"]:hover,\n      :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"self\"],\n      [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-bookmark-minus\"][data-trigger=\"host\"],\n      [data-slot=\"lucide-animated-bookmark-minus\"][data-animate=\"true\"]\n    ) [data-slot=\"lucide-animated-bookmark-minus-minus\"] {\n      animation: community-lucide-animated-bookmark-minus-minus 0.3s cubic-bezier(0, 0, 0.58, 1) both;\n    }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "bookmark-minus",
+      "url": "https://lucide-animated.com/r/bookmark-minus.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c83c2315c1e7"
+  }
+}
