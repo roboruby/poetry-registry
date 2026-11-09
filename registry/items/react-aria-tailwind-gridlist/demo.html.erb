@@ -1,0 +1,48 @@
+<%
+  flavors = [
+    { value: "chocolate", label: "Chocolate" },
+    { value: "mint", label: "Mint" },
+    { value: "strawberry", label: "Strawberry" },
+    { value: "vanilla", label: "Vanilla" }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-wrap items-start gap-6">
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Multiple selection</span>
+    <%= react_aria_tailwind_gridlist(label: "Ice cream flavors", selection_mode: :multiple, selected: %w[mint strawberry], name: "flavors",
+          items: flavors + [{ value: "pistachio", label: "Pistachio", disabled: true }]) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Single, disabled and selected</span>
+    <%= react_aria_tailwind_gridlist(label: "Ice cream flavor", selection_mode: :single, selected: ["vanilla"],
+          items: flavors.map { |f| f[:value] == "vanilla" ? f.merge(disabled: true) : f }) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Sections</span>
+    <%= react_aria_tailwind_gridlist(label: "Desserts", selection_mode: :multiple, selected: ["sorbet-lemon"], items: [
+          { section: "Ice cream", items: flavors.first(2) },
+          { section: "Sorbet", items: [
+            { value: "sorbet-lemon", label: "Lemon" },
+            { value: "sorbet-mango", label: "Mango" }
+          ] }
+        ]) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">No selection</span>
+    <%= react_aria_tailwind_gridlist(label: "Flavors", items: flavors) %>
+  </div>
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Horizontal</span>
+    <%= react_aria_tailwind_gridlist(label: "Toppings", orientation: "horizontal", selection_mode: :multiple, selected: ["sprinkles"], items: [
+          { value: "sprinkles", label: "Sprinkles" },
+          { value: "fudge", label: "Hot fudge" },
+          { value: "nuts", label: "Nuts" },
+          { value: "cherry", label: "Cherry" },
+          { value: "caramel", label: "Caramel" }
+        ]) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Empty</span>
+    <%= react_aria_tailwind_gridlist(label: "Search results", items: [], empty_text: "No results found.") %>
+  </div>
+</div>

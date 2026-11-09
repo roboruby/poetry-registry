@@ -1,0 +1,80 @@
+name: react-aria-tailwind-gridlist
+type: registry:component
+title: Grid list (Tailwind)
+description: React Aria's Tailwind GridList, a 200px bordered list (or a 500px scrolling row) of selectable rows, each with a checkbox, a tinted selected fill, translucent section headers and pale disabled rows.
+registryDependencies:
+  - react-aria-tailwind-checkbox
+  - react-aria-css-checkbox
+  - react-aria-css-gridlist
+docs: >-
+  Call react_aria_tailwind_gridlist(label: "Ice cream flavors",
+  selection_mode: :multiple, selected: ["mint"], items: [{ value: "mint",
+  label: "Mint" }]). A { section: "Sorbets", items: [...] } entry groups rows
+  under a header; disabled: true on a row locks it (its checkbox is disabled).
+  selection_mode: is :none (the default), :single or :multiple; either
+  selectable mode puts a checkbox before each row's text. orientation:
+  "horizontal" lays the rows out in a scrolling row up to 500px wide; name:
+  submits the selection as hidden fields (name[] when multiple). The rows are
+  driven by the merged react-aria-css-gridlist controller, which dispatches
+  community--react-aria-css-gridlist:change with detail { value, selected,
+  values } on every change. The arrows along the axis, Home and End move
+  focus, typing jumps to a row, Space, Enter or a click toggles, Escape clears
+  and Ctrl or Cmd+A selects all.
+css: |
+  /* Adapted from React Aria's tailwind-gridlist (Apache-2.0, Copyright Adobe),
+     https://github.com/adobe/react-spectrum. The row's colour states in the
+     original's tailwind-variants order: the rule between rows (transparent
+     in light, the border in dark), unselected hover and press, the selected
+     tint and edge, then disabled text last. Blue becomes the theme's ring. */
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"] {
+    --community-react-aria-tailwind-gridlist-rule: transparent;
+    border-color: var(--community-react-aria-tailwind-gridlist-rule);
+    color: var(--foreground);
+    outline: 0 solid var(--ring);
+    outline-offset: -2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"] {
+    --community-react-aria-tailwind-gridlist-rule: var(--border);
+  }
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"]:focus-visible {
+    outline-width: 2px;
+  }
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"]:not([data-selected], [data-disabled]):is(:hover, :active) {
+    background-color: var(--accent);
+  }
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-selected] {
+    --community-react-aria-tailwind-gridlist-rule: color-mix(in oklab, var(--ring) 40%, var(--background));
+    z-index: 20;
+    background-color: color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-selected]:not([data-disabled]):is(:hover, :active) {
+    background-color: color-mix(in oklab, var(--ring) 30%, transparent);
+  }
+  .dark [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-selected] {
+    --community-react-aria-tailwind-gridlist-rule: color-mix(in oklab, var(--ring) 35%, var(--background));
+    background-color: color-mix(in oklab, var(--ring) 30%, transparent);
+  }
+  .dark [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-selected]:not([data-disabled]):is(:hover, :active) {
+    background-color: color-mix(in oklab, var(--ring) 40%, transparent);
+  }
+  /* disabled, last: pale text over whatever fill the row has */
+  [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-disabled] {
+    z-index: 10;
+    color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+  @media (forced-colors: active) {
+    [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"] {
+      outline-color: Highlight;
+    }
+    [data-slot="react-aria-tailwind-gridlist"] [data-slot="react-aria-css-gridlist-item"][data-disabled] {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-gridlist
+  url: https://react-aria.adobe.com/registry/tailwind-gridlist.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

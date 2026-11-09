@@ -1,0 +1,145 @@
+name: react-aria-tailwind-datefield
+type: registry:style
+title: React Aria Tailwind DateField
+description: A restyle of Poetry's date field after React Aria's Tailwind DateField, a 36px rounded-lg bordered segment row that darkens on hover and focus, with a solid highlight on the focused segment and muted placeholders.
+restyles: date-field
+registryDependencies:
+  - react-aria-tailwind-field
+docs: >-
+  Add the react-aria-tailwind-datefield class to a wrapper around
+  poetry_date_field, or to the form_with that holds f.date_field (alongside
+  react-aria-tailwind-field, which styles the label, description and error).
+  The segment group (and the native date input shown before the segments are
+  built) becomes a 36px rounded-lg bordered surface with 12px side padding,
+  darker on hover and focus-within, destructive when invalid and pale when
+  disabled (disabled wins over invalid), with a 2px ring outline on keyboard
+  focus. The focused segment takes a solid ring-coloured highlight, unfilled
+  segments mute and disabled segments pale. Markup and options stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind DateField (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_date_field through
+     its data-slot seam (date-field-group, date-field-input, date-field-segment,
+     date-field-literal), scoped to .react-aria-tailwind-datefield. The label,
+     description and error come from react-aria-tailwind-field. */
+  .react-aria-tailwind-datefield [data-slot="date-field"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+
+  /* The bordered surface: the segment row, and the native input until the
+     controller builds segments. */
+  .react-aria-tailwind-datefield [data-slot="date-field-group"],
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+    box-sizing: border-box;
+    height: calc(var(--spacing) * 9);
+    min-width: 150px;
+    padding: 0 calc(var(--spacing) * 3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    box-shadow: none;
+    outline: 0 solid var(--ring);
+    outline-offset: 2px;
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 8.5);
+    white-space: nowrap;
+    color: var(--foreground);
+    cursor: text;
+    transition: border-color 150ms, outline-width 150ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"]:hover,
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:hover {
+    border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"]:focus-within,
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:focus {
+    border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+    box-shadow: none;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"]:has(:focus-visible),
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:focus-visible {
+    outline-width: 2px;
+    box-shadow: none;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"][data-invalid],
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"][aria-invalid="true"] {
+    border-color: var(--destructive);
+    box-shadow: none;
+  }
+  /* Disabled is ordered after invalid and focus so it wins over both. */
+  .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled],
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:disabled {
+    border-color: color-mix(in oklab, var(--border) 50%, transparent);
+    opacity: 1;
+    cursor: default;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:disabled {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  }
+
+  /* Segments and literals (controller-built). */
+  .react-aria-tailwind-datefield [data-slot="date-field-segment"] {
+    display: inline;
+    padding: 2px;
+    border-radius: 2px;
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+    outline: 0;
+    caret-color: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-literal"] {
+    padding: 0;
+    color: var(--foreground);
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-segment"][data-placeholder] {
+    color: var(--muted-foreground);
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"] [data-slot="date-field-segment"]:focus {
+    background: var(--ring);
+    color: var(--background);
+  }
+  .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-segment"],
+  .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-literal"] {
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-datefield [data-slot="date-field-group"],
+    .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+      border-color: ButtonBorder;
+      background: Field;
+      color: ButtonText;
+    }
+    .react-aria-tailwind-datefield [data-slot="date-field-group"]:focus-within {
+      border-color: Highlight;
+    }
+    .react-aria-tailwind-datefield [data-slot="date-field-group"][data-invalid] {
+      border-color: Mark;
+    }
+    .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] {
+      border-color: GrayText;
+    }
+    .react-aria-tailwind-datefield [data-slot="date-field-group"] [data-slot="date-field-segment"]:focus {
+      background: Highlight;
+      color: HighlightText;
+    }
+    .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-segment"] {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-datefield
+  url: https://react-aria.adobe.com/registry/tailwind-datefield.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

@@ -1,0 +1,133 @@
+/* react-aria-tailwind-radiogroup - installed by bin/rails g poetry:add */
+/* Adapted from React Aria's Tailwind RadioGroup (Apache-2.0, Adobe),
+   https://github.com/adobe/react-spectrum. A restyle of poetry_radio_group
+   through its data-slot seam, scoped to .react-aria-tailwind-radiogroup.
+   Order follows the original's tailwind-variants: selected, then invalid,
+   then disabled last, so a disabled radio wins over selected and invalid.
+   Colours follow the theme. */
+.react-aria-tailwind-radiogroup [data-slot="field"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  color: var(--foreground);
+}
+.react-aria-tailwind-radiogroup label[data-slot="field-label"] {
+  width: fit-content;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: default;
+}
+.react-aria-tailwind-radiogroup [data-slot="field-description"] {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+}
+.react-aria-tailwind-radiogroup [data-slot="field-error"] {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 400;
+  color: var(--destructive);
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  font-family: var(--font-sans);
+}
+.react-aria-tailwind-radiogroup[data-orientation="horizontal"] [data-slot="radio-group"],
+.react-aria-tailwind-radiogroup [data-orientation="horizontal"] [data-slot="radio-group"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group"] > div {
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group"] label[data-slot="label"] {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  color: var(--foreground);
+  cursor: default;
+  transition: color 150ms;
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"] {
+  --color: color-mix(in oklab, var(--foreground) 40%, var(--background));
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 4.5);
+  height: calc(var(--spacing) * 4.5);
+  flex-shrink: 0;
+  border: 1px solid var(--color);
+  border-radius: 50%;
+  background: var(--background);
+  box-shadow: none;
+  outline: 0 solid var(--ring);
+  outline-offset: 2px;
+  transition: all 150ms;
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:active {
+  --color: color-mix(in oklab, var(--foreground) 60%, var(--background));
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:focus-visible {
+  outline-width: 2px;
+  box-shadow: none;
+}
+/* selected: the ring thickens to a 6px band around the empty centre */
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"][data-checked] {
+  --color: var(--foreground);
+  border-width: calc(var(--spacing) * 1.5);
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"][data-checked]:active {
+  --color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+/* invalid: Poetry sets aria-invalid on every item */
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"][aria-invalid="true"] {
+  --color: var(--destructive);
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"][aria-invalid="true"]:active {
+  --color: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+}
+/* the dot is the border band here, not an inner element */
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"] [data-slot="radio-group-indicator"] {
+  display: none;
+}
+/* disabled, last so it beats selected and invalid */
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled,
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled:active,
+.react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled[aria-invalid="true"] {
+  --color: var(--border);
+  opacity: 1;
+}
+.react-aria-tailwind-radiogroup [data-slot="radio-group"] > div:has([data-slot="radio-group-item"]:disabled) label[data-slot="label"] {
+  color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+@media (forced-colors: active) {
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item"][data-checked] {
+    --color: Highlight;
+  }
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item"][aria-invalid="true"] {
+    --color: Mark;
+  }
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item"]:disabled {
+    --color: GrayText;
+  }
+  .react-aria-tailwind-radiogroup [data-slot="field-error"] {
+    color: Mark;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-tailwind-radiogroup [data-slot="radio-group-item"],
+  .react-aria-tailwind-radiogroup [data-slot="radio-group"] label[data-slot="label"] {
+    transition: none;
+  }
+}
+

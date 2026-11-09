@@ -1,0 +1,22 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if entries.empty? %>
+    <%= empty_text %>
+  <% end %>
+  <% entries.each_with_index do |entry, index| %>
+    <% if section?(entry) %>
+      <%= tag.section(role: "rowgroup", "aria-labelledby": header_id(index), data: { slot: "react-aria-tailwind-gridlist-section" }, class: css(:section)) do %>
+        <%= tag.header(entry[:section], id: header_id(index), data: { slot: "react-aria-tailwind-gridlist-header" }, class: css(:header)) %>
+        <%= safe_join(section_items(entry).map { |item| item_tag(item) }) %>
+      <% end %>
+    <% else %>
+      <%= item_tag(entry) %>
+    <% end %>
+  <% end %>
+  <% if name.present? %>
+    <span data-slot="react-aria-css-gridlist-fields" hidden>
+      <% selected_values.each do |value| %>
+        <%= hidden_field_tag(field_name, value, id: nil) %>
+      <% end %>
+    </span>
+  <% end %>
+<% end %>

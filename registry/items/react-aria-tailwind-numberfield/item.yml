@@ -1,0 +1,126 @@
+name: react-aria-tailwind-numberfield
+type: registry:style
+title: React Aria Tailwind NumberField
+description: A restyle of Poetry's number field after React Aria's Tailwind NumberField, the Tailwind field box with a narrow input and a stacked up and down stepper column behind a hairline.
+restyles: number-field
+registryDependencies:
+  - react-aria-tailwind-field
+docs: >-
+  Add the react-aria-tailwind-numberfield class to any element holding a
+  poetry_number_field (it composes react-aria-tailwind-field, which draws the
+  bordered 36px box, hover, focus, invalid and disabled states). The input
+  keeps a 5rem width and the two steppers stack in a column on the right
+  behind a left hairline, increment above decrement, split by a second
+  hairline. The DOM and keyboard order stay Poetry's.
+css: |
+  /* Adapted from React Aria's Tailwind NumberField (Apache-2.0, Adobe),
+     https://github.com/adobe/react-spectrum. A restyle of poetry_number_field
+     through its data-slot seams, scoped to .react-aria-tailwind-numberfield.
+     The box, borders and states come from react-aria-tailwind-field (give the
+     same element both classes); this sheet lays out the stepper column. */
+  .react-aria-tailwind-numberfield [data-slot="number-field"] {
+    width: fit-content;
+    color: var(--foreground);
+  }
+  /* A grid: the input spans both rows on the left, the steppers stack on the
+     right (increment over decrement), while the DOM keeps decrement, input,
+     increment. The addons dissolve so the buttons are grid items. */
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"] {
+    display: grid;
+    grid-template-columns: 5rem auto;
+    grid-template-rows: 1fr 1fr;
+    align-items: stretch;
+    width: fit-content;
+    height: calc(var(--spacing) * 9);
+    padding: 0;
+    gap: 0;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"] [data-slot="input-group-addon"] {
+    display: contents;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"] [data-slot="input-group-control"] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 5rem;
+    height: 100%;
+    min-height: 0;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"] {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 calc(var(--spacing) * 0.5);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: var(--muted-foreground);
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    transition: none;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"] {
+    grid-row: 1;
+    border-inline-start: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"] {
+    grid-row: 2;
+    border-inline-start: 1px solid var(--border);
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"] svg,
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"]:active:not(:disabled),
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"]:active:not(:disabled) {
+    background: var(--muted);
+  }
+  /* The group hairlines follow the field's hover, focus and disabled borders. */
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:hover [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:hover [data-slot="number-field-decrement"] {
+    border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:focus-within [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:focus-within [data-slot="number-field-decrement"] {
+    border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:has([aria-invalid="true"]) [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"]:has([aria-invalid="true"]) [data-slot="number-field-decrement"] {
+    border-color: var(--destructive);
+  }
+  /* Poetry paints a 3px destructive/20 ring and a shadow-xs on the group; the
+     original FieldGroup has neither (its invalid state is the red border). */
+  .react-aria-tailwind-numberfield [data-slot="number-field-group"] {
+    box-shadow: none;
+  }
+  /* Disabled comes last so a disabled invalid or focused field still pales. */
+  .react-aria-tailwind-numberfield [data-slot="number-field"][data-disabled] [data-slot="number-field-group"] [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field"][data-disabled] [data-slot="number-field-group"] [data-slot="number-field-decrement"] {
+    border-color: color-mix(in oklab, var(--border) 50%, transparent);
+    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    background: transparent;
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-numberfield [data-slot="number-field"][data-disabled] [data-slot="number-field-group"] [data-slot="number-field-increment"],
+    .react-aria-tailwind-numberfield [data-slot="number-field"][data-disabled] [data-slot="number-field-group"] [data-slot="number-field-decrement"] {
+      color: GrayText;
+    }
+  }
+source:
+  registry: "@react-aria"
+  item: tailwind-numberfield
+  url: https://react-aria.adobe.com/registry/tailwind-numberfield.json
+  repository: adobe/react-spectrum
+  license: Apache-2.0
+  copyright: copyright notice that is included in or attached to the work

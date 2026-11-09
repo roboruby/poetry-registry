@@ -1,0 +1,19 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(popover) do |pop| %>
+    <% pop.with_trigger(compose: true) do |wiring| %>
+      <%= element_tag(:button, type: "button", class: css(:button), data: { slot: "react-aria-tailwind-colorpicker-button" }, **wiring) do %>
+        <%= render swatch %>
+        <%= element_tag(:span, label) if label.present? %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **panel_attributes) do %>
+      <% if content.present? %>
+        <%= content %>
+      <% else %>
+        <%= render Community::ReactAriaTailwindColorarea::Component.new(value: hsb_value) %>
+        <%= render Community::ReactAriaTailwindColorslider::Component.new(value: hsb_value, channel: :hue, color_space: :hsb) %>
+        <%= render Community::ReactAriaTailwindColorfield::Component.new(label: "Hex", value: hex) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
