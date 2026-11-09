@@ -1,0 +1,84 @@
+{
+  "name": "assistant-ui-elements-agent-status",
+  "type": "registry:component",
+  "title": "Agent status",
+  "description": "One pill that always answers what the agent is doing and for how long.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dc9c88aa443e",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-agent-status",
+      "url": "https://r.assistant-ui.com/elements-agent-status.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-agent-status.webp",
+      "width": 1344,
+      "height": 572
+    },
+    "demo": "<div class=\"w-full min-w-0 flex flex-col items-start gap-3\">\n  <%= assistant_ui_elements_agent_status(state: \"working\", label: \"Searching the docs\", elapsed: \"0:12\") %>\n  <%= assistant_ui_elements_agent_status(state: \"waiting\", label: \"Waiting for approval\", elapsed: \"0:41\") %>\n  <%= assistant_ui_elements_agent_status(state: \"done\", label: \"Finished in 3 steps\") %>\n  <%= assistant_ui_elements_agent_status(state: \"failed\", label: \"Could not reach the server\") %>\n  <%= assistant_ui_elements_agent_status(state: \"working\", label: \"Reading the report\", elapsed: \"1:05\") do |status| %>\n    <% status.with_trailing { poetry_icon(name: :square, class: \"size-3\") } %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_agent_status",
+      "options": [
+        {
+          "name": "elapsed",
+          "type": "string",
+          "description": "Elapsed time text, such as \"0:12\"; hidden when done or failed."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the agent is doing."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "default": "working",
+          "description": "working, waiting, done or failed."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trailing",
+          "many": false,
+          "description": "Replaces the default trailing icon; the spot keeps aria-hidden."
+        }
+      ],
+      "agent_rules": [
+        "state: is a plain string: working, waiting, done or failed; it lands on data-state of the root.",
+        "elapsed: is shown while working or waiting and hidden once done or failed.",
+        "The trailing slot replaces the default pause (working, waiting) or rotate-ccw (done, failed) icon; the spot stays aria-hidden."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_status/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_agent_status/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_status/component.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_status/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_status/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_status/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_status/style.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_status/style.rb"
+    }
+  ],
+  "docs": "Pass state: (working, waiting, done or failed, plain strings; it lands on data-state of the root), label: and an optional elapsed: such as \"0:12\", which is hidden once the state is done or failed. The trailing slot (with_trailing) replaces the default pause or rotate-ccw icon and stays aria-hidden. The host owns the state: send a fresh pill through a Turbo Stream and the new label fades and blurs in again (reduced motion keeps it still). The dot, check and x take the theme's chart-2, success and destructive tokens."
+}

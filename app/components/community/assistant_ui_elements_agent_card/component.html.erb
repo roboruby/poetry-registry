@@ -1,0 +1,46 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <span data-slot="assistant-ui-elements-agent-card-icon" class="<%= css(:icon) %>"><%= render Poetry::Ui::Icon::Component.new(name: :bot, class: "size-4") %></span>
+    <div class="<%= css(:titles) %>">
+      <span class="<%= css(:title_row) %>">
+        <span class="<%= css(:name) %>"><%= name %></span>
+        <span class="<%= css(:version) %>">v<%= version %></span>
+      </span>
+      <span class="<%= css(:provider) %>"><%= provider %></span>
+    </div>
+  </div>
+
+  <p class="<%= css(:description) %>"><%= description %></p>
+
+  <% if skill_list.any? %>
+    <div class="<%= css(:skills) %>">
+      <% skill_list.each do |skill_name, skill_description| %>
+        <div data-slot="assistant-ui-elements-agent-card-skill" class="<%= css(:skill) %>">
+          <span class="<%= css(:skill_name) %>"><%= skill_name %></span>
+          <span class="<%= css(:skill_description) %>"><%= skill_description %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="<%= css(:footer) %>">
+    <span class="<%= css(:endpoint) %>"><%= endpoint %></span>
+    <span class="<%= css(:model) %>"><%= model %></span>
+  </div>
+
+  <% button_label = capture do %>
+    <% if connected %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :check, class: "size-3.5 text-success") %>
+      <%= t("community.assistant_ui_elements_agent_card.connected", default: "Connected") %>
+    <% else %>
+      <%= t("community.assistant_ui_elements_agent_card.connect", default: "Connect") %>
+    <% end %>
+  <% end %>
+  <% if connect_url.present? && !connected %>
+    <%= form_with url: connect_url, method: :post, class: css(:form) do %>
+      <%= button_tag(button_label, type: :submit, class: css(:button), data: { slot: "assistant-ui-elements-agent-card-connect", connected: "false" }) %>
+    <% end %>
+  <% else %>
+    <%= button_tag(button_label, type: :button, disabled: connected, class: css(:button), data: { slot: "assistant-ui-elements-agent-card-connect", connected: connected.to_s }) %>
+  <% end %>
+<% end %>

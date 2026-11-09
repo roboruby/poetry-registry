@@ -1,0 +1,21 @@
+<%= element_tag(:span, **root_attributes) do %>
+  <% if state_name == "done" %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), "aria-hidden": "true", data: { slot: "assistant-ui-elements-agent-status-icon" }) %>
+  <% elsif state_name == "failed" %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :x, class: css(:cross), "aria-hidden": "true", data: { slot: "assistant-ui-elements-agent-status-icon" }) %>
+  <% else %>
+    <%= element_tag(:span, "", class: dot_class, "aria-hidden": "true", data: { slot: "assistant-ui-elements-agent-status-icon" }) %>
+  <% end %>
+  <%= element_tag(:span, state_name, class: "sr-only") %>
+  <%= element_tag(:span, label, class: css(:label), data: { slot: "assistant-ui-elements-agent-status-label" }) %>
+  <% if show_elapsed? %>
+    <%= element_tag(:span, elapsed, class: class_names(mono_class, css(:elapsed)), data: { slot: "assistant-ui-elements-agent-status-elapsed" }) %>
+  <% end %>
+  <%= element_tag(:span, class: css(:trailing), "aria-hidden": "true", data: { slot: "assistant-ui-elements-agent-status-trailing" }) do %>
+    <% if trailing? %>
+      <%= trailing %>
+    <% else %>
+      <%= render Poetry::Ui::Icon::Component.new(name: trailing_icon, class: css(:trailing_icon)) %>
+    <% end %>
+  <% end %>
+<% end %>

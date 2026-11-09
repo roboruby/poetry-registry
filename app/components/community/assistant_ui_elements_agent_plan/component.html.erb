@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="flex items-center justify-between">
+    <span class="text-[13.5px] font-medium"><%= title %></span>
+    <span class="<%= mono %> text-muted-foreground tabular-nums"><%= completed %> of <%= total %></span>
+  </div>
+  <%= element_tag(:div, role: "progressbar", "aria-label": "#{title} progress", "aria-valuemin": 0, "aria-valuemax": 100,
+                  "aria-valuenow": announced_progress, "aria-valuetext": "#{completed} of #{total} steps",
+                  class: "bg-foreground/[0.06] inset-ring-border h-[3px] w-full overflow-hidden rounded-full inset-ring forced-colors:outline") do %>
+    <%= element_tag(:span, "", "aria-hidden": "true", style: "width: #{progress}%",
+                    class: "bg-foreground/80 block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none") %>
+  <% end %>
+  <ul class="flex flex-col gap-2.5">
+    <% step_items.each_with_index do |item, i| %>
+      <% state = state_of(i) %>
+      <%= element_tag(:li, **step_attributes(i, item)) do %>
+        <span class="flex size-4 shrink-0 items-center justify-center">
+          <% if state == "done" %>
+            <%= helpers.poetry_icon(name: :check, "aria-hidden": "true", class: "text-muted-foreground size-3.5") %>
+          <% elsif state == "active" %>
+            <%= helpers.poetry_icon(name: :"loader-circle", "aria-hidden": "true", class: "text-foreground/90 size-3.5 animate-spin motion-reduce:animate-none") %>
+          <% else %>
+            <%= element_tag(:span, "", "aria-hidden": "true", class: "bg-foreground/15 inset-ring-border size-1.5 rounded-full inset-ring forced-colors:border") %>
+          <% end %>
+        </span>
+        <span class="min-w-0">
+          <span class="<%= label_class(state) %>"><%= item[:label] %></span><span class="sr-only"> <%= status_word(state) %></span>
+          <% if state == "active" && item[:description] %>
+            <span class="text-muted-foreground mt-0.5 block text-xs"><%= item[:description] %></span>
+          <% end %>
+        </span>
+      <% end %>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,15 @@
+<%= element_tag(:nav, **nav_attributes) do %>
+  <% rows.each_with_index do |entry, index| %>
+    <% current = index == active_index %>
+    <% on_screen = current || in_view.include?(entry[:id].to_s) %>
+    <%= card(entry, index) do |hover| %>
+      <% hover.with_trigger(compose: true) do |wiring| %>
+        <%= element_tag(:span, **anchor_attributes(wiring)) do %><%= tick(entry, index, current, on_screen) %><% end %>
+      <% end %>
+      <%= element_tag(:div, "data-slot": CARD_SLOT) do %>
+        <p class="<%= css(:title) %>"><%= entry[:title] %></p>
+        <% if entry[:preview].present? %><p class="<%= css(:preview) %>"><%= entry[:preview] %></p><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

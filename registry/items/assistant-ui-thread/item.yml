@@ -1,0 +1,66 @@
+name: assistant-ui-thread
+type: registry:block
+title: Thread
+description: assistant-ui's whole chat screen, with a welcome and suggestions, a history skeleton, user turns with attachments, edit and branches, assistant turns with reasoning, tool groups, Markdown, files and an action bar, follow-ups and a composer that sends or stops.
+registryDependencies:
+  - assistant-ui-attachment
+  - assistant-ui-file
+  - assistant-ui-follow-up-suggestions
+  - assistant-ui-image
+  - assistant-ui-markdown-text
+  - assistant-ui-reasoning
+  - assistant-ui-tool-fallback
+  - assistant-ui-tool-group
+  - assistant-ui-tooltip-icon-button
+  - assistant-ui-elements-href
+docs: >-
+  A block to adapt in place: replace the sample messages at the top of
+  app/views/blocks/_assistant_ui_thread.html.erb with the thread's (each {id:,
+  role:, parts:, status:}, string keys welcome; a turn may carry attachments:,
+  branch: {number:, count:}, feedback: "positive" | "negative" and error:) and
+  point the URLs there at your routes; every action (send, stop, resume, edit,
+  reload, branch, feedback, suggestion, load earlier, attachment remove, tool
+  approval) is a form. Render it inside a sized box with render
+  "blocks/assistant_ui_thread", state: :complete | :running | :empty |
+  :loading, chat_id: "thread" (has_earlier: and can_resume: show Load earlier
+  and Resume). Each turn is "message_<id>" with data-role and data-status
+  inside a poetry_message_scroller whose rows a Turbo Stream can append or
+  replace, and each part the merged ports draw is "part_<id>"; the server
+  flips running. Assistant parts group as the original's groupPartByType does:
+  a run of reasoning and tool calls is one chain of thought, consecutive
+  reasoning parts one assistant_ui_reasoning, consecutive tool calls one ghost
+  assistant_ui_tool_group of assistant_ui_tool_fallback cards. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/assistant_ui_thread_controller.js
+  (identifier community--assistant-ui-thread) for Enter to send, hiding the
+  starter suggestions once the composer has text, the inline edit composer and
+  the feedback pressed state; copy rides Poetry's clipboard-text controller
+  and the jump-to-latest button is poetry_message_scroller's.
+css: |
+  /* Adapted from assistant-ui's thread (MIT, Copyright (c) 2026
+     AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui. */
+  .community-assistant-ui-thread-enter {
+    animation: community-assistant-ui-thread-enter 200ms ease-out both;
+  }
+  @keyframes community-assistant-ui-thread-enter {
+    from { opacity: 0; translate: 0 0.25rem; }
+  }
+  .community-assistant-ui-thread-skeleton {
+    animation: community-assistant-ui-thread-fade 200ms ease-out 150ms both;
+  }
+  @keyframes community-assistant-ui-thread-fade {
+    from { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-thread-enter,
+    .community-assistant-ui-thread-skeleton {
+      animation: none;
+    }
+  }
+source:
+  registry: "@assistant-ui"
+  item: thread
+  url: https://r.assistant-ui.com/thread.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.

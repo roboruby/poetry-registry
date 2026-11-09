@@ -1,0 +1,92 @@
+{
+  "name": "assistant-ui-elements-conversation-map",
+  "type": "registry:component",
+  "title": "Conversation map",
+  "description": "A thin rail of ticks beside a thread, one per turn, that previews a turn on hover or focus and jumps to it on click.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "hover-card"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "99c4b96c0397",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-conversation-map",
+      "url": "https://r.assistant-ui.com/elements-conversation-map.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-conversation-map.webp",
+      "width": 1344,
+      "height": 1152
+    },
+    "demo": "<% turns = [\n  { id: \"c1\", title: \"How do I add full-text search to a Rails app?\", preview: \"Start with Postgres tsvector columns before reaching for a separate search service.\" },\n  { id: \"c2\", title: \"Indexing the posts table\", preview: \"A generated column keeps the vector current, and a GIN index makes the lookup fast.\" },\n  { id: \"c3\", title: \"Ranking results by relevance\", preview: \"ts_rank weighs title matches above body matches when you set the weights per column.\" },\n  { id: \"c4\", title: \"Highlighting the matched words\", preview: \"ts_headline wraps each hit in a tag you choose, so the view can style it.\" },\n  { id: \"c5\", title: \"Typo tolerance with trigrams\", preview: \"pg_trgm finds near matches, which helps short queries with a slip of the keyboard.\" },\n  { id: \"c6\", title: \"Paginating search results\", preview: \"Keyset pagination on rank and id stays fast deep into the results.\" },\n  { id: \"c7\", title: \"Testing the search scope\", preview: \"Seed a handful of posts and assert the order the scope returns.\" },\n  { id: \"c8\", title: \"When to move to a search engine\", preview: \"Facets, synonyms across languages and very large corpora are the usual signals.\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Eight turns: the fourth is active, the third and fifth are in view (hover the rail, or Tab to it and use the arrows)</p>\n    <div class=\"flex h-80 w-full min-w-0 gap-3\">\n      <div class=\"flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto rounded-xl border p-3\">\n        <% turns.each do |turn| %>\n          <div id=\"message_<%= turn[:id] %>\" class=\"rounded-lg bg-muted px-3 py-2 text-sm\"><%= turn[:title] %></div>\n        <% end %>\n      </div>\n      <%= assistant_ui_elements_conversation_map(entries: turns, active_id: \"c4\", visible_ids: %w[c3 c5], side: :left) %>\n    </div>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">A short thread of three, card on the right</p>\n    <div class=\"flex h-32 w-full min-w-0 gap-3\">\n      <%= assistant_ui_elements_conversation_map(entries: turns.first(3), active_id: \"c1\", visible_ids: %w[c2]) %>\n      <div class=\"flex min-w-0 flex-1 items-center rounded-xl border p-3 text-sm text-muted-foreground\">The rail packs short threads near the middle of the gutter.</div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_conversation_map",
+      "options": [
+        {
+          "name": "active_id",
+          "type": "string",
+          "description": "The id of the turn the reader is on."
+        },
+        {
+          "name": "entries",
+          "type": null,
+          "default": [],
+          "description": "The turns, in order: [{id:, title:, preview:}]."
+        },
+        {
+          "name": "side",
+          "type": "symbol",
+          "variants": [
+            "right",
+            "left"
+          ],
+          "default": "right",
+          "description": "Where the card opens: right or left."
+        },
+        {
+          "name": "visible_ids",
+          "type": null,
+          "default": [],
+          "description": "The ids of the turns on screen."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "entries: is [{id:, title:, preview:}] in thread order; a tick's click scrolls #message_<id> into view.",
+        "active_id: and visible_ids: are the host's view of the thread; update them with a Turbo Stream or morph."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_map/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_conversation_map/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_map/component.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_map/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_map/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_map/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_conversation_map/style.rb",
+      "target": "app/components/community/assistant_ui_elements_conversation_map/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_conversation_map_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_conversation_map_controller.js"
+    }
+  ],
+  "docs": "Pass entries: the thread's turns in order, [{id:, title:, preview:}], active_id: the turn the reader is on and visible_ids: the turns on screen: assistant_ui_elements_conversation_map(entries: turns, active_id: \"m4\", visible_ids: %w[m3 m5]). Place it in a full-height gutter beside the thread. A tick's click scrolls the element with DOM id message_<id> into view and dispatches community--assistant-ui-elements-conversation-map:select with {id} in detail; nothing posts to the server. side: (right or left) places the preview card. active_id: and visible_ids: are server state: refresh them with a Turbo Stream or a morph as the reader scrolls. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_conversation_map_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts."
+}

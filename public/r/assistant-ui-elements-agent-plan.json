@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-agent-plan",
+  "type": "registry:component",
+  "title": "Agent plan",
+  "description": "A checklist of an agent's plan with a thin progress bar and done, active and pending step rows.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"flex items-center justify-between\">\n    <span class=\"text-[13.5px] font-medium\"><%= title %></span>\n    <span class=\"<%= mono %> text-muted-foreground tabular-nums\"><%= completed %> of <%= total %></span>\n  </div>\n  <%= element_tag(:div, role: \"progressbar\", \"aria-label\": \"#{title} progress\", \"aria-valuemin\": 0, \"aria-valuemax\": 100,\n                  \"aria-valuenow\": announced_progress, \"aria-valuetext\": \"#{completed} of #{total} steps\",\n                  class: \"bg-foreground/[0.06] inset-ring-border h-[3px] w-full overflow-hidden rounded-full inset-ring forced-colors:outline\") do %>\n    <%= element_tag(:span, \"\", \"aria-hidden\": \"true\", style: \"width: #{progress}%\",\n                    class: \"bg-foreground/80 block h-full rounded-full transition-[width] duration-500 forced-color-adjust-none motion-reduce:transition-none\") %>\n  <% end %>\n  <ul class=\"flex flex-col gap-2.5\">\n    <% step_items.each_with_index do |item, i| %>\n      <% state = state_of(i) %>\n      <%= element_tag(:li, **step_attributes(i, item)) do %>\n        <span class=\"flex size-4 shrink-0 items-center justify-center\">\n          <% if state == \"done\" %>\n            <%= helpers.poetry_icon(name: :check, \"aria-hidden\": \"true\", class: \"text-muted-foreground size-3.5\") %>\n          <% elsif state == \"active\" %>\n            <%= helpers.poetry_icon(name: :\"loader-circle\", \"aria-hidden\": \"true\", class: \"text-foreground/90 size-3.5 animate-spin motion-reduce:animate-none\") %>\n          <% else %>\n            <%= element_tag(:span, \"\", \"aria-hidden\": \"true\", class: \"bg-foreground/15 inset-ring-border size-1.5 rounded-full inset-ring forced-colors:border\") %>\n          <% end %>\n        </span>\n        <span class=\"min-w-0\">\n          <span class=\"<%= label_class(state) %>\"><%= item[:label] %></span><span class=\"sr-only\"> <%= status_word(state) %></span>\n          <% if state == \"active\" && item[:description] %>\n            <span class=\"text-muted-foreground mt-0.5 block text-xs\"><%= item[:description] %></span>\n          <% end %>\n        </span>\n      <% end %>\n    <% end %>\n  </ul>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/component.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentPlan\n    # A checklist for an agent's plan: a title with \"n of total\", a thin\n    # progress bar, and one row per step marked done (check), active (spinning\n    # loader, with its description) or pending (a dot). The host owns the\n    # state: it passes the steps and the active index, and a Turbo morph eases\n    # the bar's width to the new value.\n    #\n    # Adapted from @assistant-ui/elements-agent-plan (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A plan midway\n    #   <%= assistant_ui_elements_agent_plan(steps: [\"Read the repo\", { label: \"Write tests\", description: \"Covering the parser\" }, \"Open a PR\"], active_index: 1) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_agent_plan\n\n      RANGE = Community::AssistantUiElementsRangeHelper\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"steps: are Strings or { id:, label:, description: } hashes; active_index: counts the finished steps, so a value equal to the number of steps is a finished plan.\",\n        \"The description shows only on the active step; the host changes active_index: and morphs.\"\n      ].freeze\n\n      option :steps, ActiveModel::Type::Value.new, default: [], doc: \"Each a String or a { id:, label:, description: } hash (string or symbol keys).\"\n      option :active_index, :integer, default: 0, doc: \"The number of finished steps; the step at this index is active.\"\n      option :title, :string, default: \"Plan\", doc: \"The heading and the progress bar's label.\"\n\n      part \"assistant-ui-elements-agent-plan\", \"The plan\",\n           states: {}\n      part \"assistant-ui-elements-agent-plan-step\", \"One step's row\",\n           states: { \"data-state\" => { condition: \"the step's state\", values: %w[done active pending] } }\n\n      def step_items\n        @step_items ||= Array(steps).each_with_index.map do |step, i|\n          h = step.respond_to?(:to_h) && !step.is_a?(String) ? step.to_h.transform_keys(&:to_sym) : { label: step.to_s }\n          { id: h[:id] || i, label: h[:label].to_s, description: h[:description].presence }\n        end\n      end\n\n      def total = step_items.length\n      def completed = RANGE.progress_of(active_index, total)\n      def all_done? = completed >= total\n      def progress = RANGE.pct(completed, total)\n      def announced_progress = RANGE.announced(progress)\n      def mono = SURFACES::MONO\n\n      def state_of(index)\n        return \"done\" if all_done? || index < completed\n\n        index == completed ? \"active\" : \"pending\"\n      end\n\n      def status_word(state)\n        { \"done\" => \"done\", \"active\" => \"in progress\", \"pending\" => \"not started\" }.fetch(state)\n      end\n\n      def step_attributes(index, item)\n        state = state_of(index)\n        cls = class_names(\"flex gap-2.5 text-[13.5px]\", state == \"active\" && item[:description] ? \"items-start\" : \"items-center\")\n        { \"id\" => nil, \"class\" => cls, \"data-slot\" => \"assistant-ui-elements-agent-plan-step\", \"data-state\" => state }.compact\n      end\n\n      def label_class(state)\n        state == \"active\" ? \"text-foreground/90\" : \"text-muted-foreground\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentPlan\n    class Preview < Poetry::Core::Preview::Base\n      STEPS = [\n        \"Read the repository\",\n        { id: \"tests\", label: \"Write failing tests\", description: \"Covering the parser edge cases\" },\n        \"Fix the parser\",\n        \"Run the suite\",\n        \"Open a pull request\"\n      ].freeze\n\n      def midway\n        render_component(steps: STEPS, active_index: 1)\n      end\n\n      def finished\n        render_component(steps: STEPS, active_index: STEPS.length)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/style.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentPlan\n    class Style < Poetry::Core::Style\n      base \"flex w-full min-w-0 max-w-sm flex-col gap-3\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_agent_plan(steps: [...], active_index: 2, title: \"Plan\"). Each step is a String or a { id:, label:, description: } hash (string or symbol keys). active_index: counts the finished steps: the step at that index is active (spinner, description shown), earlier ones are done, later ones pending, and a value equal to the number of steps is a finished plan. The host owns the state: change active_index: and send a Turbo morph or stream and the bar's width eases to the new share. Each step li carries data-state=\"done|active|pending\"; the bar is role=\"progressbar\".",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-agent-plan",
+      "url": "https://r.assistant-ui.com/elements-agent-plan.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "90c68748f4d0"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-artifact-card",
+  "type": "registry:component",
+  "title": "Artifact card",
+  "description": "A generated document as a tangible object, written live and versioned.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_artifact_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_artifact_card/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <span class=\"<%= css(:tile) %>\">\n    <%= helpers.poetry_icon(name: :\"file-text\", class: css(generating ? :icon_pulse : :icon)) %>\n  </span>\n  <div class=\"min-w-0 flex-1\">\n    <p class=\"truncate text-[13.5px] font-medium\"><%= title %></p>\n    <% if generating %>\n      <p class=\"<%= css(:status) %>\">\n        <%= helpers.assistant_ui_elements_surfaces(kind: :shimmer, class: \"relative inline-block leading-none\") { \"Writing\" } %>\n        <span>·</span>\n        <span class=\"tabular-nums\"><%= words %> words</span>\n      </p>\n    <% else %>\n      <p class=\"<%= css(:meta) %>\"><%= meta %></p>\n    <% end %>\n  </div>\n  <%= helpers.poetry_icon(name: :\"arrow-up-right\", class: css(:arrow)) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_artifact_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_artifact_card/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsArtifactCard\n    # A generated document as a tangible object: a paper card with a\n    # file-text tile, the title, and a meta line. While generating: is true\n    # the tile pulses and \"Writing · N words\" shimmers; once the server\n    # renders it finished, the meta line fades in. The card lifts a pixel\n    # on hover and presses on click, and an arrow appears on hover. It is a\n    # div, not a link.\n    #\n    # Adapted from assistant-ui's elements-artifact-card (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    # Composes assistant-ui-elements-surfaces for the paper surface, the mono\n    # type and the shimmering label.\n    #\n    # @example A finished card\n    #   <%= assistant_ui_elements_artifact_card(title: \"Q3 launch plan\", meta: \"Document · 1,240 words · v3\") %>\n    # @example Still being written\n    #   <%= assistant_ui_elements_artifact_card(title: \"Q3 launch plan\", meta: \"\", generating: true, words: 412) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_artifact_card\n\n      AGENT_RULES = [\n        \"The server sets generating: and words:; replace the card by Turbo Stream when the document is done.\",\n        \"The card is a div; put a link around it in the host if it should open the document.\"\n      ].freeze\n\n      option :title, :string, required: true, doc: \"The document's title.\"\n      option :meta, :string, default: \"\", doc: \"The finished line under the title, such as \\\"Document · 1,240 words · v3\\\".\"\n      option :generating, :boolean, default: false, doc: \"Shows the writing state: pulsing tile and a shimmering word count.\"\n      option :words, :integer, default: 0, doc: \"The word count shown while generating.\"\n\n      part \"assistant-ui-elements-artifact-card\", \"The card\",\n           states: { \"data-status\" => { condition: \"always\", values: %w[generating complete] } }\n\n      def root_attributes\n        super(\"data-status\" => generating ? \"generating\" : \"complete\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_artifact_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_artifact_card/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsArtifactCard\n    class Preview < Poetry::Core::Preview::Base\n      def finished\n        render_component(title: \"Q3 launch plan\", meta: \"Document · 1,240 words · v3\")\n      end\n\n      def generating\n        render_component(title: \"Q3 launch plan\", generating: true, words: 412)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_artifact_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_artifact_card/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsArtifactCard\n    # Style dictionary: the paper card, the icon tile, the status and meta lines.\n    class Style < Poetry::Core::Style\n      SURFACES = Community::AssistantUiElementsSurfacesHelper unless const_defined?(:SURFACES, false)\n\n      base \"#{SURFACES::PAPER} group flex w-full max-w-xs items-center gap-3 rounded-[20px] p-3.5 \" \\\n           \"transition-transform duration-150 hover:-translate-y-px active:scale-[0.98]\"\n\n      element :tile, \"bg-foreground/[0.05] text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-xl\"\n      element :icon, \"size-4\"\n      element :icon_pulse, \"size-4 animate-pulse motion-reduce:animate-none\"\n      element :status, \"#{SURFACES::MONO} text-muted-foreground flex items-center gap-1\"\n      element :meta, \"#{SURFACES::MONO} community-assistant-ui-elements-artifact-card-meta text-muted-foreground\"\n      element :arrow, \"text-foreground/35 size-3.5 opacity-0 transition-opacity group-hover:opacity-100\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_artifact_card(title: \"Q3 launch plan\", meta: \"Document · 1,240 words · v3\") shows a finished card. While the document is being written pass generating: true and words: 412 and the icon tile pulses and \"Writing · 412 words\" shimmers; the server flips generating: when the work ends (a Turbo Stream replace of the card) and the meta line fades in. The card is a div that lifts on hover and presses on click; wrap it in a link in your own markup if it should open the document.",
+  "css": "/* The finished meta line fades in and sharpens from a 2px blur over 300ms. */\n@keyframes community-assistant-ui-elements-artifact-card-meta-in {\n  from { opacity: 0; filter: blur(2px); }\n  to { opacity: 1; filter: blur(0); }\n}\n.community-assistant-ui-elements-artifact-card-meta {\n  animation: community-assistant-ui-elements-artifact-card-meta-in 300ms ease-out both;\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-artifact-card-meta { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-artifact-card",
+      "url": "https://r.assistant-ui.com/elements-artifact-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "12eeb998bf50"
+  }
+}

@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div data-slot="assistant-ui-elements-activity-graph-header" class="<%= css(:header) %>">
+    <span class="<%= css(:title) %>"><%= title %></span>
+    <span class="<%= css(:total) %>"><%= total %></span>
+  </div>
+  <div class="<%= css(:body) %>">
+    <div class="<%= css(:rows) %>">
+      <div data-slot="assistant-ui-elements-activity-graph-days" class="<%= css(:days) %>">
+        <% day_labels.each do |label| %>
+          <span class="<%= css(:day) %>"><%= label %></span>
+        <% end %>
+      </div>
+      <div data-slot="assistant-ui-elements-activity-graph-scroller" class="<%= css(:scroller) %>">
+        <%= element_tag(:div, class: css(:grid), style: grid_style, role: "group", "aria-label" => title.presence,
+                        "data-slot" => "assistant-ui-elements-activity-graph-grid") do %>
+          <% cells.each do |cell| %>
+            <%= element_tag(:div, "", **cell_attributes(cell)) %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    <div data-slot="assistant-ui-elements-activity-graph-legend" class="<%= css(:legend) %>">
+      <span class="<%= css(:legend_label) %>"><%= t("community.assistant_ui_elements_activity_graph.less", default: "less") %></span>
+      <% LEVELS.times do |level| %>
+        <%= element_tag(:span, "", class: css(:"swatch_#{level}"), "aria-hidden" => "true") %>
+      <% end %>
+      <span class="<%= css(:legend_label) %>"><%= t("community.assistant_ui_elements_activity_graph.more", default: "more") %></span>
+    </div>
+  </div>
+<% end %>

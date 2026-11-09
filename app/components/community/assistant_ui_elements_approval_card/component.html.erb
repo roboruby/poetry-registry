@@ -1,0 +1,42 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= content_tag(:span, icon_tag(icon, :icon), class: css(destructive? ? :tile_destructive : :tile), "aria-hidden": "true") %>
+    <div class="<%= css(:heading) %>">
+      <%= content_tag(:p, title, id: title_id, class: css(:title)) %>
+      <% if subtitle.present? %><p class="<%= css(:subtitle) %>"><%= subtitle %></p><% end %>
+    </div>
+  </div>
+  <% if description.present? %>
+    <%= content_tag(:p, description, id: description_id, class: css(:description)) %>
+  <% end %>
+  <% if command.present? %>
+    <div class="<%= css(:command) %>"><%= command %></div>
+  <% end %>
+  <% if rows.any? %>
+    <dl class="<%= css(:details) %>">
+      <% rows.each do |row| %>
+        <div class="<%= css(:detail) %>">
+          <dt class="<%= css(:detail_label) %>"><%= row[:label] %></dt>
+          <dd class="<%= css(:detail_value) %>"><%= row[:value] %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+  <%= content_tag(:div, class: css(:actions), "data-slot": "assistant-ui-elements-approval-card-actions") do %>
+    <% if request? %>
+      <% decisions.each do |suffix, url, label, approved, option_id| %>
+        <%= form_with(url: url, method: :post, class: css(:form)) do %>
+          <%= decision_fields %>
+          <%= hidden_field_tag("approval[approved]", approved, id: nil) %>
+          <%= button_tag(label, type: :submit, name: "approval[option_id]", value: option_id, class: button_class(suffix),
+                         "data-slot": "assistant-ui-elements-approval-card-#{suffix}") %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= content_tag(:div, tabindex: "-1", role: "status", class: css(:receipt), "data-slot": "assistant-ui-elements-approval-card-receipt") do %>
+        <%= icon_tag(RECEIPT_ICONS.fetch(state), receipt_icon_element) %>
+        <%= receipt_text %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

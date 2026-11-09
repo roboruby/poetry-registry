@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-agent-handoff",
+  "type": "registry:component",
+  "title": "Handoff",
+  "description": "Control passing between two agents, with the reason and the context that came along.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <div class=\"flex min-w-0 items-center gap-2\">\n    <%= element_tag(:span, **from_attributes) do %><%= helpers.poetry_icon(name: :bot, class: \"size-3 shrink-0\") %><span class=\"min-w-0 truncate\"><%= from %></span><% end %>\n    <%= helpers.poetry_icon(name: :\"arrow-right\", **arrow_attributes) %>\n    <%= element_tag(:span, **to_attributes) do %><%= helpers.poetry_icon(name: :bot, class: \"size-3 shrink-0\") %><span class=\"min-w-0 truncate\"><%= to %></span><% end %>\n  </div>\n  <%= element_tag(:p, reason, **element_attributes(:reason, { \"data-slot\" => \"assistant-ui-elements-agent-handoff-reason\" })) %>\n  <% if carried_items.any? %>\n    <%= element_tag(:div, **element_attributes(:carried, { \"data-slot\" => \"assistant-ui-elements-agent-handoff-carried\" })) do %>\n      <span class=\"<%= SURFACES::MONO %> text-muted-foreground\">carried over</span>\n      <% carried_items.each do |item| %>\n        <%= element_tag(:span, item, **element_attributes(:carried_item)) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/component.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentHandoff\n    # Control passing from one agent to another: a \"from\" pill, an arrow and a\n    # \"to\" pill, the reason in muted text and, when there is any, a short\n    # list of what was carried over. While the handoff is live the arrow and\n    # the receiving pill wear the theme's chart-2; once settled the sending\n    # pill dims and both go neutral. Flip settled: by a Turbo morph and the\n    # colours ease over 500 ms.\n    #\n    # Adapted from assistant-ui's elements-agent-handoff (MIT, Copyright (c)\n    # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.\n    #\n    # @example A live handoff\n    #   <%= assistant_ui_elements_agent_handoff(from: \"Planner\", to: \"Researcher\", reason: \"Needs web access.\",\n    #         carried: [\"The brief\"], settled: false) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_agent_handoff\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"from: and to: are the two agents' display names, reason: one sentence; carried: is an array of strings.\",\n        \"Re-render the same element with settled: true when the receiving agent has taken over.\"\n      ].freeze\n\n      option :from, :string, required: true, doc: \"The sending agent's name.\"\n      option :to, :string, required: true, doc: \"The receiving agent's name.\"\n      option :reason, :string, required: true, doc: \"Why control moved.\"\n      option :carried, ActiveModel::Type::Value.new, default: [], doc: \"Strings for what came along.\"\n      option :settled, :boolean, default: false, doc: \"True once the receiving agent has taken over.\"\n\n      part \"assistant-ui-elements-agent-handoff\", \"The column holding the pills, the reason and the carried list\",\n           states: { \"data-settled\" => \"true or false\" }\n      part \"assistant-ui-elements-agent-handoff-from\", \"The sending agent's pill\"\n      part \"assistant-ui-elements-agent-handoff-arrow\", \"The arrow between the pills\"\n      part \"assistant-ui-elements-agent-handoff-to\", \"The receiving agent's pill\"\n      part \"assistant-ui-elements-agent-handoff-reason\", \"The reason\"\n      part \"assistant-ui-elements-agent-handoff-carried\", \"The carried-over list\"\n\n      def root_attributes = super({ \"data-settled\" => settled.to_s })\n\n      private\n\n      def carried_items = Array(carried).map(&:to_s)\n\n      def from_attributes\n        element_attributes(:from, { \"class\" => class_names(SURFACES::FIELD, css(:from), (\"opacity-45\" if settled)),\n                                    \"data-slot\" => \"assistant-ui-elements-agent-handoff-from\" })\n      end\n\n      def arrow_attributes\n        { class: class_names(css(:arrow), settled ? \"text-muted-foreground\" : \"text-chart-2\"), \"data-slot\" => \"assistant-ui-elements-agent-handoff-arrow\",\n          \"aria-hidden\" => \"true\" }\n      end\n\n      def to_attributes\n        element_attributes(:to, { \"class\" => class_names(css(:to), settled ? \"#{SURFACES::FIELD} text-foreground/80\" : \"bg-chart-2/12 text-chart-2\"),\n                                  \"data-slot\" => \"assistant-ui-elements-agent-handoff-to\" })\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentHandoff\n    class Preview < Poetry::Core::Preview::Base\n      def live\n        render_component(from: \"Planner\", to: \"Researcher\", reason: \"The plan needs live sources before it can go on.\",\n                         carried: [ \"The brief\", \"Open questions\" ], settled: false)\n      end\n\n      def settled\n        render_component(from: \"Planner\", to: \"Researcher\", reason: \"Research took over.\", settled: true)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/style.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsAgentHandoff\n    # The original's classes; the colour pair for live and settled is chosen\n    # in the component from the same strings.\n    class Style < Poetry::Core::Style\n      base \"flex w-full min-w-0 max-w-sm flex-col gap-2\"\n\n      element :from, \"flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-opacity duration-500\"\n      element :arrow, \"size-3.5 shrink-0 transition-colors duration-500\"\n      element :to, \"flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-colors duration-500\"\n      element :reason, \"text-xs leading-relaxed text-muted-foreground\"\n      element :carried, \"flex flex-col gap-1\"\n      element :carried_item, \"border-s border-foreground/12 ps-2.5 text-xs leading-relaxed text-foreground/60\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "assistant_ui_elements_agent_handoff(from: \"Planner\", to: \"Researcher\", reason: \"Needs live web access.\", carried: [\"The brief\", \"Open questions\"], settled: false). While the handoff is live the arrow and the receiving agent's pill take the theme's chart-2; settled: true dims the sending pill and returns the arrow and pill to neutral. The host re-renders the same element with settled flipped (a Turbo morph) and the colours ease over half a second. carried: is an array of strings; nothing renders below the reason when it is empty.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-agent-handoff",
+      "url": "https://r.assistant-ui.com/elements-agent-handoff.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "0b071b199b7a"
+  }
+}

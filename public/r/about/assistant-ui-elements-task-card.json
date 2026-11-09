@@ -1,0 +1,117 @@
+{
+  "name": "assistant-ui-elements-task-card",
+  "type": "registry:component",
+  "title": "Task card",
+  "description": "A delegated task with its state, timing, result and transcript in one card, the header toggling the transcript.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f0edf759f292",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-task-card",
+      "url": "https://r.assistant-ui.com/elements-task-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-task-card.webp",
+      "width": 1344,
+      "height": 1081
+    },
+    "demo": "<%\n  transcript_line = \"text-xs leading-relaxed text-muted-foreground\"\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-3\">\n  <%= assistant_ui_elements_task_card(label: \"Audit the billing module\", meta: \"explorer\", state: \"working\", elapsed: \"4.2s\", class: \"min-w-0\") do %>\n    <p class=\"<%= transcript_line %>\">Read app/models/invoice.rb</p>\n    <p class=\"<%= transcript_line %>\">Searched for \"refund\" in app/services</p>\n    <p class=\"<%= transcript_line %>\">Reading spec/models/invoice_spec.rb</p>\n  <% end %>\n\n  <%= assistant_ui_elements_task_card(label: \"Find flaky specs\", meta: \"general-purpose\", state: \"done\", elapsed: \"2m 5s\", open: true, class: \"min-w-0\") do |card| %>\n    <% card.with_result { \"Two specs depend on wall-clock time; both now freeze it with travel_to.\" } %>\n    <p class=\"<%= transcript_line %>\">Ran the suite 20 times</p>\n    <p class=\"<%= transcript_line %>\">spec/jobs/digest_job_spec.rb failed 3 of 20</p>\n    <p class=\"<%= transcript_line %>\">Patched both specs, 20 of 20 green</p>\n  <% end %>\n\n  <%= assistant_ui_elements_task_card(label: \"Deploy to staging\", meta: \"ops\", state: \"waiting\", elapsed: \"18s\", class: \"min-w-0\") do |card| %>\n    <% card.with_actions do %>\n      <div class=\"flex items-center gap-2\">\n        <%= poetry_button(size: :xs) { \"Approve\" } %>\n        <%= poetry_button(size: :xs, variant: :outline) { \"Deny\" } %>\n      </div>\n    <% end %>\n    <p class=\"<%= transcript_line %>\">Built image 7f3c2a1</p>\n    <p class=\"<%= transcript_line %>\">Waiting for approval to roll out</p>\n  <% end %>\n\n  <%= assistant_ui_elements_task_card(label: \"Migrate the orders table\", meta: \"db\", state: \"failed\", elapsed: \"41s\", class: \"min-w-0\") do |card| %>\n    <% card.with_result { \"Lock timeout on orders after 30s.\" } %>\n    <p class=\"<%= transcript_line %>\">ALTER TABLE orders ADD COLUMN region</p>\n  <% end %>\n\n  <%= assistant_ui_elements_task_card(label: \"Draft the release notes\", state: \"cancelled\", class: \"min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_task_card",
+      "options": [
+        {
+          "name": "elapsed",
+          "type": "string",
+          "description": "The elapsed time text (\"12s\")."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The task's label."
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "description": "A short tag beside the label (an agent or model name)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The transcript's initial state."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "variants": [
+            "working",
+            "waiting",
+            "done",
+            "failed",
+            "cancelled"
+          ],
+          "default": "working",
+          "description": "working, waiting, done, failed or cancelled."
+        },
+        {
+          "name": "toggleable",
+          "type": "boolean",
+          "default": true,
+          "description": "false fixes the transcript at open: and disables the header."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "actions",
+          "many": false,
+          "description": "A row under the header for controls, such as two small poetry_buttons."
+        },
+        {
+          "name": "result",
+          "many": false,
+          "description": "The task's result, a short line at the foot of the card."
+        }
+      ],
+      "agent_rules": [
+        "state: is a plain string: working, waiting, done, failed or cancelled; the server sets it.",
+        "The content block is the transcript; with none, the header is a disabled row with no chevron.",
+        "with_actions holds small buttons (forms to the host's urls); with_result is a short result line.",
+        "open: is the initial transcript state; toggleable: false fixes it and disables the header."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_task_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_task_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_task_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_task_card/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_task_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_task_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_task_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_task_card/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_task_card_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_task_card_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_task_card(label:, state:, meta:, elapsed:) with the transcript as the content block; with_actions holds a row of controls (small poetry_buttons in forms to the host's urls) and with_result a short result line. state: is a plain string (working, waiting, done, failed, cancelled) on the root as data-state. open: true renders the transcript shown (default closed); toggleable: false fixes it there and disables the header. With no content block the header is a disabled row with no chevron. The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_task_card_controller.js (community--assistant-ui-elements-task-card, added to the manifest by poetry:add) toggles the transcript at once and keeps the reader's choice across a Turbo morph. Classes come from Community::AssistantUiElementsSurfacesHelper (PAPER, MONO)."
+}

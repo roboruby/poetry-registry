@@ -1,0 +1,22 @@
+<%
+  last = Date.new(2026, 11, 8)
+  first = Date.new(2026, 5, 11)
+  runs = (first..last).map do |day|
+    offset = (day - first).to_i
+    wave = ((Math.sin(offset / 11.0) + 1.2) * 5).round
+    weekend = day.saturday? || day.sunday?
+    holiday = (Date.new(2026, 8, 3)..Date.new(2026, 8, 16)).cover?(day)
+    count = holiday ? 0 : [wave + ((offset * 7919) % 7) - (weekend ? 7 : 0), 0].max
+    { date: day.iso8601, count: count }
+  end
+  sprint_start = Date.new(2026, 10, 12)
+  sprint = (sprint_start..last).map { |day| { "date" => day, "count" => [((day - sprint_start).to_i * 37) % 9 - 2, 0].max } }
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-8">
+  <%= assistant_ui_elements_activity_graph(data: runs, start: first, end_date: last, title: "Agent runs",
+                                           total: "#{number_with_delimiter(runs.sum { it[:count] })} runs") %>
+  <div class="w-full max-w-[220px]">
+    <%= assistant_ui_elements_activity_graph(data: sprint, start: sprint_start, end_date: last, title: "This sprint",
+                                             total: "#{sprint.sum { it["count"] }} runs") %>
+  </div>
+</div>

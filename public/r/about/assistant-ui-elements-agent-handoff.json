@@ -1,0 +1,90 @@
+{
+  "name": "assistant-ui-elements-agent-handoff",
+  "type": "registry:component",
+  "title": "Handoff",
+  "description": "Control passing between two agents, with the reason and the context that came along.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0b071b199b7a",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-agent-handoff",
+      "url": "https://r.assistant-ui.com/elements-agent-handoff.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-agent-handoff.webp",
+      "width": 1344,
+      "height": 579
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"w-full min-w-0\">\n    <%= assistant_ui_elements_agent_handoff(from: \"Planner\", to: \"Researcher\",\n          reason: \"The plan needs current sources, and only the researcher can browse.\",\n          carried: [ \"The launch brief and its constraints\", \"Three open questions about pricing\", \"The draft outline\" ],\n          settled: false) %>\n  </div>\n  <div class=\"w-full min-w-0\">\n    <%= assistant_ui_elements_agent_handoff(from: \"Researcher\", to: \"Writer\",\n          reason: \"Sources are collected, so drafting can start.\", carried: [], settled: true) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_agent_handoff",
+      "options": [
+        {
+          "name": "carried",
+          "type": null,
+          "default": [],
+          "description": "Strings for what came along."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "required": true,
+          "description": "The sending agent's name."
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "description": "Why control moved."
+        },
+        {
+          "name": "settled",
+          "type": "boolean",
+          "default": false,
+          "description": "True once the receiving agent has taken over."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": true,
+          "description": "The receiving agent's name."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "from: and to: are the two agents' display names, reason: one sentence; carried: is an array of strings.",
+        "Re-render the same element with settled: true when the receiving agent has taken over."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/component.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_handoff/style.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_handoff/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_agent_handoff(from: \"Planner\", to: \"Researcher\", reason: \"Needs live web access.\", carried: [\"The brief\", \"Open questions\"], settled: false). While the handoff is live the arrow and the receiving agent's pill take the theme's chart-2; settled: true dims the sending pill and returns the arrow and pill to neutral. The host re-renders the same element with settled flipped (a Turbo morph) and the colours ease over half a second. carried: is an array of strings; nothing renders below the reason when it is empty."
+}

@@ -1,0 +1,79 @@
+{
+  "name": "assistant-ui-elements-agent-plan",
+  "type": "registry:component",
+  "title": "Agent plan",
+  "description": "A checklist of an agent's plan with a thin progress bar and done, active and pending step rows.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "90c68748f4d0",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-agent-plan",
+      "url": "https://r.assistant-ui.com/elements-agent-plan.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-agent-plan.webp",
+      "width": 1344,
+      "height": 950
+    },
+    "demo": "<%\n  steps = [\n    \"Read the repository\",\n    { id: \"tests\", label: \"Write failing tests\", description: \"Covering the parser edge cases\" },\n    \"Fix the parser\",\n    \"Run the suite\",\n    \"Open a pull request\"\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= assistant_ui_elements_agent_plan(steps: steps, active_index: 1, title: \"Plan\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_agent_plan(steps: steps, active_index: steps.length, title: \"Finished plan\", class: \"w-full min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_agent_plan",
+      "options": [
+        {
+          "name": "active_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The number of finished steps; the step at this index is active."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": [],
+          "description": "Each a String or a { id:, label:, description: } hash (string or symbol keys)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "Plan",
+          "description": "The heading and the progress bar's label."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: are Strings or { id:, label:, description: } hashes; active_index: counts the finished steps, so a value equal to the number of steps is a finished plan.",
+        "The description shows only on the active step; the host changes active_index: and morphs."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/component.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_agent_plan/style.rb",
+      "target": "app/components/community/assistant_ui_elements_agent_plan/style.rb"
+    }
+  ],
+  "docs": "assistant_ui_elements_agent_plan(steps: [...], active_index: 2, title: \"Plan\"). Each step is a String or a { id:, label:, description: } hash (string or symbol keys). active_index: counts the finished steps: the step at that index is active (spinner, description shown), earlier ones are done, later ones pending, and a value equal to the number of steps is a finished plan. The host owns the state: change active_index: and send a Turbo morph or stream and the bar's width eases to the new share. Each step li carries data-state=\"done|active|pending\"; the bar is role=\"progressbar\"."
+}

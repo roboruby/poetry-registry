@@ -1,0 +1,166 @@
+{
+  "name": "assistant-ui-elements-approval-card",
+  "type": "registry:component",
+  "title": "Elements Approval Card",
+  "description": "Human in the loop, a card where the agent asks before it runs anything with side effects, with Deny, Always allow and Allow once, then a receipt.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9487313ba707",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-approval-card",
+      "url": "https://r.assistant-ui.com/elements-approval-card.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-approval-card.webp",
+      "width": 1344,
+      "height": 2150
+    },
+    "demo": "<%\n  command = \"bin/rails db:migrate RAILS_ENV=production\"\n  details = [\n    { label: \"cwd\", value: \"~/apps/storefront\" },\n    { label: \"host\", value: \"web-1.internal\" },\n    { label: \"timeout\", value: \"120 seconds\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_approval_card(id: \"approval_card_1\", state: \"request\", title: \"Run a shell command\",\n        subtitle: \"terminal.exec\", command: command, details: details, approval_id: \"apr_1\", tool_call_id: \"call_1\",\n        allow_once_url: \"/approvals/apr_1\", always_allow_url: \"/approvals/apr_1\", deny_url: \"/approvals/apr_1\",\n        class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_approval_card(id: \"approval_card_2\", state: \"request\", variant: :destructive, icon: \"trash\",\n        title: \"Drop the orders table\", subtitle: \"postgres.query\",\n        description: \"This deletes 18,204 rows and cannot be undone.\", command: \"DROP TABLE orders;\",\n        approval_id: \"apr_2\", allow_once_url: \"/approvals/apr_2\", deny_url: \"/approvals/apr_2\",\n        allow_once_label: \"Drop table\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_approval_card(state: \"running\", title: \"Run a shell command\", subtitle: \"terminal.exec\",\n        command: command, class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_approval_card(state: \"done\", title: \"Install dependencies\", subtitle: \"terminal.exec\",\n        command: \"bundle install\", class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_approval_card(state: \"denied\", variant: :destructive, icon: \"trash\", title: \"Drop the orders table\",\n        subtitle: \"postgres.query\", command: \"DROP TABLE orders;\", class: \"w-full min-w-0\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_approval_card",
+      "options": [
+        {
+          "name": "allow_once_label",
+          "type": "string",
+          "default": "Allow once"
+        },
+        {
+          "name": "allow_once_url",
+          "type": "string",
+          "description": "Where Allow once posts; without it the button is dropped."
+        },
+        {
+          "name": "always_allow_label",
+          "type": "string",
+          "default": "Always allow"
+        },
+        {
+          "name": "always_allow_url",
+          "type": "string",
+          "description": "Where Always allow posts; without it the button is dropped."
+        },
+        {
+          "name": "approval_id",
+          "type": "string",
+          "description": "Posted as approval[id]."
+        },
+        {
+          "name": "command",
+          "type": "string",
+          "description": "The command, shown in a mono field."
+        },
+        {
+          "name": "deny_label",
+          "type": "string",
+          "default": "Deny"
+        },
+        {
+          "name": "deny_url",
+          "type": "string",
+          "description": "Where Deny posts; without it the button is dropped."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A sentence of context, read as the group's description."
+        },
+        {
+          "name": "details",
+          "type": null,
+          "default": [],
+          "description": "Rows of [{label:, value:}]."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "default": "terminal",
+          "description": "A lucide icon name for the tile."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "variants": [
+            "request",
+            "running",
+            "done",
+            "denied"
+          ],
+          "default": "request",
+          "description": "request, running, done or denied."
+        },
+        {
+          "name": "status_label",
+          "type": "string",
+          "description": "Replaces the receipt's text."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "description": "The tool or source under the title."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the agent wants to do."
+        },
+        {
+          "name": "tool_call_id",
+          "type": "string",
+          "description": "Posted as approval[tool_call_id]."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "destructive"
+          ],
+          "default": "default",
+          "description": "destructive for irreversible actions."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "state: is \"request\" (the decision buttons) or \"running\" | \"done\" | \"denied\" (a receipt); the server sets it.",
+        "allow_once_url:, always_allow_url:, deny_url: each draw one button posting approval[approved] and approval[option_id] (allow-once, allow-always, reject-once), with approval[id] and approval[tool_call_id] when given.",
+        "details: is [{label:, value:}]; icon: is a lucide name (default terminal)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_approval_card/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_approval_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_approval_card/component.rb",
+      "target": "app/components/community/assistant_ui_elements_approval_card/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_approval_card/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_approval_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_approval_card/style.rb",
+      "target": "app/components/community/assistant_ui_elements_approval_card/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_approval_card_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_approval_card_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_approval_card(state:, title:, subtitle:, description:, command:, details: [{label:, value:}], variant: :default | :destructive, icon: (a lucide name, default terminal), allow_once_url:, always_allow_url:, deny_url:, approval_id:, tool_call_id:, allow_once_label:, always_allow_label:, deny_label:, status_label:). state: \"request\" shows the decision buttons, one per URL given (a missing URL drops its button); \"running\", \"done\" and \"denied\" show a receipt. Each button is a POST form carrying assistant-ui-tool-fallback's approval fields: approval[approved] \"true\"/\"false\" and approval[option_id] \"allow-once\", \"allow-always\" or \"reject-once\", plus approval[id] and approval[tool_call_id] when given, so all three can point at one endpoint. Answer with a Turbo Stream that re-renders the card (give it an id:) with the new state:. The Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_approval_card_controller.js (community--assistant-ui-elements-approval-card) then moves focus from the pressed button to the receipt."
+}

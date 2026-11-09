@@ -1,0 +1,35 @@
+<%
+  transcript_line = "text-xs leading-relaxed text-muted-foreground"
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-3">
+  <%= assistant_ui_elements_task_card(label: "Audit the billing module", meta: "explorer", state: "working", elapsed: "4.2s", class: "min-w-0") do %>
+    <p class="<%= transcript_line %>">Read app/models/invoice.rb</p>
+    <p class="<%= transcript_line %>">Searched for "refund" in app/services</p>
+    <p class="<%= transcript_line %>">Reading spec/models/invoice_spec.rb</p>
+  <% end %>
+
+  <%= assistant_ui_elements_task_card(label: "Find flaky specs", meta: "general-purpose", state: "done", elapsed: "2m 5s", open: true, class: "min-w-0") do |card| %>
+    <% card.with_result { "Two specs depend on wall-clock time; both now freeze it with travel_to." } %>
+    <p class="<%= transcript_line %>">Ran the suite 20 times</p>
+    <p class="<%= transcript_line %>">spec/jobs/digest_job_spec.rb failed 3 of 20</p>
+    <p class="<%= transcript_line %>">Patched both specs, 20 of 20 green</p>
+  <% end %>
+
+  <%= assistant_ui_elements_task_card(label: "Deploy to staging", meta: "ops", state: "waiting", elapsed: "18s", class: "min-w-0") do |card| %>
+    <% card.with_actions do %>
+      <div class="flex items-center gap-2">
+        <%= poetry_button(size: :xs) { "Approve" } %>
+        <%= poetry_button(size: :xs, variant: :outline) { "Deny" } %>
+      </div>
+    <% end %>
+    <p class="<%= transcript_line %>">Built image 7f3c2a1</p>
+    <p class="<%= transcript_line %>">Waiting for approval to roll out</p>
+  <% end %>
+
+  <%= assistant_ui_elements_task_card(label: "Migrate the orders table", meta: "db", state: "failed", elapsed: "41s", class: "min-w-0") do |card| %>
+    <% card.with_result { "Lock timeout on orders after 30s." } %>
+    <p class="<%= transcript_line %>">ALTER TABLE orders ADD COLUMN region</p>
+  <% end %>
+
+  <%= assistant_ui_elements_task_card(label: "Draft the release notes", state: "cancelled", class: "min-w-0") %>
+</div>

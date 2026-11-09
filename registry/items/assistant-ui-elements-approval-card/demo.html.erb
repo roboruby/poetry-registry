@@ -1,0 +1,25 @@
+<%
+  command = "bin/rails db:migrate RAILS_ENV=production"
+  details = [
+    { label: "cwd", value: "~/apps/storefront" },
+    { label: "host", value: "web-1.internal" },
+    { label: "timeout", value: "120 seconds" }
+  ]
+%>
+<div class="flex w-full min-w-0 flex-col items-start gap-4">
+  <%= assistant_ui_elements_approval_card(id: "approval_card_1", state: "request", title: "Run a shell command",
+        subtitle: "terminal.exec", command: command, details: details, approval_id: "apr_1", tool_call_id: "call_1",
+        allow_once_url: "/approvals/apr_1", always_allow_url: "/approvals/apr_1", deny_url: "/approvals/apr_1",
+        class: "w-full min-w-0") %>
+  <%= assistant_ui_elements_approval_card(id: "approval_card_2", state: "request", variant: :destructive, icon: "trash",
+        title: "Drop the orders table", subtitle: "postgres.query",
+        description: "This deletes 18,204 rows and cannot be undone.", command: "DROP TABLE orders;",
+        approval_id: "apr_2", allow_once_url: "/approvals/apr_2", deny_url: "/approvals/apr_2",
+        allow_once_label: "Drop table", class: "w-full min-w-0") %>
+  <%= assistant_ui_elements_approval_card(state: "running", title: "Run a shell command", subtitle: "terminal.exec",
+        command: command, class: "w-full min-w-0") %>
+  <%= assistant_ui_elements_approval_card(state: "done", title: "Install dependencies", subtitle: "terminal.exec",
+        command: "bundle install", class: "w-full min-w-0") %>
+  <%= assistant_ui_elements_approval_card(state: "denied", variant: :destructive, icon: "trash", title: "Drop the orders table",
+        subtitle: "postgres.query", command: "DROP TABLE orders;", class: "w-full min-w-0") %>
+</div>

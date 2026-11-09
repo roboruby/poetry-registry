@@ -1,0 +1,88 @@
+{
+  "name": "assistant-ui-elements-activity-graph",
+  "type": "registry:component",
+  "title": "Activity Graph",
+  "description": "A card of runs over a chosen range as a calendar of cells, one column per week, shaded by how busy each day was.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "418cd1a86450",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-activity-graph",
+      "url": "https://r.assistant-ui.com/elements-activity-graph.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-activity-graph.webp",
+      "width": 1344,
+      "height": 848
+    },
+    "demo": "<%\n  last = Date.new(2026, 11, 8)\n  first = Date.new(2026, 5, 11)\n  runs = (first..last).map do |day|\n    offset = (day - first).to_i\n    wave = ((Math.sin(offset / 11.0) + 1.2) * 5).round\n    weekend = day.saturday? || day.sunday?\n    holiday = (Date.new(2026, 8, 3)..Date.new(2026, 8, 16)).cover?(day)\n    count = holiday ? 0 : [wave + ((offset * 7919) % 7) - (weekend ? 7 : 0), 0].max\n    { date: day.iso8601, count: count }\n  end\n  sprint_start = Date.new(2026, 10, 12)\n  sprint = (sprint_start..last).map { |day| { \"date\" => day, \"count\" => [((day - sprint_start).to_i * 37) % 9 - 2, 0].max } }\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= assistant_ui_elements_activity_graph(data: runs, start: first, end_date: last, title: \"Agent runs\",\n                                           total: \"#{number_with_delimiter(runs.sum { it[:count] })} runs\") %>\n  <div class=\"w-full max-w-[220px]\">\n    <%= assistant_ui_elements_activity_graph(data: sprint, start: sprint_start, end_date: last, title: \"This sprint\",\n                                             total: \"#{sprint.sum { it[\"count\"] }} runs\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_activity_graph",
+      "options": [
+        {
+          "name": "data",
+          "type": null,
+          "default": [],
+          "description": "Days of activity: an array of { date:, count: } hashes (string or symbol keys; a Date, Time or YYYY-MM-DD string)."
+        },
+        {
+          "name": "end_date",
+          "type": null,
+          "description": "The last day shown (the original's end:); today (Date.current) when omitted."
+        },
+        {
+          "name": "start",
+          "type": null,
+          "description": "The first day shown; the grid starts on the Monday on or before it. 364 days before end_date: when omitted."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "description": "The heading over the graph."
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "default": "",
+          "description": "The summary beside the heading, in mono (e.g. \"1,284 runs\")."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "data: is one { date:, count: } per day; days missing from it count zero, and counts on the same day add up.",
+        "start: and end_date: are the first and last days shown (the original's end, a Ruby keyword, is end_date:).",
+        "total: is the text shown beside the title, already formatted by the host."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_activity_graph/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_activity_graph/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_activity_graph/component.rb",
+      "target": "app/components/community/assistant_ui_elements_activity_graph/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_activity_graph/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_activity_graph/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_activity_graph/style.rb",
+      "target": "app/components/community/assistant_ui_elements_activity_graph/style.rb"
+    }
+  ],
+  "docs": "<%= assistant_ui_elements_activity_graph(data: @days.map { |day| { date: day.date, count: day.runs } }, start: 6.months.ago.to_date, end_date: Date.current, title: \"Runs\", total: \"1,284 runs\") %>. data: is one { date:, count: } per day (string or symbol keys; a Date, a Time or a YYYY-MM-DD string); missing days count zero and repeated days add up. The grid runs from the Monday on or before start: through end_date: (the original's end:, renamed because end is a Ruby keyword). Levels are the heat-graph package's automatic five, ceil(count / max * 4). total: is text the host formats. Each cell carries data-level and a title with its count and date; the weeks scroll sideways and open on the newest. Shades use the theme's chart-2 token; the card is the shared elements PAPER surface."
+}

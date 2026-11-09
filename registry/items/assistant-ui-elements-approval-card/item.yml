@@ -1,0 +1,44 @@
+name: assistant-ui-elements-approval-card
+type: registry:component
+title: Elements Approval Card
+description: Human in the loop, a card where the agent asks before it runs anything with side effects, with Deny, Always allow and Allow once, then a receipt.
+registryDependencies:
+  - assistant-ui-elements-surfaces
+docs: >-
+  assistant_ui_elements_approval_card(state:, title:, subtitle:, description:,
+  command:, details: [{label:, value:}], variant: :default | :destructive,
+  icon: (a lucide name, default terminal), allow_once_url:, always_allow_url:,
+  deny_url:, approval_id:, tool_call_id:, allow_once_label:,
+  always_allow_label:, deny_label:, status_label:). state: "request" shows the
+  decision buttons, one per URL given (a missing URL drops its button);
+  "running", "done" and "denied" show a receipt. Each button is a POST form
+  carrying assistant-ui-tool-fallback's approval fields: approval[approved]
+  "true"/"false" and approval[option_id] "allow-once", "allow-always" or
+  "reject-once", plus approval[id] and approval[tool_call_id] when given, so
+  all three can point at one endpoint. Answer with a Turbo Stream that
+  re-renders the card (give it an id:) with the new state:. The Stimulus
+  controller at
+  app/javascript/controllers/community/assistant_ui_elements_approval_card_controller.js
+  (community--assistant-ui-elements-approval-card) then moves focus from the
+  pressed button to the receipt.
+css: |
+  /* Adapted from @assistant-ui/elements-approval-card (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
+     tw-animate's fade-in, 300ms, on the receipt. */
+  .community-assistant-ui-elements-approval-card-receipt {
+    animation: community-assistant-ui-elements-approval-card-fade-in 300ms ease both;
+  }
+  @keyframes community-assistant-ui-elements-approval-card-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-approval-card-receipt { animation: none; }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-approval-card
+  url: https://r.assistant-ui.com/elements-approval-card.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.
