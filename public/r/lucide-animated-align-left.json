@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lucide-animated-align-left",
+  "type": "registry:component",
+  "title": "Align left (animated)",
+  "description": "Lucide's align-left icon whose middle and bottom lines stretch and shrink on hover or focus.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/lucide_animated_align_left/component.html.erb",
+      "target": "app/components/community/lucide_animated_align_left/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"<%= size %>\" height=\"<%= size %>\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"<%= stroke %>\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M21 6H3\"/>\n    <path data-slot=\"lucide-animated-align-left-middle\" d=\"M15 12H3\"/>\n    <path data-slot=\"lucide-animated-align-left-bottom\" d=\"M17 18H3\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_align_left/component.rb",
+      "target": "app/components/community/lucide_animated_align_left/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedAlignLeft\n    # The Lucide align-left icon, animated: middle and bottom lines stretch and shrink on hover or focus.\n    # It renders at rest and animates with CSS on hover or keyboard focus,\n    # or while a host element marked data-lucide-animated-host is hovered\n    # or focused (trigger: :host), or while a script sets\n    # data-animate=\"true\". Decorative: hidden from assistive technology, so\n    # the link or button around it carries the label.\n    #\n    # Adapted from lucide-animated/align-left (MIT, Copyright (c) 2024-2026\n    # pqoqubbw), https://github.com/pqoqubbw/icons.\n    #\n    # @example In a button that runs it on hover and focus\n    #   <%= poetry_button(variant: :outline, data: { lucide_animated_host: true }) do %>\n    #     <%= lucide_animated_align_left(size: 16, trigger: :host) %> Align left\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :lucide_animated_align_left\n\n      AGENT_RULES = [\n        \"The icon is decorative: label the link or button around it.\",\n        \"trigger: :host animates while the nearest data-lucide-animated-host ancestor is hovered or focused.\"\n      ].freeze\n\n      option :size, :integer, default: 28, doc: \"Width and height in px.\"\n      option :stroke_width, :float, default: 2.0, doc: \"The stroke width in viewBox units.\"\n      option :trigger, :symbol, default: :self,\n                                doc: \":self animates on the icon's own hover; :host while a data-lucide-animated-host ancestor is hovered or focused.\"\n\n      part \"lucide-animated-align-left\", \"The inline root holding the svg\"\n      part \"lucide-animated-align-left-middle\", \"The middle line, which grows to the right\"\n      part \"lucide-animated-align-left-bottom\", \"The bottom line, which shortens\"\n\n      private\n\n      def root_attributes\n        super(\"data-slot\" => \"lucide-animated-align-left\", \"data-trigger\" => trigger_name)\n      end\n\n      def trigger_name = trigger.to_s == \"host\" ? \"host\" : \"self\"\n\n      def stroke = stroke_width % 1 == 0 ? stroke_width.to_i : stroke_width\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_align_left/preview.rb",
+      "target": "app/components/community/lucide_animated_align_left/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedAlignLeft\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def large_muted = render_component(size: 40, class: \"text-muted-foreground\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/lucide_animated_align_left/style.rb",
+      "target": "app/components/community/lucide_animated_align_left/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module LucideAnimatedAlignLeft\n    # Layout only: the root sits inline beside text. The motion lives in the\n    # item's stylesheet.\n    class Style < Poetry::Core::Style\n      base \"inline-flex shrink-0 items-center justify-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with lucide_animated_align_left(size: 28). By default it animates on its own hover and when the link or button around it has keyboard focus. Pass trigger: :host and mark a parent with data-lucide-animated-host to animate while that parent is hovered or focused, or set data-animate=\"true\" on the icon from a script to start it and remove it to stop. It takes the text colour, and holds still for visitors who ask for reduced motion.",
+  "css": "/* Adapted from lucide-animated/align-left (MIT, Copyright (c) 2024-2026\n   pqoqubbw), https://github.com/pqoqubbw/icons. */\n@keyframes community-lucide-animated-align-left-middle {\n  from { d: path(\"M3 12H15\"); }\n  to { d: path(\"M3 12H19\"); }\n}\n@keyframes community-lucide-animated-align-left-bottom {\n  from { d: path(\"M3 18H17\"); }\n  to { d: path(\"M3 18H12\"); }\n}\n@media (prefers-reduced-motion: no-preference) {\n  :is(\n    [data-slot=\"lucide-animated-align-left\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-align-left\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-align-left\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-align-left\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-align-left-middle\"] {\n    animation: community-lucide-animated-align-left-middle 535ms linear(0.0, 0.087, 0.249, 0.413, 0.553, 0.664, 0.75, 0.815, 0.863, 0.899, 0.926, 0.945, 0.96, 0.971, 0.978, 0.984, 0.988, 0.991, 0.994, 0.995, 0.997, 0.997, 0.998, 0.999, 1) both;\n  }\n  :is(\n    [data-slot=\"lucide-animated-align-left\"][data-trigger=\"self\"]:hover,\n    :is(a, button, [role=\"button\"], [tabindex]):focus-visible [data-slot=\"lucide-animated-align-left\"][data-trigger=\"self\"],\n    [data-lucide-animated-host]:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot=\"lucide-animated-align-left\"][data-trigger=\"host\"],\n    [data-slot=\"lucide-animated-align-left\"][data-animate=\"true\"]\n  ) [data-slot=\"lucide-animated-align-left-bottom\"] {\n    animation: community-lucide-animated-align-left-bottom 535ms linear(0.0, 0.087, 0.249, 0.413, 0.553, 0.664, 0.75, 0.815, 0.863, 0.899, 0.926, 0.945, 0.96, 0.971, 0.978, 0.984, 0.988, 0.991, 0.994, 0.995, 0.997, 0.997, 0.998, 0.999, 1) both;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@lucide-animated",
+      "item": "align-left",
+      "url": "https://lucide-animated.com/r/align-left.json",
+      "repository": "https://github.com/pqoqubbw/icons",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2024-2026 pqoqubbw",
+      "notice": "MIT License\n\nCopyright (c) 2024-2026 pqoqubbw\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ed06169e1895"
+  }
+}
