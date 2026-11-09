@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:head)) do %>
+    <%= render(Poetry::Ui::Icon::Component.new(name: :"circle-alert", class: css(:icon), "aria-hidden": "true", data: { slot: "assistant-ui-elements-tool-error-icon" })) %>
+    <%= element_tag(:span, name, class: class_names(mono, css(:name)), data: { slot: "assistant-ui-elements-tool-error-name" }) %>
+    <%= element_tag(:span, target, class: css(:target), data: { slot: "assistant-ui-elements-tool-error-target" }) %>
+    <%= element_tag(:span, "#{attempt}/#{max_attempts}", class: class_names(mono, css(:attempt)), data: { slot: "assistant-ui-elements-tool-error-attempt" }) %>
+  <% end %>
+
+  <%= element_tag(:div, message, class: class_names(field, css(:message)), data: { slot: "assistant-ui-elements-tool-error-message" }) %>
+
+  <%= element_tag(:div, class: css(:actions)) do %>
+    <% if skip_url.present? %>
+      <%= form_with(url: skip_url, method: :post, class: css(:form)) do %>
+        <%= button_tag("Skip", type: "submit", class: css(:skip), data: { slot: "assistant-ui-elements-tool-error-skip" }) %>
+      <% end %>
+    <% else %>
+      <%= button_tag("Skip", type: "button", disabled: true, class: css(:skip), data: { slot: "assistant-ui-elements-tool-error-skip" }) %>
+    <% end %>
+
+    <% retry_content = capture do %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :"rotate-cw", class: css(:rotate_icon), "aria-hidden": "true")) %>
+      <%= render(Poetry::Ui::Icon::Component.new(name: :"loader-circle", class: css(:spin_icon), "aria-hidden": "true")) %>
+      <%= element_tag(:span, "Retry", class: css(:idle_label)) %>
+      <%= element_tag(:span, "Retrying", class: css(:busy_label)) %>
+    <% end %>
+    <% if retry_url.present? %>
+      <%= form_with(url: retry_url, method: :post, class: css(:form), data: target_data("retryForm")) do %>
+        <%= button_tag(retry_content, type: "submit", disabled: retrying, class: css(:retry), data: target_data("retry", slot: "assistant-ui-elements-tool-error-retry")) %>
+      <% end %>
+    <% else %>
+      <%= button_tag(retry_content, type: "button", disabled: retrying, class: css(:retry), data: { slot: "assistant-ui-elements-tool-error-retry" }) %>
+    <% end %>
+  <% end %>
+<% end %>

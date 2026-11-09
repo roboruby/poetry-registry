@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-timeline",
+  "type": "registry:component",
+  "title": "Timeline",
+  "description": "A vertical timeline of past, current and upcoming events with a time column, a status dot and a connecting line.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_timeline/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_timeline/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(id: id)) do %>\n  <% shown.each_with_index do |event, index| %>\n    <% last = index == shown.length - 1 %>\n    <%= element_tag(:div, id: (\"#{id}_event_#{event[:id]}\" if id.present?), class: css(:event), data: { slot: \"assistant-ui-elements-timeline-event\", when: event[:when] }) do %>\n      <%= element_tag(:span, event[:time], class: class_names(mono, css(:time)), data: { slot: \"assistant-ui-elements-timeline-time\" }) %>\n      <%= element_tag(:span, class: css(:rail)) do %>\n        <%= element_tag(:span, \"\", class: class_names(css(:dot), dot_class(event[:when])), data: { slot: \"assistant-ui-elements-timeline-dot\" }) %>\n        <% unless last %>\n          <%= element_tag(:span, \"\", class: class_names(css(:line), event[:when].to_s == \"future\" ? css(:line_future) : css(:line_done)), data: { slot: \"assistant-ui-elements-timeline-line\" }) %>\n        <% end %>\n      <% end %>\n      <%= element_tag(:div, class: class_names(css(:body), (css(:body_gap) unless last))) do %>\n        <%= element_tag(:span, event[:title], class: title_class(event[:when]), data: { slot: \"assistant-ui-elements-timeline-title\" }) %>\n        <% if event[:detail].present? %>\n          <%= element_tag(:span, event[:detail], class: css(:detail), data: { slot: \"assistant-ui-elements-timeline-detail\" }) %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_timeline/component.rb",
+      "target": "app/components/community/assistant_ui_elements_timeline/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTimeline\n    # A vertical timeline: a time column, a dot per event (filled for past,\n    # ringed for now, hollow for future) and a line joining the shown events.\n    #\n    # Adapted from @assistant-ui/elements-timeline (MIT, Copyright (c) 2026\n    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_timeline(events: [{ id: \"e1\", when: \"now\", time: \"09:20\", title: \"Deploying\" }], visible_count: 1) %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_timeline\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n      RANGE = Community::AssistantUiElementsRangeHelper\n\n      AGENT_RULES = [\n        \"events: are hashes {id:, when:, time:, title:, detail:}; when is past, now or future; detail is optional.\",\n        \"visible_count: shows the first n events (clamped); the last shown has no line below it.\"\n      ].freeze\n\n      option :events, ActiveModel::Type::Value.new, default: [], doc: \"Events {id:, when:, time:, title:, detail:}, in order.\"\n      option :visible_count, ActiveModel::Type::Value.new, default: 0, doc: \"How many events to show.\"\n      option :id, :string, default: nil, doc: \"DOM id of the root.\"\n\n      part \"assistant-ui-elements-timeline\", \"The timeline root\"\n      part \"assistant-ui-elements-timeline-event\", \"One event row (data-when)\"\n      part \"assistant-ui-elements-timeline-time\", \"The event time\"\n      part \"assistant-ui-elements-timeline-dot\", \"The status dot\"\n      part \"assistant-ui-elements-timeline-line\", \"The line to the next event\"\n      part \"assistant-ui-elements-timeline-title\", \"The event title\"\n      part \"assistant-ui-elements-timeline-detail\", \"The event detail\"\n\n      def shown\n        RANGE.take(Array(events).map { |event| event.to_h.symbolize_keys }, visible_count)\n      end\n\n      def dot_class(event_when)\n        case event_when.to_s\n        when \"now\" then css(:dot_now)\n        when \"past\" then css(:dot_past)\n        when \"future\" then css(:dot_future)\n        end\n      end\n\n      def title_class(event_when)\n        class_names(css(:title), event_when.to_s == \"future\" ? css(:title_future) : css(:title_done), (css(:title_now) if event_when.to_s == \"now\"))\n      end\n\n      private\n\n      def mono = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_timeline/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_timeline/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTimeline\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          events: [\n            { id: \"e1\", when: \"past\", time: \"09:12\", title: \"Branch pushed\", detail: \"fix/orders-n-plus-one\" },\n            { id: \"e2\", when: \"now\", time: \"09:20\", title: \"Deploying to production\", detail: \"Kamal is rolling three hosts\" },\n            { id: \"e3\", when: \"future\", time: \"09:30\", title: \"Smoke tests\" }\n          ],\n          visible_count: 3\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_timeline/style.rb",
+      "target": "app/components/community/assistant_ui_elements_timeline/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsTimeline\n    # The original's card, row, dot, line and text classes.\n    class Style < Poetry::Core::Style\n      base \"#{Community::AssistantUiElementsSurfacesHelper::PAPER} flex w-full max-w-sm flex-col rounded-2xl p-4\"\n\n      element :event, \"community-assistant-ui-elements-timeline-in grid grid-cols-[3.5rem_1rem_minmax(0,1fr)] gap-x-2\"\n      element :time, \"text-muted-foreground pt-[3px] text-end tabular-nums\"\n      element :rail, \"flex flex-col items-center\"\n      element :dot, \"mt-1 size-2 shrink-0 rounded-full\"\n      element :dot_now, \"bg-chart-2 ring-4 ring-chart-2/15 forced-colors:bg-[Highlight]\"\n      element :dot_past, \"bg-muted-foreground forced-colors:bg-[CanvasText]\"\n      element :dot_future, \"border-muted-foreground border bg-transparent\"\n      element :line, \"w-px flex-1\"\n      element :line_done, \"bg-foreground/15\"\n      element :line_future, \"bg-foreground/[0.08]\"\n      element :body, \"flex flex-col gap-0.5\"\n      element :body_gap, \"pb-3\"\n      element :title, \"text-[13px] break-words\"\n      element :title_done, \"text-foreground/90\"\n      element :title_future, \"text-muted-foreground\"\n      element :title_now, \"font-medium\"\n      element :detail, \"text-muted-foreground text-xs leading-relaxed break-words\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass events: as hashes {id:, when:, time:, title:, detail:} where when is \"past\", \"now\" or \"future\" and detail is optional, and visible_count: for how many to show (out of range is clamped). Pass id: for the root's DOM id so a Turbo Stream can replace the timeline as events arrive.",
+  "css": "/* Adapted from @assistant-ui/elements-timeline (MIT, Copyright (c) 2026\n   AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   tw-animate's fade-in slide-in-from-left-1, 300ms, both fill. */\n.community-assistant-ui-elements-timeline-in {\n  animation: community-assistant-ui-elements-timeline-in 300ms ease both;\n}\n@keyframes community-assistant-ui-elements-timeline-in {\n  from { opacity: 0; translate: -0.25rem 0; }\n  to { opacity: 1; translate: 0 0; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-timeline-in { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-timeline",
+      "url": "https://r.assistant-ui.com/elements-timeline.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f79babb2be31"
+  }
+}

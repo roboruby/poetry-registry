@@ -1,0 +1,110 @@
+{
+  "name": "assistant-ui-elements-tool-timeline",
+  "type": "registry:component",
+  "title": "Tool Timeline",
+  "description": "A collapsible timeline of the tools an assistant used, with a shimmering working label and per-file add/remove stats.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3db1cb10afbe",
+    "javascript": "none",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-tool-timeline",
+      "url": "https://r.assistant-ui.com/elements-tool-timeline.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-tool-timeline.webp",
+      "width": 1344,
+      "height": 1225
+    },
+    "demo": "<%\n  steps = [\n    { id: \"s1\", verb: \"Searched\", chip: \"retry_on\", icon: \"search\" },\n    { id: \"s2\", verb: \"Read\", chip: \"app/jobs/sync_inventory_job.rb\", icon: \"file-text\" },\n    { id: \"s3\", verb: \"Edited\", chip: \"app/jobs/sync_inventory_job.rb\", icon: \"pencil\" },\n    { id: \"s4\", verb: \"Ran\", chip: \"bin/rails test test/jobs\", icon: \"terminal\" }\n  ]\n  stats = [\n    { file: \"sync_inventory_job.rb\", added: 12, removed: 3 },\n    { file: \"sync_inventory_job_test.rb\", added: 40 }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8 pb-40\">\n  <%= assistant_ui_elements_tool_timeline(steps: steps, visible_steps: 3, streaming: true, open: true, active_label: \"Working\", resting_label: \"Worked for 18s\", id: \"tool_timeline_1\") %>\n  <%= assistant_ui_elements_tool_timeline(steps: steps, visible_steps: 4, streaming: false, open: true, active_label: \"Working\", resting_label: \"Edited 2 files\", stats: stats) %>\n  <%= assistant_ui_elements_tool_timeline(steps: steps.first(2), visible_steps: 2, streaming: false, open: false, active_label: \"Exploring\", resting_label: \"Explored 2 files\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_tool_timeline",
+      "options": [
+        {
+          "name": "active_label",
+          "type": "string",
+          "default": "",
+          "description": "The shimmering label while streaming, e.g. \"Working\"."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root DOM id, for a Turbo Stream to target."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The timeline starts open."
+        },
+        {
+          "name": "resting_label",
+          "type": "string",
+          "default": "",
+          "description": "The label once streaming ends, e.g. \"Worked for 18s\"."
+        },
+        {
+          "name": "stats",
+          "type": null,
+          "default": [],
+          "description": "File stats, hashes {file:, added:, removed:}."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "default": [],
+          "description": "The steps, hashes {id:, verb:, chip:, icon:}."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "The assistant is still working."
+        },
+        {
+          "name": "visible_steps",
+          "type": "integer",
+          "default": 0,
+          "description": "How many of the steps show."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is [{id:, verb:, chip:, icon:}] with icon a lucide name; visible_steps: how many show. Re-render by its id as visible_steps grows.",
+        "streaming: true shimmers active_label and the last visible step; false shows resting_label:.",
+        "stats: is [{file:, added:, removed:}]; open: is the starting state only."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_timeline/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_tool_timeline/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_timeline/component.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_timeline/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_timeline/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_timeline/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_timeline/style.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_timeline/style.rb"
+    }
+  ],
+  "docs": "Pass steps: (hashes {id:, verb:, chip:, icon:} with icon a lucide name), visible_steps:, streaming:, open: (the starting state; the browser toggles it), active_label: (\"Working\"), resting_label: (\"Worked for 18s\"), stats: (hashes {file:, added:, removed:}) and id: so the host can re-render the timeline with a Turbo Stream as visible_steps grows. The last visible step shimmers while streaming. No controller of its own."
+}

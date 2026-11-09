@@ -1,0 +1,43 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <div class="<%= css(:header) %>">
+    <%= content_tag(:span, safe_join([ (content_tag(:span, "#{cwd} $ ", class: vcss(:cwd), data: { slot: slot("cwd") }) if cwd.present?), command ].compact),
+                    class: vcss(:command), data: { slot: slot("command") }) %>
+    <% if done %>
+      <div class="<%= css(:status) %>" data-slot="<%= slot("status") %>">
+        <%= failed? ? icon(:x, :failed_icon) : icon(:check, :done_icon) %>
+        <%= content_tag(:span, "exit #{code}", class: failed? ? css(:exit_failed) : vcss(:exit), data: { slot: slot("exit") }) %>
+        <% unless duration_ms.nil? %>
+          <%= content_tag(:span, duration_text, class: vcss(:duration), data: { slot: slot("duration") }) %>
+        <% end %>
+        <% if copy? %>
+          <%= button_tag(type: :button, class: vcss(:copy), "aria-label": "Copy output",
+                         data: target_data("copy", slot: slot("copy"), action: "click->#{CONTROLLER}#copy")) do %>
+            <%= icon(:copy, :copy_icon) %>
+            <%= icon(:check, :check_icon) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <%= icon(:"loader-circle", :"spinner_#{variant_name}", "spinner") %>
+    <% end %>
+  </div>
+  <div class="<%= vcss(:body) %>">
+    <%= content_tag(:div, id: output_id, class: css(:output), data: { slot: slot("output") }) do %>
+      <% revealed.each_with_index do |(line, stderr), index| %>
+        <%= content_tag(:div, safe_join(segments(line).map { |segment| content_tag(:span, segment.text, class: segment_class(segment, stderr).presence) }),
+                        id: line_id(index), class: line_class(index, stderr), hidden: hidden_line?(index),
+                        data: { slot: slot("line"), stream: stderr ? "stderr" : "stdout" }.merge(hidden_line?(index) ? target_data("extra") : {})) %>
+      <% end %>
+    <% end %>
+    <% if can_collapse? %>
+      <%= button_tag(more_label, type: :button, class: vcss(:toggle), "aria-expanded": "false", "aria-controls": output_id,
+                     data: target_data("toggle", slot: slot("toggle"), action: "click->#{CONTROLLER}#toggle")) %>
+    <% end %>
+    <% if truncated %>
+      <%= content_tag(:span, "output truncated", class: vcss(:truncated), data: { slot: slot("truncated") }) %>
+    <% end %>
+    <% unless done %>
+      <%= content_tag(:span, "", class: css(:cursor), "aria-hidden": "true", data: { slot: slot("cursor") }) %>
+    <% end %>
+  </div>
+<% end %>

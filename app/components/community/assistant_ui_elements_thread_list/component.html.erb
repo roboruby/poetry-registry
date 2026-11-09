@@ -1,0 +1,43 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, "Today", class: css(:heading), data: { slot: slot("heading") }) %>
+  <% threads.each_with_index do |thread, index| %>
+    <% active = active?(index) %>
+    <%= element_tag(:div, class: row_class, data: target_data("row", slot: slot("row"), active: active.to_s)) do %>
+      <% content = capture do %>
+        <%= element_tag(:span, thread[:title], class: css(:title), data: { slot: slot("title") }) %>
+        <%= element_tag(:span, class: meta_class, data: { slot: slot("meta") }) do %>
+          <% if thread[:unread] %>
+            <%= element_tag(:span, "", class: css(:dot), "aria-hidden": "true", data: { slot: slot("unread") }) %>
+            <%= element_tag(:span, "unread", class: css(:sr)) %>
+          <% end %>
+          <%= thread[:time] %>
+        <% end %>
+      <% end %>
+      <% if select? %>
+        <%= form_with(url: select_url, method: :post, class: css(:form)) do %>
+          <%= hidden_fields(thread, index) %>
+          <%= button_tag(type: :submit, name: nil, class: content_class, "aria-current": (active ? "true" : nil),
+                         data: target_data("select", slot: slot("select"))) { content } %>
+        <% end %>
+      <% else %>
+        <%= element_tag(:div, class: content_class, "aria-current": (active ? "true" : nil), data: { slot: slot("select") }) { content } %>
+      <% end %>
+      <% if actions? %>
+        <%= element_tag(:div, class: actions_class, data: { slot: slot("actions") }) do %>
+          <% if rename? %>
+            <%= form_with(url: rename_url, method: :get, class: css(:form)) do %>
+              <%= hidden_fields(thread, index) %>
+              <%= button_tag(type: :submit, name: nil, class: css(:action), "aria-label": "Rename #{thread[:title]}", data: { slot: slot("rename") }) { icon(:pencil) } %>
+            <% end %>
+          <% end %>
+          <% if delete? %>
+            <%= form_with(url: delete_url, method: :delete, class: css(:form)) do %>
+              <%= hidden_fields(thread, index) %>
+              <%= button_tag(type: :submit, name: nil, class: css(:action), "aria-label": "Delete #{thread[:title]}", data: { slot: slot("delete") }) { icon(:"trash-2") } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

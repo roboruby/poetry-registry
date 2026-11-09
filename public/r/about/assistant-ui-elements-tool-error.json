@@ -1,0 +1,118 @@
+{
+  "name": "assistant-ui-elements-tool-error",
+  "type": "registry:component",
+  "title": "Tool failure",
+  "description": "One call failed, with the error, the attempt count and a retry that does not restart the turn.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "ef4c1226c3fa",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-tool-error",
+      "url": "https://r.assistant-ui.com/elements-tool-error.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-tool-error.webp",
+      "width": 1344,
+      "height": 1076
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_tool_error(\n        name: \"web_fetch\", target: \"https://api.github.com/repos/rails/rails/releases\",\n        message: \"HTTP 503 Service Unavailable after 30s\", attempt: 2, max_attempts: 3,\n        retry_url: \"/tool_calls/tc_1/retry\", skip_url: \"/tool_calls/tc_1/skip\", id: \"tool_error_1\") %>\n  <%= assistant_ui_elements_tool_error(\n        name: \"web_fetch\", target: \"https://api.github.com/repos/rails/rails/releases\",\n        message: \"HTTP 503 Service Unavailable after 30s\", attempt: 3, max_attempts: 3, retrying: true,\n        retry_url: \"/tool_calls/tc_1/retry\", skip_url: \"/tool_calls/tc_1/skip\", id: \"tool_error_2\") %>\n  <%= assistant_ui_elements_tool_error(\n        name: \"bash\", target: \"bin/rails db:migrate\",\n        message: \"ActiveRecord::PendingMigrationError: Migrations are pending. To resolve this issue, run: bin/rails db:migrate RAILS_ENV=development\",\n        attempt: 1, max_attempts: 1) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_tool_error",
+      "options": [
+        {
+          "name": "attempt",
+          "type": "integer",
+          "required": true,
+          "description": "The attempt that failed."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "DOM id for the card."
+        },
+        {
+          "name": "max_attempts",
+          "type": "integer",
+          "required": true,
+          "description": "How many attempts are allowed."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "The error message."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The tool's name."
+        },
+        {
+          "name": "retry_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for Retry."
+        },
+        {
+          "name": "retrying",
+          "type": "boolean",
+          "default": false,
+          "description": "A retry is running: Retry disables and spins."
+        },
+        {
+          "name": "skip_url",
+          "type": "string",
+          "default": null,
+          "description": "POST target for Skip; absent disables it."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "description": "What the call was aimed at (a URL, a command)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "retry_url: and skip_url: receive a POST; absent, Retry is an inert button and Skip is disabled.",
+        "retrying: is the server's state; answer the retry POST with a Turbo Stream replacing the card (its id: option)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_error/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_tool_error/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_error/component.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_error/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_error/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_error/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_error/style.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_error/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_tool_error_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_tool_error_controller.js"
+    }
+  ],
+  "docs": "Pass name:, target:, message:, attempt: and max_attempts:. retrying: is the server's state (the retry button disables and spins). Pass retry_url: and skip_url: to make Retry and Skip forms that POST there; without retry_url Retry renders as a plain button, without skip_url Skip is disabled. Pass id: so a Turbo Stream can replace the card. On submit the controller shows retrying at once; the server's reply is the truth."
+}

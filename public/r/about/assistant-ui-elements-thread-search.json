@@ -1,0 +1,87 @@
+{
+  "name": "assistant-ui-elements-thread-search",
+  "type": "registry:component",
+  "title": "Thread search",
+  "description": "History you can actually get back into, a search field over the host's threads with pinned ones first and the rest grouped by when.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "98dcbdee849e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-thread-search",
+      "url": "https://r.assistant-ui.com/elements-thread-search.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-thread-search.webp",
+      "width": 1344,
+      "height": 2485
+    },
+    "demo": "<% threads = [\n  { id: \"t1\", title: \"Rails 8.1 upgrade plan\", group: \"Today\", preview: \"Start with the deprecations in config/\", pinned: true },\n  { id: \"t2\", title: \"Retry failed Solid Queue jobs\", group: \"Today\", preview: \"retry_on with polynomially_longer backoff\" },\n  { id: \"t3\", title: \"Why is this N+1 back?\", group: \"Today\", preview: \"includes(:line_items) was dropped in the refactor\" },\n  { id: \"t4\", title: \"Kamal deploy hangs on healthcheck\", group: \"Yesterday\", preview: \"The /up route answered 301 behind the proxy\" },\n  { id: \"t5\", title: \"Hotwire cheat sheet\", group: \"Yesterday\", preview: \"turbo_stream.replace or a morph\", pinned: true },\n  { id: \"t6\", title: \"Stimulus state after a morph\", group: \"Previous 7 days\", preview: \"Re-apply what the controller writes on turbo:morph-element\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Every thread, pinned first (type to filter, arrows move, Enter or a click selects)</p>\n    <%= assistant_ui_elements_thread_search(threads: threads, query: \"\", active_id: \"t1\", select_url: \"/threads/select\", id: \"thread_search_1\") %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Filtered by \"retry\"</p>\n    <%= assistant_ui_elements_thread_search(threads: threads, query: \"retry\", active_id: \"t2\", select_url: \"/threads/select\") %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">No match for \"graphql\"</p>\n    <%= assistant_ui_elements_thread_search(threads: threads, query: \"graphql\", active_id: \"t1\") %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Without select_url: plain options, filtering and arrows only</p>\n    <%= assistant_ui_elements_thread_search(threads: threads.first(4), query: \"\", active_id: \"t2\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_thread_search",
+      "options": [
+        {
+          "name": "active_id",
+          "type": "string",
+          "description": "The active (highlighted) thread's id."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "default": "",
+          "description": "The search text the field opens with; the list renders filtered by it."
+        },
+        {
+          "name": "select_url",
+          "type": "string",
+          "description": "Where a picked thread's id posts as thread_id; nothing posts without it."
+        },
+        {
+          "name": "threads",
+          "type": null,
+          "default": [],
+          "description": "The threads: [{id:, title:, group:, preview:, pinned:}]."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "threads: is [{id:, title:, group:, preview:, pinned:}] (string keys work); pinned threads show first, then each group in the order its first match appears.",
+        "query: and active_id: are the starting state; the browser filters and moves the active row itself and dispatches query-change {query} and active-change {id}.",
+        "Pass select_url: and a click on a row or Enter on the active match posts thread_id to it; without it nothing posts."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_search/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_thread_search/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_search/component.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_search/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_search/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_search/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_search/style.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_search/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_thread_search_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_thread_search_controller.js"
+    }
+  ],
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_thread_search_controller.js; poetry:add adds it to config/controllers_manifest.json. Pass threads: as hashes {id:, title:, group:, preview:, pinned:} (string keys work), plus query: and active_id: for the starting state; the server renders it filtered (title and preview, case-insensitive), pinned threads first, then each group in the order its first match appears. In the browser typing filters at once and ArrowUp/ArrowDown move the active row with wrap-around; the controller dispatches community--assistant-ui-elements-thread-search:query-change {query} and :active-change {id}. Pass select_url: and a click on a row or Enter on the active match posts thread_id to it; without it the rows are plain options and nothing posts. Pass id: to fix the root id the option ids derive from."
+}

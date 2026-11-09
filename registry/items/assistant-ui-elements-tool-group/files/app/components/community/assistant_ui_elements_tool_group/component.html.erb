@@ -1,0 +1,25 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(toggle ? :button : :div, **header_attributes) do %>
+    <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:chevron), aria: { hidden: true }, data: { slot: "assistant-ui-elements-tool-group-chevron" }) %>
+    <%= element_tag(:span, label, class: css(:label), data: { slot: "assistant-ui-elements-tool-group-label" }) %>
+    <%= element_tag(:span, summary, class: css(:summary), data: { slot: "assistant-ui-elements-tool-group-summary" }) %>
+    <%= group_icon %>
+  <% end %>
+  <% if show_list? %>
+    <%= element_tag(:div, id: list_id, hidden: !open, class: css(:list),
+          data: { slot: "assistant-ui-elements-tool-group-list", "#{CONTROLLER.to_s.tr("-", "_")}_target": "list" }) do %>
+      <% calls.each do |tool| %>
+        <%= element_tag(:div, class: css(:tool), data: { slot: "assistant-ui-elements-tool-group-tool", state: tool[:state].to_s }) do %>
+          <%= element_tag(:span, class: css(:status), data: { slot: "assistant-ui-elements-tool-group-status" }) do %>
+            <%= tool_icon(tool[:state]) %>
+          <% end %>
+          <%= element_tag(:span, tool[:name], class: css(:name), data: { slot: "assistant-ui-elements-tool-group-name" }) %>
+          <%= element_tag(:span, tool[:target], class: css(:target), data: { slot: "assistant-ui-elements-tool-group-target" }) %>
+          <% unless tool[:duration_ms].nil? %>
+            <%= element_tag(:span, "#{tool[:duration_ms]}ms", class: css(:duration), data: { slot: "assistant-ui-elements-tool-group-duration" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

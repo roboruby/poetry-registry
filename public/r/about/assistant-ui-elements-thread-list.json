@@ -1,0 +1,92 @@
+{
+  "name": "assistant-ui-elements-thread-list",
+  "type": "registry:component",
+  "title": "Thread list",
+  "description": "A compact list of conversation threads with an active row, unread dots and optional rename and delete buttons.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4ef9af5887ff",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-thread-list",
+      "url": "https://r.assistant-ui.com/elements-thread-list.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-thread-list.webp",
+      "width": 1344,
+      "height": 862
+    },
+    "demo": "<% threads = [\n  { id: \"th_1\", title: \"Retry failed Solid Queue jobs\", time: \"9:41\" },\n  { id: \"th_2\", title: \"Why is this N+1 back in the orders page?\", time: \"9:12\", unread: true },\n  { id: \"th_3\", title: \"Draft the Rails 8.1 upgrade notes\", time: \"8:30\", unread: true },\n  { id: \"th_4\", title: \"Kamal deploy hangs on healthcheck\", time: \"7:05\" }\n] %>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <%= assistant_ui_elements_thread_list(threads: threads, active_index: 0, select_url: \"/threads/select\",\n        rename_url: \"/threads/rename\", delete_url: \"/threads/destroy\", id: \"threads_1\") %>\n  <%= assistant_ui_elements_thread_list(threads: threads, active_index: 1, rename_url: \"/threads/rename\",\n        delete_url: \"/threads/destroy\") %>\n  <%= assistant_ui_elements_thread_list(threads: threads, active_index: 2) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_thread_list",
+      "options": [
+        {
+          "name": "active_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The index of the highlighted row."
+        },
+        {
+          "name": "delete_url",
+          "type": "string",
+          "description": "Where the delete button sends thread_id and index (DELETE)."
+        },
+        {
+          "name": "rename_url",
+          "type": "string",
+          "description": "Where the rename button sends thread_id and index (GET)."
+        },
+        {
+          "name": "select_url",
+          "type": "string",
+          "description": "Where selecting a row posts thread_id and index."
+        },
+        {
+          "name": "threads",
+          "type": null,
+          "required": true,
+          "description": "[{id:, title:, time:, unread:}]."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "threads: is [{id:, title:, time:, unread:}]; active_index: is the highlighted row's index (default 0).",
+        "select_url: receives POST thread_id and index; rename_url: receives GET thread_id and index; delete_url: receives DELETE thread_id and index. An absent url leaves its control out.",
+        "Answer a select with a Turbo Stream replacing the list by its id: with the new active_index."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_list/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_thread_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_list/component.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_list/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_list/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thread_list/style.rb",
+      "target": "app/components/community/assistant_ui_elements_thread_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_thread_list_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_thread_list_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_thread_list(threads:, active_index: 0, select_url: nil, rename_url: nil, delete_url: nil, id: nil). threads: is [{id:, title:, time:, unread:}]. Each url turns its control on: select_url: receives POST, rename_url: GET and delete_url: DELETE, all with thread_id and index. Selecting shows the row active at once; answer it with a Turbo Stream replacing the list by id:."
+}

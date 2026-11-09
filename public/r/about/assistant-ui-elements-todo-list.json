@@ -1,0 +1,102 @@
+{
+  "name": "assistant-ui-elements-todo-list",
+  "type": "registry:component",
+  "title": "Todo list",
+  "description": "A titled checklist of an agent's steps with a done/total count, status markers and an optional Show more fold.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4a44040623f3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-todo-list",
+      "url": "https://r.assistant-ui.com/elements-todo-list.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-todo-list.webp",
+      "width": 1344,
+      "height": 1032
+    },
+    "demo": "<%\n  todos = [\n    { id: \"t1\", text: \"Read the failing spec\", status: \"done\" },\n    { id: \"t2\", text: \"Find the N+1 in OrdersController\", status: \"done\", description: \"includes(:line_items) was dropped in the refactor\" },\n    { id: \"t3\", text: \"Add a request spec\", status: \"active\", description: \"spec/requests/orders_spec.rb\" },\n    { id: \"t4\", text: \"Run the full suite\", status: \"failed\", reason: \"Two system tests time out on CI\" },\n    { id: \"t5\", text: \"Update the CHANGELOG\", status: \"pending\" },\n    { id: \"t6\", text: \"Bump Rails to 8.1\", status: \"cancelled\", description: \"Out of scope for this PR\" },\n    { id: \"t7\", text: \"Open the pull request\", status: \"pending\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= assistant_ui_elements_todo_list(items: todos, revision: 3, description: \"Fix the slow orders page\", max_visible: 3, id: \"todos_1\") %>\n  <%= assistant_ui_elements_todo_list(items: todos.first(4), title: \"Plan\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_todo_list",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "A line under the heading."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "The root's DOM id."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "Rows {id:, text:, status:, description:, reason:}."
+        },
+        {
+          "name": "max_visible",
+          "type": null,
+          "default": null,
+          "description": "Rows shown before the fold."
+        },
+        {
+          "name": "revision",
+          "type": null,
+          "default": null,
+          "description": "A revision number shown after the count."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "Todos",
+          "description": "The heading."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: are hashes {id:, text:, status:, description:, reason:}; status is pending, active, done, failed or cancelled.",
+        "max_visible: folds the rows past it (active and failed rows stay shown) behind a Show N more button the browser toggles.",
+        "revision: appends \" · rev N\" to the count. Answer updates with a Turbo Stream replacing the root by id."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_todo_list/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_todo_list/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_todo_list/component.rb",
+      "target": "app/components/community/assistant_ui_elements_todo_list/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_todo_list/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_todo_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_todo_list/style.rb",
+      "target": "app/components/community/assistant_ui_elements_todo_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_todo_list_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_todo_list_controller.js"
+    }
+  ],
+  "docs": "Pass items: as hashes {id:, text:, status:, description:, reason:} with status pending, active, done, failed or cancelled. title:, description:, revision: (shows \"· rev N\") and id: are optional. max_visible: folds the rows past that count (active and failed rows stay) behind a Show N more button that toggles in the browser. Update by replacing the root by id with a Turbo Stream."
+}

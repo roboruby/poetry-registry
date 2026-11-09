@@ -1,0 +1,34 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Collapsible::Component.new(**collapsible_options)) do |collapsible| %>
+    <% collapsible.with_trigger(compose: true) do |wiring| %>
+      <%= trigger_button(wiring) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: css(:chevron), aria: { hidden: true }, data: { slot: "assistant-ui-elements-tool-call-chevron" }) %>
+        <%= element_tag(:span, class: "contents", data: { slot: "assistant-ui-elements-tool-call-label" }) do %>
+          <%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :swap, active: running ? 0 : 1, class: "shrink-0 text-start whitespace-nowrap")) do |swap| %>
+            <% swap.with_layer do %>
+              <%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: active_label, active: running, class: "relative inline-block leading-none")) %>
+            <% end %>
+            <% swap.with_layer { label } %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:span, query, class: query_class, data: { slot: "assistant-ui-elements-tool-call-query" }) %>
+        <%= element_tag(:span, class: css(:end)) do %>
+          <% unless running %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check), aria: { hidden: true }, data: { slot: "assistant-ui-elements-tool-call-check" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, class: panel_class, data: { slot: "assistant-ui-elements-tool-call-panel" }) do %>
+      <%= element_tag(:div, class: "px-3.5 pt-2.5 pb-2") do %>
+        <%= element_tag(:p, "Request", class: label_heading_class) %>
+        <%= element_tag(:p, request_text, class: "text-muted-foreground font-mono break-words", data: { slot: "assistant-ui-elements-tool-call-request" }) %>
+      <% end %>
+      <%= element_tag(:div, "", class: "bg-foreground/[0.06] mx-3.5 h-px") %>
+      <%= element_tag(:div, class: "px-3.5 pt-2 pb-2.5") do %>
+        <%= element_tag(:p, "Result", class: label_heading_class) %>
+        <%= element_tag(:p, result, class: "text-foreground/90 break-words", data: { slot: "assistant-ui-elements-tool-call-result" }) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

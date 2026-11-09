@@ -1,0 +1,142 @@
+{
+  "name": "assistant-ui-elements-terminal-block",
+  "type": "registry:component",
+  "title": "Terminal block",
+  "description": "Command output that streams in line by line with its ANSI colours and ends with an exit status, run time and a copy button.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "assistant-ui-elements-range",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "83ce512bfceb",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-terminal-block",
+      "url": "https://r.assistant-ui.com/elements-terminal-block.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-terminal-block.webp",
+      "width": 1344,
+      "height": 2233
+    },
+    "demo": "<%\n  test_lines = [\n    \"Running 42 tests in parallel using 8 processes\",\n    \"Run options: --seed 51234\",\n    \"\",\n    \"# Running:\",\n    \"\\e[32m..........................................\\e[0m\",\n    \"Finished in 3.21s, 13.08 runs/s, 36.76 assertions/s.\",\n    \"\\e[1m42 runs, 118 assertions, \\e[32m0 failures\\e[39m, 0 errors, 0 skips\\e[0m\"\n  ]\n  install_lines = [\n    \"Fetching gem metadata from https://rubygems.org/.........\",\n    \"Resolving dependencies...\",\n    \"Fetching rack \\e[2m3.1.8\\e[0m\",\n    \"Installing rack \\e[2m3.1.8\\e[0m\",\n    \"Fetching nokogiri \\e[2m1.18.2 (arm64-darwin)\\e[0m\",\n    \"Installing nokogiri \\e[2m1.18.2 (arm64-darwin)\\e[0m\"\n  ]\n  migrate_lines = [\n    \"== 20261108120000 CreateOrders: migrating =====================================\",\n    \"-- create_table(:orders)\",\n    \"\\e[33mConnecting to database specified by DATABASE_URL\\e[0m\",\n    \"Loading development environment (Rails 8.1.0)\"\n  ]\n  migrate_errors = [\n    \"bin/rails aborted!\",\n    \"ActiveRecord::NoDatabaseError: We could not find your database: shop_development\"\n  ]\n  names = %w[black red green yellow blue magenta cyan white]\n  color_lines = names.each_with_index.map { |name, i| \"\\e[#{30 + i}m#{name}\\e[0m\" } +\n                names.each_with_index.map { |name, i| \"\\e[#{90 + i}mbright #{name}\\e[0m\" } +\n                [ \"\\e[1mbold\\e[0m\", \"\\e[2mdim\\e[0m\", \"\\e]8;;https://rubyonrails.org\\e\\\\Rails\\e]8;;\\e\\\\ link\" ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= assistant_ui_elements_terminal_block(id: \"terminal_1\", command: \"bin/rails test\", cwd: \"~/shop\", lines: test_lines,\n                                           visible_count: 7, done: true, exit_code: 0, duration_ms: 3210) %>\n  <%= assistant_ui_elements_terminal_block(id: \"terminal_2\", variant: \"ink\", command: \"bundle install\", lines: install_lines,\n                                           visible_count: 3, done: false) %>\n  <%= assistant_ui_elements_terminal_block(id: \"terminal_3\", command: \"bin/rails db:migrate\", lines: migrate_lines, stderr: migrate_errors,\n                                           visible_count: 6, done: true, exit_code: 1, max_collapsed_lines: 3,\n                                           duration_ms: 72_500, truncated: true) %>\n  <%= assistant_ui_elements_terminal_block(id: \"terminal_4\", variant: \"ink\", command: \"bin/colors\", lines: color_lines,\n                                           visible_count: color_lines.size, done: true, exit_code: 0, duration_ms: 12) %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_terminal_block",
+      "options": [
+        {
+          "name": "command",
+          "type": "string",
+          "required": true,
+          "description": "The command line."
+        },
+        {
+          "name": "cwd",
+          "type": "string",
+          "description": "The working directory, shown as \"cwd $ \" before the command."
+        },
+        {
+          "name": "done",
+          "type": "boolean",
+          "default": false,
+          "description": "The command has finished."
+        },
+        {
+          "name": "duration_ms",
+          "type": null,
+          "description": "The run time in milliseconds, shown once done."
+        },
+        {
+          "name": "exit_code",
+          "type": "integer",
+          "description": "The exit status once done (nil reads as 0); non-zero marks the run failed."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root's DOM id; the output takes <id>_output and each line <id>_line_<n>."
+        },
+        {
+          "name": "lines",
+          "type": null,
+          "default": [],
+          "description": "Stdout lines (strings, ANSI escapes allowed)."
+        },
+        {
+          "name": "max_collapsed_lines",
+          "type": null,
+          "description": "Once done, lines past this many hide behind Show all."
+        },
+        {
+          "name": "stderr",
+          "type": null,
+          "default": [],
+          "description": "Stderr lines, shown after stdout in the destructive colour."
+        },
+        {
+          "name": "truncated",
+          "type": "boolean",
+          "default": false,
+          "description": "Adds an \"output truncated\" note under the lines."
+        },
+        {
+          "name": "visible_count",
+          "type": null,
+          "description": "How many output lines (stdout then stderr) are revealed so far."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "paper",
+            "ink"
+          ],
+          "default": "paper",
+          "description": "paper (light surface) or ink (dark surface)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "lines: and stderr: are arrays of strings that may carry ANSI escapes; visible_count: reveals that many of lines then stderr.",
+        "done: false shows the spinner and cursor; done: true shows exit_code: (default 0; non-zero is failed), duration_ms: and copy.",
+        "max_collapsed_lines: (with done: true) hides the lines past it behind Show all; the toggle is browser state.",
+        "Re-render the block with the same id: (Turbo Stream replace or morph) to stream more lines."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_terminal_block/ansi.rb",
+      "target": "app/components/community/assistant_ui_elements_terminal_block/ansi.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_terminal_block/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_terminal_block/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_terminal_block/component.rb",
+      "target": "app/components/community/assistant_ui_elements_terminal_block/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_terminal_block/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_terminal_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_terminal_block/style.rb",
+      "target": "app/components/community/assistant_ui_elements_terminal_block/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_terminal_block_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_terminal_block_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_terminal_block(command:, lines:, visible_count:, done:, variant: \"paper\" | \"ink\", exit_code: nil, stderr: nil, cwd: nil, duration_ms: nil, truncated: false, max_collapsed_lines: nil, id: nil). lines: and stderr: are strings that may carry ANSI escapes (colours 30-37 and 90-97, bold, dim; other sequences are dropped); visible_count: reveals that many of lines then stderr. While done: is false the block shows a spinner and a pulsing cursor; once done it shows a check or an X with exit_code, the run time and a copy button that writes every line, escapes removed. With max_collapsed_lines: a finished run hides the lines past it behind Show all, toggled in the browser by the community--assistant-ui-elements-terminal-block controller. Stream output by re-rendering the block with the same id: (a Turbo Stream replace or a morph) and a larger visible_count:. The parser is Community::AssistantUiElementsTerminalBlock::Ansi (parse, plain_text, format_duration)."
+}

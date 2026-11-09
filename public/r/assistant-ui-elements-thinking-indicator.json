@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assistant-ui-elements-thinking-indicator",
+  "type": "registry:component",
+  "title": "Thinking indicator",
+  "description": "A live status line that names what the agent is doing right now, with elapsed time.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_thinking_indicator/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_thinking_indicator/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= element_tag(:span, \"\", class: css(:dot), \"aria-hidden\": \"true\", data: { slot: \"assistant-ui-elements-thinking-indicator-dot\" }) %>\n  <%= element_tag(:span, class: css(:entrance)) do %>\n    <%= render(Community::AssistantUiElementsSurfaces::Component.new(kind: :shimmer, text: label)) %>\n  <% end %>\n  <% if elapsed? %>\n    <%= element_tag(:span, elapsed.to_s, class: class_names(mono, css(:elapsed)), data: { slot: \"assistant-ui-elements-thinking-indicator-elapsed\" }) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thinking_indicator/component.rb",
+      "target": "app/components/community/assistant_ui_elements_thinking_indicator/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsThinkingIndicator\n    # A live status line that names what the agent is doing right now: a\n    # pulsing dot, a shimmering label and, when given, the elapsed time. The\n    # original re-mounts the label (key={label}) so its entrance replays when\n    # the label changes: the host replaces the indicator by its id (Turbo\n    # Stream) and the new element replays it.\n    #\n    # Adapted from @assistant-ui/elements-thinking-indicator (MIT, Copyright\n    # (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui\n    #\n    # @example\n    #   <%= assistant_ui_elements_thinking_indicator(label: \"Thinking\", elapsed: \"4s\", id: \"thinking_m1\") %>\n    class Component < Poetry::Core::Component\n      helper :assistant_ui_elements_thinking_indicator\n\n      SURFACES = Community::AssistantUiElementsSurfacesHelper\n\n      AGENT_RULES = [\n        \"elapsed: nil renders no time; an empty string still renders the (empty) span.\",\n        \"To change the label, replace the whole indicator by its id so the entrance replays.\"\n      ].freeze\n\n      option :label, :string, doc: \"What the agent is doing right now.\"\n      option :elapsed, ActiveModel::Type::Value.new, default: nil, doc: \"Elapsed time text (\\\"4s\\\"); nil hides it.\"\n      option :id, :string, default: nil, doc: \"DOM id of the root, for Turbo Stream replacement.\"\n\n      part \"assistant-ui-elements-thinking-indicator\", \"The status line\"\n      part \"assistant-ui-elements-thinking-indicator-dot\", \"The pulsing dot\"\n      part \"assistant-ui-elements-thinking-indicator-elapsed\", \"The elapsed time\"\n\n      def root_attributes\n        own = super\n        own[\"id\"] = id if id.present?\n        own\n      end\n\n      def elapsed? = !elapsed.nil?\n\n      def mono = SURFACES::MONO\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thinking_indicator/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_thinking_indicator/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsThinkingIndicator\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(label: \"Thinking\", elapsed: \"4s\", id: \"thinking_preview\")\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_thinking_indicator/style.rb",
+      "target": "app/components/community/assistant_ui_elements_thinking_indicator/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AssistantUiElementsThinkingIndicator\n    # The original's line, dot, label and time classes.\n    class Style < Poetry::Core::Style\n      base \"text-muted-foreground flex items-center gap-2.5 text-sm\"\n\n      element :dot, \"size-1.5 shrink-0 animate-pulse rounded-full bg-chart-2 motion-reduce:animate-none\"\n      element :entrance, \"community-assistant-ui-elements-thinking-indicator-label relative inline-block min-w-0 truncate leading-tight\"\n      element :elapsed, \"text-muted-foreground shrink-0 tabular-nums\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass label: (what the agent is doing), elapsed: (text such as \"4s\"; nil hides it) and id: (the root's DOM id). To change the label, replace the indicator by its id with a Turbo Stream so the entrance replays.",
+  "css": "/* Adapted from @assistant-ui/elements-thinking-indicator (MIT, Copyright\n   (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:\n   tw-animate's fade-in slide-in-from-bottom-1, 300ms, both fill. */\n.community-assistant-ui-elements-thinking-indicator-label {\n  animation: community-assistant-ui-elements-thinking-indicator-in 300ms ease both;\n}\n@keyframes community-assistant-ui-elements-thinking-indicator-in {\n  from { opacity: 0; translate: 0 0.25rem; }\n  to { opacity: 1; translate: 0 0; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .community-assistant-ui-elements-thinking-indicator-label { animation: none; }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-thinking-indicator",
+      "url": "https://r.assistant-ui.com/elements-thinking-indicator.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 AgentbaseAI Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f3e1b0ccf225"
+  }
+}

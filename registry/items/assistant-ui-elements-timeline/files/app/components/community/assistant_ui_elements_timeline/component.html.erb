@@ -1,0 +1,20 @@
+<%= element_tag(:div, **root_attributes(id: id)) do %>
+  <% shown.each_with_index do |event, index| %>
+    <% last = index == shown.length - 1 %>
+    <%= element_tag(:div, id: ("#{id}_event_#{event[:id]}" if id.present?), class: css(:event), data: { slot: "assistant-ui-elements-timeline-event", when: event[:when] }) do %>
+      <%= element_tag(:span, event[:time], class: class_names(mono, css(:time)), data: { slot: "assistant-ui-elements-timeline-time" }) %>
+      <%= element_tag(:span, class: css(:rail)) do %>
+        <%= element_tag(:span, "", class: class_names(css(:dot), dot_class(event[:when])), data: { slot: "assistant-ui-elements-timeline-dot" }) %>
+        <% unless last %>
+          <%= element_tag(:span, "", class: class_names(css(:line), event[:when].to_s == "future" ? css(:line_future) : css(:line_done)), data: { slot: "assistant-ui-elements-timeline-line" }) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, class: class_names(css(:body), (css(:body_gap) unless last))) do %>
+        <%= element_tag(:span, event[:title], class: title_class(event[:when]), data: { slot: "assistant-ui-elements-timeline-title" }) %>
+        <% if event[:detail].present? %>
+          <%= element_tag(:span, event[:detail], class: css(:detail), data: { slot: "assistant-ui-elements-timeline-detail" }) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if selectable? %>
+    <%= form_with(url: select_url, method: :post, html: element_attributes(:form)) do %>
+      <%= hidden_field_tag(:thread_id, active_id.to_s, id: nil) %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:field)) do %>
+    <%= search_icon %>
+    <%= element_tag(:input, **input_attributes) %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:list, { "id" => list_id, "role" => "listbox", "aria-label" => "Threads" })) do %>
+    <% sections.each do |section| %>
+      <%= element_tag(:div, **group_attributes(section)) do %>
+        <%= element_tag(:span, section[:label], **element_attributes(:group_label, { "aria-hidden" => "true" })) %>
+        <% section[:rows].each do |thread| %>
+          <%= element_tag(selectable? ? :button : :div, **option_attributes(thread)) do %>
+            <%= element_tag(:span, class: css(:title_row)) do %>
+              <%= pin_icon if thread[:pinned] %>
+              <%= element_tag(:span, thread[:title], **element_attributes(:title)) %>
+            <% end %>
+            <%= element_tag(:span, thread[:preview], **element_attributes(:preview)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:span, **empty_attributes) do %>No thread matches “<%= element_tag(:span, query, **element_attributes(:query)) %>”<% end %>
+<% end %>

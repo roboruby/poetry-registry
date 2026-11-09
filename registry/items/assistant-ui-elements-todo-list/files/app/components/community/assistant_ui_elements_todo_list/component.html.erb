@@ -1,0 +1,49 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, class: css(:header)) do %>
+    <%= element_tag(:div, class: css(:heading)) do %>
+      <%= element_tag(:span, title, class: css(:title)) %>
+      <% if description.present? %>
+        <%= element_tag(:p, description, class: css(:description)) %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:span, count_text, class: class_names(surfaces_mono, css(:count)), data: { slot: "assistant-ui-elements-todo-list-count" }) %>
+  <% end %>
+  <%= element_tag(:ul, id: list_id, class: css(:list), data: { slot: "assistant-ui-elements-todo-list-list" }) do %>
+    <% rows.each_with_index do |row, index| %>
+      <% status = row[:status].to_s %>
+      <% item_attrs = { id: nil, class: css(:item), data: { slot: "assistant-ui-elements-todo-list-item", status: status } } %>
+      <% if folded?(row, index) %>
+        <% item_attrs[:hidden] = true %>
+        <% item_attrs[:data][:folded] = "" %>
+      <% end %>
+      <%= element_tag(:li, **item_attrs.compact) do %>
+        <%= element_tag(:span, class: css(:marker), "aria-hidden": "true", data: { slot: "assistant-ui-elements-todo-list-marker" }) do %>
+          <% case status %>
+          <% when "done" %>
+            <%= element_tag(:span, class: css(:box_done)) { icon(:check, css(:icon_done)) } %>
+          <% when "failed" %>
+            <%= element_tag(:span, class: css(:box_failed)) { icon(:x, css(:icon_failed)) } %>
+          <% when "cancelled" %>
+            <%= element_tag(:span, class: css(:box_cancelled)) { icon(:minus, css(:icon_cancelled)) } %>
+          <% when "active" %>
+            <%= icon(:"loader-circle", css(:icon_active)) %>
+          <% else %>
+            <%= element_tag(:span, "", class: css(:box_pending)) %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:span, status, class: "sr-only") %>
+        <%= element_tag(:div, class: css(:body)) do %>
+          <%= element_tag(:span, row[:text], class: text_class(status), data: { slot: "assistant-ui-elements-todo-list-text" }) %>
+          <% detail = status == "failed" ? row[:reason] : (status == "cancelled" ? nil : row[:description]) %>
+          <% if detail.present? %>
+            <%= element_tag(:p, detail, class: css(:detail), data: { slot: "assistant-ui-elements-todo-list-detail" }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if can_fold? %>
+    <%= button_tag("Show #{folded_count} more", type: "button", class: class_names(ghost, css(:toggle)), "aria-expanded": "false", "aria-controls": list_id,
+                   data: { slot: "assistant-ui-elements-todo-list-toggle", action: "click->#{CONTROLLER}#toggle", "#{CONTROLLER.tr("-", "_")}_target": "toggle" }) %>
+  <% end %>
+<% end %>

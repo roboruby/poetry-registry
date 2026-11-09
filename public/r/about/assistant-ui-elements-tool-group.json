@@ -1,0 +1,94 @@
+{
+  "name": "assistant-ui-elements-tool-group",
+  "type": "registry:component",
+  "title": "Parallel tools",
+  "description": "Calls that went out together, collapsed to one row until you want the detail.",
+  "registryDependencies": [
+    "assistant-ui-elements-surfaces",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "75f2e4ad9dff",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@assistant-ui",
+      "item": "elements-tool-group",
+      "url": "https://r.assistant-ui.com/elements-tool-group.json",
+      "repository": "https://github.com/assistant-ui/assistant-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/assistant-ui-elements-tool-group.webp",
+      "width": 1344,
+      "height": 1125
+    },
+    "demo": "<% first = [\n  { id: \"g1\", name: \"grep\", target: \"retry_on ActiveJob::DeserializationError\", state: \"done\", duration_ms: 42 },\n  { id: \"g2\", name: \"read_file\", target: \"app/jobs/sync_inventory_job.rb\", state: \"done\", duration_ms: 8 },\n  { id: \"g3\", name: \"web_search\", target: \"solid queue retry polynomially_longer\", state: \"running\" }\n] %>\n<% second = [\n  { id: \"d1\", name: \"bash\", target: \"kamal app details\", state: \"done\" },\n  { id: \"d2\", name: \"bash\", target: \"curl -I https://shop.example.com/up\", state: \"done\", duration_ms: 312 },\n  { id: \"d3\", name: \"read_file\", target: \"config/deploy.yml\", state: \"done\", duration_ms: 5 }\n] %>\n<% third = [\n  { id: \"f1\", name: \"bash\", target: \"bin/rails test test/jobs\", state: \"failed\", duration_ms: 3120 },\n  { id: \"f2\", name: \"read_file\", target: \"test/jobs/sync_inventory_job_test.rb\", state: \"done\", duration_ms: 6 }\n] %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6 pb-40\">\n  <%= assistant_ui_elements_tool_group(label: \"Exploring the job retries\", tools: first, open: true, id: \"tool_group_1\") %>\n  <%= assistant_ui_elements_tool_group(label: \"Checked the deploy\", tools: second, open: false, id: \"tool_group_2\") %>\n  <%= assistant_ui_elements_tool_group(label: \"Ran the test suite\", tools: third, open: true, toggle: false, id: \"tool_group_3\") %>\n</div>",
+    "component": {
+      "helper": "assistant_ui_elements_tool_group",
+      "options": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root DOM id, for a Turbo Stream to target."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's heading."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "The list starts open."
+        },
+        {
+          "name": "toggle",
+          "type": "boolean",
+          "default": true,
+          "description": "The header opens and closes the list in the browser."
+        },
+        {
+          "name": "tools",
+          "type": null,
+          "default": [],
+          "description": "The calls, hashes {id:, name:, target:, state:, duration_ms:}."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "tools: is [{id:, name:, target:, state:, duration_ms:}], state \"running\" | \"done\" | \"failed\"; duration_ms may be nil.",
+        "toggle: true (the original's onOpenChange given) makes the header a button the browser toggles and dispatches community--assistant-ui-elements-tool-group:toggle { open }; toggle: false renders a plain header and the list only when open.",
+        "Re-render the group by its id as calls change state."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_group/component.html.erb",
+      "target": "app/components/community/assistant_ui_elements_tool_group/component.html.erb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_group/component.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_group/component.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_group/preview.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/assistant_ui_elements_tool_group/style.rb",
+      "target": "app/components/community/assistant_ui_elements_tool_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_tool_group_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_tool_group_controller.js"
+    }
+  ],
+  "docs": "assistant_ui_elements_tool_group(label:, tools:, open: false, toggle: true, id: nil). tools: is [{id:, name:, target:, state:, duration_ms:}] with state \"running\", \"done\" or \"failed\". The header summarises the group (done/total while running, \"n failed\", else \"n done\"). With toggle: true the header is a button the browser opens and closes, dispatching community--assistant-ui-elements-tool-group:toggle with detail { open }; open: is the starting state. With toggle: false the header is plain and the list renders only when open:. Re-render by id as tool states change."
+}

@@ -1,0 +1,44 @@
+name: assistant-ui-elements-terminal-block
+type: registry:component
+title: Terminal block
+description: Command output that streams in line by line with its ANSI colours and ends with an exit status, run time and a copy button.
+registryDependencies:
+  - assistant-ui-elements-surfaces
+  - assistant-ui-elements-range
+docs: >-
+  assistant_ui_elements_terminal_block(command:, lines:, visible_count:,
+  done:, variant: "paper" | "ink", exit_code: nil, stderr: nil, cwd: nil,
+  duration_ms: nil, truncated: false, max_collapsed_lines: nil, id: nil).
+  lines: and stderr: are strings that may carry ANSI escapes (colours 30-37
+  and 90-97, bold, dim; other sequences are dropped); visible_count: reveals
+  that many of lines then stderr. While done: is false the block shows a
+  spinner and a pulsing cursor; once done it shows a check or an X with
+  exit_code, the run time and a copy button that writes every line, escapes
+  removed. With max_collapsed_lines: a finished run hides the lines past it
+  behind Show all, toggled in the browser by the
+  community--assistant-ui-elements-terminal-block controller. Stream output by
+  re-rendering the block with the same id: (a Turbo Stream replace or a morph)
+  and a larger visible_count:. The parser is
+  Community::AssistantUiElementsTerminalBlock::Ansi (parse, plain_text,
+  format_duration).
+css: |
+  /* Adapted from @assistant-ui/elements-terminal-block (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
+     tw-animate's fade-in on each line, 300ms, both fill. */
+  .community-assistant-ui-elements-terminal-block-line {
+    animation: community-assistant-ui-elements-terminal-block-in 300ms ease both;
+  }
+  @keyframes community-assistant-ui-elements-terminal-block-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .community-assistant-ui-elements-terminal-block-line { animation: none; }
+  }
+source:
+  registry: "@assistant-ui"
+  item: elements-terminal-block
+  url: https://r.assistant-ui.com/elements-terminal-block.json
+  repository: assistant-ui/assistant-ui
+  license: MIT
+  copyright: Copyright (c) 2026 AgentbaseAI Inc.
