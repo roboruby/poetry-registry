@@ -138,6 +138,10 @@ script/item_name @registry item       # a port's names, before a file is written
                                       # begins a helper of Rails or Poetry, and on a name that is taken
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
                                       # request that fails, and writes the screenshots (--check writes none)
+script/axe_registry                   # each demo audited with axe (WCAG 2 A and AA) in light and dark:
+                                      # fails on a defect of structure (a missing name, a role without
+                                      # its children, a scrolling region the keyboard cannot reach);
+                                      # contrast is reported, not failed (--contrast lists it)
 script/build_registry                 # public/r/<name>.json, about/<name>.json and screenshots/
 script/export_demos                   # each demo saved as a static page, then framed from another
                                       # address at a desktop and a phone width: fails on an error,

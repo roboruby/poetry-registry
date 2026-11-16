@@ -66,4 +66,6 @@ group :development, :test do
   gem "herb"
   # script/screenshot_registry drives headless Chrome
   gem "ferrum", require: false
+  # script/axe_registry audits each demo with the axe this gem carries
+  gem "axe-core-api", require: false
 end

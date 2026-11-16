@@ -43,7 +43,6 @@
 #   script/export_demos --out DIR    # into DIR: new, empty, or an earlier export
 require_relative "pilot"
 require "digest"
-require "etc"
 require "json"
 require "fileutils"
 require "open3"
@@ -55,12 +54,6 @@ require "puma"
 # The file an export leaves at its root: what each demo was proven
 # against. A directory is written into only when it is empty or holds one.
 MANIFEST = "demos.json"
-# How many demos are in the browser at once, unless --jobs says: half as
-# many again as the machine has processors, since a demo in hand mostly
-# waits. Past that a run is no faster.
-JOBS = (Etc.nprocessors * 1.5).round
-# A page that had not loaded when the browser stopped waiting for it.
-Unloaded = Class.new(Ferrum::Error)
 # How tall a frame may grow, here and on the docs page: a demo that would
 # pass it is one that never settles.
 CEILING = 6000
@@ -179,7 +172,7 @@ value = lambda do |flag, what|
 end
 directory = value.("--out", "a directory")
 out = directory ? File.expand_path(directory) : File.expand_path("tmp/demos", Pilot::ROOT)
-jobs = (value.("--jobs", "a number") || JOBS).to_i
+jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 all = !arguments.delete("--all").nil?
 asked = arguments
@@ -294,25 +287,6 @@ browser = Pilot.browser
 contexts = Array.new([jobs, todo.size].min) { browser.contexts.create }
 said = Mutex.new
 say = ->(line) { said.synchronize { puts line } }
-# Opens a page and waits until it is there. With several pages loading,
-# the browser can say it went before the page has begun to arrive, and
-# it waits only so long for a slow one and then goes on without a word.
-# A page that never arrives is the demo's failure.
-visit = lambda do |page, url|
-  page.go_to(url)
-  state = nil
-  (browser.options.timeout * 4).times do
-    state = begin
-      page.evaluate("location.href === #{url.to_json} && document.readyState")
-    rescue Ferrum::NoExecutionContextError
-      nil # the page is on its way in
-    end
-    break if state == "complete"
-
-    sleep 0.25
-  end
-  raise Unloaded, "#{url.sub(%r{\Ahttp://[^/]+}, "")} had not loaded after #{browser.options.timeout} s" unless %w[interactive complete].include?(state)
-end
 
 # A demo follows the window when its height changes with the window's.
 # Its text on the pilot host is what its saved page is held against.
@@ -322,7 +296,7 @@ measure = lambda do |name, context|
   heights = [900, 500].map do |height|
     page.command("Emulation.setDeviceMetricsOverride", width: Pilot::WINDOW[0], height: height, deviceScaleFactor: 1, mobile: false)
     if height == 900
-      visit.(page, "#{host}/items/#{name}")
+      Pilot.visit(page, "#{host}/items/#{name}")
       Pilot.settle(page, problems)
       text = page.evaluate(DEMO_TEXT)
     else
@@ -419,7 +393,7 @@ prove = lambda do |name, device, follows, text, context|
 
   page, problems = Pilot.page(context)
   page.command("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 1, mobile: device == "phone")
-  visit.(page, "#{framing}/?item=#{name}&width=#{wide}&height=#{tall}")
+  Pilot.visit(page, "#{framing}/?item=#{name}&width=#{wide}&height=#{tall}")
   frame = nil
   20.times do
     frame = page.frames.find { _1.url.to_s.include?("/items/#{name}/") }

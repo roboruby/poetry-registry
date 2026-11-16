@@ -5,6 +5,7 @@
 # headless Chrome, and a page that records what goes wrong while it loads.
 ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
 require "bundler/setup"
+require "etc"
 require "ferrum"
 require "net/http"
 require "socket"
@@ -15,6 +16,12 @@ module Pilot
   # A desktop window. A demo taller than it is captured past its bottom
   # edge; a taller window would stretch a block that fills the screen.
   WINDOW = [ 1280, 900 ].freeze
+  # How many demos a script has in the browser at once, unless it is told
+  # otherwise: half as many again as the machine has processors, since a
+  # demo in hand mostly waits. Past that a run is no faster.
+  JOBS = (Etc.nprocessors * 1.5).round
+  # A page that had not loaded when the browser stopped waiting for it.
+  Unloaded = Class.new(Ferrum::Error)
   # Images decoded and videos holding a frame: what "loaded" means here.
   MEDIA_READY = <<~JS.tr("\n", " ")
     Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0) &&
@@ -94,6 +101,28 @@ module Pilot
     page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                           { name: "prefers-reduced-motion", value: "reduce" } ])
     [ page, problems ]
+  end
+
+  # Opens a page and waits until it is there. With several pages loading,
+  # the browser can say it went before the page has begun to arrive, and
+  # it waits only so long for a slow one and then goes on without a word.
+  # A page that never arrives raises Unloaded.
+  def visit(page, url)
+    page.go_to(url)
+    state = nil
+    (page.timeout * 4).times do
+      state = begin
+        page.evaluate("location.href === #{url.to_json} && document.readyState")
+      rescue Ferrum::NoExecutionContextError
+        nil # the page is on its way in
+      end
+      break if state == "complete"
+
+      sleep 0.25
+    end
+    return if %w[interactive complete].include?(state)
+
+    raise Unloaded, "#{url.sub(%r{\Ahttp://[^/]+}, "")} had not loaded after #{page.timeout} s"
   end
 
   # Runs the block over +items+, +jobs+ of them at a time, and answers
