@@ -33,11 +33,14 @@ module Pilot
   end
 
   # Builds the stylesheet and starts the pilot host; answers its address.
-  # The host stops when the script exits.
-  def boot
+  # The host stops when the script exits. +threads+ is how many requests
+  # it answers at once, for a script that opens several demos at a time.
+  def boot(threads: nil)
     system("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, exception: true)
     port = free_port
-    server = spawn({ "RAILS_ENV" => "development" }, "bin/rails", "server", "-p", port.to_s, "-b", "127.0.0.1",
+    env = { "RAILS_ENV" => "development" }
+    env["RAILS_MAX_THREADS"] = threads.to_s if threads
+    server = spawn(env, "bin/rails", "server", "-p", port.to_s, "-b", "127.0.0.1",
                    "-P", "tmp/pids/pilot-#{port}.pid", chdir: ROOT, out: File::NULL, err: File::NULL)
     at_exit do
       Process.kill("TERM", server)
@@ -65,6 +68,7 @@ module Pilot
   # A new page in the light scheme with motion reduced, and the list its
   # problems land in: an uncaught exception, a console error, a request
   # that fails. The frames a page holds report into the same list.
+  # +browser+ is the browser, or one of its contexts.
   def page(browser)
     page = browser.create_page
     problems = []
@@ -90,6 +94,26 @@ module Pilot
     page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
                                                           { name: "prefers-reduced-motion", value: "reduce" } ])
     [ page, problems ]
+  end
+
+  # Runs the block over +items+, +jobs+ of them at a time, and answers
+  # what it returned for each, in the items' order. The block is given
+  # the item and which of the hands holds it (0, 1, ...), so each hand
+  # can keep to a browser context of its own.
+  def map(items, jobs:)
+    queue = Queue.new
+    items.each_with_index { |item, index| queue << [ item, index ] }
+    queue.close
+    results = Array.new(items.size)
+    workers = Array.new([ jobs, items.size ].min) do |hand|
+      Thread.new do
+        while (job = queue.pop)
+          results[job.last] = yield job.first, hand
+        end
+      end
+    end
+    workers.each(&:join)
+    results
   end
 
   # Waits until the page is quiet: the network idle, every image and video

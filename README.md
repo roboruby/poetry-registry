@@ -31,6 +31,17 @@ poetryui.com serves them from this repository's build output.
   apart from the docs site's: the frame lets the demo's scripts run, and
   the other origin is what keeps them from the docs page. Nothing of it
   is committed.
+- A run of `script/export_demos` saves and proves only what changed. The
+  export's `demos.json` records what each demo was proven against (the
+  item as built, the pilot host's copy of its files, the community items
+  it builds on), and a demo whose record still holds stays as it was
+  saved, with the files its page names. So keep the directory between
+  runs: a new one has every demo to do. The demos that are done are in
+  the browser several at a time (`--jobs N`), and one that fails beside
+  the others is tried once more alone. A demo that stays was proven on
+  the Poetry of its day; `--all` saves and proves every demo again, which
+  is the run to make after Poetry or the pilot host changes and before
+  the demos are published.
 - There is no index of the items. An item is two files in the build
   output, and whatever lists the items reads those: `public/r/<name>.json`
   is what `poetry:add` installs, and `public/r/about/<name>.json` is what
@@ -126,7 +137,9 @@ script/build_registry                 # public/r/<name>.json, about/<name>.json 
 script/export_demos                   # each demo saved as a static page, then framed from another
                                       # address at a desktop and a phone width: fails on an error,
                                       # text that is not the pilot host's, a demo wider than its frame,
-                                      # a height that never settles, or a scheme that is not followed
+                                      # a height that never settles, or a scheme that is not followed.
+                                      # Only what changed since the last run; a name does that demo
+                                      # again, --all every demo, --jobs N that many at a time
 script/check_registry --install       # the rules and the names, then install all into a scratch
                                       # host, poetry:check there, and render every item
 ```
