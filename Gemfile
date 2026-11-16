@@ -55,6 +55,12 @@ gem "poetry", path: poetry_root
   gem name, path: File.join(poetry_root, "gems", name)
 end
 
+# Poetry's code block highlights with rouge when the host has it. The
+# pilot host has it, so the demos and screenshots of the items that show
+# code are highlighted; an item that needs it names it in its own
+# dependencies.
+gem "rouge"
+
 group :development, :test do
   # poetry:check parses ERB with herb
   gem "herb"
