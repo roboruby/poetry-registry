@@ -31,6 +31,11 @@ poetryui.com serves them from this repository's build output.
   apart from the docs site's: the frame lets the demo's scripts run, and
   the other origin is what keeps them from the docs page. Nothing of it
   is committed.
+- A saved demo loads a community controller when an element first names
+  it, so a visitor fetches that demo's controllers and not every item's.
+  The pilot host loads them all, as a host does by default; the saved
+  page says what it is in a `poetry-demo` meta tag, and
+  `app/javascript/controllers/index.js` reads it.
 - A run of `script/export_demos` saves and proves only what changed. The
   export's `demos.json` records what each demo was proven against (the
   item as built, the pilot host's copy of its files, the community items

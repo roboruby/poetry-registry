@@ -382,6 +382,9 @@ store = lambda do |name, follows|
   doc.at_css("head script").add_next_sibling(doc.create_element("script", HEAD_SCRIPT))
   # The host names the page's encoding in a header; a file server names none.
   doc.at_css("head").prepend_child(doc.create_element("meta", charset: "utf-8"))
+  # The pilot host's controllers/index.js reads this and loads a community
+  # controller only when an element names it; the host itself loads them all.
+  doc.at_css("head").add_child(doc.create_element("meta", name: "poetry-demo", content: "saved"))
 
   FileUtils.mkdir_p(File.dirname(index.(name)))
   File.write(index.(name), doc.to_html)
