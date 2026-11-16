@@ -138,6 +138,8 @@ module Community
       def send_label = t("community.supabase_realtime_chat_nextjs.send", default: "Send")
 
       def message_label = t("community.supabase_realtime_chat_nextjs.message", default: "Message")
+
+      def messages_label = t("community.supabase_realtime_chat_nextjs.messages", default: "Messages")
     end
   end
 end

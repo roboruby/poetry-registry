@@ -31,7 +31,13 @@ module Community
       element :cards_empty, "py-8 text-center text-muted-foreground"
       element :cards, "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs"
       element :card_item, "border-t px-4 first:border-t-0 data-open:bg-muted/40"
-      element :card_summary, "flex min-w-0 flex-1 flex-col gap-2 text-left font-normal"
+      element :card_head, "relative"
+      element :card_summary, "flex min-w-0 flex-1 flex-col gap-2 text-left font-normal [&_a]:relative [&_a]:z-10 " \
+                             "[&_[tabindex]]:relative [&_[tabindex]]:z-10"
+      element :card_toggle, "shrink-0 outline-none after:absolute after:inset-0 after:rounded-md " \
+                            "focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 [&[aria-expanded=true]>svg]:rotate-180"
+      element :card_panel, "h-(--collapsible-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-out " \
+                           "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
       element :card_primary, "truncate"
       element :card_secondary, "flex w-full flex-wrap gap-x-4 gap-y-0.5 text-muted-foreground"
       element :card_pair, "flex min-w-0 gap-1"

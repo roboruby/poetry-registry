@@ -77,7 +77,7 @@ module Community
       part "tool-ui-data-table", "The root: the table layout, the card layout and the sort announcement"
       part "tool-ui-data-table-table", "The bordered scroll frame around the table"
       part "tool-ui-data-table-cards", "The stack of row cards"
-      part "tool-ui-data-table-card", "One row's card when no column sits behind an accordion (otherwise each row is an accordion-item)"
+      part "tool-ui-data-table-card", "One row's card when no column sits behind a toggle (otherwise each row is a collapsible)"
 
       def root_attributes
         super({ "data-layout" => layout.to_s })
@@ -219,6 +219,15 @@ module Community
       def row_label(row, position)
         primary = mobile_columns[:primary].first
         "Row #{position + 1}: #{primary ? row[primary.key] : ""}"
+      end
+
+      # One row's card with columns behind a toggle: a collapsible in the
+      # accordion's classes. Its header is built here, which the accordion
+      # does not allow, so the toggle can sit beside the summary.
+      def card_options(row, position, source_index)
+        { class: Poetry::Ui::Accordion::Style.css(:item, class: css(:card_item)), content_class: css(:card_panel),
+          role: "listitem", "aria-label" => row_label(row, position), "data-index" => source_index,
+          **stimulus_attributes_for(:row) }
       end
 
       def cards_description

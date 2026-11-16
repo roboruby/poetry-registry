@@ -123,9 +123,13 @@ module Community
         el["class"] = css(:inline_code) if el.name == "code" && el.parent&.name != "pre"
         el.children.find { _1.name == "code" }&.[]=("class", "language-#{language}") if language.present?
         el["class"] = css(el.name.to_sym) if CLASSED.include?(el.name)
-        el.wrap(%(<div class="#{css(:table_wrapper)}"></div>)) if el.name == "table"
+        el.wrap(%(<div class="#{css(:table_wrapper)}" tabindex="0" role="region" aria-label="Table"></div>)) if el.name == "table"
         return unless el.name == "pre"
 
+        # A long line scrolls the block sideways, so the keyboard has to reach it.
+        el["tabindex"] = "0"
+        el["role"] = "region"
+        el["aria-label"] = "Code"
         headers << code_header(language, el.text.chomp)
         el.add_previous_sibling(%(<aui-code-header i="#{headers.size - 1}"></aui-code-header>))
       end

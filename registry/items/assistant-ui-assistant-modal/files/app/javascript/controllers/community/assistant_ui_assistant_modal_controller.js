@@ -54,7 +54,7 @@ export default class extends Controller {
     this.drag = null
     this.size = readStoredSize()
     this.wires = new AbortController()
-    this.trigger = this.element.querySelector(`${part("trigger")} > [data-slot="popover-trigger"]`)
+    this.trigger = this.element.querySelector(`${part("trigger")} [data-slot="popover-trigger"]`)
     this.panel = document.getElementById(this.trigger?.getAttribute("aria-controls") || "")
     if (!this.trigger || !this.panel) return
 
@@ -97,7 +97,7 @@ export default class extends Controller {
       // Closing from inside the window (Escape) hands focus back to the
       // trigger, even when the page loaded with the window open.
       if (!open && this.wasOpen && this.panel.contains(document.activeElement)) {
-        this.trigger.querySelector("button")?.focus({ preventScroll: true })
+        this.trigger.focus({ preventScroll: true })
       }
       this.wasOpen = open
       this.#reflectTrigger()
@@ -109,12 +109,10 @@ export default class extends Controller {
   }
 
   #reflectTrigger() {
-    const button = this.trigger.querySelector("button")
-    if (!button) return
     const label = this.#isOpen() ? this.element.dataset.closeLabel : this.element.dataset.openLabel
-    button.setAttribute("aria-label", label)
-    button.setAttribute("aria-expanded", String(this.#isOpen()))
-    const bubble = button.id && document.getElementById(button.id.replace(/-trigger$/, "-content"))
+    this.trigger.setAttribute("aria-label", label)
+    const hint = this.trigger.closest('[data-slot="tooltip-trigger"]')
+    const bubble = hint && document.getElementById(hint.id.replace(/-trigger$/, "-content"))
     const node = bubble && Array.from(bubble.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim())
     if (node && node.textContent.trim() !== label) node.textContent = label
   }

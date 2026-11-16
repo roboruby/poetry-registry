@@ -7,6 +7,7 @@ module Community
     class Style < Poetry::Core::Style
       base "relative"
 
+      element :reader, "sr-only"
       element :char, "inline-block"
     end
   end

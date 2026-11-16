@@ -12,10 +12,11 @@ module Community
       base "contents"
 
       element :anchor, "fixed end-4 bottom-4 size-11"
-      element :trigger, "group/aui-modal-trigger block size-full"
+      element :hint, "contents"
+      element :trigger, "block size-full"
       element :button, "size-full rounded-full border border-border/60 bg-background p-0 text-foreground " \
                        "transition-[border-color,scale] duration-150 ease-out hover:border-border hover:bg-background " \
-                       "motion-safe:active:scale-96 motion-reduce:transition-none"
+                       "motion-safe:active:scale-96 motion-reduce:transition-none group/aui-modal-trigger"
       element :closed_icon, "absolute size-5 scale-100 opacity-100 blur-[0px] transition-[scale,opacity,filter] duration-200 " \
                             "ease-[cubic-bezier(0.2,0,0,1)] group-data-popup-open/aui-modal-trigger:scale-25 " \
                             "group-data-popup-open/aui-modal-trigger:opacity-0 group-data-popup-open/aui-modal-trigger:blur-[4px] " \

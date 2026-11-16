@@ -66,7 +66,6 @@ export default class extends Controller {
     this.textarea.addEventListener("click", this.onCaret)
     this.textarea.addEventListener("blur", this.onBlur)
     this.textarea.setAttribute("aria-autocomplete", "list")
-    this.textarea.setAttribute("aria-haspopup", "listbox")
   }
 
   unbind() {
@@ -77,7 +76,7 @@ export default class extends Controller {
     textarea.removeEventListener("keyup", this.onCaret)
     textarea.removeEventListener("click", this.onCaret)
     textarea.removeEventListener("blur", this.onBlur)
-    for (const name of ["aria-autocomplete", "aria-haspopup", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
+    for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) {
       textarea.removeAttribute(name)
     }
     this.textarea = null
@@ -263,11 +262,11 @@ export default class extends Controller {
     this.reflect(options[this.highlightIndex])
   }
 
-  // Mirrors the open state and the highlight onto the textarea.
+  // Names the open listbox and the highlighted option on the textarea. A
+  // textarea may not carry aria-expanded, so the open state is not mirrored.
   reflect(highlighted) {
     const textarea = this.textarea
     if (!textarea) return
-    textarea.setAttribute("aria-expanded", String(!this.element.hidden))
     const listbox = highlighted?.closest("[role=listbox]") ?? this.viewTargets.find((panel) => !panel.hidden)?.querySelector("[role=listbox]")
     if (!this.element.hidden && listbox?.id) textarea.setAttribute("aria-controls", listbox.id)
     else textarea.removeAttribute("aria-controls")

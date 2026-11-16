@@ -5,8 +5,8 @@ module Community
     # Text that morphs into new text: the letters both texts share glide on
     # a spring from where they were to where they now sit, letters that
     # leave fade out where they stood, and new letters fade in. The server
-    # renders the text at rest, one aria-hidden box per letter with the
-    # whole text as the element's aria-label. The letters move when the text
+    # renders the text at rest, one aria-hidden box per letter after a
+    # visually hidden copy of the whole text. The letters move when the text
     # changes: through a Turbo morph, a script setting
     # data-community--motion-primitives-text-morph-text-value, or the
     # control: element (a text field it follows as you type, or a button
@@ -55,12 +55,9 @@ module Community
 
       validates :as, inclusion: { in: TAGS }
 
-      part "motion-primitives-text-morph", "The text element; aria-label carries the whole text"
+      part "motion-primitives-text-morph", "The text element"
+      part "motion-primitives-text-morph-reader", "The whole text for screen readers, visually hidden"
       part "motion-primitives-text-morph-char", "One letter's box, keyed by data-char (the letter, lowercased, and its count)"
-
-      def root_attributes
-        super("aria-label" => text.to_s)
-      end
 
       # Each letter with its key: the letter lowercased and how many times
       # it has come so far, so a shared letter keeps its key across texts.

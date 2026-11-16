@@ -19,6 +19,7 @@ import { prefersReducedMotion, spring, track, release } from "@poetry/motion/pol
 
 const SPRING = "motion-primitives-text-morph"
 const CHAR = "motion-primitives-text-morph-char"
+const READER = "motion-primitives-text-morph-reader"
 
 export default class extends Controller {
   static values = { text: String, texts: Array, control: String }
@@ -91,8 +92,10 @@ export default class extends Controller {
       span.textContent = char === " " ? " " : char
       return span
     })
-    this.element.replaceChildren(...letters)
-    this.element.setAttribute("aria-label", text)
+    // Screen readers read the hidden copy of the text; the letters are aria-hidden.
+    const reader = this.#reader()
+    reader.textContent = text
+    this.element.replaceChildren(reader, ...letters)
     this.shown = text
     this.#play(held)
   }
@@ -174,5 +177,16 @@ export default class extends Controller {
 
   #letters() {
     return [...this.element.children].filter((node) => node.dataset.slot === CHAR && !node.hasAttribute("data-exiting"))
+  }
+
+  // The visually hidden copy of the text, made here when the markup came
+  // without one.
+  #reader() {
+    const reader = [...this.element.children].find((node) => node.dataset.slot === READER)
+    if (reader) return reader
+    const span = document.createElement("span")
+    span.className = "sr-only"
+    span.dataset.slot = READER
+    return span
   }
 }

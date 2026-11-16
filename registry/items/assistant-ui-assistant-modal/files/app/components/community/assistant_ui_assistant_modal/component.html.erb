@@ -1,13 +1,17 @@
 <%= element_tag(:div, **root_attributes(root_extra)) do %>
   <%= render(Poetry::Ui::Popover::Component.new(**popover_options)) do |popover| %>
     <% popover.with_trigger(compose: true) do |wiring| %>
-      <%= element_tag(:span, class: css(:trigger), **wiring) do %>
-        <%= render(Community::AssistantUiTooltipIconButton::Component.new(
-              tooltip: trigger_label(open), side: :left, class: css(:button),
-              "aria-haspopup": "dialog", "aria-expanded": open.to_s, "aria-controls": wiring[:"aria-controls"])) do %>
-          <%= render Poetry::Ui::Icon::Component.new(name: :bot, class: css(:closed_icon)) %>
-          <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:open_icon)) %>
+      <%= render(Poetry::Ui::Tooltip::Component.new(side: :left, delay_duration: 0, class: css(:hint))) do |hint| %>
+        <% hint.with_trigger(compose: true) do |hover| %>
+          <%= element_tag(:span, class: css(:trigger), **hint_wiring(hover)) do %>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :icon, label: trigger_label(open),
+                                                         class: css(:button), **wiring)) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :bot, class: css(:closed_icon)) %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:open_icon)) %>
+            <% end %>
+          <% end %>
         <% end %>
+        <%= trigger_label(open) %>
       <% end %>
     <% end %>
     <div data-slot="assistant-ui-assistant-modal-content" class="<%= css(:content) %>">

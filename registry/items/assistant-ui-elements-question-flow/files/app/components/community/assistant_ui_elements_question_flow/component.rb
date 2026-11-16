@@ -160,7 +160,7 @@ module Community
       def progress_attributes
         n = current + 1
         { "data-slot" => "assistant-ui-elements-question-flow-progress", "role" => "progressbar",
-          "aria-valuenow" => n, "aria-valuemin" => 1, "aria-valuemax" => total,
+          "aria-label" => "Question progress", "aria-valuenow" => n, "aria-valuemin" => 1, "aria-valuemax" => total,
           "aria-valuetext" => "Question #{n} of #{total}", "class" => css(:progress) }
       end
 

@@ -96,6 +96,15 @@ module Community
           class: css(:anchor), data: { slot: "assistant-ui-assistant-modal-trigger" } }
       end
 
+      # The tooltip's wiring for the span round the button. The button is
+      # the popover's trigger and one element cannot be the trigger of both,
+      # so the span is the tooltip's. Focus does not bubble, so the span
+      # opens and closes the bubble on focusin and focusout.
+      def hint_wiring(wiring)
+        focus = "focusin->poetry--core--tooltip#focusOpen focusout->poetry--core--tooltip#blurClose"
+        Poetry::Core::HTML::Attributes.merged(wiring, { data: { action: focus } }).symbolize_keys
+      end
+
       def list_options
         { threads:, current_id:, thread_url:, rename_url:, archive_url:, delete_url: }
       end

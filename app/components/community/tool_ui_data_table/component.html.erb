@@ -66,10 +66,11 @@
     <% elsif mobile_columns[:secondary].any? %>
       <% primary, *summary = mobile_columns[:primary] %>
       <div class="<%= css(:cards) %>" data-slot="tool-ui-data-table-cards">
-        <%= render(Poetry::Ui::Accordion::Component.new(type: :multiple)) do |accordion| %>
+        <div class="<%= Poetry::Ui::Accordion::Style.css %>">
           <% rows.each_with_index do |(source_index, row), position| %>
+            <% summary_id = "#{dom_id}-summary-#{source_index}" %>
             <% title = capture do %>
-              <span class="<%= css(:card_summary) %>">
+              <span id="<%= summary_id %>" class="<%= css(:card_summary) %>">
                 <% if primary %>
                   <span class="<%= css(:card_primary) %>"><%= formatted(row[primary.key], primary, row) %></span>
                 <% end %>
@@ -82,19 +83,31 @@
                 <% end %>
               </span>
             <% end %>
-            <% accordion.with_item(value: "row-#{source_index}", title:, class: css(:card_item), role: "listitem",
-                                   "aria-label" => row_label(row, position), "data-index" => source_index, **stimulus_attributes_for(:row)) do %>
-              <dl class="<%= css(:card_details) %>" aria-label="Additional data">
-                <% mobile_columns[:secondary].each do |column| %>
-                  <div class="<%= css(:card_detail) %>">
-                    <dt class="<%= css(:card_term) %>"><%= column.label %></dt>
-                    <dd class="<%= class_names(css(:card_value), align_class(column.align)) %>"><%= formatted(row[column.key], column, row) %></dd>
+            <%= render(Poetry::Ui::Collapsible::Component.new(**card_options(row, position, source_index))) do |card| %>
+              <%# The toggle sits beside the summary, not round it: a button may not hold the links a summary can. %>
+              <% card.with_trigger(compose: true) do |wiring| %>
+                <h3 class="<%= Poetry::Ui::Accordion::Style.css(:header) %>">
+                  <div class="<%= Poetry::Ui::Accordion::Style.css(:trigger, class: css(:card_head)) %>">
+                    <%= title %>
+                    <%= element_tag(:button, type: "button", class: css(:card_toggle), "aria-labelledby" => summary_id, **wiring) do %>
+                      <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: Poetry::Ui::Accordion::Style.css(:indicator)) %>
+                    <% end %>
                   </div>
-                <% end %>
-              </dl>
+                </h3>
+              <% end %>
+              <div class="<%= Poetry::Ui::Accordion::Style.css(:inner) %>">
+                <dl class="<%= css(:card_details) %>" aria-label="Additional data">
+                  <% mobile_columns[:secondary].each do |column| %>
+                    <div class="<%= css(:card_detail) %>">
+                      <dt class="<%= css(:card_term) %>"><%= column.label %></dt>
+                      <dd class="<%= class_names(css(:card_value), align_class(column.align)) %>"><%= formatted(row[column.key], column, row) %></dd>
+                    </div>
+                  <% end %>
+                </dl>
+              </div>
             <% end %>
           <% end %>
-        <% end %>
+        </div>
       </div>
     <% else %>
       <% primary, *others = mobile_columns[:primary] %>
