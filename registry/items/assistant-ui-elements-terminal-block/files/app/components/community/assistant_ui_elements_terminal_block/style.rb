@@ -5,9 +5,13 @@ module Community
     # The original's classes over the shared surfaces. Each part that
     # differs on ink has a _paper and an _ink element; the original's raw
     # reds, emeralds, ambers, blues and cyans are the theme's destructive,
-    # success, warning, chart-2 and info tokens, one token for both schemes.
-    # Magenta has no token: chart-4 on paper (chart-1 on dark paper) and
-    # chart-1 on ink, both apart from chart-2's blue.
+    # success, warning, chart-2 and info tokens. On paper a token follows
+    # the scheme. Ink is dark in both schemes and the original wears its
+    # dark shades there in both, so an ink colour is a dark scope of its
+    # own (the dark class on the span) and reads the token's dark value
+    # whatever the page's scheme. Magenta has no token: chart-4 on paper
+    # (chart-1 on dark paper) and chart-1 on ink, both apart from chart-2's
+    # blue.
     class Style < Poetry::Core::Style
       S = Community::AssistantUiElementsSurfacesHelper
 
@@ -24,11 +28,11 @@ module Community
       }.freeze
 
       ANSI_INK = {
-        30 => "text-background/70 dark:text-foreground/70", 31 => "text-destructive", 32 => "text-success",
-        33 => "text-warning", 34 => "text-chart-2", 35 => "text-chart-1", 36 => "text-info",
+        30 => "text-background/70 dark:text-foreground/70", 31 => "dark text-destructive", 32 => "dark text-success",
+        33 => "dark text-warning", 34 => "text-chart-2", 35 => "text-chart-1", 36 => "dark text-info",
         37 => "text-background/90 dark:text-foreground/90", 90 => "text-background/50 dark:text-muted-foreground",
-        91 => "text-destructive", 92 => "text-success", 93 => "text-warning", 94 => "text-chart-2",
-        95 => "text-chart-1", 96 => "text-info", 97 => "text-background/90 dark:text-foreground/90"
+        91 => "dark text-destructive", 92 => "dark text-success", 93 => "dark text-warning", 94 => "text-chart-2",
+        95 => "text-chart-1", 96 => "dark text-info", 97 => "text-background/90 dark:text-foreground/90"
       }.freeze
 
       base "group/terminal-block w-full max-w-md overflow-hidden rounded-2xl font-mono text-xs"
