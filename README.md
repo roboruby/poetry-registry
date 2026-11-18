@@ -47,6 +47,27 @@ poetryui.com serves them from this repository's build output.
   the Poetry of its day; `--all` saves and proves every demo again, which
   is the run to make after Poetry or the pilot host changes and before
   the demos are published.
+- The pilot host holds copies of Poetry's styles under
+  `app/assets/tailwind/poetry` (tokens, the theme mapping, the default
+  theme, aliases, utilities, the safelist), written by `poetry:install`.
+  They do not follow the gems: a demo is drawn with the copies, whatever
+  the Poetry beside it has become. When Poetry's themes or tokens change,
+  run the installer again:
+
+  ```sh
+  bin/rails g poetry:install --charts --motion --skip-bundle
+  script/screenshot_registry <names>   # where a demo's look changed
+  script/build_registry
+  script/check_registry --install
+  script/export_demos --all            # the export cannot see this change by itself
+  ```
+
+  The installer leaves the install record
+  (`config/poetry_components.yml`) and
+  `app/javascript/controllers/index.js` alone. A screenshot that differs
+  after the run is not always a change: maps, remote images and random
+  patterns never render the same twice, so compare with a retake on the
+  old copies before replacing one.
 - There is no index of the items. An item is two files in the build
   output, and whatever lists the items reads those: `public/r/<name>.json`
   is what `poetry:add` installs, and `public/r/about/<name>.json` is what
@@ -150,5 +171,7 @@ script/export_demos                   # each demo saved as a static page, then f
                                       # Only what changed since the last run; a name does that demo
                                       # again, --all every demo, --jobs N that many at a time
 script/check_registry --install       # the rules and the names, then install all into a scratch
-                                      # host, poetry:check there, and render every item
+                                      # host, poetry:check there, and render every item; fails too
+                                      # when the pilot host's copies of Poetry's styles are not
+                                      # what poetry:install writes from the Poetry beside it
 ```

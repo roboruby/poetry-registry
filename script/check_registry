@@ -6,6 +6,9 @@
 # non-zero. With --install it also installs every item through poetry:add
 # into a scratch copy of this app, from its file address, then runs
 # poetry:check there and renders the pilot page that shows every item.
+# Before that it runs poetry:install in the scratch copy and holds this
+# app's copies of Poetry's styles to what the installer writes: a demo is
+# drawn with those copies, and nothing but the installer updates them.
 #
 #   script/build_registry && script/check_registry --install
 require_relative "naming"
@@ -30,6 +33,10 @@ SOURCE_FIELDS = %w[registry item url repository license copyright notice].freeze
 # What a component looks like, whatever theme the app wears: the only
 # words an item's traits may use.
 TRAITS = %w[animated 3d gradient glass device-frame illustration pixel].freeze
+# Where the pilot host keeps its copies of Poetry's styles, and the
+# command that writes them.
+STYLES = "app/assets/tailwind/poetry"
+INSTALLER = %w[bin/rails g poetry:install --charts --motion --skip-bundle].freeze
 
 failures = []
 fail = ->(item, message) { failures << "#{item}: #{message}" }
@@ -158,6 +165,30 @@ if ARGV.include?("--install") && failures.empty?
     system("rsync", "-a", "--exclude", ".git", "--exclude", "tmp", "--exclude", "log", "--exclude", "public/r",
            "--exclude", "node_modules", "#{ROOT}/", "#{host}/", exception: true)
     FileUtils.mkdir_p(%w[tmp log].map { File.join(host, _1) })
+    run = lambda do |*command|
+      output, result = Open3.capture2e({"RAILS_ENV" => "test", "POETRY_ROOT" => POETRY_ROOT}, *command, chdir: host)
+      [output, result.success?]
+    end
+    # The pilot host's copies of Poetry's styles (tokens, the theme mapping,
+    # the default theme, aliases, utilities, the safelist) are what every
+    # demo is drawn with, and they do not follow the gems. The installer
+    # writes them afresh in the scratch host; a copy here that differs is
+    # an older Poetry's. This comes first, while the scratch host still
+    # holds every item: the safelist is written from the components there.
+    output, ok = run.(*INSTALLER)
+    if ok
+      stale = Dir.glob("*.{css,txt}", base: File.join(host, STYLES)).sort.reject do |file|
+        mine = File.join(ROOT, STYLES, file)
+        File.file?(mine) && File.read(mine) == File.read(File.join(host, STYLES, file))
+      end
+      if stale.any?
+        failures << "#{STYLES}: #{stale.join(", ")} #{stale.size == 1 ? "is" : "are"} not what poetry:install writes from " \
+                    "this Poetry. Run `#{INSTALLER.join(" ")}`, take the screenshots again where a demo's look " \
+                    "changed, then script/build_registry and script/export_demos --all (README)"
+      end
+    else
+      failures << "poetry:install failed in the scratch host:\n#{output.lines.last(20).join}"
+    end
     # Clear what an earlier install left, so the items install from nothing.
     FileUtils.rm_rf(%w[app/components/community app/javascript/controllers/community app/helpers/community
                        app/assets/tailwind/poetry/community].map { File.join(host, _1) })
@@ -170,10 +201,6 @@ if ARGV.include?("--install") && failures.empty?
     File.write(manifest, YAML.dump(YAML.safe_load_file(manifest, permitted_classes: [Date]).except("components")))
     FileUtils.cp_r(OUT, File.join(host, "public/r"))
 
-    run = lambda do |*command|
-      output, result = Open3.capture2e({"RAILS_ENV" => "test", "POETRY_ROOT" => POETRY_ROOT}, *command, chdir: host)
-      [output, result.success?]
-    end
     output, ok = run.("bin/rails", "g", "poetry:add", *items.map { "./public/r/#{_1["name"]}.json" })
     failures << "install failed:\n#{output}" unless ok
     created = output.scan(/^\s+create\s/).size
