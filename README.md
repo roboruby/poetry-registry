@@ -141,9 +141,14 @@ poetryui.com serves them from this repository's build output.
 - A maintainer's merge is the license confirmation.
 - `traits:` in item.yml says what the item looks like whatever theme the
   app wears, in words from one list: `animated`, `3d`, `gradient`,
-  `glass`, `device-frame`, `illustration`, `pixel`. Most items have none.
-  A design style (neobrutalist, glass as a whole look) is a library's,
-  not an item's, since a port wears the app's theme.
+  `glass`, `device-frame`, `illustration`, `pixel`, `own-colors`. Most
+  items have none. A design style (neobrutalist, glass as a whole look)
+  is a library's, not an item's, since a port wears the app's theme.
+- A port's colours are the theme's tokens, and an option that takes a
+  colour defaults to one. Where the colour is what the item is (an
+  aurora, a heat ramp), the port keeps the original's colours as its
+  defaults, says so with the `own-colors` trait, and still takes the
+  host's through its options.
 - A restyle (`type: registry:style`) is a library's copy of a component
   Poetry ships with only the styling changed, ported as one stylesheet.
   It names its component (`restyles: card`), and its rules reach it

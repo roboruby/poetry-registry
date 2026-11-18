@@ -32,7 +32,7 @@ LICENSES = %w[MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense 0BSD].freez
 SOURCE_FIELDS = %w[registry item url repository license copyright notice].freeze
 # What a component looks like, whatever theme the app wears: the only
 # words an item's traits may use.
-TRAITS = %w[animated 3d gradient glass device-frame illustration pixel].freeze
+TRAITS = %w[animated 3d gradient glass device-frame illustration pixel own-colors].freeze
 # Where the pilot host keeps its copies of Poetry's styles, and the
 # command that writes them.
 STYLES = "app/assets/tailwind/poetry"
@@ -101,11 +101,21 @@ items.each do |item|
     if target.end_with?(".rb", ".erb") && source && !file["content"].include?("Adapted from")
       fail.(name, "#{target}: a port's Ruby names its origin (\"Adapted from\")") if target.end_with?("component.rb")
     end
-    # An option's default is never a raw colour: tokens are the default and the option takes any
-    # CSS colour. Instance ids come from poetry_instance_id, stable across a morph; object_id is not.
+    # An option's default is a token and the option takes any CSS colour, so a port wears the
+    # app's theme. Where the colour is what the item is (an aurora, a heat ramp) the original's
+    # colours are its defaults, and the item says so with the own-colors trait. A default given
+    # through a constant is read too. Instance ids come from poetry_instance_id, stable across a
+    # morph; object_id is not.
     if target.end_with?(".rb")
-      if file["content"].match?(/default:\s*"(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()/)
-        fail.(name, "#{target}: an option's default is a raw colour; default to tokens and let the option take any CSS colour")
+      raw = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/
+      constants = file["content"].scan(/default:\s*([A-Z][A-Z0-9_]*)/).flatten.uniq
+      colour = file["content"].match?(/default:\s*"(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()/) ||
+               constants.any? { |constant| file["content"][/^\s*#{constant}\s*=\s*(.+?)(?:\.freeze|$)/m, 1].to_s.match?(raw) }
+      about = File.join(OUT, "about", "#{name}.json")
+      traits = File.file?(about) ? Array(JSON.parse(File.read(about)).dig("meta", "traits")) : []
+      if colour && !traits.include?("own-colors")
+        fail.(name, "#{target}: an option's default is a raw colour; default to tokens and let the option take any " \
+                    "CSS colour, or give the item the own-colors trait where the colour is what the item is")
       end
       fail.(name, "#{target}: an id from object_id; use poetry_instance_id") if file["content"].include?("object_id")
     end

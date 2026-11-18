@@ -116,7 +116,7 @@ export default class extends Controller {
   // through CSS on this element (so tokens resolve in its theme) and read
   // the pixel back.
   #colors() {
-    const values = this.colorsValue.length >= 5 ? this.colorsValue : ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
+    const values = this.colorsValue.length >= 5 ? this.colorsValue : ["#fff7bc", "#fee391", "#fec44f", "#fe9929", "#d7301f"]
     const probe = document.createElement("span")
     probe.hidden = true
     this.element.append(probe)

@@ -9,25 +9,30 @@ module Community
     # community--mapcn-heatmap adds the GeoJSON source and both layers once
     # the map has loaded, and again after every theme swap.
     #
-    # Colours are any CSS colours, theme tokens included (the chart ramp by
-    # default); the controller resolves them to RGB for MapLibre.
+    # The colours are the original's yellow to red unless colors: gives
+    # five others: any CSS colours, theme tokens included, which the
+    # controller resolves to RGB for MapLibre.
     #
     # Adapted from mapcn's heatmap (MIT, Copyright (c) 2025 Anmoldeep Singh),
     # https://github.com/anmolsaini16/mapcn.
     #
-    # @example The earthquakes of the original, in its yellow-to-red ramp
-    #   <%= mapcn_heatmap(colors: %w[#fff7bc #fee391 #fec44f #fe9929 #d7301f], class: "h-[480px]") %>
+    # @example The earthquakes of the original
+    #   <%= mapcn_heatmap(class: "h-[480px]") %>
+    # @example In the theme's chart ramp
+    #   <%= mapcn_heatmap(colors: %w[var(--chart-1) var(--chart-2) var(--chart-3) var(--chart-4) var(--chart-5)], class: "h-80") %>
     class Component < Poetry::Core::Component
       helper :mapcn_heatmap
 
       EARTHQUAKES = "https://maplibre.org/maplibre-gl-js/docs/assets/earthquakes.geojson"
-      COLORS = %w[var(--chart-1) var(--chart-2) var(--chart-3) var(--chart-4) var(--chart-5)].freeze
+      # The original's ramp, from low to high.
+      COLORS = %w[#fff7bc #fee391 #fec44f #fe9929 #d7301f].freeze
 
       AGENT_RULES = [
         "The heatmap fills its box: give the root a height (class: \"h-[480px]\").",
         "data: is a GeoJSON URL or a GeoJSON hash of points; weight_property: names the numeric property " \
         "(\"mag\" by default) that weights the heat and sizes the circles, from 0 to weight_max:.",
-        "colors: takes five CSS colours from low to high; theme chart tokens by default."
+        "colors: takes five CSS colours from low to high: the original's yellow to red by default, " \
+        "var(--chart-1) to var(--chart-5) to follow the theme."
       ].freeze
 
       use_stimulus do
@@ -45,7 +50,7 @@ module Community
       option :data, ActiveModel::Type::Value.new, default: EARTHQUAKES, doc: "A GeoJSON URL, or a GeoJSON hash of points."
       option :weight_property, :string, default: "mag", doc: "The numeric feature property that weights the heat and sizes the circles."
       option :weight_max, :float, default: 6.0, doc: "The property value that counts as the hottest."
-      option :colors, ActiveModel::Type::Value.new, default: COLORS, doc: "Five CSS colours from low to high density; the theme's chart ramp by default."
+      option :colors, ActiveModel::Type::Value.new, default: COLORS, doc: "Five CSS colours from low to high density; the original's yellow to red by default."
       option :title, :string, doc: "The legend's heading; \"Global Earthquakes Heatmap\" by default."
       option :center, ActiveModel::Type::Value.new, default: [ -113, 43 ], doc: "[longitude, latitude] the globe opens on."
       option :zoom, :float, default: 3.2, doc: "The zoom level the map opens at."

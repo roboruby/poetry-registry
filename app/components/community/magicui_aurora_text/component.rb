@@ -7,8 +7,8 @@ module Community
     # painted copy is hidden from it.
     #
     # Adapted from magicui/aurora-text (MIT, Copyright (c) Magic UI),
-    # https://github.com/magicuidesign/magicui. The original keyframe is
-    # kept; its colours default to the theme's chart ramp.
+    # https://github.com/magicuidesign/magicui. The original keyframe and
+    # colours are kept; colors: takes the theme's tokens or any others.
     #
     # @example A headline
     #   <%= magicui_aurora_text { "Ship faster" } %>
@@ -16,11 +16,13 @@ module Community
       helper :magicui_aurora_text
 
       AGENT_RULES = [
-        "Inline decoration for a few words: colors: takes any CSS colors, speed: scales the drift (2 is twice as fast).",
+        "Inline decoration for a few words: colors: takes any CSS colors (the original's pink to sky by default; " \
+        "pass var(--chart-1) and its like to follow the theme), speed: scales the drift (2 is twice as fast).",
         "The text is the block content; keep it short, the effect is the emphasis."
       ].freeze
 
-      DEFAULT_COLORS = [ "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)" ].freeze
+      # The original's: pink, violet, blue, sky.
+      DEFAULT_COLORS = %w[#FF0080 #7928CA #0070F3 #38bdf8].freeze
 
       option :colors, ActiveModel::Type::Value.new, default: DEFAULT_COLORS, doc: "CSS colors of the gradient, in order; the first repeats at the end."
       option :speed, :float, default: 1.0, doc: "Animation speed multiplier."
