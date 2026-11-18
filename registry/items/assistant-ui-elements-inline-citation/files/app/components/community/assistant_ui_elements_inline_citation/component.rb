@@ -11,6 +11,13 @@ module Community
     # hover-card controller opens it with no delay, places it above the chip
     # and closes it on leave, blur or Escape.
     #
+    # A hover card is for a pointer: focus never moves into it, so its
+    # "Open source" link is out of a keyboard's reach, and a touch never
+    # opens it. The chip is therefore the link itself when the source has a
+    # safe url (the original's is a button that does nothing when pressed):
+    # Enter or a tap on the chip opens the source the card previews. A
+    # source with no url keeps the button, and its card has no link.
+    #
     # The paragraph renders as a div with role="paragraph": the hover card's
     # root and panel are divs, which an HTML parser would push out of a <p>.
     #
@@ -30,7 +37,8 @@ module Community
 
       AGENT_RULES = [
         "kind: :paragraph (default) wraps the cited prose; put each kind: :citation chip right after its word, no space.",
-        "source: is { domain:, title:, snippet:, url:, published_at: }; title and snippet are required, url goes through safe_href."
+        "source: is { domain:, title:, snippet:, url:, published_at: }; title and snippet are required, url goes through safe_href.",
+        "Give a source its url: whenever you have one: the chip is then the link to it, the only way a keyboard or a touch opens the source."
       ].freeze
 
       option :index, :integer, default: 0, doc: "kind: :citation, the source's zero-based position; the chip shows index + 1."
@@ -59,7 +67,7 @@ module Community
         element_tag(:span, **root_attributes) do
           render(Poetry::Ui::HoverCard::Component.new(open: open, open_delay: 0, side: :top, side_offset: 8,
                                                       class: "flex", content_class: css(:popup))) do |card|
-            card.with_trigger(compose: true) { |wiring| chip(wiring) }
+            card.with_trigger(**chip) { (index.to_i + 1).to_s }
             card_body
           end
         end
@@ -98,9 +106,14 @@ module Community
         nil
       end
 
-      def chip(wiring)
-        element_tag(:button, (index.to_i + 1).to_s, type: "button", class: css(:chip),
-                                                    "aria-label": "Source #{index.to_i + 1}: #{title}", **wiring)
+      # The hover card's trigger: a link to the source, or a button where
+      # there is nothing to open.
+      def chip
+        label = "Source #{index.to_i + 1}: #{title}"
+        return { tag: :button, type: "button", class: css(:chip, class: "cursor-default"), "aria-label": label } unless href
+
+        { href: href, target: "_blank", rel: "noopener noreferrer", class: css(:chip, class: "cursor-pointer"),
+          "aria-label": "#{label} (opens in a new tab)" }
       end
 
       def card_body
