@@ -45,7 +45,7 @@ module Community
 
       def chip_class(chip)
         base = "group flex items-center gap-1 rounded-full py-1 pr-1 pl-2.5 text-xs"
-        tone = chip[:change] == "existing" ? "#{SURFACES::FIELD} text-muted-foreground" : "bg-chart-2/12 text-chart-2"
+        tone = chip[:change] == "existing" ? "#{SURFACES::FIELD} text-muted-foreground" : "bg-chart-2/12 text-info"
         "#{base} #{tone}"
       end
 

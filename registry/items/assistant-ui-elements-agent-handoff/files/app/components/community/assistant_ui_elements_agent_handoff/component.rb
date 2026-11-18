@@ -5,7 +5,8 @@ module Community
     # Control passing from one agent to another: a "from" pill, an arrow and a
     # "to" pill, the reason in muted text and, when there is any, a short
     # list of what was carried over. While the handoff is live the arrow and
-    # the receiving pill wear the theme's chart-2; once settled the sending
+    # the receiving pill wear the theme's chart-2 (the pill's words in its
+    # text-safe neighbour, the info colour); once settled the sending
     # pill dims and both go neutral. Flip settled: by a Turbo morph and the
     # colours ease over 500 ms.
     #
@@ -56,7 +57,7 @@ module Community
       end
 
       def to_attributes
-        element_attributes(:to, { "class" => class_names(css(:to), settled ? "#{SURFACES::FIELD} text-foreground/80" : "bg-chart-2/12 text-chart-2"),
+        element_attributes(:to, { "class" => class_names(css(:to), settled ? "#{SURFACES::FIELD} text-foreground/80" : "bg-chart-2/12 text-info"),
                                   "data-slot" => "assistant-ui-elements-agent-handoff-to" })
       end
     end

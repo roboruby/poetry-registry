@@ -15,7 +15,7 @@ module Community
       element :titles, "flex flex-col gap-0.5"
       element :title_row, "flex items-baseline gap-1.5"
       element :name, "truncate text-[13px] font-medium"
-      element :pick, "#{S::MONO} text-chart-2 shrink-0"
+      element :pick, "#{S::MONO} text-info shrink-0"
       element :headline, "text-muted-foreground truncate text-xs"
       element :traits, "flex flex-col gap-1"
       element :trait, "flex items-center gap-1.5 text-xs"

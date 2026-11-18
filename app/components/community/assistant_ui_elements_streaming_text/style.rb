@@ -9,7 +9,7 @@ module Community
 
       element :word, ""
       element :word_inner, "transition-colors duration-700 motion-reduce:transition-none"
-      element :fresh, "text-chart-2"
+      element :fresh, "text-info"
       element :mono, "bg-foreground/[0.06] rounded-md px-1.5 py-0.5 font-mono text-[0.85em]"
       element :caret, "-mb-0.5 ml-0.5 inline-block h-4 w-0.5 animate-pulse rounded-full bg-chart-2 motion-reduce:animate-none"
     end

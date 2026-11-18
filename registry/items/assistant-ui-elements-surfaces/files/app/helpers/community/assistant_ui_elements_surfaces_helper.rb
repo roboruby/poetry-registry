@@ -12,7 +12,7 @@ module Community
   # ShimmerLabel and SwapLabel are markup:
   # assistant_ui_elements_surfaces(kind: :shimmer) and (kind: :swap).
   # Every class is the original's, verbatim, except LIVE, whose raw blue is
-  # the theme's chart-2, and SHIMMER, which stands for tw-shimmer's `shimmer`
+  # the theme's info colour, and SHIMMER, which stands for tw-shimmer's `shimmer`
   # utility (Poetry's shimmer, tuned in the item's stylesheet).
   #
   # Adapted from @assistant-ui/elements-surfaces (MIT, Copyright (c) 2026
@@ -54,8 +54,11 @@ module Community
                      "ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none"
 
     # The original's text-blue-500 / dark:text-blue-400, as the theme's
-    # chart-2 so a live or running accent follows the host's palette.
-    LIVE = "text-chart-2"
+    # info colour so a live or running accent follows the host's palette.
+    # text-info reads the colour's text-safe shade: the chart blue, which
+    # is the original's blue-500, is 3.76:1 on white. Fills, tints and
+    # carets beside it keep chart-2.
+    LIVE = "text-info"
 
     MONO = "font-mono text-[11px] tracking-tight"
 
