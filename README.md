@@ -157,8 +157,10 @@ poetryui.com serves them from this repository's build output.
 ```sh
 script/item_name @registry item       # a port's names, before a file is written: fails on a key that
                                       # begins a helper of Rails or Poetry, and on a name that is taken
-script/screenshot_registry            # each demo in headless Chrome: fails on a console error or a
-                                      # request that fails, and writes the screenshots (--check writes none)
+script/screenshot_registry            # each demo in headless Chrome: fails on a console error, a
+                                      # request that fails, or a placed panel (hover card, popover,
+                                      # menu) whose own transition would carry it to its place, and
+                                      # writes the screenshots (--check writes none)
 script/axe_registry                   # each demo audited with axe (WCAG 2 A and AA) in light and dark:
                                       # fails on a defect of structure (a missing name, a role without
                                       # its children, a scrolling region the keyboard cannot reach);

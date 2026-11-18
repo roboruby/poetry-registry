@@ -7,7 +7,9 @@
 # registry/items/<name>/screenshot.webp, which script/build_registry
 # copies into the build output. A console error, an uncaught exception,
 # a request that fails, or an image or video that never loads fails the
-# run and names the item.
+# run and names the item. So does a panel Poetry places (a hover card, a
+# popover, a menu) whose own transition would carry it to its place: see
+# MOVING below.
 #
 #   script/screenshot_registry              # every item
 #   script/screenshot_registry video-card   # the named ones
@@ -21,6 +23,33 @@ FRAME = <<~JS.tr("\n", " ")
   (() => {
     const rect = document.getElementById("demo").getBoundingClientRect();
     return [rect.left + window.scrollX, rect.top + window.scrollY, rect.width, rect.height];
+  })()
+JS
+
+# The panels Poetry's popper places whose own transition covers left, top
+# or every property, with a duration above nothing. Poetry writes a
+# panel's left and top when it opens, so such a panel opens over its
+# trigger and travels to its place. The usual cause is a duration-* class
+# with no transition-* class beside it: transition-property starts as
+# all. Each panel is read as it stands and again as if open, since a
+# class may only apply to an open panel, and is left as it was found.
+MOVING = <<~JS.tr("\n", " ")
+  (() => {
+    const read = (panel) => {
+      const style = getComputedStyle(panel);
+      const longest = Math.max(...style.transitionDuration.split(",").map((one) => parseFloat(one) * (one.trim().endsWith("ms") ? 1 : 1000)));
+      return { slot: panel.getAttribute("data-slot") || panel.tagName.toLowerCase(), property: style.transitionProperty, ms: Math.round(longest) };
+    };
+    return [...document.querySelectorAll('[data-poetry--core--popper-target~="content"]')].map((panel) => {
+      const closed = panel.hasAttribute("data-closed"), hidden = panel.hidden, open = panel.hasAttribute("data-open");
+      const first = read(panel);
+      panel.removeAttribute("data-closed"); panel.hidden = false; panel.setAttribute("data-open", "");
+      const second = read(panel);
+      if (closed) panel.setAttribute("data-closed", "");
+      if (!open) panel.removeAttribute("data-open");
+      panel.hidden = hidden;
+      return first.ms >= second.ms ? first : second;
+    }).filter((panel) => panel.ms > 0 && /(^|, )(all|left|top|inset[a-z-]*)(,|$)/.test(panel.property));
   })()
 JS
 
@@ -53,15 +82,20 @@ shoot = lambda do |name, context|
   Pilot.visit(page, "#{host}/items/#{name}")
   Pilot.settle(page, problems)
   next "#{name}: #{problems.uniq.join("; ")}" if problems.any?
-  next if check
 
-  path = File.join(Pilot::ITEMS, name, "screenshot.webp")
-  left, top, width, height = page.evaluate(FRAME)
-  shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
-                                                clip: {x: left, y: top, width: width, height: height, scale: 2})
-  File.binwrite(path, Base64.decode64(shot.fetch("data")))
-  said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
-  nil
+  unless check
+    path = File.join(Pilot::ITEMS, name, "screenshot.webp")
+    left, top, width, height = page.evaluate(FRAME)
+    shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
+                                                  clip: {x: left, y: top, width: width, height: height, scale: 2})
+    File.binwrite(path, Base64.decode64(shot.fetch("data")))
+    said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
+  end
+  # Read after the capture, so the reading touches nothing the screenshot shows.
+  moving = page.evaluate(MOVING).map { "#{_1["slot"]} (transition #{_1["property"]}, #{_1["ms"]} ms)" }.uniq
+  next if moving.empty?
+
+  "#{name}: a placed panel would travel to its place: #{moving.join(", ")}. Give it transition-none, or a transition that names its properties"
 rescue Ferrum::Error => error
   "#{name}: the browser gave up (#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]})"
 ensure
