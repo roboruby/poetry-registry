@@ -1,8 +1,9 @@
 // The assistant modal's browser work: the trigger's Open/Close label, the
 // Threads toggle that lays the thread list over the chat (the chat inert
-// meanwhile, focus to the heading when it would be lost), and the corner
-// handle that resizes the window. The popover panel portals to body while
-// open, so every listener rides the panel itself, not Stimulus actions.
+// meanwhile, focus to the heading when it would be lost), where focus goes
+// when the window opens, and the corner handle that resizes the window.
+// The popover panel portals to body while open, so every listener rides
+// the panel itself, not Stimulus actions.
 //
 // The resize is assistant-ui's elements-modal-size hook ported inline:
 // pointer drag from the start corner, arrow keys 16px (Shift 64px), Enter,
@@ -67,6 +68,7 @@ export default class extends Controller {
     on(this.panel, "pointercancel", (event) => this.#pointerCancel(event))
     on(this.panel, "keydown", (event) => this.#keyDown(event))
     on(this.panel, "dblclick", (event) => { if (this.#handleOf(event)) this.#reset() })
+    on(this.panel, "poetry--core--focus-scope:mount-auto-focus", (event) => this.#openFocus(event))
     for (const node of [this.element, this.panel]) on(node, "turbo:morph-element", () => this.#scheduleReflect())
 
     this.wasOpen = this.#isOpen()
@@ -76,6 +78,9 @@ export default class extends Controller {
     if (thread) this.observer.observe(thread, { attributes: true, subtree: true, attributeFilter: ["data-status"], attributeOldValue: true })
 
     this.#reflect()
+    // A window the server rendered open took its focus before this
+    // controller was there to place it.
+    if (this.#isOpen() && document.activeElement === this.#part("resize-handle")) this.#focusOpening()
   }
 
   disconnect() {
@@ -115,6 +120,24 @@ export default class extends Controller {
     const bubble = hint && document.getElementById(hint.id.replace(/-trigger$/, "-content"))
     const node = bubble && Array.from(bubble.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim())
     if (node && node.textContent.trim() !== label) node.textContent = label
+  }
+
+  // --- focus on opening ---
+
+  // The window opens with focus on the field the thread asks it for (a
+  // new chat's message input), and on its title otherwise. Left to the
+  // popover it would land on the first tab stop, the resize handle, which
+  // then draws its corner on a window nobody is resizing.
+  #openFocus(event) {
+    if (event.target === this.panel && this.#focusOpening()) event.preventDefault()
+  }
+
+  #focusOpening() {
+    const field = Array.from(this.panel.querySelectorAll("[autofocus]"))
+      .find((one) => !one.disabled && one.checkVisibility?.() !== false)
+    const wanted = field || this.#part("title")
+    wanted?.focus({ preventScroll: true })
+    return Boolean(wanted)
   }
 
   // --- the thread / list view ---

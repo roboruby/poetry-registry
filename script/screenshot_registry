@@ -9,7 +9,8 @@
 # a request that fails, or an image or video that never loads fails the
 # run and names the item. So does a panel Poetry places (a hover card, a
 # popover, a menu) whose own transition would carry it to its place: see
-# MOVING below.
+# MOVING below. Transitions are ended while the screenshot is taken: see
+# STILL.
 #
 #   script/screenshot_registry              # every item
 #   script/screenshot_registry video-card   # the named ones
@@ -25,6 +26,21 @@ FRAME = <<~JS.tr("\n", " ")
     return [rect.left + window.scrollX, rect.top + window.scrollY, rect.width, rect.height];
   })()
 JS
+
+# Ends every transition for as long as the capture takes. To capture
+# beyond the window Chrome lays the page out again, and a demo whose
+# layout follows a width (a container query, a media query) starts its
+# transitions over: the screenshot was a frame of one, and another frame
+# on a slower run. Stilled, it shows the demo where it comes to rest.
+STILL = <<~JS.tr("\n", " ")
+  (() => {
+    const still = document.createElement("style");
+    still.id = "pilot-still";
+    still.textContent = "*, *::before, *::after { transition: none !important; }";
+    document.head.appendChild(still);
+  })()
+JS
+MOVE = "(() => { document.getElementById('pilot-still').remove(); })()"
 
 # The panels Poetry's popper places whose own transition covers left, top
 # or every property, with a duration above nothing. Poetry writes a
@@ -86,8 +102,10 @@ shoot = lambda do |name, context|
   unless check
     path = File.join(Pilot::ITEMS, name, "screenshot.webp")
     left, top, width, height = page.evaluate(FRAME)
+    page.evaluate(STILL)
     shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
                                                   clip: {x: left, y: top, width: width, height: height, scale: 2})
+    page.evaluate(MOVE)
     File.binwrite(path, Base64.decode64(shot.fetch("data")))
     said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
   end

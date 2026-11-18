@@ -22,7 +22,9 @@ poetryui.com serves them from this repository's build output.
   `/items/<name>`. The index carries its source as the item's example.
 - `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
   renders it, written by `script/screenshot_registry` and copied into the
-  build output. Take it again when the item or its demo changes.
+  build output. Take it again when the item or its demo changes. It shows
+  the demo at rest: transitions are ended while it is taken, since the
+  capture lays the page out again and would catch one in flight.
 - The saved demos: `script/export_demos` writes each demo as a page a
   plain file server can serve (`tmp/demos`, or `--out DIR`), with every
   file the page names. A docs site frames `/items/<name>/` from them, so
@@ -55,14 +57,16 @@ poetryui.com serves them from this repository's build output.
   run the installer again:
 
   ```sh
-  bin/rails g poetry:install --charts --motion --skip-bundle
+  bin/rails g poetry:install --charts --motion --skip-bundle --skip-ci --editor none
   script/screenshot_registry <names>   # where a demo's look changed
   script/build_registry
   script/check_registry --install
   script/export_demos --all            # the export cannot see this change by itself
   ```
 
-  The installer leaves the install record
+  `--skip-ci` and `--editor none` leave out what a host chooses for
+  itself: the test that holds its suite to `poetry:check`, and an
+  editor's server and hook. The installer leaves the install record
   (`config/poetry_components.yml`) and
   `app/javascript/controllers/index.js` alone. A screenshot that differs
   after the run is not always a change: maps, remote images and random

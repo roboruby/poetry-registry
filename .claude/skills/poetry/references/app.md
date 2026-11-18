@@ -1002,6 +1002,7 @@ Class: Community::AssistantUiElementsInlineCitation::Component - BEM block `comm
 - PART `assistant-ui-elements-inline-citation-open` - The Open source link, only for a safe url
 - RULE: kind: :paragraph (default) wraps the cited prose; put each kind: :citation chip right after its word, no space.
 - RULE: source: is { domain:, title:, snippet:, url:, published_at: }; title and snippet are required, url goes through safe_href.
+- RULE: Give a source its url: whenever you have one: the chip is then the link to it, the only way a keyboard or a touch opens the source.
 
 ## community_assistant_ui_elements_job_progress (`assistant_ui_elements_job_progress`)
 

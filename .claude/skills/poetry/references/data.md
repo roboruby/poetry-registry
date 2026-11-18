@@ -20,6 +20,7 @@ Slots: items (The accordion sections. Each takes value: (its open-state key), ti
 - PART `accordion-trigger` - The toggle button inside the header - the chevron rotation rides aria-expanded, not a data attribute | states: data-panel-open (its panel is open (controller-written; absent while closed)); data-disabled (with_item(disabled: true) - stamped beside the native disabled attribute; roving focus filters it out at query time)
 - PART `accordion-trigger-icon` - The chevron svg inside the trigger (aria-hidden) - rotates with the item
 - PART `accordion-content` - The role=region panel - the presence animation and the measured height var ride here | states: data-open (panel is open or entering); data-closed (panel is closed or animating out (hidden lands after the exit finishes)) | vars: --accordion-panel-height (the measured content height (controller-written) that feeds the accordion-down/up keyframes)
+In blocks: `pricing` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - WIRING root: `poetry--core--accordion` registers; values type, collapsible | `poetry--core--roving-focus` registers; values orientation, manage_tabindex; actions keydown on keydown
 - WIRING trigger: `poetry--core--accordion` actions toggle on click
 - BEHAVIOR roving_focus (on root) - Arrow, Home and End keys move focus across the group's items.
@@ -44,7 +45,7 @@ Slots: badge (Decorative presence dot, bottom-right; keep the status meaning in 
 - PART `avatar-fallback` - The initials layer (the content block) - always in the DOM, showing until the image covers it
 - PART `avatar-image` - The <img> layered absolutely over the fallback - only when src: is given; a failed load paints nothing
 - PART `avatar-badge` - The decorative presence dot (the badge slot), bottom-right
-In blocks: `app-shell` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+In blocks: `app-shell`, `dashboard` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - RULE: label: (the person's name) is the avatar's accessible name (role=img); without one the avatar renders decorative (aria-hidden) - right beside the visible name, wrong on its own.
 - RULE: The content block is the fallback (initials) and is also required - it is what shows while the image loads or when it fails.
 - RULE: The badge slot is decorative (a presence dot); put the status meaning in label:, not in the badge.
@@ -59,7 +60,7 @@ Content block REQUIRED (the visible status text) - a blockless call raises.
 - `variant:` (symbol) - one of default|secondary|destructive|outline|ghost|link|success|warning|info, default "default", required - The intent axis; success/warning/info are the soft record-status treatments.
 - `href:` (string) - Renders the pill as a real <a> - a navigational chip; the theme's link hover treatments activate on exactly this element.
 - PART `badge` - The status pill itself (a <span>; a real <a> when href: is given) - the whole component is this one element | states: data-variant=default|secondary|destructive|outline|ghost|link|success|warning|info (always - the resolved variant)
-In blocks: `data-index`, `section-card` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+In blocks: `dashboard`, `data-index`, `pricing`, `section-card` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - RULE: Badges are non-interactive status labels - never attach click handlers; use Button for actions. The one interactive form is href:, which renders the badge AS a real link (a navigational chip - the themes' [a&]:hover treatments activate).
 - RULE: The visible text is the content block: render ... { "beta" } - there is no label: option.
 - RULE: Pick the variant by intent (destructive = error states; success/warning/info = record status, e.g. Fulfilled/Processing/Syncing), never by color preference.
@@ -81,7 +82,7 @@ Slots: title (The heading line, rendered as a real heading element (title_tag:).
 - PART `card-action` - The header's trailing corner control
 - PART `card-content` - The body - renders when the content block gives content (a header-and-footer card has no empty body cell)
 - PART `card-footer` - The bottom row (actions/meta)
-In blocks: `app-shell`, `section-card`, `stepper` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+In blocks: `app-shell`, `dashboard`, `pricing`, `section-card`, `stepper` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - RULE: Compose with the slots (title/description/action/footer) - never rebuild the header grid by hand.
 - RULE: The card body is the content block; use CardAction for the header-corner control.
 - RULE: The title renders as a real heading (h3 default) - set title_tag: to fit the page outline.
@@ -323,7 +324,8 @@ Slots: description (Muted supporting copy rendered under the value.), media (The
 - PART `stat-delta` - The change pill beside the value - arrow icon + delta text with an sr-only trend word | states: data-trend=up|down|flat (always - the arrow direction); data-sentiment=positive|negative|neutral (always - resolved sentiment (trend-derived unless overridden))
 - PART `stat-description` - Muted supporting copy under the value
 - PART `stat-media` - The trend-visual slot (sparkline, chart, glyph) below the text stack
-- RULE: One Stat is ONE metric: label: names it, the content block is the value - compose several in a grid (typically each inside a Card) for a dashboard row.
+In blocks: `dashboard` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+- RULE: One Stat is ONE metric: label: names it, the content block is the value - compose several as ONE bordered band (a grid in a single rounded border, a divider between them) for a dashboard row; four identical cards in a row read as a wall. The dashboard block shows it.
 - RULE: delta: carries the change text ('+12.5%'); trend: (up/down/flat) sets the arrow and the default sentiment. Override sentiment: :positive when DOWN is the good direction (costs, churn, error rate) - color follows sentiment, never the arrow.
 - RULE: Keep the value textual - tabular numerals are already applied; units and formatting belong in the content ('$45,231', '99.98%').
 - RULE: A Stat is not a chart: a trend over time goes in the media slot (or use poetry-charts).
@@ -345,7 +347,7 @@ Content block REQUIRED (the table sections (poetry_table_* helpers)) - a blockle
 - PART `table-row` - A <tr> (poetry_table_row) in any section | states: data-selected (the row is marked selected (presence attribute, no value) - the theme tints it)
 - PART `table-head` - A column header <th> (poetry_table_head)
 - PART `table-cell` - A data <td> (poetry_table_cell)
-In blocks: `data-index` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+In blocks: `dashboard`, `data-index` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - RULE: Compose the table with the part helpers (poetry_table_header/_body/_row/_head/_cell) - they carry the data-slot + classes onto real thead/tbody/tr/th/td.
 - RULE: A column header is poetry_table_head (a <th>); a data cell is poetry_table_cell (a <td>).
 - RULE: Mark a selected row with data-selected on poetry_table_row - never a bespoke highlight class.
