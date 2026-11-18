@@ -56,7 +56,7 @@ Slots: leading (Optional leading visual, rendered inside the icon span.), traili
 - PART `icon` - Wrapper span around leading/trailing slot content - sizes and centers whatever it holds
 - PART `label` - The content block's span (display: contents - children join the root's flex row directly)
 - PART `spinner` - The loading indicator, swapped in for the leading icon while loading:
-In blocks: `action-bar`, `app-shell`, `data-index`, `destructive-panel`, `page-header`, `stepper`, `top-nav` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
+In blocks: `action-bar`, `app-shell`, `chat`, `data-index`, `destructive-panel`, `page-header`, `stepper`, `top-nav` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
 - RULE: Use poetry_button - never a raw <button> with hand-written Tailwind.
 - RULE: The visible text is the content block: poetry_button { "Save" }. label: is ONLY the accessible name.
 - RULE: Icon-only buttons (size: :icon*) MUST pass label: (the accessible name).
@@ -401,7 +401,7 @@ Class: Poetry::Ui::FileInput::Component - BEM block `poetry-ui-file_input`.
 - PART `file-input-clear` - The clear affordance - hidden until populated; never re-opens the picker
 - WIRING root: `poetry--core--file-drop` registers; values accept, multiple, max_files, max_size, min_size, paste, overlay, directory, messages | `poetry--core--file-input` registers; values multiple, upload, name, url, preview, messages; actions files on poetry:file-drop:files
 - WIRING control: `poetry--core--file-drop` targets input | `poetry--core--file-input` targets input
-- WIRING items: `poetry--core--file-input` targets items
+- WIRING items: `poetry--core--file-input` actions keep on turbo:before-morph-element; targets items
 - WIRING template: `poetry--core--file-input` targets template
 - WIRING errors: `poetry--core--file-input` targets errors
 - WIRING clear: `poetry--core--file-input` actions clear on click; targets clear
