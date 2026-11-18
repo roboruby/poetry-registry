@@ -12,6 +12,7 @@
 #   script/screenshot_registry              # every item
 #   script/screenshot_registry video-card   # the named ones
 #   script/screenshot_registry --check      # open every demo, write nothing
+#   script/screenshot_registry --jobs 12    # that many demos in the browser at once
 require_relative "pilot"
 require "base64"
 
@@ -23,36 +24,57 @@ FRAME = <<~JS.tr("\n", " ")
   })()
 JS
 
-check = ARGV.include?("--check")
+$stdout.sync = true
+arguments = ARGV.dup
+jobs = 1
+if (at = arguments.index("--jobs"))
+  jobs = arguments[at + 1].to_i
+  abort "--jobs takes a number, 1 or more" unless jobs.positive?
+  arguments.slice!(at, 2)
+end
+check = !arguments.delete("--check").nil?
 known = Pilot.names
-names = ARGV.reject { _1.start_with?("--") }
-unknown = names - known
+unknown = arguments - known
 abort "no demo for #{unknown.join(", ")} (registry/items/<name>/demo.html.erb)" if unknown.any?
-names = known if names.empty?
+names = arguments.empty? ? known : arguments
 
-host = Pilot.boot
+host = Pilot.boot(threads: (jobs * 4 if jobs > 1))
 browser = Pilot.browser
-failures = []
-names.each do |name|
-  page, problems = Pilot.page(browser)
-  page.go_to("#{host}/items/#{name}")
-  Pilot.settle(page, problems)
+# One at a time the demos share the browser's own context, as they
+# always have. Several at a time each has a context of its own, so
+# nothing one stores is there for another to find.
+contexts = jobs > 1 ? Array.new([jobs, names.size].min) { browser.contexts.create } : [browser]
+said = Mutex.new
 
-  if problems.any?
-    failures << "#{name}: #{problems.uniq.join("; ")}"
-  elsif !check
-    path = File.join(Pilot::ITEMS, name, "screenshot.webp")
-    left, top, width, height = page.evaluate(FRAME)
-    shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
-                                                  clip: {x: left, y: top, width: width, height: height, scale: 2})
-    File.binwrite(path, Base64.decode64(shot.fetch("data")))
-    puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}"
-  end
-  page.close
+# One demo: opened, and captured unless only a check was asked for.
+# Answers what went wrong, nothing when it loaded clean.
+shoot = lambda do |name, context|
+  page, problems = Pilot.page(context)
+  Pilot.visit(page, "#{host}/items/#{name}")
+  Pilot.settle(page, problems)
+  next "#{name}: #{problems.uniq.join("; ")}" if problems.any?
+  next if check
+
+  path = File.join(Pilot::ITEMS, name, "screenshot.webp")
+  left, top, width, height = page.evaluate(FRAME)
+  shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
+                                                clip: {x: left, y: top, width: width, height: height, scale: 2})
+  File.binwrite(path, Base64.decode64(shot.fetch("data")))
+  said.synchronize { puts "#{name.ljust(26)} #{(File.size(path) / 1024.0).round.to_s.rjust(4)} KB  #{width.round} x #{height.round}" }
+  nil
+rescue Ferrum::Error => error
+  "#{name}: the browser gave up (#{error.class.name.split("::").last}: #{error.message.lines.first.to_s.strip[0, 160]})"
+ensure
+  page&.close
 end
 
+failures = names.zip(Pilot.map(names, jobs: jobs) { |name, hand| shoot.(name, contexts[hand]) }).to_h.compact
+# A demo that fails beside the others may only have been slow: it is
+# tried once more alone, and that is its verdict.
+failures = failures.keys.to_h { [_1, shoot.(_1, contexts.first)] }.compact if jobs > 1 && failures.any?
+
 if failures.any?
-  puts failures.map { "  #{_1}" }
+  puts failures.values.map { "  #{_1}" }
   abort "#{failures.size} demo#{"s" unless failures.size == 1} did not load clean"
 end
 puts check ? "#{names.size} demos load clean" : "#{names.size} screenshot#{"s" unless names.size == 1} written"
