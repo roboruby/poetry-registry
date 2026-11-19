@@ -123,7 +123,14 @@ end
 # Whether the pilot host holds the item as the item ships it: true, or
 # nil when it holds none of it. A copy that differs stops the build, for
 # the demo, the screenshot and the facts would describe another item.
+# The stylesheet poetry:add wrote counts as a copy: it ends with the
+# item's css, and a restyle has nothing else.
 def piloted?(item)
+  sheet = File.join(ROOT, "app/assets/tailwind/poetry/community", "#{item["name"]}.css")
+  if item["css"].to_s.strip != "" && File.file?(sheet) && !File.read(sheet).rstrip.end_with?(item["css"].rstrip)
+    abort "#{item["name"]}: the pilot host's stylesheet differs from the item's css (#{sheet.delete_prefix("#{ROOT}/")}); " \
+          "add the item again with --force"
+  end
   copies = item["files"].map { |file| File.join(ROOT, file["target"]) }
   return nil if copies.none? { File.file?(_1) }
 

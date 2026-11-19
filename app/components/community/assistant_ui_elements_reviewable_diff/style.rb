@@ -20,7 +20,7 @@ module Community
       element :icon, "size-3 shrink-0"
       element :decision, "community-assistant-ui-elements-reviewable-diff-decision text-muted-foreground data-[decision=kept]:text-success"
       element :lines, "pb-1.5 font-mono text-xs"
-      element :line, "flex px-4 py-0.5 leading-relaxed whitespace-pre data-[kind=context]:text-muted-foreground data-[kind=added]:bg-success/10 data-[kind=added]:text-success data-[kind=removed]:bg-destructive/10 data-[kind=removed]:text-destructive"
+      element :line, "flex px-4 py-0.5 leading-relaxed whitespace-pre data-[kind=context]:text-muted-foreground data-[kind=added]:bg-success/10 data-[kind=added]:text-success data-[kind=removed]:bg-destructive/10 data-[kind=removed]:text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:data-[kind=removed]:text-destructive"
       element :gutter, "w-4 shrink-0 select-none"
       element :footer, "border-foreground/[0.06] flex items-center justify-between border-t px-4 py-2.5"
       element :left, "text-muted-foreground"

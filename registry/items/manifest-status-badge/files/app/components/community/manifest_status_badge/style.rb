@@ -10,7 +10,7 @@ module Community
            "data-[status=pending]:bg-muted data-[status=pending]:text-muted-foreground data-[status=pending]:border-border " \
            "data-[status=processing]:bg-muted data-[status=processing]:text-foreground data-[status=processing]:border-border " \
            "data-[status=warning]:bg-muted data-[status=warning]:text-foreground data-[status=warning]:border-border " \
-           "data-[status=error]:bg-destructive/10 data-[status=error]:text-destructive data-[status=error]:border-destructive/20 " \
+           "data-[status=error]:bg-destructive/10 data-[status=error]:text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:data-[status=error]:text-destructive data-[status=error]:border-destructive/20 " \
            "data-[status=shipped]:bg-muted data-[status=shipped]:text-foreground data-[status=shipped]:border-border " \
            "data-[status=delivered]:bg-foreground data-[status=delivered]:text-background data-[status=delivered]:border-foreground " \
            "data-[status=cancelled]:bg-muted data-[status=cancelled]:text-muted-foreground data-[status=cancelled]:border-border " \

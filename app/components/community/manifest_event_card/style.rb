@@ -60,7 +60,7 @@ module Community
       element :badge_warning, "#{badge} border-warning/30 bg-warning/10 text-warning"
       element :badge_success, "#{badge} border-success/30 bg-success/10 text-success"
       element :badge_info, "#{badge} border-info/30 bg-info/10 text-info"
-      element :badge_danger, "#{badge} border-destructive/30 bg-destructive/10 text-destructive"
+      element :badge_danger, "#{badge} border-destructive/30 bg-destructive/10 text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       element :badge_muted, "#{badge} border-border bg-muted text-muted-foreground"
     end
   end

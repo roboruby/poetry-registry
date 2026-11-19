@@ -83,7 +83,10 @@ poetryui.com serves them from this repository's build output.
   its notes, its demo, its origins in full and, for a component, the
   helper, options, style axes, slots and agent rules Poetry's registry
   reads from the class in the pilot host. The build stops when the pilot
-  host's copy of an item differs from the item.
+  host's copy of an item differs from the item: one of its files, or the
+  stylesheet `poetry:add` wrote from its `css`. For a stylesheet, add the
+  item again with `--force` and build again; the file `poetry:add` reads
+  is written before the build stops.
 - The build works out what an item builds on from its files: each Poetry
   helper and component class they name becomes a `registryDependencies`
   entry when poetry-ui ships it, and names its gem under `dependencies`

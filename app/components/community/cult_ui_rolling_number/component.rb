@@ -45,6 +45,7 @@ module Community
             value :precision
             value :format, from: :format_json, if: -> { number_format.present? }
             value :locale, from: :locale_string
+            action :command, on: :command
           end
         end
         on :reader do

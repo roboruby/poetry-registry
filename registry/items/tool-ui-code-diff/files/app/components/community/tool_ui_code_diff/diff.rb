@@ -8,13 +8,17 @@ module Community
     # hunks read as they are). Each row is a Hash with :type (:context,
     # :add, :del or :gap), :old and :new line numbers, :text, :old_idx and
     # :new_idx into the side arrays the highlighter lexes, and :count for
-    # a gap. Adapted from tool-ui's code-diff (MIT, Copyright (c) 2026
-    # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+    # a gap. A removed line and the added line it pairs with also carry
+    # :marks, the stretches of their text that differ. Adapted from
+    # tool-ui's code-diff (MIT, Copyright (c) 2026 AgentbaseAI Inc.),
+    # https://github.com/assistant-ui/assistant-ui.
     class Diff
       CONTEXT = 3
       # Above this many cells the LCS table is skipped: every old line is
       # removed and every new one added.
       MAX_CELLS = 4_000_000
+      # Above this many cells a pair of lines is not read word by word.
+      MAX_WORD_CELLS = 40_000
       HUNK = /\A@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
 
       attr_reader :rows, :old_side, :new_side, :additions, :deletions, :line_count
@@ -82,6 +86,7 @@ module Community
                      old_idx: (old_no - 1 unless type == :add), new_idx: (new_no - 1 unless type == :del) }
         end
         push_gap(skipped)
+        mark_words
       end
 
       # [type, old line number, new line number] per line, in order.
@@ -168,6 +173,97 @@ module Community
             last_old = old_no
             old_no += 1
             new_no += 1
+          end
+        end
+        mark_words
+      end
+
+      # The words that changed inside a line. A run of removed and added
+      # lines is paired the way the split view pairs it, first with first,
+      # and each row of a pair gets :marks: the [start, length] stretches
+      # of its text that its partner lacks. A pair with no word in common
+      # gets none, since all of it would be marked.
+      def mark_words
+        dels = []
+        adds = []
+        pair = lambda do
+          dels.zip(adds).each { |del, add| mark_pair(del, add) if del && add }
+          dels.clear
+          adds.clear
+        end
+        rows.each do |row|
+          case row[:type]
+          when :del then dels << row
+          when :add then adds << row
+          else pair.call
+          end
+        end
+        pair.call
+      end
+
+      def mark_pair(del, add)
+        old_words = words(del[:text])
+        new_words = words(add[:text])
+        return if old_words.length * new_words.length > MAX_WORD_CELLS
+
+        old_kept, new_kept = kept(old_words, new_words)
+        return unless old_words.each_index.any? { old_kept[_1] && old_words[_1].match?(/\S/) }
+
+        del[:marks] = stretches(old_words, old_kept)
+        add[:marks] = stretches(new_words, new_kept)
+      end
+
+      # A line as words, runs of space and single marks of punctuation.
+      def words(text) = text.to_s.scan(/[[:alnum:]_]+|\s+|[^[:alnum:]_\s]/)
+
+      # Which words of each line the other has too, in order (an LCS).
+      def kept(a, b)
+        table = Array.new(a.length + 1) { Array.new(b.length + 1, 0) }
+        (a.length - 1).downto(0) do |i|
+          (b.length - 1).downto(0) do |j|
+            table[i][j] = a[i] == b[j] ? table[i + 1][j + 1] + 1 : [ table[i + 1][j], table[i][j + 1] ].max
+          end
+        end
+        in_a = Array.new(a.length, false)
+        in_b = Array.new(b.length, false)
+        i = 0
+        j = 0
+        while i < a.length && j < b.length
+          if a[i] == b[j]
+            in_a[i] = in_b[j] = true
+            i += 1
+            j += 1
+          elsif table[i + 1][j] >= table[i][j + 1]
+            i += 1
+          else
+            j += 1
+          end
+        end
+        [ in_a, in_b ]
+      end
+
+      # The stretches of a line its partner lacks, as [start, length]. Two
+      # with a single character kept between them read as one.
+      def stretches(words, kept)
+        found = []
+        at = 0
+        words.each_with_index do |word, index|
+          unless kept[index]
+            last = found.last
+            if last && last[0] + last[1] == at
+              last[1] += word.length
+            else
+              found << [ at, word.length ]
+            end
+          end
+          at += word.length
+        end
+        found.each_with_object([]) do |(start, length), joined|
+          last = joined.last
+          if last && start - (last[0] + last[1]) == 1
+            last[1] = start + length - last[0]
+          else
+            joined << [ start, length ]
           end
         end
       end

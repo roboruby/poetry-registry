@@ -7,8 +7,8 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "86afc513db73",
-    "javascript": "none",
+    "version": "5ce3c79f9169",
+    "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
       "item": "text-effect",
@@ -23,9 +23,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-text-effect.webp",
       "width": 1344,
-      "height": 864
+      "height": 1000
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char) %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :blur, tag: :h3, class: \"text-xl font-semibold\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :fade_in_blur, speed_reveal: 1.1, speed_segment: 0.3, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :scale, per: :char, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"now live on motion-primitives!\\nported to Poetry, one line at a time.\", per: :line, preset: :slide, segment_wrapper_class: \"overflow-hidden\", class: \"leading-normal\") %>\n  <div class=\"flex flex-col gap-1\">\n    <%= motion_primitives_text_effect(text: \"Animate your ideas\", per: :char, preset: :fade, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"with motion-primitives\", per: :char, preset: :fade, delay: 0.5, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"and Poetry\", per: :char, preset: :fade, delay: 1.0, class: \"text-sm text-muted-foreground\") %>\n  </div>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char) %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :blur, tag: :h3, class: \"text-xl font-semibold\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :fade_in_blur, speed_reveal: 1.1, speed_segment: 0.3, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :scale, per: :char, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"now live on motion-primitives!\\nported to Poetry, one line at a time.\", per: :line, preset: :slide, segment_wrapper_class: \"overflow-hidden\", class: \"leading-normal\") %>\n  <div class=\"flex min-h-9 flex-wrap items-center gap-4\">\n    <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--toggle\", commandfor: \"text-effect-demo\") { \"Toggle\" } %>\n    <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char, preset: :blur, id: \"text-effect-demo\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <%= motion_primitives_text_effect(text: \"Animate your ideas\", per: :char, preset: :fade, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"with motion-primitives\", per: :char, preset: :fade, delay: 0.5, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"and Poetry\", per: :char, preset: :fade, delay: 1.0, class: \"text-sm text-muted-foreground\") %>\n  </div>\n</div>",
     "component": {
       "helper": "motion_primitives_text_effect",
       "options": [
@@ -101,13 +101,20 @@
           "type": "string",
           "required": true,
           "description": "The text to animate, a plain string."
+        },
+        {
+          "name": "trigger",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the text shows; false renders it hidden, and a later change plays the way out or in."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
         "An entrance for text already on the page: the finished text renders on the server and reads the same without motion.",
-        "Split by line only for text: with newlines in it; each line becomes one block."
+        "Split by line only for text: with newlines in it; each line becomes one block.",
+        "trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance."
       ]
     }
   },
@@ -123,7 +130,11 @@
     {
       "path": "app/components/community/motion_primitives_text_effect/style.rb",
       "target": "app/components/community/motion_primitives_text_effect/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_text_effect_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_text_effect_controller.js"
     }
   ],
-  "docs": "Pass text: and pick how to split it (per: :word, :char or :line) and a preset (:fade, :blur, :fade_in_blur, :scale or :slide); tag: sets the element (p by default), delay: the wait before the first piece, speed_reveal: divides the step between pieces and speed_segment: each piece's 0.3 s, and segment_wrapper_class: wraps every segment in a span (overflow-hidden makes a slide rise from a mask). The server renders the finished text with the whole string once for assistive technology; the motion is a CSS keyframe from this item's stylesheet that plays on load, with no JavaScript, and holds still for reduced motion. To replay it, render it again (a Turbo Stream replace or frame reload restarts it)."
+  "docs": "Pass text: and pick how to split it (per: :word, :char or :line) and a preset (:fade, :blur, :fade_in_blur, :scale or :slide); tag: sets the element (p by default), delay: the wait before the first piece, speed_reveal: divides the step between pieces and speed_segment: each piece's 0.3 s, and segment_wrapper_class: wraps every segment in a span (overflow-hidden makes a slide rise from a mask). The server renders the finished text with the whole string once for assistive technology; the motion is a CSS keyframe from this item's stylesheet that plays on load, with no JavaScript, and holds still for reduced motion. To replay it, render it again (a Turbo Stream replace or frame reload restarts it). trigger: false renders it hidden; when trigger: changes later through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\" asks, the pieces leave last first to the preset's hidden look and the element hides, or it shows and enters again. That part is a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_effect_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--motion-primitives-text-effect:start and :complete with { shown }."
 }

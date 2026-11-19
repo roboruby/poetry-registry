@@ -7,8 +7,8 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "8aed8307769f",
-    "javascript": "none",
+    "version": "141d4cf0034c",
+    "javascript": "stimulus",
     "source": {
       "registry": "@magicui",
       "item": "animated-circular-progress-bar",
@@ -23,9 +23,9 @@
     "screenshot": {
       "path": "screenshots/magicui-animated-circular-progress-bar.webp",
       "width": 1344,
-      "height": 1272
+      "height": 1744
     },
-    "demo": "<div class=\"flex w-full flex-wrap justify-center gap-8\">\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 70, label: \"Course progress\", indicator_class: \"stroke-chart-4\") %>\n    <figcaption class=\"text-muted-foreground\">Course progress</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 3, max: 4, label: \"Seats taken\") %>\n    <figcaption class=\"text-muted-foreground\">3 of 4 seats taken</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 20, label: \"Profile complete\") %>\n    <figcaption class=\"text-muted-foreground\">Profile complete</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 90, label: \"Storage used\", indicator_class: \"stroke-warning\") %>\n    <figcaption class=\"text-muted-foreground\">Storage used</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 100, label: \"Upload\", indicator_class: \"stroke-success\") %>\n    <figcaption class=\"text-muted-foreground\">Upload finished</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 0, label: \"Checklist\") %>\n    <figcaption class=\"text-muted-foreground\">Checklist not started</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 45, label: \"Daily goal\", class: \"size-24 text-lg\") %>\n    <figcaption class=\"text-muted-foreground\">Smaller, with class:</figcaption>\n  </figure>\n</div>",
+    "demo": "<div class=\"flex w-full flex-wrap justify-center gap-8\">\n  <figure class=\"flex w-full flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 10, label: \"Import\", id: \"circular-progress-demo\", indicator_class: \"stroke-chart-4\") %>\n    <figcaption>\n      <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--cycle\", commandfor: \"circular-progress-demo\", value: 10) { \"Add 10\" } %>\n    </figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 70, label: \"Course progress\", indicator_class: \"stroke-chart-4\") %>\n    <figcaption class=\"text-muted-foreground\">Course progress</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 3, max: 4, label: \"Seats taken\") %>\n    <figcaption class=\"text-muted-foreground\">3 of 4 seats taken</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 20, label: \"Profile complete\") %>\n    <figcaption class=\"text-muted-foreground\">Profile complete</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 90, label: \"Storage used\", indicator_class: \"stroke-warning\") %>\n    <figcaption class=\"text-muted-foreground\">Storage used</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 100, label: \"Upload\", indicator_class: \"stroke-success\") %>\n    <figcaption class=\"text-muted-foreground\">Upload finished</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 0, label: \"Checklist\") %>\n    <figcaption class=\"text-muted-foreground\">Checklist not started</figcaption>\n  </figure>\n  <figure class=\"flex flex-col items-center gap-3\">\n    <%= magicui_animated_circular_progress_bar(value: 45, label: \"Daily goal\", class: \"size-24 text-lg\") %>\n    <figcaption class=\"text-muted-foreground\">Smaller, with class:</figcaption>\n  </figure>\n</div>",
     "component": {
       "helper": "magicui_animated_circular_progress_bar",
       "options": [
@@ -69,7 +69,8 @@
       "agent_rules": [
         "value: is measured within min:..max: (0 to 100 by default) and shows as a whole percentage; the server draws the arcs.",
         "label: names the progressbar for screen readers. Recolor the arcs with a stroke-* token through indicator_class: and track_class:, never a raw color.",
-        "Update the value through a Turbo morph to let the arcs glide; a replaced element shows the new value at once."
+        "Update the value through a Turbo morph to let the arcs glide; a replaced element shows the new value at once.",
+        "On the client, a button with commandfor: the gauge's id and command: \"--increment\", \"--decrement\" or \"--cycle\" moves it by the button's value; a host's own script writes the controller's value."
       ]
     }
   },
@@ -89,7 +90,11 @@
     {
       "path": "app/components/community/magicui_animated_circular_progress_bar/style.rb",
       "target": "app/components/community/magicui_animated_circular_progress_bar/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/magicui_animated_circular_progress_bar_controller.js",
+      "target": "app/javascript/controllers/community/magicui_animated_circular_progress_bar_controller.js"
     }
   ],
-  "docs": "Pass value:, and min: and max: when the range is not 0 to 100; label: names the progressbar for screen readers. The filled arc takes the theme's primary color and the rest of the ring a faint foreground, in light and dark; indicator_class: and track_class: take a stroke-* token to recolor them. Re-rendered through a Turbo morph, the arcs glide to the new value with a CSS transition, and the number fades in on load; both hold still for visitors who ask for reduced motion. No JavaScript."
+  "docs": "Pass value:, and min: and max: when the range is not 0 to 100; label: names the progressbar for screen readers. The filled arc takes the theme's primary color and the rest of the ring a faint foreground, in light and dark; indicator_class: and track_class: take a stroke-* token to recolor them. Re-rendered through a Turbo morph, the arcs glide to the new value with a CSS transition, and the number fades in on load; both hold still for visitors who ask for reduced motion. Includes a Stimulus controller at app/javascript/controllers/community/magicui_animated_circular_progress_bar_controller.js, which poetry:add adds to config/controllers_manifest.json: it redraws the arcs when the value changes with no render, from a host's script writing its value or from a button with commandfor: the gauge's id and command: \"--increment\", \"--decrement\" (by the button's value, stopping at the ends) or \"--cycle\" (up, then over again from the lower bound)."
 }

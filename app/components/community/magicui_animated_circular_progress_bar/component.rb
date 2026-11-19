@@ -9,7 +9,9 @@ module Community
     # arcs at the value; re-rendered through a Turbo morph, they glide to
     # the new value with a CSS transition, and the number fades in on
     # load. Reduced motion keeps both still. The root is a progressbar
-    # named by label:.
+    # named by label:. A small controller redraws the arcs when the value
+    # changes with no render: a host writing its value attribute, or a
+    # button whose command names the gauge.
     #
     # Adapted from Magic UI's animated-circular-progress-bar (MIT,
     # Copyright (c) Magic UI), https://github.com/magicuidesign/magicui.
@@ -40,8 +42,25 @@ module Community
       AGENT_RULES = [
         "value: is measured within min:..max: (0 to 100 by default) and shows as a whole percentage; the server draws the arcs.",
         "label: names the progressbar for screen readers. Recolor the arcs with a stroke-* token through indicator_class: and track_class:, never a raw color.",
-        "Update the value through a Turbo morph to let the arcs glide; a replaced element shows the new value at once."
+        "Update the value through a Turbo morph to let the arcs glide; a replaced element shows the new value at once.",
+        "On the client, a button with commandfor: the gauge's id and command: \"--increment\", \"--decrement\" or \"--cycle\" " \
+        "moves it by the button's value; a host's own script writes the controller's value."
       ].freeze
+
+      use_stimulus do
+        on :root do
+          controller :"community--magicui-animated-circular-progress-bar" do
+            register
+            value :value, from: :shown_value
+            value :min
+            value :max
+            action :command, on: :command
+          end
+        end
+        on(:track) { controller(:"community--magicui-animated-circular-progress-bar") { target :track } }
+        on(:indicator) { controller(:"community--magicui-animated-circular-progress-bar") { target :indicator } }
+        on(:value) { controller(:"community--magicui-animated-circular-progress-bar") { target :number } }
+      end
 
       option :value, :float, required: true, doc: "The current value, within min:..max:."
       option :min, :float, default: 0, doc: "The range's lower bound."
@@ -51,7 +70,7 @@ module Community
       option :track_class, :string, doc: "Classes merged onto the faint arc for the rest of the range (caller classes win)."
 
       part "magicui-animated-circular-progress-bar", "The progressbar root, a square the gauge fills"
-      part "magicui-animated-circular-progress-bar-track", "The faint arc for the rest of the range; rendered while the value is 90 percent or less"
+      part "magicui-animated-circular-progress-bar-track", "The faint arc for the rest of the range; shown while the value is 90 percent or less"
       part "magicui-animated-circular-progress-bar-indicator", "The filled arc for the value, clockwise from twelve o'clock"
       part "magicui-animated-circular-progress-bar-value", "The whole-number percentage in the middle",
            states: { "data-current-value" => { condition: "always - the percentage shown" } }
@@ -66,11 +85,14 @@ module Community
       def root_attributes
         super(
           "role" => "progressbar", "aria-label" => label, "aria-valuemin" => number(min),
-          "aria-valuemax" => number(max), "aria-valuenow" => number(value.clamp(min, max))
+          "aria-valuemax" => number(max), "aria-valuenow" => shown_value
         )
       end
 
       private
+
+      # The value held inside the range.
+      def shown_value = number(value.clamp(min, max))
 
       # The value as a whole percentage of the range.
       def percent = (((value - min) / (max - min)) * 100).round.clamp(0, 100)
@@ -78,8 +100,10 @@ module Community
       def track? = percent <= TRACK_LIMIT
 
       def track_attributes
-        element_attributes(:track, ARC.merge("stroke-dasharray" => dasharray(TRACK_LIMIT - percent),
-                                             "transform" => TRACK_TRANSFORM, "class" => css(:track, class: track_class)))
+        hidden = "hidden" unless track?
+        element_attributes(:track, ARC.merge("stroke-dasharray" => dasharray([ TRACK_LIMIT - percent, 0 ].max),
+                                             "transform" => TRACK_TRANSFORM,
+                                             "class" => css(:track, class: class_names(track_class, hidden))))
       end
 
       def indicator_attributes

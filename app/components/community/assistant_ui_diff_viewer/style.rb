@@ -29,7 +29,7 @@ module Community
       element :new_name, "text-foreground/80"
       element :stats, "flex shrink-0 gap-1.5 text-[11px] tabular-nums"
       element :added, "text-success"
-      element :removed, "text-destructive"
+      element :removed, "text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       element :copy, "grid size-6 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors " \
                      "hover:text-foreground motion-reduce:transition-none"
       element :icon_copy, "size-3.5 group-data-copied/aui-diff-copy:hidden"

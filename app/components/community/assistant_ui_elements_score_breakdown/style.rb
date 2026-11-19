@@ -8,7 +8,7 @@ module Community
       TONES = {
         "good" => "bg-success/12 text-success",
         "fair" => "bg-warning/12 text-warning",
-        "poor" => "bg-destructive/12 text-destructive"
+        "poor" => "bg-destructive/12 text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       }.freeze
 
       base "#{Community::AssistantUiElementsSurfacesHelper::PAPER} flex w-full max-w-sm flex-col gap-3 rounded-2xl p-4"

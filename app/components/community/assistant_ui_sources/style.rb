@@ -17,7 +17,7 @@ module Community
               info: "bg-info/10 text-info dark:bg-info/15",
               warning: "bg-warning/10 text-warning dark:bg-warning/15",
               success: "bg-success/10 text-success dark:bg-success/15",
-              destructive: "bg-destructive/10 text-destructive dark:bg-destructive/15"
+              destructive: "bg-destructive/10 text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive dark:bg-destructive/15"
       variant :size, sm: "px-1.5 py-0.5", default: "px-2 py-1", lg: "px-2.5 py-1.5 text-sm"
 
       element :link, "outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"

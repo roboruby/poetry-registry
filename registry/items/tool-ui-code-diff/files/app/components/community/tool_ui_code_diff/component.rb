@@ -6,6 +6,8 @@ module Community
     # the added and removed line counts and a copy button in the header,
     # then the diff, unified or side by side, with line numbers and the
     # unchanged stretches between hunks folded into "N unmodified lines".
+    # Where a removed line and an added one pair up, the words that differ
+    # are marked in both.
     # It takes two files (old_code:, new_code:) or a unified patch
     # (patch:), and works the diff out on the server. With
     # max_collapsed_lines: a longer diff opens clipped to 200px under a
@@ -77,6 +79,7 @@ module Community
            states: { "data-collapsed" => "on the root while a long diff is clipped" }
       part "tool-ui-code-diff-line", "One row of the diff (change: a split row with a side added or removed)",
            states: { "data-type" => { condition: "always", values: %w[context add del change gap] } }
+      part "tool-ui-code-diff-word", "A stretch of a changed line that differs from the line it pairs with"
       part "tool-ui-code-diff-toggle", "Show full diff / Collapse"
 
       def root_attributes
@@ -126,7 +129,36 @@ module Community
       def code_html(row, side = nil)
         side ||= row[:type] == :add ? :new : :old
         index = side == :new ? row[:new_idx] : row[:old_idx]
-        highlighted(side)[index] || ""
+        with_marks(highlighted(side)[index] || "", row[:marks], row[:type])
+      end
+
+      # A highlighted line with its changed words wrapped. The marks are
+      # stretches of the line's text, so the walk counts characters of
+      # text, an entity as one. The line is read as pieces, a tag of the
+      # highlighter's or a run of text inside one stretch or none, and
+      # each marked run is wrapped on its own, which keeps every tag
+      # paired; the first and last run of a stretch round its two ends.
+      def with_marks(html, marks, type)
+        return html if marks.blank?
+
+        pieces = []
+        at = 0
+        String.new(html).scan(/<[^>]*>|&[#\w]+;|./m) do |piece|
+          next pieces << [ :tag, piece ] if piece.length > 1 && piece.start_with?("<")
+
+          stretch = marks.index { |start, length| at >= start && at < start + length }
+          last = pieces.last
+          last && last[0] == :text && last[2] == stretch ? last[1] << piece : pieces << [ :text, +piece, stretch ]
+          at += 1
+        end
+        runs = pieces.each_index.select { pieces[_1][0] == :text && pieces[_1][2] }
+        pieces.each_with_index.map do |(kind, text, stretch), index|
+          next text unless kind == :text && stretch
+
+          ends = [ (css(:word_start) if runs.none? { _1 < index && pieces[_1][2] == stretch }),
+                   (css(:word_end) if runs.none? { _1 > index && pieces[_1][2] == stretch }) ]
+          "<span data-slot=\"tool-ui-code-diff-word\" class=\"#{class_names(css(:"word_#{type}"), *ends)}\">#{text}</span>"
+        end.join.html_safe # rubocop:disable Rails/OutputSafety -- the highlighter's escaped markup and the wrap's own tags
       end
 
       def gap_text(row) = t("community.tool_ui_code_diff.unmodified", count: row[:count],

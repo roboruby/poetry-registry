@@ -4,7 +4,8 @@ module Community
   module ToolUiCodeDiff
     # Style dictionary for the code diff: a bordered card, a quiet header,
     # and a mono table whose added rows take the theme's success green and
-    # removed rows its destructive red; syntax colours read from the code-block
+    # removed rows its destructive red, the words that changed inside a
+    # line a deeper tint of the same; syntax colours read from the code-block
     # syntax palette the root opts into with cn-code-block-code.
     class Style < Poetry::Core::Style
       base "cn-code-block-code group/tool-ui-code-diff flex w-full min-w-0 flex-col gap-3"
@@ -45,6 +46,12 @@ module Community
       element :code_add, "bg-success/10 shadow-[inset_2px_0_0_var(--success)]"
       element :code_del, "bg-destructive/10 shadow-[inset_2px_0_0_var(--destructive)]"
       element :code_empty, "bg-muted/50"
+      # A mark is as deep as the syntax colours allow: each still reads at
+      # 4.5:1 on it, all but the comment grey in the dark scheme.
+      element :word_add, "bg-success/20 dark:bg-success/12"
+      element :word_del, "bg-destructive/10"
+      element :word_start, "rounded-s-[3px]"
+      element :word_end, "rounded-e-[3px]"
       element :split_edge, "border-s"
       element :gap, "bg-muted/60 text-xs text-muted-foreground"
       element :gap_icon, "size-3.5"

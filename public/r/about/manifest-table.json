@@ -4,6 +4,7 @@
   "title": "Table",
   "description": "A data table for chat interfaces with sortable columns, single or multi row selection, copy, download and share actions, and a fullscreen mode with filters, a sort picker and pages.",
   "registryDependencies": [
+    "badge",
     "button",
     "checkbox",
     "icon",
@@ -15,7 +16,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "646691135e82",
+    "version": "580bd0ea0b7f",
     "javascript": "stimulus",
     "source": {
       "registry": "@manifest",
@@ -28,9 +29,9 @@
     "screenshot": {
       "path": "screenshots/manifest-table.webp",
       "width": 1344,
-      "height": 4582
+      "height": 4598
     },
-    "demo": "<% models = [\n     { header: \"Model\", accessor: \"model\", sortable: true },\n     { header: \"Provider\", accessor: \"provider\", sortable: true },\n     { header: \"Context Window\", accessor: \"contextWindow\", sortable: true, align: \"right\" }\n   ]\n   model_rows = [\n     { model: \"GPT-5\", provider: \"OpenAI\", contextWindow: \"128K\" },\n     { model: \"Claude 3.5 Sonnet\", provider: \"Anthropic\", contextWindow: \"200K\" },\n     { model: \"Gemini Pro\", provider: \"Google\", contextWindow: \"1M\" },\n     { model: \"Llama 3\", provider: \"Meta\", contextWindow: \"128K\" }\n   ]\n   events = [\n     { header: \"Date\", accessor: \"date\", sortable: true },\n     { header: \"Event\", accessor: \"event\", sortable: true },\n     { header: \"Users\", accessor: \"users\", sortable: true, align: \"right\" }\n   ]\n   event_rows = [\n     { date: \"2025-01-15\", event: \"Page View\", users: 1243 },\n     { date: \"2025-01-15\", event: \"Sign Up\", users: 87 },\n     { date: \"2025-01-14\", event: \"Page View\", users: 1105 },\n     { date: \"2025-01-14\", event: \"Purchase\", users: 42 }\n   ]\n   names = %w[Page\\ View Sign\\ Up Purchase Checkout Search Share]\n   log_rows = 18.times.map { |i| { date: \"2025-01-#{format(\"%02d\", 15 - i / 3)}\", event: names[i % names.size], users: (i * 137 + 42) % 1500 } } %>\n<div class=\"flex w-full min-w-0 max-w-2xl flex-col gap-8\">\n  <%= manifest_table(title: \"API usage\", columns: [\n        { header: \"Model\", accessor: \"model\", sortable: true },\n        { header: \"Total Tokens\", accessor: \"totalTokens\", sortable: true, align: \"right\" }\n      ], rows: [\n        { model: \"gpt-5\", totalTokens: 2_267_482 },\n        { model: \"claude-3.5-sonnet\", totalTokens: 647_528 },\n        { model: \"gemini-pro\", totalTokens: 428_190 },\n        { model: \"llama-3\", totalTokens: 312_475 }\n      ], last_updated: \"2025-01-15 15:30\", refreshable: true) %>\n\n  <%= manifest_table(title: \"Models\", columns: models, rows: model_rows, selectable: :single, actions: %w[copy], selected: 1) %>\n\n  <%= manifest_table(title: \"Export data\", columns: events, rows: event_rows, selectable: :multi, actions: %w[download share],\n                     selected: [0, 2], total_rows: 12, max_rows: 4, last_updated: \"2025-01-15 09:05\", refreshable: true) %>\n\n  <%= manifest_table(title: \"Users\", compact: true) %>\n\n  <%= manifest_table(title: \"Loading\", columns: models, loading: true, max_rows: 3) %>\n\n  <div class=\"w-full min-w-0 overflow-x-auto rounded-lg border\"><div class=\"h-[640px] min-w-[560px]\">\n    <%= manifest_table(title: \"Event log\", columns: events, rows: log_rows, selectable: :multi, actions: %w[download share],\n                       display_mode: :fullscreen, last_updated: \"2025-01-15 09:05\", refreshable: true) %></div>\n  </div>\n</div>",
+    "demo": "<% models = [\n     { header: \"Model\", accessor: \"model\", sortable: true },\n     { header: \"Provider\", accessor: \"provider\", sortable: true, render: ->(provider) { poetry_badge(variant: :secondary) { provider } } },\n     { header: \"Context Window\", accessor: \"contextWindow\", sortable: true, align: \"right\" }\n   ]\n   model_rows = [\n     { model: \"GPT-5\", provider: \"OpenAI\", contextWindow: \"128K\" },\n     { model: \"Claude 3.5 Sonnet\", provider: \"Anthropic\", contextWindow: \"200K\" },\n     { model: \"Gemini Pro\", provider: \"Google\", contextWindow: \"1M\" },\n     { model: \"Llama 3\", provider: \"Meta\", contextWindow: \"128K\" }\n   ]\n   events = [\n     { header: \"Date\", accessor: \"date\", sortable: true },\n     { header: \"Event\", accessor: \"event\", sortable: true },\n     { header: \"Users\", accessor: \"users\", sortable: true, align: \"right\" }\n   ]\n   event_rows = [\n     { date: \"2025-01-15\", event: \"Page View\", users: 1243 },\n     { date: \"2025-01-15\", event: \"Sign Up\", users: 87 },\n     { date: \"2025-01-14\", event: \"Page View\", users: 1105 },\n     { date: \"2025-01-14\", event: \"Purchase\", users: 42 }\n   ]\n   names = %w[Page\\ View Sign\\ Up Purchase Checkout Search Share]\n   log_rows = 18.times.map { |i| { date: \"2025-01-#{format(\"%02d\", 15 - i / 3)}\", event: names[i % names.size], users: (i * 137 + 42) % 1500 } } %>\n<div class=\"flex w-full min-w-0 max-w-2xl flex-col gap-8\">\n  <%= manifest_table(title: \"API usage\", columns: [\n        { header: \"Model\", accessor: \"model\", sortable: true },\n        { header: \"Total Tokens\", accessor: \"totalTokens\", sortable: true, align: \"right\" }\n      ], rows: [\n        { model: \"gpt-5\", totalTokens: 2_267_482 },\n        { model: \"claude-3.5-sonnet\", totalTokens: 647_528 },\n        { model: \"gemini-pro\", totalTokens: 428_190 },\n        { model: \"llama-3\", totalTokens: 312_475 }\n      ], last_updated: \"2025-01-15 15:30\", refreshable: true) %>\n\n  <%= manifest_table(title: \"Models\", columns: models, rows: model_rows, selectable: :single, actions: %w[copy], selected: 1) %>\n\n  <%= manifest_table(title: \"Export data\", columns: events, rows: event_rows, selectable: :multi, actions: %w[download share],\n                     selected: [0, 2], total_rows: 12, max_rows: 4, last_updated: \"2025-01-15 09:05\", refreshable: true) %>\n\n  <%= manifest_table(title: \"Users\", compact: true) %>\n\n  <%= manifest_table(title: \"Loading\", columns: models, loading: true, max_rows: 3) %>\n\n  <div class=\"w-full min-w-0 overflow-x-auto rounded-lg border\"><div class=\"h-[640px] min-w-[560px]\">\n    <%= manifest_table(title: \"Event log\", columns: events, rows: log_rows, selectable: :multi, actions: %w[download share],\n                       display_mode: :fullscreen, last_updated: \"2025-01-15 09:05\", refreshable: true) %></div>\n  </div>\n</div>",
     "component": {
       "helper": "manifest_table",
       "options": [
@@ -43,7 +44,7 @@
         {
           "name": "columns",
           "type": null,
-          "description": "The columns: { header:, accessor:, sortable:, width:, align: (left, center, right) }."
+          "description": "The columns: { header:, accessor:, sortable:, width:, align: (left, center, right), render: (a lambda that answers the cell) }."
         },
         {
           "name": "compact",
@@ -150,6 +151,7 @@
       "slots": [],
       "agent_rules": [
         "columns: is a list of { header:, accessor:, sortable:, width:, align: } (accessor may be a dot path); rows: a list of hashes. With neither, the demo people show.",
+        "A column's render: is a lambda that answers the cell for a value, ->(value, row, index); sorting, filters and the action payloads still read the value. Below sm a row is one button, so answer text, badges and icons, never a link or a button.",
         "actions: names the buttons, from copy (selectable: :single), download and share (selectable: :multi); each dispatches community--manifest-table:<action> with { rows }.",
         "refreshable: true enables Refresh (community--manifest-table:refresh); the inline expand button dispatches community--manifest-table:expand. The host switches display_mode."
       ]
@@ -177,5 +179,5 @@
       "target": "app/javascript/controllers/community/manifest_table_controller.js"
     }
   ],
-  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_table_controller.js, which poetry:add adds to config/controllers_manifest.json. Pass columns: as { header:, accessor:, sortable:, width:, align: } hashes and rows: as hashes read through the accessors (a dot path reaches into nested hashes); numbers print with delimiters. selectable: :single or :multi turns on row selection (selected: sets the first render's rows), actions: %w[copy] (single) or %w[download share] (multi) adds the buttons, and refreshable: true enables Refresh. Each button dispatches community--manifest-table:<action> (copy, download and share with { rows }, the selected rows' values), and the inline expand button dispatches community--manifest-table:expand, so your page can switch to display_mode: :fullscreen, which adds the Filter and Sort popovers and pages of fifteen rows inside its container."
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/manifest_table_controller.js, which poetry:add adds to config/controllers_manifest.json. Pass columns: as { header:, accessor:, sortable:, width:, align: } hashes and rows: as hashes read through the accessors (a dot path reaches into nested hashes); numbers print with delimiters. A column's render: is a lambda that answers the cell for a value, ->(value, row, index), such as a badge; sorting, filters and the action payloads still read the value, and since a row is one button below sm it should answer no link or button. selectable: :single or :multi turns on row selection (selected: sets the first render's rows), actions: %w[copy] (single) or %w[download share] (multi) adds the buttons, and refreshable: true enables Refresh. Each button dispatches community--manifest-table:<action> (copy, download and share with { rows }, the selected rows' values), and the inline expand button dispatches community--manifest-table:expand, so your page can switch to display_mode: :fullscreen, which adds the Filter and Sort popovers and pages of fifteen rows inside its container."
 }

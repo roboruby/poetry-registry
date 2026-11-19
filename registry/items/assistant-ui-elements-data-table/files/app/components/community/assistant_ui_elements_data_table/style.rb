@@ -30,7 +30,7 @@ module Community
       element :badge_neutral, "#{SURFACES::FIELD} text-foreground/60"
       element :badge_success, "bg-success/12 text-success"
       element :badge_warning, "bg-warning/12 text-warning"
-      element :badge_danger, "bg-destructive/12 text-destructive"
+      element :badge_danger, "bg-destructive/12 text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       element :chip, "#{SURFACES::FIELD} text-foreground/60 rounded-md px-1.5 py-0.5 text-xs"
       element :more, "text-muted-foreground px-1.5 py-0.5 text-xs"
     end

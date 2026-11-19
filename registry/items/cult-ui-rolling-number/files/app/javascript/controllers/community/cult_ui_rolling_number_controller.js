@@ -66,6 +66,14 @@ export default class extends Controller {
     if (this.#booted) this.#roll(value)
   }
 
+  // A button's command (commandfor this element): --increment or
+  // --decrement by the button's value, 1 when blank.
+  command(event) {
+    const step = Number(event.source?.value) || 1
+    if (event.command === "--increment") this.valueValue += step
+    else if (event.command === "--decrement") this.valueValue -= step
+  }
+
   async #roll(target) {
     const final = this.#textFor(target)
     this.readerTarget.textContent = final

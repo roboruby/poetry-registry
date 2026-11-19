@@ -7,7 +7,10 @@ module Community
     # step after the one before it. The server renders the finished text;
     # the motion is one CSS keyframe per piece from the preset's hidden
     # look to the piece's own style, played on load with no JavaScript and
-    # held still under reduced motion.
+    # held still under reduced motion. With trigger: false it renders
+    # hidden, ready to enter; when trigger: turns false later (a Turbo
+    # morph, or a button's command) a small controller plays the way out,
+    # the pieces leaving last first, and hides it.
     #
     # Adapted from motion-primitives/text-effect (MIT, Copyright (c) 2024
     # ibelick), https://github.com/ibelick/motion-primitives. The presets
@@ -37,8 +40,20 @@ module Community
 
       AGENT_RULES = [
         "An entrance for text already on the page: the finished text renders on the server and reads the same without motion.",
-        "Split by line only for text: with newlines in it; each line becomes one block."
+        "Split by line only for text: with newlines in it; each line becomes one block.",
+        "trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and " \
+        "command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance."
       ].freeze
+
+      use_stimulus do
+        on :root do
+          controller :"community--motion-primitives-text-effect" do
+            register
+            value :shown, from: :trigger
+            action :command, on: :command
+          end
+        end
+      end
 
       option :text, :string, doc: "The text to animate, a plain string."
       option :per, :symbol, default: :word, doc: "How to split it: word, char or line."
@@ -48,6 +63,7 @@ module Community
       option :speed_reveal, :float, default: 1.0, doc: "Divides the step between pieces; higher reveals faster."
       option :speed_segment, :float, default: 1.0, doc: "Divides each piece's 0.3 s; higher moves each piece faster."
       option :segment_wrapper_class, :string, doc: "Wraps every segment in a span with these classes."
+      option :trigger, :boolean, default: true, doc: "Whether the text shows; false renders it hidden, and a later change plays the way out or in."
 
       validates :text, presence: true
       validates :per, inclusion: { in: PERS }
@@ -57,20 +73,24 @@ module Community
       validates :speed_reveal, :speed_segment, numericality: { greater_than: 0 }
 
       part "motion-primitives-text-effect", "The text element; class: and other attributes land here",
+           states: { "data-state" => { condition: "always", values: %w[shown leaving hidden] } },
            vars: { "--motion-primitives-text-effect-y" => "the pieces' starting vertical offset",
                    "--motion-primitives-text-effect-scale" => "the pieces' starting scale",
                    "--motion-primitives-text-effect-blur" => "the pieces' starting blur",
                    "--motion-primitives-text-effect-duration" => "how long each piece takes" }
       part "motion-primitives-text-effect-segment", "One animated piece: a line, a word, a space or a character",
-           vars: { "--motion-primitives-text-effect-at" => "when this piece starts" }
+           vars: { "--motion-primitives-text-effect-at" => "when this piece starts",
+                   "--motion-primitives-text-effect-out" => "when this piece leaves" }
       part "motion-primitives-text-effect-wrapper", "A word (per: :char) or segment_wrapper_class span around a segment"
 
       # @api private
       def call
         @index = 0
+        @pieces = per == :char ? segments.sum { _1.chars.size } : segments.size
         body = safe_join(segments.map { |segment| segment_markup(segment) })
         body = safe_join([ element_tag(:span, text, class: "sr-only"), body ]) unless per == :line
-        element_tag(tag, body, **root_attributes("style" => motion_style))
+        state = { "style" => motion_style, "data-state" => trigger ? "shown" : "hidden", "hidden" => (trigger ? nil : "") }
+        element_tag(tag, body, **root_attributes(state.compact))
       end
 
       private
@@ -94,11 +114,13 @@ module Community
       end
 
       def piece(value, style, hidden:)
-        at = delay + (@index * STAGGER.fetch(per) / speed_reveal)
+        step = STAGGER.fetch(per) / speed_reveal
+        at = delay + (@index * step)
+        out = delay + ((@pieces - 1 - @index) * step)
         @index += 1
         element_tag(:span, value, **element_attributes(:segment, {
           "class" => css(style),
-          "style" => "--motion-primitives-text-effect-at: #{seconds(at)}",
+          "style" => "--motion-primitives-text-effect-at: #{seconds(at)}; --motion-primitives-text-effect-out: #{seconds(out)}",
           "aria-hidden" => hidden ? "true" : nil
         }.compact))
       end

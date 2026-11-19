@@ -22,6 +22,10 @@ module Community
     #         { header: "Model", accessor: "model", sortable: true },
     #         { header: "Total Tokens", accessor: "totalTokens", sortable: true, align: "right" }],
     #       rows: [{ model: "gpt-5", totalTokens: 2_267_482 }]) %>
+    # @example A cell of your own markup
+    #   <%= manifest_table(columns: [
+    #         { header: "Plan", accessor: "plan", render: ->(plan) { poetry_badge(variant: :secondary) { plan } } }],
+    #       rows: [{ plan: "Team" }]) %>
     class Component < Poetry::Core::Component
       helper :manifest_table
 
@@ -45,10 +49,12 @@ module Community
         { name: "Bob Johnson", email: "bob@example.com", status: "Active" }
       ].freeze
 
-      Column = Struct.new(:header, :accessor, :sortable, :width, :align, keyword_init: true)
+      Column = Struct.new(:header, :accessor, :sortable, :width, :align, :render, keyword_init: true)
 
       AGENT_RULES = [
         "columns: is a list of { header:, accessor:, sortable:, width:, align: } (accessor may be a dot path); rows: a list of hashes. With neither, the demo people show.",
+        "A column's render: is a lambda that answers the cell for a value, ->(value, row, index); sorting, filters and the action payloads still read the value. " \
+        "Below sm a row is one button, so answer text, badges and icons, never a link or a button.",
         "actions: names the buttons, from copy (selectable: :single), download and share (selectable: :multi); each dispatches community--manifest-table:<action> with { rows }.",
         "refreshable: true enables Refresh (community--manifest-table:refresh); the inline expand button dispatches community--manifest-table:expand. The host switches display_mode."
       ].freeze
@@ -89,7 +95,8 @@ module Community
         end
       end
 
-      option :columns, ActiveModel::Type::Value.new, doc: "The columns: { header:, accessor:, sortable:, width:, align: (left, center, right) }."
+      option :columns, ActiveModel::Type::Value.new,
+             doc: "The columns: { header:, accessor:, sortable:, width:, align: (left, center, right), render: (a lambda that answers the cell) }."
       option :rows, ActiveModel::Type::Value.new, doc: "The rows, each a hash read through the columns' accessors."
       option :title, :string, doc: "The title in the header bar."
       option :title_image, :string, doc: "An image URL shown beside the title."
@@ -131,8 +138,12 @@ module Community
       def column_defs
         @column_defs ||= Array(columns.nil? ? DEMO_COLUMNS : columns).map do |column|
           column = column.to_h.symbolize_keys
+          unless column[:render].nil? || column[:render].respond_to?(:call)
+            raise ArgumentError, "ManifestTable: a column's render: is a lambda, ->(value, row, index)"
+          end
+
           Column.new(header: column[:header].to_s, accessor: column[:accessor].to_s, sortable: column[:sortable] == true,
-                     width: column[:width], align: column[:align]&.to_s)
+                     width: column[:width], align: column[:align]&.to_s, render: column[:render])
         end
       end
 
@@ -144,9 +155,20 @@ module Community
       # action payloads.
       def records = row_list.map { |row| column_defs.to_h { [ _1.accessor, value_at(row, _1.accessor) ] } }
 
-      def display(row, column)
+      # A cell: what the column's render: answers for the value, or the
+      # value as text, a number with its delimiters.
+      def display(row, column, index)
         value = value_at(row, column.accessor)
+        return rendered(column.render, value, row, index) if column.render
+
         value.is_a?(Numeric) ? number_with_delimiter(value) : value.to_s
+      end
+
+      # render: is given the value, then the row and its index when it
+      # takes them.
+      def rendered(callable, value, row, index)
+        given = [ value, row.with_indifferent_access, index ]
+        callable.call(*(callable.arity.negative? ? given : given.first(callable.arity.clamp(1, 3))))
       end
 
       def visible_count = fullscreen? ? PAGE_SIZE : max_rows

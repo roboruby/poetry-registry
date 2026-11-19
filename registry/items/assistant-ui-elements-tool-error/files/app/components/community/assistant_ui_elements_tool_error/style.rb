@@ -11,7 +11,7 @@ module Community
       element :name, "text-muted-foreground min-w-0 wrap-anywhere"
       element :target, "text-foreground/80 min-w-0 flex-1 truncate text-[13px]"
       element :attempt, "text-muted-foreground shrink-0 tabular-nums"
-      element :message, "rounded-xl px-3 py-2 font-mono text-[11px] leading-relaxed break-words text-destructive"
+      element :message, "rounded-xl px-3 py-2 font-mono text-[11px] leading-relaxed break-words text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive"
       element :actions, "flex items-center justify-end gap-2"
       element :form, "contents"
       element :skip, "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground/90 h-7 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
