@@ -70,7 +70,11 @@ export default class extends Controller {
     this.#reflect()
   }
 
-  filter() {
+  // The list is on the page twice, in the column and in the phone's
+  // sheet: what is typed in one search field is written to the other.
+  filter(event) {
+    const typed = event?.target
+    if (typed) this.queryTargets.forEach((field) => { if (field !== typed) field.value = typed.value })
     this.#reflect()
   }
 
@@ -103,7 +107,7 @@ export default class extends Controller {
   // One synchronous pass over everything the selection and the query decide.
   #reflect({ fly = false, scroll = false } = {}) {
     const selected = this.selectedValue
-    let shown = 0
+    const shown = new Set()
     let selectedShown = false
     this.itemTargets.forEach((item) => {
       const visible = this.#matches(item)
@@ -111,14 +115,15 @@ export default class extends Controller {
       item.closest("li").hidden = !visible
       item.dataset.active = String(active)
       item.setAttribute("aria-current", String(active))
-      if (visible) shown += 1
+      if (visible) shown.add(item.dataset.storeId)
       if (visible && active) {
         selectedShown = true
         if (scroll) item.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" })
       }
     })
-    if (this.hasCountTarget) this.countTarget.textContent = `${shown} ${shown === 1 ? "location" : "locations"} near you`
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = shown > 0
+    const count = `${shown.size} ${shown.size === 1 ? "location" : "locations"} near you`
+    this.countTargets.forEach((line) => { line.textContent = count })
+    this.emptyTargets.forEach((line) => { line.hidden = shown.size > 0 })
 
     this.markers.forEach(({ element }, id) => {
       element.style.display = this.#matches(this.#itemFor(id)) ? "" : "none"
