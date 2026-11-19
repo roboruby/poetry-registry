@@ -62,6 +62,8 @@ helpers = abouts.filter_map { |name, about| (helper = about.dig("meta", "compone
 partials = abouts.select { |_, about| about["type"] == "registry:block" }.keys.to_h { ["blocks/#{_1.tr("-", "_")}", _1] }
 demo_calls = /\b(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})\b(?=[\s(])/
 demo_renders = /render\(?\s*["'](#{partials.keys.map { Regexp.escape(_1) }.join("|")})["']/
+file_calls = /(?<![\w:.])(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})(?=[\s(])/
+component_classes = abouts.select { |_, about| about.dig("meta", "component") }.keys.to_h { ["Community::#{Naming.constant(_1)}::", _1] }
 builds_on = lambda do |name, seen = []|
   Array(abouts.dig(name, "registryDependencies")).select { abouts.key?(_1) }.each do |one|
     next if seen.include?(one)
@@ -168,6 +170,16 @@ items.each do |item|
   # its stylesheet restyles.
   stray = Array(listed["traits"]) - TRAITS
   fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
+
+  # An item's files call another community item's helper, name its class
+  # or render its block only when the item builds on it, so that
+  # poetry:add brings it along.
+  borrowed = item["files"].select { _1["target"].end_with?(".rb", ".erb") }.flat_map do |file|
+    file["content"].scan(file_calls).flatten.map { helpers[_1] } + file["content"].scan(demo_renders).flatten.map { partials[_1] } +
+      component_classes.select { |prefix, _| file["content"].include?(prefix) }.values
+  end.uniq - [name]
+  unnamed = borrowed - builds_on.(name)
+  fail.(name, "its files use #{unnamed.join(", ")}, which registryDependencies does not name") if unnamed.any?
 
   # A demo shows its item with what the item builds on. Where it needs
   # another community item besides (a grid shown with a list inside), the

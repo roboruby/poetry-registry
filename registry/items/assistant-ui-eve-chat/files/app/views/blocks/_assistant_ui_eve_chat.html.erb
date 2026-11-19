@@ -4,7 +4,9 @@
   with attachments, edit and the branch picker; assistant turns with
   reasoning, tool calls, text, files, the ask-question tool and the action
   bar), the follow-up chips and the composer with attach and send, or stop
-  while a run is going.
+  while a run is going. A tool call that waits on a decision, or carries
+  one, is drawn by assistant-ui-tool-fallback: its options, questions and
+  confirm step while it waits, its receipt once it is settled.
 
   Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026 AgentbaseAI
   Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -28,6 +30,7 @@
   branch_url = "/eve/messages/branch"           # POST message_id, direction (previous | next)
   suggestion_url = "/eve/messages"              # POST prompt
   answer_url = "/eve/tool_calls/answer"         # POST tool_call_id, answer
+  approval_url = "/eve/tool_calls/approval"     # POST approval[tool_call_id], approval[id] and the decision
   attachment_remove_url = "/eve/attachments"    # DELETE attachment_id
 
   coast = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800"
@@ -52,6 +55,10 @@
       { id: "m1t2", type: "tool-call", tool_name: "get_forecast", status: "complete",
         args: { city: "Lisbon", days: 2 },
         result: { saturday: "Sunny, 24°C", sunday: "Cloud, 21°C, showers after 4pm" } },
+      { id: "m1t3", type: "tool-call", tool_call_id: "call_m1t3", tool_name: "save_itinerary", status: "complete",
+        args: { title: "Lisbon weekend", days: 2 }, result: { saved: true },
+        approval: { id: "ap_m1t3", prompt: "Save this itinerary to your trips?", approved: true, option_id: "once",
+                    options: [{ id: "once", kind: "allow-once" }, { id: "deny", kind: "reject-once" }] } },
       { id: "m1x", type: "text", status: "complete",
         text: "That view is from the **Miradouro da Senhora do Monte**, the highest viewpoint in Graça.\n\n**Saturday**\n- Sunrise at the viewpoint, then ride tram `28` down through Alfama\n- Lunch at a tasca near the cathedral\n- Evening at Time Out Market\n\n**Sunday**\n- Belém in the morning, before the showers\n- MAAT and the river walk if the rain holds off" },
       { id: "m1f", type: "file", name: "lisbon-weekend.txt", content_type: "text/plain", status: "complete",
@@ -72,6 +79,10 @@
           text: "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops." },
         { id: "m2x", type: "text", status: "complete",
           text: "For this plan, **Alfama** puts you a ten minute walk from the viewpoint and the tram stop, and **Baixa** is the easier base for Belém on Sunday." },
+        { id: "m2b", type: "tool-call", tool_call_id: "call_m2b", tool_name: "hold_room", status: "requires-action",
+          args: { hotel: "Memmo Alfama", nights: 2 },
+          approval: { id: "ap_m2b", prompt: "Hold a room at Memmo Alfama for Friday and Saturday night?",
+                      options: [{ id: "once", kind: "allow-once" }, { id: "always", kind: "allow-always" }, { id: "deny", kind: "reject-once" }] } },
         { id: "m2q", type: "tool-call", tool_name: "ask_question", status: "requires-action",
           args: { question: "Do you prefer quiet evenings or being close to the nightlife?",
                   options: [{ label: "Quiet evenings", description: "Alfama's upper lanes, early mornings" },
@@ -247,6 +258,10 @@
   # One tool call (tool-fallback.aui, the parts this screen shows): status
   # icon, "Used tool: name", then its arguments and result when opened.
   render_tool = lambda do |part|
+    # A call that waits on a decision, or carries one, is the tool
+    # fallback's to draw.
+    next assistant_ui_tool_fallback(part: part, approval_url: approval_url) if part[:approval].present?
+
     status = part[:status].presence || "complete"
     poetry_collapsible(key: "#{chat_id}-tool-#{part[:id]}", open: status == "requires-action", class: "group/tool w-full",
                        content_class: "#{panel_class} relative text-sm",

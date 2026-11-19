@@ -98,7 +98,10 @@ poetryui.com serves them from this repository's build output.
   entry when poetry-ui ships it, and names its gem under `dependencies`
   otherwise. It works out the JavaScript level the same way: `island`
   for a client island's module, `stimulus` for a controller, else `none`.
-  Neither is written by hand.
+  Neither is written by hand. A community item the files use is: it goes
+  under `registryDependencies:` in item.yml, and the check refuses a file
+  that calls another item's helper, names its class or renders its block
+  without it, since `poetry:add` would not bring that item along.
 - The build states each item's version in `meta.version`: a digest of
   everything the item carries, so it changes when the item does and at no
   other time. `poetry:add` records it in the host's
