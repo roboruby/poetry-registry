@@ -55,6 +55,23 @@ shipped = shipped.split.to_set
 items = Dir[File.join(OUT, "*.json")].sort.map { |path| JSON.parse(File.read(path)) }
 abort "no items in public/r - run script/build_registry first" if items.empty?
 
+# Whose pieces a demo uses: every component's helper and every block's
+# partial, and what an item builds on, directly or through another item.
+abouts = Dir[File.join(OUT, "about", "*.json")].to_h { |path| JSON.parse(File.read(path)).then { [_1["name"], _1] } }
+helpers = abouts.filter_map { |name, about| (helper = about.dig("meta", "component", "helper")) && [helper, name] }.to_h
+partials = abouts.select { |_, about| about["type"] == "registry:block" }.keys.to_h { ["blocks/#{_1.tr("-", "_")}", _1] }
+demo_calls = /\b(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})\b(?=[\s(])/
+demo_renders = /render\(?\s*["'](#{partials.keys.map { Regexp.escape(_1) }.join("|")})["']/
+builds_on = lambda do |name, seen = []|
+  Array(abouts.dig(name, "registryDependencies")).select { abouts.key?(_1) }.each do |one|
+    next if seen.include?(one)
+
+    seen << one
+    builds_on.(one, seen)
+  end
+  seen
+end
+
 items.each do |item|
   name = item["name"]
   fail.(name, "the name is not kebab") unless name.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/)
@@ -151,6 +168,25 @@ items.each do |item|
   # its stylesheet restyles.
   stray = Array(listed["traits"]) - TRAITS
   fail.(name, "traits #{stray.join(", ")} are not on the list (#{TRAITS.join(", ")})") if stray.any?
+
+  # A demo shows its item with what the item builds on. Where it needs
+  # another community item besides (a grid shown with a list inside), the
+  # item names it under demoDependencies: the proof of the saved demo
+  # follows it, and a site can say what the example needs.
+  uses = Array(listed["demoDependencies"])
+  below = builds_on.(name)
+  missing = uses.reject { abouts.key?(_1) }
+  fail.(name, "demoDependencies names #{missing.join(", ")}, which the registry does not hold") if missing.any?
+  fail.(name, "demoDependencies repeats what the item builds on (#{(uses & below).join(", ")})") if (uses & below).any?
+  demo = File.join(ROOT, "registry/items", name, "demo.html.erb")
+  if File.file?(demo)
+    source = File.read(demo)
+    used = (source.scan(demo_calls).flatten.map { helpers[_1] } + source.scan(demo_renders).flatten.map { partials[_1] }).uniq - [name]
+    outside = used - below - uses
+    fail.(name, "its demo uses #{outside.join(", ")}, which the item does not build on; name it under demoDependencies in item.yml") if outside.any?
+    idle = (uses & abouts.keys) - used
+    fail.(name, "demoDependencies names #{idle.join(", ")}, which its demo does not use") if idle.any?
+  end
   fail.(name, "no JavaScript level is stated (script/build_registry)") unless %w[none stimulus island].include?(listed["javascript"])
   target = listed["restyles"]
   if item["type"] == "registry:style"

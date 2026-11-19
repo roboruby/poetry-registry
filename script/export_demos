@@ -193,7 +193,7 @@ items = names.to_h { [_1, JSON.parse(File.read(about.(_1)))] }
 # What a demo is proven against: the item as built, its demo and its
 # item.yml as the pilot host reads them, the host's copy of each of its
 # files and of its stylesheet, which is what renders, and the same of
-# every community item it builds on.
+# every community item it builds on or its demo uses besides.
 keys = {}
 key = lambda do |name|
   next keys[name] if keys.key?(name)
@@ -204,7 +204,8 @@ key = lambda do |name|
            File.join(Pilot::ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
            *item.fetch("files", []).map { File.join(Pilot::ROOT, _1["target"]) }]
   parts = files.map { File.file?(_1) ? Digest::SHA256.file(_1).hexdigest : "" }
-  parts += Array(item["registryDependencies"]).select { File.file?(about.(_1)) }.sort.map { key.(_1) }
+  needs = Array(item["registryDependencies"]) + Array(item.dig("meta", "demoDependencies"))
+  parts += needs.uniq.select { File.file?(about.(_1)) }.sort.map { key.(_1) }
   keys[name] = Digest::SHA256.hexdigest(parts.join(" "))[0, 16]
 end
 # The Poetry the pilot host runs: its checkout's commit, marked when the

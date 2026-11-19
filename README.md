@@ -20,6 +20,12 @@ poetryui.com serves them from this repository's build output.
 - `registry/items/<name>/demo.html.erb`: the ERB that shows the item,
   rendered by the pilot host on `/` beside the others and alone on
   `/items/<name>`. The index carries its source as the item's example.
+  A demo shows its item with what the item builds on. Where it needs
+  another community item besides (a grid shown with a list inside),
+  item.yml names it under `demoDependencies:`: the build records it for
+  a site to show beside the example, the saved demo is proven again when
+  it changes, and the check holds every demo to what its item builds on
+  or names.
 - `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
   renders it, written by `script/screenshot_registry` and copied into the
   build output. Take it again when the item or its demo changes. It shows
