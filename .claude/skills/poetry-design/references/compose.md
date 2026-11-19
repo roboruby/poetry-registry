@@ -76,7 +76,8 @@ directly for a quick route or a lone component.
   design for the others.
 - A data-heavy screen (an overview, a dashboard, a log) is judged on how
   much it shows at once. Give the headline numbers one bordered band of
-  Stats, each with its change (`delta:`, `trend:`); put records that
+  Stats, each with its change (`delta:`, `trend:`) and the shape of
+  its trend (a Sparkline in the Stat's media slot); put records that
   share fields in a Table with real columns (owner, status, progress,
   due), not a card or a sentence per record; and name who did what with
   an Avatar. The dashboard block (`bin/rails g poetry:block dashboard`)
@@ -95,7 +96,9 @@ directly for a quick route or a lone component.
 
 ## Iterate against the render
 
-Screenshot or render what you built and look at it before calling it done
-- then run the audit pass (`references/audit.md`). The linters read both
+Look at what you built before calling it done: the MCP `screenshot` tool (or
+`bin/rails poetry:screenshot[/orders]`) takes a picture of a page of the
+running app, and a taller `height` shows further down. A render that
+passes `check` can still read badly - then run the audit pass (`references/audit.md`). The linters read both
 ERB source and rendered HTML; what they can't see, the critique checklist
 covers.

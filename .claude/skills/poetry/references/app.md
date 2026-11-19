@@ -2951,7 +2951,7 @@ Class: Community::CultUiRollingNumber::Component - BEM block `community-cult_ui_
 - PART `cult-ui-rolling-number` - The number; the roll runs in the aria-hidden display
 - PART `cult-ui-rolling-number-reader` - The number for screen readers, visually hidden
 - PART `cult-ui-rolling-number-display` - The visible digits, rolled by the controller and set to the server's text when they land
-- WIRING root: `community--cult-ui-rolling-number` registers; values value, mass, stiffness, damping, precision, format (if), locale
+- WIRING root: `community--cult-ui-rolling-number` registers; values value, mass, stiffness, damping, precision, format (if), locale; actions command on command
 - WIRING reader: `community--cult-ui-rolling-number` targets reader
 - WIRING display: `community--cult-ui-rolling-number` targets display
 - RULE: value: is the real number, rendered by the server. Change it with a Turbo morph (turbo_stream.replace with method: :morph, or a morphing refresh) and it rolls there; a plain replace starts a new number.
@@ -8807,12 +8807,17 @@ Class: Community::MagicuiAnimatedCircularProgressBar::Component - BEM block `com
 - `track_class:` (string) - Classes merged onto the faint arc for the rest of the range (caller classes win).
 - `value:` (float) - required - The current value, within min:..max:.
 - PART `magicui-animated-circular-progress-bar` - The progressbar root, a square the gauge fills
-- PART `magicui-animated-circular-progress-bar-track` - The faint arc for the rest of the range; rendered while the value is 90 percent or less
+- PART `magicui-animated-circular-progress-bar-track` - The faint arc for the rest of the range; shown while the value is 90 percent or less
 - PART `magicui-animated-circular-progress-bar-indicator` - The filled arc for the value, clockwise from twelve o'clock
 - PART `magicui-animated-circular-progress-bar-value` - The whole-number percentage in the middle | states: data-current-value (always - the percentage shown)
+- WIRING root: `community--magicui-animated-circular-progress-bar` registers; values value, min, max; actions command on command
+- WIRING track: `community--magicui-animated-circular-progress-bar` targets track
+- WIRING indicator: `community--magicui-animated-circular-progress-bar` targets indicator
+- WIRING value: `community--magicui-animated-circular-progress-bar` targets number
 - RULE: value: is measured within min:..max: (0 to 100 by default) and shows as a whole percentage; the server draws the arcs.
 - RULE: label: names the progressbar for screen readers. Recolor the arcs with a stroke-* token through indicator_class: and track_class:, never a raw color.
 - RULE: Update the value through a Turbo morph to let the arcs glide; a replaced element shows the new value at once.
+- RULE: On the client, a button with commandfor: the gauge's id and command: "--increment", "--decrement" or "--cycle" moves it by the button's value; a host's own script writes the controller's value.
 
 ## community_magicui_animated_gradient_text (`magicui_animated_gradient_text`)
 
@@ -8881,11 +8886,11 @@ Class: Community::MagicuiAnimatedThemeToggler::Component - BEM block `community-
 ## community_magicui_aurora_text (`magicui_aurora_text`)
 
 Class: Community::MagicuiAuroraText::Component - BEM block `community-magicui_aurora_text`.
-- `colors:` () - default ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"] - CSS colors of the gradient, in order; the first repeats at the end.
+- `colors:` () - default ["#FF0080", "#7928CA", "#0070F3", "#38bdf8"] - CSS colors of the gradient, in order; the first repeats at the end.
 - `speed:` (float) - default 1.0 - Animation speed multiplier.
 - PART `magicui-aurora-text` - The inline-block root
 - PART `magicui-aurora-text-fill` - The painted, animated gradient copy
-- RULE: Inline decoration for a few words: colors: takes any CSS colors, speed: scales the drift (2 is twice as fast).
+- RULE: Inline decoration for a few words: colors: takes any CSS colors (the original's pink to sky by default; pass var(--chart-1) and its like to follow the theme), speed: scales the drift (2 is twice as fast).
 - RULE: The text is the block content; keep it short, the effect is the emphasis.
 
 ## community_magicui_avatar_circles (`magicui_avatar_circles`)
@@ -10414,7 +10419,7 @@ Class: Community::ManifestStatusBadge::Component - BEM block `community-manifest
 
 Class: Community::ManifestTable::Component - BEM block `community-manifest_table`.
 - `actions:` () - default [] - The action buttons to show: any of copy, download, share.
-- `columns:` () - The columns: { header:, accessor:, sortable:, width:, align: (left, center, right) }.
+- `columns:` () - The columns: { header:, accessor:, sortable:, width:, align: (left, center, right), render: (a lambda that answers the cell) }.
 - `compact:` (boolean) - default false - Shorter rows.
 - `display_mode:` (symbol) - one of inline|pip|fullscreen, default "inline" - inline (the card; pip renders the same) or fullscreen (filters, sort, pages).
 - `empty_message:` (string) - default "No data available" - Shown when there are no rows.
@@ -10442,6 +10447,7 @@ Class: Community::ManifestTable::Component - BEM block `community-manifest_table
 - WIRING act: `community--manifest-table` actions act on click
 - WIRING page: `community--manifest-table` actions turn on click
 - RULE: columns: is a list of { header:, accessor:, sortable:, width:, align: } (accessor may be a dot path); rows: a list of hashes. With neither, the demo people show.
+- RULE: A column's render: is a lambda that answers the cell for a value, ->(value, row, index); sorting, filters and the action payloads still read the value. Below sm a row is one button, so answer text, badges and icons, never a link or a button.
 - RULE: actions: names the buttons, from copy (selectable: :single), download and share (selectable: :multi); each dispatches community--manifest-table:<action> with { rows }.
 - RULE: refreshable: true enables Refresh (community--manifest-table:refresh); the inline expand button dispatches community--manifest-table:expand. The host switches display_mode.
 
@@ -10560,7 +10566,7 @@ Class: Community::MapcnChoropleth::Component - BEM block `community-mapcn_chorop
 
 Class: Community::MapcnHeatmap::Component - BEM block `community-mapcn_heatmap`.
 - `center:` () - default [-113, 43] - [longitude, latitude] the globe opens on.
-- `colors:` () - default ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"] - Five CSS colours from low to high density; the theme's chart ramp by default.
+- `colors:` () - default ["#fff7bc", "#fee391", "#fec44f", "#fe9929", "#d7301f"] - Five CSS colours from low to high density; the original's yellow to red by default.
 - `data:` () - default "https://maplibre.org/maplibre-gl-js/docs/assets/earthquakes.geojson" - A GeoJSON URL, or a GeoJSON hash of points.
 - `map:` () - default {} - Further mapcn_map options (theme:, styles:, options:, ...).
 - `pitch:` (float) - default 24.0 - Tilt in degrees.
@@ -10574,7 +10580,7 @@ Class: Community::MapcnHeatmap::Component - BEM block `community-mapcn_heatmap`.
 - WIRING root: `community--mapcn-heatmap` registers; values data, colors, property, max
 - RULE: The heatmap fills its box: give the root a height (class: "h-[480px]").
 - RULE: data: is a GeoJSON URL or a GeoJSON hash of points; weight_property: names the numeric property ("mag" by default) that weights the heat and sizes the circles, from 0 to weight_max:.
-- RULE: colors: takes five CSS colours from low to high; theme chart tokens by default.
+- RULE: colors: takes five CSS colours from low to high: the original's yellow to red by default, var(--chart-1) to var(--chart-5) to follow the theme.
 
 ## community_mapcn_map (`mapcn_map`)
 
@@ -10968,11 +10974,14 @@ Class: Community::MotionPrimitivesTextEffect::Component - BEM block `community-m
 - `speed_segment:` (float) - default 1.0 - Divides each piece's 0.3 s; higher moves each piece faster.
 - `tag:` (symbol) - one of article|div|h1|h2|h3|h4|h5|h6|li|p|section|span, default "p" - The element: article, div, h1 to h6, li, p, section or span.
 - `text:` (string) - required - The text to animate, a plain string.
-- PART `motion-primitives-text-effect` - The text element; class: and other attributes land here | vars: --motion-primitives-text-effect-y (the pieces' starting vertical offset); --motion-primitives-text-effect-scale (the pieces' starting scale); --motion-primitives-text-effect-blur (the pieces' starting blur); --motion-primitives-text-effect-duration (how long each piece takes)
-- PART `motion-primitives-text-effect-segment` - One animated piece: a line, a word, a space or a character | vars: --motion-primitives-text-effect-at (when this piece starts)
+- `trigger:` (boolean) - default true - Whether the text shows; false renders it hidden, and a later change plays the way out or in.
+- PART `motion-primitives-text-effect` - The text element; class: and other attributes land here | states: data-state=shown|leaving|hidden (always) | vars: --motion-primitives-text-effect-y (the pieces' starting vertical offset); --motion-primitives-text-effect-scale (the pieces' starting scale); --motion-primitives-text-effect-blur (the pieces' starting blur); --motion-primitives-text-effect-duration (how long each piece takes)
+- PART `motion-primitives-text-effect-segment` - One animated piece: a line, a word, a space or a character | vars: --motion-primitives-text-effect-at (when this piece starts); --motion-primitives-text-effect-out (when this piece leaves)
 - PART `motion-primitives-text-effect-wrapper` - A word (per: :char) or segment_wrapper_class span around a segment
+- WIRING root: `community--motion-primitives-text-effect` registers; values shown; actions command on command
 - RULE: An entrance for text already on the page: the finished text renders on the server and reads the same without motion.
 - RULE: Split by line only for text: with newlines in it; each line becomes one block.
+- RULE: trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and command: "--toggle", "--show" or "--hide", plays the way out and the entrance.
 
 ## community_motion_primitives_text_loop (`motion_primitives_text_loop`)
 
@@ -11985,6 +11994,7 @@ Class: Community::ToolUiCodeDiff::Component - BEM block `community-tool_ui_code_
 - PART `tool-ui-code-diff-header` - The language, file name, line counts and copy button
 - PART `tool-ui-code-diff-content` - The scrolling diff; clipped to 200px while collapsed | states: data-collapsed (on the root while a long diff is clipped)
 - PART `tool-ui-code-diff-line` - One row of the diff (change: a split row with a side added or removed) | states: data-type=context|add|del|change|gap (always)
+- PART `tool-ui-code-diff-word` - A stretch of a changed line that differs from the line it pairs with
 - PART `tool-ui-code-diff-toggle` - Show full diff / Collapse
 - WIRING root: `poetry--core--clipboard-text` registers; values text, message | `community--tool-ui-code-diff` (if collapsible?) registers; values expanded
 - WIRING copy_button: `poetry--core--clipboard-text` actions copy on click
