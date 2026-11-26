@@ -101,6 +101,10 @@ items.each do |item|
     fail.(name, "#{label} needs #{missing.join(", ")}") if missing.any?
     fail.(name, "#{label}: license #{origin["license"]} is not on the allowlist") unless LICENSES.include?(origin["license"])
     fail.(name, "#{label}: the repository is not a URL") unless origin["repository"].to_s.start_with?("https://")
+    # The upstream version the port was made from, for script/upstream_drift.
+    unless origin["sha256"].to_s.match?(/\A\h{64}\z/) || origin["sha256"] == "unknown"
+      fail.(name, "#{label} needs sha256: the upstream item's digest (script/upstream_drift --pin #{name}), or unknown")
+    end
   end
 
   item.fetch("files", []).each do |file|

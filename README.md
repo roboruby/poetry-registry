@@ -151,6 +151,12 @@ poetryui.com serves them from this repository's build output.
   hold the origin's registry. Brand marks and product names stay as the
   origin has them. A block re-served from another registry credits both.
 - A maintainer's merge is the license confirmation.
+- A port pins the upstream version it was made from: `sha256:` in its
+  origin is the SHA-256 of the origin's item JSON with every object's
+  keys sorted. `script/upstream_drift` compares it with what the url
+  serves now. The pin stays out of the item's version, so pinning again
+  changes nothing an app installs. `unknown` is allowed only where no copy
+  of the version ported survives and the url cannot be read.
 - `traits:` in item.yml says what the item looks like whatever theme the
   app wears, in words from one list: `animated`, `3d`, `gradient`,
   `glass`, `device-frame`, `illustration`, `pixel`, `own-colors`. Most
@@ -193,6 +199,13 @@ script/export_demos                   # each demo saved as a static page, then f
                                       # a height that never settles, or a scheme that is not followed.
                                       # Only what changed since the last run; a name does that demo
                                       # again, --all every demo, --jobs N that many at a time
+script/upstream_drift                 # each port's origin fetched again and compared with its pin:
+                                      # moved (sorted into metadata only, imports or whitespace
+                                      # only, or code, with the files' diff when the pinned
+                                      # version is kept in tmp/upstream), gone, unreachable or
+                                      # unpinned; writes tmp/upstream/REPORT.md and never fails.
+                                      # --pin pins where none is; --accept <names> pins again once
+                                      # a change is carried into the port or judged not to matter
 script/check_registry --install       # the rules and the names, then install all into a scratch
                                       # host, poetry:check there, and render every item; fails too
                                       # when the pilot host's copies of Poetry's styles are not

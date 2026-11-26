@@ -1,0 +1,200 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Which ports' originals have changed since they were ported. A port's
+# item.yml pins the upstream item it was made from with sha256: (under
+# source:, or each entry of sources:), the SHA-256 of the item's JSON with
+# every object's keys sorted, so the same content digests the same however
+# a registry orders it. This fetches each origin's url again, digests it,
+# and reports:
+#
+#   moved        the upstream item is not the pinned one. Where the pinned
+#                version's JSON is on hand (tmp/upstream/<name>/<sha>.json,
+#                kept from earlier runs or put there by hand) the change is
+#                sorted - metadata only, imports or whitespace only, or code
+#                - and the files' diff is written beside it
+#   gone         the url answers 404 or 410
+#   unreachable  any other failure: another status, a timeout, not JSON
+#   unpinned     the origin has no sha256: yet, or "unknown" (no snapshot of
+#                the version ported survives and the url could not be read)
+#
+# Every JSON fetched is kept in tmp/upstream/<name>/<sha>.json, so a later
+# run can sort what moved after it. The report is also written to
+# tmp/upstream/REPORT.md. It reports; it never fails on drift.
+#
+#   script/upstream_drift [names...] [--jobs N]
+#   script/upstream_drift --pin [names...]     # pins the current upstream where none is pinned
+#   script/upstream_drift --accept names...    # pins the current upstream again, once its change
+#                                              # is carried into the port or judged not to matter
+require "digest"
+require "fileutils"
+require "json"
+require "net/http"
+require "open3"
+require "tmpdir"
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+CACHE = File.join(ROOT, "tmp/upstream")
+AGENT = "poetry-ports upstream check"
+
+pin = ARGV.delete("--pin")
+accept = ARGV.delete("--accept")
+jobs = (index = ARGV.index("--jobs")) ? Integer(ARGV.slice!(index, 2).last) : 8
+names = ARGV
+abort "usage: script/upstream_drift [--pin | --accept] [names...] [--jobs N]" if names.any? { _1.start_with?("-") }
+abort "--accept names the ports it pins again" if accept && names.empty?
+
+def canonical(value)
+  case value
+  when Hash then value.map { |key, element| [ key.to_s, canonical(element) ] }.sort_by(&:first).to_h
+  when Array then value.map { |element| canonical(element) }
+  else value
+  end
+end
+
+def digest(value) = Digest::SHA256.hexdigest(JSON.generate(canonical(value)))
+
+# The upstream JSON at url, following up to three redirects.
+def fetch(url, hops = 3)
+  uri = URI(url)
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 15, read_timeout: 30) do |http|
+    http.get(uri.request_uri, "User-Agent" => AGENT, "Accept" => "application/json")
+  end
+  if response.is_a?(Net::HTTPRedirection) && hops.positive? && response["location"]
+    return fetch(URI.join(url, response["location"]).to_s, hops - 1)
+  end
+  return [ :gone, "HTTP #{response.code}" ] if %w[404 410].include?(response.code)
+  return [ :unreachable, "HTTP #{response.code}" ] unless response.is_a?(Net::HTTPSuccess)
+
+  [ :ok, JSON.parse(response.body) ]
+rescue JSON::ParserError
+  [ :unreachable, "not JSON" ]
+rescue StandardError => error
+  [ :unreachable, "#{error.class}: #{error.message[0, 80]}" ]
+end
+
+# The files an item carries, path => content.
+def contents(json) = Array(json["files"]).to_h { [ _1["path"] || _1["target"], _1["content"].to_s ] }
+
+# The code with imports, directives and spacing set aside.
+def bare(text) = text.lines.reject { _1.match?(/\A\s*(import\s|["']use (client|server)["'])/) }.join.gsub(/\s+/, " ").strip
+
+def sort_change(old, new)
+  before, after = contents(old), contents(new)
+  return "metadata only" if before == after
+  return "imports or whitespace only" if before.keys.sort == after.keys.sort && before.all? { |path, text| bare(text) == bare(after[path]) }
+
+  "code"
+end
+
+# A unified diff of the two versions' files.
+def file_diff(old, new)
+  Dir.mktmpdir do |dir|
+    { "pinned" => old, "upstream" => new }.each do |side, json|
+      contents(json).each do |path, text|
+        target = File.join(dir, side, path.to_s.delete_prefix("/"))
+        FileUtils.mkdir_p(File.dirname(target))
+        File.write(target, text)
+      end
+      FileUtils.mkdir_p(File.join(dir, side))
+    end
+    out, = Open3.capture2("git", "diff", "--no-index", "--no-color", "pinned", "upstream", chdir: dir)
+    out
+  end
+end
+
+# Writes sha256: under the origin whose url: line this is, replacing one there.
+def write_pin(path, url, sha)
+  lines = File.readlines(path)
+  at = lines.index { _1.match?(/\A\s*(- )?url: ["']?#{Regexp.escape(url)}["']?\s*\z/) } or abort "#{path}: no url: line for #{url}"
+  indent = lines[at][/\A\s*(- )?/].gsub("-", " ")
+  following = lines[at + 1]
+  if following&.match?(/\A#{indent}sha256:/)
+    lines[at + 1] = "#{indent}sha256: #{sha}\n"
+  else
+    lines.insert(at + 1, "#{indent}sha256: #{sha}\n")
+  end
+  File.write(path, lines.join)
+end
+
+items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.filter_map do |path|
+  item = YAML.safe_load_file(path)
+  next if names.any? && !names.include?(item["name"])
+
+  origins = item["sources"] || [ item["source"] ].compact
+  origins.empty? ? nil : [ item["name"], path, origins ]
+end
+missing = names - items.map(&:first)
+abort "no port named #{missing.join(", ")}" if missing.any?
+
+work = Queue.new
+items.each { |name, path, origins| origins.each { work << [ name, path, _1 ] } }
+results = []
+lock = Mutex.new
+Array.new(jobs) do
+  Thread.new do
+    while (job = (work.pop(true) rescue nil))
+      name, path, origin = job
+      status, body = fetch(origin["url"])
+      pinned = origin["sha256"].to_s.match?(/\A\h{64}\z/) ? origin["sha256"] : nil
+      result = { name: name, path: path, url: origin["url"], pinned: pinned, status: status }
+      if status == :ok
+        sha = digest(body)
+        result[:sha] = sha
+        FileUtils.mkdir_p(File.join(CACHE, name))
+        File.write(File.join(CACHE, name, "#{sha}.json"), JSON.pretty_generate(body))
+        old_path = pinned && File.join(CACHE, name, "#{pinned}.json")
+        if pinned && pinned != sha
+          result[:status] = :moved
+          if File.file?(old_path)
+            old = JSON.parse(File.read(old_path))
+            result[:change] = sort_change(old, body)
+            diff = File.join(CACHE, name, "#{pinned[0, 12]}..#{sha[0, 12]}.diff")
+            File.write(diff, file_diff(old, body))
+            result[:diff] = diff.delete_prefix("#{ROOT}/")
+            result[:lines] = File.readlines(diff).count { _1.match?(/\A[+-](?![+-])/) }
+          else
+            result[:change] = "no copy of the pinned version to compare"
+          end
+        elsif pinned.nil?
+          result[:status] = :unpinned
+        end
+      else
+        result[:detail] = pinned ? body : "#{body}; unpinned"
+      end
+      lock.synchronize { results << result }
+    end
+  end
+end.each(&:join)
+
+if pin || accept
+  results.select { _1[:sha] && (accept ? _1[:pinned] != _1[:sha] : _1[:pinned].nil?) }.each do |result|
+    write_pin(result[:path], result[:url], result[:sha])
+    puts "pinned #{result[:name]} at #{result[:sha][0, 12]}"
+  end
+end
+
+groups = results.group_by { _1[:status] }
+lines = [ "# Upstream drift", "", "#{results.size} origins of #{items.size} ports: " +
+          %i[ok moved unpinned gone unreachable].map { "#{groups.fetch(_1, []).size} #{_1 == :ok ? "current" : _1}" }.join(", "), "" ]
+{ moved: "Moved", unpinned: "Unpinned", gone: "Gone", unreachable: "Unreachable" }.each do |status, heading|
+  list = groups.fetch(status, []).sort_by { _1[:name] }
+  next if list.empty?
+
+  lines << "## #{heading}" << ""
+  list.each do |result|
+    detail = case status
+    when :moved then "#{result[:change]}#{result[:lines] ? ", #{result[:lines]} lines" : ""}#{result[:diff] ? " (#{result[:diff]})" : ""}"
+    when :unpinned then "upstream #{result[:sha][0, 12]}"
+    else result[:detail]
+    end
+    lines << "- #{result[:name]}: #{detail}"
+  end
+  lines << ""
+end
+FileUtils.mkdir_p(CACHE)
+File.write(File.join(CACHE, "REPORT.md"), lines.join("\n"))
+puts lines.first(3).last
+groups.fetch(:moved, []).group_by { _1[:change] }.each { |change, list| puts "  moved, #{change}: #{list.size}" }
+puts "report: tmp/upstream/REPORT.md"

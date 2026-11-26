@@ -66,9 +66,15 @@ end
 # The item's version: a digest of everything it carries, so it changes
 # when the item does and at no other time. poetry:add records it in the
 # host's manifest beside a digest of each file. It cannot be the commit:
-# the build output is committed, and a commit cannot name itself.
+# the build output is committed, and a commit cannot name itself. An
+# origin's sha256 (the upstream version the port was made from) is left
+# out: pinning it again changes nothing an app installs.
 def version(item)
-  Digest::SHA256.hexdigest(JSON.generate(item))[0, 12]
+  meta = item["meta"]
+  unpinned = meta.merge(
+    {"source" => meta["source"]&.except("sha256"), "sources" => meta["sources"]&.map { _1.except("sha256") }}.compact
+  )
+  Digest::SHA256.hexdigest(JSON.generate(item.merge("meta" => unpinned)))[0, 12]
 end
 
 # What the pilot host knows, read once. "components": what Poetry's
