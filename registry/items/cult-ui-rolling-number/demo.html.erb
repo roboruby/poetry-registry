@@ -1,24 +1,37 @@
 <%# Each card's button moves its number, as the original's demo does: a
     button's command names the number it moves (commandfor: its id) and
-    its value is the step. %>
+    its value is the step. The first card's sliders name the number and a
+    spring setting, and the output beside each label shows the setting;
+    min: disables Decrease before the number would fall below 200. %>
 <% plus = lambda do |number, step|
      poetry_button(variant: :ghost, size: :icon, type: "button", command: "--increment", commandfor: number, value: step,
                    label: "Add #{step}", class: "ms-auto rounded-full border") { poetry_icon(name: :plus) }
    end %>
+<% spring = { mass: [ 1, 0.1, 5, 0.1 ], stiffness: [ 100, 1, 200, 1 ], damping: [ 40, 1, 50, 1 ] } %>
 <div class="mx-auto flex w-full max-w-xl flex-col gap-2 py-6">
   <%= poetry_card(title_tag: :h2) do |card| %>
     <% card.with_title { "Custom spring properties" } %>
-    <% card.with_description { "Mass 1, stiffness 100, damping 40" } %>
-    <div class="flex flex-wrap items-center gap-4">
-      <div class="min-w-36 text-6xl font-bold">
-        <%= cult_ui_rolling_number(value: 1000, mass: 1, stiffness: 100, damping: 40, id: "rolling-number-spring") %>
+    <div class="flex flex-col items-center gap-8 sm:flex-row">
+      <div class="me-auto min-w-36 text-6xl font-bold">
+        <%= cult_ui_rolling_number(value: 1000, mass: 1, stiffness: 100, damping: 40, min: 200, id: "rolling-number-spring") %>
       </div>
-      <div class="ms-auto flex flex-col gap-2">
+      <div class="flex flex-col gap-3">
         <%= poetry_button(type: "button", command: "--increment", commandfor: "rolling-number-spring", value: 500, class: "rounded-full") do %>
           <%= poetry_icon(name: :plus) %> Increase
         <% end %>
         <%= poetry_button(type: "button", command: "--decrement", commandfor: "rolling-number-spring", value: 300, class: "rounded-full") do %>
           <%= poetry_icon(name: :minus) %> Decrease
+        <% end %>
+      </div>
+      <div class="flex w-full flex-col gap-4">
+        <% spring.each do |setting, (value, min, max, step)| %>
+          <div class="flex flex-col gap-2">
+            <span id="rolling-number-<%= setting %>-label" class="text-sm"><%= setting.to_s.capitalize %>: <output data-cult-ui-rolling-number-for="rolling-number-spring" data-cult-ui-rolling-number-spring="<%= setting %>"><%= value %></output></span>
+            <%= poetry_slider(name: setting.to_s, value: value, min: min, max: max, step: step,
+                              labelled_by: "rolling-number-#{setting}-label",
+                              "data-cult-ui-rolling-number-for": "rolling-number-spring",
+                              "data-cult-ui-rolling-number-spring": setting.to_s) %>
+          </div>
         <% end %>
       </div>
     </div>

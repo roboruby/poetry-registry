@@ -7,7 +7,9 @@ module Community
     # a script setting its value attribute) changes it, the digits spring
     # from the figure they show to the new one with the given mass,
     # stiffness and damping, and a change mid-roll carries on from where
-    # they are. Screen readers get the number, never the roll.
+    # they are. Screen readers get the number, never the roll. Controls that
+    # name the number's id tune its spring as they move, and min: and max:
+    # disable the command buttons that would take it past them.
     #
     # Adapted from cult-ui's rolling-number (MIT, Copyright (c) 2023
     # Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The React
@@ -31,7 +33,11 @@ module Community
         "value: is the real number, rendered by the server. Change it with a Turbo morph (turbo_stream.replace " \
         "with method: :morph, or a morphing refresh) and it rolls there; a plain replace starts a new number.",
         "format: takes Intl.NumberFormat options (style decimal, currency or percent; currency; " \
-        "minimumFractionDigits; maximumFractionDigits), and the server formats the same number the browser rolls to."
+        "minimumFractionDigits; maximumFractionDigits), and the server formats the same number the browser rolls to.",
+        "Give the number an id: to tune it from the page: a range input or poetry_slider with " \
+        "data-cult-ui-rolling-number-for: the id and data-cult-ui-rolling-number-spring: mass, stiffness or damping " \
+        "sets that spring setting, and an <output> with the same two attributes shows it.",
+        "min: and max: bound the number for command buttons: one whose step would pass a bound is disabled."
       ].freeze
 
       use_stimulus do
@@ -45,6 +51,8 @@ module Community
             value :precision
             value :format, from: :format_json, if: -> { number_format.present? }
             value :locale, from: :locale_string
+            value :min, if: -> { !min.nil? }
+            value :max, if: -> { !max.nil? }
             action :command, on: :command
           end
         end
@@ -65,6 +73,8 @@ module Community
              doc: "Intl.NumberFormat options, camelCase keys: style (decimal, currency, percent), currency, " \
                   "minimumFractionDigits, maximumFractionDigits."
       option :locale, :string, doc: "The locale the number is formatted for; the request's when blank."
+      option :min, :float, doc: "The lowest number a command button may take it to; one whose step would go lower is disabled."
+      option :max, :float, doc: "The highest number a command button may take it to; one whose step would go higher is disabled."
 
       part "cult-ui-rolling-number", "The number; the roll runs in the aria-hidden display"
       part "cult-ui-rolling-number-reader", "The number for screen readers, visually hidden"
@@ -78,6 +88,7 @@ module Community
         raise ArgumentError, "format: a currency style needs currency:" if number_style == "currency" && format_options["currency"].blank?
         raise ArgumentError, "precision: runs from 0 to 20" unless (0..20).cover?(precision)
         raise ArgumentError, "mass: and stiffness: must be above 0" unless mass.positive? && stiffness.positive?
+        raise ArgumentError, "min: must be below max:" if min && max && min >= max
       end
 
       def call

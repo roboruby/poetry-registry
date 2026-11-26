@@ -147,22 +147,19 @@ module Community
         element_tag(:span, "esc", **element_attributes(:esc, { "class" => chip_class }))
       end
 
-      # One row's options for poetry_command's with_item.
+      # One row's options for poetry_command's with_item: the key chips go
+      # in Command's shortcut slot, which its filter leaves out.
       # @api private
       def item_options(command)
         options = { value: command[:id], class: run_url.present? ? css(:item_runnable) : css(:item),
-                    "data-filter-value": command[:label] }
+                    shortcut: keys_markup(command[:keys]) }
         options.merge!(hidden: true, "data-hidden": "") unless match?(command)
         options
       end
 
-# A row: the label and the key chips. The chips sit inside Command's
-# label span, since its shortcut: option leaks out as a raw attribute
-# (Poetry gap); data-filter-value keeps them out of the filter text.
-# @api private
-def row_markup(command)
-  safe_join([ content_tag(:span, command[:label], class: css(:label)), keys_markup(command[:keys]) ].compact)
-end
+      # A row's label.
+      # @api private
+      def row_markup(command) = content_tag(:span, command[:label], class: css(:label))
 
       # The empty message with the live query.
       # @api private

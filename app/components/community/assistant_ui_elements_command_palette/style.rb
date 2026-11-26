@@ -23,7 +23,9 @@ module Community
 
       element :label, "min-w-0 flex-1 truncate text-[13px]"
 
-      element :keys, "flex shrink-0 gap-1"
+      # Command's shortcut slot sets text-xs; text-sm gives the chips the
+      # row's line height back.
+      element :keys, "flex shrink-0 gap-1 text-sm"
 
       element :chip, "text-muted-foreground rounded px-1.5 py-0.5"
 

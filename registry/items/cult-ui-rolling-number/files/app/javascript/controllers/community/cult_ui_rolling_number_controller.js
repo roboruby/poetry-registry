@@ -7,6 +7,13 @@
 // are, at their speed. start and complete are dispatched around each roll.
 // Reduced motion, teardown and the Turbo cache show the new number at once.
 //
+// A control anywhere on the page tunes the spring when it names the number
+// (data-cult-ui-rolling-number-for: its id) and the setting
+// (data-cult-ui-rolling-number-spring: mass, stiffness or damping): a range
+// input as it moves, a Poetry slider on every step. An <output> naming the
+// same pair shows the setting. With min or max, a command button whose step
+// would take the number past it is disabled.
+//
 // Adapted from cult-ui's rolling-number (MIT, Copyright (c) 2023
 // Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
 import { Controller } from "@hotwired/stimulus"
@@ -16,6 +23,10 @@ import { prefersReducedMotion, track, release } from "@poetry/motion/policy"
 
 // A frame older than this no longer gives the digits' speed (ms).
 const VELOCITY_WINDOW = 50
+// The spring settings a control may tune.
+const SPRING = ["mass", "stiffness", "damping"]
+const FOR = "data-cult-ui-rolling-number-for"
+const SETTING = "data-cult-ui-rolling-number-spring"
 
 export default class extends Controller {
   static targets = ["display", "reader"]
@@ -33,7 +44,10 @@ export default class extends Controller {
     // Intl.NumberFormat options, as the server formatted the number.
     format: Object,
     // The locale the server formatted the number for.
-    locale: String
+    locale: String,
+    // The bounds a command may not take the number past (none when absent).
+    min: Number,
+    max: Number
   }
 
   #booted = false
@@ -51,8 +65,12 @@ export default class extends Controller {
     this.#sampled = 0
     this.#snapshot()
     this.#shown = this.#server.text
-    scopeOf(this).listen(this.element, "turbo:morph-element", (event) => this.#morphed(event))
+    const scope = scopeOf(this)
+    scope.listen(this.element, "turbo:morph-element", (event) => this.#morphed(event))
+    scope.listen(document, "input", (event) => this.#tune(event))
+    scope.listen(document, "poetry:slider:change", (event) => this.#tune(event))
     this.#booted = true
+    this.#guard()
   }
 
   disconnect() {
@@ -63,15 +81,53 @@ export default class extends Controller {
   }
 
   valueValueChanged(value) {
-    if (this.#booted) this.#roll(value)
+    if (!this.#booted) return
+    this.#roll(value)
+    this.#guard()
   }
 
   // A button's command (commandfor this element): --increment or
-  // --decrement by the button's value, 1 when blank.
+  // --decrement by the button's value, 1 when blank; never past min or max.
   command(event) {
-    const step = Number(event.source?.value) || 1
-    if (event.command === "--increment") this.valueValue += step
-    else if (event.command === "--decrement") this.valueValue -= step
+    const next = this.#after(event.command, event.source?.value)
+    if (next !== null && this.#within(next)) this.valueValue = next
+  }
+
+  // Where a command would take the number (null for another command).
+  #after(command, value) {
+    const step = Number(value) || 1
+    if (command === "--increment") return this.valueValue + step
+    if (command === "--decrement") return this.valueValue - step
+    return null
+  }
+
+  #within(number) {
+    return !(this.hasMinValue && number < this.minValue) && !(this.hasMaxValue && number > this.maxValue)
+  }
+
+  // Disables each command button whose step would leave the bounds.
+  #guard() {
+    if (!this.element.id || (!this.hasMinValue && !this.hasMaxValue)) return
+    for (const button of document.querySelectorAll(`[commandfor="${CSS.escape(this.element.id)}"]`)) {
+      const next = this.#after(button.getAttribute("command"), button.value)
+      if (next !== null) button.disabled = !this.#within(next)
+    }
+  }
+
+  // A control naming this number and a spring setting moved: take its value
+  // (a Poetry slider's first thumb, else the field's) and show it.
+  #tune(event) {
+    const id = this.element.id
+    const control = id && event.target.closest?.(`[${FOR}]`)
+    if (!control || control.getAttribute(FOR) !== id) return
+    const setting = control.getAttribute(SETTING)
+    if (!SPRING.includes(setting)) return
+    const number = Number(event.detail?.value?.[0] ?? event.target.value)
+    if (!Number.isFinite(number) || (setting !== "damping" && number <= 0) || number < 0) return
+    this[`${setting}Value`] = number
+    for (const output of document.querySelectorAll(`output[${FOR}="${CSS.escape(id)}"][${SETTING}="${setting}"]`)) {
+      output.textContent = String(number)
+    }
   }
 
   async #roll(target) {
