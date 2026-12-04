@@ -1,0 +1,227 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Drives an item's demo the way a person would and holds what shows to
+# what the steps expect. The other browser steps look at a demo at rest:
+# nothing is clicked, typed or hovered, so a controller that breaks on
+# its first click passes them all. A probe is the check of behaviour.
+#
+# An item keeps its probe beside its demo, registry/items/<name>/probe.rb,
+# and script/prove runs it with the item's other checks. It is plain Ruby
+# run with the helpers below:
+#
+#   click text: "Increase"                  # rests the pointer on it, then clicks
+#   expect("the number rolls up") { text('[data-slot="cult-ui-rolling-number"]') == "210" }
+#
+#   click(target)  hover(target)  focus(target)   a selector, or text: "its words" (the innermost
+#                                                 element that reads so); nth: 1 takes the second
+#   type("words")                                 into whatever has focus
+#   press("Enter")  press("Shift+Enter")          a key by its name, with modifiers
+#   wait(0.5)                                     seconds
+#   text(target)  value(target)  attr(target, name)  count(selector)  visible?(target)
+#   active                                        what has focus: its tag, slot and words
+#   js(code)                                      whatever the page answers
+#   expect(what) { ... }                          holds when the block answers true
+#   note(what, value)                             printed, never failed
+#   shot(label)                                   tmp/probes/<name>/<label>.png
+#
+# The run fails when an expectation does not hold, when a step finds
+# nothing to act on, and when the page logs an error or a request fails.
+#
+#   script/probe                              # every item that keeps a probe
+#   script/probe video-card                   # the item's own probe.rb
+#   script/probe video-card other-item        # each one's own
+#   script/probe --steps FILE video-card      # another steps file, for the one item
+#   script/probe --width 390 video-card       # at a phone's width
+#   script/probe --motion video-card          # with motion on (it is reduced otherwise)
+require_relative "pilot"
+require "fileutils"
+
+# One demo, open in the browser, and what the steps may do to it.
+class Probe
+  # Finds what a step names: the nth element a selector matches, or the
+  # innermost element whose words are the text. An element with a box is
+  # taken before one without: Poetry wraps a button's words in a span
+  # that lays out as its contents, and such a span has no place to click.
+  LOCATE = <<~JS.tr("\n", " ")
+    (selector, text, nth) => {
+      const boxed = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0; };
+      let found;
+      if (selector) found = Array.from(document.querySelectorAll(selector));
+      else {
+        const wanted = text.replace(/\\s+/g, " ").trim();
+        found = Array.from(document.querySelectorAll("body *")).filter((element) =>
+          (element.innerText || element.textContent || "").replace(/\\s+/g, " ").trim() === wanted);
+      }
+      const shown = found.filter(boxed);
+      const among = shown.length ? shown : found;
+      const inner = selector ? among : among.filter((element) => !among.some((other) => other !== element && element.contains(other)));
+      return inner[nth] || null;
+    }
+  JS
+
+  attr_reader :failures
+
+  def initialize(page, name)
+    @page = page
+    @name = name
+    @failures = []
+    @held = 0
+  end
+
+  def held = @held
+
+  def js(code) = @page.evaluate(code)
+
+  def click(target = nil, text: nil, nth: 0)
+    x, y = point(target, text, nth)
+    # A person's pointer arrives before it presses: what opens on hover is open by then.
+    @page.mouse.move(x: x, y: y)
+    sleep 0.15
+    @page.mouse.click(x: x, y: y)
+    sleep 0.2
+  end
+
+  def hover(target = nil, text: nil, nth: 0)
+    x, y = point(target, text, nth)
+    @page.mouse.move(x: x, y: y)
+    sleep 0.2
+  end
+
+  def focus(target = nil, text: nil, nth: 0)
+    on(target, text, nth, "element.focus()")
+  end
+
+  def type(words)
+    @page.keyboard.type(words)
+    sleep 0.2
+  end
+
+  # A key by the name the DOM gives it (Enter, Escape, ArrowRight, Tab),
+  # with the modifiers held before it (Shift+Enter).
+  def press(keys)
+    *held, key = keys.split("+")
+    held.each { @page.keyboard.down(_1) }
+    @page.keyboard.type(key.size == 1 ? key : key.delete_prefix("Arrow").to_sym)
+    held.reverse_each { @page.keyboard.up(_1) }
+    sleep 0.2
+  end
+
+  def wait(seconds = 0.5) = sleep(seconds)
+
+  def text(target = "#demo", text: nil, nth: 0)
+    on(target, text, nth, "(element.innerText || element.textContent || '').replace(/\\s+/g, ' ').trim()")
+  end
+
+  def value(target = nil, text: nil, nth: 0) = on(target, text, nth, "element.value")
+
+  def attr(target, name, nth: 0) = on(target, nil, nth, "element.getAttribute(#{name.to_json})")
+
+  def count(selector)
+    js("Array.from(document.querySelectorAll(#{selector.to_json})).filter((element) => { const box = element.getBoundingClientRect(); " \
+       "return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'; }).length")
+  end
+
+  def visible?(target = nil, text: nil, nth: 0)
+    js("(() => { const element = (#{LOCATE})(#{target.to_json}, #{text.to_json}, #{nth}); if (!element) return false; " \
+       "const box = element.getBoundingClientRect(); const style = getComputedStyle(element); " \
+       "return box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && style.opacity !== '0'; })()")
+  end
+
+  def active
+    js("(() => { const element = document.activeElement; if (!element) return 'nothing'; " \
+       "return [element.tagName.toLowerCase(), element.getAttribute('data-slot'), " \
+       "(element.getAttribute('aria-label') || element.innerText || '').trim().slice(0, 40)].filter(Boolean).join(' '); })()")
+  end
+
+  def expect(what)
+    if yield
+      @held += 1
+      puts "  holds  #{what}"
+    else
+      @failures << what
+      puts "  FAILS  #{what}"
+    end
+  end
+
+  def note(what, value) = puts("  note   #{what}: #{value.inspect[0, 300]}")
+
+  def shot(label)
+    path = File.join(Pilot::ROOT, "tmp/probes", @name, "#{label}.png")
+    FileUtils.mkdir_p(File.dirname(path))
+    @page.screenshot(path: path)
+    puts "  shot   #{path.delete_prefix("#{Pilot::ROOT}/")}"
+  end
+
+  private
+
+  # Runs +code+ with the element a step names as `element`.
+  def on(target, text, nth, code)
+    answer = js("(() => { const element = (#{LOCATE})(#{target.to_json}, #{text.to_json}, #{nth}); " \
+                "return element ? { found: true, answer: #{code} } : { found: false }; })()")
+    raise "nothing on the page matches #{(target || text).inspect}" unless answer["found"]
+
+    answer["answer"]
+  end
+
+  # The middle of the element a step names, brought into view.
+  def point(target, text, nth)
+    on(target, text, nth, "(element.scrollIntoView({ block: 'center', inline: 'center' }), " \
+                          "((box) => [box.x + box.width / 2, box.y + box.height / 2])(element.getBoundingClientRect()))")
+  end
+end
+
+$stdout.sync = true
+arguments = ARGV.dup
+value = lambda do |flag|
+  at = arguments.index(flag) or next
+  given = arguments[at + 1]
+  abort "#{flag} takes a value" if given.nil? || given.start_with?("--")
+  arguments.slice!(at, 2)
+  given
+end
+steps = value.("--steps")
+width = (value.("--width") || Pilot::WINDOW[0]).to_i
+motion = !arguments.delete("--motion").nil?
+names = arguments
+abort "usage: script/probe [--steps FILE] [--width N] [--motion] [name...]" if names.any? { _1.start_with?("-") }
+abort "--steps is one item's steps" if steps && names.size != 1
+# No name: every item that keeps a probe.
+names = Pilot.names.select { File.file?(File.join(Pilot::ITEMS, _1, "probe.rb")) } if names.empty?
+abort "no item keeps a probe (registry/items/<name>/probe.rb)" if names.empty?
+unknown = names - Pilot.names
+abort "no demo for #{unknown.join(", ")} (registry/items/<name>/demo.html.erb)" if unknown.any?
+files = names.to_h { [ _1, steps || File.join(Pilot::ITEMS, _1, "probe.rb") ] }
+missing = files.reject { |_, file| File.file?(file) }
+abort "no probe for #{missing.keys.join(", ")} (registry/items/<name>/probe.rb, or --steps FILE)" if missing.any?
+
+host = Pilot.boot
+browser = Pilot.browser
+failures = files.filter_map do |name, file|
+  puts "#{name}:"
+  page, problems = Pilot.page(browser)
+  page.command("Emulation.setDeviceMetricsOverride", width: width, height: Pilot::WINDOW[1], deviceScaleFactor: 1, mobile: width < 600)
+  if motion
+    page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" },
+                                                          { name: "prefers-reduced-motion", value: "no-preference" } ])
+  end
+  probe = Probe.new(page, name)
+  begin
+    Pilot.visit(page, "#{host}/items/#{name}")
+    Pilot.settle(page, problems)
+    probe.instance_eval(File.read(file), file)
+  rescue Ferrum::Error, StandardError => error
+    problems << "the steps stopped at #{error.backtrace.find { _1.start_with?(file) }.to_s[/:(\d+):/, 1] || "?"}: #{error.message.lines.first.to_s.strip[0, 200]}"
+  ensure
+    page.close
+  end
+  wrong = probe.failures.map { "it does not hold that #{_1}" } + problems.uniq
+  puts "  #{probe.held} expectation#{"s" unless probe.held == 1} hold#{"s" if probe.held == 1}" if wrong.empty?
+  "#{name}: #{wrong.join("; ")}" if wrong.any?
+end
+
+if failures.any?
+  puts failures.map { "  #{_1}" }
+  abort "#{failures.size} probe#{"s" unless failures.size == 1} did not pass"
+end
+puts "#{names.size} probe#{"s" unless names.size == 1} pass#{"es" if names.size == 1}"

@@ -27,11 +27,19 @@
 # registryDependencies entry when poetry-ui ships it, and names its gem
 # under dependencies otherwise, so poetry:add can say what the installed
 # gems provide and which gem is missing.
+#
+#   script/build_registry              # every item; what left the registry leaves the output
+#   script/build_registry video-card   # the named ones alone, the rest of the output as it stands
+#
+# A run over named items reads what the pilot host knows from the last
+# run that asked it (script/catalog.rb), while the Poetry beside it and
+# the host's components are what they were then: a demo, a stylesheet or
+# a controller changes and no Rails starts.
+require_relative "catalog"
 require "json"
 require "yaml"
 require "fileutils"
 require "digest"
-require "open3"
 
 ROOT = File.expand_path("..", __dir__)
 OUT = File.join(ROOT, "public/r")
@@ -75,35 +83,6 @@ def version(item)
     {"source" => meta["source"]&.except("sha256"), "sources" => meta["sources"]&.map { _1.except("sha256") }}.compact
   )
   Digest::SHA256.hexdigest(JSON.generate(item.merge("meta" => unpinned)))[0, 12]
-end
-
-# What the pilot host knows, read once. "components": what Poetry's
-# registry says of the host's own components, by path
-# (community/tool_ui_video), the facts a page shows before anyone
-# installs. "helpers" and "classes": every view helper and component
-# class the Poetry gems ship, each with its gem and its component.
-def host_facts
-  output, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
-    gems = { "poetry-ui" => Poetry::Ui, "poetry-charts" => (Poetry::Charts if defined?(Poetry::Charts)),
-             "poetry-motion" => (Poetry::Motion if defined?(Poetry::Motion)),
-             "poetry-island" => (Poetry::Island if defined?(Poetry::Island)) }.compact
-    helpers = {}
-    classes = {}
-    gems.each do |gem, mod|
-      registry = YAML.safe_load_file(mod.root.join(Poetry::Core::Registry::RELATIVE_PATH))
-      (registry["components"] || {}).each do |path, entry|
-        component = path.split("/")[2].tr("_", "-")
-        helper = Poetry::Core::Registry.helper_for(path, entry || {})
-        helpers[helper] = [gem, component] if helper
-        classes[path.camelize] = [gem, component]
-      end
-    end
-    entries = Poetry::Core::HostComponents.registry(root: Rails.root).entries
-    components = entries.transform_values { |entry| entry.slice("helper", "options", "styles", "slots", "agent_rules") }
-    puts JSON.generate("components" => components, "helpers" => helpers, "classes" => classes)
-  RUBY
-  abort "could not read the pilot host" unless status.success?
-  JSON.parse(output.lines.last)
 end
 
 # What an item builds on, from its files: the Poetry components the
@@ -195,11 +174,19 @@ def page(item, dir, facts)
    "meta" => meta}.compact
 end
 
-host = host_facts
-FileUtils.rm_rf(OUT)
+asked = ARGV.dup
+abort "usage: script/build_registry [names...]" if asked.any? { _1.start_with?("-") }
+unknown = asked - Catalog.names
+abort "no item named #{unknown.join(", ")} (registry/items/<name>/item.yml)" if unknown.any?
+# Every item is the whole output written afresh, and the pilot host asked
+# again. Named items are written over what stands.
+host = Catalog.host_facts(fresh: asked.empty?)
+FileUtils.rm_rf(OUT) if asked.empty?
 FileUtils.mkdir_p(File.join(OUT, "screenshots"))
 FileUtils.mkdir_p(File.join(OUT, "about"))
-items = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort.map do |path|
+paths = Dir[File.join(ROOT, "registry/items/*/item.yml")].sort
+paths = paths.select { asked.include?(File.basename(File.dirname(_1))) } if asked.any?
+items = paths.map do |path|
   dir = File.dirname(path)
   meta = YAML.safe_load_file(path)
   files = Dir.glob("files/**/*", base: dir).sort.select { |file| File.file?(File.join(dir, file)) }.map do |file|
@@ -229,4 +216,4 @@ items.each do |item, dir, declared|
   about = list.merge(detail).merge("meta" => list["meta"].merge(detail["meta"]))
   File.write(File.join(OUT, "about", "#{item["name"]}.json"), JSON.pretty_generate(about) + "\n")
 end
-puts "#{items.size} items"
+puts asked.empty? ? "#{items.size} items" : "#{items.size} of #{Catalog.names.size} items built"

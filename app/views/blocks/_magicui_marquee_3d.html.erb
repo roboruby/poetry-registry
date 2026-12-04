@@ -1,0 +1,35 @@
+<%# poetry:block title="3D marquee" description="A wall of four columns of review cards scrolling up and down, tilted in three dimensions, with the page's background faded in over each edge." keywords="marquee, reviews, testimonials, 3d, wall, social proof, marketing" %>
+<%# Adapted from Magic UI's marquee-3d (MIT, Copyright (c) Magic UI),
+    https://github.com/magicuidesign/magicui. Replace the reviews with
+    your own; the columns take them half and half, as the original does. %>
+<% reviews = [
+     { name: "Jack", username: "@jack", body: "I've never seen anything like this before. It's amazing. I love it.", img: "https://avatar.vercel.sh/jack" },
+     { name: "Jill", username: "@jill", body: "I don't know what to say. I'm speechless. This is amazing.", img: "https://avatar.vercel.sh/jill" },
+     { name: "John", username: "@john", body: "I'm at a loss for words. This is amazing. I love it.", img: "https://avatar.vercel.sh/john" }
+   ]
+   first, second = reviews.first(reviews.size / 2), reviews.drop(reviews.size / 2)
+   columns = [ [ first, false ], [ second, true ], [ first, true ], [ second, false ] ] %>
+<div class="relative flex h-96 w-full min-w-0 flex-row items-center justify-center gap-4 overflow-hidden perspective-[300px]">
+  <div class="magicui-marquee-3d-wall flex flex-row items-center gap-4">
+    <% columns.each_with_index do |(column, reverse), index| %>
+      <%= magicui_marquee(vertical: true, reverse: reverse, pause_on_hover: true, duration: 20, label: "Reviews, column #{index + 1}") do %>
+        <% column.each do |review| %>
+          <figure class="relative h-full w-fit cursor-pointer overflow-hidden rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent sm:w-36">
+            <div class="flex flex-row items-center gap-2">
+              <%= image_tag(review[:img], alt: "", width: 32, height: 32, class: "size-8 rounded-full") %>
+              <div class="flex flex-col">
+                <figcaption class="text-sm font-medium"><%= review[:name] %></figcaption>
+                <p class="text-xs font-medium text-muted-foreground"><%= review[:username] %></p>
+              </div>
+            </div>
+            <blockquote class="mt-2 text-sm"><%= review[:body] %></blockquote>
+          </figure>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-background"></div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-background"></div>
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r from-background"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l from-background"></div>
+</div>

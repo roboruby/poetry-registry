@@ -76,6 +76,10 @@ module Naming
   # answers to (a helper named format or raise breaks a view); "named"
   # leaves out what every Ruby object answers to.
   def view_helpers
+    # A script that loaded the catalog reads what the pilot host last said
+    # (script/catalog.rb keeps it while the host stands as it was asked).
+    return @view_helpers ||= Catalog.host_facts.fetch("view_helpers") if defined?(Catalog)
+
     @view_helpers ||= begin
       output, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
         view = ApplicationController.helpers

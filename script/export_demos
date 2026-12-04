@@ -38,10 +38,12 @@
 #
 #   script/export_demos              # into tmp/demos: what changed since the last run
 #   script/export_demos video-card   # the named ones again, changed or not
+#   script/export_demos --only video-card   # the named ones and no other, whatever else changed
 #   script/export_demos --all        # every demo again
 #   script/export_demos --jobs 4     # how many demos are in the browser at once
 #   script/export_demos --out DIR    # into DIR: new, empty, or an earlier export
 require_relative "pilot"
+require_relative "catalog"
 require "digest"
 require "json"
 require "fileutils"
@@ -54,6 +56,8 @@ require "puma"
 # The file an export leaves at its root: what each demo was proven
 # against. A directory is written into only when it is empty or holds one.
 MANIFEST = "demos.json"
+# A file the host names with its digest.
+DIGESTED = /-[0-9a-f]{8}\.[a-z0-9]+\z/
 # How tall a frame may grow, here and on the docs page: a demo that would
 # pass it is one that never settles.
 CEILING = 6000
@@ -175,6 +179,7 @@ out = directory ? File.expand_path(directory) : File.expand_path("tmp/demos", Pi
 jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 all = !arguments.delete("--all").nil?
+only = !arguments.delete("--only").nil?
 asked = arguments
 manifest = File.join(out, MANIFEST)
 if Dir.exist?(out) && Dir.children(out).any? && !File.file?(manifest)
@@ -190,24 +195,13 @@ unbuilt = names.reject { File.file?(about.(_1)) }
 abort "not built: #{unbuilt.join(", ")}; run script/build_registry first" if unbuilt.any?
 items = names.to_h { [_1, JSON.parse(File.read(about.(_1)))] }
 
-# What a demo is proven against: the item as built, its demo and its
-# item.yml as the pilot host reads them, the host's copy of each of its
-# files and of its stylesheet, which is what renders, and the same of
-# every community item it builds on or its demo uses besides.
-keys = {}
-key = lambda do |name|
-  next keys[name] if keys.key?(name)
-
-  keys[name] = "" # an item that reaches itself through the ones it builds on stops here
-  item = JSON.parse(File.read(about.(name)))
-  files = [about.(name), File.join(Pilot::ITEMS, name, "demo.html.erb"), File.join(Pilot::ITEMS, name, "item.yml"),
-           File.join(Pilot::ROOT, "app/assets/tailwind/poetry/community/#{name}.css"),
-           *item.fetch("files", []).map { File.join(Pilot::ROOT, _1["target"]) }]
-  parts = files.map { File.file?(_1) ? Digest::SHA256.file(_1).hexdigest : "" }
-  needs = Array(item["registryDependencies"]) + Array(item.dig("meta", "demoDependencies"))
-  parts += needs.uniq.select { File.file?(about.(_1)) }.sort.map { key.(_1) }
-  keys[name] = Digest::SHA256.hexdigest(parts.join(" "))[0, 16]
-end
+# What a demo is proven against (Catalog.renders): what the item carries,
+# its demo, the pilot host's copy of each of its files and of its
+# stylesheet, which is what renders, and the same of every community item
+# it builds on or its demo uses besides. What only describes the item
+# (the pin of its origin, a trait) is no part of it: a demo stands as
+# proven when that changes.
+key = ->(name) { Catalog.renders(name) }
 # The Poetry the pilot host runs: its checkout's commit, marked when the
 # checkout holds work that is not committed, or its version when it is
 # an installed gem.
@@ -225,18 +219,29 @@ end
 earlier = File.file?(manifest) ? JSON.parse(File.read(manifest)).fetch("items", {}) : {}
 index = ->(name) { File.join(out, "items", name, "index.html") }
 changed = names.reject { earlier.dig(_1, "proved") == key.(_1) && File.file?(index.(_1)) }
-todo = all ? names : names & (changed | asked)
+abort "--only takes the demos to do" if only && asked.empty?
+# --only is for a run over part of the catalog (script/prove): the demos
+# named, and the rest left as the record has them, changed or not.
+todo =
+  if all then names
+  elsif only then names & asked
+  else names & (changed | asked)
+  end
 if todo.empty?
   puts "nothing changed: #{names.size} demos stand as proven"
 else
   named = asked - changed
-  why = all ? "all asked for" : [("#{changed.size} changed" if changed.any?), ("#{named.size} named" if named.any?)].compact.join(", ")
+  why =
+    if all then "all asked for"
+    elsif only then "the ones named, and no other"
+    else [("#{changed.size} changed" if changed.any?), ("#{named.size} named" if named.any?)].compact.join(", ")
+    end
   puts "#{todo.size} of #{names.size} demos to save and prove (#{why}), #{[jobs, todo.size].min} at a time"
 end
 
 # The record as the run leaves it. A demo done again has no proof until it passes.
 doing = todo.to_set
-record = names.to_h { [_1, doing.include?(_1) ? {} : earlier.fetch(_1)] }
+record = names.to_h { [_1, doing.include?(_1) ? {} : earlier.fetch(_1, {})] }
 FileUtils.mkdir_p(File.join(out, "items"))
 (Dir.children(File.join(out, "items")) - names).each { FileUtils.rm_rf(File.join(out, "items", _1)) }
 File.write(manifest, "#{JSON.pretty_generate("items" => record)}\n")
@@ -247,32 +252,41 @@ File.write(manifest, "#{JSON.pretty_generate("items" => record)}\n")
 # or a module names more in turn.
 finish = lambda do |failures|
   File.write(manifest, "#{JSON.pretty_generate("items" => record)}\n")
-  kept = Set[File.stat(manifest).ino]
-  follow = lambda do |file|
-    File.binread(file).scan(%r{["'(](/[^"'()\s?#\0]+)}).flatten.uniq.each do |path|
-      target = File.join(out, path.force_encoding(Encoding::UTF_8))
-      follow.(target) if File.file?(target) && kept.add?(File.stat(target).ino) && target.end_with?(".css", ".js")
+  # A run over the named demos alone (--only) leaves the files as they
+  # lie: what no saved page names any more goes with the next run over
+  # the catalog, which reads every saved page to know.
+  unless only
+    kept = Set[File.stat(manifest).ino]
+    follow = lambda do |file|
+      File.binread(file).scan(%r{["'(](/[^"'()\s?#\0]+)}).flatten.uniq.each do |path|
+        target = File.join(out, path.force_encoding(Encoding::UTF_8))
+        follow.(target) if File.file?(target) && kept.add?(File.stat(target).ino) && target.end_with?(".css", ".js")
+      end
     end
-  end
-  names.map(&index).select { File.file?(_1) }.each do |page|
-    kept << File.stat(page).ino
-    follow.(page)
-  end
-  Dir[File.join(out, "**/*")].each { File.delete(_1) if File.file?(_1) && !kept.include?(File.stat(_1).ino) }
-  Dir[File.join(out, "**/")].sort_by { -_1.size }.each { Dir.rmdir(_1) if _1.chomp("/") != out && Dir.empty?(_1) }
+    names.map(&index).select { File.file?(_1) }.each do |page|
+      kept << File.stat(page).ino
+      follow.(page)
+    end
+    Dir[File.join(out, "**/*")].each { File.delete(_1) if File.file?(_1) && !kept.include?(File.stat(_1).ino) }
+    Dir[File.join(out, "**/")].sort_by { -_1.size }.each { Dir.rmdir(_1) if _1.chomp("/") != out && Dir.empty?(_1) }
 
-  files = Dir[File.join(out, "**/*")].select { File.file?(_1) }
-  puts "#{names.size} demos in #{out} (#{files.size} files, #{(files.sum { File.size(_1) } / 1024.0 / 1024).round(2)} MB)"
-  older = record.count { |_, entry| entry["proved"] && entry["poetry"] != poetry }
-  if older.positive?
-    puts "#{older} of them stand as proven on an older Poetry (it is at #{poetry} now); --all saves and proves every demo again"
+    files = Dir[File.join(out, "**/*")].select { File.file?(_1) }
+    puts "#{names.size} demos in #{out} (#{files.size} files, #{(files.sum { File.size(_1) } / 1024.0 / 1024).round(2)} MB)"
+    older = record.count { |_, entry| entry["proved"] && entry["poetry"] != poetry }
+    if older.positive?
+      puts "#{older} of them stand as proven on an older Poetry (it is at #{poetry} now); --all saves and proves every demo again"
+    end
   end
   if failures.any?
     puts failures.map { "  #{_1}" }
     abort "#{failures.size} framed demo#{"s" unless failures.size == 1} did not pass"
   end
-  stand = names.size - todo.size
-  puts "every demo runs saved, framed at #{DEVICES.size} widths#{" (#{todo.size} proven now, #{stand} as proven before)" if stand.positive?}"
+  if only
+    puts "#{todo.size} demo#{"s" unless todo.size == 1} run#{"s" if todo.size == 1} saved, framed at #{DEVICES.size} widths"
+  else
+    stand = names.size - todo.size
+    puts "every demo runs saved, framed at #{DEVICES.size} widths#{" (#{todo.size} proven now, #{stand} as proven before)" if stand.positive?}"
+  end
 end
 if todo.empty?
   finish.call([])
@@ -323,10 +337,20 @@ save = lambda do |path|
   next if saved[path] || !path.start_with?("/") || path.start_with?("//")
 
   saved[path] = true
-  body = get.call(path)
   target = File.join(out, path)
-  FileUtils.mkdir_p(File.dirname(target))
-  File.binwrite(target, body)
+  # A file whose name carries its digest (/assets/x-8b441ae0.css) is the
+  # same file whenever it is named: one an earlier run saved is read where
+  # it lies, so a run over a few demos fetches only what is new. --all
+  # fetches every file again. A file is written whole or not at all, so a
+  # run that is stopped leaves no half of one to be read later.
+  if !all && path.match?(DIGESTED) && File.file?(target)
+    body = File.binread(target)
+  else
+    body = get.call(path)
+    FileUtils.mkdir_p(File.dirname(target))
+    File.binwrite("#{target}.part", body)
+    File.rename("#{target}.part", target)
+  end
   body.scan(%r{url\(["']?(/[^)"'\s]+)}).flatten.each { save.call(_1) } if path.end_with?(".css")
   body.scan(%r{["'](/assets/[^"'\s]+)["']}).flatten.each { save.call(_1) } if path.end_with?(".js")
 end

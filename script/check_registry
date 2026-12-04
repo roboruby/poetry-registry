@@ -11,7 +11,17 @@
 # drawn with those copies, and nothing but the installer updates them.
 #
 #   script/build_registry && script/check_registry --install
+#   script/check_registry video-card             # the named items alone
+#   script/check_registry --install video-card   # and those alone installed from nothing
+#
+# Named, an item is held to the same rules, read against the whole
+# catalog's names and helpers. With --install the named items alone go
+# into the scratch host, with what they build on and what their demos
+# use, and each one's demo is rendered there; the pilot host's copies
+# of Poetry's styles are every item's ground and are held to the
+# installer only when every item is checked.
 require_relative "naming"
+require_relative "catalog"
 require "json"
 require "yaml"
 require "fileutils"
@@ -41,19 +51,19 @@ INSTALLER = %w[bin/rails g poetry:install --charts --motion --skip-bundle --skip
 failures = []
 fail = ->(item, message) { failures << "#{item}: #{message}" }
 
-# The names the installed Poetry gems ship, which a community item may never take.
-shipped, status = Open3.capture2("bin/rails", "runner", <<~RUBY, chdir: ROOT)
-  names = [Poetry::Ui, (Poetry::Charts if defined?(Poetry::Charts)), (Poetry::Motion if defined?(Poetry::Motion))].compact.flat_map do |gem|
-    registry = YAML.safe_load_file(gem.root.join(Poetry::Core::Registry::RELATIVE_PATH))
-    (registry["components"] || {}).keys.map { |path| path.split("/", 3).last.tr("/_", "--") } + (registry["blocks"] || {}).keys
-  end
-  puts names.uniq
-RUBY
-abort "could not read the gems' item names" unless status.success?
-shipped = shipped.split.to_set
+# The names the installed Poetry gems ship, which a community item may
+# never take: what the pilot host said when it was last asked, while the
+# Poetry beside it is the one it was asked on.
+shipped = Catalog.host_facts.fetch("shipped").to_set
 
-items = Dir[File.join(OUT, "*.json")].sort.map { |path| JSON.parse(File.read(path)) }
-abort "no items in public/r - run script/build_registry first" if items.empty?
+built = Dir[File.join(OUT, "*.json")].sort
+abort "no items in public/r - run script/build_registry first" if built.empty?
+total = built.size
+asked = ARGV.reject { _1.start_with?("--") }
+unbuilt = asked - built.map { File.basename(_1, ".json") }
+abort "not built: #{unbuilt.join(", ")}; run script/build_registry first" if unbuilt.any?
+built = built.select { asked.include?(File.basename(_1, ".json")) } if asked.any?
+items = built.map { |path| JSON.parse(File.read(path)) }
 
 # Whose pieces a demo uses: every component's helper and every block's
 # partial, and what an item builds on, directly or through another item.
@@ -134,8 +144,7 @@ items.each do |item|
       constants = file["content"].scan(/default:\s*([A-Z][A-Z0-9_]*)/).flatten.uniq
       colour = file["content"].match?(/default:\s*"(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()/) ||
                constants.any? { |constant| file["content"][/^\s*#{constant}\s*=\s*(.+?)(?:\.freeze|$)/m, 1].to_s.match?(raw) }
-      about = File.join(OUT, "about", "#{name}.json")
-      traits = File.file?(about) ? Array(JSON.parse(File.read(about)).dig("meta", "traits")) : []
+      traits = Array(abouts.dig(name, "meta", "traits"))
       if colour && !traits.include?("own-colors")
         fail.(name, "#{target}: an option's default is a raw colour; default to tokens and let the option take any " \
                     "CSS colour, or give the item the own-colors trait where the colour is what the item is")
@@ -147,10 +156,9 @@ items.each do |item|
   # What a site shows of the item, kept beside it (about/<name>.json):
   # its screenshot, its demo, the facets a list filters by and, for a
   # component, its facts from the pilot host.
-  detail = File.join(OUT, "about", "#{name}.json")
-  described = File.file?(detail) ? JSON.parse(File.read(detail)).fetch("meta", {}) : {}
+  described = abouts.fetch(name, {}).fetch("meta", {})
   listed = described
-  fail.(name, "what a site shows of it is missing (about/#{name}.json; script/build_registry)") unless File.file?(detail)
+  fail.(name, "what a site shows of it is missing (about/#{name}.json; script/build_registry)") unless abouts.key?(name)
   fail.(name, "no demo (registry/items/#{name}/demo.html.erb)") unless described["demo"].is_a?(String)
   unless listed["screenshot"].is_a?(Hash) && File.file?(File.join(OUT, listed["screenshot"]["path"].to_s))
     fail.(name, "no screenshot (script/screenshot_registry #{name}, then script/build_registry)")
@@ -237,9 +245,11 @@ if ARGV.include?("--install") && failures.empty?
     # writes them afresh in the scratch host; a copy here that differs is
     # an older Poetry's. This comes first, while the scratch host still
     # holds every item: the safelist is written from the components there.
-    output, ok = run.(*INSTALLER)
-    if ok
-      stale = Dir.glob("*.{css,txt}", base: File.join(host, STYLES)).sort.reject do |file|
+    output, ok = asked.empty? ? run.(*INSTALLER) : ["", nil]
+    if ok.nil?
+      # Named items: the styles are every item's ground, held only when every item is checked.
+    elsif ok
+      stale =Dir.glob("*.{css,txt}", base: File.join(host, STYLES)).sort.reject do |file|
         mine = File.join(ROOT, STYLES, file)
         File.file?(mine) && File.read(mine) == File.read(File.join(host, STYLES, file))
       end
@@ -254,8 +264,7 @@ if ARGV.include?("--install") && failures.empty?
     # Clear what an earlier install left, so the items install from nothing.
     FileUtils.rm_rf(%w[app/components/community app/javascript/controllers/community app/helpers/community
                        app/assets/tailwind/poetry/community].map { File.join(host, _1) })
-    blocks = items.flat_map { |item| item["files"].map { _1["target"] } }.select { _1.start_with?("app/views/blocks/") }
-    blocks.each { FileUtils.rm_f(File.join(host, _1)) }
+    Catalog.owners.keys.select { _1.start_with?("app/views/blocks/") }.each { FileUtils.rm_f(File.join(host, _1)) }
     entry = File.join(host, "app/assets/tailwind/application.css")
     File.write(entry, File.read(entry).lines.reject { _1.include?("poetry/community/") }.join)
     # And no record of them, so the one read below is this install's.
@@ -263,7 +272,11 @@ if ARGV.include?("--install") && failures.empty?
     File.write(manifest, YAML.dump(YAML.safe_load_file(manifest, permitted_classes: [Date]).except("components")))
     FileUtils.cp_r(OUT, File.join(host, "public/r"))
 
-    output, ok = run.("bin/rails", "g", "poetry:add", *items.map { "./public/r/#{_1["name"]}.json" })
+    # What poetry:add is given: every item, or the named ones with the
+    # items their demos use besides. It brings what an item builds on itself.
+    adds = items.map { _1["name"] }
+    adds |= adds.flat_map { Array(abouts.dig(_1, "meta", "demoDependencies")) } if asked.any?
+    output, ok = run.("bin/rails", "g", "poetry:add", *adds.map { "./public/r/#{_1}.json" })
     failures << "install failed:\n#{output}" unless ok
     created = output.scan(/^\s+create\s/).size
     written = items.sum { |item| item["files"].size }
@@ -287,16 +300,21 @@ if ARGV.include?("--install") && failures.empty?
     output, ok = run.("bin/rails", "poetry:check") if ok
     failures << "poetry:check failed:\n#{output.lines.last(30).join}" unless ok
     if ok
-      output, ok = run.("bin/rails", "runner", <<~RUBY)
+      # Every item: the page that shows them all. Named items: each one's own page.
+      pages = asked.empty? ? ["/"] : items.map { "/items/#{_1["name"]}" }
+      output, ok = run.("bin/rails", "runner", <<~RUBY, *pages)
         session = ActionDispatch::Integration::Session.new(Rails.application)
-        session.get "/"
-        abort "the pilot page answered \#{session.response.status}" unless session.response.status == 200
-        puts session.response.body.scan(/data-slot="[^"]+"/).size
+        slots = ARGV.sum do |page|
+          session.get page
+          abort "\#{page} answered \#{session.response.status}" unless session.response.status == 200
+          session.response.body.scan(/data-slot="[^"]+"/).size
+        end
+        puts slots
       RUBY
       failures << "the pilot page did not render:\n#{output.lines.last(20).join}" unless ok
       slots = output.to_s.lines.last.to_i
-      puts "installed #{items.size} items (#{created} files) into a scratch host; poetry:check clean; " \
-           "the pilot page rendered #{slots} slots" if ok
+      puts "installed #{adds.size} items (#{created} files) into a scratch host; poetry:check clean; " \
+           "#{asked.empty? ? "the pilot page" : "#{pages.size} demo#{"s" unless pages.size == 1}"} rendered #{slots} slots" if ok
     end
   end
 end
@@ -305,4 +323,4 @@ if failures.any?
   puts failures.map { "  #{_1}" }
   abort "#{failures.size} problem#{"s" unless failures.size == 1} in the community registry"
 end
-puts "#{items.size} items pass the community registry's rules"
+puts "#{items.size} #{"of #{total} " if asked.any?}item#{"s" unless items.size == 1} pass#{"es" if items.size == 1} the community registry's rules"

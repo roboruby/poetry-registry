@@ -32,8 +32,10 @@ module Community
       def media? = src.present? || video_src.present?
 
       # Each instance masks its own screen, so several phones share a page;
-      # the id is the instance's, stable across a Turbo morph.
-      def mask_id = "#{poetry_instance_id("magicui-android")}-screen"
+      # the id is the instance's, stable across a Turbo morph. Asked for
+      # once: poetry_instance_id answers a new id each time, and the mask
+      # and what names it must agree.
+      def mask_id = @mask_id ||= "#{poetry_instance_id("magicui-android")}-screen"
 
       def mask_url = media? ? "url(##{mask_id})" : "none"
     end

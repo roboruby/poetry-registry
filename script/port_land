@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Brings ports written in another checkout of this repository into this
+# one. Several ports are written at once each in a checkout of its own (a
+# git worktree), so that no two share a pilot host, a stylesheet build or
+# an install record; what a port is, is its folder under registry/items,
+# and that is all that lands. Whatever else its checkout holds (the pilot
+# host's copies, the build output, the install record) is made again
+# here, for all that landed together, by the step that follows:
+#
+#   script/port_land ../port-work/w1 ../port-work/w2    # every item those hold and this one does not
+#   script/port_land ../port-work/w1 magicui-dock       # the named items, new or changed
+#   script/prove --refresh --tidy --install <the names it printed>
+#
+# The original as it was fetched (tmp/upstream/<name>/) comes along, so
+# script/upstream_drift can say later what changed in it.
+require_relative "catalog"
+
+checkouts, names = ARGV.partition { File.directory?(File.join(_1, "registry/items")) }
+abort "usage: script/port_land CHECKOUT... [names...]" if checkouts.empty? || ARGV.any? { _1.start_with?("-") }
+checkouts = checkouts.map { File.expand_path(_1) }
+abort "#{Catalog::ROOT} is this checkout: name another" if checkouts.include?(Catalog::ROOT)
+
+landed = checkouts.flat_map do |checkout|
+  held = Dir[File.join(checkout, "registry/items/*/item.yml")].map { File.basename(File.dirname(_1)) }.sort
+  taken = names.empty? ? held - Catalog.names : held & names
+  taken.each do |name|
+    from = File.join(checkout, "registry/items", name)
+    abort "#{name} in #{checkout} has no demo yet (demo.html.erb): it is not a finished port" unless File.file?(File.join(from, "demo.html.erb"))
+    to = File.join(Catalog::ITEMS, name)
+    FileUtils.rm_rf(to)
+    FileUtils.cp_r(from, to)
+    # The screenshot is this checkout's to take.
+    FileUtils.rm_f(File.join(to, "screenshot.webp")) unless Catalog.names.include?(name)
+    kept = File.join(checkout, "tmp/upstream", name)
+    next unless File.directory?(kept)
+
+    FileUtils.mkdir_p(File.join(Catalog::ROOT, "tmp/upstream"))
+    FileUtils.rm_rf(File.join(Catalog::ROOT, "tmp/upstream", name))
+    FileUtils.cp_r(kept, File.join(Catalog::ROOT, "tmp/upstream", name))
+  end
+  taken
+end.uniq
+missing = names - landed
+abort "no checkout named holds #{missing.join(", ")}" if missing.any?
+abort "nothing to land: every item those checkouts hold is here already (name one to bring a changed port)" if landed.empty?
+
+puts "landed #{landed.size}: #{landed.join(", ")}"
+puts "next: script/prove --refresh --tidy --install #{landed.join(" ")}"

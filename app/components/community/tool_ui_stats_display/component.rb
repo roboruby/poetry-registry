@@ -110,7 +110,9 @@ module Community
         { line: line, area: "0,#{height.to_i} #{line} #{width.to_i},#{height.to_i}", color: stat.dig(:sparkline, :color).presence || "var(--muted-foreground)" }
       end
 
-      def gradient_id(index) = "#{poetry_instance_id("tool-ui-stats-display")}-fill-#{index}"
+      # One id for the instance, asked for once (poetry_instance_id answers
+      # a new one each time), so a sparkline's fill and its gradient agree.
+      def gradient_id(index) = "#{@gradient_id ||= poetry_instance_id("tool-ui-stats-display")}-fill-#{index}"
     end
   end
 end

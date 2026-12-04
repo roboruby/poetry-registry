@@ -26,6 +26,11 @@ poetryui.com serves them from this repository's build output.
   a site to show beside the example, the saved demo is proven again when
   it changes, and the check holds every demo to what its item builds on
   or names.
+- `registry/items/<name>/probe.rb`, where the item acts: the steps that
+  drive its demo the way a person would (a click, a key, a hover) and
+  what must hold after each. `script/probe` runs it, and `script/prove`
+  with the item's other checks, so a behaviour is held for good. An app
+  never receives it.
 - `registry/items/<name>/screenshot.webp`: the demo as headless Chrome
   renders it, written by `script/screenshot_registry` and copied into the
   build output. Take it again when the item or its demo changes. It shows
@@ -179,15 +184,89 @@ poetryui.com serves them from this repository's build output.
 - A saved demo has no server: a form's submit and a link out of the page
   do nothing there, so a demo shows what it has to show without either.
 
+## Porting an item
+
+The `poetry-port` skill (`.claude/skills/poetry-port`) is how an item is
+ported: what to settle before a line is written, the rules while writing,
+the traps met in the first 939 ports, what is settled for each library,
+and how a later change in the original is carried into its port.
+
+```sh
+script/port_start @registry item    # the names, the original as served and pinned, the license
+                                    # from its repository, and the item's first file
+                                    # ... the port's files, its demo, a probe when it acts ...
+script/prove --refresh --tidy --install <name>
+```
+
+- A port is written in place, under `registry/items/<name>/`, and proven
+  by the checks every item is held to; the screenshot it leaves is the
+  picture to read against the original.
+- Several ports at once are each written in a checkout of their own (a
+  git worktree), since two in one checkout share a pilot host and a
+  stylesheet build. `script/port_land <checkouts>` brings each finished
+  port's folder here, and one `script/prove --refresh` proves all that
+  landed.
+- `script/spring_easing STIFFNESS DAMPING` prints a spring as a CSS
+  `linear()` easing and its duration, for an original that animates on a
+  spring and a port that is keyframes.
+
+## Proving part of the catalog
+
+An item stands apart from the others by rule: its files, slots, classes
+and keyframes carry its name, and its stylesheet reaches only itself. So a
+change to one item can reach only that item and the ones that build on it
+or show it in a demo, and `script/prove` proves those and no other:
+
+```sh
+script/prove video-card            # the named items, and what builds on them or shows them
+script/prove --refresh video-card  # first bring the pilot host up to date with them
+                                   # (poetry:add --force) and take their screenshots again
+script/prove --changed             # the items changed since the last commit
+script/prove --status              # what stands as proven; proves nothing
+script/prove --stale               # whatever the record does not hold as proven
+script/prove --all                 # every item
+```
+
+- It runs what the whole-catalog scripts run, for those items alone: the
+  build, the rules, `poetry:check` on the files they write, and then, on
+  one pilot host started once, each demo loaded clean, audited with axe,
+  and saved, framed and proven. Every step runs, so one run says all
+  that is wrong. `--install` adds the install from nothing into a scratch
+  host, and `--tidy` (with `--refresh`) runs rubocop over the items' Ruby.
+- What passed is written down in `tmp/proof/items.json`: for each item,
+  what it was proven against, on which Poetry, and when. Two digests say
+  what an item was proven against: what its demo draws with (what the
+  item carries, its demo, the pilot host's copies of its files, and the
+  same of what it builds on), and what describes it (the item as built).
+  A change to the second alone, such as an origin pinned again, holds the
+  item to the rules again and leaves its demo as proven.
+- What every item stands on is no item's own: Poetry, the pilot host's
+  layout and its copies of Poetry's styles, the bundle, these scripts.
+  `--changed` names such a file and stops. `script/prove --all` is the run
+  to make then, and before the demos are published.
+- `script/build_registry <names>` and `script/check_registry <names>`
+  work on the named items alone. Run over part of the catalog, the
+  scripts read what the pilot host knows (its components' facts, the
+  names the gems ship) from `tmp/registry/host.json`, kept from the last
+  time Rails was asked and held to the Poetry and the components it was
+  read from; a run over every item asks again.
+
 ## Checks
 
 ```sh
+script/prove <names>                  # every check below for the named items and what builds on
+                                      # them, on one pilot host; --changed, --stale, --all, --status
 script/item_name @registry item       # a port's names, before a file is written: fails on a key that
                                       # begins a helper of Rails or Poetry, and on a name that is taken
 script/screenshot_registry            # each demo in headless Chrome: fails on a console error, a
-                                      # request that fails, or a placed panel (hover card, popover,
-                                      # menu) whose own transition would carry it to its place, and
-                                      # writes the screenshots (--check writes none)
+                                      # request that fails, a placed panel (hover card, popover,
+                                      # menu) whose own transition would carry it to its place, or
+                                      # an id the demo names that is not on the page (a mask, a
+                                      # gradient, a description), and writes the screenshots
+                                      # (--check writes none)
+script/probe                          # every item that keeps a probe.rb: its demo driven the way a
+                                      # person would, held to what the steps expect (a name does
+                                      # that item's alone)
 script/axe_registry                   # each demo audited with axe (WCAG 2 A and AA) in light and dark:
                                       # fails on a defect of structure (a missing name, a role without
                                       # its children, a scrolling region the keyboard cannot reach);

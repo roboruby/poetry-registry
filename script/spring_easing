@@ -1,0 +1,69 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# A physics spring as a CSS easing, for a port whose original animates on
+# a spring (stiffness, damping, mass) and whose port is CSS keyframes.
+# Compute it, never guess: a spring's length follows from its numbers,
+# and a motion library ignores a duration written beside them.
+#
+#   script/spring_easing 500 25            # stiffness, damping
+#   script/spring_easing 100 10 1.5        # and a mass
+#   script/spring_easing 500 25 --travel 8 # the units it travels (px, degrees)
+#
+# It prints the spring's length, taken where it has settled to within a
+# thousandth of its travel, and a linear() easing that follows it from 0
+# to 1 (a value above 1 is overshoot). Use the easing as the animation's
+# timing function with that duration; the keyframes' first and last stops
+# are where the spring starts and ends.
+#
+# With --travel it also prints where a motion library would end the
+# spring: at the first reading, taken every 50 ms, at which it is slow
+# and near enough (under 5 units of travel, a speed of 0.01 a second and
+# 0.005 from the end; else 2 and 0.5). A step that waits for the spring
+# starts then, not at the settled length.
+arguments = ARGV.dup
+value = lambda do |flag, default|
+  at = arguments.index(flag) or next default
+  given = arguments[at + 1] or abort "#{flag} takes a number"
+  arguments.slice!(at, 2)
+  Float(given)
+end
+travel = value.("--travel", nil)
+points = value.("--points", 24).to_i
+abort "usage: script/spring_easing STIFFNESS DAMPING [MASS] [--travel UNITS] [--points N]" unless (2..3).cover?(arguments.size)
+stiffness, damping, mass = arguments.map { Float(_1) }
+mass ||= 1.0
+
+natural = Math.sqrt(stiffness / mass)
+ratio = damping / (2 * Math.sqrt(stiffness * mass))
+# Where the spring is at +seconds+, from 0 at rest to 1 at its end.
+at = lambda do |seconds|
+  if ratio < 1
+    damped = natural * Math.sqrt(1 - ratio**2)
+    1 - Math.exp(-ratio * natural * seconds) * (Math.cos(damped * seconds) + (ratio * natural / damped) * Math.sin(damped * seconds))
+  elsif ratio == 1
+    1 - Math.exp(-natural * seconds) * (1 + natural * seconds)
+  else
+    slow = -natural * (ratio - Math.sqrt(ratio**2 - 1))
+    fast = -natural * (ratio + Math.sqrt(ratio**2 - 1))
+    1 - (fast * Math.exp(slow * seconds) - slow * Math.exp(fast * seconds)) / (fast - slow)
+  end
+end
+
+step = 0.0005
+settled = (0..20_000).reverse_each.find { |tick| (1 - at.(tick * step)).abs > 0.001 }.to_i * step + step
+stops = (0..points).map { |index| at.(settled * index / points).round(3) }
+stops[-1] = 1
+puts "stiffness #{stiffness}, damping #{damping}, mass #{mass}: damping ratio #{ratio.round(3)}, overshoot #{(stops.max - 1).round(3)}"
+puts "duration: #{(settled * 1000).round}ms"
+puts "linear(#{stops.join(", ")})"
+
+if travel
+  speed, near = travel.abs < 5 ? [ 0.01, 0.005 ] : [ 2.0, 0.5 ]
+  ends = (1..400).find do |tick|
+    seconds = tick * 0.05
+    velocity = (at.(seconds + 0.0001) - at.(seconds - 0.0001)) / 0.0002 * travel
+    velocity.abs <= speed && ((1 - at.(seconds)) * travel).abs <= near
+  end
+  puts "a motion library ends it at #{ends ? "#{ends * 50}ms" : "no reading within 20 s"} (travel #{travel}): a step that waits for it starts then"
+end

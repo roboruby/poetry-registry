@@ -1,0 +1,189 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Starts a port: everything about an item that is settled before a line
+# of it is written, so none of it is picked by hand.
+#
+#   - the names the port takes (script/naming.rb), refused when the
+#     library's key or the helper would meet one of Rails' or Poetry's
+#   - the original, fetched from its registry and kept as it was served:
+#     tmp/upstream/<name>/<sha256>.json, which script/upstream_drift
+#     compares later, and its files laid out under
+#     tmp/upstream/<name>/source/ to read
+#   - the license, read from the repository that holds the registry,
+#     never from the registry's word: its text becomes the item's LICENSE,
+#     and the port stops here when it is not on the allowlist
+#   - registry/items/<name>/item.yml with the name, the type and the
+#     origin, pinned to the version fetched
+#
+# It then says what the original is and what it builds on, which of
+# those are in the registry already, and what comes next. It writes no
+# file of the port itself: files/, demo.html.erb and probe.rb are the
+# porter's.
+#
+#   script/port_start @magicui dock
+#   script/port_start @new-library item --url https://new.dev/r/item.json --repository owner/name
+#
+# A library with a port in the registry gives its own address, repository
+# and license; the first port of a library names the item's address and
+# the repository (--url, --repository), and its license when the
+# repository's text does not say (--license).
+require_relative "naming"
+require_relative "catalog"
+require "net/http"
+
+AGENT = "poetry-ports upstream check"
+LICENSES = %w[MIT Apache-2.0 BSD-2-Clause BSD-3-Clause ISC Unlicense 0BSD].freeze
+LICENSE_FILES = %w[LICENSE LICENSE.md LICENSE.txt LICENSE-MIT license license.md].freeze
+
+arguments = ARGV.dup
+value = lambda do |flag|
+  at = arguments.index(flag) or next
+  given = arguments[at + 1]
+  abort "#{flag} takes a value" if given.nil? || given.start_with?("--")
+  arguments.slice!(at, 2)
+  given
+end
+url = value.("--url")
+repository = value.("--repository")
+license = value.("--license")
+registry, item = arguments
+abort "usage: script/port_start @registry item [--url URL] [--repository owner/name] [--license ID]" unless registry.to_s.start_with?("@") && item && arguments.size == 2
+
+name = Naming.name(registry, item)
+helper = Naming.helper(name, port: true)
+problems = [ Naming.key_problem(Naming.key(registry)), Naming.helper_problem(helper) ].compact
+abort problems.map { "  #{_1}" }.join("\n") if problems.any?
+folder = File.join(Catalog::ITEMS, name)
+abort "registry/items/#{name} is there already" if File.exist?(folder)
+
+# What the library's other ports say of it: where its items are served,
+# its repository and its license.
+siblings = Catalog.names.map { Catalog.declared(_1)["source"] }.compact.select { _1["registry"] == registry }
+if (known = siblings.find { _1["url"].to_s.include?(_1["item"].to_s) })
+  url ||= known["url"].sub(known["item"], item)
+end
+repository ||= siblings.first&.fetch("repository", nil)
+license ||= siblings.first&.fetch("license", nil)
+abort "#{registry} has no port yet: name the item's address (--url) and the repository (--repository owner/name)" unless url && repository
+repository = repository.delete_prefix("https://github.com/")
+
+# One request, following up to three redirects.
+def get(address, accept, hops = 3)
+  uri = URI(address)
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 15, read_timeout: 30) do |http|
+    http.get(uri.request_uri, "User-Agent" => AGENT, "Accept" => accept)
+  end
+  return get(URI.join(address, response["location"]).to_s, accept, hops - 1) if response.is_a?(Net::HTTPRedirection) && hops.positive? && response["location"]
+
+  response
+end
+
+# The digest script/upstream_drift pins: the JSON with every object's keys sorted.
+def canonical(value)
+  case value
+  when Hash then value.map { |key, element| [ key.to_s, canonical(element) ] }.sort_by(&:first).to_h
+  when Array then value.map { |element| canonical(element) }
+  else value
+  end
+end
+
+# Which license a text is, where its words say.
+def told(text)
+  case text
+  when /Permission is hereby granted, free of charge/ then "MIT"
+  when /Apache License\s+Version 2\.0/ then "Apache-2.0"
+  when %r{Permission to use, copy, modify, and/or distribute} then "ISC"
+  when /Neither the name of/i then "BSD-3-Clause"
+  when /Redistribution and use in source and binary forms/ then "BSD-2-Clause"
+  when /This is free and unencumbered software/ then "Unlicense"
+  end
+end
+
+# A scalar as YAML reads it back: quoted when a plain one would be cut or misread.
+def scalar(text)
+  text = text.to_s.gsub(/\s+/, " ").strip
+  text.empty? || text.match?(/[:#'"@\[\]{}&*!|>%`,]|\A[-?]/) ? text.to_json : text
+end
+
+response = get(url, "application/json")
+abort "#{url} answered #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+original = begin
+  JSON.parse(response.body)
+rescue JSON::ParserError
+  abort "#{url} did not answer with an item (the registry may be behind a challenge: take the source from the repository)"
+end
+files = Array(original["files"]).select { _1["content"].to_s.strip != "" }
+abort "#{url} carries no file with content: nothing a Rails host renders or runs" if files.empty?
+pin = Digest::SHA256.hexdigest(JSON.generate(canonical(original)))
+
+text = LICENSE_FILES.lazy.map { get("https://raw.githubusercontent.com/#{repository}/HEAD/#{_1}", "text/plain") }
+                    .find { _1.is_a?(Net::HTTPSuccess) }&.body
+abort "no license file at the root of github.com/#{repository}: a port needs its origin's license from the repository" unless text
+license ||= told(text)
+abort "the license of github.com/#{repository} could not be told from its text: read it, and name it with --license if it is one of #{LICENSES.join(", ")}" unless license
+abort "#{license} is not on the allowlist (#{LICENSES.join(", ")}): the port stops here" unless LICENSES.include?(license)
+copyright = text.lines.map(&:strip).find { _1.match?(/\ACopyright\b.*\d{4}|\ACopyright \(c\)/i) }
+
+kept = File.join(Catalog::ROOT, "tmp/upstream", name)
+FileUtils.mkdir_p(kept)
+File.write(File.join(kept, "#{pin}.json"), JSON.pretty_generate(original))
+FileUtils.rm_rf(File.join(kept, "source"))
+files.each do |file|
+  target = File.join(kept, "source", (file["path"] || file["target"]).to_s.delete_prefix("/"))
+  FileUtils.mkdir_p(File.dirname(target))
+  File.write(target, file["content"])
+end
+
+block = original["type"] == "registry:block" || original["type"] == "registry:page"
+FileUtils.mkdir_p(folder)
+File.write(File.join(folder, "LICENSE"), text)
+File.write(File.join(folder, "item.yml"), <<~YAML)
+  name: #{name}
+  type: #{block ? "registry:block" : "registry:component"}
+  title: #{scalar(original["title"] || item.tr("-", " ").capitalize)}
+  description: #{scalar(original["description"] || "TO WRITE: one sentence")}
+  source:
+    registry: #{scalar(registry)}
+    item: #{scalar(item)}
+    url: #{url}
+    sha256: #{pin}
+    repository: #{repository}
+    license: #{license}
+    copyright: #{scalar(copyright)}
+YAML
+
+# What the original builds on, and which of it the registry holds.
+needs = Array(original["registryDependencies"]).map { _1.to_s.split("/").last.delete_suffix(".json") }
+kind = case original["type"]
+when "registry:block", "registry:page" then " (a block: one partial with its sample data at its top, unless a host passes it data)"
+when "registry:example" then " (an example of another item: often that item's demo and no port of its own)"
+when "registry:hook", "registry:lib" then " (code with no markup: a port only when a Rails host renders or runs something of it)"
+end
+said = [
+  "name     #{name}",
+  "address  @poetry/#{name}",
+  "helper   #{helper}   (a block has none: app/views/blocks/_#{Naming.snake(name)}.html.erb)",
+  "class    Community::#{Naming.constant(name)}::Component",
+  "folder   app/components/community/#{Naming.folder(name)}/",
+  "slot     #{Naming.slot(name)}",
+  "",
+  "origin   #{registry} #{item}, #{license}, github.com/#{repository}",
+  "         #{copyright || "NO COPYRIGHT LINE in the license: find it, the check asks for one"}",
+  "         the registry calls it #{original["type"] || "an item"}#{kind}",
+  "source   tmp/upstream/#{name}/source/, pinned at #{pin[0, 12]}",
+  *files.map { "         #{_1["path"] || _1["target"]}  (#{_1["content"].lines.size} lines)" },
+  "packages #{Array(original["dependencies"]).join(", ").then { _1.empty? ? "none" : _1 }}",
+  "builds on#{" nothing of its registry" if needs.empty?}",
+  *needs.map do |need|
+    ported = Naming.name(registry, need)
+    if Catalog.names.include?(ported) then "         #{need}: in the registry as #{ported}; compose it and name it under registryDependencies"
+    else "         #{need}: not in the registry; Poetry's own where it ships one, else part of this port"
+    end
+  end,
+  "",
+  "written  registry/items/#{name}/item.yml and LICENSE",
+  "next     the port's files under registry/items/#{name}/files/, its demo.html.erb, a probe.rb when it acts",
+  "         script/prove --refresh --tidy #{name}"
+]
+puts said

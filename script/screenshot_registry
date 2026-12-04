@@ -9,8 +9,8 @@
 # a request that fails, or an image or video that never loads fails the
 # run and names the item. So does a panel Poetry places (a hover card, a
 # popover, a menu) whose own transition would carry it to its place: see
-# MOVING below. Transitions are ended while the screenshot is taken: see
-# STILL.
+# MOVING below, and a demo that names an id which is not on the page: see
+# ADRIFT. Transitions are ended while the screenshot is taken: see STILL.
 #
 #   script/screenshot_registry              # every item
 #   script/screenshot_registry video-card   # the named ones
@@ -41,6 +41,38 @@ STILL = <<~JS.tr("\n", " ")
   })()
 JS
 MOVE = "(() => { document.getElementById('pilot-still').remove(); })()"
+
+# What the demo names by id that is not on the page: a mask, a clip, a
+# gradient or a filter in an attribute or an inline style (url(#id)), a
+# <use>, a label's control, the elements that label or describe another.
+# Nothing else says so: the page loads clean, a masked picture is simply
+# not drawn, and a description that is not there is not read. The usual
+# cause is an id made afresh each time it is asked for
+# (poetry_instance_id returns a new one on every call), so the element
+# and its reference never agree; or markup pasted with its ids and
+# without the definitions they name.
+ADRIFT = <<~JS.tr("\n", " ")
+  (() => {
+    const here = (id) => document.getElementById(id) !== null;
+    const adrift = new Set();
+    document.getElementById("demo").querySelectorAll("*").forEach((element) => {
+      for (const attribute of element.attributes) {
+        for (const named of attribute.value.matchAll(/url\\(\\s*["']?#([^"')\\s]+)/g)) {
+          if (!here(named[1])) adrift.add(`${attribute.name}="url(#${named[1]})"`);
+        }
+      }
+      for (const attribute of ["aria-labelledby", "aria-describedby"]) {
+        (element.getAttribute(attribute) || "").split(/\\s+/).filter(Boolean).forEach((id) => {
+          if (!here(id)) adrift.add(`${attribute}="${id}"`);
+        });
+      }
+      if (element.localName === "label" && element.htmlFor && !here(element.htmlFor)) adrift.add(`for="${element.htmlFor}"`);
+      const used = element.localName === "use" ? element.getAttribute("href") || element.getAttribute("xlink:href") || "" : "";
+      if (used.startsWith("#") && !here(used.slice(1))) adrift.add(`use href="${used}"`);
+    });
+    return [...adrift];
+  })()
+JS
 
 # The panels Poetry's popper places whose own transition covers left, top
 # or every property, with a duration above nothing. Poetry writes a
@@ -98,6 +130,13 @@ shoot = lambda do |name, context|
   Pilot.visit(page, "#{host}/items/#{name}")
   Pilot.settle(page, problems)
   next "#{name}: #{problems.uniq.join("; ")}" if problems.any?
+
+  adrift = page.evaluate(ADRIFT)
+  if adrift.any?
+    next "#{name}: names an id that is not on the page: #{adrift.first(3).join(", ")}" \
+         "#{" and #{adrift.size - 3} more" if adrift.size > 3}. Give the element and its reference one id " \
+         "(memoize poetry_instance_id), or bring the definition the reference names"
+  end
 
   unless check
     path = File.join(Pilot::ITEMS, name, "screenshot.webp")

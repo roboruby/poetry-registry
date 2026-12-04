@@ -42,8 +42,17 @@ module Pilot
   # Builds the stylesheet and starts the pilot host; answers its address.
   # The host stops when the script exits. +threads+ is how many requests
   # it answers at once, for a script that opens several demos at a time.
+  #
+  # A script that runs several of the browser steps (script/prove) starts
+  # the host once and names its address in PILOT_HOST: each step then
+  # works on that host, which the script that started it built the
+  # stylesheet for and stops.
   def boot(threads: nil)
-    system("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, exception: true)
+    return ENV["PILOT_HOST"] if ENV["PILOT_HOST"].to_s.match?(%r{\Ahttp://127\.0\.0\.1:\d+\z})
+
+    # The stylesheet is built while the host starts. The host reads it
+    # when a page asks for it, and no page is asked for until both are done.
+    build = spawn("bin/rails", "tailwindcss:build", chdir: ROOT, out: File::NULL, err: File::NULL)
     port = free_port
     env = { "RAILS_ENV" => "development" }
     env["RAILS_MAX_THREADS"] = threads.to_s if threads
@@ -61,6 +70,8 @@ module Pilot
       sleep 0.5
       false
     end
+    _, built = Process.wait2(build)
+    abort "the stylesheet did not build (bin/rails tailwindcss:build)" unless built.success?
     abort "the pilot host did not start" unless up
     "http://127.0.0.1:#{port}"
   end
@@ -95,6 +106,11 @@ module Pilot
       # asks. Chrome refuses autofocus inside a cross-origin frame and says
       # so here; the framed demo is sound, so the message is not a problem.
       next if entry["text"].to_s.start_with?("Blocked autofocusing")
+      # The same refusal for focus a script moves (a dialog that opens with
+      # the page and takes focus): Chrome 158 says so as a violation of the
+      # focus-without-user-activation policy. A person who clicks in the
+      # frame has activated it, and focus moves from then on.
+      next if entry["text"].to_s.include?("focus-without-user-activation is not allowed")
 
       problems << "#{entry["text"][0, 160]} #{entry["url"]}".strip
     end
