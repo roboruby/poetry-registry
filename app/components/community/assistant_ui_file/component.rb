@@ -76,13 +76,19 @@ module Community
 
       def data = file[:src].is_a?(String) ? file[:src] : nil
 
-      # A part read back from storage can hold anything: a missing type is a
-      # plain binary file, and only the two source types count.
-      def mime_type = file[:content_type].to_s.presence || "application/octet-stream"
+      # A part read back from storage can hold anything: a type that is not
+      # a string is a plain binary file, a name that is not text (a number,
+      # a hash) is no name, and only the two source types count. A blob's
+      # filename is text.
+      def mime_type = (file[:content_type] if file[:content_type].is_a?(String)).presence || "application/octet-stream"
 
       def source_type = %w[url id].find { _1 == file[:source_type].to_s }
 
-      def filename = file[:name].presence&.to_s
+      def filename
+        name = file[:name]
+        text = name.is_a?(String) || name.is_a?(Symbol) || (defined?(ActiveStorage::Filename) && name.is_a?(ActiveStorage::Filename))
+        name.to_s.presence if text
+      end
 
       def media_kind
         type = mime_type.downcase

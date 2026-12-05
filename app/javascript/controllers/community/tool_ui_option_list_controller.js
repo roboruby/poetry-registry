@@ -9,8 +9,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["option", "clear", "confirm", "count", "list", "receipt", "row"]
-  static values = { mode: String, max: Number, min: Number }
+  static targets = ["option", "clear", "confirm", "confirmLabel", "list", "receipt", "row"]
+  static values = { mode: String, max: Number, min: Number, label: String }
   static events = ["change", "cancel", "confirm"]
 
   #selected = new Set()
@@ -144,7 +144,11 @@ export default class extends Controller {
     const count = this.#selected.size
     if (this.hasClearTarget) this.clearTarget.disabled = count === 0
     if (this.hasConfirmTarget) this.confirmTarget.disabled = count === 0 || count < this.minValue
-    if (this.hasCountTarget) this.countTarget.textContent = !this.#single() && count > 0 ? ` (${count})` : ""
+    if (this.hasConfirmLabelTarget) {
+      // One text with the label, as the original writes it: "Confirm (2)".
+      const text = !this.#single() && count > 0 ? `${this.labelValue} (${count})` : this.labelValue
+      if (this.confirmLabelTarget.textContent !== text) this.confirmLabelTarget.textContent = text
+    }
 
     if (this.hasListTarget) this.listTarget.hidden = this.#confirmed
     if (this.hasReceiptTarget) this.receiptTarget.hidden = !this.#confirmed

@@ -65,7 +65,6 @@ css: |
     --rat-bg: transparent;
     --rat-fg: var(--foreground);
     border-width: 0;
-    padding: 0 calc(0.875rem + 1px);
   }
   .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:hover:not(:disabled) {
     background: var(--accent);
@@ -73,24 +72,28 @@ css: |
   .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:active:not(:disabled) {
     background: color-mix(in oklab, var(--accent) 80%, var(--foreground));
   }
-  .react-aria-tailwind-button [data-slot="button"]:disabled,
-  .react-aria-tailwind-button [data-slot="button"][aria-disabled="true"] {
+  /* Disabled, not pending: Poetry's loading also disables the button, but
+     the original's pending button keeps its variant's face. neutral-300
+     text on neutral-100 -> muted-foreground at 25% on muted. */
+  .react-aria-tailwind-button [data-slot="button"]:disabled:not([data-loading]),
+  .react-aria-tailwind-button [data-slot="button"][aria-disabled="true"]:not([data-loading]) {
     opacity: 1;
     --rat-edge: transparent;
     background: var(--muted);
-    color: var(--muted-foreground);
+    color: color-mix(in oklab, var(--muted-foreground) 25%, transparent);
   }
   .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:disabled {
     background: transparent;
   }
-  /* Pending: the label keeps its width but is hidden; the spinner sits centred. */
+  /* Pending: the label keeps the button's width, its text transparent and
+     still in the page; the spinner sits centred over it. */
   .react-aria-tailwind-button [data-slot="button"][data-loading] {
     opacity: 1;
     color: var(--rat-fg);
     background: var(--rat-bg);
   }
   .react-aria-tailwind-button [data-slot="button"][data-loading] [data-slot="label"] {
-    visibility: hidden;
+    color: transparent;
   }
   .react-aria-tailwind-button [data-slot="button"][data-loading] [data-slot="spinner"] {
     position: absolute;

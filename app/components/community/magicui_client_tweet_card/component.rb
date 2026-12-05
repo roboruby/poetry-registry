@@ -40,6 +40,7 @@ module Community
       option :api_url, :string, doc: "Your own address for the tweet's JSON, in place of X's syndication endpoint."
       option :play_video, :boolean, default: true, doc: "false shows a video tweet's poster as a photo instead of the video."
       option :expires_in, ActiveModel::Type::Value.new, default: 1.hour, doc: "How long a fetched tweet stays in Rails.cache."
+      option :logo, :string, doc: "The mark in the corner, passed to the tweet card: \"twitter\" (the bird, its default) or \"x\"."
 
       part "magicui-client-tweet-card", "The tweet card's root (its parts keep the magicui-tweet-card names)"
 
@@ -49,7 +50,7 @@ module Community
         fields = tweet_fields
         return content if fields.nil? && content?
 
-        render Community::MagicuiTweetCard::Component.new(**fields.to_h, **card_attributes)
+        render Community::MagicuiTweetCard::Component.new(**fields.to_h, **{ logo: logo.presence }.compact, **card_attributes)
       end
 
       private

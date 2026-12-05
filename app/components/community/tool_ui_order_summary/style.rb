@@ -4,12 +4,14 @@ module Community
   module ToolUiOrderSummary
     # Style dictionary for the order summary card.
     class Style < Poetry::Core::Style
-      base "flex w-full max-w-md min-w-72 flex-col gap-3"
+      # The original's 320px minimum, held only where it fits: on a narrow
+      # phone the card takes its container's width rather than overflow it.
+      base "flex max-w-md min-w-[min(20rem,100%)] flex-col gap-3"
 
       element :card, "rounded-lg border text-card-foreground shadow-sm"
       element :body, "space-y-4 p-4"
       element :title, "flex items-center gap-2 text-base font-semibold"
-      element :check, "size-5 text-primary"
+      element :check, "size-5 text-success"
       element :sub, "mt-1 text-sm text-muted-foreground"
       element :items, "space-y-3"
       element :item, "flex gap-3"
@@ -24,7 +26,7 @@ module Community
       element :list, "flex flex-col gap-2 text-sm"
       element :row, "flex justify-between gap-4"
       element :muted, "text-muted-foreground"
-      element :saving, "text-primary"
+      element :saving, "text-success"
       element :tabular, "tabular-nums"
     end
   end

@@ -6,7 +6,7 @@ module Community
     # and level colours live in the item's stylesheet, keyed on the
     # react-aria-css-meter data-slot and its data-level.
     class Style < Poetry::Core::Style
-      base "block w-64 max-w-full"
+      base "block w-[250px] max-w-full"
     end
   end
 end

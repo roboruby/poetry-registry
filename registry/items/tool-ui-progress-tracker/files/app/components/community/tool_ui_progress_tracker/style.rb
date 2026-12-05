@@ -29,7 +29,9 @@ module Community
       element :row_current, "bg-primary/5 backdrop-blur-[2px]"
       element :marker, "relative z-10"
       element :icon_pending, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card"
-      element :icon_in_progress, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card ring-4 ring-primary/10"
+      # No halo: the original names a 4px primary shadow, but its colour
+      # (hsl() over an oklch token) is invalid, so it draws the arc alone.
+      element :icon_in_progress, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card"
       element :spinner, "size-5 text-primary motion-safe:animate-spin"
       element :icon_completed, "flex size-6 shrink-0 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground shadow-sm " \
                                "motion-safe:animate-[community-tool-ui-progress-tracker-pop_300ms_ease-out_both]"

@@ -6,6 +6,8 @@ module Community
       # The video's poster stands in as a photo: X's video host refuses browsers.
       def default = render_component(id: "1668408059125702661", play_video: false)
 
+      def x_logo = render_component(id: "1668408059125702661", play_video: false, logo: "x")
+
       def not_found = render_component(id: "1668408059125702660")
 
       def with_fallback

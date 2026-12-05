@@ -34,6 +34,7 @@ module Community
             value :mode, from: :mode_value
             value :max, from: :max_value
             value :min, from: :min_selections
+            value :label, from: :confirm_label
           end
         end
         on :list do
@@ -65,9 +66,9 @@ module Community
             action :confirm, on: :click
           end
         end
-        on :count do
+        on :confirm_label do
           controller :"community--tool-ui-option-list" do
-            target :count
+            target :confirm_label
           end
         end
         on :receipt do
@@ -135,7 +136,8 @@ module Community
       end
 
       def confirm_disabled? = selected_ids.empty? || selected_ids.size < min_selections.to_i
-      def count_text = !single? && selected_ids.any? ? " (#{selected_ids.size})" : ""
+      # The label and the count are one text, as in the original: "Confirm (2)".
+      def confirm_text = !single? && selected_ids.any? ? "#{confirm_label} (#{selected_ids.size})" : confirm_label
       def receipt_shown_before?(index) = rows.first(index).any? { selected?(_1) }
     end
   end

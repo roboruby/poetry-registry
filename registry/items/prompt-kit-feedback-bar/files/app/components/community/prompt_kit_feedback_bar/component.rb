@@ -18,8 +18,13 @@ module Community
     class Component < Poetry::Core::Component
       helper :prompt_kit_feedback_bar
 
-      # The actions, in the order they render, with their icon.
-      ACTIONS = { helpful: :"thumbs-up", not_helpful: :"thumbs-down", dismiss: :x }.freeze
+      # The actions, in the order they render, with their icon and the
+      # button's accessible name (the original's).
+      ACTIONS = {
+        helpful: [ :"thumbs-up", "Helpful" ],
+        not_helpful: [ :"thumbs-down", "Not helpful" ],
+        dismiss: [ :x, "Close" ]
+      }.freeze
 
       AGENT_RULES = [
         "Give each action a URL the answer posts to; an action without one renders as a plain button for your own wiring.",
@@ -41,10 +46,21 @@ module Community
       # Each action with its icon, accessible name and URL.
       # @api private
       def actions
-        ACTIONS.map { |action, icon| [action, icon, t("community.prompt_kit_feedback_bar.#{action}", default: action.to_s.humanize), public_send(:"#{action}_url")] }
+        ACTIONS.map do |action, (icon, name)|
+          [ action, icon, t("community.prompt_kit_feedback_bar.#{action}", default: name), public_send(:"#{action}_url") ]
+        end
       end
 
-      private :actions
+      # The action's glyph: the close glyph is a size larger, as in the
+      # original.
+      # @api private
+      def glyph(action, icon)
+        options = { name: icon }
+        options[:class] = css(:close_icon) if action == :dismiss
+        Poetry::Ui::Icon::Component.new(**options)
+      end
+
+      private :actions, :glyph
     end
   end
 end

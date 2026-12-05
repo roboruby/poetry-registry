@@ -10,8 +10,9 @@ registryDependencies:
 docs: >-
   Add the react-aria-css-switch class to an element around poetry_switch (or
   the form_with that holds f.switch). Put the switch in a poetry_field with
-  orientation: :horizontal so the label and hint sit beside it; the hint
-  indents to the label. Markup and options stay Poetry's.
+  orientation: :horizontal so the label sits beside it; the hint runs under
+  the whole row from its left edge. A disabled switch greys its label and
+  hint. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS Switch (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_switch
@@ -21,6 +22,23 @@ css: |
     column-gap: calc(var(--spacing) * 2);
     row-gap: var(--spacing);
     align-items: center;
+  }
+  /* The switch's text is the original's switch button, not a form label:
+     regular weight, no gap under it, so it centres on the track. */
+  .react-aria-css-switch [data-slot="field"]:has(> [data-slot="switch"]) > [data-slot="field-label"] {
+    font-weight: 400;
+    margin-bottom: 0;
+  }
+  /* The description sits under the whole row from its left edge, in the
+     surrounding text colour, at the font's normal line height. */
+  .react-aria-css-switch [data-slot="field"]:has(> [data-slot="switch"]) > [data-slot="field-description"] {
+    grid-column: 1 / -1;
+    color: inherit;
+    line-height: normal;
+  }
+  .react-aria-css-switch [data-slot="field"]:has(> [data-slot="switch"]:disabled) > [data-slot="field-label"],
+  .react-aria-css-switch [data-slot="field"]:has(> [data-slot="switch"]:disabled) > [data-slot="field-description"] {
+    color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
   }
   .react-aria-css-switch [data-slot="switch"] {
     box-sizing: border-box;
