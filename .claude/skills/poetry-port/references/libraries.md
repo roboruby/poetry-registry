@@ -73,6 +73,15 @@ rest (`references/batch.md`).
 - Shared helpers are modules called by full name. Every address that
   comes from a model goes through `safe_href`, from the merged
   `assistant-ui-elements-href`.
+- Nothing on another host is fetched as the page renders: an address a
+  model or a tool supplied tells its host the chat was viewed. An image,
+  a poster, a media source or a favicon there is drawn only when the
+  same helper's `can_preload?(url, origins)` says so, and the component
+  takes the list of origins as an option (`media_origins:`,
+  `image_origins:`). A player holds its source until play is pressed.
+- A turn with status `"error"` may carry `run_state:` (`"stale"` or
+  `"in-progress"`), which the host decides from its own record of the
+  run.
 - Part shapes:
   - image `{id:, type:, src:, name:, status:, reason:, prompt:}`
   - attachment `{id:, type:, name:, content_type:, src:, status:, error:}`

@@ -17,13 +17,18 @@ docs: >-
   A block to adapt in place: replace the sample messages at the top of
   app/views/blocks/_assistant_ui_thread.html.erb with the thread's (each {id:,
   role:, parts:, status:}, string keys welcome; a turn may carry attachments:,
-  branch: {number:, count:}, feedback: "positive" | "negative" and error:) and
-  point the URLs there at your routes; every action (send, stop, resume, edit,
-  reload, branch, feedback, suggestion, load earlier, attachment remove, tool
-  approval) is a form. Render it inside a sized box with render
-  "blocks/assistant_ui_thread", state: :complete | :running | :empty |
-  :loading, chat_id: "thread" (has_earlier: and can_resume: show Load earlier
-  and Resume). Each turn is "message_<id>" with data-role and data-status
+  branch: {number:, count:}, feedback: "positive" | "negative", error: and
+  run_state:) and
+  point the URLs there at your routes; every action (send, stop, resume,
+  refresh, edit, reload, branch, feedback, suggestion, load earlier,
+  attachment remove, tool approval) is a form. Render it inside a sized box
+  with render "blocks/assistant_ui_thread", state: :complete | :running |
+  :empty | :loading, chat_id: "thread" (has_earlier: and can_resume: show Load
+  earlier and Resume). A turn with status: "error" shows its error: in a red
+  box; with run_state: "stale" (its run stopped before it finished) the box is
+  amber with Resume, and with "in-progress" (another tab is still writing it)
+  grey with Refresh. The host decides which, and the sample states
+  :interrupted and :elsewhere show them. Each turn is "message_<id>" with data-role and data-status
   inside a poetry_message_scroller whose rows a Turbo Stream can append or
   replace, and each part the merged ports draw is "part_<id>"; the server
   flips running. Assistant parts group as the original's groupPartByType does:
@@ -61,7 +66,7 @@ source:
   registry: "@assistant-ui"
   item: thread
   url: https://r.assistant-ui.com/thread.json
-  sha256: 45ca7d2f66a2a435377cf8ad65d76a0119f6ad17000619ee3dc21fa09b618178
+  sha256: 0c5481bf1929ca0088b41113402167b366b21012fddc34d8278926f842d53791
   repository: assistant-ui/assistant-ui
   license: MIT
   copyright: Copyright (c) 2026 AgentbaseAI Inc.

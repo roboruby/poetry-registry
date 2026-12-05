@@ -11,13 +11,13 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "54385b3844d7",
+    "version": "52d875deb319",
     "javascript": "none",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-message-attachment",
       "url": "https://r.assistant-ui.com/elements-message-attachment.json",
-      "sha256": "733649a4846c45fc7be064408fbf61784917c5ad9c3664f8780bd1ffb6da13c2",
+      "sha256": "a8595d8408525d3ed84614646facf9c032087356e6f02ef03a022be6174fa98e",
       "repository": "https://github.com/assistant-ui/assistant-ui",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
@@ -28,9 +28,9 @@
     "screenshot": {
       "path": "screenshots/assistant-ui-elements-message-attachment.webp",
       "width": 1344,
-      "height": 797
+      "height": 941
     },
-    "demo": "<%\n  linked = [\n    { id: \"a1\", type: \"image\", name: \"storefront-sketch.png\", size: \"1.2 MB\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200\", url: \"#a1\" },\n    { id: \"a2\", type: \"document\", name: \"Q3 board deck.pdf\", size: \"4.8 MB\", pages: 18, url: \"#a2\" },\n    { id: \"a3\", type: \"file\", name: \"survey-results.csv\", size: \"92 KB\", url: \"#a3\" }\n  ]\n  plain = [\n    { id: \"b1\", type: \"image\", name: \"no-preview.heic\", size: \"3.1 MB\" },\n    { id: \"b2\", type: \"document\", name: \"Lease agreement.docx\", size: \"210 KB\", pages: 6 }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_message_attachment(attachments: linked) %>\n  <%= assistant_ui_elements_message_attachment(attachments: plain) %>\n</div>",
+    "demo": "<%\n  linked = [\n    { id: \"a1\", type: \"image\", name: \"storefront-sketch.png\", size: \"1.2 MB\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200\", url: \"#a1\" },\n    { id: \"a2\", type: \"document\", name: \"Q3 board deck.pdf\", size: \"4.8 MB\", pages: 18, url: \"#a2\" },\n    { id: \"a3\", type: \"file\", name: \"survey-results.csv\", size: \"92 KB\", url: \"#a3\" }\n  ]\n  plain = [\n    { id: \"b1\", type: \"image\", name: \"no-preview.heic\", size: \"3.1 MB\" },\n    { id: \"b3\", type: \"image\", name: \"from-another-host.jpg\", size: \"640 KB\", src: \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200\" },\n    { id: \"b2\", type: \"document\", name: \"Lease agreement.docx\", size: \"210 KB\", pages: 6 }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-6\">\n  <%= assistant_ui_elements_message_attachment(attachments: linked, image_origins: [ \"https://images.unsplash.com\" ]) %>\n  <%= assistant_ui_elements_message_attachment(attachments: plain) %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_message_attachment",
       "options": [
@@ -39,6 +39,11 @@
           "type": null,
           "default": [],
           "description": "Attachments {id:, type:, name:, size:, pages:, src:, url:}."
+        },
+        {
+          "name": "image_origins",
+          "type": null,
+          "description": "Origins a thumbnail may load from, such as [\"https://cdn.example.com\"]; [\"*\"] is every one."
         }
       ],
       "styles": [],
@@ -46,6 +51,7 @@
       "agent_rules": [
         "attachments: are hashes {id:, type:, name:, size:, pages:, src:, url:}; type is image, document or file (anything else is a file).",
         "A tile is a link only when url: passes AssistantUiElementsHrefHelper.safe_href.",
+        "An image's src: on another host is drawn only when image_origins: lists its origin ([\"https://cdn.example.com\"]; [\"*\"] is every one); a path on the page's host, a data: image and a blob: URL always are.",
         "Each tile's DOM id is attachment_<id>."
       ]
     }
@@ -68,5 +74,5 @@
       "target": "app/components/community/assistant_ui_elements_message_attachment/style.rb"
     }
   ],
-  "docs": "assistant_ui_elements_message_attachment(attachments: [...]) with hashes {id:, type: \"image\" | \"document\" | \"file\", name:, size:, pages:, src:, url:}. An unknown type renders as a file. An attachment with a url: that AssistantUiElementsHrefHelper.safe_href accepts is an anchor, otherwise a plain tile. An image without a src: shows the foreground fill. Each tile has the DOM id attachment_<id>."
+  "docs": "assistant_ui_elements_message_attachment(attachments: [...]) with hashes {id:, type: \"image\" | \"document\" | \"file\", name:, size:, pages:, src:, url:}. An unknown type renders as a file. An attachment with a url: that AssistantUiElementsHrefHelper.safe_href accepts is an anchor, otherwise a plain tile. An image without a src: shows the foreground fill, and so does one whose src: is on another host, which is not fetched (a model's or a tool's address tells its host the chat was viewed) unless image_origins: lists its origin ([\"https://cdn.example.com\"], or [\"*\"]); a path on the page's host, a data: image and a blob: URL always load. Each tile has the DOM id attachment_<id>."
 }

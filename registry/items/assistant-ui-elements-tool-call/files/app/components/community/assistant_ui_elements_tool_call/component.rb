@@ -4,9 +4,9 @@ module Community
   module AssistantUiElementsToolCall
     # A one-line disclosure for a tool call: a chevron, a shimmering active
     # label while it runs that swaps to the resting label when done, the
-    # query in a mono chip, and a check at the end once it completes. The
-    # panel shows the request and the result. The host re-renders the call
-    # by its id as it finishes.
+    # query in a mono chip, and a check at the end once it completes, or a
+    # red X when it failed. The panel shows the request and the result. The
+    # host re-renders the call by its id as it finishes.
     #
     # open: is the starting state; the collapsible toggles in the browser.
     #
@@ -23,6 +23,7 @@ module Community
       AGENT_RULES = [
         "label: is the resting label, active_label: the one that shimmers while running: true.",
         "request_text: and result: are strings; result may be empty while running.",
+        "failed: true ends a finished call with an X named Failed where the check would be; it shows nothing while running: is true.",
         "open: is the starting state only; the browser toggles it. Re-render by id: when running flips to false."
       ].freeze
 
@@ -32,6 +33,7 @@ module Community
       option :request_text, :string, default: "", doc: "The request, shown in the panel."
       option :result, :string, default: "", doc: "The result, shown in the panel."
       option :running, :boolean, default: false, doc: "The call is still running."
+      option :failed, :boolean, default: false, doc: "The call failed: an X ends the line once it has stopped running."
       option :open, :boolean, default: false, doc: "The panel starts open."
       option :id, :string, doc: "The root DOM id, for a Turbo Stream to target."
 
@@ -41,6 +43,7 @@ module Community
       part "assistant-ui-elements-tool-call-label", "The swap label"
       part "assistant-ui-elements-tool-call-query", "The query chip"
       part "assistant-ui-elements-tool-call-check", "The completion check"
+      part "assistant-ui-elements-tool-call-failed", "The X of a failed call"
       part "assistant-ui-elements-tool-call-panel", "The request and result field"
       part "assistant-ui-elements-tool-call-request", "The request text"
       part "assistant-ui-elements-tool-call-result", "The result text"

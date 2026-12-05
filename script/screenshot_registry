@@ -32,15 +32,38 @@ JS
 # layout follows a width (a container query, a media query) starts its
 # transitions over: the screenshot was a frame of one, and another frame
 # on a slower run. Stilled, it shows the demo where it comes to rest.
+#
+# It also draws what a page leaves undrawn until it is scrolled to
+# (content-visibility: auto, which a message scroller's rows have). The
+# capture reaches beyond the window, where such rows are still their
+# placeholders, and a chat screen further down a demo was photographed
+# with an empty transcript. Only the rows skipped at that moment are
+# marked and drawn: one the browser already draws is photographed as it
+# stands. It answers how many it marked; when any, a moment follows, for
+# a scroller to come to rest on its last row at the rows' real heights.
 STILL = <<~JS.tr("\n", " ")
   (() => {
     const still = document.createElement("style");
     still.id = "pilot-still";
-    still.textContent = "*, *::before, *::after { transition: none !important; }";
+    still.textContent = "*, *::before, *::after { transition: none !important; } [data-pilot-drawn] { content-visibility: visible !important; }";
     document.head.appendChild(still);
+    let marked = 0;
+    document.getElementById("demo").querySelectorAll("*").forEach((element) => {
+      if (getComputedStyle(element).contentVisibility !== "auto") return;
+      const inside = element.firstElementChild;
+      if (!inside || inside.checkVisibility({ contentVisibilityAuto: true })) return;
+      element.setAttribute("data-pilot-drawn", "");
+      marked += 1;
+    });
+    return marked;
   })()
 JS
-MOVE = "(() => { document.getElementById('pilot-still').remove(); })()"
+MOVE = <<~JS.tr("\n", " ")
+  (() => {
+    document.getElementById("pilot-still").remove();
+    document.querySelectorAll("[data-pilot-drawn]").forEach((element) => element.removeAttribute("data-pilot-drawn"));
+  })()
+JS
 
 # What the demo names by id that is not on the page: a mask, a clip, a
 # gradient or a filter in an attribute or an inline style (url(#id)), a
@@ -141,7 +164,7 @@ shoot = lambda do |name, context|
   unless check
     path = File.join(Pilot::ITEMS, name, "screenshot.webp")
     left, top, width, height = page.evaluate(FRAME)
-    page.evaluate(STILL)
+    sleep 0.5 if page.evaluate(STILL).to_i.positive?
     shot = page.command("Page.captureScreenshot", format: "webp", quality: 85, captureBeyondViewport: true,
                                                   clip: {x: left, y: top, width: width, height: height, scale: 2})
     page.evaluate(MOVE)

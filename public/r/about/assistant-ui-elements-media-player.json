@@ -4,18 +4,19 @@
   "title": "Media player",
   "description": "An audio player with play, seek and time, and a video player with its title and length.",
   "registryDependencies": [
+    "assistant-ui-elements-href",
     "icon"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "810f3b08b3a5",
+    "version": "ad29aa56f06a",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-media-player",
       "url": "https://r.assistant-ui.com/elements-media-player.json",
-      "sha256": "7ed4a159090747b78131f56ceea357ac61d97f0bfd7cba6d668c1e3144d598a7",
+      "sha256": "c2ec36b518a72ef4fde77d1f17f7c75426b193cf8f33b3f78df91e25d8b3aaee",
       "repository": "https://github.com/assistant-ui/assistant-ui",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
@@ -23,9 +24,9 @@
     "screenshot": {
       "path": "screenshots/assistant-ui-elements-media-player.webp",
       "width": 1344,
-      "height": 1170
+      "height": 2107
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= assistant_ui_elements_media_player(src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3\", title: \"T-rex roar\", duration_ms: 3_000) %>\n  <%= assistant_ui_elements_media_player(src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3\", title: \"Voice memo with artwork\", artwork: \"https://interactive-examples.mdn.mozilla.net/media/cc0-images/grapefruit-slice-332-332.jpg\") %>\n  <%= assistant_ui_elements_media_player(media: :video, src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\", title: \"A flower opening\", duration_ms: 5_000) %>\n</div>",
+    "demo": "<% mdn = \"https://interactive-examples.mdn.mozilla.net/media\" %>\n<% listed = [ \"https://interactive-examples.mdn.mozilla.net\" ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%= assistant_ui_elements_media_player(src: \"#{mdn}/cc0-audio/t-rex-roar.mp3\", title: \"T-rex roar\", duration_ms: 3_000, media_origins: listed) %>\n  <%= assistant_ui_elements_media_player(src: \"#{mdn}/cc0-audio/t-rex-roar.mp3\", title: \"Voice memo with artwork\",\n                                         artwork: \"#{mdn}/cc0-images/grapefruit-slice-332-332.jpg\", media_origins: listed) %>\n  <%= assistant_ui_elements_media_player(media: :video, src: \"#{mdn}/cc0-videos/flower.mp4\", title: \"A flower opening\", duration_ms: 5_000,\n                                         media_origins: listed) %>\n  <%= assistant_ui_elements_media_player(src: \"#{mdn}/cc0-audio/t-rex-roar.mp3\", title: \"A roar, held until play is pressed\",\n                                         artwork: \"#{mdn}/cc0-images/grapefruit-slice-332-332.jpg\") %>\n  <%= assistant_ui_elements_media_player(media: :video, src: \"#{mdn}/cc0-videos/flower.mp4\", title: \"A flower, held until play is pressed\",\n                                         poster: \"#{mdn}/cc0-images/grapefruit-slice-332-332.jpg\") %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_media_player",
       "options": [
@@ -48,6 +49,11 @@
           ],
           "default": "audio",
           "description": "audio or video."
+        },
+        {
+          "name": "media_origins",
+          "type": null,
+          "description": "Origins the player may fetch from before play is pressed, such as [\"https://media.example.com\"]; [\"*\"] is every one."
         },
         {
           "name": "poster",
@@ -83,7 +89,8 @@
       "slots": [],
       "agent_rules": [
         "media: is :audio (default) or :video. src: is the file; title: names it. duration_ms: shows a length until the file's metadata loads.",
-        "artwork: is audio only, poster: and ratio: are video only."
+        "artwork: is audio only, poster: and ratio: are video only.",
+        "A src:, artwork: or poster: on another host is not fetched until play is pressed unless media_origins: lists its origin ([\"https://media.example.com\"]; [\"*\"] lists every one). A path on the page's host, blob: and data: media always load."
       ]
     }
   },
@@ -109,5 +116,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_elements_media_player_controller.js"
     }
   ],
-  "docs": "media: :audio (default) or :video. src: is required; title:, duration_ms: (shown until metadata loads), artwork: (audio), poster: and ratio: (video). Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_media_player_controller.js; poetry:add adds it to config/controllers_manifest.json."
+  "docs": "media: :audio (default) or :video. src: is required; title:, duration_ms: (shown until metadata loads), artwork: (audio), poster: and ratio: (video). Nothing is fetched from another host until the reader presses play, since a media address a model or a tool supplied tells its host the chat was viewed: the audio then shows no length but duration_ms:, the video is an empty frame under a play button, and an artwork or poster there is not drawn. Pass media_origins: [\"https://media.example.com\"] (or [\"*\"]) to load from those origins at once; a path on the page's host, a blob: URL and a data: image, audio or video always load. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_media_player_controller.js; poetry:add adds it to config/controllers_manifest.json."
 }

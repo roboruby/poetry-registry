@@ -13,9 +13,9 @@ module Community
       element :user, ""
       element :user_bubble, "max-w-[85%] self-end text-sm #{SURFACES::PAPER} rounded-2xl px-3.5 py-2"
       element :user_flat, "max-w-[85%] self-end text-sm text-foreground/90 text-end"
-      element :assistant, "group/message flex flex-col items-start"
+      element :assistant, "group/message focus-visible:ring-foreground/20 flex flex-col items-start rounded-lg outline-none focus-visible:ring-1"
       element :paragraph, "min-h-[4.25rem] max-w-none text-wrap"
-      element :actions, "flex items-center gap-1 pt-1 opacity-0 transition-opacity group-focus-within/message:opacity-100 " \
+      element :actions, "flex min-h-8 items-center gap-1 pt-1 opacity-0 transition-opacity group-focus-within/message:opacity-100 " \
                         "group-hover/message:opacity-100 motion-reduce:transition-none"
       element :copy, "#{SURFACES::GHOST_BUTTON} size-7"
       element :regenerate, "#{SURFACES::GHOST_BUTTON} size-7"

@@ -22,12 +22,13 @@ module Community
       VARIANTS = %i[outline ghost muted].freeze
 
       AGENT_RULES = [
-        "count: is the number of tool calls the block holds; the label reads '1 tool call' or 'N tool calls'.",
+        "count: is the number of tool calls the block holds; the label reads '1 tool call' or 'N tool calls', or label: when one is passed.",
         "active: true while a call runs (spinner, shimmering label, data-status=running); the host flips it with a Turbo Stream replace of the element with id:.",
         "The block is the group's tool-call cards; each direct child fades in when the panel opens."
       ].freeze
 
       option :count, :integer, required: true, doc: "How many tool calls the group holds."
+      option :label, :string, doc: "The trigger's words, in place of 'N tool calls'."
       option :active, :boolean, default: false, doc: "A call is running: the loader spins and the label shimmers."
       option :variant, :symbol, default: :outline, doc: "The look: outline, ghost or muted."
       option :open, :boolean, default: false, doc: "Starts expanded."
@@ -40,7 +41,7 @@ module Community
       part "assistant-ui-tool-group-label", "The 'N tool calls' label"
       part "assistant-ui-tool-group-content", "The panel's inner column holding the cards"
 
-      def label = "#{count} tool #{count == 1 ? "call" : "calls"}"
+      def label_text = label.presence || "#{count} tool #{count == 1 ? "call" : "calls"}"
 
       def status = active ? "running" : "complete"
 

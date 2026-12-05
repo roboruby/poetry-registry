@@ -42,7 +42,12 @@ drew its photo. Look for: the demo's width (a root without `w-full`
 shrinks to its content), a token pair that collapsed to one colour, a
 frame painted over its content, a light that reads as grey smoke, the
 layer under a popup showing through, stylesheet rules that never applied
-(the root lacks the item's scope class).
+(the root lacks the item's scope class). A video that holds its source
+until play is pressed is an empty frame, and the load step lets it be.
+Rows a page draws only when scrolled to (`content-visibility: auto`, a
+message scroller's) are drawn for the capture; a `script/probe` picture
+is of the first window only, so take what is below off the page or
+bring it up before `shot`.
 
 ## The probe
 
@@ -83,6 +88,11 @@ What to probe, by what went wrong before:
   with Shift held, a second click.
 - A person's click rests the pointer first (`click` does): what opens on
   hover is open by the time the button goes down.
+- A control that posts a form: the demo has no host to answer, and the
+  page would leave. Hold the submit back first
+  (`js(%(document.addEventListener("submit", (event) => event.preventDefault(), true)))`),
+  then click: what the controller does before the post is still there to
+  read.
 - A composed Poetry component: type a query that matches nothing before
   anything else. A controller writing to the DOM on every event looped
   with Poetry's own.

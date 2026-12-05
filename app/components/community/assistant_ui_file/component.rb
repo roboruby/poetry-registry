@@ -12,6 +12,9 @@ module Community
     #   { id:, type: "file", src:, name:, content_type:, source_type: "url" | "id" | nil, status: }
     # src: is an http(s) or blob URL, a data: URI or bare base64. An id
     # source, an unsafe scheme or a malformed data URI gets no download.
+    # A source_type other than "url" or "id" is ignored, a src that is not
+    # a string leaves a plain row with no size, download or player, and a
+    # missing content_type reads as application/octet-stream.
     # With an id: the root is "part_<id>" with data-status, so a Turbo
     # Stream can replace it.
     #
@@ -73,9 +76,11 @@ module Community
 
       def data = file[:src].is_a?(String) ? file[:src] : nil
 
-      def mime_type = file[:content_type].to_s
+      # A part read back from storage can hold anything: a missing type is a
+      # plain binary file, and only the two source types count.
+      def mime_type = file[:content_type].to_s.presence || "application/octet-stream"
 
-      def source_type = file[:source_type].presence&.to_s
+      def source_type = %w[url id].find { _1 == file[:source_type].to_s }
 
       def filename = file[:name].presence&.to_s
 

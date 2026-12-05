@@ -97,14 +97,19 @@ module Community
 
       def tool_name = tool[:tool_name].to_s
 
+      # What the status line reads: a finished call whose result is an error
+      # (is_error) reads as failed there. The root's data-status and the
+      # panel keep the status the host sent.
+      def header_status = status == "complete" && ActiveModel::Type::Boolean.new.cast(tool[:is_error]) ? "error" : status
+
       def label
         return tr(:queued, "Reply queued, not sent yet") if tool[:response_delivery_status].to_s == "queued"
-        return (cancelled? ? tr(:cancelled, "Cancelled tool") : tr(:failed, "Failed tool")) if status == "error"
+        return (cancelled? ? tr(:cancelled, "Cancelled tool") : tr(:failed, "Failed tool")) if header_status == "error"
 
         tr(status.tr("-", "_"), LABELS.fetch(status, "Used tool"))
       end
 
-      def status_icon = ICONS.fetch(status, :check)
+      def status_icon = ICONS.fetch(header_status, :check)
 
       def label_class
         return css(:label_running) if running?

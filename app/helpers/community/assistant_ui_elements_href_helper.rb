@@ -9,6 +9,17 @@ module Community
   #   Community::AssistantUiElementsHrefHelper.safe_href("javascript:alert(1)") # => nil
   #   Community::AssistantUiElementsHrefHelper.host_of("https://www.ruby-lang.org/en/") # => "ruby-lang.org"
   #
+  # can_preload? and safe_background_image are for what an element fetches
+  # as soon as it renders (an image, a poster, a media file's metadata, a
+  # CSS background). Fetching a URL a model or a tool supplied tells that
+  # host the chat was viewed, so the elements fetch a URL on the page's own
+  # host right away and one on another host only when its origin is in the
+  # caller's list.
+  #
+  #   Community::AssistantUiElementsHrefHelper.can_preload?("/uploads/a.png")                                  # => true
+  #   Community::AssistantUiElementsHrefHelper.can_preload?("https://cdn.example.com/a.png")                   # => false
+  #   Community::AssistantUiElementsHrefHelper.can_preload?("https://cdn.example.com/a.png", ["https://cdn.example.com"]) # => true
+  #
   # Singleton methods only, so Rails's `helper :all` adds nothing bare to
   # views. The original parses with the WHATWG URL parser; this module
   # follows that parser's scheme and http(s) host rules (leading and
@@ -28,6 +39,12 @@ module Community
     JS_TRIM = /\A[#{JS_SPACE}]+|[#{JS_SPACE}]+\z/
     SCHEME = /\A([a-zA-Z][a-zA-Z0-9+\-.]*):/
     FORBIDDEN_HOST = %r{[\x00-\x20#%/:<>?@\[\\\]^|\x7F]}
+    # What an element may always fetch: nothing leaves the page for these.
+    LOCAL_SCHEME = %r{\A(?:data:image/|data:audio/|data:video/|blob:)}i
+    DEFAULT_PORTS = { "http" => 80, "https" => 443 }.freeze
+    CSS_URL = /url\([#{JS_SPACE}]*(?:"([^"]*)"|'([^']*)'|([^"'()#{JS_SPACE}]*))[#{JS_SPACE}]*\)/i
+    # CSS that can load or substitute an image without a plain url(...).
+    INDIRECT_CSS = /\\|image-set\(|(?<![A-Za-z0-9_])(?:var|env|attr|src)\(/i
     # `url` (trimmed) when a browser following it runs no script: an http,
     # https or mailto URL, or one relative to the page. Anything else,
     # including a string that is not a URL at all, is nil.
@@ -46,12 +63,88 @@ module Community
       hostname = hostname.sub(/\Awww\./, "")
       hostname.empty? ? nil : hostname
     end
+    # Whether an element may fetch `url` before the reader asks for it: a
+    # URL relative to the page, a data: image, audio or video, a blob: URL,
+    # or an http(s) URL whose origin is in `origins` (a list of origins such
+    # as "https://cdn.example.com"; ["*"] lists every http and https one).
+    # The page's own origin written out in full counts as any other: list it.
+    def self.can_preload?(url, origins = nil)
+      return false unless url.is_a?(String)
+      trimmed = url.scrub("").gsub(JS_TRIM, "")
+      return false if trimmed.empty?
+      return true if trimmed.match?(LOCAL_SCHEME)
+      return listed?(origin_of(trimmed), origins) if trimmed.match?(SCHEME)
+      # Resolved the way a browser does, so //host, /\host and a URL with
+      # tabs or newlines inside count as the other host they reach.
+      # https:host stays on an https page but reaches host from an http
+      # one, so the URL must stay local or be listed under both.
+      DEFAULT_PORTS.keys.all? do |base|
+        origin = resolved_origin(trimmed, base)
+        origin == :local || listed?(origin, origins)
+      end
+    end
+    # `value` when every url(...) in this CSS background-image value passes
+    # can_preload?, else nil. Escapes, image-set(), var(), env(), attr() and
+    # src() are refused, since they can name a URL without a plain url(...).
+    def self.safe_background_image(value, origins = nil)
+      return nil unless value.is_a?(String)
+      return nil if value.scrub("").gsub(JS_TRIM, "").empty? || value.match?(INDIRECT_CSS)
+      allowed = true
+      rest = value.gsub(CSS_URL) do
+        found = Regexp.last_match
+        allowed = false unless can_preload?(found[1] || found[2] || found[3] || "", origins)
+        ""
+      end
+      # CSS closes an unterminated url( or string at the end of the value,
+      # so any url( or quote left unmatched could still name a URL.
+      return nil if !allowed || rest.match?(/url\(|["']/i)
+      value
+    end
+    # The origin of an absolute http(s) URL, as "https://host" with the port
+    # when it is not the scheme's own, or nil for any other URL. Hosts are
+    # compared as written (lowercased): a host written in two forms, such as
+    # an international name and its punycode, does not match itself.
+    def self.origin_of(input)
+      match = clean(input).match(SCHEME) or return nil
+      origin(match[1].downcase, match.post_match)
+    end
+    private_class_method :origin_of
+    def self.origin(scheme, rest)
+      return nil unless DEFAULT_PORTS.key?(scheme)
+      host, port = special_authority(rest)
+      return nil if host.nil?
+      port.nil? || port == DEFAULT_PORTS[scheme] ? "#{scheme}://#{host}" : "#{scheme}://#{host}:#{port}"
+    end
+    private_class_method :origin
+    # Where a URL lands when a page served over `base` (http or https)
+    # resolves it: :local when it stays on the page's host, the origin it
+    # reaches otherwise, nil where the browser's parser fails or the URL is
+    # not an http(s) one.
+    def self.resolved_origin(input, base)
+      cleaned = clean(input)
+      if (match = cleaned.match(SCHEME))
+        scheme = match[1].downcase
+        rest = match.post_match
+        return :local if scheme == base && !rest.match?(%r{\A[/\\]{2}})
+        return origin(scheme, rest)
+      end
+      cleaned.match?(%r{\A[/\\]{2}}) ? origin(base, cleaned) : :local
+    end
+    private_class_method :resolved_origin
+    def self.listed?(origin, origins)
+      return false if origin.nil?
+      Array(origins).any? { |entry| entry == "*" || (entry.is_a?(String) && origin_of(entry) == origin) }
+    end
+    private_class_method :listed?
+    # The parser's first step: leading and trailing C0 controls and spaces
+    # go, and tabs and newlines anywhere.
+    def self.clean(input) = input.sub(/\A[\x00-\x20]+/, "").sub(/[\x00-\x20]+\z/, "").delete("\t\n\r")
+    private_class_method :clean
     # What `new URL(input)` with no base yields, reduced to the scheme and
     # hostname, or nil where it throws. Without a base only an absolute URL
     # parses, so a string with no scheme is nil.
     def self.parse(input)
-      cleaned = input.sub(/\A[\x00-\x20]+/, "").sub(/[\x00-\x20]+\z/, "").delete("\t\n\r")
-      match = cleaned.match(SCHEME) or return nil
+      match = clean(input).match(SCHEME) or return nil
       scheme = match[1].downcase
       rest = match.post_match
       return { scheme: scheme, hostname: "" } unless SPECIAL_SCHEMES.include?(scheme)
@@ -64,7 +157,11 @@ module Community
     # the WHATWG parser would fail: slashes and backslashes before the
     # authority are skipped, userinfo dropped, the port must be digits up to
     # 65535 and the host must be non-empty with no forbidden code point.
-    def self.special_hostname(rest)
+    def self.special_hostname(rest) = special_authority(rest)&.first
+    private_class_method :special_hostname
+    # The same reading with the port beside the host (nil when none is
+    # written), for an origin.
+    def self.special_authority(rest)
       authority = rest.sub(%r{\A[/\\]+}, "")[%r{\A[^/\\?#]*}]
       if (at = authority.rindex("@"))
         authority = authority[(at + 1)..]
@@ -86,9 +183,9 @@ module Community
         host = ipv4(host) or return nil if ends_in_number?(host)
       end
       return nil unless port.nil? || port.empty? || (port.match?(/\A\d+\z/) && port.to_i <= 65_535)
-      host
+      [ host, port.to_s.empty? ? nil : port.to_i ]
     end
-    private_class_method :special_hostname
+    private_class_method :special_authority
     # The WHATWG ends-in-a-number check: a host whose last label is numeric
     # is an IPv4 address, and must parse as one.
     def self.ends_in_number?(host)

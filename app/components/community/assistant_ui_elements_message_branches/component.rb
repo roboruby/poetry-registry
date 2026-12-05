@@ -5,8 +5,10 @@ module Community
     # The alternative responses to one assistant message, one shown at a time,
     # with previous and next buttons and an "i / n" counter. Every variant
     # renders on the server (the current one shown, the rest hidden); the
-    # controller steps through them at once, wrapping at both ends, and
-    # dispatches change with the new index so a host can keep the branch.
+    # controller steps through them at once and dispatches change with the
+    # new index so a host can keep the branch. Previous is disabled at the
+    # first response and next at the last. One response draws no row, and
+    # no response draws nothing.
     #
     # Adapted from assistant-ui's elements-message-branches (MIT, Copyright (c)
     # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -22,7 +24,8 @@ module Community
 
       AGENT_RULES = [
         "variants: is an array of strings, the alternative responses; index: picks the one shown first (out of range shows the first).",
-        "Switching is browser state: the controller dispatches community--assistant-ui-elements-message-branches:change with {index}."
+        "Switching is browser state: the controller dispatches community--assistant-ui-elements-message-branches:change with {index}.",
+        "The buttons stop at the ends (no wrap-around); the row is drawn only for two or more responses, and an empty variants: renders nothing."
       ].freeze
 
       use_stimulus do
@@ -44,11 +47,13 @@ module Community
         end
         on :previous do
           controller CONTROLLER do
+            target :previous
             action :previous, on: :click
           end
         end
         on :next do
           controller CONTROLLER do
+            target :next
             action :next, on: :click
           end
         end
@@ -59,10 +64,13 @@ module Community
 
       part "assistant-ui-elements-message-branches", "The root; the controller's element"
       part "assistant-ui-elements-message-branches-variant", "One response; the others are hidden"
-      part "assistant-ui-elements-message-branches-nav", "The previous button, counter and next button"
-      part "assistant-ui-elements-message-branches-previous", "The previous button"
+      part "assistant-ui-elements-message-branches-nav", "The previous button, counter and next button; drawn for two or more responses"
+      part "assistant-ui-elements-message-branches-previous", "The previous button, disabled at the first response"
       part "assistant-ui-elements-message-branches-counter", "The \"i / n\" counter"
-      part "assistant-ui-elements-message-branches-next", "The next button"
+      part "assistant-ui-elements-message-branches-next", "The next button, disabled at the last response"
+
+      # Nothing is drawn without a response.
+      def render? = list.any?
 
       private
 
@@ -72,9 +80,9 @@ module Community
 
       def navigable? = list.length > 1
 
-      def counter_text = list.empty? ? "0 / 0" : "#{current_index + 1} / #{list.length}"
+      def counter_text = "#{current_index + 1} / #{list.length}"
 
-      def button_class = class_names(SURFACES::GHOST_BUTTON, "size-6")
+      def button_class = class_names(SURFACES::GHOST_BUTTON, "size-6 disabled:pointer-events-none disabled:opacity-50")
 
       def counter_class = class_names(SURFACES::MONO, "text-muted-foreground tabular-nums")
     end

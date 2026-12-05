@@ -3,13 +3,14 @@
 module Community
   module AssistantUiSources
     # A source part of an assistant message, drawn as a chip. A URL source
-    # is a link chip with the site's favicon and its title (the domain when
-    # it has none), opening in a new tab; a URL that is not safe to follow
-    # renders the same chip as a plain span. When the favicon fails to load
-    # (or has already failed before the controller connects) it is replaced
-    # by the domain's first letter; a URL with no domain shows the letter
-    # ("?") straight from the server. A document source is a secondary
-    # badge with a file icon and its title.
+    # is a link chip with the domain's first letter and its title (the
+    # domain when it has none), opening in a new tab; a URL that is not safe
+    # to follow renders the same chip as a plain span. No favicon is fetched
+    # unless the host passes favicon_url:, since every lookup tells the icon
+    # service which domain was cited. With one, a favicon that fails to load
+    # (or has already failed before the controller connects) is replaced by
+    # the letter. A document source is a secondary badge with a file icon
+    # and its title.
     #
     # The part is a hash, symbol or string keys:
     #   { id:, type: "source", source_type: "url" | "document", url:, title: }
@@ -27,13 +28,16 @@ module Community
 
       VARIANTS = %i[outline secondary muted ghost info warning success destructive].freeze
       SIZES = %i[sm default lg].freeze
-      DEFAULT_FAVICON_URL = "https://icons.duckduckgo.com/ip3/%{domain}.ico"
+      # DuckDuckGo's icon service, for a host that wants favicons. Not the
+      # default: each lookup sends the cited domain there.
+      DUCKDUCKGO_FAVICON_URL = "https://icons.duckduckgo.com/ip3/%{domain}.ico"
 
       AGENT_RULES = [
         "part: is a source part hash {id:, type: \"source\", source_type: \"url\" | \"document\", url:, title:}, symbol or " \
         "string keys; a url source needs url:, and its href passes through safe_href (an unsafe url renders a span, no link).",
-        "favicon_url: is a format string with %{domain} (or a lambda taking the domain); a failed favicon is replaced by the " \
-        "domain's first letter. Host attributes (target:, rel:, data-*) land on a url source's link."
+        "No favicon is fetched by default: the icon is the domain's first letter. favicon_url: opts in, a format string with " \
+        "%{domain} (DUCKDUCKGO_FAVICON_URL is one) or a lambda taking the domain; a failed favicon is replaced by the letter. " \
+        "Host attributes (target:, rel:, data-*) land on a url source's link."
       ].freeze
 
       use_stimulus do
@@ -55,12 +59,12 @@ module Community
       style :variant, default: :outline, variants: VARIANTS,
                       doc: "A url chip's look: outline, secondary, muted, ghost, info, warning, success or destructive."
       style :size, default: :default, variants: SIZES, doc: "A url chip's padding: sm, default or lg (lg also sets text-sm)."
-      option :favicon_url, ActiveModel::Type::Value.new, default: DEFAULT_FAVICON_URL,
-                           doc: "The favicon address: a string with %{domain}, or a lambda taking the domain."
+      option :favicon_url, ActiveModel::Type::Value.new, default: nil,
+                           doc: "The favicon address: a string with %{domain}, or a lambda taking the domain. Without it nothing is fetched."
 
       part "assistant-ui-sources", "A url source's link (a span when the url is unsafe), or the content span inside a document badge",
            states: { "data-source-type" => { condition: "the part's source_type", values: %w[url document] } }
-      part "assistant-ui-sources-icon", "The site's favicon"
+      part "assistant-ui-sources-icon", "The site's favicon, when favicon_url: is passed"
       part "assistant-ui-sources-icon-fallback", "The domain's first letter, shown when there is no favicon"
       part "assistant-ui-sources-title", "The title, truncated"
       part "assistant-ui-sources-document-icon", "A document source's file icon"
@@ -76,11 +80,12 @@ module Community
       # The site's domain, without www., or nil.
       def domain = @domain ||= Community::AssistantUiElementsHrefHelper.host_of(url)
 
-      # The favicon address for the domain, or nil without one.
+      # The favicon address for the domain, or nil without a domain or an
+      # address to ask.
       def favicon_src
-        return if domain.nil?
+        return if domain.nil? || favicon_url.blank?
 
-        favicon_url.respond_to?(:call) ? favicon_url.call(domain).to_s : favicon_url.to_s.gsub("%{domain}", domain)
+        favicon_url.respond_to?(:call) ? favicon_url.call(domain).to_s : favicon_url.to_s.gsub("%{domain}") { ERB::Util.url_encode(domain) }
       end
 
       def favicon? = url_source? && favicon_src.present?
@@ -124,7 +129,7 @@ module Community
         ])
       end
 
-      def letter = element_tag(:span, domain&.first&.upcase || "?", **element_attributes(:icon_fallback))
+      def letter = element_tag(:span, domain&.first&.upcase || "?", **element_attributes(:icon_fallback, { "aria-hidden" => "true" }))
 
       def title_span(text) = element_tag(:span, text, **element_attributes(:title))
 

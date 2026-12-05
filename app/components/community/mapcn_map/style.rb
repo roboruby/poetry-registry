@@ -9,7 +9,7 @@ module Community
       base "relative h-full w-full min-w-0 overflow-hidden"
 
       element :canvas, "absolute! inset-0"
-      element :loader, "absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-xs"
+      element :loader, "absolute inset-0 z-10 flex items-center justify-center bg-background/50"
       element :dots, "flex gap-1"
       element :dot, "size-1.5 rounded-full bg-muted-foreground/60 animate-pulse motion-reduce:animate-none"
       element :error, "absolute inset-0 z-10 flex items-center justify-center bg-muted p-4 text-center text-sm text-muted-foreground"

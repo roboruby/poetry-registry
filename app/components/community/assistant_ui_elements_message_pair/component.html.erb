@@ -1,15 +1,15 @@
 <%= element_tag(:div, **root_attributes) do %>
   <%= element_tag(:p, **user_attributes) do %><%= user_message %><% end %>
-  <%= element_tag(:div, **element_attributes(:assistant)) do %>
+  <%= element_tag(:div, **element_attributes(:assistant, { "tabindex" => "-1" })) do %>
     <%= helpers.assistant_ui_elements_streaming_text(segments: segments, count: shown.length, streaming: streaming, class: css(:paragraph)) %>
     <% if actions? %>
       <%= element_tag(:div, **element_attributes(:actions)) do %>
-        <% if copy %>
+        <% if copy && !streaming %>
           <%= element_tag(:button, **copy_attributes) do %><%= helpers.poetry_icon(name: :copy, class: css(:icon), "aria-hidden": "true") %><% end %>
         <% end %>
-        <% if regenerate_url.present? %>
+        <% if regenerate_url.present? && !streaming %>
           <%= form_with(url: regenerate_url, method: :post, class: "contents") do %>
-            <%= button_tag(type: "submit", class: css(:regenerate), "aria-label": "Regenerate response", data: { slot: "assistant-ui-elements-message-pair-regenerate" }) do %><%= helpers.poetry_icon(name: :"refresh-cw", class: css(:icon), "aria-hidden": "true") %><% end %>
+            <%= element_tag(:button, **regenerate_attributes) do %><%= helpers.poetry_icon(name: :"refresh-cw", class: css(:icon), "aria-hidden": "true") %><% end %>
           <% end %>
         <% end %>
       <% end %>

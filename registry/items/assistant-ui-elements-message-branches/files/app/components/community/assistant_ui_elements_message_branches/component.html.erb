@@ -1,19 +1,18 @@
 <%= element_tag(:div, **root_attributes) do %>
-  <% if list.empty? %>
-    <%= element_tag(:p, "", class: css(:variant), data: { slot: "assistant-ui-elements-message-branches-variant", index: 0 }) %>
-  <% end %>
   <% list.each_with_index do |text, i| %>
     <%= element_tag(:p, text, class: css(:variant), hidden: i != current_index, data: { slot: "assistant-ui-elements-message-branches-variant", index: i }, **stimulus_attributes_for(:variant)) %>
   <% end %>
-  <div data-slot="assistant-ui-elements-message-branches-nav" class="<%= css(:nav) %>">
-    <%= button_tag(type: "button", class: button_class, disabled: !navigable?, "aria-label": "Show previous response",
-                   data: { slot: "assistant-ui-elements-message-branches-previous" }, **stimulus_attributes_for(:previous)) do %>
-      <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: "size-3.5 shrink-0", "aria-hidden": "true") %>
-    <% end %>
-    <%= element_tag(:span, counter_text, class: counter_class, data: { slot: "assistant-ui-elements-message-branches-counter" }, **stimulus_attributes_for(:counter)) %>
-    <%= button_tag(type: "button", class: button_class, disabled: !navigable?, "aria-label": "Show next response",
-                   data: { slot: "assistant-ui-elements-message-branches-next" }, **stimulus_attributes_for(:next)) do %>
-      <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: "size-3.5 shrink-0", "aria-hidden": "true") %>
-    <% end %>
-  </div>
+  <% if navigable? %>
+    <div data-slot="assistant-ui-elements-message-branches-nav" class="<%= css(:nav) %>">
+      <%= button_tag(type: "button", class: button_class, disabled: current_index.zero?, "aria-label": "Show previous response",
+                     data: { slot: "assistant-ui-elements-message-branches-previous" }, **stimulus_attributes_for(:previous)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-left", class: "size-3.5 shrink-0", "aria-hidden": "true") %>
+      <% end %>
+      <%= element_tag(:span, counter_text, class: counter_class, data: { slot: "assistant-ui-elements-message-branches-counter" }, **stimulus_attributes_for(:counter)) %>
+      <%= button_tag(type: "button", class: button_class, disabled: current_index == list.length - 1, "aria-label": "Show next response",
+                     data: { slot: "assistant-ui-elements-message-branches-next" }, **stimulus_attributes_for(:next)) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-right", class: "size-3.5 shrink-0", "aria-hidden": "true") %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>

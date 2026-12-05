@@ -3,7 +3,7 @@ type: registry:component
 title: Elements Href
 description: Link safety for the assistant-ui elements, reducing a model's or a tool's URL to a target a browser can follow without running script.
 docs: >-
-  A Ruby module with two singleton methods, called qualified so `helper :all`
+  A Ruby module with four singleton methods, called qualified so `helper :all`
   adds nothing bare to views.
   Community::AssistantUiElementsHrefHelper.safe_href(url) returns the trimmed
   URL when it is http, https, mailto or relative to the page (/path, ?q,
@@ -11,12 +11,20 @@ docs: >-
   vbscript:, a bare word, blank, nil); pass every URL a model or a tool
   supplies through it before it becomes an href, and render no link when it is
   nil. host_of(url) returns the host a safe URL points at without a leading
-  www., or nil.
+  www., or nil. can_preload?(url, origins) says whether an element may fetch
+  a URL as soon as it renders: true for a URL relative to the page, a data:
+  image, audio or video and a blob: URL, and for an http(s) URL on another
+  host only when its origin is in origins (["https://cdn.example.com"]; ["*"]
+  lists every one). Fetching a URL a model or a tool supplied tells that host
+  the chat was viewed, so ask it before an img, a poster or a media src is
+  rendered. safe_background_image(value, origins) returns a CSS
+  background-image value when every url(...) in it passes that check and it
+  holds no var(), env(), attr(), src(), image-set() or escape, else nil.
 source:
   registry: "@assistant-ui"
   item: elements-href
   url: https://r.assistant-ui.com/elements-href.json
-  sha256: 9f4f59d700ecfc8834eae27d6c963f6a1c6aac0e1e637f15ad2672c63651e74e
+  sha256: bbeb07c33e3568003729cd4d34591a8c8f446ad8b3489a083c722cfa24e664ea
   repository: assistant-ui/assistant-ui
   license: MIT
   copyright: Copyright (c) 2026 AgentbaseAI Inc.

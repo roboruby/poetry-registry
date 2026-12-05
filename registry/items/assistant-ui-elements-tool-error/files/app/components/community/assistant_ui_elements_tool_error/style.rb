@@ -15,7 +15,7 @@ module Community
       element :actions, "flex items-center justify-end gap-2"
       element :form, "contents"
       element :skip, "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground/90 h-7 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
-      element :retry, "text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none"
+      element :retry, "text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none group-data-[exhausted=true]/tool-error:disabled:opacity-30"
       element :rotate_icon, "size-3 group-data-[retrying=true]/tool-error:hidden"
       element :spin_icon, "hidden size-3 animate-spin motion-reduce:animate-none group-data-[retrying=true]/tool-error:block"
       element :idle_label, "group-data-[retrying=true]/tool-error:hidden"

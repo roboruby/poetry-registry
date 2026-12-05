@@ -16,6 +16,15 @@
   "message_<id>" with data-role and data-status, each part "part_<id>" with
   data-status, so a stream can replace either; the server flips running.
   Locals: state (:running, :complete or :empty), chat_id (unique per page).
+
+  A turn with status "error" shows its error: in a red box. Give it
+  run_state: "stale" when its run stopped before it finished (an amber box
+  with Resume, posting to resume_url) or "in-progress" when another tab or
+  session is still writing it (a grey box with Refresh, a GET of
+  refresh_url); the host decides which, from its own record of the run. The
+  sample states :interrupted and :elsewhere show the two. Audio and video
+  files on another host are not fetched until play is pressed (the media
+  player's rule; pass it media_origins: to load them at once).
 %>
 <%
   state = local_assigns.fetch(:state, :running).to_sym
@@ -25,6 +34,8 @@
   # The URLs the host passes: every action is a form.
   send_url = "/eve/messages"                    # POST message[text], message[files][], quote[...]
   cancel_url = "/eve/run/cancel"                # POST, stops the run
+  resume_url = "/eve/run/resume"                # POST message_id, resumes an interrupted run
+  refresh_url = "/eve"                          # GET, reads the session again (a run another tab holds)
   regenerate_url = "/eve/messages/regenerate"   # POST message_id
   edit_url = "/eve/messages/edit"               # POST message_id, message[text]
   branch_url = "/eve/messages/branch"           # POST message_id, direction (previous | next)
@@ -35,6 +46,10 @@
 
   coast = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800"
   hills = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800"
+
+  # A last reply whose run this page did not drive: stopped before it
+  # finished (:interrupted) or still being written elsewhere (:elsewhere).
+  held_reply = { interrupted: "stale", elsewhere: "in-progress" }[state]
 
   # The session, in the convention's shape. A host reading a JSON column
   # gets string keys, as this first message has.
@@ -68,7 +83,7 @@
     ] },
     { id: "u2", role: "user", status: "complete", branch: { number: 2, count: 2 },
       parts: [{ id: "u2p1", type: "text", text: "Which neighbourhood should we stay in?" }] },
-    (running ?
+    (held_reply ? { id: "m2", role: "assistant", status: "error", run_state: held_reply, parts: [] } : running ?
       { id: "m2", role: "assistant", status: "running", parts: [
         { id: "m2r", type: "reasoning", status: "running",
           text: "Comparing Alfama, Baixa and Príncipe Real for the walk to Saturday's stops.\n\nAlfama is closest to the viewpoint but loud on Friday nights; Baixa sits between both days" },
@@ -94,7 +109,7 @@
     { id: "d1", type: "document", name: "flight-times.pdf", content_type: "application/pdf", status: "complete" }
   ] : []
 
-  follow_ups = running || messages.empty? ? [] : [
+  follow_ups = running || held_reply || messages.empty? ? [] : [
     { prompt: "Add a restaurant pick for each day", title: "Add restaurants" },
     { prompt: "Make Sunday rain-proof", title: "Rain plan", label: "Sunday" },
     { prompt: "Show it all on a map", title: "Map it" }
@@ -263,15 +278,17 @@
     next assistant_ui_tool_fallback(part: part, approval_url: approval_url) if part[:approval].present?
 
     status = part[:status].presence || "complete"
+    # A finished call whose result is an error reads as failed in its line.
+    shown = status == "complete" && part[:is_error] ? "error" : status
     poetry_collapsible(key: "#{chat_id}-tool-#{part[:id]}", open: status == "requires-action", class: "group/tool w-full",
                        content_class: "#{panel_class} relative text-sm",
                        **part_attrs.(part, "assistant-ui-eve-chat-tool")) do |tool|
       tool.with_trigger(compose: true) do |wiring|
         disclosure_button.(wiring, "flex w-fit max-w-full origin-left items-center gap-2 py-1.5 text-sm text-muted-foreground transition-[color,scale] hover:text-foreground active:scale-[0.98]") do
           safe_join([
-            icon.(tool_icons.fetch(status, :check), ["size-4 shrink-0", ("animate-spin [animation-duration:0.6s] motion-reduce:animate-none" if status == "running")].compact.join(" ")),
+            icon.(tool_icons.fetch(shown, :check), ["size-4 shrink-0", ("animate-spin [animation-duration:0.6s] motion-reduce:animate-none" if status == "running")].compact.join(" ")),
             tag.span(class: ["inline-block min-w-0 text-start leading-none wrap-anywhere", ("community-assistant-ui-eve-chat-shimmer" if status == "running")].compact.join(" ")) do
-              safe_join(["#{tool_labels.fetch(status, "Used tool")}: ", tag.b(part[:tool_name])])
+              safe_join(["#{tool_labels.fetch(shown, "Used tool")}: ", tag.b(part[:tool_name])])
             end,
             icon.(:"chevron-down", "#{chevron} group-data-open/tool:rotate-0")
           ])
@@ -508,9 +525,33 @@
                     <span class="animate-pulse font-sans motion-reduce:animate-none" role="status" aria-label="Assistant is working">●</span>
                   <% end %>
                   <% if message[:status] == "error" %>
-                    <div class="mt-2 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-                      <p class="line-clamp-2"><%= message[:error].presence || "Something went wrong." %></p>
-                    </div>
+                    <%# The run states a turn may carry: "stale" (the run stopped before it
+                        finished: amber, with Resume) and "in-progress" (another tab or
+                        session is still writing it: grey, with Refresh). %>
+                    <% run_state = %w[stale in-progress].find { _1 == message[:run_state].to_s } %>
+                    <% box = { "stale" => "border-warning/40 bg-warning/10 text-warning dark:bg-warning/5",
+                               "in-progress" => "border-border bg-muted/40 text-muted-foreground" }.fetch(run_state, "border-destructive bg-destructive/10 text-destructive") %>
+                    <% words = { "stale" => "This response was interrupted before it finished.", "in-progress" => "Running in another tab…" } %>
+                    <%= tag.div(class: "mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border p-3 text-sm #{box}",
+                                role: run_state == "in-progress" ? "status" : "alert", data: { slot: "assistant-ui-eve-chat-error", run_state: run_state }) do %>
+                      <% if run_state == "stale" %><%= icon.(:"triangle-alert", "size-4 shrink-0") %><% end %>
+                      <% if run_state == "in-progress" %><%= icon.(:"loader-circle", "size-4 shrink-0 animate-spin motion-reduce:animate-none") %><% end %>
+                      <p class="line-clamp-2 min-w-0 flex-1"><%= message[:error].presence || words.fetch(run_state, "Something went wrong.") %></p>
+                      <% if run_state == "stale" %>
+                        <%= form_with(url: resume_url, method: :post, class: "contents") do %>
+                          <%= hidden_field_tag :message_id, message[:id], id: nil %>
+                          <%= poetry_button(type: :submit, variant: :outline, size: :sm, class: "h-7 gap-1.5 border-warning/40 bg-transparent hover:bg-warning/15") do %>
+                            <%= icon.(:play, "size-3.5") %>Resume
+                          <% end %>
+                        <% end %>
+                      <% elsif run_state == "in-progress" %>
+                        <%= form_with(url: refresh_url, method: :get, class: "contents") do %>
+                          <%= poetry_button(type: :submit, variant: :ghost, size: :sm, class: "h-7 gap-1.5") do %>
+                            <%= icon.(:"refresh-cw", "size-3.5") %>Refresh
+                          <% end %>
+                        <% end %>
+                      <% end %>
+                    <% end %>
                   <% end %>
                 </div>
                 <div class="ms-2 flex min-h-7.5 items-center pt-1.5" data-slot="assistant-ui-eve-chat-assistant-footer">

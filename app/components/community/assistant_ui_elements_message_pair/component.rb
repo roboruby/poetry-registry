@@ -13,7 +13,10 @@ module Community
     #
     # copy: true shows a copy button that writes the shown words to the
     # clipboard in the browser; regenerate_url: shows a regenerate button
-    # that posts there. Without either the actions row is not rendered.
+    # that posts there. Without either the actions row is not rendered,
+    # and while the reply streams the row is empty and keeps its height.
+    # A press of regenerate moves focus to the reply first, so focus is
+    # still in the reply when the stream takes the button away.
     #
     # Adapted from @assistant-ui/elements-message-pair (MIT, Copyright (c)
     # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -33,15 +36,19 @@ module Community
       AGENT_RULES = [
         "words: is the reply's word list; visible_words: how many are shown. Raise visible_words and replace the pair " \
         "by Turbo Stream (DOM id message_<id>) to stream; streaming: true colours the newest two and shows the caret.",
-        "copy: true copies the shown words in the browser; regenerate_url: is where the regenerate button posts."
+        "copy: true copies the shown words in the browser; regenerate_url: is where the regenerate button posts.",
+        "Neither button is drawn while streaming: is true; render the finished pair with streaming: false to bring them back."
       ].freeze
 
       use_stimulus do
         on :root do
-          controller(CONTROLLER, if: :copy) { register }
+          controller(CONTROLLER, if: :actions?) { register }
         end
         on :copy do
           controller(CONTROLLER, if: :copy) { action :copy, on: "click" }
+        end
+        on :regenerate do
+          controller(CONTROLLER, if: :actions?) { action :hold, on: "click" }
         end
       end
 
@@ -58,7 +65,7 @@ module Community
            states: { "data-status" => { condition: "whether the reply is streaming", values: %w[running complete] } }
       part "assistant-ui-elements-message-pair-user", "The user's line",
            states: { "data-variant" => { condition: "always", values: VARIANTS } }
-      part "assistant-ui-elements-message-pair-assistant", "The reply and its actions"
+      part "assistant-ui-elements-message-pair-assistant", "The reply and its actions; it takes focus from script (tabindex -1)"
       part "assistant-ui-elements-message-pair-actions", "The hover-revealed actions row"
       part "assistant-ui-elements-message-pair-copy", "The copy button"
       part "assistant-ui-elements-message-pair-regenerate", "The regenerate button"
@@ -89,6 +96,10 @@ module Community
 
       def copy_attributes
         element_attributes(:copy, { "type" => "button", "aria-label" => "Copy response" })
+      end
+
+      def regenerate_attributes
+        element_attributes(:regenerate, { "type" => "submit", "aria-label" => "Regenerate response" })
       end
     end
   end

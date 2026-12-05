@@ -41,8 +41,23 @@ Carry the change. Do not port the item again: the port holds decisions
 4. Look at the screenshot against the stored one. Keep the stored one
    when nothing visible moved.
 5. `script/upstream_drift --accept <name>`, then `script/prove <name>`
-   once more: the pin is part of what the rules read.
+   once more: the pin is part of what the rules read. `--accept` pins
+   what the origin serves at that moment, which can be newer than the
+   version read (one original moved twice in a day): hold the pin it
+   prints to the second name of the diff that was read, and read the
+   further change before keeping a pin that differs. Where many ports
+   are pinned again and nothing they draw changed, the whole catalog's
+   rules (`script/build_registry && script/check_registry`) are the
+   check: the pin is no part of what a demo is proven against.
 6. Notes: what was carried, what was not and why.
+
+Where the original keeps something in component state that the port
+sends to the server (a clicked row, a picked option), carry it through
+the request: a hidden field the controller fills and an option the host
+hands back, or the pick is gone at the next render. Where upstream
+changes a default that a host already using the port will see (a
+favicon no longer fetched, media held until play), say so in the notes
+and in the item's docs.
 
 A change that only reads the new upstream and judges it not to matter is
 also an `--accept`, with the reason in the notes. A port is never

@@ -1,6 +1,7 @@
 // Message branches: steps through the server-rendered responses at once,
-// wrapping at both ends, updates the "i / n" counter and dispatches change
-// with {index}. Writes only when the index changes; re-applies the shown
+// stopping at the first and the last (previous is disabled at one end,
+// next at the other), updates the "i / n" counter and dispatches change
+// with {index}. Writes only when a value changes; re-applies the shown
 // index on turbo:morph-element.
 //
 // Adapted from assistant-ui's elements-message-branches (MIT, Copyright (c)
@@ -8,7 +9,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["variant", "counter"]
+  static targets = ["variant", "counter", "previous", "next"]
   static values = { index: Number }
   static events = ["change"]
 
@@ -27,15 +28,11 @@ export default class extends Controller {
   }
 
   previous() {
-    const count = this.variantTargets.length
-    if (count < 2) return
-    this.#go(this.indexValue === 0 ? count - 1 : this.indexValue - 1)
+    if (this.indexValue > 0) this.#go(this.indexValue - 1)
   }
 
   next() {
-    const count = this.variantTargets.length
-    if (count < 2) return
-    this.#go(this.indexValue === count - 1 ? 0 : this.indexValue + 1)
+    if (this.indexValue < this.variantTargets.length - 1) this.#go(this.indexValue + 1)
   }
 
   #go(index) {
@@ -55,5 +52,11 @@ export default class extends Controller {
       const text = `${index + 1} / ${variants.length}`
       if (this.counterTarget.textContent !== text) this.counterTarget.textContent = text
     }
+    if (this.hasPreviousTarget) this.#able(this.previousTarget, index <= 0)
+    if (this.hasNextTarget) this.#able(this.nextTarget, index >= variants.length - 1)
+  }
+
+  #able(button, disabled) {
+    if (button.disabled !== disabled) button.disabled = disabled
   }
 }

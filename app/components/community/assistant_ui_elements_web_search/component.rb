@@ -3,8 +3,9 @@
 module Community
   module AssistantUiElementsWebSearch
     # A search in progress or done: the query chip, a status line (a shimmer
-    # while searching, "Read 3 sources" after) and the first visible_results
-    # rows, each with the domain's initial, the page title and the domain.
+    # while searching, then how many sources were read) and the first
+    # visible_results rows, each with the domain's initial, the page title
+    # and the domain.
     #
     # Adapted from @assistant-ui/elements-web-search (MIT, Copyright (c) 2026
     # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -19,7 +20,8 @@ module Community
 
       AGENT_RULES = [
         "results: are hashes {title:, domain:}; only the first visible_results rows render (clamped to 0..results.size).",
-        "searching: true shows the shimmering Searching label; false shows the literal 'Read 3 sources' whatever the count (as the original does)."
+        "searching: true shows the shimmering Searching label; false counts results: 'No sources found', 'Read 1 source' or 'Read N sources', " \
+        "of the whole list and not of the rows shown."
       ].freeze
 
       option :query, :string, default: "", doc: "The search text shown in the chip."
@@ -42,6 +44,14 @@ module Community
       end
 
       def initial(row) = row[:domain].to_s[0].to_s.upcase
+
+      # The finished search's line, counting every result passed.
+      def status_text
+        count = Array(results).size
+        return "No sources found" if count.zero?
+
+        "Read #{count} #{count == 1 ? "source" : "sources"}"
+      end
 
       private
 

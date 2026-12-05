@@ -16,6 +16,13 @@
   ports draw is "part_<id>" with data-status, so a stream can replace either;
   the server flips running. Locals: state (:complete, :running, :empty or
   :loading), chat_id (unique per page), has_earlier, can_resume.
+
+  A turn with status "error" shows its error: in a red box. Give it
+  run_state: "stale" when its run stopped before it finished (an amber box
+  with Resume, posting to resume_url) or "in-progress" when another tab or
+  session is still writing it (a grey box with Refresh, a GET of
+  refresh_url); the host decides which, from its own record of the run. The
+  sample states :interrupted and :elsewhere show the two.
 %>
 <%
   state = local_assigns.fetch(:state, :complete).to_sym
@@ -28,6 +35,7 @@
   send_url = "/thread/messages"                    # POST message[text], message[files][]
   cancel_url = "/thread/run/cancel"                # POST, stops the run (or cancels the send)
   resume_url = "/thread/run/resume"                # POST, resumes an interrupted run
+  refresh_url = "/thread"                          # GET, reads the thread again (a run another tab holds)
   reload_url = "/thread/messages/reload"           # POST message_id
   edit_url = "/thread/messages/edit"               # POST message_id, message[text]
   branch_url = "/thread/messages/branch"           # POST message_id, direction (previous | next)
@@ -46,6 +54,10 @@
     <rect x="320" y="88" width="40" height="176" rx="4" fill="#52525b"/><rect x="384" y="136" width="40" height="128" rx="4" fill="#a1a1aa"/>
     <rect x="64" y="48" width="160" height="14" rx="7" fill="#d4d4d8"/></svg>
   SVG
+
+  # A last reply whose run this page did not drive: stopped before it
+  # finished (:interrupted) or still being written elsewhere (:elsewhere).
+  held_reply = { interrupted: "stale", elsewhere: "in-progress" }[state]
 
   # The thread, in the convention's shape. A host reading a JSON column
   # gets string keys, as the first message has.
@@ -69,7 +81,7 @@
     ] },
     { id: "u2", role: "user", status: "complete", branch: { number: 2, count: 2 },
       parts: [{ id: "u2p", type: "text", text: "Can it fill in the weeks with no sign-ups as zero?" }] },
-    (running ?
+    (held_reply ? { id: "a2", role: "assistant", status: "error", run_state: held_reply, parts: [] } : running ?
       { id: "a2", role: "assistant", status: "running", parts: [
         { id: "a2r", type: "reasoning", status: "running",
           text: "A week with no rows never shows up in a GROUP BY, so the gaps have to come from a series of week starts" },
@@ -85,7 +97,7 @@
 
   composer_attachments = []
 
-  follow_ups = running || messages.empty? ? [] : [
+  follow_ups = running || held_reply || messages.empty? ? [] : [
     { prompt: "Add a test for the empty weeks", title: "Add a test" },
     { prompt: "Cache the weekly counts", title: "Cache it", label: "for an hour" },
     { prompt: "Draw the chart with these numbers", title: "Draw the chart" }
@@ -336,9 +348,33 @@
                   <div class="px-2 leading-relaxed wrap-break-word text-foreground" data-slot="assistant-ui-thread-assistant-content">
                     <%= render_parts.(message) %>
                     <% if message[:status] == "error" %>
-                      <div class="mt-2 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive dark:bg-destructive/5" role="alert">
-                        <p class="line-clamp-2"><%= message[:error].presence || "Something went wrong." %></p>
-                      </div>
+                      <%# The run states a turn may carry: "stale" (the run stopped before it
+                          finished: amber, with Resume) and "in-progress" (another tab or
+                          session is still writing it: grey, with Refresh). %>
+                      <% run_state = %w[stale in-progress].find { _1 == message[:run_state].to_s } %>
+                      <% box = { "stale" => "border-warning/40 bg-warning/10 text-warning dark:bg-warning/5",
+                                 "in-progress" => "border-border bg-muted/40 text-muted-foreground" }.fetch(run_state, "border-destructive bg-destructive/10 text-destructive dark:bg-destructive/5") %>
+                      <% words = { "stale" => "This response was interrupted before it finished.", "in-progress" => "Running in another tab…" } %>
+                      <%= tag.div(class: "mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border p-3 text-sm #{box}",
+                                  role: run_state == "in-progress" ? "status" : "alert", data: { slot: "assistant-ui-thread-error", run_state: run_state }) do %>
+                        <% if run_state == "stale" %><%= icon.(:"triangle-alert", "size-4 shrink-0") %><% end %>
+                        <% if run_state == "in-progress" %><%= icon.(:"loader-circle", "size-4 shrink-0 animate-spin motion-reduce:animate-none") %><% end %>
+                        <p class="line-clamp-2 min-w-0 flex-1"><%= message[:error].presence || words.fetch(run_state, "Something went wrong.") %></p>
+                        <% if run_state == "stale" %>
+                          <%= form_with(url: resume_url, method: :post, class: "contents") do %>
+                            <%= hidden_field_tag :message_id, message[:id], id: nil %>
+                            <%= poetry_button(type: :submit, variant: :outline, size: :sm, class: "h-7 gap-1.5 border-warning/40 bg-transparent hover:bg-warning/15") do %>
+                              <%= icon.(:play, "size-3.5") %>Resume
+                            <% end %>
+                          <% end %>
+                        <% elsif run_state == "in-progress" %>
+                          <%= form_with(url: refresh_url, method: :get, class: "contents") do %>
+                            <%= poetry_button(type: :submit, variant: :ghost, size: :sm, class: "h-7 gap-1.5") do %>
+                              <%= icon.(:"refresh-cw", "size-3.5") %>Refresh
+                            <% end %>
+                          <% end %>
+                        <% end %>
+                      <% end %>
                     <% end %>
                   </div>
                   <div class="ms-2 flex min-h-7.5 items-center pt-1.5" data-slot="assistant-ui-thread-assistant-footer">

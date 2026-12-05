@@ -26,6 +26,7 @@ module Community
         "photos: is an array of { url:, width:, height: }; video: is { src:, poster: } with an mp4 src; card_image: is a link card's thumbnail URL, shown only without photos or video."
       ].freeze
 
+      LOGOS = %w[twitter x].freeze
       ENTITY = /(https?:\/\/[^\s]+)|(?<![\w@])@(\w{1,15})|(?<![\w&])#([\p{L}\p{N}_]+)|(?<![\w$])\$([A-Za-z]{1,6})\b/
 
       option :name, :string, doc: "The author's display name."
@@ -37,9 +38,12 @@ module Community
       option :photos, ActiveModel::Type::Value.new, default: [].freeze, doc: "The tweet's photos: an array of { url:, width:, height: } hashes."
       option :video, ActiveModel::Type::Value.new, doc: "The tweet's video: a { src:, poster: } hash."
       option :card_image, :string, doc: "A link card's thumbnail, shown when there are no photos or video."
+      option :logo, :string, default: "twitter", doc: "The mark in the corner that links to the tweet: \"twitter\" (the bird) or \"x\"."
+
+      validates :logo, inclusion: { in: LOGOS }
 
       part "magicui-tweet-card", "The bordered card"
-      part "magicui-tweet-card-header", "Avatar, name, handle and the X link"
+      part "magicui-tweet-card-header", "Avatar, name, handle and the logo that links to the tweet"
       part "magicui-tweet-card-body", "The tweet's text"
       part "magicui-tweet-card-media", "Photos, video or the link card image"
       part "magicui-tweet-card-not-found", "Shown when there is no tweet"

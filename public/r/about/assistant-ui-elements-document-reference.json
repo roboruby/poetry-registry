@@ -10,13 +10,13 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "1544f8e84fc6",
+    "version": "9f390e64006c",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-document-reference",
       "url": "https://r.assistant-ui.com/elements-document-reference.json",
-      "sha256": "88709e9fc17e38fa1731cb7f99a69bae575b965ef95bcc872b1c76338f6ebd7e",
+      "sha256": "8b7d8f0b64538e0e05de95a91d4964b90421c3be1390826f2c06e779b0032293",
       "repository": "https://github.com/assistant-ui/assistant-ui",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
@@ -31,9 +31,14 @@
       "helper": "assistant_ui_elements_document_reference",
       "options": [
         {
+          "name": "active_anchor",
+          "type": "integer",
+          "description": "The index of the anchor the reader clicked (the form's anchor); current while it is on the active page."
+        },
+        {
           "name": "active_page",
           "type": "integer",
-          "description": "The page being shown; its anchors are highlighted."
+          "description": "The page being shown; its first anchor is the current one."
         },
         {
           "name": "anchors",
@@ -44,7 +49,7 @@
         {
           "name": "jump_url",
           "type": "string",
-          "description": "Where an anchor submits (GET, as page). Absent: the anchors are plain rows."
+          "description": "Where an anchor submits (GET, as page and anchor). Absent: the anchors are plain rows."
         },
         {
           "name": "pages",
@@ -61,8 +66,8 @@
       "styles": [],
       "slots": [],
       "agent_rules": [
-        "anchors: is [{page:, quote:}]; several may cite one page, all are highlighted, only the first is aria-current.",
-        "jump_url: makes each anchor a submit button (GET, as page); leave it off for a read-only card."
+        "anchors: is [{page:, quote:}]; several may cite one page, and one is current and highlighted: the first on active_page:, or the one at active_anchor: (its index) when that anchor is on the active page.",
+        "jump_url: makes each anchor a submit button (GET, as page, with the clicked anchor's index as anchor); pass params[:anchor] back as active_anchor:. Leave jump_url: off for a read-only card."
       ]
     }
   },
@@ -88,5 +93,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js"
     }
   ],
-  "docs": "assistant_ui_elements_document_reference(title: \"Master Services Agreement.pdf\", pages: 42, anchors: [{ page: 4, quote: \"...\" }], active_page: 17, jump_url: document_jump_path(doc)). Every anchor on the active page is highlighted; only the first carries aria-current. With jump_url: each anchor is a submit button (GET, as page) so the host can show that page; the highlight moves to the clicked page at once in the browser, and the controller dispatches community--assistant-ui-elements-document-reference:jump with {page}. Without jump_url: the anchors are plain text. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js."
+  "docs": "assistant_ui_elements_document_reference(title: \"Master Services Agreement.pdf\", pages: 42, anchors: [{ page: 4, quote: \"...\" }], active_page: 17, jump_url: document_jump_path(doc)). One anchor is current (aria-current) and highlighted: the first on the active page. With jump_url: each anchor is a submit button (GET, as page, with the clicked anchor's index as anchor) so the host can show that page; the clicked anchor becomes the current one at once in the browser, and the controller dispatches community--assistant-ui-elements-document-reference:jump with {page, anchor}. Pass active_anchor: params[:anchor] on the next render and the clicked anchor stays current when several cite one page. Without jump_url: the anchors are plain text. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_document_reference_controller.js."
 }

@@ -42,7 +42,8 @@ module Community
         "status is \"running\", \"requires-action\", \"complete\" or \"error\" (reason: \"cancelled\", error: the message); " \
         "timing: is {started_at:, completed_at:} in epoch ms and ticks while the task runs or waits, unless now: (epoch ms) fixes the time it is measured against.",
         "A pending approval posts to approval_url: as approval[tool_call_id], approval[id] and approval[option_id] " \
-        "or approval[approved]; can_answer: false (the thread cannot answer tool calls) leaves only the prompt."
+        "or approval[approved]; can_answer: false (the thread cannot answer tool calls) leaves only the prompt.",
+        "A waiting task shows its arguments (args_text:, else args: as JSON) above the approval, in a box that scrolls past 12rem, unless can_answer: is false."
       ].freeze
 
       use_stimulus do
@@ -83,6 +84,7 @@ module Community
            states: { "data-role" => { condition: "the message's role", values: %w[user assistant system] } }
       part "assistant-ui-task-card-role", "The message's role label"
       part "assistant-ui-task-card-error", "A failed task's error"
+      part "assistant-ui-task-card-args", "A waiting task's arguments above the approval: a named region that scrolls and takes focus"
       part "assistant-ui-task-card-approval", "A waiting task's prompt and decision controls"
       part "assistant-ui-task-card-result", "The task's result"
 
@@ -219,6 +221,15 @@ module Community
       end
 
       def prompt = approval&.dig(:prompt).presence&.to_s
+
+      # What is being allowed: the call's arguments as the tool fallback
+      # prints them.
+      def args_text
+        return task[:args_text].to_s if task[:args_text].present?
+        return if task[:args].nil?
+
+        task[:args].is_a?(String) ? task[:args] : JSON.pretty_generate(task[:args])
+      end
 
       def actions?
         status == "requires-action" && approval_pending? && offers_interrupt_action? && (can_answer || prompt.present?)

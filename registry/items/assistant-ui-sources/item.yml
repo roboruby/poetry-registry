@@ -9,15 +9,18 @@ docs: >-
   Pass part: a source part hash {id:, type: "source", source_type: "url" |
   "document", url:, title:} with symbol or string keys (a JSON column's hash
   works as it is). A url source is a link chip opening in a new tab, with the
-  site's favicon and the title (the domain, then the url, when it has none);
+  domain's first letter and the title (the domain, then the url, when it has none);
   its url passes through Community::AssistantUiElementsHrefHelper.safe_href,
   and an unsafe url renders the same chip as a span with no link. Host
   attributes (target:, rel:, data-*) land on the link and win over the
   defaults (_blank, noopener noreferrer). variant: (outline, secondary, muted,
   ghost, info, warning, success, destructive) and size: (sm, default, lg)
-  style the url chip. favicon_url: is a string with %{domain} (default
-  DuckDuckGo's icon service) or a lambda taking the domain; a favicon that
-  fails is replaced by the domain's first letter. A document source is a
+  style the url chip. No favicon is fetched unless favicon_url: is passed,
+  since each lookup tells the icon service which domain was cited: it is a
+  string with %{domain}
+  (Community::AssistantUiSources::Component::DUCKDUCKGO_FAVICON_URL is
+  DuckDuckGo's) or a lambda taking the domain, and a favicon that fails is
+  replaced by the letter. A document source is a
   secondary assistant-ui badge with a file icon. With an id: the root is
   "part_<id>" with data-status. Includes a Stimulus controller at
   app/javascript/controllers/community/assistant_ui_sources_controller.js
@@ -27,7 +30,7 @@ source:
   registry: "@assistant-ui"
   item: sources
   url: https://r.assistant-ui.com/sources.json
-  sha256: b5e96cd3280c660437808d70e3030fdd4861daa0dc3f0e3523daaa997ee7434d
+  sha256: 12aa80e915bdd41f020a7d97b7cb595046903e188b0107025b1dcb8e04566df5
   repository: assistant-ui/assistant-ui
   license: MIT
   copyright: Copyright (c) 2026 AgentbaseAI Inc.

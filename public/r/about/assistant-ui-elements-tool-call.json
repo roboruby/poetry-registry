@@ -11,13 +11,13 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "53adde9eb4aa",
+    "version": "517200071c07",
     "javascript": "none",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-tool-call",
       "url": "https://r.assistant-ui.com/elements-tool-call.json",
-      "sha256": "d73ad390f18e82592e794e4df0c3e92ebf43dfc23610a177af7e4fe3d7cd334f",
+      "sha256": "2b21309e746768ea55be1b92555133b6102e319fe73b608ce730c6d419f060ba",
       "repository": "https://github.com/assistant-ui/assistant-ui",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
@@ -25,9 +25,9 @@
     "screenshot": {
       "path": "screenshots/assistant-ui-elements-tool-call.webp",
       "width": 1344,
-      "height": 976
+      "height": 1097
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8 pb-40\">\n  <%= assistant_ui_elements_tool_call(label: \"Searched the docs\", active_label: \"Searching the docs\", query: \"turbo_stream broadcast\",\n        request_text: '{\"query\": \"turbo_stream broadcast\", \"site\": \"guides.rubyonrails.org\"}', result: \"\", running: true, open: false) %>\n  <%= assistant_ui_elements_tool_call(label: \"Read file\", active_label: \"Reading file\", query: \"app/models/order.rb\",\n        request_text: '{\"path\": \"app/models/order.rb\"}',\n        result: \"class Order < ApplicationRecord with 4 associations and 2 scopes (48 lines)\", running: false, open: true, id: \"tool_call_2\") %>\n  <%= assistant_ui_elements_tool_call(label: \"Ran command\", active_label: \"Running command\",\n        query: \"bin/rails test test/models/order_test.rb --seed 4821 --verbose\",\n        request_text: '{\"cmd\": \"bin/rails test test/models/order_test.rb\"}', result: \"12 runs, 31 assertions, 0 failures\", running: false, open: false) %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8 pb-40\">\n  <%= assistant_ui_elements_tool_call(label: \"Searched the docs\", active_label: \"Searching the docs\", query: \"turbo_stream broadcast\",\n        request_text: '{\"query\": \"turbo_stream broadcast\", \"site\": \"guides.rubyonrails.org\"}', result: \"\", running: true, open: false) %>\n  <%= assistant_ui_elements_tool_call(label: \"Read file\", active_label: \"Reading file\", query: \"app/models/order.rb\",\n        request_text: '{\"path\": \"app/models/order.rb\"}',\n        result: \"class Order < ApplicationRecord with 4 associations and 2 scopes (48 lines)\", running: false, open: true, id: \"tool_call_2\") %>\n  <%= assistant_ui_elements_tool_call(label: \"Ran command\", active_label: \"Running command\",\n        query: \"bin/rails test test/models/order_test.rb --seed 4821 --verbose\",\n        request_text: '{\"cmd\": \"bin/rails test test/models/order_test.rb\"}', result: \"12 runs, 31 assertions, 0 failures\", running: false, open: false) %>\n  <%= assistant_ui_elements_tool_call(label: \"Fetched page\", active_label: \"Fetching page\", query: \"https://status.example.com/incidents\",\n        request_text: '{\"url\": \"https://status.example.com/incidents\"}', result: \"The request timed out after 30 seconds\", running: false, failed: true) %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_tool_call",
       "options": [
@@ -35,6 +35,12 @@
           "name": "active_label",
           "type": "string",
           "description": "The label while running, e.g. \"Reading file\"."
+        },
+        {
+          "name": "failed",
+          "type": "boolean",
+          "default": false,
+          "description": "The call failed: an X ends the line once it has stopped running."
         },
         {
           "name": "id",
@@ -82,6 +88,7 @@
       "agent_rules": [
         "label: is the resting label, active_label: the one that shimmers while running: true.",
         "request_text: and result: are strings; result may be empty while running.",
+        "failed: true ends a finished call with an X named Failed where the check would be; it shows nothing while running: is true.",
         "open: is the starting state only; the browser toggles it. Re-render by id: when running flips to false."
       ]
     }
@@ -104,5 +111,5 @@
       "target": "app/components/community/assistant_ui_elements_tool_call/style.rb"
     }
   ],
-  "docs": "Pass label: (resting), active_label: (shimmers while running), query:, request_text:, result:, running:, open: (the starting state; the browser toggles it) and id: so the host can re-render the call with a Turbo Stream when running flips to false. No controller of its own."
+  "docs": "Pass label: (resting), active_label: (shimmers while running), query:, request_text:, result:, running:, failed: (a call that has stopped running ends with a red X named Failed where the check would be), open: (the starting state; the browser toggles it) and id: so the host can re-render the call with a Turbo Stream when running flips to false. No controller of its own."
 }

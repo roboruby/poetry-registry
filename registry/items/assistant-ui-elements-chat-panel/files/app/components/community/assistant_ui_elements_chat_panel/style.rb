@@ -8,7 +8,7 @@ module Community
 
       base "#{S::PAPER} flex h-[270px] w-full max-w-md min-w-0 flex-col overflow-hidden rounded-[24px]"
 
-      element :messages, "flex flex-1 flex-col justify-end gap-2.5 overflow-y-auto p-4"
+      element :messages, "flex flex-1 flex-col gap-2.5 overflow-y-auto p-4 *:first:mt-auto"
       element :user, "#{S::FIELD} community-assistant-ui-elements-chat-panel-fade self-end rounded-2xl px-3 py-1.5 text-xs"
       element :assistant, "text-foreground/70 max-w-[85%] self-start text-xs leading-relaxed"
       element :typing, "community-assistant-ui-elements-chat-panel-fade flex gap-1 self-start px-1"

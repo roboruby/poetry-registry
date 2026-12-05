@@ -3,7 +3,10 @@
 module Community
   module AssistantUiElementsMessageAttachment
     # A stack of attachment tiles under a message. Images show a thumbnail,
-    # documents and files an icon; a tile with a safe url: is a link.
+    # documents and files an icon; a tile with a safe url: is a link. A
+    # thumbnail on another host is not fetched unless image_origins: lists
+    # its origin, since an address a model or a tool supplied tells its host
+    # the chat was viewed; the tile then keeps its plain fill.
     #
     # Adapted from @assistant-ui/elements-message-attachment (MIT, Copyright
     # (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -20,10 +23,14 @@ module Community
       AGENT_RULES = [
         "attachments: are hashes {id:, type:, name:, size:, pages:, src:, url:}; type is image, document or file (anything else is a file).",
         "A tile is a link only when url: passes AssistantUiElementsHrefHelper.safe_href.",
+        "An image's src: on another host is drawn only when image_origins: lists its origin ([\"https://cdn.example.com\"]; [\"*\"] is every " \
+        "one); a path on the page's host, a data: image and a blob: URL always are.",
         "Each tile's DOM id is attachment_<id>."
       ].freeze
 
       option :attachments, ActiveModel::Type::Value.new, default: [], doc: "Attachments {id:, type:, name:, size:, pages:, src:, url:}."
+      option :image_origins, ActiveModel::Type::Value.new,
+             doc: "Origins a thumbnail may load from, such as [\"https://cdn.example.com\"]; [\"*\"] is every one."
 
       part "assistant-ui-elements-message-attachment", "The stack"
       part "assistant-ui-elements-message-attachment-item", "One tile",
@@ -37,7 +44,7 @@ module Community
         Array(attachments).map do |attachment|
           a = attachment.to_h.symbolize_keys
           type = %w[image document].include?(a[:type].to_s) ? a[:type].to_s : "file"
-          a.merge(type: type, href: HREF.safe_href(a[:url]))
+          a.merge(type: type, href: HREF.safe_href(a[:url]), thumb: a[:src].present? && HREF.can_preload?(a[:src].to_s, image_origins))
         end
       end
 

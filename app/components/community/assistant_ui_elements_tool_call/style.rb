@@ -13,6 +13,7 @@ module Community
       element :query, "bg-foreground/[0.06] text-foreground/70 min-w-0 truncate rounded-md px-1.5 py-0.5"
       element :end, "ms-auto flex w-4 shrink-0 items-center justify-end"
       element :check, "size-3.5 shrink-0 text-success community-assistant-ui-elements-tool-call-check"
+      element :failed, "size-3.5 shrink-0 text-destructive community-assistant-ui-elements-tool-call-check"
       element :panel, "mt-2 overflow-hidden rounded-2xl text-xs"
     end
   end

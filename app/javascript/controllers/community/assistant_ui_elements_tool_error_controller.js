@@ -1,6 +1,7 @@
 // The tool failure's browser work. Submitting Retry shows the retrying state
 // at once: the root's data-retrying turns "true" and the button disables. A
 // failed submit puts back what the server rendered; a Turbo morph re-reads it.
+// A card whose attempts are used up (data-exhausted) keeps Retry disabled.
 //
 // Adapted from @assistant-ui/elements-tool-error (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -39,6 +40,7 @@ export default class extends Controller {
   }
 
   #disable(disabled) {
-    if (this.hasRetryTarget && this.retryTarget.disabled !== disabled) this.retryTarget.disabled = disabled
+    const off = disabled || this.element.dataset.exhausted === "true"
+    if (this.hasRetryTarget && this.retryTarget.disabled !== off) this.retryTarget.disabled = off
   }
 }

@@ -12,6 +12,10 @@ them most often.
   in a row and a cell; an empty listbox's message is an option that cannot
   be chosen.
 - A progress bar, a listbox or a hidden file input with no name.
+- An icon that says something on its own (a failed mark, a status) takes
+  Poetry's `label:`. Given `role` and `aria-label` as attributes it is
+  still `aria-hidden`: every check passes and a screen reader hears
+  nothing. Hold it in a probe (`attr(icon, "aria-hidden").nil?`).
 - Controls nested inside a button (a card whose trigger holds its links):
   put the toggle beside the content and stretch its hit area.
 - `aria-expanded` or `aria-haspopup` on an element that may not carry

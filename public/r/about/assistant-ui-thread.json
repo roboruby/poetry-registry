@@ -24,13 +24,13 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "dc472eeff6d9",
+    "version": "4dfcd45fa5a8",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
       "item": "thread",
       "url": "https://r.assistant-ui.com/thread.json",
-      "sha256": "45ca7d2f66a2a435377cf8ad65d76a0119f6ad17000619ee3dc21fa09b618178",
+      "sha256": "0c5481bf1929ca0088b41113402167b366b21012fddc34d8278926f842d53791",
       "repository": "https://github.com/assistant-ui/assistant-ui",
       "license": "MIT",
       "copyright": "Copyright (c) 2026 AgentbaseAI Inc."
@@ -38,9 +38,9 @@
     "screenshot": {
       "path": "screenshots/assistant-ui-thread.webp",
       "width": 2304,
-      "height": 2720
+      "height": 4528
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :complete, chat_id: \"thread-complete\" %>\n  </div>\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :empty, chat_id: \"thread-empty\" %>\n  </div>\n</div>"
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :complete, chat_id: \"thread-complete\" %>\n  </div>\n  <div class=\"h-[640px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :empty, chat_id: \"thread-empty\" %>\n  </div>\n  <div class=\"h-[420px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :interrupted, chat_id: \"thread-interrupted\" %>\n  </div>\n  <div class=\"h-[420px] w-full min-w-0 overflow-hidden rounded-xl border\">\n    <%= render \"blocks/assistant_ui_thread\", state: :elsewhere, chat_id: \"thread-elsewhere\" %>\n  </div>\n</div>"
   },
   "files": [
     {
@@ -52,5 +52,5 @@
       "target": "app/views/blocks/_assistant_ui_thread.html.erb"
     }
   ],
-  "docs": "A block to adapt in place: replace the sample messages at the top of app/views/blocks/_assistant_ui_thread.html.erb with the thread's (each {id:, role:, parts:, status:}, string keys welcome; a turn may carry attachments:, branch: {number:, count:}, feedback: \"positive\" | \"negative\" and error:) and point the URLs there at your routes; every action (send, stop, resume, edit, reload, branch, feedback, suggestion, load earlier, attachment remove, tool approval) is a form. Render it inside a sized box with render \"blocks/assistant_ui_thread\", state: :complete | :running | :empty | :loading, chat_id: \"thread\" (has_earlier: and can_resume: show Load earlier and Resume). Each turn is \"message_<id>\" with data-role and data-status inside a poetry_message_scroller whose rows a Turbo Stream can append or replace, and each part the merged ports draw is \"part_<id>\"; the server flips running. Assistant parts group as the original's groupPartByType does: a run of reasoning and tool calls is one chain of thought, consecutive reasoning parts one assistant_ui_reasoning, consecutive tool calls one ghost assistant_ui_tool_group of assistant_ui_tool_fallback cards. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_thread_controller.js (identifier community--assistant-ui-thread) for Enter to send, hiding the starter suggestions once the composer has text, the inline edit composer and the feedback pressed state; copy rides Poetry's clipboard-text controller and the jump-to-latest button is poetry_message_scroller's."
+  "docs": "A block to adapt in place: replace the sample messages at the top of app/views/blocks/_assistant_ui_thread.html.erb with the thread's (each {id:, role:, parts:, status:}, string keys welcome; a turn may carry attachments:, branch: {number:, count:}, feedback: \"positive\" | \"negative\", error: and run_state:) and point the URLs there at your routes; every action (send, stop, resume, refresh, edit, reload, branch, feedback, suggestion, load earlier, attachment remove, tool approval) is a form. Render it inside a sized box with render \"blocks/assistant_ui_thread\", state: :complete | :running | :empty | :loading, chat_id: \"thread\" (has_earlier: and can_resume: show Load earlier and Resume). A turn with status: \"error\" shows its error: in a red box; with run_state: \"stale\" (its run stopped before it finished) the box is amber with Resume, and with \"in-progress\" (another tab is still writing it) grey with Refresh. The host decides which, and the sample states :interrupted and :elsewhere show them. Each turn is \"message_<id>\" with data-role and data-status inside a poetry_message_scroller whose rows a Turbo Stream can append or replace, and each part the merged ports draw is \"part_<id>\"; the server flips running. Assistant parts group as the original's groupPartByType does: a run of reasoning and tool calls is one chain of thought, consecutive reasoning parts one assistant_ui_reasoning, consecutive tool calls one ghost assistant_ui_tool_group of assistant_ui_tool_fallback cards. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_thread_controller.js (identifier community--assistant-ui-thread) for Enter to send, hiding the starter suggestions once the composer has text, the inline edit composer and the feedback pressed state; copy rides Poetry's clipboard-text controller and the jump-to-latest button is poetry_message_scroller's."
 }

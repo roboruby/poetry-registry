@@ -23,9 +23,12 @@ module Pilot
   # A page that had not loaded when the browser stopped waiting for it.
   Unloaded = Class.new(Ferrum::Error)
   # Images decoded and videos holding a frame: what "loaded" means here.
+  # A video given nothing to load (no source at all, so its network state
+  # is empty) is not waiting for anything: a player that holds its source
+  # back until play is pressed is at rest that way.
   MEDIA_READY = <<~JS.tr("\n", " ")
     Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0) &&
-    Array.from(document.querySelectorAll("video")).every((video) => video.readyState >= 2)
+    Array.from(document.querySelectorAll("video")).every((video) => video.readyState >= 2 || video.networkState === 0)
   JS
 
   module_function
