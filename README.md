@@ -223,7 +223,8 @@ script/prove --refresh video-card  # first bring the pilot host up to date with 
                                    # (poetry:add --force) and take their screenshots again
 script/prove --changed             # the items changed since the last commit
 script/prove --status              # what stands as proven; proves nothing
-script/prove --stale               # whatever the record does not hold as proven
+script/prove --stale               # whatever the record does not hold as proven, and what Poetry's
+                                   # changes since reach
 script/prove --all                 # every item
 ```
 
@@ -240,10 +241,26 @@ script/prove --all                 # every item
   same of what it builds on), and what describes it (the item as built).
   A change to the second alone, such as an origin pinned again, holds the
   item to the rules again and leaves its demo as proven.
-- What every item stands on is no item's own: Poetry, the pilot host's
-  layout and its copies of Poetry's styles, the bundle, these scripts.
+- What every item stands on is no item's own: the pilot host's layout
+  and its copies of Poetry's styles, the bundle, these scripts.
   `--changed` names such a file and stops. `script/prove --all` is the run
   to make then, and before the demos are published.
+- Poetry moves under the catalog. The record says which Poetry each item
+  was proven on; `--status` and `--stale` read what changed in Poetry's
+  checkout since (`script/poetry_reach.rb`) and hold an item again when
+  the change can reach it: a component it uses or one that renders it, a
+  file or library name those components use, a script they load, an entry
+  in a component registry. A change to what every page stands on (styles,
+  the engine, poetry-core's library, the controllers' index) reaches every
+  item; tests, docs and gems the pilot host does not load reach none. A
+  component that renders an icon or a button is reached when the icon or
+  the button changes, so a change near the root reaches most of the
+  catalog.
+- An item edited while a proof runs is not recorded as proven: the run
+  reads each item's folder once its own changes are made (the build,
+  `poetry:add`, rubocop under `--tidy`) and again before it writes the
+  record, names the items that changed, and fails, so they are proven
+  again on their new files. The screenshot it takes is its own.
 - `script/build_registry <names>` and `script/check_registry <names>`
   work on the named items alone. Run over part of the catalog, the
   scripts read what the pilot host knows (its components' facts, the

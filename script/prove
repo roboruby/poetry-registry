@@ -18,13 +18,17 @@
 # What passed is written down (tmp/proof/items.json): for each item, what
 # it was proven against, on which Poetry, and when. --status reads the
 # record against the catalog as it is built, and --stale proves whatever
-# the record does not hold.
+# the record does not hold. An item proven on an older Poetry is held
+# again when what changed in Poetry since can reach it
+# (script/poetry_reach.rb): a component it uses, or one those render, a
+# script they load, or what every page stands on.
 #
 #   script/prove video-card           # the named items and what builds on them or shows them
 #   script/prove --changed            # the items changed since the last commit, work not committed too
 #   script/prove --changed --since REVISION
-#   script/prove --stale              # what the record does not hold as proven (builds every item first)
-#   script/prove --all                # every item: the run to make when Poetry or the pilot host changes
+#   script/prove --stale              # what the record does not hold as proven, and what Poetry's changes
+#                                     # since reach (builds every item first)
+#   script/prove --all                # every item: the run to make when the pilot host or these scripts change
 #   script/prove --status             # what the record holds; proves nothing
 #
 #   --refresh   before proving, bring the pilot host up to date with the
@@ -38,9 +42,11 @@
 #
 # A change to what every item stands on (these scripts, the pilot host's
 # layout or its copies of Poetry's styles, the bundle) is no item's own:
-# --changed names the files and stops, and --all is the run to make.
+# --changed names the files and stops, and --all is the run to make. A
+# change in Poetry's checkout is --stale's to read.
 require_relative "pilot"
 require_relative "catalog"
+require_relative "poetry_reach"
 require "time"
 
 ROOT = Catalog::ROOT
@@ -87,9 +93,15 @@ if status
   older = proven.count { record.dig(_1, "poetry") != Catalog.poetry }
   puts "#{proven.size} of #{plural.(Catalog.names.size, "item")} stand as proven" \
        "#{", #{older} of them on an older Poetry (it is at #{Catalog.poetry} now)" if older.positive?}"
+  reached = []
+  if older.positive?
+    reached, said = PoetryReach.reached(record.slice(*proven))
+    said.each { puts "  #{_1}" }
+    puts "what changed in Poetry reaches #{plural.(reached.size, "item")}: script/prove --stale proves them" if reached.any?
+  end
   open = Catalog.names - proven
   puts "not proven as built: #{list.(open)}" if open.any?
-  exit(open.empty? ? 0 : 1)
+  exit(open.empty? && reached.empty? ? 0 : 1)
 end
 
 # Each step, timed, with its last line; what it printed when it failed.
@@ -125,6 +137,10 @@ if all
 elsif stale
   step.("build", "script/build_registry") or exit 1
   proving = Catalog.names.reject { record.dig(_1, "renders") == Catalog.renders(_1) }
+  # What changed in Poetry since the others were proven, and what it reaches.
+  moved, said = PoetryReach.reached(record.slice(*(Catalog.names - proving)))
+  said.each { puts "        #{_1}" }
+  proving |= moved
   ruling = Catalog.names.reject { record.dig(_1, "describes") == Catalog.describes(_1) } - proving
 else
   if changed
@@ -146,6 +162,15 @@ puts "#{plural.(proving.size, "item")} to prove: #{list.(proving)}" \
      "#{" (#{plural.(above.size, "item")} that build#{"s" if above.size == 1} on or show#{"s" if above.size == 1} the rest)" if named.any? && above.any?}" if proving.any?
 puts "#{plural.(ruling.size, "item")} to hold to the rules again: #{list.(ruling)}" if ruling.any?
 
+# Each item's own folder once the run's own changes are made (the build,
+# poetry:add, rubocop under --tidy): one edited after that, while the
+# browser draws it, is not recorded as proven, since what was drawn may be
+# the older files.
+source = lambda do |name|
+  # Its screenshot is the run's own: --refresh takes it while the browser runs.
+  files = Dir[File.join(Catalog::ITEMS, name, "**", "*")].select { File.file?(_1) && File.basename(_1) != "screenshot.webp" }.sort
+  Catalog.digest(files.map { "#{_1} #{Catalog.file_digest(_1)}" }.join("\n"))
+end
 unless all || stale
   built = step.("build", "script/build_registry", *named, behind: refresh)
   differs = !built && results.dig("build", 1).to_s.match?(/differs from the item/)
@@ -169,6 +194,7 @@ unless all || stale
   end
 end
 
+sources = proving.to_h { [ _1, source.(_1) ] }
 some = all ? [] : proving
 held = all ? [] : proving + ruling
 hands = [ jobs, [ proving.size, 1 ].max ].min
@@ -228,8 +254,9 @@ end
 # failed has no proof until it passes.
 Catalog.forget
 at = Time.now.utc.iso8601
+edited = proving.reject { sources[_1] == source.(_1) }
 proving.each do |name|
-  next record.delete(name) if failed.key?(name)
+  next record.delete(name) if failed.key?(name) || edited.include?(name)
 
   record[name] = { "renders" => Catalog.renders(name), "describes" => Catalog.describes(name), "poetry" => Catalog.poetry,
                    "gates" => results.keys - %w[add tidy], "at" => at }
@@ -239,8 +266,12 @@ FileUtils.mkdir_p(File.dirname(RECORD))
 File.write(RECORD, "#{JSON.pretty_generate("items" => record.sort.to_h)}\n")
 
 seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - began).round
+if edited.any?
+  puts "#{plural.(edited.size, "item")} changed while the run went on, so not recorded as proven: #{list.(edited)}"
+end
 if failed.any?
   puts failed.sort.map { |name, gates| "  #{name}: #{gates.uniq.join(", ")}" }
   abort "#{plural.(failed.size, "item")} of #{ran.size} did not pass, in #{seconds} s"
 end
+abort "#{plural.(ran.size - edited.size, "item")} proven in #{seconds} s; prove the changed ones again" if edited.any?
 puts "#{plural.(ran.size, "item")} proven in #{seconds} s"
