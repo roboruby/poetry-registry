@@ -1,7 +1,8 @@
 // Colour picker: keeps the controls in the popover and the trigger's
 // swatch on one colour. The area, any hsb slider and the hex field each
 // dispatch change as they move; the picker turns that into hue,
-// saturation and brightness, repaints the trigger's swatch, hands the
+// saturation and brightness, repaints the trigger's swatch and names it
+// in words as the original does ("cyan blue"), hands the
 // colour to the other controls, and dispatches change with detail.value
 // as #RRGGBB. The controls take a new colour the way they take one from
 // the server: their value attributes are rewritten and a
@@ -15,6 +16,86 @@ import { Controller } from "@hotwired/stimulus"
 const AREA = "community--react-aria-css-colorarea"
 const SLIDER = "community--react-aria-css-colorslider"
 const FIELD = "community--react-aria-css-colorfield"
+
+// The swatch's name in words, as the original names a colour ("cyan blue",
+// "dark vibrant magenta"); the server names it the same way
+// (react-aria-css-colorswatch's ColorName). The picker's colour is always
+// opaque. Adapted from React Aria (Apache-2.0, Copyright 2020 Adobe),
+// https://github.com/adobe/react-spectrum: getColorName, getOklchHue and
+// toOKLCH from packages/react-stately/src/color/Color.ts, with the words of
+// packages/react-stately/intl/color/en-US.json.
+const ORANGE_LIGHTNESS_THRESHOLD = 0.68
+const YELLOW_GREEN_LIGHTNESS_THRESHOLD = 0.85
+const MAX_DARK_LIGHTNESS = 0.55
+const GRAY_THRESHOLD = 0.001
+const OKLCH_HUES = [
+  [0, "pink"], [15, "red"], [48, "orange"], [94, "yellow"], [135, "green"],
+  [175, "cyan"], [264, "blue"], [284, "purple"], [320, "magenta"], [349, "pink"]
+]
+const LIN_SRGB_TO_XYZ = [
+  506752 / 1228815, 87881 / 245763, 12673 / 70218,
+  87098 / 409605, 175762 / 245763, 12673 / 175545,
+  7918 / 409605, 87881 / 737289, 1001167 / 1053270
+]
+const XYZ_TO_LMS = [
+  0.819022437996703, 0.3619062600528904, -0.1288737815209879,
+  0.0329836539323885, 0.9292868615863434, 0.0361446663506424,
+  0.0481771893596242, 0.2642395317527308, 0.6335478284694309
+]
+const LMS_TO_OKLAB = [
+  0.210454268309314, 0.7936177747023054, -0.0040720430116193,
+  1.9779985324311684, -2.42859224204858, 0.450593709617411,
+  0.0259040424655478, 0.7827717124575296, -0.8086757549230774
+]
+
+const multiply = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z]
+const linear = (v) => (Math.abs(v) <= 0.04045 ? v / 12.92 : (v < 0 ? -1 : 1) * Math.pow((Math.abs(v) + 0.055) / 1.055, 2.4))
+
+// r, g, b from 0 to 255 to OKLCH (lightness, chroma, hue in degrees).
+function oklch(r, g, b) {
+  const [x, y, z] = multiply(LIN_SRGB_TO_XYZ, linear(r / 255), linear(g / 255), linear(b / 255))
+  const [l, a, bb] = multiply(LMS_TO_OKLAB, ...multiply(XYZ_TO_LMS, x, y, z).map(Math.cbrt))
+  const hue = (Math.atan2(bb, a) * 180) / Math.PI
+  return [l, Math.sqrt(a ** 2 + bb ** 2), hue >= 0 ? hue : hue + 360]
+}
+
+function oklchHue(l, c, h) {
+  if (c < GRAY_THRESHOLD) return ["gray", l]
+  for (let i = 0; i < OKLCH_HUES.length; i++) {
+    let [hue, name] = OKLCH_HUES[i]
+    const [nextHue, nextName] = OKLCH_HUES[i + 1] || [360, "pink"]
+    if (h >= hue && h < nextHue) {
+      // Orange splits into brown and orange by lightness.
+      if (name === "orange") {
+        if (l < ORANGE_LIGHTNESS_THRESHOLD) name = "brown"
+        else l = l - ORANGE_LIGHTNESS_THRESHOLD + MAX_DARK_LIGHTNESS
+      }
+      // At least halfway to the next hue, its name is added; yellow shifts toward green when darker.
+      if (h > hue + (nextHue - hue) / 2 && name !== nextName) name = `${name} ${nextName}`
+      else if (name === "yellow" && l < YELLOW_GREEN_LIGHTNESS_THRESHOLD) name = "yellow green"
+      return [name, l]
+    }
+  }
+  return ["gray", l]
+}
+
+function colorName(r, g, b) {
+  let [l, c, h] = oklch(r, g, b)
+  if (l > 0.999) return "white"
+  if (l < 0.001) return "black"
+  let hue
+  ;[hue, l] = oklchHue(l, c, h)
+  let chroma = ""
+  if (c <= 0.1 && c >= GRAY_THRESHOLD) chroma = l >= 0.7 ? "pale" : "grayish"
+  else if (c >= 0.15) chroma = "vibrant"
+  let lightness = ""
+  if (l < 0.3) lightness = "very dark"
+  else if (l < MAX_DARK_LIGHTNESS) lightness = "dark"
+  else if (l < 0.7) lightness = ""
+  else if (l < 0.85) lightness = "light"
+  else lightness = "very light"
+  return `${lightness} ${chroma} ${hue}`.replace(/\s+/g, " ").trim()
+}
 
 export default class extends Controller {
   static events = ["change"]
@@ -113,7 +194,8 @@ export default class extends Controller {
     if (!swatch) return
     const hex = this.#hex(this.#color)
     swatch.style.setProperty("--swatch-color", hex)
-    swatch.setAttribute("aria-label", hex)
+    const [r, g, b] = hex.slice(1).match(/../g).map((pair) => parseInt(pair, 16))
+    swatch.setAttribute("aria-label", colorName(r, g, b))
   }
 
   // A morph of the panel brings the server's markup back: a new server

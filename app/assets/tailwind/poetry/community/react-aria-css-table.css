@@ -20,9 +20,13 @@
 .react-aria-css-table [data-slot="table-container"] {
   overflow-x: auto;
 }
+/* The original's table draws no outer edge (a header band and row rules
+   only); its 8px corners still clip the header band and the last row. Its
+   font shorthand gives every row a normal line box: 34px rows and header
+   with an 18px checkbox. */
 .react-aria-css-table [data-slot="table"] {
-  border: 0.5px solid var(--border);
-  border-radius: var(--radius);
+  border: 0;
+  border-radius: var(--radius-md);
   background: var(--card);
   color: var(--card-foreground);
   border-collapse: separate;
@@ -31,6 +35,7 @@
   width: 100%;
   word-break: break-word;
   font-size: 0.875rem;
+  line-height: normal;
 }
 .react-aria-css-table [data-slot="table-row"] {
   border: 0;
@@ -98,7 +103,18 @@
 .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) [data-slot="checkbox"] {
   border-color: var(--primary-foreground);
 }
+/* A selection box sits in its cell as a block, as the original's flex
+   checkbox does, so it adds no line box below its baseline; a data
+   table's native boxes take the original indicator's 18px, with no
+   margin. The rows keep the original's height. */
+.react-aria-css-table [data-slot="table-row"] [data-slot="checkbox"] {
+  display: block;
+}
 .react-aria-css-table [data-slot="table-row"] input[type="checkbox"] {
+  display: block;
+  width: calc(var(--spacing) * 4.5);
+  height: calc(var(--spacing) * 4.5);
+  margin: 0;
   accent-color: var(--primary);
 }
 .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has(input[type="checkbox"]:checked)) input[type="checkbox"] {
@@ -148,9 +164,34 @@
   margin-inline-start: calc(var(--spacing) * 2);
   padding: 0 2px;
   box-sizing: content-box;
-}
-.react-aria-css-table [data-slot="table-head"]:not([aria-sort]) [data-slot="data-table-sort"] svg {
   visibility: hidden;
+}
+/* The original's sort indicator is a chevron, up when ascending and down
+   when descending (16px, a 2px stroke on a 24 box); Poetry's is an arrow.
+   The arrow keeps its box, hidden, and the chevron is drawn over it as two
+   borders of a turned 5.66px square (an 8px wide, 4px tall V), only on the
+   sorted column. */
+.react-aria-css-table [data-slot="data-table-sort"] [data-slot="icon"] {
+  position: relative;
+  display: inline-flex;
+}
+.react-aria-css-table [data-slot="table-head"][aria-sort] [data-slot="data-table-sort"] [data-slot="icon"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 calc(var(--spacing) * 2);
+  box-sizing: border-box;
+  width: 0.3536rem;
+  height: 0.3536rem;
+  margin: auto;
+  border: solid currentColor;
+  border-width: 1.333px 0 0 1.333px;
+  rotate: 45deg;
+  translate: 0 0.125rem;
+  pointer-events: none;
+}
+.react-aria-css-table [data-slot="table-head"][aria-sort="descending"] [data-slot="data-table-sort"] [data-slot="icon"]::before {
+  rotate: 225deg;
+  translate: 0 -0.125rem;
 }
 .react-aria-css-table [data-slot="table-head"][aria-sort] [data-slot="data-table-sort"] {
   color: var(--primary);

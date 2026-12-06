@@ -1,6 +1,8 @@
 // The geo map's parts on the mapcn_map inside this element: once the map
-// has loaded it refits the server's view to the real size (Leaflet's
-// fitBounds, whole zooms), places one MapLibre marker per <template>, adds
+// has loaded it sizes the map to its box and refits the server's view to
+// the real size (Leaflet's fitBounds, whole zooms), and does both again
+// when the box changes until the person moves the map; it places one
+// MapLibre marker per <template>, adds
 // the routes as line layers (again after every theme swap) and keeps the
 // zoom buttons in step. Clicking a marker, or Enter on it, opens its popup
 // (one at a time) and dispatches community--tool-ui-geo-map:marker-click;
@@ -39,11 +41,20 @@ export default class extends Controller {
         this.onMapClick = (event) => {
           if (!event.originalEvent?.target?.closest?.("[data-slot=tool-ui-geo-map-marker]")) this.#open(null)
         }
-        this.onMoveStart = (event) => { if (event.originalEvent) this.moved = true }
+        this.onMoveStart = (event) => {
+          if (!event.originalEvent) return
+          this.moved = true
+          this.handled = true
+        }
         map.on("zoom", this.onZoom)
         map.on("click", this.onMapClick)
         map.on("movestart", this.onMoveStart)
-        this.#fit()
+        // MapLibre can size its canvas before the card has its width and
+        // let the change that follows pass: size it to the box it has now
+        // and fit the view to it, and again whenever the box changes.
+        this.#resize()
+        this.resizeObserver = new ResizeObserver(() => this.#resize())
+        this.resizeObserver.observe(this.mapRoot)
         this.#placeMarkers()
         this.#drawRoutes()
         this.#reflectZoom()
@@ -54,6 +65,8 @@ export default class extends Controller {
   disconnect() {
     if (this.connection) this.connection.cancelled = true
     this.mapRoot?.removeEventListener("community--mapcn-map:style-load", this.onStyleLoad)
+    this.resizeObserver?.disconnect()
+    this.resizeObserver = null
     if (this.map) {
       this.map.off("zoom", this.onZoom)
       this.map.off("click", this.onMapClick)
@@ -66,10 +79,12 @@ export default class extends Controller {
   }
 
   zoomIn() {
+    this.handled = true
     this.map?.zoomIn({ duration: reducedMotion() ? 0 : 250 })
   }
 
   zoomOut() {
+    this.handled = true
     this.map?.zoomOut({ duration: reducedMotion() ? 0 : 250 })
   }
 
@@ -135,6 +150,18 @@ export default class extends Controller {
     if (!camera) return
     const zoom = Math.max(Math.min(Math.floor(camera.zoom), this.maxZoomValue), this.map.getMinZoom())
     this.map.jumpTo({ center: camera.center, zoom })
+  }
+
+  // The canvas follows the map's box; while nobody has moved the map and
+  // no popup is open, the fitted view is fitted again to the new size.
+  #resize() {
+    if (!this.map) return
+    const { clientWidth: width, clientHeight: height } = this.map.getContainer()
+    if (width === this.sizedWidth && height === this.sizedHeight) return
+    this.sizedWidth = width
+    this.sizedHeight = height
+    this.map.resize()
+    if (!this.handled && !this.opened) this.#fit()
   }
 
   #placeMarkers() {

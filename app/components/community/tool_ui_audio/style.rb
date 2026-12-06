@@ -23,8 +23,10 @@ module Community
       element :description, "line-clamp-2 text-sm leading-snug text-muted-foreground"
       element :controls, "flex items-start gap-3"
       element :seek, "flex flex-1 flex-col gap-2"
-      element :slider, "cursor-pointer [&_[data-slot=slider-range]]:bg-foreground [&_[data-slot=slider-thumb]]:border-2 " \
-                       "[&_[data-slot=slider-thumb]]:border-background [&_[data-slot=slider-thumb]]:bg-foreground"
+      # The original's code asks for a filled thumb and a foreground range,
+      # but its selectors name parts its slider does not have, so its page
+      # shows the slider's own hollow thumb and primary range: so does this.
+      element :slider, "cursor-pointer"
       element :times, "flex items-center justify-between text-xs tabular-nums text-muted-foreground"
 
       element :compact, "relative flex w-full items-center gap-3 overflow-hidden p-3"

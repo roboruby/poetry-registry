@@ -8,7 +8,8 @@ module Community
     # the text at rest, with the whole text for screen readers and the
     # letter boxes hidden from them; the controller springs each box a
     # quarter turn toward rotate_direction:, staggered from stagger_from:,
-    # and sets it back once the turn lands. Reduced motion never flips.
+    # holds each turned letter until the last turn lands, and then sets
+    # them all back at once. Reduced motion never flips.
     #
     # Adapted from Magic UI's text-3d-flip (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui. The React version takes the

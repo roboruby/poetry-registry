@@ -12,10 +12,11 @@ docs: >-
   whitespace, render as pills), label: or aria_label:, description:,
   placeholder:, allows_newlines: (Enter adds a line and the surface grows to
   100px), disabled: (the surface stops editing and greys its text, border and
-  pills) and name: to post the plain text. It runs the css port's controller,
+  pills, the original's pale greys; the description keeps its colour) and
+  name: to post the plain text. It runs the css port's controller,
   so it dispatches community--react-aria-css-tokenfield:change with { value }
-  and, single-line, :submit on Enter. Label and description wear the
-  react-aria-tailwind-field restyle.
+  and, single-line, :submit on Enter, and its pills stay pills until removed.
+  Label and description wear the react-aria-tailwind-field restyle.
 css: |
   /* Adapted from React Aria's Tailwind TokenField (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. Over the css port's rules,
@@ -60,14 +61,17 @@ css: |
   .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"]:focus-visible {
     outline-width: 2px;
   }
+  /* Disabled text is the original's neutral-200 (rgb 229 on white; the
+     foreground at 11%) and neutral-600 in dark (the foreground at 30%).
+     The description keeps its colour, as the original's does. */
   .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] {
     border-color: color-mix(in oklab, var(--border) 50%, transparent);
-    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    color: color-mix(in oklab, var(--foreground) 11%, transparent);
     cursor: default;
     user-select: none;
   }
-  .react-aria-tailwind-tokenfield[data-community--react-aria-css-tokenfield-disabled-value="true"] [data-slot="field-description"] {
-    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  .dark .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] {
+    color: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
   .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-token"] {
     display: inline-flex;
@@ -95,7 +99,10 @@ css: |
      outrank its selected ones. */
   .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] [data-slot="react-aria-css-tokenfield-token"] {
     background-color: var(--muted);
-    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    color: color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+  .dark .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"][data-disabled] [data-slot="react-aria-css-tokenfield-token"] {
+    color: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
   @media (forced-colors: active) {
     .react-aria-tailwind-tokenfield [data-slot="react-aria-css-tokenfield-input"] {

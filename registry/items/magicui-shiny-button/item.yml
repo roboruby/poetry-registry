@@ -1,25 +1,32 @@
 name: magicui-shiny-button
 type: registry:component
 title: Shiny Button
-description: A bordered button whose uppercase label and outline catch a slow sweep of light, with a soft glow in dark mode.
+description: A bordered button whose uppercase label fades as a slow sweep of light passes across it.
 traits:
   - animated
 docs: >-
   Pass the label as the block: magicui_shiny_button { "Get started" }. A form
-  submit passes type: :submit. The sweep and the outline follow the theme's
-  primary token; the button pops in once on load, sinks a little when pressed,
-  and holds still, label fully shown, for visitors who ask for reduced motion.
+  submit passes type: :submit. The sweep comes round every 4.3 seconds; the
+  button pops in once on load, sinks a little when pressed, and holds still,
+  label fully shown, for visitors who ask for reduced motion. It draws what
+  the original's page shows: the original's code also asks for a band of
+  light on the outline and a glow in dark mode, but writes them in a form the
+  browser drops, so neither appears there or here. A disabled button looks
+  like the others, as in the original.
 css: |
   /* Adapted from Magic UI's shiny-button (MIT, Copyright (c) Magic UI),
-     https://github.com/magicuidesign/magicui. */
+     https://github.com/magicuidesign/magicui. The sweep is the original's
+     spring (stiffness 20, damping 15, mass 2), which the original ends
+     after 3.3 s, then its 1 s rest: a 4.3 s loop whose first 76.74%
+     follows the spring's own curve. */
   @property --community-magicui-shiny-button-x {
     syntax: "<percentage>";
     inherits: true;
     initial-value: -100%;
   }
   @keyframes community-magicui-shiny-button-sweep {
-    0% { --community-magicui-shiny-button-x: 100%; animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
-    70%, 100% { --community-magicui-shiny-button-x: -100%; }
+    0% { --community-magicui-shiny-button-x: 100%; animation-timing-function: linear(0, 0.039, 0.125, 0.226, 0.328, 0.423, 0.508, 0.583, 0.647, 0.702, 0.749, 0.789, 0.822, 0.85, 0.874, 0.894, 0.911, 0.925, 0.937, 0.947, 0.955, 0.963, 0.969, 0.974, 0.978, 0.981, 0.984, 0.987, 0.989, 0.991, 0.992, 0.993, 0.994, 1); }
+    76.74%, 100% { --community-magicui-shiny-button-x: -100%; }
   }
   @keyframes community-magicui-shiny-button-pop {
     0% { scale: 0.8; }
@@ -30,11 +37,6 @@ css: |
   }
   [data-slot="magicui-shiny-button-label"] {
     mask-image: linear-gradient(-75deg, #000 calc(var(--community-magicui-shiny-button-x) + 20%), transparent calc(var(--community-magicui-shiny-button-x) + 30%), #000 calc(var(--community-magicui-shiny-button-x) + 100%));
-  }
-  [data-slot="magicui-shiny-button-outline"] {
-    -webkit-mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
-    mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
-    background-image: linear-gradient(-75deg, color-mix(in oklab, var(--primary) 10%, transparent) calc(var(--community-magicui-shiny-button-x) + 20%), color-mix(in oklab, var(--primary) 50%, transparent) calc(var(--community-magicui-shiny-button-x) + 25%), color-mix(in oklab, var(--primary) 10%, transparent) calc(var(--community-magicui-shiny-button-x) + 100%));
   }
 source:
   registry: "@magicui"

@@ -19,6 +19,17 @@ module Community
       helper :tool_ui_chart
 
       TYPES = %i[bar line].freeze
+
+      # The chart draws in a fixed viewBox scaled to its frame. Sized to the
+      # frame a max-w-xl card gives it (528 by 297, the frame's 16:9), its
+      # 12px ticks and the original's pixel margins land one to one there.
+      # A legend takes 28px of that box under the plot, and the original
+      # keeps 5px under the legend.
+      PLOT_WIDTH = 528
+      PLOT_HEIGHT = 297
+      LEGEND_HEIGHT = 28
+      LEGEND_GAP = 5
+
       DEFAULT_COLORS = (1..5).map { |n| "var(--chart-#{n})" }.freeze
 
       AGENT_RULES = [
@@ -85,6 +96,14 @@ module Community
       def series_labels = entries.to_h { |entry| [ entry[:key].to_s, entry[:label].to_s ] }
 
       def chart_class = type == :bar ? Poetry::Charts::BarChart::Component : Poetry::Charts::LineChart::Component
+
+      # The viewBox and margin: the legend's strip and the gap under it come
+      # off the height, and the plot keeps no bottom margin of its own then.
+      def plot_geometry
+        return { width: PLOT_WIDTH, height: PLOT_HEIGHT } unless show_legend
+
+        { width: PLOT_WIDTH, height: PLOT_HEIGHT - LEGEND_HEIGHT - LEGEND_GAP, margin: { bottom: 0 } }
+      end
     end
   end
 end

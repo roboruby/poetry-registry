@@ -1,3 +1,9 @@
+<%# The original's verified badge: a filled seal with the check cut out. %>
+<% badge = proc do |klass| %>
+  <svg viewBox="0 0 24 24" class="<%= klass %>" role="img" aria-label="Verified account">
+    <path fill="currentColor" d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .495.083.965.238 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z" />
+  </svg>
+<% end %>
 <%= element_tag(:div, **root_attributes, "data-tool-ui-id": id) do %>
   <article class="<%= css(:card) %>">
     <div class="<%= css(:row) %>">
@@ -6,7 +12,7 @@
         <div class="<%= css(:top) %>">
           <div class="<%= css(:author) %>">
             <span class="<%= css(:name) %>"><%= author_name %></span>
-            <% if verified %><%= render Poetry::Ui::Icon::Component.new(name: :"badge-check", label: "Verified account", class: css(:verified)) %><% end %>
+            <% if verified %><%= capture(css(:verified), &badge) %><% end %>
             <span class="<%= css(:muted) %>">@<%= handle %></span>
             <% if age(created_at) %>
               <span class="text-muted-foreground">·</span>
@@ -35,7 +41,7 @@
             <div class="<%= css(:quote_head) %>">
               <%= element_tag(:img, "", src: q[:avatar_url], alt: "#{q[:author_name]} avatar", width: 16, height: 16, class: css(:quote_avatar)) %>
               <span class="<%= css(:name) %>"><%= q[:author_name] %></span>
-              <% if q[:verified] %><%= render Poetry::Ui::Icon::Component.new(name: :"badge-check", label: "Verified account", class: css(:quote_verified)) %><% end %>
+              <% if q[:verified] %><%= capture(css(:quote_verified), &badge) %><% end %>
               <span class="<%= css(:muted) %>">@<%= q[:handle] %></span>
               <% if age(q[:created_at]) %>
                 <span class="<%= css(:fixed_muted) %>">·</span>
@@ -70,7 +76,7 @@
                  t.with_trigger(compose: true) do |wiring|
                    render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, label:, type: (safe_action_url ? :submit : :button), **Poetry::Core::HTML::Attributes.merged({ class: class_names(css(:action), css(action.to_sym), active && css(:liked)), name: (safe_action_url ? "action" : nil), value: (safe_action_url ? action : nil), "aria-pressed": (action == "like" ? liked.to_s : nil) }.compact, wiring).symbolize_keys)) do
                      safe_join([
-                       render(Poetry::Ui::Icon::Component.new(name: icon, class: class_names("size-4", active && "fill-current"))),
+                       render(Poetry::Ui::Icon::Component.new(name: icon, class: "size-4")),
                        (count ? element_tag(:span, count_text(count), class: "text-sm") : nil)
                      ].compact)
                    end

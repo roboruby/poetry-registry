@@ -15,7 +15,8 @@ docs: >-
   and on every with_sub. Sections are with_group blocks that open with a
   with_label, which becomes the sticky header; a group holding checkbox or
   radio items indents its plain items to the check column. A disabled item
-  keeps its muted text when highlighted or focused. Slots, options, keyboard
+  keeps its pale text when highlighted or focused. A submenu is as wide as its
+  items; only the top menu is at least 150px. Slots, options, keyboard
   and behaviour stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Menu (Apache-2.0, Adobe),
@@ -42,6 +43,11 @@ css: |
     animation: none;
     transition: opacity 200ms, translate 200ms;
     translate: var(--community-react-aria-tailwind-menu-x) var(--community-react-aria-tailwind-menu-y);
+  }
+  /* Only the top menu's popover carries the 150px minimum; a submenu fits
+     its items, as the original's does. */
+  :is(.react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu) {
+    min-width: 0;
   }
   .dark :is(.react-aria-tailwind-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].react-aria-tailwind-menu,
       .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].react-aria-tailwind-menu) {
@@ -128,14 +134,14 @@ css: |
     color: var(--community-react-aria-tailwind-menu-on-fill);
   }
   /* Disabled comes last and out-specifies the focus fill: a disabled row
-     has muted text (the listbox port's disabled colour) and no fill, also
-     when highlighted. */
+     has the original's neutral-300 text (rgb 212 on white, the muted
+     foreground at 30%) and no fill, also when highlighted. */
   .react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"])[data-disabled],
   .react-aria-tailwind-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"])[data-disabled]:is(:focus, :active, [data-highlighted]) {
     background-color: transparent;
-    color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+    color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   }
   .react-aria-tailwind-menu [data-slot="dropdown-menu-sub-trigger"] svg {
     @apply absolute end-2 size-4;

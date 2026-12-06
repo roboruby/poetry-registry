@@ -12,8 +12,11 @@ module Community
     # set in dark mode; each fixed gradient has a fixed text colour that
     # reads on it.
     class Style < Poetry::Core::Style
+      # A disabled button is drawn at full strength, as the original's page
+      # draws it (its fade asks for a disabled state its inner face never
+      # has); it only stops taking the pointer.
       base "relative inline-block overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " \
-           "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50"
+           "disabled:pointer-events-none aria-disabled:pointer-events-none"
 
       variant :rounded, {
         full: "rounded-full",

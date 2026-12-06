@@ -6,8 +6,10 @@ restyles: field
 docs: >-
   Add the react-aria-css-form class to a form_with (builder:
   Poetry::Ui::FormBuilder). The form becomes a flex column; each builder
-  field's label, description and error take React Aria's type and spacing, and
-  a [role=alert] summary inside the form gets the invalid-colour border.
+  field's label, description and error take React Aria's type (the normal
+  line height of its font shorthand) and spacing, the description in the
+  surrounding text colour as the original's, and a [role=alert] summary
+  inside the form gets the invalid-colour border.
   Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS Form (Apache-2.0, Adobe),
@@ -66,6 +68,17 @@ css: |
   }
   .react-aria-css-form [data-slot="field"][data-invalid="true"] [data-slot="field-description"] {
     display: none;
+  }
+  /* The original sets the label's, description's and error's type with the
+     font shorthand, which resets line-height to normal, and gives the
+     description no colour, so it reads in the text colour. At one class's
+     weight, so a restyle composed over these fields (react-aria-tailwind-field's
+     muted description and its line heights) still wins. */
+  .react-aria-css-form :where([data-slot="field-label"], [data-slot="field-description"], [data-slot="field-error"]) {
+    line-height: normal;
+  }
+  .react-aria-css-form :where([data-slot="field-description"]) {
+    color: inherit;
   }
 source:
   registry: "@react-aria"

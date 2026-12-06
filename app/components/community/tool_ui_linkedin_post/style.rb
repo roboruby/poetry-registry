@@ -26,7 +26,10 @@ module Community
       element :preview_title, "line-clamp-2 font-medium text-pretty"
       element :preview_domain, "mt-1 text-xs text-muted-foreground"
       element :actions, "mt-1 flex items-center gap-1 border-t pt-1.5"
-      element :action, "h-auto gap-1.5 px-3 py-2 hover:bg-muted aria-pressed:text-primary [&[aria-pressed=true]_svg]:fill-current"
+      # The original's small button keeps its has-svg padding (10px) over the
+      # px-3 it asks for. A liked Like is blue, label and outline alike; the
+      # thumb stays unfilled, as the original's does.
+      element :action, "h-auto gap-1.5 px-2.5 py-2 hover:bg-muted aria-pressed:text-info"
       element :action_label, "text-xs font-medium"
     end
   end

@@ -14,8 +14,24 @@
   flex-direction: row;
   flex-wrap: wrap;
 }
+/* The original's group spaces its label, items, description and error
+   4px apart (react-aria-css-form zeroes the field's own gap; the doubled
+   class wins over that rule whichever stylesheet loads last). */
+.react-aria-css-radiogroup.react-aria-css-radiogroup [data-slot="field"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+}
 .react-aria-css-radiogroup [data-slot="radio-group"] > div {
   gap: calc(var(--spacing) * 2);
+}
+/* The options' labels are regular weight, and an invalid group keeps them
+   in the text colour (the theme reddens the whole invalid field). */
+.react-aria-css-radiogroup [data-slot="radio-group"] label[data-slot="label"] {
+  font-weight: 400;
+}
+.react-aria-css-radiogroup [data-slot="field"][data-invalid="true"] [data-slot="radio-group"] label[data-slot="label"] {
+  color: var(--foreground);
 }
 .react-aria-css-radiogroup [data-slot="radio-group-item"] {
   position: relative;
@@ -33,6 +49,17 @@
 .react-aria-css-radiogroup [data-slot="radio-group-item"][data-checked] {
   border-color: var(--primary);
   background: var(--primary);
+}
+/* Invalid, as the original's indicator under data-invalid: a red ring on a
+   pale red face, a red fill once checked. A disabled radio keeps the
+   disabled look, as in the original. */
+.react-aria-css-radiogroup [data-slot="radio-group-item"][aria-invalid="true"]:not([data-disabled]) {
+  border-color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 8%, var(--background));
+}
+.react-aria-css-radiogroup [data-slot="radio-group-item"][aria-invalid="true"][data-checked]:not([data-disabled]) {
+  background: var(--destructive);
+  --react-aria-dot: var(--background);
 }
 .react-aria-css-radiogroup [data-slot="radio-group-item"]:focus-visible {
   outline: 2px solid var(--ring);

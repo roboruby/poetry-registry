@@ -98,7 +98,7 @@ module Community
         hours.positive? ? format("%d:%02d:%02d", hours, minutes, secs) : format("%d:%02d", minutes, secs)
       end
 
-      def meta? = [description, source, duration, published].any?(&:present?)
+      def meta? = [ description, source, duration, published ].any?(&:present?)
     end
   end
 end

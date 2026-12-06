@@ -11,8 +11,10 @@ module Community
       base "flex w-fit max-w-full flex-col text-foreground"
 
       element :control, "relative w-fit max-w-full"
+      # pe-14: the end date's 1.75rem margin, the 24px button and the 4px
+      # padding after it, as the original's group lays them out.
       element :group, "flex h-8 w-fit min-w-55 max-w-full cursor-text items-center overflow-clip whitespace-nowrap " \
-                      "rounded-lg border border-input bg-background ps-3 pe-8 text-sm text-foreground"
+                      "rounded-lg border border-input bg-background ps-3 pe-14 text-sm text-foreground"
       element :fields, "flex w-fit flex-1 items-center overflow-x-auto overflow-y-clip"
       element :dash, "px-1"
       element :button, "absolute end-1 top-1 size-6 rounded-md p-0 transition-[scale,background-color] duration-200 " \

@@ -28,7 +28,10 @@ module Community
       element :card_cta, "pointer-events-none absolute bottom-0 hidden w-full translate-y-10 transform-gpu flex-row " \
                     "items-center p-4 opacity-0 #{MOTION} group-hover:translate-y-0 group-hover:opacity-100 " \
                     "group-focus-within:translate-y-0 group-focus-within:opacity-100 lg:flex"
-      element :cta_button, "pointer-events-auto p-0"
+      # The original passes p-0, but its small button's has-[>svg]:px-2.5
+      # survives the merge (the link holds the arrow), so 10 px stay on
+      # each side.
+      element :cta_button, "pointer-events-auto px-2.5 py-0"
       element :cta_icon, "ms-2 size-4 rtl:rotate-180"
       element :card_overlay, "pointer-events-none absolute inset-0 transform-gpu #{MOTION} " \
                         "group-hover:bg-foreground/[.03] dark:group-hover:bg-muted/10"

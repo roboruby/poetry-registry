@@ -7,7 +7,9 @@ module Community
     # value over a track painted with that channel's whole range for the
     # rest of the colour, over a checkerboard that shows through where the
     # colour is transparent, and a round thumb filled with the current
-    # colour. The thumb holds a visually hidden range input, the slider
+    # colour. A hue slider paints the full spectrum and a vivid thumb
+    # (full saturation and brightness) whatever the rest of the colour is;
+    # only an alpha slider shows the colour's transparency. The thumb holds a visually hidden range input, the slider
     # assistive technology and forms see. The server renders the track, the
     # thumb and the value; the controller lets a pointer press or drag on
     # the track set the channel, steps it with the arrow, page, Home and End
@@ -109,9 +111,14 @@ module Community
       def label_id = "#{input_id}-label"
 
       def slider_attributes
+        # A group named by the label, as the original's root is: the label
+        # names the slider and the group around it (hidden when vertical,
+        # it still names both).
         attrs = {
           "style" => "--react-aria-css-colorslider-position: #{position}%",
-          "data-orientation" => orientation.to_s
+          "data-orientation" => orientation.to_s,
+          "role" => "group",
+          "aria-labelledby" => label_id
         }
         attrs["data-disabled"] = "true" if disabled
         root_attributes(attrs)
@@ -156,23 +163,43 @@ module Community
         ((channels[channel_index] - min) * 100.0 / (max - min)).clamp(0, 100).round(2)
       end
 
+      # The hue reads to two decimals as the original's does (198.63°, 140°),
+      # the percentages and rgb channels whole.
       def output_text
         v = channels[channel_index]
         case channel
-        when :hue then "#{v.round}°"
+        when :hue then "#{hue_text(v)}°"
         when :alpha then "#{(v * 100).round}%"
         when :red, :green, :blue then v.round.to_s
         else "#{v.round}%"
         end
       end
 
-      def thumb_color = css_color(channels)
+      def hue_text(value)
+        v = value.round(2)
+        v == v.to_i ? v.to_i.to_s : v.to_s
+      end
+
+      # The colour the track and the thumb are painted from, as the
+      # original's display colour: a hue slider shows each hue at full
+      # saturation and brightness, opaque, whatever the colour's other
+      # channels are; an alpha slider shows the colour itself; any other
+      # channel shows the colour without its transparency.
+      def display_channels
+        @display_channels ||= case channel
+        when :hue then [ channels[0], 100.0, space == :hsb ? 100.0 : 50.0, 1.0 ]
+        when :alpha then channels
+        else [ *channels[0, 3], 1.0 ]
+        end
+      end
+
+      def thumb_color = css_color(display_channels)
 
       def track_gradient
         min, max, = RANGES[channel]
         direction = orientation == :vertical ? "to top" : "to right"
         stops = (0..STOPS).map do |i|
-          c = channels.dup
+          c = display_channels.dup
           c[channel_index] = min + ((max - min) * i / STOPS.to_f)
           css_color(c)
         end

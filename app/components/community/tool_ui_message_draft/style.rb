@@ -22,7 +22,8 @@ module Community
       element :body, "overflow-hidden text-sm leading-relaxed transition-[max-height] duration-300 ease-in-out motion-reduce:transition-none"
       element :text, "whitespace-pre-wrap pt-1"
       element :fade, "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card to-transparent transition-[height] duration-300 ease-in-out motion-reduce:transition-none data-[expanded]:h-0"
-      element :expand, "h-7 gap-1 self-start px-2 text-sm"
+      # Stretched across the card, as the original's is, so its label sits centred.
+      element :expand, "h-7 gap-1 px-2 text-sm"
       element :chevron, "inline-flex transition-transform motion-reduce:transition-none data-[expanded]:rotate-180"
       element :actions, "@container/actions"
       element :buttons, "flex flex-col gap-3 @sm/actions:flex-row @sm/actions:flex-wrap @sm/actions:items-center @sm/actions:justify-end @sm/actions:gap-2"

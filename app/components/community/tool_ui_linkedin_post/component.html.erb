@@ -42,14 +42,21 @@
     <% end %>
 
     <div data-slot="tool-ui-linkedin-post-actions" class="<%= css(:actions) %>">
-      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: :like, class: css(:action), "aria-pressed": liked?.to_s,
-                                                   **stimulus_attributes_for(:like))) do %>
-        <%= render Poetry::Ui::Icon::Component.new(name: :"thumbs-up", class: "size-4") %>
-        <span class="<%= css(:action_label) %>"><%= t("community.tool_ui_linkedin_post.like", default: "Like") %></span>
-      <% end %>
-      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: :share, class: css(:action), **stimulus_attributes_for(:share))) do %>
-        <%= render Poetry::Ui::Icon::Component.new(name: :share, class: "size-4") %>
-        <span class="<%= css(:action_label) %>"><%= t("community.tool_ui_linkedin_post.share", default: "Share") %></span>
+      <%# Each button wears a tooltip of its label after 300ms, as the original's do. %>
+      <% [[:like, :"thumbs-up", t("community.tool_ui_linkedin_post.like", default: "Like")],
+          [:share, :share, t("community.tool_ui_linkedin_post.share", default: "Share")]].each do |action, icon, label| %>
+        <% tip = render(Poetry::Ui::Tooltip::Component.new(delay_duration: 300)) do |tooltip|
+              tooltip.with_trigger(compose: true) do |wiring|
+                attributes = Poetry::Core::HTML::Attributes.merged({ class: css(:action), "aria-pressed": (liked?.to_s if action == :like) }.compact,
+                                                                   stimulus_attributes_for(action), wiring)
+                render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, key: action, **attributes.symbolize_keys)) do
+                  safe_join([ render(Poetry::Ui::Icon::Component.new(name: icon, class: "size-4")),
+                              tag.span(label, class: css(:action_label)) ])
+                end
+              end
+              label
+            end %>
+        <%= tip %>
       <% end %>
     </div>
   </article>

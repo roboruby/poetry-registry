@@ -3,9 +3,15 @@
 module Community
   module MagicuiTweetCard
     # Style dictionary: the bordered card, its header, the linked and plain
-    # runs of the text, and the media, all on theme tokens.
+    # runs of the text, and the media, all on theme tokens. With no tweet
+    # the root carries data-not-found and becomes the original's own
+    # not-found box: as wide and tall as its container, centred, with
+    # smaller corners and padding than the card's.
     class Style < Poetry::Core::Style
-      base "relative flex h-fit shrink-0 w-full max-w-lg flex-col gap-4 overflow-hidden rounded-xl border p-5"
+      base "relative flex h-fit shrink-0 w-full max-w-lg flex-col gap-4 overflow-hidden rounded-xl border p-5 " \
+           "data-not-found:h-full data-not-found:max-w-none data-not-found:shrink data-not-found:items-center " \
+           "data-not-found:justify-center data-not-found:gap-2 data-not-found:overflow-visible data-not-found:rounded-lg " \
+           "data-not-found:p-4"
 
       element :header, "flex flex-row items-start justify-between tracking-normal"
       element :author, "flex items-center space-x-3"

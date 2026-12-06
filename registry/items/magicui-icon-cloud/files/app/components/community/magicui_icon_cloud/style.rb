@@ -16,8 +16,11 @@ module Community
       element :item, "pointer-events-none absolute top-[45%] left-[45%] flex size-[10%] items-center justify-center " \
                      "[&_svg]:size-full"
       element :image, "size-full rounded-full object-cover"
-      element :number, "flex size-full items-center justify-center rounded-full bg-primary font-medium " \
-                       "text-primary-foreground"
+      # The original fills its numbered circles blue (#4444ff) with white
+      # 16px Arial at its normal weight: the nearest blue token, chart-3,
+      # which is the same in both schemes, with white text in both.
+      element :number, "flex size-full items-center justify-center rounded-full bg-chart-3 " \
+                       "text-background dark:text-foreground"
       element :toggle, "absolute top-2 right-2"
       element :pause_icon, "group-data-paused/icon-cloud:hidden"
       element :play_icon, "hidden group-data-paused/icon-cloud:block"

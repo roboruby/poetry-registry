@@ -114,9 +114,14 @@
   color: var(--popover-foreground);
 }
 
-/* Rows: 12px inline padding, a 4px inset, a filled primary row for the highlight. */
+/* Rows: a 4px inset and the label 12px in from the menu's edge (the
+   original's 12px grid track holds the inset), a filled primary row for
+   the highlight, the label at weight 500. */
 .react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] {
-  @apply mx-1 gap-2 rounded-sm px-3 py-1.5 text-sm text-popover-foreground;
+  @apply mx-1 gap-2 rounded-sm px-2 py-1.5 text-sm text-popover-foreground;
+}
+.react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item-text"] {
+  font-weight: 500;
 }
 .react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"] svg {
   width: calc(var(--spacing) * 4);
@@ -132,10 +137,13 @@
 .react-aria-css-commandpalette [data-slot="command-dialog"] [data-slot="command-item"][data-disabled] {
   @apply bg-transparent text-muted-foreground/60 opacity-100;
 }
-.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:first-of-type {
+/* The first and last rows that show take 4px before and after them, as
+   the original's first-of-type and last-of-type items do (its filter
+   removes rows; Poetry's hides them, and the empty message comes first). */
+.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:not([hidden]):not([data-slot="command-item"]:not([hidden]) ~ *) {
   margin-top: var(--spacing);
 }
-.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:last-of-type {
+.react-aria-css-commandpalette [data-slot="command-dialog"] :is([data-slot="command-list"], [data-slot="command-group"]) > [data-slot="command-item"]:not([hidden]):not(:has(~ [data-slot="command-item"]:not([hidden]))) {
   margin-bottom: var(--spacing);
 }
 

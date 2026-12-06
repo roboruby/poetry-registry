@@ -7,7 +7,7 @@ module Community
     class Style < Poetry::Core::Style
       base "contents"
 
-      element :wrap, "flex w-full min-w-64 max-w-md flex-col text-foreground"
+      element :wrap, "flex w-full min-w-64 max-w-md flex-col text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:blur-in-sm motion-safe:zoom-in-95 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:fill-mode-both"
       element :card, "flex w-full min-w-64 max-w-md flex-col gap-3 text-foreground"
       element :panel, "flex w-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs"
       element :head, "flex items-start gap-3"

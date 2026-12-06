@@ -83,13 +83,18 @@ module Community
 
       # React Aria's Popover with p-2 around the calendar; the panel moves
       # to body, so the restyle classes ride on it.
+      # The field row (the popover's root, holding the date field and the
+      # button) is a group named by the label, as the original's is.
       def popover_options
         { align: :start, label: label.presence || t_choose, key: "#{control_id}-calendar",
-          content_class: "react-aria-tailwind-popover react-aria-tailwind-calendar react-aria-tailwind-button w-auto p-2" }
+          role: "group", "aria-label": label.presence,
+          content_class: "react-aria-tailwind-popover react-aria-tailwind-calendar react-aria-tailwind-button w-auto p-2" }.compact
       end
 
+      # The button is named after its field, as the original's is
+      # ("Calendar Event date").
       def trigger_options
-        { variant: :ghost, size: :"icon-xs", label: t_choose, disabled: disabled }
+        { variant: :ghost, size: :"icon-xs", label: [ t_calendar, label.presence ].compact.join(" "), disabled: disabled }
       end
 
       def calendar_options
@@ -97,6 +102,7 @@ module Community
       end
 
       def t_choose = t("community.react_aria_tailwind_datepicker.choose", default: "Choose date")
+      def t_calendar = t("community.react_aria_tailwind_datepicker.calendar", default: "Calendar")
 
       def parsed(date)
         return date if date.is_a?(Date) || date.nil?

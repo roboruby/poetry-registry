@@ -8,8 +8,12 @@ module Community
     class Style < Poetry::Core::Style
       base "isolate w-full min-w-0 max-w-xl"
 
-      element :card, "w-full min-w-0"
-      element :title, "leading-5 font-medium text-pretty"
+      # The original's card is tighter than Poetry's (gap-4 py-4, its body
+      # px-4) and its title medium on a 20px line; the title is reached
+      # through its slot, since the card's title slot takes no classes.
+      element :card, "w-full min-w-0 gap-4 py-4 [&_[data-slot=card-title]]:leading-5 " \
+                     "[&_[data-slot=card-title]]:font-medium [&_[data-slot=card-title]]:text-pretty"
+      element :content, "min-w-0 px-4"
       element :done, "mt-0.5 size-5 shrink-0 text-success"
       element :panel, "min-w-0 rounded-lg bg-muted/70 px-6 py-4"
       element :panel_compact, "min-w-0"
@@ -31,7 +35,9 @@ module Community
       element :connector, "absolute top-6 left-5 h-[calc(100%+0.25rem)] w-px bg-border"
       element :marker, "relative z-10"
       element :icon_pending, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card"
-      element :icon_in_progress, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card ring-4 ring-primary/10"
+      # No halo: the original asks for one in a colour form its theme cannot
+      # read, so its page shows the plain ringed spinner.
+      element :icon_in_progress, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card"
       element :spinner, "size-5 text-primary motion-safe:animate-spin"
       element :icon_completed, "flex size-6 shrink-0 items-center justify-center rounded-full border border-primary bg-primary shadow-sm " \
                                "motion-safe:animate-[community-tool-ui-plan-pop_300ms_ease-out_both]"
@@ -52,6 +58,7 @@ module Community
                            "data-ending-style:-translate-y-1 data-ending-style:opacity-0 motion-reduce:transition-none"
       element :description, "min-w-0 pr-2 pb-1.5 pl-11 text-sm text-pretty break-words text-muted-foreground"
       element :more, "mt-1"
+      element :more_header, "flex"
       element :more_trigger, "flex cursor-default items-start justify-start gap-2 rounded-md py-1 text-sm font-normal text-muted-foreground " \
                              "outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
       element :more_icon, "mt-0.5 size-4 shrink-0 text-muted-foreground/70"

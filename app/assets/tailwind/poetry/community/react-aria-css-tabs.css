@@ -54,7 +54,9 @@
   box-shadow: none;
   outline: none;
   color: var(--foreground);
+  font-size: 0.875rem;
   font-weight: 400;
+  line-height: normal;
   white-space: nowrap;
   cursor: default;
   transition: color 200ms;
@@ -93,13 +95,16 @@
   height: 100%;
   width: 3px;
 }
+/* Disabled: the original's --text-color-disabled (rgb 165 on white) for
+   the text and, on a selected disabled tab, for the bar. */
 .react-aria-css-tabs [data-slot="tabs-trigger"][data-disabled],
 .react-aria-css-tabs [data-slot="tabs-trigger"]:disabled {
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--foreground) 37%, transparent);
   opacity: 1;
 }
-.react-aria-css-tabs [data-slot="tabs-trigger"][data-disabled][data-active]::after {
-  background: var(--muted-foreground);
+.react-aria-css-tabs [data-slot="tabs-trigger"][data-disabled][data-active]::after,
+.react-aria-css-tabs [data-slot="tabs-trigger"]:disabled[data-active]::after {
+  background: color-mix(in oklab, var(--foreground) 37%, transparent);
 }
 .react-aria-css-tabs [data-slot="tabs-trigger"]:focus-visible {
   border-radius: calc(var(--radius) + 2px);
@@ -108,8 +113,12 @@
   box-shadow: none;
   border-color: transparent;
 }
+/* The original's panel sets no type: its text is the page's size and
+   line height, not the 14px the triggers take. */
 .react-aria-css-tabs [data-slot="tabs-content"] {
   flex: 1;
+  font-size: inherit;
+  line-height: inherit;
   padding: calc(var(--spacing) * 3);
   border-radius: var(--radius);
   outline: none;

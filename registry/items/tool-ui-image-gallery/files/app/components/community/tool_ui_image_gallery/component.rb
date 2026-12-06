@@ -87,6 +87,7 @@ module Community
       part "tool-ui-image-gallery-item", "One thumbnail"
       part "tool-ui-image-gallery-lightbox", "The full-screen dialog"
       part "tool-ui-image-gallery-slide", "One image with its title, caption and source in the lightbox"
+      part "tool-ui-image-gallery-caption", "A slide's title, caption and source; a click on it keeps the lightbox open"
 
       Image = Data.define(:id, :src, :alt, :width, :height, :title, :caption, :source_label, :source_url)
 

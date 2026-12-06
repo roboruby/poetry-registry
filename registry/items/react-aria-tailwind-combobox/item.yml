@@ -13,8 +13,9 @@ docs: >-
   :multiple), selected:, placeholder:, description:, error_message:, name:
   (hidden fields), open:, disabled: and value_placeholder:. In multiple mode a
   small line under the field names the selection. Filtering, keyboard,
-  selection and the community--react-aria-css-combobox:change event are the
-  composed css combo box's (its controller, unchanged); the label, description
+  selection, the polite announcements of the option count and the pick, the
+  chevron's name and the community--react-aria-css-combobox:change event are
+  the composed css combo box's (its controller, unchanged); the label, description
   and error wear react-aria-tailwind-field, the popup
   react-aria-tailwind-popover, and the highlighted row the
   react-aria-tailwind-listbox fill.
@@ -102,9 +103,11 @@ css: |
         color: var(--muted-foreground);
         opacity: 1;
       }
+      /* disabled:text-neutral-200 disabled:placeholder:text-neutral-200
+         (rgb 229): the foreground at 11% over the field. */
       &:disabled,
       &:disabled::placeholder {
-        color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+        color: color-mix(in oklab, var(--foreground) 11%, transparent);
         opacity: 1;
       }
     }
@@ -205,10 +208,12 @@ css: |
         background-color: var(--community-react-aria-tailwind-listbox-fill);
         color: var(--community-react-aria-tailwind-listbox-on-fill);
       }
-      /* Disabled after the rest: a disabled row never takes the highlight. */
+      /* Disabled after the rest: a disabled row never takes the highlight.
+         DropdownItem's isDisabled text-neutral-300 (rgb 212): the foreground
+         at 18% over the popover. */
       &[data-disabled] {
         background-color: transparent;
-        color: var(--community-react-aria-tailwind-listbox-disabled);
+        color: color-mix(in oklab, var(--foreground) 18%, transparent);
       }
       > span:last-child {
         grid-column: 1;
@@ -237,6 +242,17 @@ css: |
         height: 1rem;
         stroke-width: 2;
       }
+    }
+  }
+  /* Dark: the original's disabled text is neutral-600 (rgb 82) on its dark
+     field and popover, lighter for its scheme than the light shares give. */
+  .dark .react-aria-tailwind-combobox [data-slot="react-aria-css-combobox"] {
+    [data-slot="react-aria-css-combobox-input"]:disabled,
+    [data-slot="react-aria-css-combobox-input"]:disabled::placeholder {
+      color: color-mix(in oklab, var(--foreground) 30%, transparent);
+    }
+    [data-slot="react-aria-css-combobox-item"][data-disabled] {
+      color: color-mix(in oklab, var(--foreground) 26%, transparent);
     }
   }
   @media (forced-colors: active) {

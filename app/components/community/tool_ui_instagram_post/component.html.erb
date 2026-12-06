@@ -30,14 +30,24 @@
      element_tag(:div, class: css(:cell)) { frame }
    end %>
 <% count = items.size %>
+    <%# The rows are the original's: each takes its photos' own height at the column's width, and the square frame crops the rest. %>
     <% if count == 1 %>
       <div data-slot="tool-ui-instagram-post-media" class="<%= css(:single) %>">
         <%= media_item.call(items.first) %>
       </div>
+    <% elsif count == 3 %>
+      <div data-slot="tool-ui-instagram-post-media" class="<%= css(:grid) %>">
+        <div class="<%= css(:column) %>"><%= media_item.call(items.first) %></div>
+        <div class="<%= css(:column_grid) %>">
+          <% items.drop(1).each do |item| %>
+            <div class="<%= css(:column) %>"><%= media_item.call(item) %></div>
+          <% end %>
+        </div>
+      </div>
     <% elsif count > 1 %>
       <div data-slot="tool-ui-instagram-post-media" class="<%= css(:grid) %>">
         <% items.each_with_index do |item, index| %>
-          <div class="<%= class_names("relative min-h-0", cell_class(index, count)) %>">
+          <div class="<%= css(:tile) %>">
             <%= media_item.call(item) %>
             <% if index == 3 && extra.positive? %>
               <div class="<%= css(:more) %>"><span class="<%= css(:more_text) %>">+<%= extra %></span></div>
@@ -66,7 +76,7 @@
         <% end %>
       </div>
       <% if text.present? %>
-        <div class="<%= css(:caption) %>"><span class="font-semibold"><%= handle %></span> <span class="<%= css(:text) %>"><%= text %></span></div>
+        <div><span class="<%= css(:caption_handle) %>"><%= handle %></span> <span class="<%= css(:text) %>"><%= text %></span></div>
       <% end %>
     </div>
   </article>

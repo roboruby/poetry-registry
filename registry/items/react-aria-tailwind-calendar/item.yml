@@ -1,24 +1,34 @@
 name: react-aria-tailwind-calendar
 type: registry:style
 title: React Aria Tailwind calendar
-description: A restyle of Poetry's calendar after React Aria's Tailwind calendar, with round day cells, a semibold heading, small muted weekday labels and the tailwind button look on the month arrows.
+description: A restyle of Poetry's calendar after React Aria's Tailwind calendar, with round day cells, a semibold heading, small muted weekday labels, the tailwind button look on the month arrows and, in range mode, React Aria's tinted range band.
 restyles: calendar
 registryDependencies:
   - react-aria-tailwind-button
 docs: >-
   Wrap poetry_calendar in an element carrying the react-aria-tailwind-calendar
   class (on body for the whole app). Compose react-aria-tailwind-button on the
-  same wrapper for the month arrows. Single and range modes both restyle; min:
-  and max: give the disabled days. One month is shown: React Aria's
-  visibleDuration, its RTL arrows and its invalid state have no Poetry option.
+  same wrapper for the month arrows. Single mode takes React Aria's Tailwind
+  Calendar look; range mode (mode: :range) takes its RangeCalendar look, a
+  tinted band a week with round filled ends and 1px more between the rows.
+  min: and max: give the disabled days, pale and never drawn selected. As the
+  original shows them, the neighbouring months' days are pale and take no
+  click (Poetry's keyboard still reaches them). Poetry's calendar always
+  draws six weeks and two-letter weekday names, where the original draws the
+  weeks the month needs and one letter. One month is shown: React Aria's
+  visibleDuration, its RTL arrows and its invalid state have no Poetry
+  option.
 css: |
   /* Adapted from React Aria's tailwind-calendar (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_calendar through
-     its data-slot seam, scoped to .react-aria-tailwind-calendar. Colours are Poetry
-     tokens: neutral-900/200 text -> foreground, neutral-200/300 hover and press ->
-     accent mixed with foreground, neutral-500 weekdays -> muted-foreground,
-     neutral-300 disabled -> muted-foreground, blue-600 selection -> primary,
-     blue focus ring -> ring. */
+     its data-slot seam, scoped to .react-aria-tailwind-calendar. Range mode
+     follows the original's tailwind-rangecalendar, since Poetry's one calendar
+     draws both. Colours are Poetry tokens: neutral-900/200 text -> foreground,
+     neutral-200/300 hover and press -> accent mixed with foreground, neutral-500
+     weekdays -> muted-foreground, neutral-300 disabled -> muted-foreground at
+     30%, blue-600 selection -> primary, blue-100 band -> ring mixed into
+     background, blue-200/300 hover and press on the band -> a stronger ring
+     mix, blue focus ring -> ring. */
   .react-aria-tailwind-calendar [data-slot="calendar"] {
     display: flex;
     flex-direction: column;
@@ -85,20 +95,18 @@ css: |
     cursor: default;
     -webkit-tap-highlight-color: transparent;
   }
-  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:hover:not(:disabled) {
+  /* Hover and press reach unselected days only (the original's isSelected
+     false variant): a selected day or a range end keeps its fill. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:hover:not(:disabled, [data-selected], [data-range-start], [data-range-end], [data-range-middle]) {
     background: var(--accent);
     color: var(--foreground);
   }
-  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:active:not(:disabled) {
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:active:not(:disabled, [data-selected], [data-range-start], [data-range-end], [data-range-middle]) {
     background: color-mix(in oklab, var(--accent) 80%, var(--foreground));
-  }
-  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside] {
-    color: var(--muted-foreground);
   }
   .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-today]:not([data-selected], [data-range-start], [data-range-end], [data-range-middle]) {
     box-shadow: none;
   }
-  /* Selection comes after hover and press, so a selected day keeps its fill. */
   .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-selected],
   .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-start],
   .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-end] {
@@ -106,17 +114,71 @@ css: |
     color: var(--primary-foreground);
     border-radius: 9999px;
   }
+
+  /* Range mode: the original's RangeCalendar, a 1px pad above and below
+     each day ([&_td]:py-px). */
+  .react-aria-tailwind-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"] {
+    padding: 1px 0;
+  }
+  /* Band days fill the whole column, so the band has no gaps. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:is([data-range-middle], [data-range-start], [data-range-end]) {
+    width: 100%;
+    border-radius: 0;
+  }
   .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-middle] {
     background: color-mix(in oklab, var(--ring) 25%, var(--background));
     color: var(--foreground);
   }
-  /* Disabled last, as the original's isDisabled variant is: it recolours the
-     text only. A disabled selected day keeps its selected fill, a disabled
-     plain day takes no hover or press fill: React Aria never sets data-hovered
-     or data-pressed on a disabled element, which the Tailwind plugin's hover: and
-     pressed: match. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-middle]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ring) 40%, var(--background));
+  }
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-middle]:active:not(:disabled) {
+    background: color-mix(in oklab, var(--ring) 55%, var(--background));
+  }
+  /* The caps: the original's cell band rounds at the start, end and week
+     edges, and the filled cap is a circle inside it. Here the cap button is
+     both: it rounds on its outer side, wears the band's colour, and draws
+     the cap over it as a circle, so the band shows in the two corners that
+     face the range. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"]:is([data-range-start], [data-range-end]) {
+    background:
+      radial-gradient(circle closest-side, var(--primary) calc(100% - 1px), transparent 100%),
+      color-mix(in oklab, var(--ring) 25%, var(--background));
+  }
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-start] {
+    border-start-start-radius: 9999px;
+    border-end-start-radius: 9999px;
+  }
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-range-end] {
+    border-start-end-radius: 9999px;
+    border-end-end-radius: 9999px;
+  }
+  /* Rounded band ends at the week edges */
+  .react-aria-tailwind-calendar [data-slot="calendar-week"] > :first-child button[data-slot="calendar-day"][data-range-middle] {
+    border-start-start-radius: 9999px;
+    border-end-start-radius: 9999px;
+  }
+  .react-aria-tailwind-calendar [data-slot="calendar-week"] > :last-child button[data-slot="calendar-day"][data-range-middle] {
+    border-start-end-radius: 9999px;
+    border-end-end-radius: 9999px;
+  }
+
+  /* The neighbouring months' days are the original's disabled cells: the
+     disabled grey, never drawn selected or in the band, and no click lands
+     on them. */
+  .react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside] {
+    background: transparent;
+    color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+    pointer-events: none;
+  }
+  /* Disabled last, as the original's isDisabled variant is: the neutral-300
+     grey, and never drawn selected or in the band (React Aria drops the
+     selection of a disabled day). React Aria sets no data-hovered or
+     data-pressed on a disabled element, so it takes no hover or press fill
+     either. */
   .react-aria-tailwind-calendar button[data-slot="calendar-day"]:disabled {
-    color: var(--muted-foreground);
+    background: transparent;
+    color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
     opacity: 1;
     pointer-events: auto;
   }

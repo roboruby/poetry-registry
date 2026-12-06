@@ -10,14 +10,20 @@ docs: >-
   poetry_tag_group, beside react-aria-tailwind-field for the label look. Tags
   are 12px bordered pills (px-3, py-0.5) that darken their border on hover.
   Set data-color="green", "yellow" or "blue" on the wrapper to colour the
-  whole group, or on one tag (data: { color: "blue" } on with_tag). Add
-  data-selected="true" to a tag for the selected face. Disabled tags use
-  with_tag(disabled: true). Markup and options stay Poetry's.
+  whole group, or on one tag (data: { color: "blue" } on with_tag): green
+  takes the theme's success colour, blue its info colour, and yellow its
+  warning colour, whose text leans toward yellow but whose face stays the
+  warning tint (the theme has no yellow). Add data-selected="true" to a tag
+  for the selected face, a look only: it does not make the tag selected for
+  assistive technology. Disabled tags use with_tag(disabled: true) and read
+  pale. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind TagGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tag_group through
      its data-slot seam, scoped to .react-aria-tailwind-taggroup. Colours are tokens:
-     blue -> ring/foreground mix, green -> success, yellow -> warning. */
+     blue -> info (blue-700 text -> info-strong), green -> success, yellow ->
+     warning (its text mixed with success to lean from orange toward the
+     original's yellow-700), the selected face -> ring/foreground mix. */
   .react-aria-tailwind-taggroup [data-slot="tag-group"] {
     display: flex;
     flex-direction: column;
@@ -93,17 +99,35 @@ css: |
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-color="yellow"],
   .react-aria-tailwind-taggroup[data-color="yellow"] [data-slot="tag-group-tag"] {
     --rac-bg: color-mix(in oklab, var(--warning) 15%, var(--background));
-    --rac-text: color-mix(in oklab, var(--warning) 85%, var(--foreground));
+    --rac-text: color-mix(in oklab, var(--warning) 87%, var(--success));
     --rac-border: color-mix(in oklab, var(--warning) 25%, var(--background));
     --rac-border-hover: color-mix(in oklab, var(--warning) 45%, var(--background));
   }
   .react-aria-tailwind-taggroup [data-color="blue"] [data-slot="tag-group-tag"],
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-color="blue"],
   .react-aria-tailwind-taggroup[data-color="blue"] [data-slot="tag-group-tag"] {
-    --rac-bg: color-mix(in oklab, var(--ring) 18%, var(--background));
-    --rac-text: color-mix(in oklab, var(--ring) 60%, var(--foreground));
-    --rac-border: color-mix(in oklab, var(--ring) 30%, var(--background));
-    --rac-border-hover: color-mix(in oklab, var(--ring) 55%, var(--background));
+    --rac-bg: color-mix(in oklab, var(--info) 15%, var(--background));
+    --rac-text: var(--info-strong);
+    --rac-border: color-mix(in oklab, var(--info) 27%, var(--background));
+    --rac-border-hover: color-mix(in oklab, var(--info) 46%, var(--background));
+  }
+  /* Dark: the original's yellow and blue tags are see-through tints (20% face,
+     10% edge, 20% hovered) with the light hue as text. :where keeps these at
+     the light rules' weight, so the selected and disabled looks below win. */
+  :where(.dark) .react-aria-tailwind-taggroup [data-color="yellow"] [data-slot="tag-group-tag"],
+  :where(.dark) .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-color="yellow"],
+  :where(.dark) .react-aria-tailwind-taggroup[data-color="yellow"] [data-slot="tag-group-tag"] {
+    --rac-bg: color-mix(in oklab, var(--warning) 20%, transparent);
+    --rac-text: color-mix(in oklab, var(--warning) 92%, var(--foreground));
+    --rac-border: color-mix(in oklab, var(--warning) 10%, transparent);
+    --rac-border-hover: color-mix(in oklab, var(--warning) 20%, transparent);
+  }
+  :where(.dark) .react-aria-tailwind-taggroup [data-color="blue"] [data-slot="tag-group-tag"],
+  :where(.dark) .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-color="blue"],
+  :where(.dark) .react-aria-tailwind-taggroup[data-color="blue"] [data-slot="tag-group-tag"] {
+    --rac-bg: color-mix(in oklab, var(--info) 20%, transparent);
+    --rac-border: color-mix(in oklab, var(--info) 10%, transparent);
+    --rac-border-hover: color-mix(in oklab, var(--info) 20%, transparent);
   }
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-selected="true"] {
     --rac-bg: color-mix(in oklab, var(--ring) 55%, var(--foreground));
@@ -111,12 +135,19 @@ css: |
     --rac-border: transparent;
     --rac-border-hover: transparent;
   }
+  /* Disabled: neutral-300 text on neutral-100; dark, neutral-600 text on no
+     face inside a 20% foreground edge. */
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-disabled] {
     --rac-bg: var(--muted);
-    --rac-text: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+    --rac-text: color-mix(in oklab, var(--foreground) 15%, var(--background));
     --rac-border: var(--border);
     opacity: 1;
     pointer-events: none;
+  }
+  :where(.dark) .react-aria-tailwind-taggroup [data-slot="tag-group-tag"][data-disabled] {
+    --rac-bg: transparent;
+    --rac-text: color-mix(in oklab, var(--foreground) 35%, var(--background));
+    --rac-border: color-mix(in oklab, var(--foreground) 20%, transparent);
   }
   .react-aria-tailwind-taggroup [data-slot="tag-group-remove"] {
     display: flex;

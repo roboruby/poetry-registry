@@ -36,9 +36,9 @@
   <% end %>
 <% end %>
 <%= element_tag(:div, **root_attributes) do %>
-  <%= render(Poetry::Ui::Card::Component.new(class: css(:card))) do |card| %>
+  <%= render(Poetry::Ui::Card::Component.new(class: css(:card), content_class: css(:content))) do |card| %>
     <% unless compact %>
-      <% card.with_title(class: css(:title)) { title } %>
+      <% card.with_title { title } %>
       <% if description.present? %><% card.with_description { description } %><% end %>
       <% if all_complete? %>
         <% card.with_action do %><%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:done), label: t("community.tool_ui_plan.complete", default: "Plan complete")) %><% end %>
@@ -58,13 +58,18 @@
         <% if hidden_todos.any? %>
           <li class="<%= css(:more) %>" data-slot="tool-ui-plan-more">
             <%= render(Poetry::Ui::Collapsible::Component.new(content_class: css(:panel_body))) do |more| %>
+              <%# As the original's accordion: the toggle sits in a heading, and the folded list is a region it names. %>
               <% more.with_trigger(compose: true) do |wiring| %>
-                <%= element_tag(:button, type: "button", class: css(:more_trigger), **wiring) do %>
-                  <%= render Poetry::Ui::Icon::Component.new(name: :ellipsis, class: css(:more_icon)) %>
-                  <span><%= t("community.tool_ui_plan.more", default: "%{count} more", count: hidden_todos.size) %></span>
-                <% end %>
+                <h3 class="<%= css(:more_header) %>">
+                  <%= element_tag(:button, type: "button", id: more_trigger_id, class: css(:more_trigger), **wiring) do %>
+                    <%= render Poetry::Ui::Icon::Component.new(name: :ellipsis, class: css(:more_icon)) %>
+                    <span><%= t("community.tool_ui_plan.more", default: "%{count} more", count: hidden_todos.size) %></span>
+                  <% end %>
+                </h3>
               <% end %>
-              <ul class="<%= css(:more_list) %>"><%= capture(hidden_todos, &todo_list) %></ul>
+              <div role="region" aria-labelledby="<%= more_trigger_id %>">
+                <ul class="<%= css(:more_list) %>"><%= capture(hidden_todos, &todo_list) %></ul>
+              </div>
             <% end %>
           </li>
         <% end %>

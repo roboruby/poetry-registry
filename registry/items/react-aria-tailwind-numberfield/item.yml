@@ -11,7 +11,8 @@ docs: >-
   bordered 36px box, hover, focus, invalid and disabled states). The input
   keeps a 5rem width and the two steppers stack in a column on the right
   behind a left hairline, increment above decrement, split by a second
-  hairline. The DOM and keyboard order stay Poetry's.
+  hairline, each showing the original's chevron (drawn in CSS over Poetry's
+  hidden plus and minus). The DOM and keyboard order stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind NumberField (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_number_field
@@ -34,6 +35,9 @@ css: |
     height: calc(var(--spacing) * 9);
     padding: 0;
     gap: 0;
+    /* The original's FieldGroup clips its contents to its rounded box; the
+       input's square background would otherwise square the left corners. */
+    overflow: hidden;
   }
   .react-aria-tailwind-numberfield [data-slot="number-field-group"] [data-slot="input-group-addon"] {
     display: contents;
@@ -76,10 +80,38 @@ css: |
     grid-row: 2;
     border-inline-start: 1px solid var(--border);
   }
+  /* The original's steppers hold a chevron up and a chevron down (16px, a
+     2px stroke on a 24 box); Poetry's draw a plus and a minus. The glyph
+     keeps its 16px box, hidden, and each chevron is drawn over it as two
+     borders of a turned 5.66px square (an 8px wide, 4px tall V). */
   .react-aria-tailwind-numberfield [data-slot="number-field-increment"] svg,
   .react-aria-tailwind-numberfield [data-slot="number-field-decrement"] svg {
     width: 1rem;
     height: 1rem;
+    visibility: hidden;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"],
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"] {
+    position: relative;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-increment"]::before,
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 0.3536rem;
+    height: 0.3536rem;
+    margin: auto;
+    border: solid currentColor;
+    border-width: 1.333px 0 0 1.333px;
+    rotate: 45deg;
+    translate: 0 0.125rem;
+    pointer-events: none;
+  }
+  .react-aria-tailwind-numberfield [data-slot="number-field-decrement"]::before {
+    rotate: 225deg;
+    translate: 0 -0.125rem;
   }
   .react-aria-tailwind-numberfield [data-slot="number-field-increment"]:active:not(:disabled),
   .react-aria-tailwind-numberfield [data-slot="number-field-decrement"]:active:not(:disabled) {

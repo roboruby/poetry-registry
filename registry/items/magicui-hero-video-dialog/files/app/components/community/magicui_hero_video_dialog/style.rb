@@ -8,11 +8,13 @@ module Community
     # hover), a full-screen dialog with a black, blurred backdrop, and a
     # 16:9 player in a white rounded frame with a round close button above
     # it. Hover effects also answer keyboard focus. The entrance and exit
-    # keyframes live in the item's css.
+    # keyframes live in the item's css. The trigger stays an inline block,
+    # as the original's bare button is, so the line it sits on leaves the
+    # same descender gap under the thumbnail.
     class Style < Poetry::Core::Style
       base "relative"
 
-      element :trigger, "group relative block w-full cursor-pointer rounded-md border-0 bg-transparent p-0 " \
+      element :trigger, "group relative inline-block w-full cursor-pointer rounded-md border-0 bg-transparent p-0 " \
                         "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :thumbnail, "block h-auto w-full rounded-md border shadow-lg transition-all duration-200 ease-out " \
                           "group-hover:brightness-[0.8] group-focus-visible:brightness-[0.8] motion-reduce:transition-none"

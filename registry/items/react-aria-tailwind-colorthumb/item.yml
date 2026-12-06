@@ -8,7 +8,8 @@ docs: >-
   colour slider or area places it (absolute, centred on its point) and puts
   its focusable input inside it as the block, and the thumb grows while that
   input is focus-visible. The ring and hairlines follow the theme's background
-  and foreground. No JavaScript.
+  and foreground; disabled, the thumb drops its colour for the original's
+  flat grey fill and ring. No JavaScript.
 css: |
   /* Adapted from React Aria's tailwind-colorthumb (Apache-2.0, Copyright Adobe),
      https://github.com/adobe/react-spectrum. */
@@ -26,9 +27,15 @@ css: |
     width: calc(var(--spacing) * 8);
     height: calc(var(--spacing) * 8);
   }
+  /* Disabled: the original's grey fill and ring (neutral-300, rgb 212, in
+     light; a neutral-800 fill in a neutral-700 ring in dark) as mixes of the
+     foreground into the background. */
   .community-react-aria-tailwind-colorthumb[data-disabled] {
-    background-color: var(--muted);
-    border-color: var(--border);
+    background-color: color-mix(in oklab, var(--foreground) 15%, var(--background));
+    border-color: color-mix(in oklab, var(--foreground) 15%, var(--background));
+  }
+  .dark .community-react-aria-tailwind-colorthumb[data-disabled] {
+    border-color: color-mix(in oklab, var(--foreground) 27%, var(--background));
   }
 source:
   registry: "@react-aria"

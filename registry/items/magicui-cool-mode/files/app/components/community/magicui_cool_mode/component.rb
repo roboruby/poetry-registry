@@ -17,6 +17,10 @@ module Community
     class Component < Poetry::Core::Component
       helper :magicui_cool_mode
 
+      # The wrapper sits inline in running text: the template's final
+      # newline would print a space after the wrapped words.
+      strip_trailing_whitespace
+
       AGENT_RULES = [
         "Wrap one control or a short piece of content; the effect runs while the pointer is held down on it.",
         "particle: is \"circle\", an emoji or short text, or an image URL (http, https or a path starting with /). The effect does not run under reduced motion."

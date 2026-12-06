@@ -4,18 +4,28 @@
 // colour reverts to the last value, and an empty field clears it. Arrow
 // Up / Page Up add one to the colour's hex number, Arrow Down / Page Down
 // take one away, Home goes to #000000 and End to #FFFFFF. Every committed
-// change dispatches change with detail.value. A Turbo morph that brings
+// change dispatches change with detail.value; a change made while the
+// input has focus (an arrow key, Enter) is also announced, as the
+// original's live region reads the new colour. A Turbo morph that brings
 // a new server value adopts it, otherwise the committed value is written
 // back.
+//
+// Keyboard focus is marked on the input as data-focus-visible ("true"
+// when focus came from the keyboard, "false" after a pointer press), as
+// the original tells the two apart: a text input matches :focus-visible
+// on a click too. The Tailwind colour field's look keys its ring on it.
 //
 // Adapted from React Aria's css-colorfield (Apache-2.0, Copyright Adobe),
 // https://github.com/adobe/react-spectrum.
 import { Controller } from "@hotwired/stimulus"
+import { announce } from "@poetry/controllers/helpers/announce"
 import { scopeOf, teardown } from "@poetry/controllers/helpers/scope"
 
 const PARTIAL = /^#?[0-9a-f]{0,6}$/i
 const FULL = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i
 const MAX = 0xffffff
+// Keys that do not make the last interaction a keyboard one on their own.
+const MODIFIERS = new Set(["Control", "Shift", "Meta"])
 
 export default class extends Controller {
   static targets = ["input"]
@@ -29,10 +39,16 @@ export default class extends Controller {
   #committed = ""
   #server = ""
   #text = ""
+  #pointer = false
 
   connect() {
     this.#adopt()
-    scopeOf(this).listen(this.element, "turbo:morph-element", () => queueMicrotask(() => this.#morphed()))
+    const scope = scopeOf(this)
+    scope.listen(this.element, "turbo:morph-element", () => queueMicrotask(() => this.#morphed()))
+    scope.listen(document, "pointerdown", () => { this.#pointer = true }, { capture: true })
+    scope.listen(document, "keydown", (event) => this.#modality(event), { capture: true })
+    scope.listen(this.inputTarget, "focus", () => this.#markFocus())
+    scope.listen(this.inputTarget, "blur", () => this.inputTarget.removeAttribute("data-focus-visible"))
   }
 
   disconnect() {
@@ -101,6 +117,22 @@ export default class extends Controller {
     if (hex === this.#committed) return
     this.#committed = hex
     this.dispatch("change", { detail: { value: hex } })
+    if (hex !== "" && document.activeElement === this.inputTarget) announce(hex, "assertive")
+  }
+
+  // A key press makes the last interaction a keyboard one; Escape in a
+  // field focused by a click turns its ring on, as in the original.
+  #modality(event) {
+    if (event.metaKey || event.ctrlKey || MODIFIERS.has(event.key)) return
+    this.#pointer = false
+    if (event.key === "Escape" && event.target === this.inputTarget) this.#markFocus()
+  }
+
+  #markFocus() {
+    const value = String(!this.#pointer)
+    if (this.inputTarget.getAttribute("data-focus-visible") !== value) {
+      this.inputTarget.setAttribute("data-focus-visible", value)
+    }
   }
 
   #parse(text) {

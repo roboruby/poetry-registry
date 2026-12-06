@@ -60,17 +60,18 @@ module Community
         super({ "viewBox" => "0 0 #{width} #{height}", "xmlns" => "http://www.w3.org/2000/svg" }.merge(a11y))
       end
 
-      # The land outlines in projected metres, each polygon with its
-      # bounding box, worked out once per process.
+      # The land outlines in longitude and latitude, where the library tests
+      # its samples, each ring with its bounding box, worked out once per
+      # process.
       def self.land
         @land ||= Land::POLYGONS.map do |rings|
-          outer, *holes = rings.map { |ring| project_ring(ring) }
+          outer, *holes = rings.map { |ring| bounded_ring(ring) }
           { outer:, holes: }
         end
       end
 
-      def self.project_ring(flat)
-        coords = flat.each_slice(2).map { |lng, lat| project(lng, lat) }
+      def self.bounded_ring(flat)
+        coords = flat.each_slice(2).to_a
         xs = coords.map(&:first)
         ys = coords.map(&:last)
         { coords:, min_x: xs.min, max_x: xs.max, min_y: ys.min, max_y: ys.max }
@@ -80,6 +81,12 @@ module Community
       def self.project(lng, lat)
         y = Math.log(Math.tan((90 + lat) * Math::PI / 360)) / (Math::PI / 180)
         [ lng * EARTH / 180, y * EARTH / 180 ]
+      end
+
+      # Back from projected metres to longitude and latitude, as the library
+      # does before its land test.
+      def self.unproject(x, y)
+        [ x * 180 / EARTH, (Math.atan(Math.exp(y * Math::PI / EARTH)) * 360 / Math::PI) - 90 ]
       end
 
       def self.inside_ring?(x, y, ring)
@@ -96,33 +103,44 @@ module Community
         inside
       end
 
-      def self.land?(x, y)
-        land.any? { |polygon| inside_ring?(x, y, polygon[:outer]) && polygon[:holes].none? { inside_ring?(x, y, it) } }
+      def self.land?(lng, lat)
+        land.any? { |polygon| inside_ring?(lng, lat, polygon[:outer]) && polygon[:holes].none? { inside_ring?(lng, lat, it) } }
       end
 
       # The sampled grid for one size: its land points with the stagger
       # step and row order, cached per process like the library's cache.
+      # Sampled as svg-dotted-map 2.0.1's getMapPoints does: a grid half as
+      # fine again each way, each sample tested in longitude and latitude,
+      # and each land hit snapped to the dot it falls nearest (keyed by the
+      # dot's rounded position, so a dot two hits share is drawn once).
       def self.grid(width, height, samples)
         @grids ||= {}
         @grids[[ width, height, samples ]] ||= begin
           aspect = width.to_f / height
           rows = js_round(Math.sqrt(samples / aspect))
           columns = js_round(rows * aspect)
-          x_min, = project(REGION[:lng].min, REGION[:lat].min)
+          x_min, y_min = project(REGION[:lng].min, REGION[:lat].min)
           x_max, y_max = project(REGION[:lng].max, REGION[:lat].max)
-          _, y_min = project(REGION[:lng].min, REGION[:lat].min)
           x_range = x_max - x_min
           y_range = y_max - y_min
           span_x = width - (2 * PADDING)
           span_y = height - (2 * PADDING)
-          points = []
-          rows.times do |row|
-            columns.times do |column|
-              x = PADDING + (column.to_f / (columns - 1) * span_x)
-              y = PADDING + (row.to_f / (rows - 1) * span_y)
-              points << [ x, y ] if land?((x / width * x_range) + x_min, y_max - (y / height * y_range))
+          sample_rows = [ rows, (rows * 1.5).ceil ].max
+          sample_columns = [ columns, (columns * 1.5).ceil ].max
+          hits = {}
+          sample_rows.times do |row|
+            sample_columns.times do |column|
+              x = PADDING + (column.to_f / (sample_columns - 1) * span_x)
+              y = PADDING + (row.to_f / (sample_rows - 1) * span_y)
+              lng, lat = unproject((x / width * x_range) + x_min, y_max - (y / height * y_range))
+              next unless land?(lng.clamp(-180, 180), lat.clamp(-85, 85))
+
+              dot_x = PADDING + (js_round(column.to_f / sample_columns * (columns - 1)).to_f / (columns - 1) * span_x)
+              dot_y = PADDING + (js_round(row.to_f / sample_rows * (rows - 1)).to_f / (rows - 1) * span_y)
+              hits["#{js_round(dot_x)};#{js_round(dot_y)}"] = [ dot_x, dot_y ]
             end
           end
+          points = hits.values
           row_index = {}
           step = 0
           points.sort_by { |x, y| [ y, x ] }.chunk_while { |a, b| a[1] == b[1] }.each do |row|

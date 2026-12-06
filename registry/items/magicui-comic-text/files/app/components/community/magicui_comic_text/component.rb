@@ -2,7 +2,7 @@
 
 module Community
   module MagicuiComicText
-    # Comic-book lettering: uppercase skewed text with a thick outline, a
+    # Comic-book lettering: upright uppercase text with a thick outline, a
     # halftone dot fill and a hard double shadow, that pops in with an
     # overshoot. The text is the block content; the end state is in the HTML
     # and a CSS keyframe plays the entrance (still under reduced motion).
@@ -17,12 +17,12 @@ module Community
 
       AGENT_RULES = [
         "The text is the block content; keep it to a few words. font_size: is in rem and also scales the outline.",
-        "Colours take any CSS colour; the defaults follow the theme."
+        "Colours take any CSS colour; the fill defaults to the original's yellow, the dots and outline to theme tokens."
       ].freeze
 
       option :font_size, :float, default: 5, doc: "The type size in rem; the outline scales with it."
       option :dot_color, :string, default: "var(--destructive)", doc: "Any CSS colour, for the halftone dots and the inner shadow."
-      option :fill_color, :string, default: "var(--chart-4)", doc: "Any CSS colour, behind the dots."
+      option :fill_color, :string, default: "#facc15", doc: "Any CSS colour, behind the dots; the original's comic yellow by default."
       option :outline_color, :string, default: "var(--foreground)", doc: "Any CSS colour, for the outline and the outer shadow."
 
       part "magicui-comic-text", "The lettering"

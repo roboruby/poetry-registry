@@ -1,8 +1,12 @@
 /* react-aria-css-searchfield - installed by bin/rails g poetry:add */
 /* Adapted from React Aria's CSS SearchField and TextField (Apache-2.0, Adobe),
    https://github.com/adobe/react-spectrum. A restyle of poetry_search_field
-   through its data-slot seam, scoped to .react-aria-css-searchfield. */
+   through its data-slot seam, scoped to .react-aria-css-searchfield. The
+   pill is the original's inset utility: a gray-400 ring (the foreground at
+   17% over the background), a soft inner shadow along the top and a light
+   line under it; gray-500 on hover; a flat gray-300 ring when disabled. */
 .react-aria-css-searchfield [data-slot="search-field-group"] {
+  --react-aria-css-searchfield-ring: color-mix(in oklab, var(--foreground) 17%, var(--background));
   position: relative;
   display: flex;
   align-items: center;
@@ -12,17 +16,39 @@
   border: 0;
   border-radius: 9999px;
   background: var(--background);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow:
+    inset 0 0 0 1px var(--react-aria-css-searchfield-ring),
+    inset 0 2px 4px rgb(0 0 0 / 0.15),
+    0 1px 0 var(--background);
   color: var(--foreground);
+  transition: box-shadow 200ms;
+}
+.react-aria-css-searchfield [data-slot="search-field-group"]:hover {
+  --react-aria-css-searchfield-ring: color-mix(in oklab, var(--foreground) 23%, var(--background));
+}
+.dark .react-aria-css-searchfield [data-slot="search-field-group"] {
+  --react-aria-css-searchfield-ring: color-mix(in oklab, var(--foreground) 29%, var(--background));
+  box-shadow:
+    inset 0 0 0 1px var(--react-aria-css-searchfield-ring),
+    inset 0 1px 6px rgb(0 0 0);
+}
+.dark .react-aria-css-searchfield [data-slot="search-field-group"]:hover {
+  --react-aria-css-searchfield-ring: color-mix(in oklab, var(--foreground) 35%, var(--background));
 }
 .react-aria-css-searchfield [data-slot="search-field-group"]:focus-within {
   outline: 2px solid var(--ring);
   outline-offset: -1px;
-  box-shadow: inset 0 0 0 1px var(--border);
 }
-.react-aria-css-searchfield [data-slot="search-field-group"]:has(input:disabled) {
+.react-aria-css-searchfield [data-slot="search-field-group"]:has(input:disabled),
+.dark .react-aria-css-searchfield [data-slot="search-field-group"]:has(input:disabled) {
   color: var(--muted-foreground);
   outline: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-css-searchfield [data-slot="search-field-group"] {
+    transition: none;
+  }
 }
 .react-aria-css-searchfield [data-slot="search-field-group"] [data-slot="input-group-control"] {
   width: 100%;

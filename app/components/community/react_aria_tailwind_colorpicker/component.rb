@@ -40,8 +40,10 @@ module Community
                                            content_class: "react-aria-tailwind-popover #{css(:popover)}")
       end
 
+      # No label: the swatch names the colour in words ("cyan blue"), as the
+      # original's does, and the trigger reads that name before its label.
       def swatch
-        Community::ReactAriaTailwindColorswatch::Component.new(color: hex, label: hex, id: swatch_id)
+        Community::ReactAriaTailwindColorswatch::Component.new(color: hex, id: swatch_id)
       end
 
       def panel_attributes = { class: css(:dialog), data: { slot: "react-aria-tailwind-colorpicker-dialog" }, **stimulus_attributes_for(:panel) }

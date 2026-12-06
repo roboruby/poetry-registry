@@ -47,6 +47,9 @@ export default class extends Controller {
 
     const columns = Math.ceil(width / this.widthValue)
     const rows = Math.ceil(height / this.heightValue)
+    // Each circle names the glow gradient itself, as the original's do: a
+    // fill inherited from the group did not paint each dot's own fade.
+    const fill = this.dotsTarget.getAttribute("fill")
     const fragment = document.createDocumentFragment()
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
@@ -55,6 +58,7 @@ export default class extends Controller {
         dot.setAttribute("cx", column * this.widthValue + this.cxValue + this.xValue)
         dot.setAttribute("cy", row * this.heightValue + this.cyValue + this.yValue)
         dot.setAttribute("r", this.crValue)
+        if (fill) dot.setAttribute("fill", fill)
         dot.style.setProperty("--magicui-dot-pattern-delay", `${Math.random() * 5}s`)
         dot.style.setProperty("--magicui-dot-pattern-duration", `${Math.random() * 3 + 2}s`)
         fragment.appendChild(dot)

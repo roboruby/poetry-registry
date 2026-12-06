@@ -9,81 +9,23 @@ registryDependencies:
 docs: >-
   Wrap poetry_calendar(mode: :range) in an element carrying the
   react-aria-tailwind-calendar, react-aria-tailwind-button and
-  react-aria-tailwind-rangecalendar classes. The band is this item; the rest
-  of the look comes from react-aria-tailwind-calendar. min: and max: give the
-  disabled days. One month is shown: React Aria's visibleDuration, RTL arrows,
-  invalid state and errorMessage have no Poetry option.
+  react-aria-tailwind-rangecalendar classes. Poetry draws both modes with one
+  calendar, so the range look itself (the tinted band a week with round
+  caps, the filled round ends, the 1px more between rows) ships in
+  react-aria-tailwind-calendar's range mode, which this item builds on; this
+  item adds the range calendar's own scrolling root. min: and max: give the
+  disabled days, pale and never drawn in the band. Picking keeps Poetry's
+  range behaviour (a pick reshapes the range). One month is shown: React
+  Aria's visibleDuration, RTL arrows, invalid state and errorMessage have no
+  Poetry option.
 css: |
   /* Adapted from React Aria's tailwind-rangecalendar (Apache-2.0),
-     https://github.com/adobe/react-spectrum. Adds only the range band on top of
-     react-aria-tailwind-calendar, scoped to .react-aria-tailwind-rangecalendar.
-     Colours are Poetry tokens: blue-100 band -> ring mixed into background,
-     blue-200/300 hover and press on the band -> a stronger ring mix, blue-600
-     caps -> primary. */
-  .react-aria-tailwind-rangecalendar [data-slot="calendar-grid"] {
-    border-spacing: 0;
-  }
-  .react-aria-tailwind-rangecalendar [data-slot="calendar-day-cell"] {
-    padding: 1px 0;
-  }
-  /* Band days fill the whole column, so the band has no gaps. */
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-middle],
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-start],
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-end] {
-    width: 100%;
-    border-radius: 0;
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-middle] {
-    background: color-mix(in oklab, var(--ring) 25%, var(--background));
-    color: var(--foreground);
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-middle]:hover {
-    background: color-mix(in oklab, var(--ring) 40%, var(--background));
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-middle]:active {
-    background: color-mix(in oklab, var(--ring) 55%, var(--background));
-  }
-  /* The caps: the original's cell band rounds at the start, end and week edges,
-     and the filled cap is a circle inside it. Here the cap button is both: it
-     rounds on its outer side, wears the band's colour, and draws the cap over
-     it as a circle, so the band shows in the two corners that face the range. */
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-start],
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-end] {
-    background:
-      radial-gradient(circle closest-side, var(--primary) calc(100% - 1px), transparent 100%),
-      color-mix(in oklab, var(--ring) 25%, var(--background));
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-start] {
-    border-start-start-radius: 9999px;
-    border-end-start-radius: 9999px;
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-range-end] {
-    border-start-end-radius: 9999px;
-    border-end-end-radius: 9999px;
-  }
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"][data-selected]:not([data-range-start], [data-range-end], [data-range-middle]) {
-    border-radius: 9999px;
-  }
-  /* Rounded band ends at the week edges */
-  .react-aria-tailwind-rangecalendar [data-slot="calendar-week"] > :first-child button[data-slot="calendar-day"][data-range-middle] {
-    border-start-start-radius: 9999px;
-    border-end-start-radius: 9999px;
-  }
-  .react-aria-tailwind-rangecalendar [data-slot="calendar-week"] > :last-child button[data-slot="calendar-day"][data-range-middle] {
-    border-start-end-radius: 9999px;
-    border-end-end-radius: 9999px;
-  }
-  /* Disabled comes last, as in the original: text recolour only, so a disabled
-     day inside the band keeps the band fill. */
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"]:disabled {
-    color: var(--muted-foreground);
-    opacity: 1;
-  }
-  /* React Aria sets no data-hovered or data-pressed on a disabled cell, so the
-     plugin's group-hover and group-pressed never paint it: a disabled day
-     outside the range shows no hover or press fill. */
-  .react-aria-tailwind-rangecalendar button[data-slot="calendar-day"]:disabled:not([data-selected], [data-range-start], [data-range-end], [data-range-middle]):is(:hover, :active) {
-    background: transparent;
+     https://github.com/adobe/react-spectrum. The band, its caps and the 1px
+     row pad are react-aria-tailwind-calendar's range mode (Poetry has one
+     calendar for both); what the original's RangeCalendar root adds over its
+     Calendar is overflow-auto, scoped to .react-aria-tailwind-rangecalendar. */
+  .react-aria-tailwind-rangecalendar [data-slot="calendar"] {
+    overflow: auto;
   }
 source:
   registry: "@react-aria"

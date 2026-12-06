@@ -75,7 +75,7 @@ module Community
            states: { "data-orientation" => { condition: "always", values: ORIENTATIONS.map(&:to_s) },
                      "data-empty" => "the grid has no rows" }
       part "react-aria-tailwind-gridlist-section", "A role=rowgroup of rows under a header"
-      part "react-aria-tailwind-gridlist-header", "A section's translucent header"
+      part "react-aria-tailwind-gridlist-header", "A section's translucent header: a row holding the rowheader that names the section"
       part "react-aria-tailwind-gridlist-item", "One row (role=row); it wears data-slot react-aria-css-gridlist-item, the merged controller's item seam",
            states: { "data-selected" => "the row is selected (controller-written with aria-selected)",
                      "data-disabled" => "the row cannot be focused or selected",
@@ -132,6 +132,9 @@ module Community
                   "class" => css(orientation == "horizontal" ? :item_horizontal : :item_vertical),
                   "data-value" => value, "data-text-value" => item[:label],
                   "data-poetry-collection-item" => "" }
+        # Named by its text alone, as the original's row (its aria-label is
+        # the text value); the checkbox's label would otherwise join it.
+        attrs["aria-label"] = item[:label].to_s if item[:label].present?
         attrs["aria-selected"] = selected?(item).to_s unless selection_mode == :none
         attrs["data-selected"] = "" if selected?(item)
         if item[:disabled]

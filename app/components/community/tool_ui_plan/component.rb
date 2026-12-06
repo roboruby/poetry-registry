@@ -63,6 +63,8 @@ module Community
 
       def hidden_todos = items.drop(max_visible_todos)
 
+      def more_trigger_id = @more_trigger_id ||= "#{poetry_instance_id("tool-ui-plan")}-more"
+
       def completed_count = items.count { _1[:status] == "completed" }
 
       def all_complete? = items.any? && completed_count == items.size

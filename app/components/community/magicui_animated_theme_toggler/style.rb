@@ -2,14 +2,16 @@
 
 module Community
   module MagicuiAnimatedThemeToggler
-    # Style dictionary for the theme toggler: the Button's ghost icon look,
-    # and the two glyphs that trade places off the root's .dark class.
+    # Style dictionary for the theme toggler: Poetry's Button worn as the
+    # original's bare button (no padding, corners or hover paint, the box
+    # hugging a 24 px glyph; Poetry's focus ring stays), and the two glyphs
+    # that trade places off the root's .dark class.
     class Style < Poetry::Core::Style
-      base "shrink-0"
+      base "size-auto shrink-0 rounded-none hover:bg-transparent"
 
       element :moon, "inline-flex dark:hidden"
       element :sun, "hidden dark:inline-flex"
-      element :glyph, "size-4"
+      element :glyph, "size-6"
     end
   end
 end

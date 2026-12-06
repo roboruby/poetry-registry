@@ -46,7 +46,9 @@ module Community
 
       option :type, :symbol, default: :button, doc: "The native button type; ignored when the button is a link."
       option :href, :string, doc: "The link target; renders an <a> in place of the <button>."
-      option :disabled, :boolean, default: false, doc: "Dims the button and ignores the pointer (aria-disabled, and no href, on a link)."
+      option :disabled, :boolean, default: false,
+                                  doc: "Ignores the pointer, drawn at full strength as the original's is (aria-disabled, " \
+                                       "and no href, on a link)."
 
       validates :type, inclusion: { in: TYPES }
 

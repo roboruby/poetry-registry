@@ -93,9 +93,11 @@ module Community
           key: "#{base_id}-popover" }
       end
 
+      # The original names the button by itself and the field's label:
+      # "Calendar Trip dates".
       def trigger_options
         { variant: :ghost, size: :"icon-xs", disabled:, class: css(:button),
-          label: t("community.react_aria_tailwind_daterangepicker.open", default: "Open the calendar") }
+          label: [ t("community.react_aria_tailwind_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" ") }
       end
 
       def calendar_options

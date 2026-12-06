@@ -47,7 +47,11 @@ css: |
     overflow-y: clip;
     scrollbar-width: none;
   }
-  /* The chevron sits inside the field's right edge, 4px in. */
+  /* The chevron sits inside the field's right edge, 4px in, on a tinted
+     square face (the original's field button: tint-200 under a tint-1400
+     chevron, tint-300 on hover and press, which the theme's primary mixed
+     into the background stands for). It keeps that face and colour when
+     the field is invalid; disabled, it loses the face and greys out. */
   .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] {
     position: relative;
     flex-shrink: 0;
@@ -57,6 +61,22 @@ css: |
     margin-right: var(--spacing);
     padding: 0;
     border-radius: calc(var(--radius) - 2px);
+    background: color-mix(in oklab, var(--primary) 8%, var(--background));
+    color: var(--primary);
+    transition-property: scale, background;
+    transition-duration: 200ms;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:is(:hover, :active):not(:disabled) {
+    background: color-mix(in oklab, var(--primary) 16%, var(--background));
+    color: var(--primary);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:active:not(:disabled) {
+    scale: 0.9;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"]:disabled {
+    opacity: 1;
+    background: none;
+    color: color-mix(in oklab, var(--muted-foreground) 61%, var(--background));
   }
   .react-aria-css-datepicker [data-slot="popover"] > [data-slot="popover-trigger"] svg {
     width: 1rem;
@@ -67,9 +87,15 @@ css: |
     outline-offset: -2px;
     box-shadow: none;
   }
-  /* React Aria's hideArrow: the panel holds the calendar with no arrow. */
-  [data-slot="popover-content"].react-aria-css-popover:has([data-slot="calendar"]) {
-    padding: calc(var(--spacing) * 4);
+  /* React Aria's hideArrow: the panel holds the calendar with no arrow,
+     inside the popover's own 8px padding; the calendar adds none of its own
+     (Poetry's calendar pads itself 12px), so its month heading sits 8px
+     under the panel's top edge as the original's does. */
+  [data-slot="popover-content"].react-aria-css-datepicker-panel {
+    padding: calc(var(--spacing) * 2);
+  }
+  .react-aria-css-datepicker-panel [data-slot="calendar"] {
+    padding: 0;
   }
 source:
   registry: "@react-aria"

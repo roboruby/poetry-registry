@@ -9,7 +9,8 @@ module Community
     class Style < Poetry::Core::Style
       base "community-react-aria-css-colorslider grid grid-cols-[1fr_auto] gap-1"
 
-      element :label, "community-react-aria-css-colorslider-label"
+      # The original's form label: a normal line box with 8px under it.
+      element :label, "community-react-aria-css-colorslider-label mb-2 leading-[normal]"
       element :output, "community-react-aria-css-colorslider-output text-end text-sm text-foreground tabular-nums"
       element :track, "community-react-aria-css-colorslider-track relative col-span-2 touch-none select-none rounded-lg"
       element :thumb, "community-react-aria-css-colorslider-thumb absolute -translate-x-1/2 -translate-y-1/2"

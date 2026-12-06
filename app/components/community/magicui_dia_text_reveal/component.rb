@@ -27,7 +27,8 @@ module Community
 
       # Half the band's width, in percent of the text's width.
       BAND_HALF = 17
-      DEFAULT_COLORS = %w[var(--chart-1) var(--chart-2) var(--chart-3) var(--chart-4) var(--chart-5)].freeze
+      # The original's band: Dia's pink, red, orange, lavender and blue.
+      DEFAULT_COLORS = %w[#c679c4 #fa3d1d #ffb005 #e1e1fe #0358f7].freeze
       # A colour lands in a style attribute: no declaration breaks, no URLs.
       COLOR = /\A(?!.*url\()[#%(),.\w\s-]+\z/i
 
@@ -52,7 +53,7 @@ module Community
 
       option :text, ActiveModel::Type::Value.new, required: true,
                                                    doc: "The text, or an array of texts to rotate with repeat: true."
-      option :colors, ActiveModel::Type::Value.new, doc: "CSS colours across the moving band; the theme's chart ramp by default."
+      option :colors, ActiveModel::Type::Value.new, doc: "CSS colours across the moving band; the original's five Dia colours by default."
       option :text_color, :string, default: "var(--foreground)", doc: "The CSS colour the text settles on."
       option :duration, :float, default: 1.5, doc: "One sweep, in seconds."
       option :delay, :float, default: 0.0, doc: "Seconds before the sweep starts."

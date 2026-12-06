@@ -6,7 +6,9 @@
   <% entries.each_with_index do |entry, index| %>
     <% if section?(entry) %>
       <%= tag.section(role: "rowgroup", "aria-labelledby": header_id(index), data: { slot: "react-aria-tailwind-gridlist-section" }, class: css(:section)) do %>
-        <%= tag.header(entry[:section], id: header_id(index), data: { slot: "react-aria-tailwind-gridlist-header" }, class: css(:header)) %>
+        <%# The header is a row holding a rowheader, as the original's: the row wears the look, the rowheader names the section. %>
+        <%= tag.div(tag.div(entry[:section], role: "rowheader", id: header_id(index), class: "contents"),
+                    role: "row", data: { slot: "react-aria-tailwind-gridlist-header" }, class: css(:header)) %>
         <%= safe_join(section_items(entry).map { |item| item_tag(item) }) %>
       <% end %>
     <% else %>

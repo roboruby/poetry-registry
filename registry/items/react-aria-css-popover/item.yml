@@ -1,15 +1,19 @@
 name: react-aria-css-popover
 type: registry:style
 title: React Aria popover
-description: A restyle of Poetry's popover after React Aria's CSS Popover, with a hairline edge, a soft drop shadow, tighter padding, a centred arrow and a 200ms fade that slides in from the trigger's side.
+description: A restyle of Poetry's popover after React Aria's CSS Popover, with a hairline edge, a soft drop shadow, tighter padding and a 200ms fade that slides in from the trigger's side.
 restyles: popover
 docs: >-
   A restyle of poetry_popover. The panel portals to body while open, so the
   scope class must sit on html or body (the whole app) or on the panel itself
   through content_class: "react-aria-css-popover"; a wrapper div around the
-  popover loses the panel once it opens. The arrow is drawn on the panel and
-  shows only for the default align: :center. Slots, options and behaviour stay
-  Poetry's.
+  popover loses the panel once it opens. No arrow is drawn: the original's
+  arrow sits inside its panel's scrolling box and is clipped away, so its page
+  shows none; what the arrow leaves is the panel 6px further from the
+  trigger, kept here for the default align: :center. The original's title is
+  a level-2 heading; Poetry's popover title is a plain div, so put a heading
+  inside it (popover.with_title { tag.h2("Help") }), as the demo does. Slots,
+  options and behaviour stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS Popover (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_popover
@@ -28,7 +32,9 @@ css: |
   .dark :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover) {
     filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.5));
   }
-  /* The arrow leaves room for itself: 6px further from the trigger. */
+  /* The original's arrow is clipped away by its panel's overflow: auto, so
+     none is drawn; the 6px margin it adds still shows, so the panel sits
+     6px further from the trigger. */
   :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"] {
     --community-react-aria-css-popover-gap: 10px;
   }
@@ -60,45 +66,6 @@ css: |
   }
   :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-side="left"]:is([data-starting-style], [data-closed]) {
     translate: calc(var(--community-react-aria-css-popover-slide) - var(--community-react-aria-css-popover-gap)) 0;
-  }
-  /* The arrow: a rotated square in the panel's colours whose two outer
-     edges carry the hairline, so it reads as a 12px by 6px point. */
-  :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"]::before {
-    content: "";
-    position: absolute;
-    width: 8.5px;
-    height: 8.5px;
-    @apply border-0 border-border bg-popover;
-    rotate: 45deg;
-    pointer-events: none;
-  }
-  :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"][data-side="bottom"]::before {
-    top: -1px;
-    left: 50%;
-    translate: -50% -50%;
-    border-top-width: 1px;
-    border-left-width: 1px;
-  }
-  :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"][data-side="top"]::before {
-    bottom: -1px;
-    left: 50%;
-    translate: -50% 50%;
-    border-bottom-width: 1px;
-    border-right-width: 1px;
-  }
-  :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"][data-side="right"]::before {
-    left: -1px;
-    top: 50%;
-    translate: -50% -50%;
-    border-bottom-width: 1px;
-    border-left-width: 1px;
-  }
-  :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-align="center"][data-side="left"]::before {
-    right: -1px;
-    top: 50%;
-    translate: 50% -50%;
-    border-top-width: 1px;
-    border-right-width: 1px;
   }
   @media (prefers-reduced-motion: reduce) {
     :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover) {

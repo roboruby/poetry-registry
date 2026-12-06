@@ -4,13 +4,15 @@
    its data-slot seam, scoped to .react-aria-css-calendar. The little of
    css-content the calendar needs (text colour, system-ui type, a zeroed
    heading margin) is inlined here. The month arrows take the quiet look of
-   react-aria-css-button. */
+   react-aria-css-button. Range mode follows the original's RangeCalendar
+   stylesheet (css-rangecalendar), since Poetry's one calendar draws both. */
 .react-aria-css-calendar [data-slot="calendar"] {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
   width: fit-content;
   max-width: 100%;
+  padding: 0;
   background: transparent;
   color: var(--foreground);
   font: 0.875rem system-ui, sans-serif;
@@ -20,22 +22,29 @@
   margin: 0 0.25rem 1rem;
   padding: 0;
 }
+/* The heading is the original's --font-size-lg (1rem) at the weight it
+   inherits. */
 .react-aria-css-calendar [data-slot="calendar-caption"] {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: inherit;
+  line-height: normal;
 }
+/* The month is seven 2.25rem columns (calc(var(--spacing-9) * 7)). */
 .react-aria-css-calendar [data-slot="calendar-grid"] {
-  width: min(17.5rem, 100%);
+  width: 15.75rem;
+  max-width: 100%;
   container-type: inline-size;
 }
 .react-aria-css-calendar [data-slot="calendar-week"] {
   margin-top: 0;
 }
 .react-aria-css-calendar [data-slot="calendar-weekday"] {
-  height: 2rem;
+  height: auto;
   border-radius: 0;
   font-size: 0.75rem;
+  font-weight: 700;
+  line-height: normal;
   color: var(--foreground);
 }
 .react-aria-css-calendar [data-slot="calendar-day-cell"] {
@@ -48,6 +57,8 @@
   --gap: 0.25rem;
   width: calc((100cqw / 7) - var(--gap));
   min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
   margin: calc(var(--gap) / 2);
   padding: 0;
   border: 0;
@@ -61,7 +72,9 @@
   transition: scale 200ms, background 200ms, color 200ms;
   -webkit-tap-highlight-color: transparent;
 }
-.react-aria-css-calendar button[data-slot="calendar-day"]:hover:not(:disabled) {
+/* The quiet hover reaches unselected days only: a selected day or a
+   range end keeps its fill under the pointer. */
+.react-aria-css-calendar button[data-slot="calendar-day"]:hover:not(:disabled, [data-selected], [data-range-start], [data-range-end], [data-range-middle]) {
   background: var(--accent);
   color: var(--accent-foreground);
 }
@@ -74,17 +87,6 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.react-aria-css-calendar button[data-slot="calendar-day"][data-today] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.react-aria-css-calendar button[data-slot="calendar-day"][data-outside] {
-  color: var(--muted-foreground);
-  opacity: 0.6;
-}
-.react-aria-css-calendar button[data-slot="calendar-day"]:disabled {
-  opacity: 0.5;
-}
 .react-aria-css-calendar button[data-slot="calendar-day"][data-selected],
 .react-aria-css-calendar button[data-slot="calendar-day"][data-range-start],
 .react-aria-css-calendar button[data-slot="calendar-day"][data-range-end] {
@@ -95,9 +97,88 @@
   border-radius: 9999px;
 }
 .react-aria-css-calendar button[data-slot="calendar-day"][data-range-middle] {
-  background: color-mix(in oklab, var(--primary) 12%, var(--background));
+  background: transparent;
   color: var(--foreground);
   opacity: 1;
-  border-radius: 9999px;
+}
+
+/* Range mode: the original's RangeCalendar. Its grid keeps its natural
+   width inside the 2.25rem-a-column month, so each column is 2rem (the
+   cell's calc(100cqw / 7 - gap)) and each row 2px above and below. */
+.react-aria-css-calendar [data-slot="calendar"][data-poetry--core--calendar-mode-value="range"] {
+  --community-react-aria-css-calendar-band: color-mix(in oklab, var(--primary) 14%, var(--background));
+  --community-react-aria-css-calendar-band-edge: color-mix(in oklab, var(--primary) 40%, var(--background));
+  width: 15.75rem;
+}
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-grid"] {
+  width: max-content;
+  max-width: none;
+  container-type: normal;
+}
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-weekday"] {
+  flex: none;
+  width: 2rem;
+}
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"] {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  aspect-ratio: auto;
+  margin: 2px 0;
+  padding: 0 2px;
+  border: 0 solid var(--community-react-aria-css-calendar-band-edge);
+  border-radius: 0;
+}
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] button[data-slot="calendar-day"] {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+}
+/* The band: every day of the range but a disabled one or a neighbouring
+   month's, with a hairline above and below. */
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:has(> :is([data-range-start], [data-range-middle], [data-range-end]):not(:disabled, [data-outside])) {
+  margin: 1.5px 0;
+  border-block-width: 0.5px;
+  background: var(--community-react-aria-css-calendar-band);
+}
+/* Its round caps: at the range's start and end, at each week's edges and
+   beside a disabled day. */
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:has(> [data-range-start]:not(:disabled, [data-outside])),
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:first-child:has(> :is([data-range-middle], [data-range-end]):not(:disabled, [data-outside])),
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:has(> :is(:disabled, [data-outside])) + [data-slot="calendar-day-cell"]:has(> :is([data-range-middle], [data-range-end]):not(:disabled, [data-outside])) {
+  border-start-start-radius: 9999px;
+  border-end-start-radius: 9999px;
+  border-inline-start-width: 0.5px;
+  padding-inline-start: 1.5px;
+}
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:has(> [data-range-end]:not(:disabled, [data-outside])),
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:last-child:has(> :is([data-range-start], [data-range-middle]):not(:disabled, [data-outside])),
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] [data-slot="calendar-day-cell"]:has(> :is([data-range-start], [data-range-middle]):not(:disabled, [data-outside])):has(+ [data-slot="calendar-day-cell"] > :is(:disabled, [data-outside])) {
+  border-start-end-radius: 9999px;
+  border-end-end-radius: 9999px;
+  border-inline-end-width: 0.5px;
+  padding-inline-end: 1.5px;
+}
+/* A day inside the band takes the quiet hover a shade deeper than the band. */
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] button[data-slot="calendar-day"][data-range-middle]:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 22%, var(--background));
+}
+
+/* The neighbouring months' days are the original's disabled cells: pale,
+   never drawn selected or in the band, and no click lands on them. */
+.react-aria-css-calendar button[data-slot="calendar-day"][data-outside] {
+  background: transparent;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  pointer-events: none;
+}
+/* Disabled last: the original's disabled grey at half opacity, and never
+   drawn selected (React Aria drops the selection of a disabled day). */
+.react-aria-css-calendar button[data-slot="calendar-day"]:disabled,
+.react-aria-css-calendar [data-poetry--core--calendar-mode-value="range"] button[data-slot="calendar-day"]:disabled {
+  background: transparent;
+  color: color-mix(in oklab, var(--muted-foreground) 63%, transparent);
+  opacity: 0.5;
 }
 

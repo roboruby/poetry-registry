@@ -17,7 +17,9 @@ module Community
       element :meta, "flex items-center gap-3"
       element :duration, "font-mono text-sm tabular-nums text-muted-foreground"
       element :exit_code, "font-mono text-sm tabular-nums text-muted-foreground data-failed:text-destructive"
-      element :copy, "text-muted-foreground"
+      # The original's copy button is 28px square (h-7 w-7 p-0), which sets
+      # the header's height.
+      element :copy, "size-7 p-0 text-muted-foreground"
       element :copy_icon, "in-data-[copied=true]:hidden"
       element :check_icon, "hidden text-success in-data-[copied=true]:inline-block"
       element :output, "relative font-mono text-sm in-data-[collapsed=true]:max-h-[200px] in-data-[collapsed=true]:overflow-hidden"

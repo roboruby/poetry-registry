@@ -4,9 +4,12 @@
 // an arrow and Page Up / Page Down by its page step, Home and End to the
 // ends). Each change moves the thumb, refills it with the colour, repaints
 // the track's gradient, rewrites the value and dispatches change; a release
-// or a key press dispatches change-end. The server renders the starting
-// state; a Turbo morph that brings a new value adopts it, otherwise the
-// moved value is written back.
+// or a key press dispatches change-end. The track and the thumb are painted
+// from the display colour, as the original's are: a hue slider at full
+// saturation and brightness, opaque; an alpha slider the colour itself; any
+// other channel the colour without its transparency. The server renders the
+// starting state; a Turbo morph that brings a new value adopts it, otherwise
+// the moved value is written back.
 //
 // Adapted from React Aria's css-colorslider (Apache-2.0, Copyright Adobe),
 // https://github.com/adobe/react-spectrum.
@@ -131,7 +134,7 @@ export default class extends Controller {
     this.element.style.setProperty("--react-aria-css-colorslider-position", `${Number(position.toFixed(2))}%`)
     this.trackTarget.style.setProperty("--react-aria-css-colorslider-gradient", this.#gradient())
     const thumb = this.hasThumbTarget ? this.thumbTarget : null
-    if (thumb) thumb.style.setProperty("--react-aria-css-colorthumb-color", this.#css(this.#color))
+    if (thumb) thumb.style.setProperty("--react-aria-css-colorthumb-color", this.#css(this.#display()))
     const text = this.#text()
     if (this.hasOutputTarget) this.outputTarget.textContent = text
     this.inputTarget.value = String(this.#channelValue())
@@ -141,9 +144,10 @@ export default class extends Controller {
   #gradient() {
     const [min, max] = RANGES[this.channelValue]
     const index = this.#index()
+    const display = this.#display()
     const stops = []
     for (let i = 0; i <= STOPS; i++) {
-      const color = [...this.#color]
+      const color = [...display]
       color[index] = min + ((max - min) * i) / STOPS
       stops.push(this.#css(color))
     }
@@ -169,6 +173,16 @@ export default class extends Controller {
     return values.length === 4 ? values : [0, 0, 0, 1]
   }
 
+  // The colour the track and the thumb are painted from (the original's
+  // display colour): the hue at full saturation and brightness for a hue
+  // slider, the colour itself for alpha, the colour made opaque otherwise.
+  #display() {
+    const [a, b, c, alpha] = this.#color
+    if (this.channelValue === "hue") return [a, 100, this.spaceValue === "hsb" ? 100 : 50, 1]
+    if (this.channelValue === "alpha") return [a, b, c, alpha]
+    return [a, b, c, 1]
+  }
+
   #index() {
     return this.channelValue === "alpha" ? 3 : SPACE_CHANNELS[this.spaceValue].indexOf(this.channelValue)
   }
@@ -185,7 +199,8 @@ export default class extends Controller {
   #text() {
     const value = this.#channelValue()
     switch (this.channelValue) {
-      case "hue": return `${value}°`
+      // The hue reads to two decimals, as the original's does (198.63°).
+      case "hue": return `${Number(this.#color[this.#index()].toFixed(2))}°`
       case "alpha": return `${Math.round(value * 100)}%`
       case "red": case "green": case "blue": return String(value)
       default: return `${value}%`

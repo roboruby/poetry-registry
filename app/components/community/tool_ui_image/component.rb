@@ -28,7 +28,7 @@ module Community
       option :title, :string, doc: "A title below the image."
       option :href, :string, doc: "Where the picture links to."
       option :source, :string, doc: "Where the image is from, such as a site's name or domain."
-      option :source_url, :string, doc: "Where the source row links to; falls back to href, then src."
+      option :source_url, :string, doc: "Where the title and source row link to; without it the row is plain text."
       option :source_icon, :string, doc: "A small round icon address for the source."
       option :ratio, :string, default: "auto", doc: "The frame's proportions: auto, 1:1, 4:3, 16:9 or 9:16."
       option :fit, :symbol, default: :cover, doc: "How the image fills the frame: cover or contain."
@@ -59,7 +59,8 @@ module Community
 
       def page_href = safe(href)
 
-      def source_href = safe(source_url) || page_href || safe(src)
+      # The row links only when the source has a url, as the original's does.
+      def source_href = safe(source_url)
 
       def source_icon_src = safe(source_icon)
 

@@ -18,6 +18,7 @@ module Community
       element :value, "mt-1 text-xs text-foreground"
       element :popover, "max-h-75 overflow-hidden"
       element :list, "max-h-75"
+      element :announcer, "sr-only"
     end
   end
 end

@@ -17,6 +17,8 @@ module Community
                         "duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
       element :title, "line-clamp-2 max-w-[70%] font-semibold text-white drop-shadow-sm"
       element :actions, "flex items-center gap-2"
+      # Open is the original's dark see-through pill over the picture.
+      element :open, "bg-black/55 text-white hover:bg-black/70"
       element :meta, "flex flex-col gap-1.5 px-4 py-3"
       element :description, "line-clamp-2 text-sm leading-snug text-foreground"
       element :details, "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"

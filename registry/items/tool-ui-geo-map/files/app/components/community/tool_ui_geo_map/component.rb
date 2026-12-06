@@ -254,8 +254,10 @@ module Community
       def tooltip_text(marker) = marker.label || marker.description
       def popup?(marker) = marker.label || marker.description
 
+      # The original's circle of radius r with a 2px stroke centred on its
+      # edge spans r * 2 + 2; the border here sits inside the box.
       def dot_style(icon)
-        size = ((number(icon["radius"]) || 7) * 2) + 4
+        size = ((number(icon["radius"]) || 7) * 2) + 2
         "width: #{size}px; height: #{size}px; background: #{icon["color"].presence || "var(--primary)"}; " \
           "border-color: #{icon["border_color"].presence || "var(--border)"};"
       end

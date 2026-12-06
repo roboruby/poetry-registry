@@ -91,6 +91,14 @@ module Community
       def decided? = choice.present?
       def approved? = choice == "approved"
 
+      def receipt_label
+        if approved?
+          t("community.tool_ui_approval_card.approved", default: "Approved")
+        else
+          t("community.tool_ui_approval_card.denied", default: "Denied")
+        end
+      end
+
       def title_id = "#{instance_id}-title"
       def description_id = "#{instance_id}-description"
       def instance_id = @instance_id ||= poetry_instance_id("tool-ui-approval-card")

@@ -71,7 +71,7 @@ export default class extends Controller {
 
   // A click anywhere but the image, its caption or a control closes.
   dismiss(event) {
-    if (event.target.closest("img, figcaption, a, button")) return
+    if (event.target.closest("img, [data-slot=tool-ui-image-gallery-caption], a, button")) return
     this.close()
   }
 

@@ -11,9 +11,11 @@ module Community
     # stylesheet keys on one attribute.
     #
     # The readout with its icon is drawn over poetry_meter's own readout,
-    # which stays in place (hidden) to hold the line's width; like the
-    # original's children of role=meter it is presentational, so assistive
-    # tech reads the meter's name and aria-valuenow.
+    # which stays in place (hidden) to hold the line's width; its text is
+    # hidden from assistive tech, which reads the meter's name and
+    # aria-valuenow, while the triangle is an image named Alert, as in the
+    # original. The label row spans the meter's container; the track
+    # stays 256px wide.
     #
     # Adapted from React Aria's tailwind-meter (Apache-2.0, Adobe),
     # https://github.com/adobe/react-spectrum. The original's green, orange
@@ -66,17 +68,18 @@ module Community
                                                  value_text: readout)
       end
 
+      # The warning triangle is an image named Alert, as the original's; the
+      # text beside it repeats poetry_meter's own readout and stays hidden.
       def readout_part
-        content_tag(:span, "aria-hidden" => "true", "data-slot" => "react-aria-tailwind-meter-value",
-                           class: css(:readout)) do
-          safe_join([ alert_icon, " #{readout}" ].compact)
+        content_tag(:span, "data-slot" => "react-aria-tailwind-meter-value", class: css(:readout)) do
+          safe_join([ alert_icon, content_tag(:span, " #{readout}", "aria-hidden" => "true") ].compact)
         end
       end
 
       def alert_icon
         return unless level == "high"
 
-        render Poetry::Ui::Icon::Component.new(name: :"triangle-alert", class: css(:icon))
+        render Poetry::Ui::Icon::Component.new(name: :"triangle-alert", label: "Alert", class: css(:icon))
       end
 
       def readout

@@ -11,8 +11,16 @@ docs: >-
   input-group-control, input-group-addon) and a standalone poetry_label: the
   input or group becomes a 36px rounded-lg surface with a 1px border that
   darkens on hover and focus-within, turns destructive when invalid and pales
-  when disabled, with a 2px ring outline on keyboard focus. Markup and options
-  stay Poetry's.
+  when disabled, with a 2px ring outline on keyboard focus. A text input
+  matches :focus-visible on a click too; to keep the ring for keyboard focus
+  only, as the original does, put data-controller="community--react-aria-tailwind-field"
+  on the same wrapper (the controller at
+  app/javascript/controllers/community/react_aria_tailwind_field_controller.js
+  marks each focused control data-focus-visible "true" or "false"; poetry:add
+  adds it to config/controllers_manifest.json). Without it any focus draws the
+  ring. A description pales under a disabled composite control (a select, a
+  number field), not under a disabled text input, as in the original. Markup
+  and options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Field (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. Label, Description, FieldError,
@@ -42,7 +50,11 @@ css: |
     color: var(--muted-foreground);
     contain: inline-size;
   }
-  .react-aria-tailwind-field [data-slot="field"]:has(:disabled) [data-slot="field-description"] {
+  /* A description pales with a disabled composite control (a select, a
+     number field, a combo box: their originals put group on the root, and
+     Description pales under group-disabled). The kit's own text field puts
+     no group on its root, so a text input's description never pales. */
+  .react-aria-tailwind-field [data-slot="field"]:has(:disabled:not(input, textarea)) [data-slot="field-description"] {
     color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
   }
   .react-aria-tailwind-field [data-slot="field-error"] {
@@ -82,8 +94,12 @@ css: |
     border-color: color-mix(in oklab, var(--foreground) 65%, var(--border));
     box-shadow: none;
   }
-  .react-aria-tailwind-field [data-slot="input-group"]:has(:focus-visible),
-  .react-aria-tailwind-field [data-slot="input"]:focus-visible {
+  /* The ring is for keyboard focus only. A text input matches
+     :focus-visible on a click too, so where the controller marks focus
+     (data-focus-visible "false" after a pointer press) a click draws only
+     the darker border; without the controller :focus-visible decides. */
+  .react-aria-tailwind-field [data-slot="input-group"]:has(:focus-visible:not([data-focus-visible="false"])),
+  .react-aria-tailwind-field [data-slot="input"]:focus-visible:not([data-focus-visible="false"]) {
     outline-width: 2px;
     box-shadow: none;
   }

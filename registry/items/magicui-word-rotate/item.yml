@@ -10,7 +10,42 @@ docs: >-
   through the others every duration milliseconds, forever. heading_class:
   styles the heading. It composes poetry_word_rotate (poetry-motion): the
   words are server-rendered, the first is what a screen reader hears, hover
-  and focus pause it, and reduced motion leaves the first word showing.
+  and focus pause it, and reduced motion leaves the first word showing. The
+  turn is the original's, set by the item's stylesheet over
+  poetry_word_rotate's own slide: the word drops 50 px and fades out, and
+  only then the next drops in from 50 px above, a quarter second each, inside
+  the padded, clipped wrapper. On load the first word drops in the same way.
+css: |
+  /* Adapted from Magic UI's word-rotate (MIT, Copyright (c) Magic UI),
+     https://github.com/magicuidesign/magicui. The original's turn: the word
+     leaves 50 px down, fading (0.25 s, ease-out), and the next waits for it
+     to go, then comes in from 50 px above (0.25 s, ease-out). Every word not
+     showing waits below, faded, so the one that leaves slides there; the
+     one that shows comes in from above on a keyframe that waits out the
+     leaving one. poetry_word_rotate's stack does not clip here: the
+     wrapper does, with its padding, as the original's does. */
+  @keyframes community-magicui-word-rotate-in {
+    from { opacity: 0; translate: 0 -50px; }
+  }
+  [data-slot="magicui-word-rotate"] [data-slot="word-rotate"] > [aria-hidden="true"] {
+    overflow: visible;
+  }
+  [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"] {
+    translate: 0 50px;
+    transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1), translate 0.25s cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"][data-active] {
+    translate: 0 0;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduce"]) [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"][data-active] {
+      animation: community-magicui-word-rotate-in 0.25s cubic-bezier(0, 0, 0.58, 1) 0.25s backwards;
+    }
+  }
+  :root[data-motion="full"] [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"][data-active] {
+    animation: community-magicui-word-rotate-in 0.25s cubic-bezier(0, 0, 0.58, 1) 0.25s backwards;
+  }
 source:
   registry: "@magicui"
   item: word-rotate

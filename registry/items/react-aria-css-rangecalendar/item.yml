@@ -1,7 +1,7 @@
 name: react-aria-css-rangecalendar
 type: registry:style
 title: React Aria range calendar
-description: A restyle of Poetry's range calendar after React Aria's vanilla CSS RangeCalendar, with a continuous selection band, rounded caps and a filled start and end.
+description: A restyle of Poetry's range calendar after React Aria's vanilla CSS RangeCalendar, with a continuous selection band edged by a hairline, rounded caps and a filled round start and end.
 restyles: calendar
 registryDependencies:
   - react-aria-css-calendar
@@ -9,57 +9,21 @@ registryDependencies:
 docs: >-
   Wrap poetry_calendar(mode: :range) in an element carrying the
   react-aria-css-calendar and react-aria-css-rangecalendar classes (and
-  react-aria-css-button for the month arrows). The range band is this item;
-  the rest of the look comes from react-aria-css-calendar. One month is shown:
-  Poetry has no visibleDuration.
+  react-aria-css-button for the month arrows). Poetry draws both modes with
+  one calendar, so the range look itself (the band with its hairline and round
+  caps, the filled round ends, the range calendar's narrower month) ships in
+  react-aria-css-calendar's range mode, which this item builds on; this item
+  adds the range calendar's own scrolling root. Picking keeps Poetry's range
+  behaviour (a pick reshapes the range). One month is shown: Poetry has no
+  visibleDuration.
 css: |
   /* Adapted from React Aria's css-rangecalendar (Apache-2.0),
-     https://github.com/adobe/react-spectrum. Adds only the range band on top
-     of react-aria-css-calendar, scoped to .react-aria-css-rangecalendar. */
-  /* A gapless band needs whole 2.25rem columns: the month is seven of them
-     (the original's calc(var(--spacing-9) * 7)), so the weekday row and the
-     week rows share one width. */
-  .react-aria-css-rangecalendar [data-slot="calendar-grid"] {
-    width: calc(2.25rem * 7);
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] {
-    padding: 0;
-    margin: 1px 0;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"] {
-    margin: 0;
-    width: 100%;
-    min-width: 0;
-    height: 2.25rem;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-middle],
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-start],
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-end] {
-    border-radius: 0;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-middle] {
-    background: color-mix(in oklab, var(--primary) 14%, var(--background));
-    color: var(--foreground);
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-start] {
-    border-start-start-radius: 9999px;
-    border-end-start-radius: 9999px;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-range-end] {
-    border-start-end-radius: 9999px;
-    border-end-end-radius: 9999px;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-day-cell"] button[data-slot="calendar-day"][data-selected]:not([data-range-start], [data-range-end], [data-range-middle]) {
-    border-radius: 9999px;
-  }
-  /* Rounded caps at the week edges */
-  .react-aria-css-rangecalendar [data-slot="calendar-week"] > :first-child button[data-slot="calendar-day"][data-range-middle] {
-    border-start-start-radius: 9999px;
-    border-end-start-radius: 9999px;
-  }
-  .react-aria-css-rangecalendar [data-slot="calendar-week"] > :last-child button[data-slot="calendar-day"][data-range-middle] {
-    border-start-end-radius: 9999px;
-    border-end-end-radius: 9999px;
+     https://github.com/adobe/react-spectrum. The band, its caps and the range
+     calendar's geometry are react-aria-css-calendar's range mode (Poetry has
+     one calendar for both); what RangeCalendar.css adds over Calendar.css at
+     its root is the scrolling box, scoped to .react-aria-css-rangecalendar. */
+  .react-aria-css-rangecalendar [data-slot="calendar"] {
+    overflow: auto;
   }
 source:
   registry: "@react-aria"

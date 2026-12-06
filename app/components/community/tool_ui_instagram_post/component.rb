@@ -75,11 +75,6 @@ module Community
       end
 
       def logo_id = @logo_id ||= poetry_instance_id("tool-ui-instagram-post")
-
-      # Grid cell classes by how many items there are.
-      def cell_class(index, count)
-        count == 3 && index.zero? ? "row-span-2" : nil
-      end
     end
   end
 end

@@ -24,7 +24,7 @@ module Community
       ].freeze
 
       option :count, :integer, default: 7, doc: "How many rays."
-      option :color, :string, default: "color-mix(in oklab, var(--chart-2) 25%, transparent)", doc: "Any CSS color; its alpha sets the strength."
+      option :color, :string, default: "color-mix(in oklab, var(--chart-1) 20%, transparent)", doc: "Any CSS color; its alpha sets the strength."
       option :blur, :integer, default: 36, doc: "Blur radius of each ray, in px."
       option :speed, :integer, default: 14, doc: "Seconds per fade cycle."
       option :length, :string, default: "70vh", doc: "Height of each ray, any CSS length."

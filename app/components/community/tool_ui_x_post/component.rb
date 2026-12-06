@@ -32,7 +32,7 @@ module Community
       option :quoted_post, ActiveModel::Type::Value.new, doc: "A hash for a quoted post: author_name, handle, avatar_url, verified, text, created_at, media."
       option :link_preview, ActiveModel::Type::Value.new, doc: "A hash with url, title, description, image_url and domain."
       option :likes, :integer, doc: "The like count; omit to show none."
-      option :liked, :boolean, default: false, doc: "Shows the like button filled."
+      option :liked, :boolean, default: false, doc: "Shows the like button in its liked colour."
       option :created_at, ActiveModel::Type::Value.new, doc: "A Time or an ISO 8601 string, shown as 3h, 2d, 1w."
       option :action_url, :string, doc: "Where the like and share buttons post; without it they are plain buttons."
 

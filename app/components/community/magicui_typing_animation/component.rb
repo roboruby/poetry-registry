@@ -75,7 +75,7 @@ module Community
         element_tag(as, **root_attributes) do
           safe_join([
             element_tag(:span, finished, **element_attributes(:text, { "aria-hidden" => "true" })),
-            (element_tag(:span, CURSORS.fetch(cursor_style), **element_attributes(:cursor, { "aria-hidden" => "true", "class" => cursor_classes })) if cursor_shown?),
+            (element_tag(:span, CURSORS.fetch(cursor_style), **element_attributes(:cursor, { "aria-hidden" => "true", "class" => cursor_classes, "hidden" => cursor_hidden })) if cursor_shown?),
             element_tag(:span, finished, class: "sr-only")
           ].compact)
         end
@@ -95,7 +95,14 @@ module Community
       # of a loop, which never finishes.
       def finished = loop ? list.first.to_s : list.last.to_s
 
-      def cursor_shown? = show_cursor && list.any? && (list.size > 1 || loop)
+      # The cursor is there for one line too, as the original's: it shows
+      # while the text is being typed and leaves when it is done.
+      def cursor_shown? = show_cursor && list.any?
+
+      # The finished text a one-pass animation renders has no cursor (the
+      # original's last frame); the controller shows it while it types. A
+      # loop never finishes, so its cursor always shows.
+      def cursor_hidden = (true unless loop)
 
       def cursor_classes = [ css(:cursor), (css(:blink) if blink_cursor) ].compact.join(" ")
 

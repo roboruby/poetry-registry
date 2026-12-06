@@ -8,6 +8,9 @@
 // stays open and the line under the field names the selection. Each change
 // is shown at once, written to the hidden fields, and dispatched as
 // community--react-aria-css-combobox:change with detail { value, values }.
+// As the original does, a polite log announces how many options the list
+// shows when it opens and whenever filtering changes the count, and a
+// single pick ("Kangaroo, selected").
 // Positioning is Poetry's popper on the same root.
 //
 // Adapted from React Aria's css-combobox (Apache-2.0, Copyright Adobe),
@@ -17,7 +20,7 @@ import { Controller } from "@hotwired/stimulus"
 const ITEM = '[data-slot="react-aria-css-combobox-item"]'
 
 export default class extends Controller {
-  static targets = ["input", "button", "popover"]
+  static targets = ["input", "button", "popover", "announcer"]
   static values = { multiple: Boolean }
   static events = ["change"]
 
@@ -128,6 +131,7 @@ export default class extends Controller {
     } else {
       this.commit(item)
       this.close()
+      this.announce(`${item.dataset.label}, selected`)
     }
   }
 
@@ -190,6 +194,7 @@ export default class extends Controller {
       any ||= match
     }
     this.clearHighlight()
+    if (any && this.isOpen()) this.announceCount()
     return any
   }
 
@@ -227,6 +232,8 @@ export default class extends Controller {
     popover.removeAttribute("data-closed")
     popover.setAttribute("data-open", "")
     this.expanded(true)
+    this.announced = null
+    this.announceCount()
     requestAnimationFrame(() => requestAnimationFrame(() => popover.removeAttribute("data-starting-style")))
   }
 
@@ -244,6 +251,22 @@ export default class extends Controller {
   closeNow() {
     clearTimeout(this.hideTimer)
     if (this.hasPopoverTarget && !this.popoverTarget.hasAttribute("data-open")) this.popoverTarget.hidden = true
+  }
+
+  // The count the original announces is every option the filter leaves,
+  // disabled ones included; said again only when it changes while open.
+  announceCount() {
+    const count = this.items().filter((i) => !i.hidden).length
+    if (count === this.announced) return
+    this.announced = count
+    this.announce(`${count} ${count === 1 ? "option" : "options"} available.`)
+  }
+
+  announce(message) {
+    if (!this.hasAnnouncerTarget) return
+    const line = document.createElement("div")
+    line.textContent = message
+    this.announcerTarget.replaceChildren(line)
   }
 
   expanded(on) {

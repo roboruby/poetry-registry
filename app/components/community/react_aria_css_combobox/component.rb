@@ -73,6 +73,9 @@ module Community
             action :hover, on: :pointermove
           end
         end
+        on :announcer do
+          controller(:"community--react-aria-css-combobox") { target :announcer }
+        end
       end
 
       option :label, :string, doc: "The visible field label, the input's accessible name."
@@ -104,6 +107,8 @@ module Community
            states: { "data-selected" => "the option is selected", "data-focused" => "the option holds the highlight",
                      "data-disabled" => "the option cannot be picked", "data-value" => "always - the option's value" }
       part "react-aria-css-combobox-fields", "The hidden fields that submit the selection under name:"
+      part "react-aria-css-combobox-announcer",
+           "A visually hidden polite log: how many options the open list shows as it filters, and the pick"
 
       def multiple = selection_mode == :multiple
 
@@ -137,10 +142,14 @@ module Community
       end
 
       def button_attributes
-        { key: :button, variant: :secondary, size: :"icon-xs", label: "Show suggestions", disabled:,
+        { key: :button, variant: :secondary, size: :"icon-xs", label: button_label, disabled:,
           class: css(:button), tabindex: "-1", "aria-haspopup": "listbox", "aria-expanded": open.to_s,
           data: { slot: "react-aria-css-combobox-button" }, **stimulus_attributes_for(:button) }
       end
+
+      # The original names the button by itself and its field's label
+      # (aria-labelledby on both): "Show suggestions Favorite animal".
+      def button_label = [ "Show suggestions", label.presence ].compact.join(" ")
 
       def popover_attributes
         attrs = { "data-slot" => "popover-content", "class" => class_names(Poetry::Ui::Popover::Style.css(:content), css(:popover), "react-aria-css-popover"),
@@ -185,7 +194,7 @@ module Community
       def field_name = multiple ? "#{name}[]" : name
 
       private :base_id, :input_id, :list_id, :entries, :selected_values, :selected?, :selected_labels, :input_value,
-              :input_attributes, :button_attributes, :popover_attributes, :list_attributes, :item_attributes,
+              :input_attributes, :button_label, :button_attributes, :popover_attributes, :list_attributes, :item_attributes,
               :item_tag, :value_text, :field_name
     end
   end

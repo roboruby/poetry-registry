@@ -122,7 +122,9 @@ module Community
         end
       end
 
-      def header_id(index) = "#{@base_id ||= poetry_instance_id("react-aria-css-listbox")}-section-#{index}"
+      def base_id = @base_id ||= poetry_instance_id("react-aria-css-listbox")
+
+      def header_id(index) = "#{base_id}-section-#{index}"
 
       def item_attributes(item)
         value = item[:value].to_s
@@ -140,15 +142,21 @@ module Community
         attrs
       end
 
-      # One option: the check (dropdown), the label and the description.
+      # One option: the check (dropdown), the label and the description. With
+      # a description, the option is named by its label alone and described
+      # by the description, as the original's label and description slots do.
       def item_tag(item)
+        key = "#{base_id}-item-#{@item_index = (@item_index || 0) + 1}"
+        described = item[:description].present?
         parts = []
         if variant == :dropdown
           parts << tag.span(render(Poetry::Ui::Icon::Component.new(name: :check)), data: { slot: "react-aria-css-listbox-check" }, class: css(:check), "aria-hidden": "true")
         end
-        parts << tag.span(item[:label], data: { slot: "react-aria-css-listbox-label" }, class: css(:label))
-        parts << tag.span(item[:description], data: { slot: "react-aria-css-listbox-description" }, class: css(:description)) if item[:description].present?
-        tag.div(safe_join(parts), **item_attributes(item))
+        parts << tag.span(item[:label], id: ("#{key}-label" if described), data: { slot: "react-aria-css-listbox-label" }, class: css(:label))
+        parts << tag.span(item[:description], id: "#{key}-description", data: { slot: "react-aria-css-listbox-description" }, class: css(:description)) if described
+        attrs = item_attributes(item)
+        attrs.merge!("aria-labelledby" => "#{key}-label", "aria-describedby" => "#{key}-description") if described
+        tag.div(safe_join(parts), **attrs)
       end
 
       def prefix = variant == :dropdown ? "dropdown_" : ""
@@ -156,7 +164,7 @@ module Community
       def field_name = selection_mode == :multiple ? "#{name}[]" : name
 
       private :entries, :section?, :section_items, :flat_items, :selected_values, :selected?, :tab_stop,
-              :header_id, :item_attributes, :item_tag, :prefix, :field_name
+              :base_id, :header_id, :item_attributes, :item_tag, :prefix, :field_name
     end
   end
 end

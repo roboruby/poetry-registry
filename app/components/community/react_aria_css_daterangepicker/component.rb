@@ -82,16 +82,19 @@ module Community
         attrs
       end
 
+      # The original's popover opens at the field's start (bottom start).
       def popover_options
         { label: label.presence || t("community.react_aria_css_daterangepicker.calendar", default: "Choose dates"),
-          open:, side: :bottom, align: :end, class: css(:control),
+          open:, side: :bottom, align: :start, class: css(:control),
           content_class: "react-aria-css-popover react-aria-css-button react-aria-css-calendar react-aria-css-rangecalendar #{css(:popover)}",
           key: "#{base_id}-popover" }
       end
 
+      # The FieldButton: its tinted square is the secondary fill. The original
+      # names it by itself and the field's label: "Calendar Trip dates".
       def trigger_options
-        { variant: :ghost, size: :"icon-xs", disabled:, class: css(:button),
-          label: t("community.react_aria_css_daterangepicker.open", default: "Open the calendar") }
+        { variant: :secondary, size: :"icon-xs", disabled:, class: css(:button),
+          label: [ t("community.react_aria_css_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" ") }
       end
 
       def calendar_options

@@ -24,7 +24,8 @@ module Community
       STACK_SIZE = 4
       STACK_Z = %w[z-4 z-3 z-2 z-1].freeze
 
-      Source = Data.define(:href, :title, :snippet, :domain, :favicon, :author, :published_at, :icon, :locale)
+      Source = Data.define(:href, :title, :snippet, :domain, :given_domain, :favicon, :author, :published_at, :icon,
+                           :locale)
 
       AGENT_RULES = [
         "citations: is an array of hashes: href: and title: required; snippet:, domain:, favicon:, author:, " \
@@ -71,7 +72,7 @@ module Community
 
         href = safe_href(data["href"])
         Source.new(href:, title: data["title"], snippet: data["snippet"].presence,
-                   domain: data["domain"].presence || domain_of(data["href"]),
+                   domain: data["domain"].presence || domain_of(data["href"]), given_domain: data["domain"].presence,
                    favicon: safe_href(data["favicon"]), author: data["author"].presence,
                    published_at: date_of(data["published_at"]), icon: TYPES.fetch(data["type"].to_s, :globe),
                    locale: data["locale"].presence || locale)
@@ -118,6 +119,8 @@ module Community
       end
 
       # The scrolling list of sources inside a "+N more" or stacked panel.
+      # A row shows the domain under the title only when the source gives
+      # one, as the original's list does (the cards and chips derive it).
       def source_list(list)
         tag.div(class: css(:list)) do
           safe_join(list.map do |source|
@@ -125,7 +128,8 @@ module Community
               safe_join([
                 source_icon(source, size: :lg),
                 tag.div(class: "min-w-0 flex-1") do
-                  tag.p(source.title, class: css(:item_title)) + tag.p(source.domain, class: css(:item_domain))
+                  safe_join([ tag.p(source.title, class: css(:item_title)),
+                              (tag.p(source.given_domain, class: css(:item_domain)) if source.given_domain) ].compact)
                 end,
                 (render(Poetry::Ui::Icon::Component.new(name: :"external-link", class: css(:item_external))) if source.href)
               ].compact)

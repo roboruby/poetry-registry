@@ -18,20 +18,36 @@
   white-space: nowrap;
   color: var(--foreground);
   cursor: text;
-  box-shadow: none !important;
+  /* The original's inset well: its darker 1px border (gray-400, rgb 207
+     on white, as a foreground mix), a soft black shadow inside the top
+     edge and a light line under the box. */
+  border-color: color-mix(in oklab, var(--foreground) 17%, var(--background));
+  box-shadow:
+    inset 0 2px 4px oklch(0 0 0 / 0.15),
+    0 1px 0 var(--muted);
+}
+.dark .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"] {
+  box-shadow:
+    inset 0 -1px 0 var(--border),
+    inset 0 1px 6px oklch(0 0 0);
 }
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"]:focus-within {
-  border-color: var(--border);
-  box-shadow: none;
   outline: 2px solid var(--ring);
   outline-offset: -1px;
+}
+.react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid] {
+  border-color: var(--destructive);
 }
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid]:focus-within {
   outline-color: var(--destructive);
 }
+/* Disabled, the original keeps the box opaque: a plain 1px border, no
+   inner shadow, and its disabled grey (rgb 165 on white). */
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-disabled] {
   opacity: 1 !important;
-  color: var(--muted-foreground);
+  border-color: var(--input);
+  box-shadow: none;
+  color: color-mix(in oklab, var(--foreground) 37%, transparent);
   cursor: default;
 }
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-segment"] {
@@ -55,7 +71,9 @@
   outline: none;
   caret-color: transparent;
 }
-.react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid] [data-slot="date-field-segment"] {
+/* Invalid, the whole value is red, separators included. */
+.react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid] [data-slot="date-field-segment"],
+.react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid] [data-slot="date-field-literal"] {
   color: var(--destructive);
 }
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-invalid] [data-slot="date-field-segment"]:focus {
@@ -64,7 +82,7 @@
 }
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-segment"],
 .react-aria-css-datefield.react-aria-css-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-literal"] {
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--foreground) 37%, transparent);
   cursor: default;
 }
 

@@ -1,7 +1,8 @@
 // The colour wheel's input: a pointer pressed on the ring (or the thumb)
 // sets the hue from its angle around the centre and keeps setting it while
-// it drags; the arrow keys step it by 1 and Page Up / Page Down by 15,
-// wrapping around. Each change moves the thumb, refills it, updates the
+// it drags; the arrow keys step it by 1, and Page Up / Page Down (or Shift
+// with an arrow) move it to the next multiple of 15, wrapping around as the
+// original does. Each change moves the thumb, refills it, updates the
 // hidden range input and dispatches community--react-aria-css-colorwheel:change
 // with { hue, color }.
 //
@@ -10,7 +11,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 const INNER = 74 / 100
-const STEPS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 15, PageDown: -15 }
+const ARROWS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }
+const PAGES = { PageUp: 1, PageDown: -1 }
+const STEP = 1
+const PAGE_STEP = 15
+
+const mod = (n, m) => ((n % m) + m) % m
+const roundToStep = (value, size) => Math.round(value / size) * size
+// The whole number under v, or v less one when v is whole.
+const roundDown = (v) => (Math.floor(v) === v ? v - 1 : Math.floor(v))
 
 export default class extends Controller {
   static targets = ["thumb", "input"]
@@ -54,14 +63,28 @@ export default class extends Controller {
   }
 
   step(event) {
-    const delta = STEPS[event.key]
-    if (!delta || this.#disabled()) return
+    const direction = PAGES[event.key] ?? ARROWS[event.key]
+    if (!direction || this.#disabled()) return
     event.preventDefault()
-    this.#set(this.hue + delta)
+    const size = event.key in PAGES || event.shiftKey ? PAGE_STEP : STEP
+    this.#set(direction > 0 ? this.#increment(size) : this.#decrement(size))
   }
 
   entered() {
     this.#set(Number(this.inputTarget.value))
+  }
+
+  // As the original steps the hue: a step that reaches 360 comes back to 0,
+  // one down from 0 goes to the last multiple of the step under 360, and
+  // every step lands on a multiple of its size (32 and Page Up gives 45).
+  #increment(size) {
+    const next = this.hue + size
+    return roundToStep(mod(next >= 360 ? 0 : next, 360), size)
+  }
+
+  #decrement(size) {
+    if (this.hue === 0) return roundDown(360 / size) * size
+    return roundToStep(mod(this.hue - size, 360), size)
   }
 
   #polar(event) {

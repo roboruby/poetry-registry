@@ -2,7 +2,7 @@
 
 require "net/http"
 require "json"
-require "cgi"
+require "cgi/escape"
 
 module Community
   module MagicuiClientTweetCard
@@ -12,8 +12,8 @@ module Community
     # magicui-tweet-card component: the author's picture, name, badge and
     # handle, the linked text, and the photos, video or link-card image.
     # When the fetch fails (a timeout, a deleted or private tweet, a bad
-    # id) it shows the tweet card's "Tweet not found", or the block when
-    # the host passes one.
+    # id) it shows "Tweet not found" in a bordered box as wide as its
+    # column, as the original does, or the block when the host passes one.
     #
     # Adapted from Magic UI's client-tweet-card (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui.
@@ -28,7 +28,7 @@ module Community
 
       AGENT_RULES = [
         "Pass id: (the tweet's numeric id); the server fetches the tweet at render time and caches it in Rails.cache for an hour.",
-        "On any failure it renders the tweet card's Tweet not found, or the block when one is given.",
+        "On any failure it renders Tweet not found in a box as wide as its column, or the block when one is given.",
         "api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under \"data\"."
       ].freeze
 
@@ -42,18 +42,27 @@ module Community
       option :expires_in, ActiveModel::Type::Value.new, default: 1.hour, doc: "How long a fetched tweet stays in Rails.cache."
       option :logo, :string, doc: "The mark in the corner, passed to the tweet card: \"twitter\" (the bird, its default) or \"x\"."
 
-      part "magicui-client-tweet-card", "The tweet card's root (its parts keep the magicui-tweet-card names)"
+      part "magicui-client-tweet-card", "The tweet card's root (its parts keep the magicui-tweet-card names), or the Tweet not found box"
+      part "magicui-client-tweet-card-not-found", "The Tweet not found heading"
 
       # The tweet card with the fetched tweet's fields, or the fallback.
       # @api private
       def call
         fields = tweet_fields
         return content if fields.nil? && content?
+        return not_found if fields.nil?
 
-        render Community::MagicuiTweetCard::Component.new(**fields.to_h, **{ logo: logo.presence }.compact, **card_attributes)
+        render Community::MagicuiTweetCard::Component.new(**fields, **{ logo: logo.presence }.compact, **card_attributes)
       end
 
       private
+
+      # The original's Tweet not found: a bordered box as wide as its column
+      # (size-full), not the tweet card's 512 px card.
+      def not_found
+        heading = element_tag(:h3, "Tweet not found", **element_attributes(:not_found))
+        element_tag(:div, heading, **root_attributes)
+      end
 
       def card_attributes
         Poetry::Core::HTML::Attributes.merged(html_attributes.except(:class), { data: { slot: root_slot } })

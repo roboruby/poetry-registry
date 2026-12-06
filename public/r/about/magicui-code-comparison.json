@@ -12,7 +12,7 @@
   ],
   "meta": {
     "community": true,
-    "version": "57a643e09c4f",
+    "version": "ba6c8f746e3d",
     "javascript": "none",
     "source": {
       "registry": "@magicui",
@@ -26,7 +26,7 @@
     "screenshot": {
       "path": "screenshots/magicui-code-comparison.webp",
       "width": 1344,
-      "height": 1826
+      "height": 1574
     },
     "demo": "<%\n  before_code = <<~'CODE'\n    import { NextRequest } from 'next/server';\n\n    export const middleware = async (req: NextRequest) => {\n      let user = undefined;\n      let team = undefined;\n      const token = req.headers.get('token');\n\n      if(req.nextUrl.pathname.startsWith('/auth')) {\n        user = await getUserByToken(token);\n\n        if(!user) {\n          return NextResponse.redirect('/login');\n        }\n      }\n\n      if(req.nextUrl.pathname.startsWith('/team')) {\n        user = await getUserByToken(token);\n\n        if(!user) {\n          return NextResponse.redirect('/login');\n        }\n\n        const slug = req.nextUrl.query.slug;\n        team = await getTeamBySlug(slug); // [!code highlight]\n\n        if(!team) { // [!code highlight]\n          return NextResponse.redirect('/'); // [!code highlight]\n        } // [!code highlight]\n      } // [!code highlight]\n\n      return NextResponse.next(); // [!code highlight]\n    }\n\n    export const config = {\n      matcher: ['/((?!_next/|_static|_vercel|[\\\\w-]+\\\\.\\\\w+).*)'], // [!code highlight]\n    };\n  CODE\n  after_code = <<~'CODE'\n    import { createMiddleware, type MiddlewareFunctionProps } from '@app/(auth)/auth/_middleware';\n    import { auth } from '@app/(auth)/auth/_middleware'; // [!code --]\n    import { auth } from '@app/(auth)/auth/_middleware'; // [!code ++]\n    import { team } from '@app/(team)/team/_middleware';\n\n    const middlewares = {\n      '/auth{/:path?}': auth,\n      '/team{/:slug?}': [ auth, team ],\n    };\n\n    export const middleware = createMiddleware(middlewares); // [!code focus]\n\n    export const config = {\n      matcher: ['/((?!_next/|_static|_vercel|[\\\\w-]+\\\\.\\\\w+).*)'],\n    };\n  CODE\n%>\n<div class=\"w-full min-w-0\">\n  <%= magicui_code_comparison(before_code: before_code, after_code: after_code, language: \"typescript\",\n                              filename: \"middleware.ts\", highlight_color: \"rgba(101, 117, 133, 0.16)\") %>\n</div>",
     "component": {

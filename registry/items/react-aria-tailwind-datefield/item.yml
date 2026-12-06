@@ -10,7 +10,7 @@ docs: >-
   poetry_date_field, or to the form_with that holds f.date_field (alongside
   react-aria-tailwind-field, which styles the label, description and error).
   The segment group (and the native date input shown before the segments are
-  built) becomes a 36px rounded-lg bordered surface with 12px side padding,
+  built) fills the field's width as a 36px rounded-lg bordered surface with 12px side padding,
   darker on hover and focus-within, destructive when invalid and pale when
   disabled (disabled wins over invalid), with a 2px ring outline on keyboard
   focus. The focused segment takes a solid ring-coloured highlight, unfilled
@@ -49,7 +49,12 @@ css: |
     transition: border-color 150ms, outline-width 150ms;
     -webkit-tap-highlight-color: transparent;
   }
+  /* The row fills its field's column (the original's input is a stretched
+     flex item of the column-flex field), with proportional digits as the
+     original's (Poetry's group sets tabular ones). */
   .react-aria-tailwind-datefield [data-slot="date-field-group"] {
+    width: auto;
+    font-variant-numeric: normal;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -79,8 +84,13 @@ css: |
     opacity: 1;
     cursor: default;
   }
+  /* Disabled text is the original's neutral-200 (rgb 229 on white), and
+     its dark neutral-600 (about rgb 82) in the dark scheme. */
   .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:disabled {
-    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    color: color-mix(in oklab, var(--foreground) 11%, transparent);
+  }
+  .dark .react-aria-tailwind-datefield [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"]:disabled {
+    color: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
 
   /* Segments and literals (controller-built). */
@@ -90,7 +100,7 @@ css: |
     border-radius: 2px;
     text-align: end;
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: normal;
     color: var(--foreground);
     outline: 0;
     caret-color: transparent;
@@ -109,8 +119,12 @@ css: |
   }
   .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-segment"],
   .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-literal"] {
-    color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    color: color-mix(in oklab, var(--foreground) 11%, transparent);
     cursor: default;
+  }
+  .dark .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-segment"],
+  .dark .react-aria-tailwind-datefield [data-slot="date-field-group"][data-disabled] [data-slot="date-field-literal"] {
+    color: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
   @media (forced-colors: active) {
     .react-aria-tailwind-datefield [data-slot="date-field-group"],

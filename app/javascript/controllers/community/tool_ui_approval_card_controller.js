@@ -32,6 +32,8 @@ export default class extends Controller {
     this.approvedTarget.hidden = !approved
     this.deniedTarget.hidden = approved
     this.labelTarget.textContent = approved ? "Approved" : "Denied"
+    // The receipt is a status named by its label, as the original's is.
+    this.receiptTarget.setAttribute("aria-label", this.labelTarget.textContent)
     this.dispatch(approved ? "confirm" : "cancel")
   }
 }

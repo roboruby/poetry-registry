@@ -74,7 +74,7 @@ module Community
                      "data-size" => { condition: "always", values: SIZES.map(&:to_s) },
                      "data-empty" => "the grid has no items" }
       part "react-aria-css-gridlist-section", "A role=rowgroup of cards under a header"
-      part "react-aria-css-gridlist-header", "A section's sticky header"
+      part "react-aria-css-gridlist-header", "A section's sticky header: a row holding the rowheader that names the section"
       part "react-aria-css-gridlist-item", "One card (role=row)",
            states: { "data-selected" => "the card is selected (controller-written with aria-selected)",
                      "data-disabled" => "the card cannot be focused or selected",
@@ -131,14 +131,30 @@ module Community
         end
       end
 
-      def header_id(index) = "#{@base_id ||= poetry_instance_id("react-aria-css-gridlist")}-section-#{index}"
+      def base_id = @base_id ||= poetry_instance_id("react-aria-css-gridlist")
 
-      def item_attributes(item)
+      def header_id(index) = "#{base_id}-section-#{index}"
+
+      # A card with a title and a description is named by both, as the
+      # original's row is: its aria-label (the title) and the description,
+      # through aria-labelledby. Rows are numbered in the order they render.
+      def row_id(item)
+        return unless item[:title].present? && item[:description].present?
+
+        @row_index = (@row_index || -1) + 1
+        "#{base_id}-row-#{@row_index}"
+      end
+
+      def item_attributes(item, id)
         value = item[:value].to_s
         attrs = { "role" => "row", "data-slot" => "react-aria-css-gridlist-item", "class" => css(:item),
                   "data-value" => value, "data-text-value" => item[:text_value] || item[:title],
                   "data-poetry-collection-item" => "" }
         attrs["aria-label"] = item[:title] if item[:title].present?
+        if id
+          attrs["id"] = id
+          attrs["aria-labelledby"] = "#{id} #{id}-description"
+        end
         attrs["aria-selected"] = selected?(item).to_s unless selection_mode == :none
         attrs["data-selected"] = "" if selected?(item)
         if item[:disabled]
@@ -153,6 +169,7 @@ module Community
       # One card: the checkbox (multiple mode), the image, the title and
       # the description, inside the row's one gridcell.
       def item_tag(item)
+        id = row_id(item)
         parts = []
         if selection_mode == :multiple
           box = Poetry::Ui::Checkbox::Component.new(checked: selected?(item), disabled: item[:disabled] || false,
@@ -166,16 +183,17 @@ module Community
         end
         parts << tag.span(item[:title], data: { slot: "react-aria-css-gridlist-title" }, class: css(:title)) if item[:title].present?
         if item[:description].present?
-          parts << tag.span(item[:description], data: { slot: "react-aria-css-gridlist-description" }, class: css(:description))
+          parts << tag.span(item[:description], id: id && "#{id}-description",
+                                                data: { slot: "react-aria-css-gridlist-description" }, class: css(:description))
         end
         cell = tag.div(safe_join(parts), role: "gridcell", data: { slot: "react-aria-css-gridlist-cell" }, class: css(:cell))
-        tag.div(cell, **item_attributes(item))
+        tag.div(cell, **item_attributes(item, id))
       end
 
       def field_name = selection_mode == :multiple ? "#{name}[]" : name
 
       private :entries, :section?, :section_items, :flat_items, :selected_values, :selected?, :tab_stop,
-              :header_id, :item_attributes, :item_tag, :field_name
+              :base_id, :header_id, :row_id, :item_attributes, :item_tag, :field_name
     end
   end
 end

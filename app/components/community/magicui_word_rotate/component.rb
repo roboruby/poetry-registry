@@ -7,9 +7,11 @@ module Community
     # first shows before any script runs and the line never reflows.
     #
     # Adapted from magicui/word-rotate (MIT, Copyright (c) Magic UI),
-    # https://github.com/magicuidesign/magicui. The original swaps one h1
-    # through motion's AnimatePresence; this composes poetry-motion's word
-    # rotate, which slides the words with CSS.
+    # https://github.com/magicuidesign/magicui. The original swaps its h1
+    # word by word, the old one leaving before the new one comes in; this
+    # composes poetry-motion's word rotate, which moves the words with CSS,
+    # and the item's stylesheet gives the turn the original's drop: out 50
+    # px downward, then in from 50 px above, a quarter second each.
     #
     # @example
     #   <%= magicui_word_rotate(words: %w[Word Rotate], class: "text-4xl font-bold") %>

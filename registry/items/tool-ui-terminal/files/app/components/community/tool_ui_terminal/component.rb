@@ -100,7 +100,11 @@ module Community
         return if duration_ms.nil?
         return "#{duration_ms.round}ms" if duration_ms < 1000
 
-        format("%.1fs", duration_ms / 1000.0)
+        # As the original's toFixed(1): the seconds' exact value, a tie
+        # rounding up (3450 is 3.5s, 2050 is 2.0s); Ruby's format rounds a
+        # tie to even and its round works on the shown digits.
+        tenths = ((duration_ms / 1000.0).to_r * 10).round(half: :up)
+        format("%.1fs", tenths / 10r)
       end
 
       def copy_label = t("community.tool_ui_terminal.copy", default: "Copy output")

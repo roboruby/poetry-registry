@@ -10,7 +10,8 @@ module Community
     # poetry-motion's canvas pattern, so it is sized to its box at the
     # device pixel ratio, refilled when the box changes size, paused off
     # screen and in hidden tabs, and one still frame under reduced motion.
-    # The dots take the text color.
+    # The dots take the text color. As in the original, the field shows
+    # twice quantity: dots (it makes the number twice over and keeps both).
     #
     # Adapted from Magic UI's particles (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui.
@@ -47,7 +48,7 @@ module Community
         end
       end
 
-      option :quantity, :integer, default: 100, doc: "How many dots."
+      option :quantity, :integer, default: 100, doc: "How many dots, drawn twice over as the original draws them (100 shows 200)."
       option :staticity, :float, default: 50, doc: "How little the dots follow the mouse; lower pulls them harder."
       option :ease, :float, default: 50, doc: "How slowly the dots catch up with the mouse; higher is slower."
       option :size, :float, default: 0.4, doc: "The smallest dot radius in pixels; each dot adds 0 or 1 to it."

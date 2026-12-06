@@ -32,20 +32,21 @@
           <% end %>
         </div>
         <% items.each do |image| %>
-          <%= element_tag(:figure, **element_attributes(:slide, { "hidden" => true })) do %>
+          <%# A plain wrapper, not a figure: the original's lightbox holds the image and its caption in divs. %>
+          <%= element_tag(:div, **element_attributes(:slide, { "hidden" => true })) do %>
             <div class="<%= css(:slide_frame) %>">
               <%= element_tag(:img, **element_attributes(:slide_image, { "src" => image.src, "alt" => image.alt, "width" => image.width.to_i,
                                                                           "height" => image.height.to_i, "decoding" => "async" })) %>
             </div>
             <% if image.title.present? || image.caption.present? || image.source_label.present? %>
-              <figcaption class="<%= css(:meta) %>">
+              <div class="<%= css(:meta) %>" data-slot="tool-ui-image-gallery-caption">
                 <% if image.title.present? %><h3 class="<%= css(:meta_title) %>"><%= image.title %></h3><% end %>
                 <% if image.caption.present? || image.source_label.present? %>
                   <p class="<%= css(:meta_line) %>">
                     <%= image.caption %><% if image.caption.present? && image.source_label.present? %> · <% end %><% if image.source_label.present? %><% if image.source_url %><%= link_to image.source_label, image.source_url, target: "_blank", rel: "noopener noreferrer", class: css(:source_link) %><% else %><%= image.source_label %><% end %><% end %>
                   </p>
                 <% end %>
-              </figcaption>
+              </div>
             <% end %>
           <% end %>
         <% end %>

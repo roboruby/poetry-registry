@@ -13,9 +13,18 @@ docs: >-
   of each row (and poetry_checkbox_group_all in the header) inside a
   poetry_checkbox_group, with react-aria-tailwind-checkbox on the same
   wrapper. A row with a checked box is selected at once in the browser. A
-  disabled row carries data-disabled and a disabled checkbox.
-  poetry_data_table's sort links are styled too: the arrow shows on the sorted
-  column and flips when descending. Markup and options stay Poetry's.
+  disabled row carries data-disabled and a disabled checkbox. For the
+  original's row press, where a click anywhere on a row toggles its
+  selection, put data-controller="community--react-aria-tailwind-table" on
+  the same wrapper or any element around the table (the controller at
+  app/javascript/controllers/community/react_aria_tailwind_table_controller.js
+  clicks the row's checkbox; poetry:add adds it to
+  config/controllers_manifest.json); without it only the checkbox selects.
+  The columns share the width equally beside a 36px selection column, each
+  header ending in the original's resizer bar (drawn only: the columns do
+  not resize). poetry_data_table's sort links are styled too: the arrow shows
+  on the sorted column, down when descending. Markup and options stay
+  Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Table (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_table and
@@ -47,8 +56,11 @@ css: |
     background: var(--background);
     color: var(--foreground);
   }
+  /* The original's resizable container sizes the columns itself: the
+     selection column 36px, the others sharing the rest equally. */
   .react-aria-tailwind-table [data-slot="table"] {
     width: 100%;
+    table-layout: fixed;
     border: 0;
     border-collapse: separate;
     border-spacing: 0;
@@ -83,6 +95,28 @@ css: |
     background: color-mix(in oklab, var(--muted) 60%, transparent);
     border-bottom: 1px solid var(--border);
   }
+  /* A column header holds no padding of its own in the original: its name
+     sits in a 20px row beside the 28px resizer, so the header is as deep as
+     the selection column's (34px). */
+  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([data-slot="checkbox"], input[type="checkbox"])) {
+    position: relative;
+    padding-block: var(--spacing);
+  }
+  /* The column resizer's bar at each column's end: 1px by 20px, centred in
+     the header (neutral-400, neutral-500 in dark: the ring token). Drawn
+     only; the columns do not resize. */
+  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([data-slot="checkbox"], input[type="checkbox"]))::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 1px;
+    height: calc(var(--spacing) * 5);
+    margin-block: auto;
+    background: var(--ring);
+    pointer-events: none;
+  }
   .react-aria-tailwind-table [data-slot="table-head"]:first-child {
     border-top-left-radius: var(--radius-lg);
   }
@@ -92,9 +126,23 @@ css: |
   .react-aria-tailwind-table [data-slot="table-head"]:has([role="checkbox"]),
   .react-aria-tailwind-table [data-slot="table-cell"]:has([role="checkbox"]),
   .react-aria-tailwind-table [data-slot="table-head"]:has([data-slot="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-cell"]:has([data-slot="checkbox"]) {
+  .react-aria-tailwind-table [data-slot="table-cell"]:has([data-slot="checkbox"]),
+  .react-aria-tailwind-table [data-slot="table-head"]:has(input[type="checkbox"]),
+  .react-aria-tailwind-table [data-slot="table-cell"]:has(input[type="checkbox"]) {
     width: 36px;
     padding: calc(var(--spacing) * 2);
+  }
+  /* A selection box sits in its cell as a block, as the original's flex
+     checkbox does, so it adds no line box below its baseline; a data
+     table's native boxes take the original's 18px, with no margin. */
+  .react-aria-tailwind-table [data-slot="table-row"] [data-slot="checkbox"] {
+    display: block;
+  }
+  .react-aria-tailwind-table [data-slot="table-row"] input[type="checkbox"] {
+    display: block;
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    margin: 0;
   }
   .react-aria-tailwind-table [data-slot="table-row"] {
     border: 0;
@@ -196,9 +244,8 @@ css: |
   .react-aria-tailwind-table [data-slot="table-head"]:not([aria-sort]) [data-slot="data-table-sort"] svg {
     visibility: hidden;
   }
-  .react-aria-tailwind-table [data-slot="table-head"][aria-sort="descending"] [data-slot="data-table-sort"] svg {
-    transform: rotate(180deg);
-  }
+  /* Descending, Poetry already draws a down arrow, the original's turned
+     up arrow; turning it again would point it up. */
   .react-aria-tailwind-table [data-slot="table-head"] :focus-visible,
   .react-aria-tailwind-table [data-slot="table-row"] :focus-visible,
   .react-aria-tailwind-table [data-slot="table-container"]:focus-visible {

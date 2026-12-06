@@ -50,9 +50,12 @@ module Community
         super("type" => type, "disabled" => (disabled || nil), "style" => vars)
       end
 
-      # The ring layer's classes for the chosen variant.
+      # The ring layer's classes: the layer that fills the button (absolute,
+      # inset, the button's corners and background) and the chosen variant's
+      # keyframe. A "class" given to element_attributes replaces the part's
+      # own, so both go in together.
       # @api private
-      def ring_class = css(:"ring_#{variant}")
+      def ring_class = class_names(css(:ring), css(:"ring_#{variant}"))
 
       private :ring_class
     end

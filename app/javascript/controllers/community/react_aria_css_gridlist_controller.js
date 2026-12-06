@@ -5,12 +5,16 @@
 // focused card on Space, Enter or a click, clears on Escape, selects all
 // on Ctrl or Cmd+A in multiple mode, and jumps to a matching title as the
 // visitor types. Each change is shown at once (the card and its checkbox),
-// written to the hidden fields when the grid has a name, and dispatched as
-// community--react-aria-css-gridlist:change with detail { value, selected, values }.
+// written to the hidden fields when the grid has a name, dispatched as
+// community--react-aria-css-gridlist:change with detail { value, selected, values },
+// and announced as the original announces it (screen readers do not read
+// a grid row's aria-selected): the one card added or removed by name, and
+// in multiple mode the count, except when the first card is selected.
 //
 // Adapted from React Aria's css-gridlist (Apache-2.0, Copyright Adobe),
 // https://github.com/adobe/react-spectrum.
 import { Controller } from "@hotwired/stimulus"
+import { announce } from "@poetry/controllers/helpers/announce"
 import { createTypeahead } from "@poetry/controllers/helpers/typeahead"
 
 const ITEM = '[data-slot="react-aria-css-gridlist-item"]'
@@ -18,6 +22,8 @@ const ITEM = '[data-slot="react-aria-css-gridlist-item"]'
 export default class extends Controller {
   static values = { selectionMode: { type: String, default: "none" }, layout: { type: String, default: "grid" }, name: String }
   static events = ["change"]
+
+  #wasAll = false
 
   connect() {
     this.typeahead = createTypeahead()
@@ -106,21 +112,54 @@ export default class extends Controller {
     const mode = this.selectionModeValue
     if (mode === "none" || item.hasAttribute("data-disabled")) return
 
+    const before = this.selectedItems()
     const on = !item.hasAttribute("data-selected")
     if (mode === "single") for (const other of this.items()) if (other !== item) this.mark(other, false)
     this.mark(item, on)
-    this.changed(item.dataset.value, on)
+    this.changed(item.dataset.value, on, before)
   }
 
   selectAll(on) {
+    const before = this.selectedItems()
     for (const item of this.enabledItems()) this.mark(item, on)
-    this.changed(null, on)
+    this.changed(null, on, before, on)
   }
 
-  changed(value, on) {
+  changed(value, on, before, all = false) {
     this.syncFields()
-    const values = this.selectedItems().map((i) => i.dataset.value)
+    const after = this.selectedItems()
+    this.announceChange(before, after, all)
+    const values = after.map((i) => i.dataset.value)
     this.dispatch("change", { detail: { value, selected: on, values } })
+  }
+
+  // The original's words: "Mountain lake selected.", "Mountain lake not
+  // selected.", then in multiple mode "3 items selected." (or "All items
+  // selected.", "No items selected.") unless one card was added to none.
+  // Select-all, and the change after it, name no single card.
+  announceChange(before, after, all) {
+    const messages = []
+    if (!all && !this.#wasAll) {
+      const added = after.filter((item) => !before.includes(item))
+      const removed = before.filter((item) => !after.includes(item))
+      if (added.length === 1 && removed.length === 0) messages.push(`${this.textOf(added[0])} selected.`)
+      else if (removed.length === 1 && added.length === 0) messages.push(`${this.textOf(removed[0])} not selected.`)
+    }
+    const counted = messages.length === 0 || all || this.#wasAll || after.length > 1 || before.length > 1
+    if (this.selectionModeValue === "multiple" && counted) {
+      messages.push(all ? "All items selected." : this.countText(after.length))
+    }
+    this.#wasAll = all
+    if (messages.length > 0) announce(messages.join(" "), "assertive")
+  }
+
+  textOf(item) {
+    return item.dataset.textValue || item.textContent.trim()
+  }
+
+  countText(count) {
+    if (count === 0) return "No items selected."
+    return count === 1 ? "1 item selected." : `${count} items selected.`
   }
 
   // The card and its checkbox together: aria-selected and data-selected on

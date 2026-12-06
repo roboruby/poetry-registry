@@ -4,7 +4,7 @@ module Community
   module MagicuiHighlighter
     # Style dictionary for the highlighter: an inline-block that isolates
     # its stacking, the stretched SVG over the text (or behind it for a
-    # highlight), and each pass drawing in with a dash animation timed by
+    # highlight), and each stroke drawing in with a dash animation timed by
     # its custom properties, still under reduced motion and hidden while
     # the in_view controller holds it. Each class stays one literal, so
     # Tailwind's scan finds it whole.

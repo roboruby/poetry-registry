@@ -42,11 +42,18 @@ module Community
 
       validates :logo, inclusion: { in: LOGOS }
 
-      part "magicui-tweet-card", "The bordered card"
+      part "magicui-tweet-card", "The bordered card",
+           states: { "data-not-found" => "there is no tweet: the plain not-found box" }
       part "magicui-tweet-card-header", "Avatar, name, handle and the logo that links to the tweet"
       part "magicui-tweet-card-body", "The tweet's text"
       part "magicui-tweet-card-media", "Photos, video or the link card image"
       part "magicui-tweet-card-not-found", "Shown when there is no tweet"
+
+      # The root; with no tweet it is marked data-not-found, which turns the
+      # card into the original's plain not-found box (see the style).
+      def root_attributes
+        found? ? super : super("data-not-found" => "true")
+      end
 
       private
 

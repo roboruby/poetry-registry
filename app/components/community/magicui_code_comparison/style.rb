@@ -17,7 +17,7 @@ module Community
       element :filename, "min-w-0 truncate"
       element :side_label, "ml-auto hidden md:block"
       element :code_block, "rounded-none border-0 bg-background"
-      element :code_content, "px-0 py-2"
+      element :code_content, "px-0 py-2 leading-4"
       element :badge, "absolute top-1/2 left-1/2 hidden size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center " \
                       "rounded-md border border-primary/20 bg-accent text-xs text-foreground md:flex"
     end

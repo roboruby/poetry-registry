@@ -7,7 +7,10 @@
 // pattern: sized to its box at the pixel ratio, paused off screen and in
 // hidden tabs, and one still frame under reduced motion, drawn at the dots'
 // full opacity. The dots are drawn in the canvas's text color, and a new
-// field is made whenever the box changes size.
+// field is made whenever the box changes size. The field holds twice
+// quantity dots: the original makes quantity when it sizes its canvas and
+// quantity more when it first draws, and keeps both, so its page shows
+// double what the value asks for.
 //
 // Adapted from Magic UI's particles (MIT, Copyright (c) Magic UI),
 // https://github.com/magicuidesign/magicui.
@@ -50,7 +53,7 @@ export default class extends Controller {
     useCanvas(this, canvas, (context, { width, height, delta }) => {
       const still = prefersReducedMotion()
       if (!field || field.width !== width || field.height !== height) {
-        field = { width, height, dots: Array.from({ length: this.quantityValue }, () => this.#dot(width, height, still)) }
+        field = { width, height, dots: Array.from({ length: this.quantityValue * 2 }, () => this.#dot(width, height, still)) }
       }
 
       const frames = still ? 0 : Math.min((delta || 0) / FRAME, 4)

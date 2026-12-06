@@ -12,8 +12,10 @@
     &[data-invalid] {
       border-color: var(--destructive);
     }
+    /* --text-color-disabled (gray-600, about rgb 165 on white): the
+       foreground at 37% over the field. */
     &[data-disabled] {
-      color: var(--muted-foreground);
+      color: color-mix(in oklab, var(--foreground) 37%, transparent);
       border-color: color-mix(in oklab, var(--input) 60%, transparent);
       box-shadow: none;
       cursor: default;
@@ -56,7 +58,20 @@
   }
   [data-slot="popover-trigger"][data-slot="popover-trigger"] {
     color: var(--foreground);
+    box-shadow: none;
   }
+  /* The FieldButton disabled: no fill, the disabled text colour, undimmed. */
+  [data-slot="popover-trigger"][data-slot="popover-trigger"]:disabled {
+    background: none;
+    color: color-mix(in oklab, var(--foreground) 37%, transparent);
+    opacity: 1;
+  }
+}
+/* The original's .field-description sets no colour: it inherits the text
+   colour. Kept at one attribute's weight so a restyle over the picker
+   (react-aria-tailwind-field's muted description) still wins. */
+:where([data-slot="react-aria-css-daterangepicker"]) [data-slot="field-description"] {
+  color: inherit;
 }
 .dark [data-slot="react-aria-css-daterangepicker"] [data-slot="react-aria-css-daterangepicker-group"]:not([data-disabled]) {
   box-shadow: inset 0 1px 6px rgb(0 0 0);

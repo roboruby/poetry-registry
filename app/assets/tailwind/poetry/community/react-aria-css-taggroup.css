@@ -15,6 +15,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--foreground);
+  line-height: normal;
   margin-bottom: calc(var(--spacing) * 2);
   cursor: default;
 }
@@ -23,10 +24,15 @@
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
 }
+/* The tag is the original's light button: a near-white face, the border, a
+   darker bottom line, a white top highlight and a 4px shade at the foot
+   (gray-100, gray-300, gray-400, gray-200 as foreground mixes). */
 .react-aria-css-taggroup [data-slot="tag-group-tag"] {
-  --rac-bg: var(--secondary);
+  --rac-bg: color-mix(in oklab, var(--foreground) 2%, var(--background));
   --rac-text: var(--secondary-foreground);
   --rac-edge: var(--border);
+  --rac-shadow: color-mix(in oklab, var(--foreground) 17%, var(--background));
+  --rac-gradient: color-mix(in oklab, var(--foreground) 6%, var(--background));
   --rac-shine: color-mix(in oklab, var(--background) 80%, transparent);
   display: flex;
   align-items: center;
@@ -46,9 +52,10 @@
   background: var(--rac-bg);
   color: var(--rac-text);
   box-shadow:
-    inset 0 -1px 0 var(--rac-edge),
+    inset 0 -1px 0 var(--rac-shadow),
     inset 0 0 0 1px var(--rac-edge),
-    inset 0 2px 0 var(--rac-shine);
+    inset 0 2px 0 var(--rac-shine),
+    inset 0 -4px 4px -2px var(--rac-gradient);
   outline: none;
   transition-property: scale, background, border-color, box-shadow;
   transition-duration: 200ms;
@@ -65,15 +72,40 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"] {
+.dark .react-aria-css-taggroup [data-slot="tag-group-tag"] {
+  --rac-bg: color-mix(in oklab, var(--foreground) 18%, var(--background));
+  --rac-edge: color-mix(in oklab, var(--foreground) 31%, var(--background));
+  --rac-shadow: color-mix(in oklab, var(--foreground) 25%, var(--background));
+  --rac-gradient: color-mix(in oklab, var(--foreground) 25%, var(--background));
+  --rac-shine: color-mix(in oklab, var(--foreground) 15%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--rac-shine),
+    inset 0 -1px 0 var(--rac-shadow),
+    inset 0 0 0 1px var(--rac-edge),
+    inset 0 4px 4px -2px var(--rac-gradient);
+}
+.react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"],
+.dark .react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"] {
   --rac-bg: var(--primary);
   --rac-text: var(--primary-foreground);
   --rac-edge: var(--primary);
+  --rac-shadow: var(--primary);
+  --rac-gradient: var(--primary);
+  --rac-shine: color-mix(in oklab, var(--primary-foreground) 20%, transparent);
 }
+.dark .react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"] {
+  --rac-shine: transparent;
+}
+/* Disabled: the original's pale grey face (gray-300) with no edge and text
+   at gray-600. */
 .react-aria-css-taggroup [data-slot="tag-group-tag"][data-disabled] {
   opacity: 1;
-  background: var(--muted);
-  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--foreground) 10%, var(--background));
+  color: color-mix(in oklab, var(--foreground) 28%, transparent);
+  box-shadow: none;
+}
+.dark .react-aria-css-taggroup [data-slot="tag-group-tag"][data-disabled] {
+  background: color-mix(in oklab, var(--foreground) 31%, var(--background));
   box-shadow: none;
 }
 .react-aria-css-taggroup [data-slot="tag-group-remove"] {
@@ -90,7 +122,7 @@
   border-radius: 100%;
   opacity: 1;
   background: none;
-  color: inherit;
+  color: var(--muted-foreground);
   outline: none;
   transition-property: background, color, scale;
   transition-duration: 200ms;
@@ -100,8 +132,21 @@
   width: calc(100% - 2px);
   height: calc(100% - 2px);
 }
-.react-aria-css-taggroup [data-slot="tag-group-remove"]:hover {
-  background: color-mix(in oklab, var(--rac-text) 18%, transparent);
+.dark .react-aria-css-taggroup [data-slot="tag-group-remove"] {
+  color: color-mix(in oklab, var(--foreground) 62%, var(--background));
+}
+.react-aria-css-taggroup [data-slot="tag-group-remove"]:is(:hover, :active) {
+  background: color-mix(in oklab, var(--foreground) 10%, var(--background));
+  color: var(--rac-text);
+}
+.dark .react-aria-css-taggroup [data-slot="tag-group-remove"]:is(:hover, :active) {
+  background: color-mix(in oklab, var(--foreground) 31%, var(--background));
+}
+.react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"] [data-slot="tag-group-remove"] {
+  color: inherit;
+}
+.react-aria-css-taggroup [data-slot="tag-group-tag"][data-selected="true"] [data-slot="tag-group-remove"]:hover {
+  background: color-mix(in oklab, var(--primary-foreground) 20%, transparent);
 }
 .react-aria-css-taggroup [data-slot="tag-group-remove"]:active {
   scale: 0.9;

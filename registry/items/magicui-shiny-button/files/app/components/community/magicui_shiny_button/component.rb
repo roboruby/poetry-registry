@@ -3,17 +3,20 @@
 module Community
   module MagicuiShinyButton
     # A bordered, uppercase button that a slow band of light sweeps across
-    # every few seconds: the label fades through a gap in its mask and the
-    # outline brightens as the band passes. In dark mode the face carries a
-    # faint primary glow from the top edge. It pops in once on load and
-    # sinks a little while pressed. All of it is CSS: a registered custom
-    # property drives both masks, so no script runs, and under reduced
-    # motion the button rests with its label fully shown.
+    # every few seconds: the label fades through a gap in its mask as the
+    # band passes. It pops in once on load and sinks a little while
+    # pressed. All of it is CSS: a registered custom property drives the
+    # mask, so no script runs, and under reduced motion the button rests
+    # with its label fully shown.
     #
     # Adapted from Magic UI's shiny-button (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui. The original springs a
-    # motion value in React; here the spring is a keyframe with an
-    # ease-out curve and the one-second rest the original repeats with.
+    # value in script; here the spring is a keyframe whose easing is
+    # the same spring (a linear() curve over the 3.3 s the original's runs)
+    # and the one-second rest the original repeats with. The original's
+    # code also asks for a band on its outline and a glow in dark mode,
+    # but writes both in a form the browser drops, so its page draws
+    # neither; this draws what that page shows.
     #
     # @example A call to action
     #   <%= magicui_shiny_button { "Get started" } %>
@@ -26,7 +29,7 @@ module Community
 
       AGENT_RULES = [
         "The visible text is the content block; it renders uppercase.",
-        "A form submit passes type: :submit. Colours follow the theme's primary and foreground tokens."
+        "A form submit passes type: :submit. The label takes the theme's foreground token; the border is the theme's."
       ].freeze
 
       option :type, :symbol, default: :button, doc: "The native button type."
@@ -36,7 +39,6 @@ module Community
 
       part "magicui-shiny-button", "The button; it runs the sweep and the pop-in"
       part "magicui-shiny-button-label", "The uppercase label, masked by the sweep"
-      part "magicui-shiny-button-outline", "The decorative one-pixel outline the sweep brightens"
 
       # The root: a <button> with its type.
       def root_attributes
