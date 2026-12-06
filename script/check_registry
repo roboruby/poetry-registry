@@ -110,6 +110,11 @@ items.each do |item|
     missing = SOURCE_FIELDS.reject { |field| origin[field].is_a?(String) && !origin[field].strip.empty? }
     fail.(name, "#{label} needs #{missing.join(", ")}") if missing.any?
     fail.(name, "#{label}: license #{origin["license"]} is not on the allowlist") unless LICENSES.include?(origin["license"])
+    # The holder's line, which poetry:add writes into an app's notices;
+    # never a phrase of the license's own text.
+    if origin["copyright"].is_a?(String) && !origin["copyright"].start_with?("Copyright ")
+      fail.(name, "#{label}: copyright is the license's \"Copyright ...\" line, not #{origin["copyright"][0, 40].inspect}")
+    end
     fail.(name, "#{label}: the repository is not a URL") unless origin["repository"].to_s.start_with?("https://")
     # The upstream version the port was made from, for script/upstream_drift.
     unless origin["sha256"].to_s.match?(/\A\h{64}\z/) || origin["sha256"] == "unknown"
