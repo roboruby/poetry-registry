@@ -10,7 +10,10 @@ docs: >-
   f.checkbox_group (alongside react-aria-css-form, which styles the label,
   description and error), or to a wrapper around a bare poetry_checkbox_group.
   Items stack in a column with a 12px gap; add data-orientation="horizontal"
-  to the same element for a row. Markup and options stay Poetry's.
+  to the same element for a row. An invalid group (the attribute has
+  errors, or poetry_checkbox_group(invalid: true)) marks each box with a
+  red edge, red once checked; a disabled box keeps the disabled look.
+  Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS CheckboxGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_checkbox_group
@@ -32,18 +35,24 @@ css: |
   }
   /* An invalid group keeps its options' labels in the text colour and marks
      each box instead, as the original's indicator does under data-invalid:
-     a red edge on a pale red face, a red fill once checked. A disabled box
-     keeps the disabled look, as in the original. */
+     a red edge on a pale red face, a red fill once checked. Poetry marks
+     every box of an invalid group aria-invalid (the form builder from the
+     attribute's errors, poetry_checkbox_group from invalid: true), and the
+     box rules key on that. A disabled box keeps the disabled look, as in
+     the original, where the theme would give it the invalid edge. */
   .react-aria-css-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox-group"] label[data-slot="label"] {
     color: var(--foreground);
   }
-  .react-aria-css-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox-group"] [role="checkbox"]:not(:disabled) {
+  .react-aria-css-checkboxgroup [data-slot="checkbox-group"] [data-slot="checkbox"][aria-invalid="true"]:not(:disabled) {
     border-color: var(--destructive);
     background: color-mix(in oklab, var(--destructive) 8%, var(--background));
   }
-  .react-aria-css-checkboxgroup [data-slot="field"][data-invalid="true"] [data-slot="checkbox-group"] [role="checkbox"][data-checked]:not(:disabled) {
+  .react-aria-css-checkboxgroup [data-slot="checkbox-group"] [data-slot="checkbox"][aria-invalid="true"][data-checked]:not(:disabled) {
     background: var(--destructive);
     color: var(--background);
+  }
+  .react-aria-css-checkboxgroup [data-slot="checkbox-group"] [data-slot="checkbox"][aria-invalid="true"]:disabled {
+    border-color: var(--input);
   }
 source:
   registry: "@react-aria"

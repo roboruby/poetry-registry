@@ -66,9 +66,7 @@
   background: var(--community-react-aria-css-table-sorted);
 }
 .react-aria-css-table [data-slot="table-head"]:has([role="checkbox"]),
-.react-aria-css-table [data-slot="table-cell"]:has([role="checkbox"]),
-.react-aria-css-table [data-slot="table-head"]:has(input[type="checkbox"]),
-.react-aria-css-table [data-slot="table-cell"]:has(input[type="checkbox"]) {
+.react-aria-css-table [data-slot="table-cell"]:has([role="checkbox"]) {
   width: 32px;
   padding-inline-end: calc(var(--spacing) * 2);
 }
@@ -87,38 +85,60 @@
 .react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:active {
   background: var(--community-react-aria-css-table-pressed);
 }
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked]), :has(input[type="checkbox"]:checked)) {
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked]), :has(input[type="checkbox"]:checked)):has(+ [data-selected], + * [data-slot="checkbox"][data-checked], + * input[type="checkbox"]:checked) {
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])):has(+ [data-selected], + * [data-slot="checkbox"][data-checked]) {
   --community-react-aria-css-table-cell-border: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
 }
-/* The selection checkbox inside a selected row inverts, as the original's does. */
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) [data-slot="checkbox"][data-checked] {
-  background: var(--primary-foreground);
-  border-color: var(--primary-foreground);
-  --checkmark-color: var(--primary);
-}
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) [data-slot="checkbox"] {
-  border-color: var(--primary-foreground);
-}
 /* A selection box sits in its cell as a block, as the original's flex
-   checkbox does, so it adds no line box below its baseline; a data
-   table's native boxes take the original indicator's 18px, with no
-   margin. The rows keep the original's height. */
-.react-aria-css-table [data-slot="table-row"] [data-slot="checkbox"] {
+   checkbox does, so it adds no line box below its baseline. The rows
+   keep the original's height. */
+.react-aria-css-table [data-slot="table-row"] [role="checkbox"] {
   display: block;
 }
-.react-aria-css-table [data-slot="table-row"] input[type="checkbox"] {
-  display: block;
+/* poetry_data_table's boxes are Poetry's Checkbox under slots of their
+   own (data-table-select-all, data-table-select-row), which the
+   checkbox restyle, keyed on the checkbox slot, does not reach: they
+   take the original's indicator here, as react-aria-css-checkbox draws
+   it. An 18px box with a 2px edge, the primary once checked, the check
+   drawn in. */
+.react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) {
   width: calc(var(--spacing) * 4.5);
   height: calc(var(--spacing) * 4.5);
-  margin: 0;
-  accent-color: var(--primary);
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--input);
+  box-shadow: none;
+  background: transparent;
+  color: var(--primary-foreground);
+  transition: all 200ms;
 }
-.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has(input[type="checkbox"]:checked)) input[type="checkbox"] {
-  accent-color: var(--primary-foreground);
+.react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]):is([data-checked], [data-indeterminate]) {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) svg {
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 3);
+  stroke-width: 3.5px;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 200ms;
+}
+.react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]):is([data-checked], [data-indeterminate]) svg {
+  stroke-dashoffset: 0;
+}
+/* The selection checkbox inside a selected row inverts, as the original's does. */
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) :is([data-slot="checkbox"], [data-slot="data-table-select-row"])[data-checked] {
+  background: var(--primary-foreground);
+  border-color: var(--primary-foreground);
+  color: var(--primary);
+  --checkmark-color: var(--primary);
+}
+.react-aria-css-table [data-slot="table-body"] [data-slot="table-row"]:is([data-selected], :has([data-slot="checkbox"][data-checked])) :is([data-slot="checkbox"], [data-slot="data-table-select-row"]) {
+  border-color: var(--primary-foreground);
 }
 .react-aria-css-table [data-slot="table-footer"] {
   border-top: 0;
@@ -207,7 +227,9 @@
   display: block;
 }
 @media (prefers-reduced-motion: reduce) {
-  .react-aria-css-table [data-slot="table-row"] {
+  .react-aria-css-table [data-slot="table-row"],
+  .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]),
+  .react-aria-css-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) svg {
     transition: none;
   }
 }

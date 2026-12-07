@@ -15,8 +15,10 @@ docs: >-
   wrapper. A row with a checked box is selected at once in the browser. A
   disabled row carries data-disabled and a disabled checkbox. For the
   original's row press, where a click anywhere on a row toggles its
-  selection, put data-controller="community--react-aria-tailwind-table" on
-  the same wrapper or any element around the table (the controller at
+  selection, pass select_on_row_click: true to poetry_data_table (beside
+  selectable:, whose boxes take the original's look). On poetry_table, put
+  data-controller="community--react-aria-tailwind-table" on the same wrapper
+  or any element around the table (the controller at
   app/javascript/controllers/community/react_aria_tailwind_table_controller.js
   clicks the row's checkbox; poetry:add adds it to
   config/controllers_manifest.json); without it only the checkbox selects.
@@ -98,14 +100,14 @@ css: |
   /* A column header holds no padding of its own in the original: its name
      sits in a 20px row beside the 28px resizer, so the header is as deep as
      the selection column's (34px). */
-  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([data-slot="checkbox"], input[type="checkbox"])) {
+  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([role="checkbox"])) {
     position: relative;
     padding-block: var(--spacing);
   }
   /* The column resizer's bar at each column's end: 1px by 20px, centred in
      the header (neutral-400, neutral-500 in dark: the ring token). Drawn
      only; the columns do not resize. */
-  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([data-slot="checkbox"], input[type="checkbox"]))::after {
+  .react-aria-tailwind-table [data-slot="table-head"]:not(:has([role="checkbox"]))::after {
     content: "";
     position: absolute;
     top: 0;
@@ -124,25 +126,46 @@ css: |
     border-top-right-radius: var(--radius-lg);
   }
   .react-aria-tailwind-table [data-slot="table-head"]:has([role="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-cell"]:has([role="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-head"]:has([data-slot="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-cell"]:has([data-slot="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-head"]:has(input[type="checkbox"]),
-  .react-aria-tailwind-table [data-slot="table-cell"]:has(input[type="checkbox"]) {
+  .react-aria-tailwind-table [data-slot="table-cell"]:has([role="checkbox"]) {
     width: 36px;
     padding: calc(var(--spacing) * 2);
   }
   /* A selection box sits in its cell as a block, as the original's flex
-     checkbox does, so it adds no line box below its baseline; a data
-     table's native boxes take the original's 18px, with no margin. */
-  .react-aria-tailwind-table [data-slot="table-row"] [data-slot="checkbox"] {
+     checkbox does, so it adds no line box below its baseline. */
+  .react-aria-tailwind-table [data-slot="table-row"] [role="checkbox"] {
     display: block;
   }
-  .react-aria-tailwind-table [data-slot="table-row"] input[type="checkbox"] {
-    display: block;
+  /* poetry_data_table's boxes are Poetry's Checkbox under slots of their
+     own (data-table-select-all, data-table-select-row), which the
+     checkbox restyle, keyed on the checkbox slot, does not reach: they
+     take the original's box here, as react-aria-tailwind-checkbox draws
+     it. An 18px box with a 1px edge, filled in the foreground once
+     checked, the check in the background colour. */
+  .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) {
+    --color: color-mix(in oklab, var(--foreground) 40%, var(--background));
+    box-sizing: border-box;
     width: calc(var(--spacing) * 4.5);
     height: calc(var(--spacing) * 4.5);
-    margin: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color);
+    box-shadow: none;
+    background: var(--background);
+    color: var(--background);
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]):active {
+    --color: color-mix(in oklab, var(--foreground) 60%, var(--background));
+  }
+  .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]):is([data-checked], [data-indeterminate]) {
+    --color: var(--foreground);
+    background: var(--color);
+  }
+  .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]):is([data-checked], [data-indeterminate]):active {
+    --color: color-mix(in oklab, var(--foreground) 85%, var(--background));
+  }
+  .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
   }
   .react-aria-tailwind-table [data-slot="table-row"] {
     border: 0;
@@ -254,7 +277,8 @@ css: |
   }
   @media (prefers-reduced-motion: reduce) {
     .react-aria-tailwind-table [data-slot="table-row"],
-    .react-aria-tailwind-table [data-slot="data-table-sort"] svg {
+    .react-aria-tailwind-table [data-slot="data-table-sort"] svg,
+    .react-aria-tailwind-table :is([data-slot="data-table-select-all"], [data-slot="data-table-select-row"]) {
       transition: none;
     }
   }

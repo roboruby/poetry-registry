@@ -75,6 +75,12 @@
   cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
+/* The neighbouring months' days, when left selectable (Poetry's default),
+   are pale; outside_days: :disabled makes them the original's disabled
+   cells, which the disabled rule below draws. */
+.react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside] {
+  color: var(--muted-foreground);
+}
 /* Hover and press reach unselected days only (the original's isSelected
    false variant): a selected day or a range end keeps its fill. */
 .react-aria-tailwind-calendar button[data-slot="calendar-day"]:hover:not(:disabled, [data-selected], [data-range-start], [data-range-end], [data-range-middle]) {
@@ -143,19 +149,12 @@
   border-end-end-radius: 9999px;
 }
 
-/* The neighbouring months' days are the original's disabled cells: the
-   disabled grey, never drawn selected or in the band, and no click lands
-   on them. */
-.react-aria-tailwind-calendar button[data-slot="calendar-day"][data-outside] {
-  background: transparent;
-  color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
-  pointer-events: none;
-}
-/* Disabled last, as the original's isDisabled variant is: the neutral-300
-   grey, and never drawn selected or in the band (React Aria drops the
-   selection of a disabled day). React Aria sets no data-hovered or
-   data-pressed on a disabled element, so it takes no hover or press fill
-   either. */
+/* Disabled last, as the original's isDisabled variant is (a day out of
+   min: and max:, and under outside_days: :disabled a neighbouring month's
+   day): the neutral-300 grey, and never drawn selected or in the band
+   (React Aria drops the selection of a disabled day). React Aria sets no
+   data-hovered or data-pressed on a disabled element, so it takes no hover
+   or press fill either. */
 .react-aria-tailwind-calendar button[data-slot="calendar-day"]:disabled {
   background: transparent;
   color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);

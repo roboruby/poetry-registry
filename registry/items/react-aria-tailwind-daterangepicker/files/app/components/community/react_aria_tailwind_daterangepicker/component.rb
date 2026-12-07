@@ -100,9 +100,14 @@ module Community
           label: [ t("community.react_aria_tailwind_daterangepicker.open", default: "Calendar"), label.presence ].compact.join(" ") }
       end
 
+      # The original's range calendar: the month title a level-two heading,
+      # only the weeks the month needs, one-letter weekdays, and the
+      # neighbouring months' days disabled. Its range description's id
+      # derives from the key, so it follows this picker's own.
       def calendar_options
         { mode: :range, selected: [ start_date, end_date ].compact.presence, month: start_date,
-          min: to_date(min), max: to_date(max) }.compact
+          min: to_date(min), max: to_date(max), key: "#{base_id}-calendar",
+          heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled }.compact
       end
 
       private :base_id, :group_id, :range, :start_date, :end_date, :invalid?, :date_field_options,

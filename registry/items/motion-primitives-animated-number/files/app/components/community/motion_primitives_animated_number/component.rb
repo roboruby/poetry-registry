@@ -5,8 +5,12 @@ module Community
     # A whole number shown with thousands separators in tabular figures. The
     # server renders the number; give from: and poetry-motion's number
     # ticker springs the visible digits from there to the value once on
-    # load. The original springs whenever its value prop changes in React;
-    # here a changed value arrives as a new render (or a Turbo morph).
+    # load, on the spring the original falls back to, stiffness 100,
+    # damping 10 and mass 1, which passes the value by about a sixth and
+    # settles in a few smaller swings. spring: takes other numbers, as the
+    # original's springOptions does. The original springs whenever its
+    # value prop changes in React; here a changed value arrives as a new
+    # render (or a Turbo morph).
     #
     # Adapted from motion-primitives/animated-number (MIT),
     # https://github.com/ibelick/motion-primitives.
@@ -20,6 +24,10 @@ module Community
 
       TAGS = %i[span div p h1 h2 h3 h4 h5 h6 strong b].freeze
 
+      # The spring the original falls back to when it is given none:
+      # stiffness 100 and damping 10 (mass 1).
+      SPRING = { stiffness: 100, damping: 10 }.freeze
+
       AGENT_RULES = [
         "value: is the real number, rendered by the server; from: only decorates it with a count.",
         "Without from: the number renders still, as the original does on mount."
@@ -29,6 +37,9 @@ module Community
       option :from, :float, doc: "Where the count starts on load; blank shows the number without a count."
       option :as, :symbol, default: :span, doc: "The element the number renders in."
       option :locale, :string, doc: "The locale the number is formatted for; the request's when blank."
+      option :spring, ActiveModel::Type::Value.new, default: SPRING,
+                      doc: "The count's spring: { stiffness:, damping:, mass: } (mass 1 when left out) or a " \
+                           "poetry-motion spring token; the original's 100, 10 and 1 by default."
 
       validates :as, inclusion: { in: TAGS }
 
@@ -38,7 +49,7 @@ module Community
         content_tag(as, **root_attributes) do
           render(Poetry::Motion::NumberTicker::Component.new(
             value: value.round, from: (from || value).round, format: { maximumFractionDigits: 0 },
-            locale:, animate: !from.nil?, spring: :gentle, trigger: :load
+            locale:, animate: !from.nil?, spring:, trigger: :load
           ))
         end
       end

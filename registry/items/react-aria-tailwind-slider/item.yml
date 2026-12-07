@@ -11,9 +11,11 @@ docs: >-
   wrapper around poetry_slider. A horizontal slider is 16rem wide with an 18px
   thumb on a 6px track; a vertical one (orientation: :vertical) is 9.5rem
   tall with its label centred over the track, and a wrapper holding only
-  vertical sliders lets the column centre in its container. Markup and
-  options stay Poetry's, so range mode, disabled: and keyboard behaviour are
-  unchanged.
+  vertical sliders lets the column centre in its container. Pass
+  show_value: true for the original's readout: the value in the muted colour
+  at the end of the label's row (a range as 20–70), following every move; a
+  vertical slider hides it, as the original's does. Markup and options stay
+  Poetry's, so range mode, disabled: and keyboard behaviour are unchanged.
 css: |
   /* Adapted from React Aria's Tailwind Slider (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_slider through
@@ -42,6 +44,20 @@ css: |
   }
   .react-aria-tailwind-slider [data-slot="field"]:has(> [data-slot="slider"][data-orientation="vertical"]) {
     justify-items: center;
+  }
+  /* The readout (show_value:) at the end of the label's row, as the
+     original's SliderOutput: text-sm in the muted colour (neutral-500), its
+     bottom on the label's (react-aria-tailwind-field's 4px above the track).
+     A vertical slider hides it, as the original does. */
+  .react-aria-tailwind-slider [data-slot="slider-value"] {
+    margin-bottom: var(--spacing);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-variant-numeric: normal;
+    color: var(--muted-foreground);
+  }
+  .react-aria-tailwind-slider [data-slot="slider-value"][data-orientation="vertical"] {
+    display: none;
   }
   .react-aria-tailwind-slider [data-slot="slider-track"] {
     flex-grow: 0;

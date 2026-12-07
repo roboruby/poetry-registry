@@ -7,8 +7,11 @@ docs: >-
   A restyle of poetry_button, applied inside any element carrying the
   react-aria-tailwind-button class (on body for the whole app). React Aria's
   primary, secondary, destructive and quiet variants are Poetry's default,
-  secondary, destructive and ghost. Pending is Poetry's loading: true. The
-  button's options and markup are Poetry's.
+  secondary, destructive and ghost. Pending is Poetry's loading: true. A
+  disabled button, or one that says aria-disabled (Poetry's calendar arrows
+  when min: or max: leaves no day that way), takes the original's disabled
+  grey and no hover or press; the quiet face keeps no fill. The button's
+  options and markup are Poetry's.
 css: |
   /* Adapted from React Aria's tailwind-button (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_button through
@@ -41,10 +44,12 @@ css: |
   .dark .react-aria-tailwind-button [data-slot="button"] {
     --rat-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
   }
-  .react-aria-tailwind-button [data-slot="button"]:hover:not(:disabled) {
+  /* Hover and press never reach a disabled button, nor one that says
+     aria-disabled: React Aria sets no data-hovered or data-pressed on it. */
+  .react-aria-tailwind-button [data-slot="button"]:hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in oklab, var(--rat-bg) 88%, var(--rat-mix));
   }
-  .react-aria-tailwind-button [data-slot="button"]:active:not(:disabled) {
+  .react-aria-tailwind-button [data-slot="button"]:active:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in oklab, var(--rat-bg) 76%, var(--rat-mix));
   }
   .react-aria-tailwind-button [data-slot="button"]:focus-visible {
@@ -66,10 +71,10 @@ css: |
     --rat-fg: var(--foreground);
     border-width: 0;
   }
-  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:hover:not(:disabled) {
+  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--accent);
   }
-  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:active:not(:disabled) {
+  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in oklab, var(--accent) 80%, var(--foreground));
   }
   /* Disabled, not pending: Poetry's loading also disables the button, but
@@ -82,8 +87,13 @@ css: |
     background: var(--muted);
     color: color-mix(in oklab, var(--muted-foreground) 25%, transparent);
   }
-  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:disabled {
+  /* The quiet face loses its fill when disabled (the original's quiet
+     isDisabled: bg-transparent), so its neutral-300 text sits on the page
+     itself: muted-foreground at 30%. Poetry's calendar arrows say they are
+     disabled with aria-disabled (they stay focusable), and take the same. */
+  .react-aria-tailwind-button [data-slot="button"][data-variant="ghost"]:is(:disabled, [aria-disabled="true"]):not([data-loading]) {
     background: transparent;
+    color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   }
   /* Pending: the label keeps the button's width, its text transparent and
      still in the page; the spinner sits centred over it. */

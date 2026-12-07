@@ -1,8 +1,9 @@
 // Smooth cursor: hides the page's system cursor and springs this fixed
 // layer after the mouse (--cursor-x, --cursor-y), turning it to face the
-// direction of travel (rotate, on a gentler spring, as the original turns
-// slower than it moves) and squeezing it to 0.95 while it moves (scale),
-// through poetry-motion's useSpring. Only a fine, hovering
+// direction of travel (rotate) and squeezing it to 0.95 while it moves
+// (scale), through poetry-motion's useSpring on the original's springs:
+// it moves on stiffness 400 and damping 45, turns on the slower 300 and
+// 60, and squeezes on 500 and 35 (mass 1 each). Only a fine, hovering
 // pointer gets it; touch and coarse pointers keep their own cursor. Under
 // reduced motion it follows the mouse exactly, without turning or
 // squeezing. A Turbo morph of the body clears its inline cursor, so it is
@@ -16,6 +17,10 @@ import { useSpring } from "@poetry/motion/behaviors/spring"
 import { prefersReducedMotion } from "@poetry/motion/policy"
 
 const DESKTOP_POINTER_QUERY = "(any-hover: hover) and (any-pointer: fine)"
+// The original's springs, mass 1 each: the move, the turn and the squeeze.
+const MOVE_SPRING = { stiffness: 400, damping: 45 }
+const TURN_SPRING = { stiffness: 300, damping: 60 }
+const SQUEEZE_SPRING = { stiffness: 500, damping: 35 }
 
 export default class extends Controller {
   connect() {
@@ -50,14 +55,12 @@ export default class extends Controller {
   #start() {
     if (this.running) return
     this.running = true
-    this.x = useSpring(this, this.element, "--cursor-x", { unit: "px", spring: "snappy" })
-    this.y = useSpring(this, this.element, "--cursor-y", { unit: "px", spring: "snappy" })
-    // The original turns on a slower spring (stiffness 300, damping 60)
-    // than it moves on; gentle is the preset nearest its curve.
-    this.rotation = useSpring(this, this.element, "--cursor-rotate", { unit: "deg", spring: "gentle" })
+    this.x = useSpring(this, this.element, "--cursor-x", { unit: "px", spring: MOVE_SPRING })
+    this.y = useSpring(this, this.element, "--cursor-y", { unit: "px", spring: MOVE_SPRING })
+    this.rotation = useSpring(this, this.element, "--cursor-rotate", { unit: "deg", spring: TURN_SPRING })
     // The scale rests at 1 (the stylesheet's fallback): the first squeeze
     // starts there, not from 0.
-    this.scale = useSpring(this, this.element, "--cursor-scale", { spring: "snappy", from: 1 })
+    this.scale = useSpring(this, this.element, "--cursor-scale", { spring: SQUEEZE_SPRING, from: 1 })
     this.last = null
     this.angle = 0
     this.turned = 0

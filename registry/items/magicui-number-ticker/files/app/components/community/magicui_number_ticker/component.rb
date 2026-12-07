@@ -6,7 +6,10 @@ module Community
     # view, in tabular figures with a little extra tracking. The server
     # renders the finished number, so the page reads right before any
     # script runs; the count itself is poetry-motion's number ticker, which
-    # springs the visible digits and stays still under reduced motion.
+    # springs the visible digits and stays still under reduced motion. The
+    # spring is the original's (stiffness 100, damping 60, mass 1), so
+    # heavily overdamped that the count creeps up to its target and never
+    # passes it.
     #
     # Adapted from Magic UI's number-ticker (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui.
@@ -19,6 +22,9 @@ module Community
       helper :magicui_number_ticker
 
       DIRECTIONS = %i[up down].freeze
+
+      # The original's spring: stiffness 100, damping 60 (mass 1).
+      SPRING = { stiffness: 100, damping: 60 }.freeze
 
       AGENT_RULES = [
         "value: is the real number; the server renders it and the count only decorates it.",
@@ -44,7 +50,7 @@ module Community
             from: down? ? value : start_value,
             delay: (delay.to_f * 1000).round,
             format: { minimumFractionDigits: decimal_places, maximumFractionDigits: decimal_places },
-            locale:, animate:, spring: :gentle, trigger: :in_view
+            locale:, animate:, spring: SPRING, trigger: :in_view
           ))
         end
       end

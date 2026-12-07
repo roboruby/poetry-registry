@@ -4,8 +4,9 @@ module Community
   module ToolUiChart
     # A chart in a card, fed by a tool's payload: a bar or line chart of
     # one or more series over an x key, with a title and description above
-    # it, horizontal gridlines, both axes, a hover tooltip and an optional
-    # legend. The chart itself is poetry-charts' server-rendered SVG.
+    # it, horizontal gridlines, both axes, a tooltip that follows the
+    # pointer and an optional legend; a line's dots are hollow rings in its
+    # colour. The chart itself is poetry-charts' server-rendered SVG.
     # clickable: true makes each bar and hovered point a target that
     # dispatches community--tool-ui-chart:data-point-click.
     #

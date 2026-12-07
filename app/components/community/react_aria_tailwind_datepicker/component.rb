@@ -97,8 +97,12 @@ module Community
         { variant: :ghost, size: :"icon-xs", label: [ t_calendar, label.presence ].compact.join(" "), disabled: disabled }
       end
 
+      # The original's calendar: the month title a level-two heading, only
+      # the weeks the month needs, one-letter weekdays, and the neighbouring
+      # months' days disabled.
       def calendar_options
-        { selected: parsed(value), month: parsed(value) || parsed(month), min: parsed(min), max: parsed(max) }.compact
+        { selected: parsed(value), month: parsed(value) || parsed(month), min: parsed(min), max: parsed(max),
+          heading_level: :h2, fixed_weeks: false, weekday_format: :narrow, outside_days: :disabled }.compact
       end
 
       def t_choose = t("community.react_aria_tailwind_datepicker.choose", default: "Choose date")

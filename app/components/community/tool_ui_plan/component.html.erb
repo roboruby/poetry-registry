@@ -59,9 +59,10 @@
           <li class="<%= css(:more) %>" data-slot="tool-ui-plan-more">
             <%= render(Poetry::Ui::Collapsible::Component.new(content_class: css(:panel_body))) do |more| %>
               <%# As the original's accordion: the toggle sits in a heading, and the folded list is a region it names. %>
-              <% more.with_trigger(compose: true) do |wiring| %>
+              <%# The toggle's id goes to with_trigger: the wiring carries it, and Poetry's panel is named by it too. %>
+              <% more.with_trigger(compose: true, id: more_trigger_id) do |wiring| %>
                 <h3 class="<%= css(:more_header) %>">
-                  <%= element_tag(:button, type: "button", id: more_trigger_id, class: css(:more_trigger), **wiring) do %>
+                  <%= element_tag(:button, type: "button", class: css(:more_trigger), **wiring) do %>
                     <%= render Poetry::Ui::Icon::Component.new(name: :ellipsis, class: css(:more_icon)) %>
                     <span><%= t("community.tool_ui_plan.more", default: "%{count} more", count: hidden_todos.size) %></span>
                   <% end %>
