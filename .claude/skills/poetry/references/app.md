@@ -726,21 +726,22 @@ Class: Community::AssistantUiElementsDirectiveText::Component - BEM block `commu
 ## community_assistant_ui_elements_document_reference (`assistant_ui_elements_document_reference`)
 
 Class: Community::AssistantUiElementsDocumentReference::Component - BEM block `community-assistant_ui_elements_document_reference`.
-- `active_page:` (integer) - The page being shown; its anchors are highlighted.
+- `active_anchor:` (integer) - The index of the anchor the reader clicked (the form's anchor); current while it is on the active page.
+- `active_page:` (integer) - The page being shown; its first anchor is the current one.
 - `anchors:` () - default [] - The cited passages: [{page:, quote:}].
-- `jump_url:` (string) - Where an anchor submits (GET, as page). Absent: the anchors are plain rows.
+- `jump_url:` (string) - Where an anchor submits (GET, as page and anchor). Absent: the anchors are plain rows.
 - `pages:` (integer) - default 0 - How many pages the document has.
 - `title:` (string) - The document's file name.
 - PART `assistant-ui-elements-document-reference` - The card
 - PART `assistant-ui-elements-document-reference-icon` - The file tile
 - PART `assistant-ui-elements-document-reference-title` - The file name
 - PART `assistant-ui-elements-document-reference-meta` - The page and citation counts
-- PART `assistant-ui-elements-document-reference-anchor` - One cited passage | states: data-on-page (true on the active page's anchors)
+- PART `assistant-ui-elements-document-reference-anchor` - One cited passage | states: data-current (true on the one current anchor, which is highlighted); data-on-page (true on the active page's anchors)
 - PART `assistant-ui-elements-document-reference-page` - The anchor's page number
 - PART `assistant-ui-elements-document-reference-quote` - The quoted passage
 - WIRING root: `community--assistant-ui-elements-document-reference` registers (if jump?); actions jump on click (if jump?)
-- RULE: anchors: is [{page:, quote:}]; several may cite one page, all are highlighted, only the first is aria-current.
-- RULE: jump_url: makes each anchor a submit button (GET, as page); leave it off for a read-only card.
+- RULE: anchors: is [{page:, quote:}]; several may cite one page, and one is current and highlighted: the first on active_page:, or the one at active_anchor: (its index) when that anchor is on the active page.
+- RULE: jump_url: makes each anchor a submit button (GET, as page, with the clicked anchor's index as anchor); pass params[:anchor] back as active_anchor:. Leave jump_url: off for a read-only card.
 
 ## community_assistant_ui_elements_draft_restore (`assistant_ui_elements_draft_restore`)
 
@@ -765,6 +766,7 @@ Class: Community::AssistantUiElementsEditMessage::Component - BEM block `communi
 - `editing:` (boolean) - default false - Show the editor first (the browser toggles it after load).
 - `url:` (string) - Where Send PATCHes the text; without it Send is disabled.
 - `value:` (string) - default "" - The sent message's text.
+- `warning:` (string) - The warning's words, in place of "sending discards N replies"; shown when discarded_replies is above 0.
 - PART `assistant-ui-elements-edit-message` - The root | states: data-editing=true|false (which half is shown)
 - PART `assistant-ui-elements-edit-message-bubble` - The message as sent, a button that starts editing
 - PART `assistant-ui-elements-edit-message-editor` - The editor surface
@@ -775,7 +777,7 @@ Class: Community::AssistantUiElementsEditMessage::Component - BEM block `communi
 - WIRING root: `community--assistant-ui-elements-edit-message` registers; actions morphed on turbo:morph-element
 - RULE: value: is the message text; editing: true shows the editor first, false the bubble. The browser swaps them after load.
 - RULE: url: is where Send PATCHes text; without it Send is disabled.
-- RULE: discarded_replies: > 0 shows the 'sending discards N replies' warning.
+- RULE: discarded_replies: > 0 shows the 'sending discards N replies' warning; warning: replaces those words when the host does something else with the replies (for one that branches: 'sending starts a new branch; 2 replies stay on the old one').
 
 ## community_assistant_ui_elements_elicitation_form (`assistant_ui_elements_elicitation_form`)
 
@@ -1147,17 +1149,20 @@ Class: Community::AssistantUiElementsMediaPlayer::Component - BEM block `communi
 - `artwork:` (string) - Audio: a square picture before the button.
 - `duration_ms:` (integer) - The length in milliseconds, shown until the file's metadata loads.
 - `media:` (symbol) - one of audio|video, default "audio" - audio or video.
+- `media_origins:` () - Origins the player may fetch from before play is pressed, such as ["https://media.example.com"]; ["*"] is every one.
 - `poster:` (string) - Video: the still shown before it plays.
 - `ratio:` (string) - one of 16:9|4:3|1:1|9:16|auto, default "16:9" - Video: 16:9, 4:3, 1:1, 9:16 or auto.
 - `src:` (string) - required - The media file.
 - `title:` (string) - The player's name, shown and used in the button's label.
-- PART `assistant-ui-elements-media-player` - The root, data-media audio or video
+- PART `assistant-ui-elements-media-player` - The root, data-media audio or video | states: data-armed (true once play was pressed on a held source (set in the browser))
 - PART `assistant-ui-elements-media-player-toggle` - The audio play/pause button
 - PART `assistant-ui-elements-media-player-seek` - The audio seek range
 - PART `assistant-ui-elements-media-player-time` - The audio 'm:ss / m:ss' label
 - PART `assistant-ui-elements-media-player-frame` - The video frame
+- PART `assistant-ui-elements-media-player-start` - The play button over a held video
 - PART `assistant-ui-elements-media-player-meta` - The video title and length
-- WIRING root: `community--assistant-ui-elements-media-player` registers; values duration_ms (if), play_label, pause_label
+- WIRING root: `community--assistant-ui-elements-media-player` registers; values duration_ms (if), play_label, pause_label, src (if held?)
+- WIRING start: `community--assistant-ui-elements-media-player` actions start on click; targets start
 - WIRING audio: `community--assistant-ui-elements-media-player` actions loaded on loadedmetadata, tick on timeupdate, played on play, paused on pause, errored on error; targets media
 - WIRING video: `community--assistant-ui-elements-media-player` actions loaded on loadedmetadata, tick on timeupdate, played on play, paused on pause, errored on error; targets media
 - WIRING toggle: `community--assistant-ui-elements-media-player` actions toggle on click; targets toggle
@@ -1170,6 +1175,7 @@ Class: Community::AssistantUiElementsMediaPlayer::Component - BEM block `communi
 - WIRING error: `community--assistant-ui-elements-media-player` targets error
 - RULE: media: is :audio (default) or :video. src: is the file; title: names it. duration_ms: shows a length until the file's metadata loads.
 - RULE: artwork: is audio only, poster: and ratio: are video only.
+- RULE: A src:, artwork: or poster: on another host is not fetched until play is pressed unless media_origins: lists its origin (["https://media.example.com"]; ["*"] lists every one). A path on the page's host, blob: and data: media always load.
 
 ## community_assistant_ui_elements_memory_chips (`assistant_ui_elements_memory_chips`)
 
@@ -1243,6 +1249,7 @@ Class: Community::AssistantUiElementsMessageActions::Component - BEM block `comm
 
 Class: Community::AssistantUiElementsMessageAttachment::Component - BEM block `community-assistant_ui_elements_message_attachment`.
 - `attachments:` () - default [] - Attachments {id:, type:, name:, size:, pages:, src:, url:}.
+- `image_origins:` () - Origins a thumbnail may load from, such as ["https://cdn.example.com"]; ["*"] is every one.
 - PART `assistant-ui-elements-message-attachment` - The stack
 - PART `assistant-ui-elements-message-attachment-item` - One tile | states: data-type=image|document|file (the attachment's type)
 - PART `assistant-ui-elements-message-attachment-thumb` - The image thumbnail
@@ -1251,6 +1258,7 @@ Class: Community::AssistantUiElementsMessageAttachment::Component - BEM block `c
 - PART `assistant-ui-elements-message-attachment-icon` - The icon
 - RULE: attachments: are hashes {id:, type:, name:, size:, pages:, src:, url:}; type is image, document or file (anything else is a file).
 - RULE: A tile is a link only when url: passes AssistantUiElementsHrefHelper.safe_href.
+- RULE: An image's src: on another host is drawn only when image_origins: lists its origin (["https://cdn.example.com"]; ["*"] is every one); a path on the page's host, a data: image and a blob: URL always are.
 - RULE: Each tile's DOM id is attachment_<id>.
 
 ## community_assistant_ui_elements_message_branches (`assistant_ui_elements_message_branches`)
@@ -1260,17 +1268,18 @@ Class: Community::AssistantUiElementsMessageBranches::Component - BEM block `com
 - `variants:` () - default [] - The alternative responses, an array of strings.
 - PART `assistant-ui-elements-message-branches` - The root; the controller's element
 - PART `assistant-ui-elements-message-branches-variant` - One response; the others are hidden
-- PART `assistant-ui-elements-message-branches-nav` - The previous button, counter and next button
-- PART `assistant-ui-elements-message-branches-previous` - The previous button
+- PART `assistant-ui-elements-message-branches-nav` - The previous button, counter and next button; drawn for two or more responses
+- PART `assistant-ui-elements-message-branches-previous` - The previous button, disabled at the first response
 - PART `assistant-ui-elements-message-branches-counter` - The "i / n" counter
-- PART `assistant-ui-elements-message-branches-next` - The next button
+- PART `assistant-ui-elements-message-branches-next` - The next button, disabled at the last response
 - WIRING root: `community--assistant-ui-elements-message-branches` registers; values index
 - WIRING variant: `community--assistant-ui-elements-message-branches` targets variant
 - WIRING counter: `community--assistant-ui-elements-message-branches` targets counter
-- WIRING previous: `community--assistant-ui-elements-message-branches` actions previous on click
-- WIRING next: `community--assistant-ui-elements-message-branches` actions next on click
+- WIRING previous: `community--assistant-ui-elements-message-branches` actions previous on click; targets previous
+- WIRING next: `community--assistant-ui-elements-message-branches` actions next on click; targets next
 - RULE: variants: is an array of strings, the alternative responses; index: picks the one shown first (out of range shows the first).
 - RULE: Switching is browser state: the controller dispatches community--assistant-ui-elements-message-branches:change with {index}.
+- RULE: The buttons stop at the ends (no wrap-around); the row is drawn only for two or more responses, and an empty variants: renders nothing.
 
 ## community_assistant_ui_elements_message_pair (`assistant_ui_elements_message_pair`)
 
@@ -1285,14 +1294,16 @@ Class: Community::AssistantUiElementsMessagePair::Component - BEM block `communi
 - `words:` () - required - The reply's words, an array of strings.
 - PART `assistant-ui-elements-message-pair` - The pair's column | states: data-status=running|complete (whether the reply is streaming)
 - PART `assistant-ui-elements-message-pair-user` - The user's line | states: data-variant=bubble|flat (always)
-- PART `assistant-ui-elements-message-pair-assistant` - The reply and its actions
+- PART `assistant-ui-elements-message-pair-assistant` - The reply and its actions; it takes focus from script (tabindex -1)
 - PART `assistant-ui-elements-message-pair-actions` - The hover-revealed actions row
 - PART `assistant-ui-elements-message-pair-copy` - The copy button
 - PART `assistant-ui-elements-message-pair-regenerate` - The regenerate button
-- WIRING root: `community--assistant-ui-elements-message-pair` (if copy) registers
+- WIRING root: `community--assistant-ui-elements-message-pair` (if actions?) registers
 - WIRING copy: `community--assistant-ui-elements-message-pair` (if copy) actions copy on click
+- WIRING regenerate: `community--assistant-ui-elements-message-pair` (if actions?) actions hold on click
 - RULE: words: is the reply's word list; visible_words: how many are shown. Raise visible_words and replace the pair by Turbo Stream (DOM id message_<id>) to stream; streaming: true colours the newest two and shows the caret.
 - RULE: copy: true copies the shown words in the browser; regenerate_url: is where the regenerate button posts.
+- RULE: Neither button is drawn while streaming: is true; render the finished pair with streaming: false to bring them back.
 
 ## community_assistant_ui_elements_message_queue (`assistant_ui_elements_message_queue`)
 
@@ -2210,6 +2221,7 @@ Class: Community::AssistantUiElementsTodoList::Component - BEM block `community-
 
 Class: Community::AssistantUiElementsToolCall::Component - BEM block `community-assistant_ui_elements_tool_call`.
 - `active_label:` (string) - The label while running, e.g. "Reading file".
+- `failed:` (boolean) - default false - The call failed: an X ends the line once it has stopped running.
 - `id:` (string) - The root DOM id, for a Turbo Stream to target.
 - `label:` (string) - The resting label, e.g. "Read file".
 - `open:` (boolean) - default false - The panel starts open.
@@ -2223,11 +2235,13 @@ Class: Community::AssistantUiElementsToolCall::Component - BEM block `community-
 - PART `assistant-ui-elements-tool-call-label` - The swap label
 - PART `assistant-ui-elements-tool-call-query` - The query chip
 - PART `assistant-ui-elements-tool-call-check` - The completion check
+- PART `assistant-ui-elements-tool-call-failed` - The X of a failed call
 - PART `assistant-ui-elements-tool-call-panel` - The request and result field
 - PART `assistant-ui-elements-tool-call-request` - The request text
 - PART `assistant-ui-elements-tool-call-result` - The result text
 - RULE: label: is the resting label, active_label: the one that shimmers while running: true.
 - RULE: request_text: and result: are strings; result may be empty while running.
+- RULE: failed: true ends a finished call with an X named Failed where the check would be; it shows nothing while running: is true.
 - RULE: open: is the starting state only; the browser toggles it. Re-render by id: when running flips to false.
 
 ## community_assistant_ui_elements_tool_error (`assistant_ui_elements_tool_error`)
@@ -2242,7 +2256,7 @@ Class: Community::AssistantUiElementsToolError::Component - BEM block `community
 - `retrying:` (boolean) - default false - A retry is running: Retry disables and spins.
 - `skip_url:` (string) - default nil - POST target for Skip; absent disables it.
 - `target:` (string) - required - What the call was aimed at (a URL, a command).
-- PART `assistant-ui-elements-tool-error` - The card (data-retrying) | states: data-retrying=true|false (always)
+- PART `assistant-ui-elements-tool-error` - The card (data-retrying, data-exhausted) | states: data-retrying=true|false (always); data-exhausted=true|false (always; true once attempt has reached max_attempts)
 - PART `assistant-ui-elements-tool-error-icon` - The alert icon
 - PART `assistant-ui-elements-tool-error-name` - The tool name
 - PART `assistant-ui-elements-tool-error-target` - The target
@@ -2253,6 +2267,7 @@ Class: Community::AssistantUiElementsToolError::Component - BEM block `community
 - WIRING root: `community--assistant-ui-elements-tool-error` registers; actions submitted on submit, ended on turbo:submit-end, morphed on turbo:morph-element
 - RULE: retry_url: and skip_url: receive a POST; absent, Retry is an inert button and Skip is disabled.
 - RULE: retrying: is the server's state; answer the retry POST with a Turbo Stream replacing the card (its id: option).
+- RULE: Retry is disabled and dimmed when attempt: has reached max_attempts:; raise max_attempts: to offer another try.
 
 ## community_assistant_ui_elements_tool_group (`assistant_ui_elements_tool_group`)
 
@@ -2410,7 +2425,7 @@ Class: Community::AssistantUiElementsWebSearch::Component - BEM block `community
 - PART `assistant-ui-elements-web-search-title` - The result title
 - PART `assistant-ui-elements-web-search-domain` - The result domain
 - RULE: results: are hashes {title:, domain:}; only the first visible_results rows render (clamped to 0..results.size).
-- RULE: searching: true shows the shimmering Searching label; false shows the literal 'Read 3 sources' whatever the count (as the original does).
+- RULE: searching: true shows the shimmering Searching label; false counts results: 'No sources found', 'Read 1 source' or 'Read N sources', of the whole list and not of the rows shown.
 
 ## community_assistant_ui_file (`assistant_ui_file`)
 
@@ -2648,10 +2663,10 @@ Class: Community::AssistantUiShikiHighlighter::Component - BEM block `community-
 Class: Community::AssistantUiSources::Component - BEM block `community-assistant_ui_sources`.
 - `size:` (symbol) - one of sm|default|lg, default "default" - A url chip's padding: sm, default or lg (lg also sets text-sm).
 - `variant:` (symbol) - one of outline|secondary|muted|ghost|info|warning|success|destructive, default "outline" - A url chip's look: outline, secondary, muted, ghost, info, warning, success or destructive.
-- `favicon_url:` () - default "https://icons.duckduckgo.com/ip3/%{domain}.ico" - The favicon address: a string with %{domain}, or a lambda taking the domain.
+- `favicon_url:` () - default nil - The favicon address: a string with %{domain}, or a lambda taking the domain. Without it nothing is fetched.
 - `part:` () - required - The source part, a hash with symbol or string keys.
 - PART `assistant-ui-sources` - A url source's link (a span when the url is unsafe), or the content span inside a document badge | states: data-source-type=url|document (the part's source_type)
-- PART `assistant-ui-sources-icon` - The site's favicon
+- PART `assistant-ui-sources-icon` - The site's favicon, when favicon_url: is passed
 - PART `assistant-ui-sources-icon-fallback` - The domain's first letter, shown when there is no favicon
 - PART `assistant-ui-sources-title` - The title, truncated
 - PART `assistant-ui-sources-document-icon` - A document source's file icon
@@ -2659,7 +2674,7 @@ Class: Community::AssistantUiSources::Component - BEM block `community-assistant
 - WIRING icon: `community--assistant-ui-sources` actions failed on error; targets icon
 - WIRING fallback_template: `community--assistant-ui-sources` targets fallback
 - RULE: part: is a source part hash {id:, type: "source", source_type: "url" | "document", url:, title:}, symbol or string keys; a url source needs url:, and its href passes through safe_href (an unsafe url renders a span, no link).
-- RULE: favicon_url: is a format string with %{domain} (or a lambda taking the domain); a failed favicon is replaced by the domain's first letter. Host attributes (target:, rel:, data-*) land on a url source's link.
+- RULE: No favicon is fetched by default: the icon is the domain's first letter. favicon_url: opts in, a format string with %{domain} (DUCKDUCKGO_FAVICON_URL is one) or a lambda taking the domain; a failed favicon is replaced by the letter. Host attributes (target:, rel:, data-*) land on a url source's link.
 
 ## community_assistant_ui_syntax_highlighter (`assistant_ui_syntax_highlighter`)
 
@@ -2687,6 +2702,7 @@ Class: Community::AssistantUiTaskCard::Component - BEM block `community-assistan
 - PART `assistant-ui-task-card-transcript-message` - A transcript message | states: data-role=user|assistant|system (the message's role)
 - PART `assistant-ui-task-card-role` - The message's role label
 - PART `assistant-ui-task-card-error` - A failed task's error
+- PART `assistant-ui-task-card-args` - A waiting task's arguments above the approval: a named region that scrolls and takes focus
 - PART `assistant-ui-task-card-approval` - A waiting task's prompt and decision controls
 - PART `assistant-ui-task-card-result` - The task's result
 - WIRING root: `community--assistant-ui-task-card` registers (if paged?); values page (if paged?); actions morphed on turbo:morph-element (if paged?)
@@ -2695,6 +2711,7 @@ Class: Community::AssistantUiTaskCard::Component - BEM block `community-assistan
 - RULE: part: is one task (a tool-call part with messages:); parts: is a group of them. Pass one or the other.
 - RULE: status is "running", "requires-action", "complete" or "error" (reason: "cancelled", error: the message); timing: is {started_at:, completed_at:} in epoch ms and ticks while the task runs or waits, unless now: (epoch ms) fixes the time it is measured against.
 - RULE: A pending approval posts to approval_url: as approval[tool_call_id], approval[id] and approval[option_id] or approval[approved]; can_answer: false (the thread cannot answer tool calls) leaves only the prompt.
+- RULE: A waiting task shows its arguments (args_text:, else args: as JSON) above the approval, in a box that scrolls past 12rem, unless can_answer: is false.
 
 ## community_assistant_ui_thread_list (`assistant_ui_thread_list`)
 
@@ -2782,13 +2799,14 @@ Class: Community::AssistantUiToolGroup::Component - BEM block `community-assista
 - `active:` (boolean) - default false - A call is running: the loader spins and the label shimmers.
 - `count:` (integer) - required - How many tool calls the group holds.
 - `id:` (string) - DOM id for a Turbo Stream replace.
+- `label:` (string) - The trigger's words, in place of 'N tool calls'.
 - `open:` (boolean) - default false - Starts expanded.
 - `variant:` (symbol) - one of outline|ghost|muted, default "outline" - The look: outline, ghost or muted.
 - PART `assistant-ui-tool-group` - The group root, carrying data-variant and data-status
 - PART `assistant-ui-tool-group-trigger` - The disclosure button
 - PART `assistant-ui-tool-group-label` - The 'N tool calls' label
 - PART `assistant-ui-tool-group-content` - The panel's inner column holding the cards
-- RULE: count: is the number of tool calls the block holds; the label reads '1 tool call' or 'N tool calls'.
+- RULE: count: is the number of tool calls the block holds; the label reads '1 tool call' or 'N tool calls', or label: when one is passed.
 - RULE: active: true while a call runs (spinner, shimmering label, data-status=running); the host flips it with a Turbo Stream replace of the element with id:.
 - RULE: The block is the group's tool-call cards; each direct child fades in when the panel opens.
 
@@ -2855,7 +2873,7 @@ Class: Community::CultUiBgAnimateButton::Component - BEM block `community-cult_u
 - `rounded:` (symbol) - one of full|xl|2xl|3xl|sm|xs|base, default "full", required - The corners: full, xl, 2xl, 3xl, sm, xs or base.
 - `shadow:` (symbol) - one of flat|soft|base|deep|deeper, default "soft", required - The bevel: flat, soft, base, deep or deeper.
 - `size:` (symbol) - one of sm|default|lg, default "default", required - The padding and text size: sm, default or lg.
-- `disabled:` (boolean) - default false - Dims the button and ignores the pointer (aria-disabled, and no href, on a link).
+- `disabled:` (boolean) - default false - Ignores the pointer, drawn at full strength as the original's is (aria-disabled, and no href, on a link).
 - `href:` (string) - The link target; renders an <a> in place of the <button>.
 - `type:` (symbol) - one of button|submit|reset, default "button" - The native button type; ignored when the button is a link.
 - PART `cult-ui-bg-animate-button` - The button (or link) that clips the gradient to its corners; disabled natively, or aria-disabled on a link
@@ -2945,27 +2963,31 @@ Class: Community::CultUiRollingNumber::Component - BEM block `community-cult_ui_
 - `format:` () - Intl.NumberFormat options, camelCase keys: style (decimal, currency, percent), currency, minimumFractionDigits, maximumFractionDigits.
 - `locale:` (string) - The locale the number is formatted for; the request's when blank.
 - `mass:` (float) - default 0.8 - The spring's mass: a heavier number rolls slower and swings further.
+- `max:` (float) - The highest number a command button may take it to; one whose step would go higher is disabled.
+- `min:` (float) - The lowest number a command button may take it to; one whose step would go lower is disabled.
 - `precision:` (integer) - default 0 - The decimal places the number rounds to, rolling and at rest.
 - `stiffness:` (float) - default 75 - The spring's stiffness: a stiffer number rolls faster.
 - `value:` (float) - required - The number.
 - PART `cult-ui-rolling-number` - The number; the roll runs in the aria-hidden display
 - PART `cult-ui-rolling-number-reader` - The number for screen readers, visually hidden
 - PART `cult-ui-rolling-number-display` - The visible digits, rolled by the controller and set to the server's text when they land
-- WIRING root: `community--cult-ui-rolling-number` registers; values value, mass, stiffness, damping, precision, format (if), locale; actions command on command
+- WIRING root: `community--cult-ui-rolling-number` registers; values value, mass, stiffness, damping, precision, format (if), locale, min (if), max (if); actions command on command
 - WIRING reader: `community--cult-ui-rolling-number` targets reader
 - WIRING display: `community--cult-ui-rolling-number` targets display
 - RULE: value: is the real number, rendered by the server. Change it with a Turbo morph (turbo_stream.replace with method: :morph, or a morphing refresh) and it rolls there; a plain replace starts a new number.
 - RULE: format: takes Intl.NumberFormat options (style decimal, currency or percent; currency; minimumFractionDigits; maximumFractionDigits), and the server formats the same number the browser rolls to.
+- RULE: Give the number an id: to tune it from the page: a range input or poetry_slider with data-cult-ui-rolling-number-for: the id and data-cult-ui-rolling-number-spring: mass, stiffness or damping sets that spring setting, and an <output> with the same two attributes shows it.
+- RULE: min: and max: bound the number for command buttons: one whose step would pass a bound is disabled.
 
 ## community_diceui_color_swatch (`diceui_color_swatch`)
 
 Class: Community::DiceuiColorSwatch::Component - BEM block `community-diceui_color_swatch`.
 - `size:` (symbol) - one of default|sm|lg, default "default", required
-- `color:` (string) - The CSS color shown; none shows a slash.
+- `color:` (string) - The CSS color shown; none shows an empty swatch.
 - `disabled:` (boolean) - default false - Dims the swatch and ignores the pointer.
 - `without_transparency:` (boolean) - default false - Shows a translucent color flat, without the checkerboard.
 - PART `diceui-color-swatch` - The swatch itself, an image of the color | states: data-disabled (when disabled); data-size=default|sm|lg (always)
-- RULE: color: is any CSS color; a swatch with none shows a slash meaning no color.
+- RULE: color: is any CSS color; a swatch with none is empty and named "No color selected".
 - RULE: A swatch is an image of a color, named for screen readers; put the color's name or value in visible text beside it when it matters.
 
 ## community_kibo_ui_contribution_graph (`kibo_ui_contribution_graph`)
@@ -8968,10 +8990,12 @@ Class: Community::MagicuiClientTweetCard::Component - BEM block `community-magic
 - `api_url:` (string) - Your own address for the tweet's JSON, in place of X's syndication endpoint.
 - `expires_in:` () - default 1 hour - How long a fetched tweet stays in Rails.cache.
 - `id:` (string) - The tweet's numeric id.
+- `logo:` (string) - The mark in the corner, passed to the tweet card: "twitter" (the bird, its default) or "x".
 - `play_video:` (boolean) - default true - false shows a video tweet's poster as a photo instead of the video.
-- PART `magicui-client-tweet-card` - The tweet card's root (its parts keep the magicui-tweet-card names)
+- PART `magicui-client-tweet-card` - The tweet card's root (its parts keep the magicui-tweet-card names), or the Tweet not found box
+- PART `magicui-client-tweet-card-not-found` - The Tweet not found heading
 - RULE: Pass id: (the tweet's numeric id); the server fetches the tweet at render time and caches it in Rails.cache for an hour.
-- RULE: On any failure it renders the tweet card's Tweet not found, or the block when one is given.
+- RULE: On any failure it renders Tweet not found in a box as wide as its column, or the block when one is given.
 - RULE: api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under "data".
 
 ## community_magicui_code_comparison (`magicui_code_comparison`)
@@ -8994,12 +9018,12 @@ Class: Community::MagicuiCodeComparison::Component - BEM block `community-magicu
 
 Class: Community::MagicuiComicText::Component - BEM block `community-magicui_comic_text`.
 - `dot_color:` (string) - default "var(--destructive)" - Any CSS colour, for the halftone dots and the inner shadow.
-- `fill_color:` (string) - default "var(--chart-4)" - Any CSS colour, behind the dots.
+- `fill_color:` (string) - default "#facc15" - Any CSS colour, behind the dots; the original's comic yellow by default.
 - `font_size:` (float) - default 5 - The type size in rem; the outline scales with it.
 - `outline_color:` (string) - default "var(--foreground)" - Any CSS colour, for the outline and the outer shadow.
 - PART `magicui-comic-text` - The lettering
 - RULE: The text is the block content; keep it to a few words. font_size: is in rem and also scales the outline.
-- RULE: Colours take any CSS colour; the defaults follow the theme.
+- RULE: Colours take any CSS colour; the fill defaults to the original's yellow, the dots and outline to theme tokens.
 
 ## community_magicui_confetti (`magicui_confetti`)
 
@@ -9028,7 +9052,7 @@ Class: Community::MagicuiCoolMode::Component - BEM block `community-magicui_cool
 ## community_magicui_dia_text_reveal (`magicui_dia_text_reveal`)
 
 Class: Community::MagicuiDiaTextReveal::Component - BEM block `community-magicui_dia_text_reveal`.
-- `colors:` () - CSS colours across the moving band; the theme's chart ramp by default.
+- `colors:` () - CSS colours across the moving band; the original's five Dia colours by default.
 - `delay:` (float) - default 0.0 - Seconds before the sweep starts.
 - `duration:` (float) - default 1.5 - One sweep, in seconds.
 - `fixed_width:` (boolean) - default false - With several texts, holds the widest one's width instead of animating it.
@@ -9257,12 +9281,12 @@ Class: Community::MagicuiHighlighter::Component - BEM block `community-magicui_h
 - `animation_duration:` (integer) - default 600 - How long the mark takes to draw, in milliseconds.
 - `color:` (string) - default "var(--chart-1)" - The mark's colour, any CSS colour.
 - `in_view:` (boolean) - default false - Waits to draw until the text scrolls into view, once.
-- `iterations:` (integer) - default 2 - How many times the pen goes over the mark, 1 to 4.
+- `iterations:` (integer) - default 2 - How many times the pen goes over the mark, 1 to 4 (a bracket is drawn once, as in the original).
 - `padding:` (float) - default 2.0 - Room between the text and the mark, in pixels.
 - `stroke_width:` (float) - default 1.5 - The pen's width in pixels (a highlight fills the text's height).
 - PART `magicui-highlighter` - The inline-block wrapper around the text | states: data-action (always - the mark drawn); data-hidden (in_view only, while the controller holds a mark that has not come into view) | vars: --magicui-highlighter-color (the mark's colour)
-- PART `magicui-highlighter-mark` - The SVG stretched over the text (behind it for a highlight)
-- PART `magicui-highlighter-stroke` - One pass of the pen | vars: --magicui-highlighter-duration (how long this pass draws); --magicui-highlighter-delay (when this pass starts)
+- PART `magicui-highlighter-mark` - The SVG stretched over the text and twice the padding round it (behind the text for a highlight)
+- PART `magicui-highlighter-stroke` - One stroke of the pen | vars: --magicui-highlighter-duration (how long this stroke draws); --magicui-highlighter-delay (when this stroke starts)
 - WIRING root: `community--magicui-highlighter` (if in_view) registers
 - RULE: Wrap a few words, inline in a sentence: the mark is one box over them, so keep it to a short phrase.
 - RULE: color: takes any CSS colour; the default is the theme's chart-1. A highlight sits behind the text, so pick a colour the text reads on.
@@ -9366,7 +9390,7 @@ Class: Community::MagicuiLens::Component - BEM block `community-magicui_lens`.
 
 Class: Community::MagicuiLightRays::Component - BEM block `community-magicui_light_rays`.
 - `blur:` (integer) - default 36 - Blur radius of each ray, in px.
-- `color:` (string) - default "color-mix(in oklab, var(--chart-2) 25%, transparent)" - Any CSS color; its alpha sets the strength.
+- `color:` (string) - default "color-mix(in oklab, var(--chart-1) 20%, transparent)" - Any CSS color; its alpha sets the strength.
 - `count:` (integer) - default 7 - How many rays.
 - `length:` (string) - default "70vh" - Height of each ray, any CSS length.
 - `seed:` (integer) - default 7 - Picks the arrangement of rays.
@@ -9516,7 +9540,7 @@ Slots: items (One traveller on the ring: an icon, a logo or an avatar, as the bl
 Class: Community::MagicuiParticles::Component - BEM block `community-magicui_particles`.
 - `color:` (string) - Any CSS color for the dots; the text color when left out.
 - `ease:` (float) - default 50 - How slowly the dots catch up with the mouse; higher is slower.
-- `quantity:` (integer) - default 100 - How many dots.
+- `quantity:` (integer) - default 100 - How many dots, drawn twice over as the original draws them (100 shows 200).
 - `size:` (float) - default 0.4 - The smallest dot radius in pixels; each dot adds 0 or 1 to it.
 - `staticity:` (float) - default 50 - How little the dots follow the mouse; lower pulls them harder.
 - `vx:` (float) - default 0 - A steady horizontal drift, in pixels per frame at 60 fps.
@@ -9709,9 +9733,8 @@ Class: Community::MagicuiShinyButton::Component - BEM block `community-magicui_s
 - `type:` (symbol) - one of button|submit|reset, default "button" - The native button type.
 - PART `magicui-shiny-button` - The button; it runs the sweep and the pop-in
 - PART `magicui-shiny-button-label` - The uppercase label, masked by the sweep
-- PART `magicui-shiny-button-outline` - The decorative one-pixel outline the sweep brightens
 - RULE: The visible text is the content block; it renders uppercase.
-- RULE: A form submit passes type: :submit. Colours follow the theme's primary and foreground tokens.
+- RULE: A form submit passes type: :submit. The label takes the theme's foreground token; the border is the theme's.
 
 ## community_magicui_smooth_cursor (`magicui_smooth_cursor`)
 
@@ -9835,6 +9858,7 @@ Class: Community::MagicuiTextReveal::Component - BEM block `community-magicui_te
 Class: Community::MagicuiTweetCard::Component - BEM block `community-magicui_tweet_card`.
 - `avatar_src:` (string) - The author's profile picture URL.
 - `card_image:` (string) - A link card's thumbnail, shown when there are no photos or video.
+- `logo:` (string) - one of twitter|x, default "twitter" - The mark in the corner that links to the tweet: "twitter" (the bird) or "x".
 - `name:` (string) - The author's display name.
 - `photos:` () - default [] - The tweet's photos: an array of { url:, width:, height: } hashes.
 - `screen_name:` (string) - The author's handle, without the @.
@@ -9842,8 +9866,8 @@ Class: Community::MagicuiTweetCard::Component - BEM block `community-magicui_twe
 - `url:` (string) - The tweet's address; defaults to the author's profile.
 - `verified:` (boolean) - default false - Shows the verified badge after the name.
 - `video:` () - The tweet's video: a { src:, poster: } hash.
-- PART `magicui-tweet-card` - The bordered card
-- PART `magicui-tweet-card-header` - Avatar, name, handle and the X link
+- PART `magicui-tweet-card` - The bordered card | states: data-not-found (there is no tweet: the plain not-found box)
+- PART `magicui-tweet-card-header` - Avatar, name, handle and the logo that links to the tweet
 - PART `magicui-tweet-card-body` - The tweet's text
 - PART `magicui-tweet-card-media` - Photos, video or the link card image
 - PART `magicui-tweet-card-not-found` - Shown when there is no tweet
@@ -10664,6 +10688,7 @@ Class: Community::MotionPrimitivesAnimatedNumber::Component - BEM block `communi
 - `as:` (symbol) - one of span|div|p|h1|h2|h3|h4|h5|h6|strong|b, default "span" - The element the number renders in.
 - `from:` (float) - Where the count starts on load; blank shows the number without a count.
 - `locale:` (string) - The locale the number is formatted for; the request's when blank.
+- `spring:` () - default {"stiffness" => 100, "damping" => 10} - The count's spring: { stiffness:, damping:, mass: } (mass 1 when left out) or a poetry-motion spring token; the original's 100, 10 and 1 by default.
 - `value:` (float) - required - The number shown, rounded to a whole number.
 - PART `motion-primitives-animated-number` - The number, counted by poetry-motion's ticker when from: is given
 - RULE: value: is the real number, rendered by the server; from: only decorates it with a count.
@@ -11224,10 +11249,10 @@ Class: Community::ReactAriaCssColorslider::Component - BEM block `community-reac
 
 Class: Community::ReactAriaCssColorswatch::Component - BEM block `community-react_aria_css_colorswatch`.
 - `color:` (string) - default "transparent" - Any CSS colour; it is the swatch's data, not a theme default.
-- `label:` (string) - The accessible name; the colour string when omitted.
+- `label:` (string) - The accessible name; the colour in words when omitted ("cyan blue").
 - PART `react-aria-css-colorswatch` - The round swatch, role img
 - RULE: color: is any CSS colour (hex, rgb(), hsl(), oklch(), a name); alpha shows the checkerboard through it.
-- RULE: label: names the colour for screen readers; give a human name where you have one.
+- RULE: label: names the colour for screen readers; without it a hex, rgb(), hsl() or hsb() colour is named in words ("cyan blue").
 
 ## community_react_aria_css_colorswatchpicker (`react_aria_css_colorswatchpicker`)
 
@@ -11290,12 +11315,14 @@ Class: Community::ReactAriaCssCombobox::Component - BEM block `community-react_a
 - PART `react-aria-css-combobox-list` - The role=listbox
 - PART `react-aria-css-combobox-item` - One role=option | states: data-selected (the option is selected); data-focused (the option holds the highlight); data-disabled (the option cannot be picked); data-value (always - the option's value)
 - PART `react-aria-css-combobox-fields` - The hidden fields that submit the selection under name:
+- PART `react-aria-css-combobox-announcer` - A visually hidden polite log: how many options the open list shows as it filters, and the pick
 - WIRING root: `community--react-aria-css-combobox` registers; values multiple | `poetry--core--popper` registers; values side, align, side_offset
 - WIRING field: `poetry--core--popper` targets anchor
 - WIRING input: `community--react-aria-css-combobox` actions typed on input, keydown on keydown, blurred on focusout; targets input
 - WIRING button: `community--react-aria-css-combobox` actions hold on mousedown, toggle on click; targets button
 - WIRING popover: `community--react-aria-css-combobox` actions hold on mousedown; targets popover | `poetry--core--popper` targets content
 - WIRING item: `community--react-aria-css-combobox` actions press on click, hover on pointermove
+- WIRING announcer: `community--react-aria-css-combobox` targets announcer
 - BEHAVIOR popper (on root) - Positions the panel against its anchor and keeps it inside the viewport.
 - RULE: items: is an array of { value:, label:, disabled: } hashes.
 - RULE: Always pass label: (the visible field label) so the input has an accessible name.
@@ -11357,7 +11384,7 @@ Class: Community::ReactAriaCssGridlist::Component - BEM block `community-react_a
 - `size:` (symbol) - one of default|small, default "default" - default (200px cards) or small (150px cards).
 - PART `react-aria-css-gridlist` - The role=grid root - selection, typeahead and roving focus ride here | states: data-layout=grid|stack (always); data-size=default|small (always); data-empty (the grid has no items)
 - PART `react-aria-css-gridlist-section` - A role=rowgroup of cards under a header
-- PART `react-aria-css-gridlist-header` - A section's sticky header
+- PART `react-aria-css-gridlist-header` - A section's sticky header: a row holding the rowheader that names the section
 - PART `react-aria-css-gridlist-item` - One card (role=row) | states: data-selected (the card is selected (controller-written with aria-selected)); data-disabled (the card cannot be focused or selected); data-value (always - the card's value)
 - PART `react-aria-css-gridlist-cell` - The card's gridcell, a column of image and text
 - PART `react-aria-css-gridlist-selection` - The checkbox holder over the image (multiple mode)
@@ -11520,10 +11547,10 @@ Class: Community::ReactAriaTailwindColorslider::Component - BEM block `community
 
 Class: Community::ReactAriaTailwindColorswatch::Component - BEM block `community-react_aria_tailwind_colorswatch`.
 - `color:` (string) - default "transparent" - Any CSS colour; it is the swatch's data, not a theme default.
-- `label:` (string) - The accessible name; the colour string when omitted.
+- `label:` (string) - The accessible name; the colour in words when omitted ("cyan blue").
 - PART `react-aria-tailwind-colorswatch` - The rounded swatch, role img
 - RULE: color: is any CSS colour (hex, rgb(), hsl(), oklch(), a name); alpha shows the checkerboard through it.
-- RULE: label: names the colour for screen readers; give a human name where you have one.
+- RULE: label: names the colour for screen readers; without it a hex, rgb(), hsl() or hsb() colour is named in words ("cyan blue").
 
 ## community_react_aria_tailwind_colorswatchpicker (`react_aria_tailwind_colorswatchpicker`)
 
@@ -11636,7 +11663,7 @@ Class: Community::ReactAriaTailwindGridlist::Component - BEM block `community-re
 - `selection_mode:` (symbol) - one of none|single|multiple, default "none" - none, single or multiple.
 - PART `react-aria-tailwind-gridlist` - The role=grid root - selection, typeahead and roving focus ride here | states: data-orientation=vertical|horizontal (always); data-empty (the grid has no rows)
 - PART `react-aria-tailwind-gridlist-section` - A role=rowgroup of rows under a header
-- PART `react-aria-tailwind-gridlist-header` - A section's translucent header
+- PART `react-aria-tailwind-gridlist-header` - A section's translucent header: a row holding the rowheader that names the section
 - PART `react-aria-tailwind-gridlist-item` - One row (role=row); it wears data-slot react-aria-css-gridlist-item, the merged controller's item seam | states: data-selected (the row is selected (controller-written with aria-selected)); data-disabled (the row cannot be focused or selected); data-value (always - the row's value)
 - PART `react-aria-tailwind-gridlist-selection` - The checkbox holder before the text
 - PART `react-aria-tailwind-gridlist-fields` - The hidden fields under name: (data-slot react-aria-css-gridlist-fields, the merged controller's seam)
@@ -12063,7 +12090,7 @@ Class: Community::ToolUiImage::Component - BEM block `community-tool_ui_image`.
 - `ratio:` (string) - one of auto|1:1|4:3|16:9|9:16, default "auto" - The frame's proportions: auto, 1:1, 4:3, 16:9 or 9:16.
 - `source:` (string) - Where the image is from, such as a site's name or domain.
 - `source_icon:` (string) - A small round icon address for the source.
-- `source_url:` (string) - Where the source row links to; falls back to href, then src.
+- `source_url:` (string) - Where the title and source row link to; without it the row is plain text.
 - `src:` (string) - required - The image address.
 - `title:` (string) - A title below the image.
 - PART `tool-ui-image` - The article root
@@ -12085,6 +12112,7 @@ Class: Community::ToolUiImageGallery::Component - BEM block `community-tool_ui_i
 - PART `tool-ui-image-gallery-item` - One thumbnail
 - PART `tool-ui-image-gallery-lightbox` - The full-screen dialog
 - PART `tool-ui-image-gallery-slide` - One image with its title, caption and source in the lightbox
+- PART `tool-ui-image-gallery-caption` - A slide's title, caption and source; a click on it keeps the lightbox open
 - WIRING root: `community--tool-ui-image-gallery` registers
 - WIRING thumb: `community--tool-ui-image-gallery` actions open on click; targets thumb
 - WIRING image: `community--tool-ui-image-gallery` actions failed on error; targets image
@@ -12231,13 +12259,13 @@ Class: Community::ToolUiOptionList::Component - BEM block `community-tool_ui_opt
 - PART `tool-ui-option-list-list` - The interactive list: the options and the Clear and Confirm buttons
 - PART `tool-ui-option-list-option` - One option row (role=option), aria-selected when chosen
 - PART `tool-ui-option-list-receipt` - The confirmed selection shown once Confirm is pressed
-- WIRING root: `community--tool-ui-option-list` registers; values mode, max, min
+- WIRING root: `community--tool-ui-option-list` registers; values mode, max, min, label
 - WIRING list: `community--tool-ui-option-list` targets list
 - WIRING listbox: `community--tool-ui-option-list` actions key on keydown
 - WIRING option: `community--tool-ui-option-list` actions toggle on click, focused on focus; targets option
 - WIRING clear: `community--tool-ui-option-list` actions clear on click; targets clear
 - WIRING confirm: `community--tool-ui-option-list` actions confirm on click; targets confirm
-- WIRING count: `community--tool-ui-option-list` targets count
+- WIRING confirm_label: `community--tool-ui-option-list` targets confirmLabel
 - WIRING receipt: `community--tool-ui-option-list` targets receipt
 - WIRING row: `community--tool-ui-option-list` targets row
 - RULE: items: is a list of { id:, label:, description:, icon:, disabled: } hashes; icon: is a lucide name.
@@ -12452,7 +12480,7 @@ Class: Community::ToolUiXPost::Component - BEM block `community-tool_ui_x_post`.
 - `created_at:` () - A Time or an ISO 8601 string, shown as 3h, 2d, 1w.
 - `handle:` (string) - required - The author's handle, without the @.
 - `id:` (string) - The post's id, written to data-tool-ui-id.
-- `liked:` (boolean) - default false - Shows the like button filled.
+- `liked:` (boolean) - default false - Shows the like button in its liked colour.
 - `likes:` (integer) - The like count; omit to show none.
 - `link_preview:` () - A hash with url, title, description, image_url and domain.
 - `media:` () - A hash with type (image or video), url, alt and aspect_ratio.

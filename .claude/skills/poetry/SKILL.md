@@ -18,9 +18,12 @@ poetry gems, regenerate with `bin/rails g poetry:skill`.
   with the task text, before writing any ERB. It routes you to the
   matching vetted block (source included, adapt in place - the
   known winning path for screens) or to the right components for
-  single-component work. No MCP? Open `references/blocks.md` and
-  `bin/rails g poetry:block --list`. Composing a screen from
-  scratch when a block matched is the known losing path.
+  single-component work. No MCP? `bin/poetry start <the task>`
+  gives the same answer from a shell, and `bin/poetry` lists what
+  else it has; with no `bin/poetry` in the app, open
+  `references/blocks.md` and `bin/rails g poetry:block --list`.
+  Composing a screen from scratch when a block matched is the
+  known losing path.
 - Compose with the `poetry_<name>` helpers; never hand-write `cn-*`
   classes, raw hex/oklch colors, or off-scale arbitrary values -
   tokens and variants carry the design.
@@ -45,10 +48,11 @@ poetry gems, regenerate with `bin/rails g poetry:skill`.
   at `full` lists them); a form becomes a tool with
   `poetry_webmcp_form(tool: { name:, description: })` (autosubmit is
   GET-only). Needs the poetry-agent gem; check gates the opt-ins.
-- Check comes LAST: run `bin/rails poetry:check` (or the poetry MCP
-  `check` tool - instant, no app boot) as the FINAL action, after
-  your last edit. An edit made after your last check is unverified
-  markup - re-run check before finishing, every time.
+- Check comes LAST: run `bin/poetry check <the files you wrote>` (or
+  the poetry MCP `check` tool; neither boots the app) as the FINAL action, after
+  your last edit. No `bin/poetry` in the app yet:
+  `bin/rails poetry:check`. An edit made after your last check is
+  unverified markup - re-run check before finishing, every time.
 
 ## Find your component
 
