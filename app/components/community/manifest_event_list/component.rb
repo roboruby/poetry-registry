@@ -62,7 +62,7 @@ module Community
       option :title, :string, doc: "The heading over the events."
       option :variant, :symbol, default: :list, doc: "list, grid, carousel or fullwidth (list and filters beside a map)."
       option :center, ActiveModel::Type::Value.new, default: [ 34.0522, -118.2437 ], doc: "[latitude, longitude] the fullwidth map opens on."
-      option :zoom, :float, default: 12.0, doc: "The fullwidth map's zoom, on Leaflet's scale as in the original."
+      option :zoom, :float, default: 12.0, doc: "The fullwidth map's zoom, on the original's scale."
       option :styles, ActiveModel::Type::Value.new, default: {}, doc: "{ light:, dark: } MapLibre style URLs for mapcn_map; OpenFreeMap positron and dark by default."
 
       validates :variant, inclusion: { in: VARIANTS }
@@ -162,7 +162,7 @@ module Community
         event[:url].present? ? attributes.merge(href: event[:url]) : attributes.merge(type: "button")
       end
 
-      # MapLibre takes [lng, lat] and its zoom runs one level under Leaflet's for the same view.
+      # MapLibre takes [lng, lat] and its zoom runs one level under the original's for the same view.
       def map_center
         lat, lng = Array(center).map(&:to_f)
         [ lng, lat ]

@@ -102,7 +102,7 @@ module Community
 
       def map? = show_map && coordinates && coordinates[:lat] && coordinates[:lng]
 
-      # The original's Leaflet zoom 15, one MapLibre level lower for the same view.
+      # The original's zoom 15, one MapLibre level lower for the same view.
       def map_center = [ coordinates[:lng].to_f, coordinates[:lat].to_f ]
 
       # "Today · 10:00 PM - 4:00 AM", "Tomorrow · ...", or "Nov 10 · ...", in the app's time zone.

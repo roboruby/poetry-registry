@@ -8,7 +8,7 @@ module Community
     # rounded pill in a status token; piece: :map_placeholder renders the
     # map-pin "Loading map..." panel that fills its box while a map loads or
     # where no map is drawn. Component.format_number(1234567) is the
-    # original's comma grouping ("1,234,567"). The original's lazy Leaflet
+    # original's comma grouping ("1,234,567"). The original's lazy-loaded
     # map wrapper is not here: items that draw a map compose mapcn_map.
     #
     # Adapted from manifest's event-shared (MIT, Copyright (c) 2026 MNFST,

@@ -29,7 +29,7 @@ module Community
       AGENT_RULES = [
         "Each location is a hash: name, subtitle, image, price, price_label, price_subtext, rating, link, and " \
         "coordinates: [latitude, longitude] (required). center: is [latitude, longitude] too, as in the original.",
-        "zoom: is on the original's Leaflet scale (14 is a neighbourhood); the map shows it one MapLibre level lower, the same view.",
+        "zoom: is on the original's zoom scale (14 is a neighbourhood); the map shows it one MapLibre level lower, the same view.",
         "filters: (fullscreen) is a list of { id:, title:, options:, field:, match: }. A location passes a section when " \
         "any checked option matches it: match: ->(location, option) { ... }, or by default the location's field " \
         "(field:, else id:) equals or includes the option."
@@ -47,7 +47,7 @@ module Community
 
       option :locations, ActiveModel::Type::Value.new, default: [], doc: "The places: hashes of name, subtitle, image, price, price_label, price_subtext, rating, link and coordinates: [lat, lng]."
       option :center, ActiveModel::Type::Value.new, default: [ 37.7899, -122.4034 ], doc: "[latitude, longitude] the map opens on."
-      option :zoom, :float, default: 14.0, doc: "The zoom the map opens at, on Leaflet's scale."
+      option :zoom, :float, default: 14.0, doc: "The zoom the map opens at, on the original's scale."
       option :styles, ActiveModel::Type::Value.new, default: {}, doc: "{ light:, dark: } MapLibre style URLs for mapcn_map; OpenFreeMap positron and dark by default."
       option :title, :string, doc: "The heading over the list in fullscreen."
       option :filters, ActiveModel::Type::Value.new, default: [], doc: "Fullscreen filter sections: { id:, title:, options:, field:, match: }."
@@ -130,7 +130,7 @@ module Community
         nil
       end
 
-      # MapLibre takes [lng, lat] and its zoom runs one level under Leaflet's for the same view.
+      # MapLibre takes [lng, lat] and its zoom runs one level under the original's for the same view.
       def map_center
         lat, lng = Array(center).map(&:to_f)
         [ lng, lat ]

@@ -26,7 +26,7 @@ module Community
       HEIGHT = 320
       # The width the server fits to; the controller refits to the real one.
       NOMINAL_WIDTH = 320
-      # Zooms are Leaflet's, as tool-ui's payload gives them; MapLibre's
+      # Zooms are on the original's scale, as tool-ui's payload gives them; MapLibre's
       # 512 px tiles put the same view one level lower.
       MIN_ZOOM = 1
       MAX_ZOOM = 18
@@ -189,8 +189,8 @@ module Community
 
       def center_mode? = view["mode"].to_s == "center"
       def padding_value = number(view["padding"]) || DEFAULT_PADDING
-      def leaflet_max_zoom = (number(view["max_zoom"]) || MAX_ZOOM).clamp(MIN_ZOOM, MAX_ZOOM).to_i
-      def max_zoom_value = leaflet_max_zoom - 1
+      def original_max_zoom = (number(view["max_zoom"]) || MAX_ZOOM).clamp(MIN_ZOOM, MAX_ZOOM).to_i
+      def max_zoom_value = original_max_zoom - 1
 
       # The [lng, lat] points the view fits, by target, falling back to the markers.
       def fit_points
@@ -213,7 +213,7 @@ module Community
 
       # [lng, lat] the map opens on.
       def center_value = view_state.first(2).map { _1.round(6) }
-      # The opening zoom, in Leaflet's terms.
+      # The opening zoom, on the original's scale.
       def zoom_value = view_state.last
 
       # [lng, lat, zoom].
@@ -225,20 +225,20 @@ module Community
         elsif bounds_value.any?
                           fit_state
         elsif fit_points.one?
-                          [ *fit_points.first, [ SINGLE_ZOOM, leaflet_max_zoom ].min ]
+                          [ *fit_points.first, [ SINGLE_ZOOM, original_max_zoom ].min ]
         else
                           [ DEFAULT_CENTER[1], DEFAULT_CENTER[0], DEFAULT_ZOOM ]
         end
       end
 
-      # Leaflet's fitBounds at the nominal size: whole zooms, padding on both sides.
+      # The original's fit to bounds at the nominal size: whole zooms, padding on both sides.
       def fit_state
         west, south, east, north = bounds_value
         min_x, min_y = project(north, west)
         max_x, max_y = project(south, east)
         room = [ NOMINAL_WIDTH, HEIGHT ].map { [ _1 - (2 * padding_value), 1 ].max }
         scales = [ room[0] / [ max_x - min_x, 1e-9 ].max, room[1] / [ max_y - min_y, 1e-9 ].max ]
-        zoom = Math.log2(scales.min).floor.clamp(MIN_ZOOM, leaflet_max_zoom)
+        zoom = Math.log2(scales.min).floor.clamp(MIN_ZOOM, original_max_zoom)
         lat, lng = unproject((min_x + max_x) / 2, (min_y + max_y) / 2)
         [ lng, lat, zoom ]
       end

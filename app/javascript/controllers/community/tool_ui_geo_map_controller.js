@@ -1,6 +1,6 @@
 // The geo map's parts on the mapcn_map inside this element: once the map
 // has loaded it sizes the map to its box and refits the server's view to
-// the real size (Leaflet's fitBounds, whole zooms), and does both again
+// the real size (as the original fits its bounds, in whole zooms), and does both again
 // when the box changes until the person moves the map; it places one
 // MapLibre marker per <template>, adds
 // the routes as line layers (again after every theme swap) and keeps the
@@ -140,8 +140,8 @@ export default class extends Controller {
   }
 
   // The server fitted to a nominal width; fit again to the real one, as
-  // Leaflet does: whole zooms, and a whole MapLibre zoom is a whole
-  // Leaflet one (Leaflet's is one higher for the same view).
+  // the original does: whole zooms, and a whole MapLibre zoom is a whole
+  // zoom of the original's (whose is one higher for the same view).
   #fit() {
     const bounds = this.boundsValue
     if (bounds.length !== 4) return
@@ -250,7 +250,7 @@ export default class extends Controller {
     }
   }
 
-  // Leaflet's popup autoPan: move the map so an opened popup sits inside it.
+  // As the original's popups pan: move the map so an opened popup sits inside it.
   #panIntoView(marker) {
     const popup = marker.querySelector("[role=dialog]")
     if (!popup || !this.map) return
