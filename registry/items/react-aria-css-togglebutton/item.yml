@@ -1,13 +1,15 @@
 name: react-aria-css-togglebutton
 type: registry:style
 title: React Aria toggle button
-description: A restyle of Poetry's toggle after React Aria's vanilla CSS toggle button, with a soft tinted face, a specular edge, a filled pressed state and a press scale.
+description: A restyle of Poetry's toggle after React Aria's vanilla CSS toggle button, with a soft tinted face, a specular edge, a mid-tone fill when pressed and a press scale.
 restyles: toggle
 docs: >-
   A restyle of poetry_toggle, applied inside any element carrying the
   react-aria-css-togglebutton class (on body for the whole app). React Aria's
   selected state is Poetry's data-pressed; the default variant is the primary
-  face and variant: :outline is the secondary (gray) face. An icon-only toggle
+  face, a pale tint of the primary at rest and a mid-tone of it (the primary
+  at 55% lightness) under white text when pressed, and variant: :outline is
+  the secondary (gray) face. An icon-only toggle
   turns into a round 2rem button. Nothing else changes: the options and markup
   are Poetry's.
 css: |
@@ -17,9 +19,16 @@ css: |
      tokens: tint -> primary, gray -> secondary/border. */
   .react-aria-css-togglebutton [data-slot="toggle"] {
     --rac-bg: color-mix(in oklab, var(--primary) 8%, var(--background));
-    --rac-bg-selected: var(--primary);
+    /* Selected, the original takes its tint at 55% lightness, keeping its
+       chroma and hue, edged at 50% and shaded at 30%, under white text: the
+       same of the theme's primary, a mid-tone whatever the primary's own
+       lightness (a mid grey under the default near-black one). */
+    --rac-bg-selected: oklch(from var(--primary) 0.55 c h);
+    --rac-bg-selected-pressed: oklch(from var(--primary) 0.5 c h);
+    --rac-edge-selected: oklch(from var(--primary) 0.5 c h);
+    --rac-shade-selected: oklch(from var(--primary) 0.3 c h);
     --rac-text: var(--primary);
-    --rac-text-selected: var(--primary-foreground);
+    --rac-text-selected: var(--background);
     --rac-edge: color-mix(in oklab, var(--primary) 22%, var(--background));
     --rac-shine: color-mix(in oklab, var(--background) 80%, transparent);
     gap: 0.25rem;
@@ -42,17 +51,25 @@ css: |
     -webkit-tap-highlight-color: transparent;
   }
   /* Pressed, the secondary face is the original's mid grey (oklch 55%, about
-     rgb 113 in either scheme) under white text. */
+     rgb 113 in either scheme; 50% edged and while pressed, 30% shaded)
+     under white text. */
   .react-aria-css-togglebutton [data-slot="toggle"][data-variant="outline"] {
     --rac-bg: var(--secondary);
     --rac-bg-selected: color-mix(in oklab, var(--foreground) 53%, var(--background));
+    --rac-bg-selected-pressed: color-mix(in oklab, var(--foreground) 58%, var(--background));
+    --rac-edge-selected: color-mix(in oklab, var(--foreground) 58%, var(--background));
+    --rac-shade-selected: color-mix(in oklab, var(--foreground) 82%, var(--background));
     --rac-text: var(--secondary-foreground);
     --rac-text-selected: var(--background);
     --rac-edge: var(--border);
   }
+  .dark .react-aria-css-togglebutton [data-slot="toggle"] {
+    --rac-text-selected: var(--foreground);
+  }
   .dark .react-aria-css-togglebutton [data-slot="toggle"][data-variant="outline"] {
     --rac-bg-selected: color-mix(in oklab, var(--foreground) 48%, var(--background));
-    --rac-text-selected: var(--foreground);
+    --rac-bg-selected-pressed: color-mix(in oklab, var(--foreground) 42%, var(--background));
+    --rac-edge-selected: color-mix(in oklab, var(--foreground) 42%, var(--background));
   }
   .react-aria-css-togglebutton [data-slot="toggle"]:hover:not(:disabled):not([data-pressed]) {
     background: color-mix(in oklab, var(--rac-bg) 85%, var(--rac-text));
@@ -63,9 +80,20 @@ css: |
     background: var(--rac-bg-selected);
     color: var(--rac-text-selected);
     box-shadow:
-      inset 0 -1px 0 color-mix(in oklab, var(--rac-bg-selected) 70%, black),
-      inset 0 0 0 1px var(--rac-bg-selected),
-      inset 0 2px 0 color-mix(in oklab, white 20%, transparent);
+      inset 0 -1px 0 var(--rac-shade-selected),
+      inset 0 0 0 1px var(--rac-edge-selected),
+      inset 0 2px 0 color-mix(in oklab, var(--background) 20%, transparent),
+      inset 0 -8px 8px var(--rac-edge-selected);
+  }
+  .dark .react-aria-css-togglebutton [data-slot="toggle"][data-pressed],
+  .dark .react-aria-css-togglebutton [data-slot="toggle"][data-pressed]:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--foreground) 40%, transparent),
+      inset 0 8px 8px color-mix(in oklab, var(--foreground) 20%, transparent),
+      inset 0 0 0 1px var(--rac-edge-selected);
+  }
+  .react-aria-css-togglebutton [data-slot="toggle"][data-pressed]:active:not(:disabled) {
+    background: var(--rac-bg-selected-pressed);
   }
   .react-aria-css-togglebutton [data-slot="toggle"]:active:not(:disabled) {
     scale: 0.95;

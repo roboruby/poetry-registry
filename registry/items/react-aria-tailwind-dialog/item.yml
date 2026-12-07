@@ -1,35 +1,43 @@
 name: react-aria-tailwind-dialog
 type: registry:style
 title: React Aria Tailwind dialog content
-description: A restyle of Poetry's dialog after React Aria's Tailwind Dialog, giving its content p-6 padding (p-4 inside a popover), inherited max height, auto overflow and no outline.
+description: A restyle of Poetry's dialog after React Aria's Tailwind Dialog, giving its content p-6 padding (p-4 inside a popover), auto overflow and no outline, in the Tailwind Modal's frame and overlay, which it brings along.
 restyles: dialog
+registryDependencies:
+  - react-aria-tailwind-modal
 docs: >-
-  Scope it with the class react-aria-tailwind-dialog. Poetry moves an open
-  dialog to the top layer, so a descendant selector from an ancestor does not
-  reach it reliably; pass the class through the dialog's own seam instead:
-  poetry_dialog(content_class: "react-aria-tailwind-dialog"). The class then
-  sits on the dialog-content panel itself. Where a dialog sits directly inside
-  an element carrying data-placement (a popover), padding drops from p-6 to
-  p-4. Markup, slots and options stay Poetry's; the overlay and frame belong
-  to the matching modal item.
+  The original's Dialog always opens inside its Modal, which draws the frame
+  and the overlay; Poetry's dialog is both in one panel, so this item brings
+  react-aria-tailwind-modal along. Put the modal's class on the dialog's root
+  and this item's class on its panel:
+  poetry_dialog(class: "react-aria-tailwind-modal", content_class:
+  "react-aria-tailwind-dialog"), or the modal's class on body for the whole
+  app. The panel then takes the original's padding, overflow and outline, and
+  the modal's rounded frame, hairline, deep shadow, 450px width, 90% height
+  cap and blurred overlay. Where a dialog sits directly inside an element
+  carrying data-placement (a popover), padding drops from p-6 to p-4 and the
+  height cap is that element's. Markup, slots and options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind Dialog (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. The original's classes
      (outline-0 box-border p-6 [[data-placement]>&]:p-4 max-h-[inherit]
      overflow-auto) as a restyle of poetry_dialog's dialog-content panel.
      The class rides on the panel via content_class:, so both the
-     same-element and the descendant form are covered. */
+     same-element and the descendant form are covered. The original's
+     max-h-[inherit] takes the cap of what holds the dialog: here the panel
+     is the modal itself, so its cap is the modal item's (or the browser's),
+     and only a dialog placed in a popover inherits one. */
   [data-slot="dialog-content"].react-aria-tailwind-dialog,
   .react-aria-tailwind-dialog [data-slot="dialog-content"] {
     outline: 0;
     box-sizing: border-box;
     padding: calc(var(--spacing) * 6);
-    max-height: inherit;
     overflow: auto;
   }
   [data-placement] > [data-slot="dialog-content"].react-aria-tailwind-dialog,
   [data-placement] > .react-aria-tailwind-dialog [data-slot="dialog-content"] {
     padding: calc(var(--spacing) * 4);
+    max-height: inherit;
   }
 source:
   registry: "@react-aria"

@@ -9,7 +9,9 @@ module Community
     # thread; messages are {id:, role:, parts:, status:} and only text
     # parts ({type: "text", text:}) are drawn. The send button submits a
     # POST form to url: (disabled without it); the original has no text
-    # field, and neither does this.
+    # field, and neither does this. A message's entrance fade plays once:
+    # the Stimulus controller community--assistant-ui-elements-chat-panel
+    # finishes it at once on a message a Turbo Stream brings back.
     #
     # Adapted from @assistant-ui/elements-chat-panel (MIT, Copyright (c)
     # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -19,6 +21,7 @@ module Community
     class Component < Poetry::Core::Component
       helper :assistant_ui_elements_chat_panel
 
+      CONTROLLER = :"community--assistant-ui-elements-chat-panel"
       DELAYS = %w[-0.32s -0.16s 0s].freeze
 
       AGENT_RULES = [
@@ -26,6 +29,12 @@ module Community
         "typing: true, or a last assistant message with status \"running\" and no text, shows the dots.",
         "url: is where the send button posts; without it the button is disabled."
       ].freeze
+
+      use_stimulus do
+        on :root do
+          controller(CONTROLLER) { register }
+        end
+      end
 
       option :messages, ActiveModel::Type::Value.new, default: [], doc: "Messages [{id:, role:, parts:, status:}]."
       option :placeholder, :string, required: true, doc: "The composer's placeholder text."

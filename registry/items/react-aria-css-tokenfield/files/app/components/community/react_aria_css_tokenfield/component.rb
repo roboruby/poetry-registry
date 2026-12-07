@@ -9,7 +9,9 @@ module Community
     # type, keeps the caret, deletes a token whole with Backspace or
     # Delete, selects one on click, and marks the tokens a selection
     # covers. The plain text posts through a hidden input when name: is
-    # set. Label and description come from Poetry's Field.
+    # set and the field is enabled: a disabled field posts nothing, as a
+    # disabled control never does. Label and description come from
+    # Poetry's Field.
     #
     # Adapted from React Aria's CSS TokenField (Apache-2.0, copyright
     # notice that is included in or attached to the work, Adobe),
@@ -28,7 +30,7 @@ module Community
       AGENT_RULES = [
         "value: is plain text; the tokens are the runs pattern: matches. pattern: is a regular expression " \
         "source both Ruby and JavaScript read (lookbehind, classes, \\uHHHH escapes).",
-        "name: posts the plain text through a hidden input; the controller dispatches " \
+        "name: posts the plain text through a hidden input (not while disabled:); the controller dispatches " \
         "community--react-aria-css-tokenfield:change with { value } and, single-line, :submit on Enter.",
         "Name the field: label: shows a label, aria_label: names it without one."
       ].freeze

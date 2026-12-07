@@ -3,8 +3,9 @@
 module Community
   module ManifestContactForm
     # Style dictionary for the contact form: a padded card, two-column
-    # name and contact rows (the contact row stacks in a narrow card), and
-    # an actions row that stacks full width below the sm container mark.
+    # name and contact rows (the contact row stacks in a narrow card), a
+    # message box fixed at four rows, and an actions row that stacks full
+    # width below the sm container mark.
     class Style < Poetry::Core::Style
       base "@container/contact-form w-full min-w-0 rounded-xl bg-card p-6 text-card-foreground"
 
@@ -20,6 +21,8 @@ module Community
       element :country_name, "flex-1"
       element :country_code, "text-muted-foreground"
       element :phone_input, "flex-1"
+      # The original's message box: four rows, no resize handle, no growing.
+      element :message, "field-sizing-fixed resize-none"
       element :actions, "flex flex-col gap-2 @sm/contact-form:flex-row @sm/contact-form:items-center @sm/contact-form:justify-between"
       element :file, "sr-only"
       element :button, "w-full @sm/contact-form:w-auto"

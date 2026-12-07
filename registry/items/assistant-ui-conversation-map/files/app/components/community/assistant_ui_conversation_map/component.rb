@@ -8,7 +8,8 @@ module Community
     # (Community::AssistantUiElementsConversationMap), titled by what it asked
     # and previewed by what it answered. In the browser, the controller
     # scroll-spies the thread viewport (the nearest scrollable ancestor of the
-    # "message_<id>" elements, or the element whose DOM id viewport: names):
+    # "message_<id>" elements, or the element whose DOM id viewport: names,
+    # or the page itself when the thread scrolls with the page):
     # the turn crossing the reading line is active and the turns on screen are
     # deepened. A tick's click scrolls only that viewport, smoothly, to the
     # turn's first message, and dispatches
@@ -52,7 +53,7 @@ module Community
 
       option :messages, ActiveModel::Type::Value.new, default: [], doc: "The thread's messages, in order."
       option :side, :symbol, default: :right, doc: "Which side of the thread the rail sits on: right or left (the card opens toward the thread)."
-      option :viewport, :string, doc: "The DOM id of the thread's scroll viewport; defaults to the messages' nearest scrollable ancestor."
+      option :viewport, :string, doc: "The DOM id of the thread's scroll viewport; defaults to the messages' nearest scrollable ancestor, else the page."
 
       validates :side, inclusion: { in: SIDES }
 

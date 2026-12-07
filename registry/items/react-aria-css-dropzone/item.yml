@@ -1,13 +1,19 @@
 name: react-aria-css-dropzone
 type: registry:style
 title: React Aria DropZone
-description: A restyle of Poetry's file-input dropzone after React Aria's CSS DropZone, with a solid border, a focus-ring outline and a highlight while a file is dragged over.
+description: A restyle of Poetry's file-input dropzone after React Aria's CSS DropZone, a plain bordered zone of centred text with a focus-ring outline and a highlight while a file it takes is dragged over.
 restyles: file-input
 docs: >-
   Wrap poetry_file_input(variant: :dropzone) in an element carrying the
-  react-aria-css-dropzone class (on body for every dropzone). Nothing else
-  changes: markup, options and the dragging state are Poetry's. The original's
-  width: 30% is not applied; size the wrapper to taste.
+  react-aria-css-dropzone class (on body for every dropzone). The zone is the
+  original's: its text alone, without Poetry's upload icon (a hint: still
+  shows under the prompt, as a second line of the original's text would). A
+  drag the zone accepts outlines it and tints it; a drag it refuses (a file
+  outside accept:) leaves it as it rests, as the original's zone is no drop
+  target then. Poetry's chips still list the picked files under the zone,
+  where the original leaves that list to the app. Markup and options stay
+  Poetry's. The
+  original's width: 30% is not applied; size the wrapper to taste.
 css: |
   /* Adapted from React Aria's CSS DropZone (Apache-2.0), https://github.com/adobe/react-spectrum.
      A restyle of poetry_file_input through its data-slot seam, scoped to .react-aria-css-dropzone. */
@@ -16,11 +22,15 @@ css: |
     @apply hover:bg-background;
   }
   .react-aria-css-dropzone [data-slot="file-input-dropzone"]:has(:focus-visible),
-  .react-aria-css-dropzone [data-dragging] [data-slot="file-input-dropzone"] {
+  .react-aria-css-dropzone [data-dragging]:not([data-drag-reject]) [data-slot="file-input-dropzone"] {
     @apply border-border shadow-none outline-2 -outline-offset-1 outline-solid outline-ring;
   }
-  .react-aria-css-dropzone [data-dragging] [data-slot="file-input-dropzone"] {
+  .react-aria-css-dropzone [data-dragging]:not([data-drag-reject]) [data-slot="file-input-dropzone"] {
     @apply bg-accent;
+  }
+  /* The original's zone holds its text and nothing else. */
+  .react-aria-css-dropzone [data-slot="file-input-dropzone"] > svg[data-slot="icon"] {
+    display: none;
   }
   .react-aria-css-dropzone [data-slot="file-input-prompt"] {
     @apply text-base/6 font-normal;

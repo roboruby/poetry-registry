@@ -17,8 +17,10 @@ docs: >-
   a span that carries data-variant="info" or data-variant="destructive"
   (poetry_icon name info or circle-alert). Give the cancel button variant:
   :secondary and the action variant: :destructive (or leave it the default for
-  the primary look). The overlay and frame belong to the
-  react-aria-tailwind-modal item.
+  the primary look). The panel wears the original's Modal frame and overlay
+  (a 450px rounded panel with a hairline and a deep shadow, frosted in dark
+  mode, over a blurred half-black backdrop), as the original's AlertDialog
+  always opens in its Modal.
 css: |
   /* Adapted from React Aria's Tailwind AlertDialog (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_alert_dialog
@@ -26,17 +28,86 @@ css: |
      which rides on the panel through content_class:. Colours are tokens:
      neutral-500 text -> muted-foreground, the blue-500 info mark -> info,
      red-500 -> destructive. */
-  /* gap 0: the panel's own grid gap would sit on top of the footer's mt-6. */
+  /* The panel is the original's Dialog and the Modal around it in one
+     native dialog. react-aria-tailwind-modal reaches only dialog-content, so
+     the Modal's frame is restated here: 450px at most, 90% of the viewport's
+     height, rounded-2xl, a hairline, shadow-2xl and the popover surface.
+     No position: the open dialog is fixed in the top layer (relative would
+     pin it to the top of the document), and the corner icon is placed
+     against it all the same. gap 0: the panel's own grid gap would sit on
+     top of the footer's mt-6. */
   [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog,
   .react-aria-tailwind-alertdialog [data-slot="alert-dialog-content"] {
-    position: relative;
     box-sizing: border-box;
-    outline: 0;
-    max-height: inherit;
+    width: 100%;
+    max-width: min(90vw, 450px);
+    max-height: 90dvh;
     overflow: auto;
     gap: 0;
     padding: calc(var(--spacing) * 6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl, 1rem);
+    background-color: var(--popover);
+    background-clip: padding-box;
+    color: var(--popover-foreground);
+    box-shadow: 0 25px 50px -12px color-mix(in oklab, var(--color-black) 25%, transparent);
+    outline: 0;
     text-align: left;
+  }
+  /* Dark: the Modal's frosted glass. */
+  .dark [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog,
+  .dark .react-aria-tailwind-alertdialog [data-slot="alert-dialog-content"] {
+    background-color: color-mix(in oklab, var(--popover) 70%, transparent);
+    -webkit-backdrop-filter: blur(40px) saturate(2);
+    backdrop-filter: blur(40px) saturate(2);
+  }
+  /* The Modal's overlay: black/50 with backdrop-blur-lg. */
+  [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog::backdrop {
+    background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  /* The Modal's motion in place of the theme's: a 200ms fade with a zoom
+     from 105% in and to 95% out, on the scale property. */
+  [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog[data-open] {
+    animation:
+      community-react-aria-tailwind-alertdialog-fade 200ms ease-out,
+      community-react-aria-tailwind-alertdialog-zoom-in 200ms ease-out;
+  }
+  [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog[data-open]::backdrop {
+    animation: community-react-aria-tailwind-alertdialog-fade 200ms ease-out;
+  }
+  [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog[data-closed] {
+    animation:
+      community-react-aria-tailwind-alertdialog-fade 200ms ease-in reverse forwards,
+      community-react-aria-tailwind-alertdialog-zoom-out 200ms ease-in forwards;
+  }
+  [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog[data-closed]::backdrop {
+    animation: community-react-aria-tailwind-alertdialog-fade 200ms ease-in reverse forwards;
+  }
+  @keyframes community-react-aria-tailwind-alertdialog-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes community-react-aria-tailwind-alertdialog-zoom-in {
+    from { scale: 1.05; }
+    to { scale: 1; }
+  }
+  @keyframes community-react-aria-tailwind-alertdialog-zoom-out {
+    from { scale: 1; }
+    to { scale: 0.95; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog,
+    [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog::backdrop {
+      animation: none !important;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-slot="alert-dialog-content"].react-aria-tailwind-alertdialog,
+    .react-aria-tailwind-alertdialog [data-slot="alert-dialog-content"] {
+      background-color: Canvas;
+    }
   }
   /* The header keeps the title left whatever the breakpoint; the icon is out of flow. */
   .react-aria-tailwind-alertdialog [data-slot="alert-dialog-header"] {

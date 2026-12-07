@@ -38,6 +38,13 @@ expect("the free calendars' arrows do not") { attr(previous, "aria-disabled").ni
 click previous, nth: 2
 expect("a press on the bounded calendar's previous arrow leaves November") { caption.call(2) == "November 2026" }
 expect("the arrow under the pointer keeps no fill and is not dimmed: its grey is the text's") { face.call(2) == [ "rgba(0, 0, 0, 0)", "1" ] }
+# A day before min: is disabled and, as React Aria sets no hover state on a
+# disabled cell, takes no fill under the pointer; a day in range does.
+fill = ->(date) { js(%(getComputedStyle(document.querySelectorAll('[data-slot="calendar-day"][data-date="#{date}"]')[2]).backgroundColor)) }
+hover '[data-slot="calendar-day"][data-date="2026-11-20"]', nth: 2
+expect("a day in range takes the hover fill") { fill.call("2026-11-20") != "rgba(0, 0, 0, 0)" }
+hover '[data-slot="calendar-day"][data-date="2026-11-03"]', nth: 2
+expect("a disabled day under the pointer takes none") { fill.call("2026-11-03") == "rgba(0, 0, 0, 0)" }
 click following
 expect("next month shows December 2026") { caption.call(0) == "December 2026" }
 expect("in five weeks, November 29 and 30 and January 1 and 2 disabled") { weeks.call(0) == 5 && outside.call(0) == [ true ] * 4 }

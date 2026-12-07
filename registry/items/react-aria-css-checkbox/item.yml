@@ -1,16 +1,17 @@
 name: react-aria-css-checkbox
 type: registry:style
 title: React Aria Checkbox
-description: A restyle of Poetry's checkbox after React Aria's CSS Checkbox, with an 18px indicator, a 200ms stroke draw for the check, a filled bar when indeterminate, a muted disabled state and a description indented under the label.
+description: A restyle of Poetry's checkbox after React Aria's CSS Checkbox, with an 18px indicator, a 200ms stroke draw for the check, a filled bar when indeterminate, a box that shrinks while pressed, a muted disabled state and a description indented under the label.
 restyles: checkbox
 registryDependencies:
   - react-aria-css-form
-  - react-aria-css-checkboxgroup
 docs: >-
   Add the react-aria-css-checkbox class to an element around poetry_checkbox
   (or the form_with that holds f.check_box). Put the checkbox in a
   poetry_field with orientation: :horizontal so the label and hint sit beside
-  it; the hint indents to the label. Markup and options stay Poetry's.
+  it; the hint indents to the label. Pressing the box, the space round it or
+  its label shrinks the box to 90%, as the original's does. Markup and
+  options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS Checkbox (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_checkbox
@@ -53,6 +54,13 @@ css: |
   .react-aria-css-checkbox [data-slot="checkbox"][data-checked] svg,
   .react-aria-css-checkbox [data-slot="checkbox"][data-indeterminate] svg {
     stroke-dashoffset: 0;
+  }
+  /* Pressed, the box shrinks to 90% as the original's indicator does while
+     its row is pressed. The row is the hit target: the box, Poetry's hit
+     area round it (12px to each side, so across the gap to the label) and
+     the label, whose press makes the box it names :active too. */
+  .react-aria-css-checkbox [data-slot="checkbox"]:active:not(:disabled) {
+    scale: 0.9;
   }
   .react-aria-css-checkbox [data-slot="checkbox"]:disabled {
     opacity: 1;

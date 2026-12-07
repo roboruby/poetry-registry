@@ -26,8 +26,23 @@
   'if __name__ == "__main__":',
   "    main()"
 ].join("\n") %>
+<% search_tool_rb = [
+  "# Finds the documents that match a query.",
+  "class SearchTool",
+  "  def initialize(index)",
+  "    @index = index",
+  "  end",
+  "",
+  "  def call(query:, limit: 5)",
+  "    @index.search(query).first(limit).map do |doc|",
+  "      { title: doc.title, url: doc.url, score: doc.score.round(2) }",
+  "    end",
+  "  end",
+  "end"
+].join("\n") %>
 <div class="flex w-full min-w-0 flex-col gap-6">
   <%= tool_ui_code_block(code: search_ts, language: "typescript", filename: "search.ts", highlight_lines: [3, 4]) %>
   <%= tool_ui_code_block(code: fibonacci_py, language: "python", filename: "fibonacci.py", max_collapsed_lines: 8) %>
+  <%= tool_ui_code_block(code: search_tool_rb, language: "ruby", filename: "search_tool.rb", max_collapsed_lines: 6, expanded: true) %>
   <%= tool_ui_code_block(code: "bundle add rouge\nbin/rails g poetry:add tool-ui-code-block", language: "bash", line_numbers: "hidden") %>
 </div>

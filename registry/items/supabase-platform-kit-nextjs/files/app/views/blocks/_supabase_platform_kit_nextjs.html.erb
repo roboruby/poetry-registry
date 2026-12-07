@@ -62,18 +62,18 @@
   ]
 
   log_types = [
-    { value: "function_edge_logs", label: "Function Edge Logs" },
-    { value: "auth_logs", label: "Authentication Logs" },
-    { value: "postgres_logs", label: "PostgreSQL Logs" },
-    { value: "realtime_logs", label: "Realtime Logs" },
-    { value: "storage_logs", label: "Storage Logs" },
-    { value: "pg_cron_logs", label: "Cron Job Logs" },
-    { value: "edge_logs", label: "Edge Logs" },
-    { value: "function_logs", label: "Function Logs" },
-    { value: "postgrest_logs", label: "PostgREST Logs" },
-    { value: "supavisor_logs", label: "Supavisor Logs" },
-    { value: "pgbouncer_logs", label: "PgBouncer Logs" },
-    { value: "pg_upgrade_logs", label: "PostgreSQL Upgrade Logs" }
+    { value: "function_edge_logs", label: "Function Edge Logs", description: "Edge function execution logs with request and response metadata" },
+    { value: "auth_logs", label: "Authentication Logs", description: "User authentication events and security logs" },
+    { value: "postgres_logs", label: "PostgreSQL Logs", description: "Database queries, errors, and performance metrics" },
+    { value: "realtime_logs", label: "Realtime Logs", description: "WebSocket connections and realtime subscriptions" },
+    { value: "storage_logs", label: "Storage Logs", description: "File uploads, downloads, and storage operations" },
+    { value: "pg_cron_logs", label: "Cron Job Logs", description: "Scheduled job executions and cron task logs" },
+    { value: "edge_logs", label: "Edge Logs", description: "HTTP requests and responses from the data API" },
+    { value: "function_logs", label: "Function Logs", description: "Serverless function execution logs and events" },
+    { value: "postgrest_logs", label: "PostgREST Logs", description: "API requests to your database through PostgREST" },
+    { value: "supavisor_logs", label: "Supavisor Logs", description: "Connection pooling and database proxy logs" },
+    { value: "pgbouncer_logs", label: "PgBouncer Logs", description: "Legacy connection pooling logs" },
+    { value: "pg_upgrade_logs", label: "PostgreSQL Upgrade Logs", description: "Database upgrade processes and migration logs" }
   ]
   logs = [
     { timestamp: "11/8/2026, 9:14:07 AM", method: "POST", status_code: 200, path: "/functions/v1/send-welcome", execution_time_ms: 182 },
@@ -305,9 +305,17 @@
                     <h1 class="text-base font-semibold @3xl:text-xl">Logs</h1>
                     <p class="mt-1 hidden text-muted-foreground @3xl:block">Debug errors and track activity in your app</p>
                   </div>
-                  <%= poetry_select(id: "#{manager_id}-log-type", name: "type", value: "function_edge_logs", "aria-label": "Log type", align: :end, trigger_class: "w-44 @3xl:w-64") do |select| %>
+                  <%# The original's combobox: a search box over the types, each with what it logs; the trigger shows the label alone. %>
+                  <%= poetry_combobox(id: "#{manager_id}-log-type", name: "type", value: "function_edge_logs", "aria-label": "Log type", align: :end, width: "w-44 @3xl:w-64",
+                        placeholder: "Select log type...", search_placeholder: "Search log types...") do |combobox| %>
+                    <% combobox.with_empty { "No log type found." } %>
                     <% log_types.each do |type| %>
-                      <% select.with_item(value: type[:value]) { type[:label] } %>
+                      <% combobox.with_item(value: type[:value], text_value: type[:label], filter_value: type[:label], keywords: [ type[:value] ], class: "p-3") do %>
+                        <span class="block flex-1">
+                          <span class="mb-1 block text-xs font-medium leading-none"><%= type[:label] %></span>
+                          <span class="block text-xs leading-snug text-muted-foreground"><%= type[:description] %></span>
+                        </span>
+                      <% end %>
                     <% end %>
                   <% end %>
                 <% end %>

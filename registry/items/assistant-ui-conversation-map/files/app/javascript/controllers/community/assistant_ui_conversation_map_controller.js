@@ -1,7 +1,8 @@
 // The conversation map's scroll-spy: finds the thread viewport (the element
 // whose DOM id the viewport value names, else the nearest scrollable
-// ancestor of the first message_<id> element), and on scroll and resize
-// (one measure per animation frame, passive listeners) marks the turn
+// ancestor of the first message_<id> element, else the page itself, whose
+// scroll fires on window and whose box is the window's), and on scroll and
+// resize (one measure per animation frame, passive listeners) marks the turn
 // crossing the reading line active and the turns on screen in view, by
 // setting on the merged map's ticks the same attributes and bar classes it
 // renders. A tick's click scrolls only that viewport, smoothly, to the turn
@@ -17,11 +18,20 @@ const TICK = '[data-slot="assistant-ui-elements-conversation-map-tick"]'
 // would otherwise hand the active tick to the turn before.
 const TOP_TOLERANCE = 1
 
+// The viewport's box on screen. The page's own scrolling element measures as
+// the whole document, so a thread that scrolls the page reads the window's
+// box instead.
+const frame = (viewport) => {
+  if (viewport !== document.scrollingElement) return viewport.getBoundingClientRect()
+  const height = viewport.clientHeight
+  return { top: 0, bottom: height, height }
+}
+
 // The line a message has to cross to count as the one being read: the top of
 // the viewport for most of a thread, sliding to the bottom across the final
 // screenful so the last screen's turns stay reachable.
 const readingLine = (viewport) => {
-  const rect = viewport.getBoundingClientRect()
+  const rect = frame(viewport)
   const height = viewport.clientHeight
   if (height <= 0) return rect.top + TOP_TOLERANCE
 
@@ -40,6 +50,8 @@ export default class extends Controller {
   static events = ["select"]
 
   #viewport = null
+  // What fires the viewport's scroll: the viewport itself, or window for the page.
+  #scroller = null
   #frame = 0
   #observer = null
   #schedule = () => { if (!this.#frame) this.#frame = requestAnimationFrame(() => this.#measure()) }
@@ -67,7 +79,9 @@ export default class extends Controller {
       this.#detach()
       this.#viewport = viewport
       if (viewport) {
-        viewport.addEventListener("scroll", this.#schedule, { passive: true })
+        this.#scroller = viewport === document.scrollingElement ? window : viewport
+        this.#scroller.addEventListener("scroll", this.#schedule, { passive: true })
+        if (this.#scroller === window) window.addEventListener("resize", this.#schedule, { passive: true })
         this.#observer = new ResizeObserver(this.#schedule)
         this.#observer.observe(viewport)
       }
@@ -78,7 +92,9 @@ export default class extends Controller {
   #detach() {
     if (this.#frame) cancelAnimationFrame(this.#frame)
     this.#frame = 0
-    this.#viewport?.removeEventListener("scroll", this.#schedule)
+    this.#scroller?.removeEventListener("scroll", this.#schedule)
+    if (this.#scroller === window) window.removeEventListener("resize", this.#schedule)
+    this.#scroller = null
     this.#observer?.disconnect()
     this.#observer = null
     this.#viewport = null
@@ -97,7 +113,7 @@ export default class extends Controller {
     const viewport = this.#viewport
     if (!viewport) return
 
-    const view = viewport.getBoundingClientRect()
+    const view = frame(viewport)
     const line = readingLine(viewport)
     let current
     const onScreen = []
@@ -137,7 +153,7 @@ export default class extends Controller {
     const viewport = this.#viewport
     const element = document.getElementById(`message_${id}`)
     if (viewport && element) {
-      const top = element.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
+      const top = element.getBoundingClientRect().top - frame(viewport).top + viewport.scrollTop
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       viewport.scrollTo({ top, behavior: reduce ? "auto" : "smooth" })
     }

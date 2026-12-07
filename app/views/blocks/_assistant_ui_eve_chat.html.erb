@@ -3,8 +3,8 @@
   suggestions while the thread is empty; then the transcript (user turns
   with attachments, edit and the branch picker; assistant turns with
   reasoning, tool calls, text, files, the ask-question tool and the action
-  bar), the follow-up chips and the composer with attach and send, or stop
-  while a run is going. A tool call that waits on a decision, or carries
+  bar), the follow-up chips and the composer with attach (a button, or
+  files dropped on it) and send, or stop while a run is going. A tool call that waits on a decision, or carries
   one, is drawn by assistant-ui-tool-fallback: its options, questions and
   confirm step while it waits, its receipt once it is settled.
 
@@ -418,7 +418,9 @@
   <% composer = capture do %>
     <%= form_with(url: send_url, method: :post, multipart: true, class: "relative flex w-full flex-col",
                   data: { slot: "assistant-ui-eve-chat-composer" }) do %>
-      <div class="flex w-full cursor-text flex-col gap-2 rounded-2xl border border-foreground/10 bg-muted/30 p-2 transition-[border-color] focus-within:border-foreground/25">
+      <div class="flex w-full cursor-text flex-col gap-2 rounded-2xl border border-foreground/10 bg-muted/30 p-2 transition-[border-color] focus-within:border-foreground/25 data-[dragging=true]:border-dashed data-[dragging=true]:border-ring data-[dragging=true]:bg-[color-mix(in_oklab,var(--accent)_50%,var(--background))]"
+           data-slot="assistant-ui-eve-chat-composer-shell"
+           data-action="dragenter->community--assistant-ui-eve-chat#dragOver dragover->community--assistant-ui-eve-chat#dragOver dragleave->community--assistant-ui-eve-chat#dragLeave drop->community--assistant-ui-eve-chat#drop">
         <%= assistant_ui_attachment(attachments: composer_attachments, source: :composer, remove_url: attachment_remove_url) if composer_attachments.any? %>
         <%= poetry_textarea(name: "message[text]", rows: 1, placeholder: "Send a message...",
                             "aria-label": "Message input", enterkeyhint: "send",

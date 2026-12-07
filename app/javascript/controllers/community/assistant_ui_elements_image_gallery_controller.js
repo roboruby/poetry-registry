@@ -2,6 +2,7 @@
 // Poetry's dialog opens (the thumbnail carries both actions) and dispatches
 // `open` with the image's id; previous / next and ArrowLeft / ArrowRight
 // (a capture listener while the dialog is open) step through every image,
+// the open panel itself takes focus, as the original's does,
 // disabling the buttons at the ends and keeping focus on a live one; on
 // close, focus goes back to the thumbnail that opened it. A failed image,
 // in the grid or the lightbox, shows the image-off icon. A Turbo morph puts
@@ -42,6 +43,9 @@ export default class extends Controller {
     this.#index = index
     this.#apply()
     document.addEventListener("keydown", this.#onKeyDown, true)
+    // Poetry's dialog opens in the thumbnail's next action, and showModal
+    // focuses its first control: once it has opened, focus the panel itself.
+    queueMicrotask(() => this.#focusPanel())
     this.dispatch("open", { detail: { id: thumb.dataset.id } })
   }
 
@@ -94,6 +98,15 @@ export default class extends Controller {
       event.preventDefault()
       this.#show(this.#index + 1)
     }
+  }
+
+  // The panel takes focus as the original's does, so Tab starts at its
+  // first control and a screen reader begins at the dialog.
+  #focusPanel() {
+    const dialog = this.#dialogEl
+    if (!dialog?.open) return
+    if (!dialog.hasAttribute("tabindex")) dialog.tabIndex = -1
+    dialog.focus()
   }
 
   #closed() {

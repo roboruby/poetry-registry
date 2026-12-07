@@ -3,10 +3,11 @@
 module Community
   module MotionPrimitivesInfiniteSlider
     # Items that glide past in an endless loop, horizontal or vertical, with
-    # an optional change of pace while the pointer is over it. The loop is
-    # poetry-motion's marquee (CSS, copies aria-hidden and inert, a pause
-    # control, still under reduced motion); this component sets the gap and
-    # the hover pace around it.
+    # an optional change of pace while the pointer is over it; the pointer
+    # never stops it. The loop is poetry-motion's marquee (CSS, copies
+    # aria-hidden and inert, a pause control, held while keyboard focus is
+    # on an item, still under reduced motion); this component sets the gap
+    # and the hover pace around it.
     #
     # Adapted from motion-primitives' infinite-slider (MIT, Copyright (c)
     # 2024 ibelick), https://github.com/ibelick/motion-primitives. The
@@ -30,7 +31,7 @@ module Community
 
       option :gap, :integer, default: 16, doc: "Pixels between items and between copies."
       option :duration, :integer, default: 40, doc: "Seconds for one loop."
-      option :hover_duration, :integer, doc: "Seconds for one loop while the pointer is over it; unset keeps the pace and pauses on hover."
+      option :hover_duration, :integer, doc: "Seconds for one loop while the pointer is over it; unset keeps the pace."
       option :direction, :symbol, default: :left, doc: "left, right, up or down."
       option :label, :string, doc: "The region's accessible name."
       option :pausable, :boolean, default: true, doc: "Renders the pause control."

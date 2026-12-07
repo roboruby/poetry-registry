@@ -45,7 +45,8 @@ module Community
       element :action, "h-auto gap-1.5 px-2.5 py-1"
       element :like, "hover:bg-(--tool-ui-x-post-like)/10 hover:text-(--tool-ui-x-post-like)"
       element :liked, "text-(--tool-ui-x-post-like)"
-      element :share, "hover:bg-primary/10 hover:text-primary"
+      # The original's share hover is the blue of its verified mark: info.
+      element :share, "hover:bg-info/10 hover:text-info"
     end
   end
 end

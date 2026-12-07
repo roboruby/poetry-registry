@@ -3,7 +3,10 @@
 // keeps its Enter), Edit swaps a user message for its edit composer at once
 // and focuses it, Cancel or Escape swaps back and returns focus to Edit. A
 // Turbo morph puts the server's markup back, so the open edits are
-// re-applied after one.
+// re-applied after one. Files dragged over the composer mark it
+// data-dragging="true" (the dashed dropzone look), and dropped there they
+// join the files already in the composer's file input, which sends them
+// with the message, as the add button's choice does.
 //
 // Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026 AgentbaseAI
 // Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -64,6 +67,42 @@ export default class extends Controller {
     } else {
       this.send(event)
     }
+  }
+
+  dragOver(event) {
+    if (!this.carriesFiles(event)) return
+
+    event.preventDefault()
+    if (event.currentTarget.dataset.dragging !== "true") event.currentTarget.dataset.dragging = "true"
+  }
+
+  dragLeave(event) {
+    const shell = event.currentTarget
+    if (event.relatedTarget && shell.contains(event.relatedTarget)) return
+
+    delete shell.dataset.dragging
+  }
+
+  drop(event) {
+    if (!this.carriesFiles(event)) return
+
+    event.preventDefault()
+    const shell = event.currentTarget
+    delete shell.dataset.dragging
+    const input = shell.querySelector('input[type="file"]')
+    if (!input || event.dataTransfer.files.length === 0) return
+
+    const files = new DataTransfer()
+    for (const file of input.files) files.items.add(file)
+    for (const file of event.dataTransfer.files) files.items.add(file)
+    input.files = files.files
+    input.dispatchEvent(new Event("change", { bubbles: true }))
+  }
+
+  // Only a drag that carries files: a text drag into the field keeps the
+  // browser's own drop.
+  carriesFiles(event) {
+    return Array.from(event.dataTransfer?.types || []).includes("Files")
   }
 
   turn(id) {

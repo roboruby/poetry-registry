@@ -7,6 +7,12 @@ red = -> { js(%(getComputedStyle(document.querySelector('#prefs_channels ~ [data
 edge = ->(box) { js(%(getComputedStyle(document.querySelector(#{box.to_json})).borderTopColor)) }
 face = ->(box) { js(%(getComputedStyle(document.querySelector(#{box.to_json})).backgroundColor)) }
 
+size = ->(box) { js(%(((style) => [style.width, style.borderTopWidth])(getComputedStyle(document.querySelector(#{box.to_json}))))) }
+ink = ->(selector) { js(%(getComputedStyle(document.querySelector(#{selector.to_json})).color)) }
+text_colour = js(%(getComputedStyle(document.querySelector('[data-slot="field-label"]')).color))
+
+expect("the boxes are the CSS Checkbox's: 18px with a 2px edge") { size.call("#prefs_interests_basketball") == [ "18px", "2px" ] }
+expect("the invalid group's option labels keep the text colour") { ink.call('label[for="prefs_channels_email"]') == text_colour }
 expect("each box of the invalid group says invalid") { count('#prefs_channels [data-slot="checkbox"][aria-invalid="true"]') == 3 }
 expect("the valid group's boxes say nothing") { count('#prefs_interests [data-slot="checkbox"][aria-invalid]').zero? }
 expect("an invalid box takes the error's red edge") { edge.call("#prefs_channels_email") == red.call }

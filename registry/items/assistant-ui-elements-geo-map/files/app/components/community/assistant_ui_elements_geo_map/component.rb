@@ -7,8 +7,9 @@ module Community
     # coordinates as the original does (finite, latitude -90..90, longitude
     # -180..180; a route keeps its valid points and needs two), picks the
     # active place (selected_id:, else the first valid place) and frames the
-    # map: one point centres at zoom 13, several fit their bounds with 24 px
-    # padding, none open on [0, 0] at zoom 2. The map is mapcn-map's
+    # map: one point centres at the original's zoom 13, several fit their
+    # bounds with 24 px padding, none open on [0, 0] at its zoom 2 (MapLibre
+    # counts one level lower for the same view). The map is mapcn-map's
     # MapLibre GL map on OpenFreeMap; the Stimulus controller
     # community--assistant-ui-elements-geo-map adds a marker per place and a
     # line per route, and a row or marker click selects that place, pans
@@ -27,6 +28,11 @@ module Community
 
       CONTROLLER = :"community--assistant-ui-elements-geo-map"
       THEMES = %w[light dark auto].freeze
+      # The original's zooms count 256 px tiles and MapLibre's count
+      # 512 px ones, so the same view is one level lower here: the original's
+      # 13 around one place is 12, and its world at 2 is 1.
+      PLACE_ZOOM = 12
+      WORLD_ZOOM = 1
 
       AGENT_RULES = [
         "places: is [{id:, lat:, lng:, label:, description:}]; routes: is [{id:, points: [[lat, lng], ...], label:}].",
@@ -140,14 +146,14 @@ module Community
       def map_component
         points = all_points
         view = case points.length
-        when 0 then { center: [ 0, 0 ], zoom: 2 }
-        when 1 then { center: [ points[0][1], points[0][0] ], zoom: 13 }
+        when 0 then { center: [ 0, 0 ], zoom: WORLD_ZOOM }
+        when 1 then { center: [ points[0][1], points[0][0] ], zoom: PLACE_ZOOM }
         else
           lats = points.map(&:first)
           lngs = points.map(&:last)
           # A first view at the bounds' centre; the controller fits them (24 px
           # padding) once the map and its box have their size.
-          { center: [ (lngs.min + lngs.max) / 2, (lats.min + lats.max) / 2 ], zoom: 2 }
+          { center: [ (lngs.min + lngs.max) / 2, (lats.min + lats.max) / 2 ], zoom: WORLD_ZOOM }
         end
         Community::MapcnMap::Component.new(**view, theme: theme == "auto" ? nil : theme.to_sym, styles: map_styles || {},
                                            label: "Map tiles", class: css(:canvas))

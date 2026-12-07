@@ -5,7 +5,8 @@ module Community
     # A code snippet a tool returned, in a card: a header with the
     # language and the file name, the copy button, highlighted code with
     # line numbers and tinted lines, and past max_collapsed_lines: the
-    # block opens collapsed to 200px with a "Show all N lines" toggle.
+    # block opens collapsed to 200px with a "Show all N lines" toggle, or
+    # whole with expanded: true, its toggle then reading Collapse.
     # The code itself is Poetry's CodeBlock (rouge on the server); this
     # component adds the header text and the collapse.
     #
@@ -29,7 +30,8 @@ module Community
 
       AGENT_RULES = [
         "code: is the snippet; language: a lexer name (typescript, python, ruby, ...); filename: shows beside it.",
-        "max_collapsed_lines: opens a longer snippet collapsed with a Show all toggle; highlight_lines: are 1-based."
+        "max_collapsed_lines: opens a longer snippet collapsed with a Show all toggle; highlight_lines: are 1-based.",
+        "expanded: true opens such a snippet whole, its toggle reading Collapse."
       ].freeze
 
       use_stimulus do
@@ -52,6 +54,8 @@ module Community
       option :filename, :string, doc: "The file name shown beside the language."
       option :highlight_lines, ActiveModel::Type::Value.new, doc: "1-based line numbers to tint."
       option :max_collapsed_lines, :integer, doc: "Past this many lines the block opens collapsed with a Show all toggle."
+      option :expanded, :boolean, default: false,
+                        doc: "Opens a block past max_collapsed_lines whole; its toggle reads Collapse and still collapses it."
 
       validates :line_numbers, inclusion: { in: LINE_NUMBERS }
 
@@ -61,7 +65,7 @@ module Community
       part "tool-ui-code-block-toggle", "Show all N lines / Collapse, below the code"
 
       def root_attributes
-        super("data-collapsed" => (collapsible? ? "true" : nil))
+        super("data-collapsed" => (collapsible? ? (!expanded).to_s : nil))
       end
 
       private
@@ -75,7 +79,7 @@ module Community
       def content_class = (css(:content) if collapsible?)
 
       def toggle_attributes
-        { variant: :ghost, class: css(:toggle), "data-slot" => "tool-ui-code-block-toggle", "aria-expanded" => "false" }
+        { variant: :ghost, class: css(:toggle), "data-slot" => "tool-ui-code-block-toggle", "aria-expanded" => expanded.to_s }
           .merge(stimulus_attributes_for(:toggle))
       end
     end

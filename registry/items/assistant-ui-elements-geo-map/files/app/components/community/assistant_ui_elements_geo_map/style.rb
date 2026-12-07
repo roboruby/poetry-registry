@@ -3,7 +3,7 @@
 module Community
   module AssistantUiElementsGeoMap
     # The original's classes on the shared elements surfaces: a PAPER card,
-    # a FIELD box for the map, MONO coordinates. Leaflet's zoom bar becomes
+    # a FIELD box for the map, MONO coordinates. The original's zoom bar becomes
     # two stacked buttons in the same borders; the selected marker's blue is
     # the theme's chart-2.
     class Style < Poetry::Core::Style

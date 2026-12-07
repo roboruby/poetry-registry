@@ -31,7 +31,10 @@ export default class extends Controller {
     channel: { type: String, default: "hue" },
     space: { type: String, default: "hsl" },
     // The colour in the slider's space, as the server rendered it: three channels and alpha.
-    color: Array
+    color: Array,
+    // The locale's decimal separator and percentage format (%n for the number), from the host's I18n.
+    separator: { type: String, default: "." },
+    percent: { type: String, default: "%n%" }
   }
 
   #color = [0, 0, 0, 1]
@@ -196,15 +199,21 @@ export default class extends Controller {
     return this.element.hasAttribute("data-disabled")
   }
 
+  // The value in the locale's number format, as the server writes it: the
+  // hue to two decimals with the locale's separator (198.63°), the
+  // percentages whole in the locale's percentage format.
   #text() {
     const value = this.#channelValue()
     switch (this.channelValue) {
-      // The hue reads to two decimals, as the original's does (198.63°).
-      case "hue": return `${Number(this.#color[this.#index()].toFixed(2))}°`
-      case "alpha": return `${Math.round(value * 100)}%`
+      case "hue": return `${String(Number(this.#color[this.#index()].toFixed(2))).replace(".", this.separatorValue)}°`
+      case "alpha": return this.#percent(Math.round(value * 100))
       case "red": case "green": case "blue": return String(value)
-      default: return `${value}%`
+      default: return this.#percent(value)
     }
+  }
+
+  #percent(number) {
+    return this.percentValue.replace("%n", String(number))
   }
 
   #css(color) {

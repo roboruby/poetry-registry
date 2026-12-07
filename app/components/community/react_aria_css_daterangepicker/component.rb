@@ -90,7 +90,8 @@ module Community
           key: "#{base_id}-popover" }
       end
 
-      # The FieldButton: its tinted square is the secondary fill. The original
+      # The FieldButton: a small secondary button whose tinted face (the
+      # primary mixed into the background) is the item's css. The original
       # names it by itself and the field's label: "Calendar Trip dates".
       def trigger_options
         { variant: :secondary, size: :"icon-xs", disabled:, class: css(:button),

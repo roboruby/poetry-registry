@@ -10,8 +10,8 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "708a207a22cc",
-    "javascript": "none",
+    "version": "fa5aad1ba7cf",
+    "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-chat-panel",
@@ -29,7 +29,7 @@
       "width": 1344,
       "height": 1208
     },
-    "demo": "<%\n  messages = [\n    { id: \"cp1\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Can you summarize the release notes?\" } ] },\n    { id: \"cp2\", role: \"assistant\", status: \"complete\", parts: [ { type: \"text\", text: \"Sure. Two bug fixes, a faster search index and a new settings page.\" } ] },\n    { id: \"cp3\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Which fix matters most?\" } ] }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_1\", messages: messages, placeholder: \"Message the assistant\", url: \"/messages\", typing: true, class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_2\", messages: messages.first(2), placeholder: \"Message the assistant\", class: \"w-full min-w-0\") %>\n</div>",
+    "demo": "<%\n  messages = [\n    { id: \"cp1\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Can you summarize the release notes?\" } ] },\n    { id: \"cp2\", role: \"assistant\", status: \"complete\", parts: [ { type: \"text\", text: \"Sure. Two bug fixes, a faster search index and a new settings page.\" } ] },\n    { id: \"cp3\", role: \"user\", status: \"complete\", parts: [ { type: \"text\", text: \"Which fix matters most?\" } ] }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_1\", messages: messages, placeholder: \"Message the assistant\", url: \"/messages\", typing: true, class: \"w-full min-w-0\") %>\n  <%= assistant_ui_elements_chat_panel(id: \"chat_panel_2\", messages: messages.first(2).map { |message| message.merge(id: \"#{message[:id]}_short\") }, placeholder: \"Message the assistant\", class: \"w-full min-w-0\") %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_chat_panel",
       "options": [
@@ -82,7 +82,11 @@
     {
       "path": "app/components/community/assistant_ui_elements_chat_panel/style.rb",
       "target": "app/components/community/assistant_ui_elements_chat_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_chat_panel_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_chat_panel_controller.js"
     }
   ],
-  "docs": "assistant_ui_elements_chat_panel(messages:, placeholder:, url: nil, typing: false). messages are [{id:, role: \"user\" | \"assistant\", parts: [{type: \"text\", text:}], status:}]; only text parts are drawn. Each message root is #message_<id> with data-role, so a Turbo Stream can append or replace it. The typing dots show when typing: true or when the last message is an assistant one with status \"running\" and no text yet. The composer is the placeholder in a pill and a send button; with url: the button submits a POST form to it, without it the button is disabled. There is no text field, as in the original."
+  "docs": "assistant_ui_elements_chat_panel(messages:, placeholder:, url: nil, typing: false). messages are [{id:, role: \"user\" | \"assistant\", parts: [{type: \"text\", text:}], status:}]; only text parts are drawn. Each message root is #message_<id> with data-role, so a Turbo Stream can append or replace it. The typing dots show when typing: true or when the last message is an assistant one with status \"running\" and no text yet. The composer is the placeholder in a pill and a send button; with url: the button submits a POST form to it, without it the button is disabled. There is no text field, as in the original. A message fades in the first time the page shows it; one a Turbo Stream replaces (or the whole panel, given an id:) stays still. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_elements_chat_panel_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts."
 }

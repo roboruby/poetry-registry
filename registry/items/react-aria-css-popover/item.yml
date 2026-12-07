@@ -1,7 +1,7 @@
 name: react-aria-css-popover
 type: registry:style
 title: React Aria popover
-description: A restyle of Poetry's popover after React Aria's CSS Popover, with a hairline edge, a soft drop shadow, tighter padding and a 200ms fade that slides in from the trigger's side.
+description: A restyle of Poetry's popover after React Aria's CSS Popover, sized to its content, with a hairline edge, a soft drop shadow, tighter padding and a 200ms fade that slides in from the trigger's side.
 restyles: popover
 docs: >-
   A restyle of poetry_popover. The panel portals to body while open, so the
@@ -12,8 +12,10 @@ docs: >-
   shows none; what the arrow leaves is the panel 6px further from the
   trigger, kept here for the default align: :center. The original's title is
   a level-2 heading: pass title_tag: :h2, as the demo does, and the title
-  renders as one and still names the panel. Slots, options and behaviour stay
-  Poetry's.
+  renders as one and still names the panel. The panel sizes to its content,
+  as the original's does, up to the window's width less 2rem; a width a host
+  passes in content_class: (w-80) still sets it. Slots, options and
+  behaviour stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS Popover (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_popover
@@ -66,6 +68,15 @@ css: |
   }
   :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover)[data-side="left"]:is([data-starting-style], [data-closed]) {
     translate: calc(var(--community-react-aria-css-popover-slide) - var(--community-react-aria-css-popover-gap)) 0;
+  }
+  /* The original's panel has no width of its own: it is as wide as its
+     content, up to the room the window gives it. Poetry's panel carries a
+     fixed w-72 until content_class: gives it a width (the class merge then
+     drops w-72), so the content width applies only while w-72 is there, at
+     the lowest weight: an item that sets its panel's width wins. */
+  :where(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover).w-72 {
+    width: max-content;
+    max-width: calc(100vw - 2rem);
   }
   @media (prefers-reduced-motion: reduce) {
     :is(.react-aria-css-popover [data-slot="popover-content"], [data-slot="popover-content"].react-aria-css-popover) {

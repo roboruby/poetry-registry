@@ -97,8 +97,9 @@ export default class extends Controller {
   }
 
   // The original fits once the map exists: every place and route point,
-  // 24 px padding, no animation; one point centres at zoom 13 (the
-  // server's first view), none keeps [0, 0] at zoom 2. resize() first, so
+  // 24 px padding, no animation; one point keeps the server's first view
+  // (the original's zoom 13, which is 12 here), none keeps [0, 0] at the
+  // original's world view. resize() first, so
   // the fit reads the box's final size.
   #fit() {
     const points = [
@@ -113,7 +114,7 @@ export default class extends Controller {
   }
 
   // MapLibre opens its compact attribution once its sources report their
-  // credits; the original's Leaflet credit is one small corner line, so
+  // credits; the original's map credit is one small corner line, so
   // close it (the (i) button still opens it) the first time it opens.
   #collapseAttribution() {
     const close = () => {

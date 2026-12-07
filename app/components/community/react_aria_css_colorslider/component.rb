@@ -52,6 +52,8 @@ module Community
             value :channel, from: :channel_name
             value :space, from: :space_name
             value :color, from: :color_values
+            value :separator, from: :decimal_separator
+            value :percent, from: :percent_format
           end
         end
         on :track do
@@ -163,22 +165,37 @@ module Community
         ((channels[channel_index] - min) * 100.0 / (max - min)).clamp(0, 100).round(2)
       end
 
-      # The hue reads to two decimals as the original's does (198.63°, 140°),
-      # the percentages and rgb channels whole.
+      # The value in the locale's number format, as the original formats
+      # it through its locale: the hue to two decimals with a degree sign
+      # (198.63°, 140°), the percentages and rgb channels whole. The
+      # locale is the host's I18n one: its decimal separator (198,63° under
+      # a German locale) and its percentage format (58 % there). The
+      # controller writes the value the same way from the same two.
       def output_text
         v = channels[channel_index]
         case channel
         when :hue then "#{hue_text(v)}°"
-        when :alpha then "#{(v * 100).round}%"
+        when :alpha then percent_text((v * 100).round)
         when :red, :green, :blue then v.round.to_s
-        else "#{v.round}%"
+        else percent_text(v.round)
         end
       end
 
       def hue_text(value)
         v = value.round(2)
-        v == v.to_i ? v.to_i.to_s : v.to_s
+        (v == v.to_i ? v.to_i.to_s : v.to_s).sub(".", decimal_separator)
       end
+
+      def percent_text(number) = percent_format.sub("%n", number.to_s)
+
+      # Read as Rails' number helpers read them: the precision format's
+      # separator over the general one, and the percentage format.
+      def decimal_separator
+        @decimal_separator ||= I18n.t("number.precision.format.separator",
+                                      default: I18n.t("number.format.separator", default: ".")).to_s
+      end
+
+      def percent_format = @percent_format ||= I18n.t("number.percentage.format.format", default: "%n%").to_s
 
       # The colour the track and the thumb are painted from, as the
       # original's display colour: a hue slider shows each hue at full

@@ -1,7 +1,7 @@
 name: react-aria-css-inputgroup
 type: registry:style
 title: React Aria InputGroup
-description: A restyle of Poetry's input group after React Aria's CSS InputGroup, an inset 32px field surface with a focus-within ring, a borderless input, addons and a label above.
+description: A restyle of Poetry's input group after React Aria's CSS InputGroup, an inset 32px field surface with a focus-within ring and a red edge when invalid, a borderless input, addons and a label above.
 restyles: input-group
 registryDependencies:
   - react-aria-css-form
@@ -10,7 +10,9 @@ docs: >-
   poetry_input_group (with a poetry_label above it, styled by
   react-aria-css-form when inside its form). The group becomes a 32px inset
   surface that rings on focus-within; the control inside must be
-  poetry_input_group_input. Markup and options stay Poetry's.
+  poetry_input_group_input. A control marked invalid (invalid: true, or the
+  form builder from the attribute's errors) turns the surface's edge red,
+  as the original's invalid group does. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS InputGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_input_group
@@ -46,6 +48,13 @@ css: |
     outline-offset: -1px;
     box-shadow:
       inset 0 0 0 1px var(--border),
+      inset 0 2px 4px rgb(0 0 0 / 0.15);
+  }
+  /* Invalid, the original's inset edge takes the invalid colour; Poetry
+     marks the group invalid through its control's aria-invalid. */
+  .react-aria-css-inputgroup [data-slot="input-group"]:has([data-slot][aria-invalid="true"]) {
+    box-shadow:
+      inset 0 0 0 1px var(--destructive),
       inset 0 2px 4px rgb(0 0 0 / 0.15);
   }
   .react-aria-css-inputgroup [data-slot="input-group"]:has(:disabled) {
