@@ -15,6 +15,10 @@
 # - a component reaches the components that render it, by helper or class;
 # - what a page stands on whole (styles, the engine, the gem's entry
 #   file, a helper, the controllers' index) reaches every item;
+# - what only poetry:check reads (the check itself, poetry-ui's catalog
+#   of it and its task, the contracts poetry-ui's helpers declare and the
+#   registry's helpers section made from them) reaches no page: the items
+#   it would otherwise reach owe poetry:check again, and nothing more;
 # - tests, docs, tasks and gems the pilot host does not load reach none.
 #
 # An item is reached when its files, its demo or its probe use a reached
@@ -35,6 +39,17 @@ module PoetryReach
   QUIET = %r{\A(test|docs?|rakelib|bin|exe|spec|tmp)/|\A[^/]+\.(md|txt)\z|\A(Gemfile|Gemfile\.lock|Rakefile|\.[^/]+)\z|/\.keep\z}
   # A gem's library files that load with the gem whatever a host renders.
   BOOT = %r{\Alib/poetry(?:-[a-z_]+)?(?:/[a-z_]+)?\.rb\z|\Alib/.+/(engine|railtie)\.rb\z|\Alib/generators/}
+  # What only poetry:check reads, by gem: the check, and poetry-ui's
+  # catalog of it and the task that runs it. No page loads them.
+  CHECKED = {
+    "poetry-core" => %r{\Alib/poetry/core/check(?:/.+)?\.rb\z},
+    "poetry-ui" => %r{\Alib/poetry/ui/check_catalog\.rb\z|\Alib/tasks/poetry/check\.rake\z}
+  }.freeze
+  # The helpers whose declared contracts become the registry's helpers
+  # section, and the constants that hold them: read when the registry is
+  # made, never when a page is drawn.
+  CONTRACTS = %w[poetry-ui app/helpers/poetry/ui/components_helper.rb].freeze
+  CONTRACT_CONSTANTS = %i[HELPER_CONTRACTS IDENTITY_FREE_HELPERS].freeze
 
   def git(*arguments) = Open3.capture2("git", "-C", Catalog::POETRY_ROOT, *arguments, err: File::NULL)
 
@@ -46,6 +61,7 @@ module PoetryReach
     groups = record.select { |_, entry| entry["poetry"] != now }.group_by { |_, entry| entry["poetry"].to_s }
     names = []
     said = []
+    checking = []
     groups.each do |stamp, entries|
       held = entries.map(&:first)
       change = change_since(stamp)
@@ -56,27 +72,34 @@ module PoetryReach
       end
       hit = items_reached(change) & held
       names.concat(hit)
-      said << if change[:told].empty?
+      line = if change[:told].empty?
         "#{held.size} proven on #{stamp}: nothing a page draws with changed"
       else
         "#{held.size} proven on #{stamp}: Poetry changed #{change[:told].join(", ")}; " \
           "with what uses and renders them, #{change[:components].size} components; #{hit.size} of these items use them"
       end
+      if change[:checked].any?
+        owed = held - hit
+        checking.concat(owed)
+        line += "; what else changed only poetry:check reads (#{short(change[:checked].map { File.basename(_1) })}), " \
+                "so #{owed.size} owe a check"
+      end
+      said << line
     end
-    [ names.uniq.sort, said ]
+    [ names.uniq.sort, said, (checking - names).uniq.sort ]
   end
 
   def short(list) = list.size > 8 ? "#{list.first(8).join(", ")} and #{list.size - 8} more" : list.join(", ")
 
   # What changed in Poetry's checkout since the commit +stamp+ names,
   # work not committed included: the components reached, the scripts
-  # reached, the names an item may use directly, and the files that
-  # reach every item.
+  # reached, the names an item may use directly, the files that reach
+  # every item, and the files only poetry:check reads.
   def change_since(stamp)
     (@changes ||= {})[stamp] ||= begin
       base = stamp.split("+").first
       if stamp.start_with?("gems-") || !git("cat-file", "-e", "#{base}^{commit}").last.success?
-        { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [] }
+        { components: Set.new, scripts: Set.new, names: [], shared: [ "#{stamp} is not a commit of the checkout" ], told: [], checked: [] }
       else
         files = git("diff", "--name-only", base).first.lines.map(&:strip) +
                 git("ls-files", "--others", "--exclude-standard").first.lines.map(&:strip)
@@ -90,6 +113,7 @@ module PoetryReach
     names = []
     scripts = []
     shared = []
+    checked = []
     files.each do |file|
       if file == "poetry.gemspec" || file.start_with?("lib/")
         shared << file
@@ -99,12 +123,21 @@ module PoetryReach
       gem, rest = match.captures
       next unless loaded.include?(gem) && !rest.match?(QUIET)
 
+      if CHECKED[gem]&.match?(rest) || ([ gem, rest ] == CONTRACTS && contracts_only?(file, base))
+        checked << file
+        next
+      end
       case rest
       when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)/} then components << "#{gem}/#{$1.tr("_", "-")}"
       when %r{\Aapp/components/poetry/[a-z_]+/([a-z0-9_]+)\.rb\z} then names << [ gem, camel($1) ]
       when "config/component_registry.yml"
-        entries = registry_changes(gem, base)
-        entries ? components.merge(entries) : shared << file
+        entries, helpers = registry_changes(gem, base)
+        if entries
+          components.merge(entries)
+          checked << file if helpers
+        else
+          shared << file
+        end
       when %r{\Aapp/javascript/.+\.js\z} then scripts << File.join(Catalog::POETRY_ROOT, file)
       when %r{\Alib/.+\.rb\z}
         if rest.match?(BOOT) || gem == "poetry-core" then shared << file
@@ -121,22 +154,55 @@ module PoetryReach
     reached_scripts, script_shared = reach_scripts(scripts)
     components.merge(attached(reached_scripts))
     shared.concat(script_shared)
-    { components: compose(components), scripts: reached_scripts, names: names.uniq, shared: shared, told: told }
+    { components: compose(components), scripts: reached_scripts, names: names.uniq, shared: shared, told: told, checked: checked }
+  end
+
+  # Whether the helpers file changed only in its declared contracts since
+  # +base+, its comments aside.
+  def contracts_only?(file, base)
+    old, found = git("show", "#{base}:#{file}")
+    found.success? && without_contracts(old) == without_contracts(File.read(File.join(Catalog::POETRY_ROOT, file)))
+  end
+
+  # A Ruby source's tokens with its comments and the contract constants
+  # left out; the source itself when it does not parse.
+  def without_contracts(source)
+    require "prism"
+    result = Prism.parse(source)
+    return [ :unparsed, source ] if result.failure?
+
+    cut = []
+    queue = [ result.value ]
+    while (node = queue.shift)
+      if node.is_a?(Prism::ConstantWriteNode) && CONTRACT_CONSTANTS.include?(node.name)
+        cut << (node.location.start_offset...node.location.end_offset)
+      else
+        queue.concat(node.compact_child_nodes)
+      end
+    end
+    tokens = Prism.lex(source).value.map(&:first).reject do |token|
+      %i[COMMENT EMBDOC_BEGIN EMBDOC_LINE EMBDOC_END IGNORED_NEWLINE].include?(token.type) ||
+        cut.any? { _1.cover?(token.location.start_offset) }
+    end
+    tokens.map { [ _1.type, _1.value ] }.chunk_while { |a, b| a.first == :NEWLINE && b.first == :NEWLINE }.map(&:first)
   end
 
   def camel(word) = word.split("_").map(&:capitalize).join
 
   # A gem's component registry as it was and as it is: the components
-  # whose entries differ. nil when more than the components' entries
-  # changed, which is read as reaching everything.
+  # whose entries differ, and whether its helpers section did (which only
+  # poetry:check reads). nil when more than those changed, which is read
+  # as reaching everything.
   def registry_changes(gem, base)
     file = "gems/#{gem}/config/component_registry.yml"
     old = YAML.safe_load(git("show", "#{base}:#{file}").first.to_s) || {}
     new = YAML.safe_load_file(File.join(Catalog::POETRY_ROOT, file)) || {}
-    return nil if old.except("components", "blocks") != new.except("components", "blocks")
+    read = %w[components blocks helpers]
+    return nil if old.except(*read) != new.except(*read)
 
     before, after = old.fetch("components", {}) || {}, new.fetch("components", {}) || {}
-    (before.keys | after.keys).reject { before[_1] == after[_1] }.map { "#{gem}/#{_1.split("/")[2].to_s.tr("_", "-")}" }
+    entries = (before.keys | after.keys).reject { before[_1] == after[_1] }.map { "#{gem}/#{_1.split("/")[2].to_s.tr("_", "-")}" }
+    [ entries, old["helpers"] != new["helpers"] ]
   end
 
   # Every component of the loaded gems: its key and the text of its files.

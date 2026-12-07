@@ -21,7 +21,10 @@
 # the record does not hold. An item proven on an older Poetry is held
 # again when what changed in Poetry since can reach it
 # (script/poetry_reach.rb): a component it uses, or one those render, a
-# script they load, or what every page stands on.
+# script they load, or what every page stands on. When what changed is
+# only what poetry:check reads (the check, the contracts poetry-ui's
+# helpers declare, the registry's helpers section), the item is checked
+# again and nothing more: no build of its own, no browser.
 #
 #   script/prove video-card           # the named items and what builds on them or shows them
 #   script/prove --changed            # the items changed since the last commit, work not committed too
@@ -94,14 +97,16 @@ if status
   puts "#{proven.size} of #{plural.(Catalog.names.size, "item")} stand as proven" \
        "#{", #{older} of them on an older Poetry (it is at #{Catalog.poetry} now)" if older.positive?}"
   reached = []
+  checking = []
   if older.positive?
-    reached, said = PoetryReach.reached(record.slice(*proven))
+    reached, said, checking = PoetryReach.reached(record.slice(*proven))
     said.each { puts "  #{_1}" }
     puts "what changed in Poetry reaches #{plural.(reached.size, "item")}: script/prove --stale proves them" if reached.any?
+    puts "#{plural.(checking.size, "item")} owe poetry:check alone: script/prove --stale checks them" if checking.any?
   end
   open = Catalog.names - proven
   puts "not proven as built: #{list.(open)}" if open.any?
-  exit(open.empty? && reached.empty? ? 0 : 1)
+  exit(open.empty? && reached.empty? && checking.empty? ? 0 : 1)
 end
 
 # Each step, timed, with its last line; what it printed when it failed.
@@ -130,6 +135,9 @@ end
 # The items the rules alone are run for: their description changed and
 # nothing a demo draws.
 ruling = []
+# The items poetry:check alone is run for: Poetry changed only what the
+# check reads.
+checking = []
 if all
   named = []
   proving = Catalog.names
@@ -138,9 +146,10 @@ elsif stale
   step.("build", "script/build_registry") or exit 1
   proving = Catalog.names.reject { record.dig(_1, "renders") == Catalog.renders(_1) }
   # What changed in Poetry since the others were proven, and what it reaches.
-  moved, said = PoetryReach.reached(record.slice(*(Catalog.names - proving)))
+  moved, said, checking = PoetryReach.reached(record.slice(*(Catalog.names - proving)))
   said.each { puts "        #{_1}" }
   proving |= moved
+  checking -= proving
   ruling = Catalog.names.reject { record.dig(_1, "describes") == Catalog.describes(_1) } - proving
 else
   if changed
@@ -153,7 +162,7 @@ else
   end
   proving = Catalog.affected(named)
 end
-if proving.empty? && ruling.empty?
+if proving.empty? && ruling.empty? && checking.empty?
   puts changed ? "nothing changed since #{since || "the last commit"}" : "every item stands as proven"
   exit
 end
@@ -161,6 +170,7 @@ above = proving - named
 puts "#{plural.(proving.size, "item")} to prove: #{list.(proving)}" \
      "#{" (#{plural.(above.size, "item")} that build#{"s" if above.size == 1} on or show#{"s" if above.size == 1} the rest)" if named.any? && above.any?}" if proving.any?
 puts "#{plural.(ruling.size, "item")} to hold to the rules again: #{list.(ruling)}" if ruling.any?
+puts "#{plural.(checking.size, "item")} to check again, poetry:check alone: #{list.(checking)}" if checking.any?
 
 # Each item's own folder once the run's own changes are made (the build,
 # poetry:add, rubocop under --tidy): one edited after that, while the
@@ -202,9 +212,11 @@ hands = [ jobs, [ proving.size, 1 ].max ].min
 # poetry:check on the files the items write.
 aside = lambda do
   Thread.new do
-    step.("rules", "script/check_registry", *held)
-    swept = some.flat_map { Catalog.files(_1) }.select { _1.match?(SWEPT) && File.file?(File.join(ROOT, _1)) }
-    if proving.empty? then nil
+    # Given no names, check_registry holds every item to the rules: the
+    # run --all asks for, not one that only checks.
+    step.("rules", "script/check_registry", *held) if all || held.any?
+    swept = (some + checking).flat_map { Catalog.files(_1) }.select { _1.match?(SWEPT) && File.file?(File.join(ROOT, _1)) }
+    if proving.empty? && checking.empty? then nil
     elsif all || swept.size > NAMED_FILES then step.("check", "bin/rails", "poetry:check")
     elsif swept.any? then step.("check", "bin/rails", "poetry:check[#{swept.join(",")}]")
     end
@@ -240,7 +252,7 @@ end
 # to a line and indented, then the line that counts them; poetry:check
 # names files.
 failed = Hash.new { |hash, name| hash[name] = [] }
-ran = proving + ruling
+ran = (proving + ruling) | checking
 results.each do |gate, (passed, output)|
   next if passed
 
@@ -262,6 +274,7 @@ proving.each do |name|
                    "gates" => results.keys - %w[add tidy], "at" => at }
 end
 ruling.each { |name| failed.key?(name) ? record.delete(name) : record[name]&.update("describes" => Catalog.describes(name)) }
+checking.each { |name| failed.key?(name) ? record.delete(name) : record[name]&.update("poetry" => Catalog.poetry, "at" => at) }
 FileUtils.mkdir_p(File.dirname(RECORD))
 File.write(RECORD, "#{JSON.pretty_generate("items" => record.sort.to_h)}\n")
 
