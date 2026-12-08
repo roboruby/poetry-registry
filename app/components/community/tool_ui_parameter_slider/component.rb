@@ -35,6 +35,7 @@ module Community
       AGENT_RULES = [
         "sliders: is a list of { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes; ids are unique and min < value range < max.",
         "Buttons only dispatch community--tool-ui-parameter-slider:action with { id, values }; an action with id reset also restores the payload's values. The host page applies them.",
+        "An action may take confirm_label: (a second press confirms), shortcut:, icon: (a lucide name), disabled: and loading:.",
         "Each slider submits its value under its id inside a form."
       ].freeze
 
@@ -42,8 +43,10 @@ module Community
         on :root do
           controller :"community--tool-ui-parameter-slider" do
             register
+            value :confirm_timeout, from: :confirm_timeout
             action :release, on: :pointerup, at: :window
             action :repaint, on: "turbo:morph-element", at: :window
+            action :escape, on: :keydown, at: :window
           end
         end
         on :row do
@@ -55,6 +58,7 @@ module Community
         end
         on :button do
           controller :"community--tool-ui-parameter-slider" do
+            target :button
             action :run, on: :click
           end
         end
@@ -65,7 +69,10 @@ module Community
                             "track_class:, fill_class: and handle_class: on one slider win over the component's."
       option :id, :string, doc: "A stable id for the payload (data-tool-ui-id)."
       option :actions, ActiveModel::Type::Value.new,
-                       doc: "The buttons, a list of { id:, label:, variant: }; defaults to Reset (ghost) and Apply. An id of reset restores the values."
+                       doc: "The buttons, a list of { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: }; " \
+                            "defaults to Reset (ghost) and Apply. An id of reset restores the values."
+      option :confirm_timeout, :integer, default: 3000,
+                                         doc: "How long, in milliseconds, a button with confirm_label: waits for its second press."
       option :align, :symbol, default: :right, doc: "Where the buttons sit from the sm container width up: left, center or right."
       option :track_class, :string, doc: "Classes for every track's surface (default bg-muted)."
       option :fill_class, :string, doc: "Classes for every fill (default bg-primary/30, dark:bg-primary/40)."
@@ -102,6 +109,22 @@ module Community
           variant = entry[:variant].presence&.to_sym
           entry.merge(variant: VARIANTS.include?(variant) ? variant : :default)
         end
+      end
+
+      # A button's attributes: its id, its label and its confirm label for
+      # the controller's two-step confirm, the shortcut in its name as the
+      # original writes it, the host's disabled (data-locked, kept while
+      # another action runs) and loading.
+      def button_attributes(button)
+        label = button[:label].to_s
+        attributes = {
+          variant: button[:variant], class: css(:button), disabled: button[:disabled].present?,
+          label: (button[:shortcut].present? ? "#{label} (#{button[:shortcut]})" : nil),
+          "data-action-id": button[:id], "data-label": label, "data-confirm-label": button[:confirm_label].presence,
+          "data-shortcut": button[:shortcut].presence, "data-locked": (button[:disabled].present? ? "" : nil),
+          "data-loading": (button[:loading].present? ? "" : nil), "aria-busy": (button[:loading].present? ? "true" : nil)
+        }
+        attributes.compact.merge(stimulus_attributes_for(:button))
       end
 
       def crosses_zero?(row) = row[:min].negative? && row[:max].positive?

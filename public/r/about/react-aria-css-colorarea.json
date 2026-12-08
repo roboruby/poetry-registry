@@ -2,14 +2,14 @@
   "name": "react-aria-css-colorarea",
   "type": "registry:component",
   "title": "Color area",
-  "description": "A square colour picker painted with every saturation and brightness of one hue, with a thumb you drag or move with the keys.",
+  "description": "A square colour picker painted with every value of two channels of a colour, saturation by brightness by default or hue, lightness, red, green or blue, with a thumb you drag or move with the keys.",
   "registryDependencies": [
     "react-aria-css-colorthumb"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "b564290cb175",
+    "version": "fd775939d739",
     "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
@@ -26,9 +26,9 @@
     "screenshot": {
       "path": "screenshots/react-aria-css-colorarea.webp",
       "width": 1344,
-      "height": 1040
+      "height": 1536
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <%= react_aria_css_colorarea(value: \"hsb(219, 58%, 93%)\", x_name: \"saturation\", y_name: \"brightness\") %>\n  <%= react_aria_css_colorarea(value: \"hsl(330, 80%, 60%)\", color_space: :hsl) %>\n  <%= react_aria_css_colorarea(value: \"#7c3aed\", disabled: true) %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <%= react_aria_css_colorarea(value: \"hsb(219, 58%, 93%)\", x_name: \"saturation\", y_name: \"brightness\") %>\n  <%= react_aria_css_colorarea(value: \"hsl(330, 80%, 60%)\", color_space: :hsl) %>\n  <%# Hue across, saturation up, the lightness held. %>\n  <%= react_aria_css_colorarea(value: \"hsl(30, 100%, 50%)\", color_space: :hsl, x_channel: :hue, y_channel: :saturation) %>\n  <%# Hue across, brightness up, a translucent colour that keeps its alpha. %>\n  <%= react_aria_css_colorarea(value: \"hsba(200, 70%, 80%, 0.6)\", x_channel: :hue, y_channel: :brightness) %>\n  <%# Red across, blue up, the green held. %>\n  <%= react_aria_css_colorarea(value: \"#3a7ced\", color_space: :rgb, x_channel: :red, y_channel: :blue) %>\n  <%= react_aria_css_colorarea(value: \"#7c3aed\", disabled: true) %>\n</div>",
     "component": {
       "helper": "react_aria_css_colorarea",
       "options": [
@@ -37,10 +37,11 @@
           "type": "symbol",
           "variants": [
             "hsb",
-            "hsl"
+            "hsl",
+            "rgb"
           ],
           "default": "hsb",
-          "description": "hsb (saturation by brightness) or hsl (saturation by lightness)."
+          "description": "hsb, hsl or rgb: the space the axes' channels belong to."
         },
         {
           "name": "disabled",
@@ -52,24 +53,35 @@
           "name": "value",
           "type": "string",
           "required": true,
-          "description": "The colour: #rgb, #rrggbb, rgb(), hsl() or hsb()."
+          "description": "The colour: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha optional."
+        },
+        {
+          "name": "x_channel",
+          "type": "symbol",
+          "description": "The channel across: hue, saturation, brightness or lightness, or red, green or blue in rgb."
         },
         {
           "name": "x_name",
           "type": "string",
-          "description": "The form name the saturation is submitted under (0 to 100)."
+          "description": "The form name the x channel is submitted under."
+        },
+        {
+          "name": "y_channel",
+          "type": "symbol",
+          "description": "The channel up, from the same space as x_channel:."
         },
         {
           "name": "y_name",
           "type": "string",
-          "description": "The form name the brightness or lightness is submitted under (0 to 100)."
+          "description": "The form name the y channel is submitted under."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
-        "value: is the colour, as #rgb, #rrggbb, rgb(), hsl() or hsb(); there is no default colour.",
-        "Listen for community--react-aria-css-colorarea:change and :change-end; detail carries hue, x, y, value (in the area's space) and hex."
+        "value: is the colour, as #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb() (with or without alpha); there is no default colour.",
+        "x_channel: and y_channel: name two channels of color_space: (hsb, hsl or rgb); by default saturation by brightness or lightness, red by green.",
+        "Listen for community--react-aria-css-colorarea:change and :change-end; detail carries x, y, each channel by name, alpha, value (in the area's space) and hex."
       ]
     }
   },
@@ -95,5 +107,5 @@
       "target": "app/javascript/controllers/community/react_aria_css_colorarea_controller.js"
     }
   ],
-  "docs": "Pass value: (#rgb, #rrggbb, rgb(), hsl() or hsb(); there is no default colour) and color_space: :hsb (saturation across, brightness up, the default) or :hsl (saturation by lightness). The thumb is the react-aria-css-colorthumb item, holding two range inputs: arrows step 1, Shift with an arrow, Page Up/Down and Home/End step 10. x_name: and y_name: submit the two channels (0 to 100) with a form; disabled: greys it out. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_colorarea_controller.js (poetry:add adds it to config/controllers_manifest.json; a running server restarts). It dispatches community--react-aria-css-colorarea:change while the value moves and :change-end when a drag or key press settles; detail carries hue, x, y, saturation, brightness or lightness, value (hsb(...) or hsl(...)) and hex."
+  "docs": "Pass value: (#rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha optional; there is no default colour) and color_space: :hsb (saturation across, brightness up, the default), :hsl (saturation by lightness) or :rgb (red by green). x_channel: and y_channel: put any two channels of the space on the axes, as the original's xChannel and yChannel do: hue against saturation, brightness or lightness, either way round, or two of red, green and blue; the third channel and the alpha hold still, and the square is painted for them. The thumb is the react-aria-css-colorthumb item, holding two range inputs named for their channels (hue 0 to 360, red, green and blue 0 to 255, the rest 0 to 100): arrows step 1, Shift with an arrow, Page Up/Down and Home/End step a page (15 of hue, 17 of red, green or blue, 10 of the rest). x_name: and y_name: submit the two channels with a form; disabled: greys it out. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_colorarea_controller.js (poetry:add adds it to config/controllers_manifest.json; a running server restarts). It dispatches community--react-aria-css-colorarea:change while the value moves and :change-end when a drag or key press settles; detail carries x, y, xChannel, yChannel, each channel of the space by name (hue, saturation, brightness or lightness; red, green, blue), alpha, value (hsb(...), hsl(...) or rgb(...), with an a and the alpha when translucent) and hex (#rrggbbaa when translucent)."
 }

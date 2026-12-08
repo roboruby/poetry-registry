@@ -21,7 +21,7 @@
       <% end %>
     <% end %>
     <% if render_approval? && approval_mode == :receipt %>
-      <%= element_tag(:div, **element_attributes(:receipt, { "data-outcome" => receipt[:outcome], "tabindex" => -1 })) do %>
+      <%= element_tag(:div, **element_attributes(:receipt, { "data-outcome" => receipt[:outcome], "data-approval-id" => approval[:id], "tabindex" => -1 })) do %>
         <% if prompt %><p class="<%= css(:receipt_prompt) %>"><%= prompt %></p><% end %>
         <p class="<%= css(:receipt_label) %>">
           <%= icon(RECEIPT_ICONS.fetch(receipt[:outcome]), :receipt_icon, "aria-hidden": "true") %>
@@ -34,7 +34,7 @@
         <% receipt_notes.each do |note| %><p class="<%= css(:receipt_note) %>"><%= note %></p><% end %>
       <% end %>
     <% elsif render_approval? && approval_mode %>
-      <%= element_tag(:div, **element_attributes(:approval, { "data-mode" => approval_mode, "tabindex" => -1,
+      <%= element_tag(:div, **element_attributes(:approval, { "data-mode" => approval_mode, "data-approval-id" => approval&.dig(:id), "tabindex" => -1,
             "class" => approval_mode == :questions ? css(:approval_questions) : css(:approval) })) do %>
         <% if approval_mode == :prompt %>
           <p class="<%= css(:prompt) %>"><%= prompt %></p>

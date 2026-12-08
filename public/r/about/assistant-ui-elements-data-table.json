@@ -11,7 +11,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "fb3a29f6b876",
+    "version": "7fd1be5dd3ca",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
@@ -53,13 +53,13 @@
           "name": "locale",
           "type": "string",
           "default": "en-US",
-          "description": "The formatting locale (en-US formatting either way)."
+          "description": "The formatting locale: dates in the browser; the server writes en-US."
         },
         {
           "name": "relative_to",
           "type": null,
           "default": null,
-          "description": "Epoch ms relative dates count from; the render time when nil."
+          "description": "Epoch ms relative dates count from; when nil, the viewer's clock, kept current on a timer."
         },
         {
           "name": "row_key",
@@ -115,5 +115,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_elements_data_table_controller.js"
     }
   ],
-  "docs": "assistant_ui_elements_data_table(columns:, rows:, row_key: nil, caption: nil, sort: nil, locale: \"en-US\", empty_message: \"No rows\", relative_to: nil). A column is { key:, label:, format:, align: \"start\" | \"end\", sortable:, priority: \"primary\" | \"secondary\", width: }; a format is { kind: \"text\" | \"number\" | \"currency\" | \"percent\" | \"delta\" | \"date\" | \"boolean\" | \"link\" | \"badge\" | \"list\" } with decimals:, compact:, unit:, currency:, basis: \"fraction\" | \"unit\", up_is_good:, style: \"date\" | \"datetime\" | \"relative\", true_label:, false_label:, href_key:, tones: { \"value\" => \"neutral\" | \"success\" | \"warning\" | \"danger\" } and max:. The server formats every value (en-US Intl output, dates in UTC; relative dates against relative_to epoch ms or the render time) and renders the rows in sort: { key:, direction: \"asc\" | \"desc\" } order, empties last. Links pass through safe_href. In the browser the Stimulus controller community--assistant-ui-elements-data-table cycles a header through ascending, descending and cleared, reorders the table and the card list, announces it, and dispatches community--assistant-ui-elements-data-table:sort with { key, direction } or null; listen for it to persist the sort. Below the container's md width (28rem) the table becomes a card list."
+  "docs": "assistant_ui_elements_data_table(columns:, rows:, row_key: nil, caption: nil, sort: nil, locale: \"en-US\", empty_message: \"No rows\", relative_to: nil). A column is { key:, label:, format:, align: \"start\" | \"end\", sortable:, priority: \"primary\" | \"secondary\", width: }; a format is { kind: \"text\" | \"number\" | \"currency\" | \"percent\" | \"delta\" | \"date\" | \"boolean\" | \"link\" | \"badge\" | \"list\" } with decimals:, compact:, unit:, currency:, basis: \"fraction\" | \"unit\", up_is_good:, style: \"date\" | \"datetime\" | \"relative\", true_label:, false_label:, href_key:, tones: { \"value\" => \"neutral\" | \"success\" | \"warning\" | \"danger\" } and max:. The server formats every value (en-US Intl output, dates in UTC; relative dates against relative_to epoch ms or the render time); in the browser the controller writes the dates again in the viewer's time zone and locale: (a plain YYYY-MM-DD stays in UTC), and without relative_to: counts relative dates from the viewer's clock and writes them again as they age (every second while the freshest is under a minute old, down to once a day). It renders the rows in sort: { key:, direction: \"asc\" | \"desc\" } order, empties last. Links pass through safe_href. In the browser the Stimulus controller community--assistant-ui-elements-data-table cycles a header through ascending, descending and cleared, reorders the table and the card list, announces it, and dispatches community--assistant-ui-elements-data-table:sort with { key, direction } or null; listen for it to persist the sort. Below the container's md width (28rem) the table becomes a card list."
 }

@@ -153,6 +153,14 @@ class Probe
     puts "  shot   #{path.delete_prefix("#{Pilot::ROOT}/")}"
   end
 
+  # Runs an item's steps on this probe. Inside a method, the steps see only
+  # source and path as locals: a string evaluated at the runner's top level
+  # would share its locals, and a probe that names a variable width or
+  # motion would change them for every item after it.
+  def run(source, path)
+    instance_eval(source, path)
+  end
+
   private
 
   # Runs +code+ with the element a step names as `element`.
@@ -209,7 +217,7 @@ failures = files.filter_map do |name, file|
   begin
     Pilot.visit(page, "#{host}/items/#{name}")
     Pilot.settle(page, problems)
-    probe.instance_eval(File.read(file), file)
+    probe.run(File.read(file), file)
   rescue Ferrum::Error, StandardError => error
     problems << "the steps stopped at #{error.backtrace.find { _1.start_with?(file) }.to_s[/:(\d+):/, 1] || "?"}: #{error.message.lines.first.to_s.strip[0, 200]}"
   ensure

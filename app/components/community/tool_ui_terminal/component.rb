@@ -22,6 +22,13 @@ module Community
       ANSI_COLORS = %w[black red green yellow blue magenta cyan white].freeze
       ANSI_SGR = /\e\[([\d;]*)m/
       ANSI_OTHER = /\e\[[\d;?]*[A-Za-ln-z]|\e\][^\a\e]*(?:\a|\e\\)/
+      # SGR numbers that switch a style on, and those that switch styles off.
+      SGR_ON = { 1 => :bold, 2 => :dim, 3 => :italic, 4 => :underline, 7 => :inverse, 8 => :hidden,
+                 9 => :strikethrough }.freeze
+      SGR_OFF = { 21 => %i[bold], 22 => %i[bold dim], 23 => %i[italic], 24 => %i[underline], 27 => %i[inverse],
+                  28 => %i[hidden], 29 => %i[strikethrough] }.freeze
+      # The 256-colour palette's cube levels.
+      CUBE_LEVELS = [ 0, 95, 135, 175, 215, 255 ].freeze
 
       AGENT_RULES = [
         "command: is what ran and exit_code: its status (0 succeeded); stdout: and stderr: may carry ANSI colour codes.",
@@ -121,9 +128,10 @@ module Community
           "aria-expanded" => expanded.to_s }.merge(stimulus_attributes_for(:toggle))
       end
 
-      # The text with its SGR codes turned into spans: the 16 colours as
-      # foreground and background, bold, dim, italic and underline. Other
-      # escape sequences (cursor moves, 256-colour and truecolour) drop.
+      # The text with its SGR codes turned into spans: the 16 colours, the
+      # 256-colour palette and truecolour as foreground and background,
+      # bold, dim, italic, underline, strikethrough, hidden and inverse.
+      # Other escape sequences (cursor moves, titles) drop.
       def ansi(text)
         state = {}
         parts = text.to_s.gsub(ANSI_OTHER, "").split(ANSI_SGR, -1)
@@ -132,47 +140,75 @@ module Community
             state = apply_sgr(state, part)
             nil
           elsif !part.empty?
-            classes = ansi_classes(state)
-            classes ? content_tag(:span, part, class: classes) : part
+            attributes = ansi_attributes(state)
+            attributes.empty? ? part : content_tag(:span, part, **attributes)
           end
         end
         safe_join(nodes)
       end
 
       def apply_sgr(state, params)
-        codes = params.split(";").map(&:to_i)
-        codes = [ 0 ] if codes.empty?
+        codes = params.split(";")
+        codes = [ "0" ] if codes.empty?
         state = state.dup
         until codes.empty?
-          code = codes.shift
+          code = codes.shift.to_i
           case code
           when 0 then state = {}
-          when 1 then state[:bold] = true
-          when 2 then state[:dim] = true
-          when 3 then state[:italic] = true
-          when 4 then state[:underline] = true
-          when 22 then state.delete(:bold) && state.delete(:dim)
-          when 23 then state.delete(:italic)
-          when 24 then state.delete(:underline)
+          when *SGR_ON.keys then state[SGR_ON[code]] = true
+          when *SGR_OFF.keys then SGR_OFF[code].each { |key| state.delete(key) }
           when 30..37 then state[:fg] = ANSI_COLORS[code - 30]
           when 90..97 then state[:fg] = "bright-#{ANSI_COLORS[code - 90]}"
           when 39 then state.delete(:fg)
           when 40..47 then state[:bg] = ANSI_COLORS[code - 40]
           when 100..107 then state[:bg] = "bright-#{ANSI_COLORS[code - 100]}"
           when 49 then state.delete(:bg)
-          when 38, 48 then codes.shift(codes.first == 5 ? 2 : 4)
+          when 38, 48
+            color = extended_color(codes)
+            state[code == 38 ? :fg : :bg] = color if color
           end
         end
         state
       end
 
-      def ansi_classes(state)
+      # 38;5;n and 48;5;n name one of 256 colours: the 16 above, a 6x6x6
+      # cube, then 24 greys. 38;2;r;g;b and 48;2;r;g;b give the colour
+      # itself. Either answers a name for the 16 or [r, g, b].
+      def extended_color(codes)
+        case codes.shift
+        when "5"
+          index = codes.shift
+          palette_color(index.to_i) if index&.match?(/\A\d+\z/) && index.to_i <= 255
+        when "2"
+          rgb = codes.shift(3).map(&:to_i)
+          rgb if rgb.length == 3 && rgb.all? { |value| value.between?(0, 255) }
+        end
+      end
+
+      def palette_color(index)
+        return "#{'bright-' if index > 7}#{ANSI_COLORS[index % 8]}" if index < 16
+        return Array.new(3, 8 + ((index - 232) * 10)) if index >= 232
+
+        cube = index - 16
+        [ cube / 36, (cube / 6) % 6, cube % 6 ].map { |level| CUBE_LEVELS[level] }
+      end
+
+      # Inverse swaps the two colours, an unset foreground counting as
+      # white and an unset background as black. A named colour is a
+      # class; an exact one is an inline style, as the original writes
+      # every colour.
+      def ansi_attributes(state)
+        fg, bg = state.values_at(:fg, :bg)
+        fg, bg = (bg || "black"), (fg || "white") if state[:inverse]
         prefix = "community-tool-ui-terminal-ansi"
         classes = []
-        classes << "#{prefix}-#{state[:fg]}" if state[:fg]
-        classes << "#{prefix}-bg-#{state[:bg]}" if state[:bg]
-        %i[bold dim italic underline].each { |key| classes << "#{prefix}-#{key}" if state[key] }
-        classes.join(" ").presence
+        styles = []
+        classes << "#{prefix}-#{fg}" if fg.is_a?(String)
+        classes << "#{prefix}-bg-#{bg}" if bg.is_a?(String)
+        styles << "color: rgb(#{fg.join(' ')})" if fg.is_a?(Array)
+        styles << "background-color: rgb(#{bg.join(' ')})" if bg.is_a?(Array)
+        %i[bold dim italic underline strikethrough hidden].each { |key| classes << "#{prefix}-#{key}" if state[key] }
+        { class: classes.join(" ").presence, style: styles.join("; ").presence }.compact
       end
     end
   end

@@ -3,36 +3,72 @@
    https://github.com/magicuidesign/magicui. The original's turn: the word
    leaves 50 px down, fading (0.25 s, ease-out), and the next waits for it
    to go, then comes in from 50 px above (0.25 s, ease-out). The words
-   turn down (direction: :down): those waiting sit 50 px above, faded, the
-   one leaving (data-ending-style) slides 50 px below, and the one showing
-   comes in once the leaving one has gone. On load the first word drops in
-   at once, as the original's does when it mounts: every word runs the
-   drop-in once, so a later turn never starts it again. poetry_word_rotate's
-   stack does not clip here: the wrapper does, with its padding, as the
-   original's does. */
+   turn down (direction: :down): those waiting sit where initial: puts
+   them, hidden, the one leaving (data-ending-style) goes where exit: puts
+   it, and the one showing comes to rest where animate: puts it once the
+   leaving one has gone, its own delay after (each delay runs once for the
+   exit and once for the entry, as the original's do). Every value is a
+   --magicui-word-rotate-* custom property that motion_props: writes on the
+   wrapper; without it the fallbacks here are the original's. On load the
+   first word comes in the same way, at once, as the original's does when
+   it mounts: every word runs the entry once, so a later turn never starts
+   it again. poetry_word_rotate's stack does not clip here: the wrapper
+   does, with its padding, as the original's does. */
 @keyframes community-magicui-word-rotate-in {
-  from { opacity: 0; translate: 0 -50px; }
+  from {
+    opacity: var(--magicui-word-rotate-initial-opacity, 0);
+    translate: var(--magicui-word-rotate-initial-translate, 0 -50px);
+    scale: var(--magicui-word-rotate-initial-scale, 1);
+    rotate: var(--magicui-word-rotate-initial-rotate, 0deg);
+    filter: var(--magicui-word-rotate-initial-filter, none);
+  }
 }
 [data-slot="magicui-word-rotate"] [data-slot="word-rotate"] > [aria-hidden="true"] {
   overflow: visible;
 }
 [data-slot="magicui-word-rotate"] [data-slot="word-rotate"][data-direction="down"] [data-slot="word-rotate-word"]:not([data-active]) {
-  translate: 0 -50px;
+  opacity: var(--magicui-word-rotate-initial-opacity, 0);
+  translate: var(--magicui-word-rotate-initial-translate, 0 -50px);
+  scale: var(--magicui-word-rotate-initial-scale, 1);
+  rotate: var(--magicui-word-rotate-initial-rotate, 0deg);
+  filter: var(--magicui-word-rotate-initial-filter, none);
+  visibility: hidden;
   transition: none;
 }
 [data-slot="magicui-word-rotate"] [data-slot="word-rotate"][data-direction="down"] [data-slot="word-rotate-word"][data-ending-style] {
-  translate: 0 50px;
-  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1), translate 0.25s cubic-bezier(0, 0, 0.58, 1);
+  --magicui-word-rotate-timing: var(--magicui-word-rotate-duration, 0.25s) var(--magicui-word-rotate-ease, cubic-bezier(0, 0, 0.58, 1)) var(--magicui-word-rotate-delay, 0s);
+  opacity: var(--magicui-word-rotate-exit-opacity, 0);
+  translate: var(--magicui-word-rotate-exit-translate, 0 50px);
+  scale: var(--magicui-word-rotate-exit-scale, 1);
+  rotate: var(--magicui-word-rotate-exit-rotate, 0deg);
+  filter: var(--magicui-word-rotate-exit-filter, none);
+  visibility: visible;
+  transition: opacity var(--magicui-word-rotate-timing), translate var(--magicui-word-rotate-timing),
+              scale var(--magicui-word-rotate-timing), rotate var(--magicui-word-rotate-timing),
+              filter var(--magicui-word-rotate-timing);
 }
 [data-slot="magicui-word-rotate"] [data-slot="word-rotate"][data-direction="down"] [data-slot="word-rotate-word"][data-active] {
-  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1) 0.25s, translate 0.25s cubic-bezier(0, 0, 0.58, 1) 0.25s;
+  --magicui-word-rotate-timing: var(--magicui-word-rotate-duration, 0.25s) var(--magicui-word-rotate-ease, cubic-bezier(0, 0, 0.58, 1))
+                                calc(var(--magicui-word-rotate-duration, 0.25s) + 2 * var(--magicui-word-rotate-delay, 0s));
+  opacity: var(--magicui-word-rotate-animate-opacity, 1);
+  translate: var(--magicui-word-rotate-animate-translate, 0 0);
+  scale: var(--magicui-word-rotate-animate-scale, 1);
+  rotate: var(--magicui-word-rotate-animate-rotate, 0deg);
+  filter: var(--magicui-word-rotate-animate-filter, none);
+  visibility: visible;
+  transition: opacity var(--magicui-word-rotate-timing), translate var(--magicui-word-rotate-timing),
+              scale var(--magicui-word-rotate-timing), rotate var(--magicui-word-rotate-timing),
+              filter var(--magicui-word-rotate-timing),
+              visibility 0s linear calc(var(--magicui-word-rotate-duration, 0.25s) + 2 * var(--magicui-word-rotate-delay, 0s));
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduce"]) [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"] {
-    animation: community-magicui-word-rotate-in 0.25s cubic-bezier(0, 0, 0.58, 1) backwards;
+    animation: community-magicui-word-rotate-in var(--magicui-word-rotate-duration, 0.25s)
+               var(--magicui-word-rotate-ease, cubic-bezier(0, 0, 0.58, 1)) var(--magicui-word-rotate-delay, 0s) backwards;
   }
 }
 :root[data-motion="full"] [data-slot="magicui-word-rotate"] [data-slot="word-rotate-word"] {
-  animation: community-magicui-word-rotate-in 0.25s cubic-bezier(0, 0, 0.58, 1) backwards;
+  animation: community-magicui-word-rotate-in var(--magicui-word-rotate-duration, 0.25s)
+             var(--magicui-word-rotate-ease, cubic-bezier(0, 0, 0.58, 1)) var(--magicui-word-rotate-delay, 0s) backwards;
 }
 

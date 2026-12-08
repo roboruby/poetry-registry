@@ -9,8 +9,8 @@
   ],
   "meta": {
     "community": true,
-    "version": "55a6bd1ec9dc",
-    "javascript": "none",
+    "version": "09eaa653a133",
+    "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
       "item": "infinite-slider",
@@ -28,7 +28,7 @@
       "width": 1344,
       "height": 1000
     },
-    "demo": "<% brands = %w[Aurora Basalt Cobalt Dune Ember Fjord Garnet Harbor Indigo Juniper Kestrel Lumen] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Horizontal</h3>\n    <%= motion_primitives_infinite_slider(label: \"Our customers\", duration: 30, gap: 24) do %>\n      <% brands.each do |brand| %>\n        <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Reverse, slows on hover</h3>\n    <%= motion_primitives_infinite_slider(label: \"Partners\", duration: 20, hover_duration: 60, direction: :right) do %>\n      <% brands.reverse.each do |brand| %>\n        <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Vertical</h3>\n    <div class=\"h-40\">\n      <%= motion_primitives_infinite_slider(label: \"Updates\", duration: 20, direction: :up, gap: 12) do %>\n        <% brands.each do |brand| %>\n          <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "demo": "<% brands = %w[Aurora Basalt Cobalt Dune Ember Fjord Garnet Harbor Indigo Juniper Kestrel Lumen] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Horizontal, 100 px a second</h3>\n    <%= motion_primitives_infinite_slider(label: \"Our customers\", speed: 100, gap: 24) do %>\n      <% brands.each do |brand| %>\n        <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Reverse, slows to 20 px a second on hover</h3>\n    <%= motion_primitives_infinite_slider(label: \"Partners\", speed: 100, speed_on_hover: 20, gap: 24, direction: :right) do %>\n      <% brands.reverse.each do |brand| %>\n        <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"flex w-full min-w-0 flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Vertical, 20 seconds a loop</h3>\n    <div class=\"h-40\">\n      <%= motion_primitives_infinite_slider(label: \"Updates\", duration: 20, direction: :up, gap: 12) do %>\n        <% brands.each do |brand| %>\n          <span class=\"rounded-md border bg-card px-4 py-2 text-sm font-medium\"><%= brand %></span>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
     "component": {
       "helper": "motion_primitives_infinite_slider",
       "options": [
@@ -48,7 +48,7 @@
           "name": "duration",
           "type": "integer",
           "default": 40,
-          "description": "Seconds for one loop."
+          "description": "Seconds for one loop, until speed: is measured or without it."
         },
         {
           "name": "gap",
@@ -71,13 +71,24 @@
           "type": "boolean",
           "default": true,
           "description": "Renders the pause control."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "description": "Pixels per second, measured in the browser; set, it takes over from duration:."
+        },
+        {
+          "name": "speed_on_hover",
+          "type": "float",
+          "description": "Pixels per second while the pointer is over the items."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
         "Items carry no ids and no controls the reader needs: the loop copies them.",
-        "Keep pausable: true; a loop longer than five seconds needs a pause control."
+        "Keep pausable: true; a loop longer than five seconds needs a pause control.",
+        "speed: and speed_on_hover: are pixels per second (the original's 100 is a calm pace); duration: is the fallback before the browser measures."
       ]
     }
   },
@@ -97,7 +108,11 @@
     {
       "path": "app/components/community/motion_primitives_infinite_slider/style.rb",
       "target": "app/components/community/motion_primitives_infinite_slider/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/motion_primitives_infinite_slider_controller.js",
+      "target": "app/javascript/controllers/community/motion_primitives_infinite_slider_controller.js"
     }
   ],
-  "docs": "Pass the items as the block. duration: is the seconds one loop takes, gap: the space between items in pixels, direction: left, right, up or down, and hover_duration: a different loop time while the pointer is over it. As in the original, the pointer never stops it. The loop is poetry-motion's marquee, so it has a pause control, holds still while keyboard focus is on an item, and stands still under reduced motion."
+  "docs": "Pass the items as the block. speed: is the pace in pixels per second, as the original takes it (100 is the original's default), and speed_on_hover: the pace while the pointer is over the items; or give duration: (seconds per loop, 40 by default) and hover_duration:. gap: is the space between items in pixels and direction: left, right, up or down. The loop renders at duration: and a Stimulus controller (app/javascript/controllers/community/motion_primitives_infinite_slider_controller.js, added to config/controllers_manifest.json by poetry:add) measures the items and sets the pace by the loop's playback rate, so a hover pace carries on from where the items are. As in the original, the pointer never stops it. The loop is poetry-motion's marquee, so it has a pause control, holds still while keyboard focus is on an item, and stands still under reduced motion."
 }

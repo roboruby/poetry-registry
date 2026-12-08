@@ -6,7 +6,10 @@ module Community
     # elapsed time once it ends), an optional cancel button, a weighted
     # progress bar, the stage names with the current stage's description and
     # an outcome summary. The host owns the job and sends a new card through
-    # a Turbo Stream as it advances; the bar width eases to the new value.
+    # a Turbo Stream as it advances; the bar width eases to the new value,
+    # on a morph by its transition and on a replace by the controller,
+    # which starts the new card's bar at the width the card with its id
+    # showed.
     #
     # Adapted from assistant-ui's elements-job-progress (MIT, Copyright (c)
     # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -18,6 +21,7 @@ module Community
 
       SURFACES = Community::AssistantUiElementsSurfacesHelper
       RANGE = Community::AssistantUiElementsRangeHelper
+      CONTROLLER = :"community--assistant-ui-elements-job-progress"
       STATUSES = %w[success partial failed cancelled].freeze
 
       JOB_RULES = [
@@ -25,8 +29,17 @@ module Community
         "stage_index: counts finished stages; at or past the last stage the job is done.",
         "outcome: { status:, summary: } ends the job; its status is success, partial, failed or cancelled.",
         "The cancel button shows only while the job runs and cancel_url: is given; it posts to that url.",
-        "elapsed_ms: replaces the eta once the job has ended."
+        "elapsed_ms: replaces the eta once the job has ended.",
+        "Give the card an id: and replace or morph it by that id; the bar eases from the width it showed."
       ].freeze
+
+      use_stimulus do
+        on :root do
+          controller CONTROLLER do
+            register
+          end
+        end
+      end
 
       option :title, :string, required: true, doc: "The job's name."
       option :stages, ActiveModel::Type::Value.new, default: [], doc: "List of { name:, weight:, description: }."

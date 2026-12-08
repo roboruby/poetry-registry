@@ -10,6 +10,18 @@
 // a new server value adopts it, otherwise the committed value is written
 // back.
 //
+// With a channel value the field edits that one channel as a number, as
+// the original's channel mode does. The colour is held in the channel's
+// space (hsl, hsb or rgb) so steps do not drift. Typing takes digits, a
+// point, a sign and the unit; blur or Enter clamps the number to the
+// channel's range and snaps it to whole steps (text that is no number
+// reverts, an empty field clears the colour); the arrows and Page keys
+// step it by one, Home and End go to the ends of the range. The number
+// shows as the original formats it (300°, 45%, 128), and change carries
+// detail { value, channel }: the whole colour as #RRGGBB (#RRGGBBAA when
+// translucent) and the channel's number. A hidden field under the name
+// holds the colour.
+//
 // Keyboard focus is marked on the input as data-focus-visible ("true"
 // when focus came from the keyboard, "false" after a pointer press), as
 // the original tells the two apart: a text input matches :focus-visible
@@ -26,6 +38,19 @@ const FULL = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i
 const MAX = 0xffffff
 // Keys that do not make the last interaction a keyboard one on their own.
 const MODIFIERS = new Set(["Control", "Shift", "Meta"])
+const NUMBER = /^-?\d*(\.\d*)?\s*[%°]?$/
+const COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+// Each channel's place in its space, its range and its format.
+const CHANNELS = {
+  hue: { index: 0, max: 360, format: { style: "unit", unit: "degree", unitDisplay: "narrow" } },
+  saturation: { index: 1, max: 100, format: { style: "percent" } },
+  lightness: { index: 2, max: 100, format: { style: "percent" } },
+  brightness: { index: 2, max: 100, format: { style: "percent" } },
+  red: { index: 0, max: 255, format: { style: "decimal" } },
+  green: { index: 1, max: 255, format: { style: "decimal" } },
+  blue: { index: 2, max: 255, format: { style: "decimal" } },
+  alpha: { index: 3, max: 100, format: { style: "percent" } }
+}
 
 export default class extends Controller {
   static targets = ["input"]
@@ -33,16 +58,22 @@ export default class extends Controller {
 
   static values = {
     // The value the server rendered, as #RRGGBB or "".
-    value: { type: String, default: "" }
+    value: { type: String, default: "" },
+    channel: String,
+    colorSpace: String,
+    name: String
   }
 
   #committed = ""
   #server = ""
   #text = ""
   #pointer = false
+  // Channel mode: [first, second, third, alpha] in the channel's space, or null.
+  #color = null
 
   connect() {
     this.#adopt()
+    if (this.channelValue) this.#holder()
     const scope = scopeOf(this)
     scope.listen(this.element, "turbo:morph-element", () => queueMicrotask(() => this.#morphed()))
     scope.listen(document, "pointerdown", () => { this.#pointer = true }, { capture: true })
@@ -57,7 +88,7 @@ export default class extends Controller {
 
   type() {
     const input = this.inputTarget
-    if (PARTIAL.test(input.value)) {
+    if ((this.channelValue ? NUMBER : PARTIAL).test(input.value)) {
       this.#text = input.value
       return
     }
@@ -68,6 +99,7 @@ export default class extends Controller {
 
   key(event) {
     if (this.inputTarget.disabled || this.inputTarget.readOnly) return
+    if (this.channelValue) return this.#channelKey(event)
     switch (event.key) {
       case "Enter":
         this.commit()
@@ -93,6 +125,7 @@ export default class extends Controller {
   }
 
   commit() {
+    if (this.channelValue) return this.#commitChannel()
     const text = this.inputTarget.value.trim()
     if (text === "") {
       this.#apply("")
@@ -159,5 +192,166 @@ export default class extends Controller {
     this.#server = this.valueValue
     this.#committed = this.valueValue
     this.#text = this.inputTarget.value
+    if (this.channelValue) {
+      this.#color = this.#toSpace(this.valueValue)
+      this.#committed = this.inputTarget.value
+    }
+  }
+
+  // --- channel mode ---------------------------------------------------------
+
+  get #channel() {
+    return CHANNELS[this.channelValue]
+  }
+
+  #channelKey(event) {
+    const { max } = this.#channel
+    switch (event.key) {
+      case "Enter":
+        this.commit()
+        return
+      case "ArrowUp":
+      case "PageUp":
+        this.#nudge(1)
+        break
+      case "ArrowDown":
+      case "PageDown":
+        this.#nudge(-1)
+        break
+      case "Home":
+        this.#setChannel(0)
+        break
+      case "End":
+        this.#setChannel(max)
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+  }
+
+  // One step from what is typed, or from the colour held.
+  #nudge(delta) {
+    const typed = this.#number(this.inputTarget.value)
+    const current = typed ?? this.#channelOf(this.#color) ?? 0
+    this.#setChannel(Math.round(current + delta))
+  }
+
+  #commitChannel() {
+    const text = this.inputTarget.value.trim()
+    if (text === "") return this.#applyChannel(null)
+    const number = this.#number(text)
+    if (number === null) {
+      this.inputTarget.value = this.#committed
+      this.#text = this.#committed
+      return
+    }
+    this.#setChannel(Math.round(number))
+  }
+
+  #setChannel(number) {
+    const { index, max } = this.#channel
+    const color = this.#color ? [...this.#color] : this.#toSpace("#000000")
+    color[index] = Math.min(max, Math.max(0, number)) / (index === 3 ? 100 : 1)
+    this.#applyChannel(color)
+  }
+
+  #applyChannel(color) {
+    this.#color = color
+    const text = color ? this.#formatChannel(this.#channelOf(color)) : ""
+    this.inputTarget.value = text
+    this.#text = text
+    if (text === this.#committed) return
+    this.#committed = text
+    const hex = color ? this.#toHex(color) : ""
+    const field = this.#holder()
+    if (field) field.value = hex
+    this.dispatch("change", { detail: { value: hex, channel: color ? this.#channelOf(color) : null } })
+    if (text !== "" && document.activeElement === this.inputTarget) announce(text, "assertive")
+  }
+
+  #channelOf(color) {
+    if (!color) return null
+    const { index } = this.#channel
+    return index === 3 ? Math.round(color[3] * 10000) / 100 : color[index]
+  }
+
+  #number(text) {
+    if (!NUMBER.test(text.trim())) return null
+    const number = parseFloat(text)
+    return Number.isNaN(number) ? null : number
+  }
+
+  #formatChannel(number) {
+    const { format } = this.#channel
+    const value = format.style === "percent" ? number / 100 : number
+    try {
+      return new Intl.NumberFormat(document.documentElement.lang || "en-US", format).format(value)
+    } catch {
+      return String(number)
+    }
+  }
+
+  // The hidden field holding the whole colour; made here when the page
+  // did not render one.
+  #holder() {
+    if (!this.nameValue) return null
+    let field = this.element.querySelector('[data-slot="react-aria-css-colorfield-value"]')
+    if (!field) {
+      field = document.createElement("input")
+      field.type = "hidden"
+      field.name = this.nameValue
+      field.value = this.valueValue
+      field.dataset.slot = "react-aria-css-colorfield-value"
+      this.element.append(field)
+    }
+    return field
+  }
+
+  // Hex to [first, second, third, alpha] in the channel's space, rounded
+  // to hundredths as the original's conversions are.
+  #toSpace(hex) {
+    const match = COLOR.exec(hex || "")
+    if (!match) return null
+    let digits = match[1]
+    if (digits.length === 3) digits = [...digits].map((c) => c + c).join("")
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16))
+    const alpha = digits.length === 8 ? Math.round(parseInt(digits.slice(6), 16) / 255 * 100) / 100 : 1
+    const space = this.colorSpaceValue
+    if (space === "rgb") return [r, g, b, alpha]
+
+    const [red, green, blue] = [r, g, b].map((v) => v / 255)
+    const max = Math.max(red, green, blue)
+    const min = Math.min(red, green, blue)
+    const delta = max - min
+    let hue = 0
+    if (delta !== 0) {
+      if (max === red) hue = ((green - blue) / delta) % 6
+      else if (max === green) hue = (blue - red) / delta + 2
+      else hue = (red - green) / delta + 4
+    }
+    hue = ((Math.round(hue * 60 * 100) / 100) % 360 + 360) % 360
+    const round = (v) => Math.round(v * 10000) / 100
+    if (space === "hsb") return [hue, round(max === 0 ? 0 : delta / max), round(max), alpha]
+    const lightness = (max + min) / 2
+    const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1))
+    return [hue, round(saturation), round(lightness), alpha]
+  }
+
+  #toHex(color) {
+    const space = this.colorSpaceValue
+    let rgb
+    if (space === "rgb") {
+      rgb = color.slice(0, 3)
+    } else {
+      const [h, s, third] = [color[0], color[1] / 100, color[2] / 100]
+      const f = space === "hsb"
+        ? (n) => { const k = (n + h / 60) % 6; return third - third * s * Math.max(0, Math.min(k, 4 - k, 1)) }
+        : (n) => { const k = (n + h / 30) % 12; const a = s * Math.min(third, 1 - third); return third - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)) }
+      rgb = space === "hsb" ? [f(5), f(3), f(1)].map((v) => v * 255) : [f(0), f(8), f(4)].map((v) => v * 255)
+    }
+    const pair = (v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")
+    const alpha = color[3] < 1 ? pair(color[3] * 255) : ""
+    return `#${rgb.map(pair).join("")}${alpha}`.toUpperCase()
   }
 }

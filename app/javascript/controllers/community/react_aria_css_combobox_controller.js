@@ -4,39 +4,64 @@
 // opens the whole list, Enter or a click picks, Escape and blur close. In
 // single mode a pick writes its label into the input and closes, and blur
 // reverts the text to the picked label (or clears the pick when the input
-// is empty). In multiple mode a pick toggles, the input clears, the list
-// stays open and the line under the field names the selection. Each change
-// is shown at once, written to the hidden fields, and dispatched as
+// is empty). With custom values allowed, blur, Enter and Escape keep typed
+// text that matches no option as the value instead. In multiple mode a
+// pick toggles, the input clears, the list stays open and the line under
+// the field names the selection. Each change is shown at once, written to
+// the hidden fields, and dispatched as
 // community--react-aria-css-combobox:change with detail { value, values }.
-// As the original does, a polite log announces how many options the list
-// shows when it opens and whenever filtering changes the count, and a
-// single pick ("Kangaroo, selected").
-// Positioning is Poetry's popper on the same root.
+// A section whose options are all filtered away hides with them.
+//
+// With a src value the options come from the host: typing (and opening)
+// asks src for JSON options matching the text, a quarter second after the
+// last key, and the list shows what it answers; the listbox is aria-busy
+// meanwhile. As the original does, a polite log announces how many
+// options the list shows when it opens and whenever the count changes, and
+// a single pick ("Kangaroo, selected").
+//
+// The popup is a manual popover shown in the browser's top layer while it
+// is open, so no ancestor's overflow clips it and no stacking context
+// covers it; it stays where it was rendered, so its styles and actions
+// still apply. Positioning is Poetry's popper on the same root.
 //
 // Adapted from React Aria's css-combobox (Apache-2.0, Copyright Adobe),
 // https://github.com/adobe/react-spectrum.
 import { Controller } from "@hotwired/stimulus"
 
 const ITEM = '[data-slot="react-aria-css-combobox-item"]'
+const SECTION = '[data-slot="react-aria-css-combobox-section"]'
+const LIST = '[data-slot="react-aria-css-combobox-list"]'
+const TEMPLATE = '[data-slot="react-aria-css-combobox-template"]'
 
 export default class extends Controller {
   static targets = ["input", "button", "popover", "announcer"]
-  static values = { multiple: Boolean }
+  static values = { multiple: Boolean, custom: Boolean, src: String, queryParam: { type: String, default: "q" } }
   static events = ["change"]
 
   connect() {
     this.morphed = () => this.closeNow()
     this.element.addEventListener("turbo:morph-element", this.morphed)
+    this.loaded = 0
+    if (this.isOpen()) this.raise()
   }
 
   disconnect() {
     clearTimeout(this.hideTimer)
+    clearTimeout(this.loadTimer)
+    this.request?.abort()
     this.element.removeEventListener("turbo:morph-element", this.morphed)
+    this.lower()
   }
 
   // --- actions -------------------------------------------------------------
 
   typed() {
+    if (this.srcValue) {
+      this.open()
+      this.load(this.inputTarget.value, { wait: true })
+      return
+    }
+
     const any = this.filter(this.inputTarget.value)
     if (any) this.open()
     else this.close()
@@ -51,8 +76,7 @@ export default class extends Controller {
         event.preventDefault()
         const down = event.key === "ArrowDown"
         if (!this.isOpen()) {
-          this.filter("")
-          this.open()
+          this.reveal()
           const items = this.visibleItems()
           this.highlight(down ? items[0] : items[items.length - 1])
         } else {
@@ -62,9 +86,14 @@ export default class extends Controller {
       }
       case "Enter": {
         const item = this.highlighted()
-        if (!this.isOpen() || !item) return
-        event.preventDefault()
-        this.pick(item)
+        if (this.isOpen() && item) {
+          event.preventDefault()
+          this.pick(item)
+        } else if (this.customValue && this.inputTarget.value.trim() !== "") {
+          if (this.isOpen()) event.preventDefault()
+          this.close()
+          this.settle()
+        }
         break
       }
       case "Escape": {
@@ -72,6 +101,7 @@ export default class extends Controller {
         event.preventDefault()
         event.stopPropagation()
         this.close()
+        if (this.customValue && !this.selectedItems().length) return
         if (!this.multipleValue) this.revert()
         break
       }
@@ -86,7 +116,9 @@ export default class extends Controller {
     if (this.multipleValue) {
       this.inputTarget.value = ""
     } else if (this.inputTarget.value.trim() === "") {
-      if (this.selectedItems().length) this.commit(null)
+      if (this.selectedItems().length || this.customText()) this.commit(null)
+    } else if (this.customValue) {
+      this.settle()
     } else {
       this.revert()
     }
@@ -102,8 +134,7 @@ export default class extends Controller {
     if (this.isOpen()) return this.close()
 
     this.inputTarget.focus()
-    this.filter("")
-    this.open()
+    this.reveal()
   }
 
   press(event) {
@@ -119,13 +150,25 @@ export default class extends Controller {
 
   // --- internals -------------------------------------------------------------
 
+  // Opens the whole list: every option, or src's answer for no text.
+  reveal() {
+    if (this.srcValue) {
+      this.open()
+      this.load("")
+    } else {
+      this.filter("")
+      this.open()
+    }
+  }
+
   pick(item) {
     if (item.hasAttribute("data-disabled")) return
 
     if (this.multipleValue) {
       this.mark(item, !item.hasAttribute("data-selected"))
       this.inputTarget.value = ""
-      this.filter("")
+      if (this.srcValue) this.load("")
+      else this.filter("")
       this.highlight(item)
       this.sync(item)
     } else {
@@ -141,6 +184,21 @@ export default class extends Controller {
     this.sync(item)
   }
 
+  // Custom values: text that names an option picks it; any other text is
+  // the value itself, and no option is selected.
+  settle() {
+    const text = this.inputTarget.value
+    const named = this.items().find((i) => i.dataset.label === text && !i.hasAttribute("data-disabled"))
+    if (named) {
+      if (!named.hasAttribute("data-selected")) this.commit(named)
+      return
+    }
+    if (!this.selectedItems().length && this.customText() === text) return
+
+    for (const other of this.items()) this.mark(other, false)
+    this.sync(null, text)
+  }
+
   revert() {
     const [item] = this.selectedItems()
     this.inputTarget.value = item ? item.dataset.label : ""
@@ -151,9 +209,9 @@ export default class extends Controller {
     item.setAttribute("aria-selected", String(on))
   }
 
-  sync(item) {
+  sync(item, text = null) {
     const selected = this.selectedItems()
-    const values = selected.map((i) => i.dataset.value)
+    const values = text === null ? selected.map((i) => i.dataset.value) : [ text ]
 
     const line = this.element.querySelector('[data-slot="react-aria-css-combobox-value"]')
     if (line) {
@@ -162,7 +220,7 @@ export default class extends Controller {
       line.textContent = labels.length ? this.list(labels) : line.dataset.placeholderText
     }
 
-    const holder = this.element.querySelector('[data-slot="react-aria-css-combobox-fields"]')
+    const holder = this.fields()
     if (holder) {
       const name = holder.dataset.name
       holder.replaceChildren(...values.map((value) => {
@@ -174,7 +232,19 @@ export default class extends Controller {
       }))
     }
 
-    this.dispatch("change", { detail: { value: item?.dataset.value ?? null, values } })
+    const value = text === null ? item?.dataset.value ?? null : text
+    this.dispatch("change", { detail: { value, values } })
+  }
+
+  // The custom value last kept, when no option is selected.
+  customText() {
+    if (!this.customValue) return null
+    const kept = this.fields()?.querySelector("input")?.value
+    return kept && !this.selectedItems().length ? kept : null
+  }
+
+  fields() {
+    return this.element.querySelector('[data-slot="react-aria-css-combobox-fields"]')
   }
 
   list(labels) {
@@ -193,10 +263,80 @@ export default class extends Controller {
       item.hidden = !match
       any ||= match
     }
+    this.hideEmptySections()
     this.clearHighlight()
     if (any && this.isOpen()) this.announceCount()
     return any
   }
+
+  hideEmptySections() {
+    for (const section of this.popoverTarget.querySelectorAll(SECTION)) {
+      section.hidden = !Array.from(section.querySelectorAll(ITEM)).some((i) => !i.hidden)
+    }
+  }
+
+  // --- src: options from the host -------------------------------------------
+
+  load(query, { wait = false } = {}) {
+    clearTimeout(this.loadTimer)
+    if (wait) {
+      this.loadTimer = setTimeout(() => this.load(query), 250)
+      return
+    }
+
+    this.request?.abort()
+    const request = this.request = new AbortController()
+    const url = new URL(this.srcValue, document.baseURI)
+    url.searchParams.set(this.queryParamValue, query.trim())
+    this.listbox().setAttribute("aria-busy", "true")
+
+    fetch(url, { headers: { Accept: "application/json" }, signal: request.signal })
+      .then((response) => (response.ok ? response.json() : []))
+      .then((answer) => {
+        if (request !== this.request) return
+        this.fill(Array.isArray(answer) ? answer : answer.items || [])
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (request === this.request) this.listbox().removeAttribute("aria-busy")
+      })
+  }
+
+  // Replaces the options with src's answer; the selection keeps its marks.
+  fill(options) {
+    const template = this.popoverTarget.querySelector(TEMPLATE)
+    if (!template) return
+
+    const chosen = new Set(this.fields() ? Array.from(this.fields().querySelectorAll("input"), (i) => i.value) : [])
+    for (const item of this.selectedItems()) chosen.add(item.dataset.value)
+    const listbox = this.listbox()
+    const base = listbox.id
+    const items = options.map((option) => {
+      const item = template.content.firstElementChild.cloneNode(true)
+      const value = String(option.value ?? option.label ?? "")
+      const label = String(option.label ?? option.value ?? "")
+      item.id = `${base}-${this.loaded += 1}`
+      item.dataset.value = value
+      item.dataset.label = label
+      item.lastElementChild.textContent = label
+      this.mark(item, chosen.has(value))
+      if (option.disabled) {
+        item.setAttribute("aria-disabled", "true")
+        item.setAttribute("data-disabled", "")
+      }
+      return item
+    })
+    listbox.replaceChildren(...items)
+    this.clearHighlight()
+    if (!items.length) return this.close()
+    if (this.isOpen()) this.announceCount()
+  }
+
+  listbox() {
+    return this.popoverTarget.querySelector(LIST)
+  }
+
+  // --- the highlight -----------------------------------------------------------
 
   move(direction) {
     const items = this.visibleItems()
@@ -219,6 +359,8 @@ export default class extends Controller {
     this.inputTarget.removeAttribute("aria-activedescendant")
   }
 
+  // --- the popup -----------------------------------------------------------------
+
   isOpen() {
     return this.popoverTarget.hasAttribute("data-open")
   }
@@ -231,6 +373,7 @@ export default class extends Controller {
     popover.setAttribute("data-starting-style", "")
     popover.removeAttribute("data-closed")
     popover.setAttribute("data-open", "")
+    this.raise()
     this.expanded(true)
     this.announced = null
     this.announceCount()
@@ -238,6 +381,7 @@ export default class extends Controller {
   }
 
   close() {
+    clearTimeout(this.loadTimer)
     if (!this.isOpen()) return
     const popover = this.popoverTarget
     popover.removeAttribute("data-open")
@@ -245,12 +389,34 @@ export default class extends Controller {
     this.expanded(false)
     this.clearHighlight()
     const ms = parseFloat(getComputedStyle(popover).transitionDuration) * 1000 || 0
-    this.hideTimer = setTimeout(() => { if (!this.isOpen()) popover.hidden = true }, ms)
+    this.hideTimer = setTimeout(() => {
+      if (this.isOpen()) return
+      this.lower()
+      popover.hidden = true
+    }, ms)
   }
 
   closeNow() {
     clearTimeout(this.hideTimer)
-    if (this.hasPopoverTarget && !this.popoverTarget.hasAttribute("data-open")) this.popoverTarget.hidden = true
+    if (this.hasPopoverTarget && !this.popoverTarget.hasAttribute("data-open")) {
+      this.lower()
+      this.popoverTarget.hidden = true
+    }
+  }
+
+  // The top layer, where the browser has one: shown there, the popup is
+  // clipped by no ancestor. The popper then places it again.
+  raise() {
+    const popover = this.popoverTarget
+    if (typeof popover.showPopover !== "function" || popover.matches(":popover-open")) return
+    popover.showPopover()
+    this.application.getControllerForElementAndIdentifier(this.element, "poetry--core--popper")?.reposition()
+  }
+
+  lower() {
+    if (!this.hasPopoverTarget) return
+    const popover = this.popoverTarget
+    if (typeof popover.hidePopover === "function" && popover.matches(":popover-open")) popover.hidePopover()
   }
 
   // The count the original announces is every option the filter leaves,
@@ -275,7 +441,7 @@ export default class extends Controller {
   }
 
   items() {
-    return Array.from(this.element.querySelectorAll(ITEM))
+    return Array.from(this.popoverTarget.querySelectorAll(`${LIST} ${ITEM}`))
   }
 
   visibleItems() {

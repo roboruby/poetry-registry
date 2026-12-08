@@ -60,4 +60,38 @@
       <% end %>
     <% end %>
   <% end %>
+  <%# A route's overlay: its tooltip sits at the middle of the line (on hover, or always) and its popup opens where the line is clicked. %>
+  <% placed_routes.select { route_overlay?(_1) }.each do |route| %>
+    <%= element_tag(:template, "data-index": route.index, **stimulus_attributes_for(:route)) do %>
+      <%= tag.div(class: css(:marker), style: "--tool-ui-geo-map-half: 0px;", "data-slot": "tool-ui-geo-map-route",
+                  "data-id": route.id, "data-index": route.index) do %>
+        <% if route.tooltip != "none" && tooltip_text(route) %>
+          <%= tag.span(tooltip_text(route), class: class_names(css(:tooltip), route.tooltip == "hover" && css(:route_tooltip_hover)),
+                       "aria-hidden": "true", "data-slot": "tool-ui-geo-map-tooltip") %>
+        <% end %>
+        <% if popup?(route) %>
+          <%= tag.div(class: css(:popup), hidden: true, role: "dialog", "aria-label": route.label || route.description,
+                      "data-slot": "tool-ui-geo-map-popup") do %>
+            <div class="<%= css(:popup_body) %>">
+              <% if route.label %><p class="<%= css(:popup_label) %>"><%= route.label %></p><% end %>
+              <% if route.description %><p class="<%= css(:popup_description) %>"><%= route.description %></p><% end %>
+            </div>
+            <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-xs", class: css(:popup_close),
+                                                         label: t("community.tool_ui_geo_map.close", default: "Close"),
+                                                         **stimulus_attributes_for(:close))) do %>
+              <%= render Poetry::Ui::Icon::Component.new(name: :x) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if clustering? %>
+    <%# One cluster, cloned per cluster the map gathers; the controller writes its count and name. %>
+    <%= element_tag(:template, **stimulus_attributes_for(:cluster)) do %>
+      <%= tag.div(class: css(:marker), "data-slot": "tool-ui-geo-map-cluster") do %>
+        <%= tag.button(type: "button", class: css(:cluster), "data-label": cluster_label) do %><span data-count></span><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
 <% end %>

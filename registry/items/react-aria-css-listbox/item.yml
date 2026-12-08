@@ -1,7 +1,7 @@
 name: react-aria-css-listbox
 type: registry:component
 title: List box
-description: An always-visible list of options with descriptions, sections, single or multiple selection, disabled items and a dropdown variant with check marks.
+description: An always-visible list of options with descriptions, sections, single or multiple selection, disabled items, links and actions, stack and grid layouts, load-more and a dropdown variant with check marks.
 registryDependencies:
   - react-aria-css-progresscircle
 docs: >-
@@ -10,18 +10,34 @@ docs: >-
   "Purrs" }]). A { section: "Mammals", items: [...] } entry groups items under
   a sticky header; disabled: true on an item locks it. selection_mode: is
   :none (the default), :single or :multiple; name: submits the selection as
-  hidden fields (name[] when multiple); loading: true shows the load-more
-  spinner; variant: :dropdown is the borderless list with check marks for a
-  popover. Includes a Stimulus controller at
-  app/javascript/controllers/community/react_aria_css_listbox_controller.js
+  hidden fields (name[] when multiple); variant: :dropdown is the borderless
+  list with check marks for a popover. orientation: :horizontal lays the
+  list out in a row, and layout: :grid in two columns (with :horizontal, two
+  rows of 160px columns that scroll sideways); the arrow keys follow the
+  layout. href: on an item makes it a link (an a element that is never
+  selected); actions: true makes every item act. Both dispatch
+  community--react-aria-css-listbox:action with detail { value, href }: a
+  link on a press, Enter or Space, and then the browser follows it unless a
+  listener called preventDefault; an acting item on Enter or a press while
+  nothing is selected (Space too when nothing can be selected), toggling
+  once anything is. loading: true shows the load-more spinner. load_more:
+  true ends the list with a sentinel: when it comes within one list's
+  length of view the list dispatches community--react-aria-css-listbox:load-more,
+  turns aria-busy and shows the spinner; insert the next options before
+  the [data-slot="react-aria-css-listbox-sentinel"] element (a Turbo Stream
+  before it, say) and the spinner hides and the sentinel is watched again;
+  remove the sentinel when nothing is left. Includes a Stimulus controller
+  at app/javascript/controllers/community/react_aria_css_listbox_controller.js
   (poetry:add adds it to config/controllers_manifest.json); it dispatches
   community--react-aria-css-listbox:change with detail { value, selected,
   values } on every change. Arrow keys, Home and End move focus (Poetry's
-  roving focus), typing jumps to a label, and Space, Enter or a click toggles.
+  roving focus), typing jumps to a label, and Space, Enter or a click
+  toggles.
 css: |
   /* Adapted from React Aria's css-listbox (Apache-2.0, Copyright Adobe),
-     https://github.com/adobe/react-spectrum. The separators between items
-     and the joined corners of adjacent selected items. */
+     https://github.com/adobe/react-spectrum. The separators between items,
+     the joined corners of adjacent selected items, and the stack and grid
+     layouts. */
   [data-slot="react-aria-css-listbox"][data-variant="default"] {
     &:has([data-slot="react-aria-css-listbox-section"]) {
       scroll-padding: 24px;
@@ -34,6 +50,22 @@ css: |
     }
     [data-slot="react-aria-css-listbox-item"] {
       --community-react-aria-css-listbox-rule: var(--border);
+      &[data-selected] {
+        --community-react-aria-css-listbox-rule: transparent;
+        &:has(+ [data-selected]) {
+          --community-react-aria-css-listbox-rule: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
+        }
+      }
+    }
+  }
+  [data-slot="react-aria-css-listbox"] [data-slot="react-aria-css-listbox-item"][href] {
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+  /* The vertical stack, the default: rules under each item, corners joined top to bottom. */
+  [data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="stack"]:not([aria-orientation="horizontal"]) {
+    [data-slot="react-aria-css-listbox-item"] {
       &:where(:nth-child(1 of [data-slot="react-aria-css-listbox-item"])) {
         margin-top: calc(var(--spacing) * 1);
       }
@@ -49,9 +81,7 @@ css: |
         border-bottom: 0.5px solid var(--community-react-aria-css-listbox-rule);
       }
       &[data-selected] {
-        --community-react-aria-css-listbox-rule: transparent;
         &:has(+ [data-selected]) {
-          --community-react-aria-css-listbox-rule: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
           border-end-start-radius: 0;
           border-end-end-radius: 0;
         }
@@ -60,6 +90,70 @@ css: |
           border-start-end-radius: 0;
         }
       }
+    }
+  }
+  /* The horizontal stack: one row as wide as its place, rules between items, corners joined side to side. */
+  [data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="stack"][aria-orientation="horizontal"] {
+    flex-direction: row;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    max-height: inherit;
+    [data-slot="react-aria-css-listbox-item"] {
+      min-width: max-content;
+      margin-inline: 0;
+      margin-block: calc(var(--spacing) * 1);
+      &:where(:nth-child(1 of [data-slot="react-aria-css-listbox-item"])) {
+        margin-inline-start: calc(var(--spacing) * 1);
+      }
+      &:where(:nth-last-child(1 of [data-slot="react-aria-css-listbox-item"])) {
+        margin-inline-end: calc(var(--spacing) * 1);
+      }
+      &:not(:nth-last-child(1 of [data-slot="react-aria-css-listbox-item"]))::after {
+        content: "";
+        display: block;
+        position: absolute;
+        inset-inline-end: 0;
+        height: calc(100% - var(--spacing) * 2);
+        border-inline-end: 0.5px solid var(--community-react-aria-css-listbox-rule);
+      }
+      &[data-selected] {
+        &:has(+ [data-selected]) {
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+        }
+        & + [data-selected] {
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+        }
+      }
+    }
+  }
+  /* The grid: two columns, or with a horizontal flow two rows of 160px columns. */
+  [data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="grid"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--spacing) * 1);
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
+    max-height: inherit;
+    padding: calc(var(--spacing) * 1);
+    &[aria-orientation="horizontal"] {
+      grid-auto-flow: column;
+      grid-template-rows: auto auto;
+      grid-template-columns: none;
+      grid-auto-columns: 160px;
+    }
+    [data-slot="react-aria-css-listbox-item"] {
+      margin: 0;
+    }
+    > :is([data-slot="react-aria-css-listbox-sentinel"], [data-slot="react-aria-css-listbox-loader"]) {
+      grid-column: 1 / -1;
+    }
+    &[aria-orientation="horizontal"] > :is([data-slot="react-aria-css-listbox-sentinel"], [data-slot="react-aria-css-listbox-loader"]) {
+      grid-column: auto;
+      grid-row: 1 / -1;
     }
   }
 source:

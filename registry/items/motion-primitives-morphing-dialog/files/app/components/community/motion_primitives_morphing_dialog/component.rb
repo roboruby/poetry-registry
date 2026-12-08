@@ -41,7 +41,7 @@ module Community
         "label: is the dialog's accessible name; with_trigger is the card that opens it (a <button>: keep " \
         "interactive controls out of it).",
         "Mark the pieces that travel with **dialog.shared(:image), (:title), (:subtitle): the same name in the " \
-        "trigger and the panel morphs one into the other. shared(:description) fades and rises in with the panel.",
+        "trigger and the panel morphs one into the other. shared(:description) fades and rises in with the panel and leaves the same way.",
         "The content block is the panel; leave its top right corner to the close button."
       ].freeze
 
@@ -108,7 +108,7 @@ module Community
       part "motion-primitives-morphing-dialog-subtitle", "shared(:subtitle): the subtitle that travels between " \
                                                          "card and panel"
       part "motion-primitives-morphing-dialog-description", "shared(:description): panel text that fades and rises " \
-                                                            "in as the panel opens"
+                                                            "in as the panel opens and back out as it closes"
 
       def before_render
         raise ArgumentError, "MotionPrimitivesMorphingDialog requires with_trigger (the card that opens it)" unless trigger?

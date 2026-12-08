@@ -8,8 +8,12 @@ module Community
     # hunks read as they are). Each row is a Hash with :type (:context,
     # :add, :del or :gap), :old and :new line numbers, :text, :old_idx and
     # :new_idx into the side arrays the highlighter lexes, and :count for
-    # a gap. A removed line and the added line it pairs with also carry
-    # :marks, the stretches of their text that differ. Adapted from
+    # a gap. From two files a gap also carries its :lines (context rows),
+    # its :gap number and whether it opens (:first) or closes (:last) the
+    # diff, so the page can unfold it; a stretch of one line is not
+    # folded, as the original leaves it. A removed line and the added line
+    # it pairs with also carry :marks, the stretches of their text that
+    # differ. Adapted from
     # tool-ui's code-diff (MIT, Copyright (c) 2026 AgentbaseAI Inc.),
     # https://github.com/assistant-ui/assistant-ui.
     class Diff
@@ -73,19 +77,18 @@ module Community
 
           ([ i - CONTEXT, 0 ].max..[ i + CONTEXT, ops.length - 1 ].min).each { keep[_1] = true }
         end
-        skipped = 0
+        skipped = []
         ops.each_with_index do |(type, old_no, new_no), i|
-          unless keep[i]
-            skipped += 1
-            next
-          end
-          push_gap(skipped)
-          skipped = 0
           text = type == :add ? @new_side[new_no - 1] : @old_side[old_no - 1]
-          @rows << { type:, old: (old_no unless type == :add), new: (new_no unless type == :del), text:,
-                     old_idx: (old_no - 1 unless type == :add), new_idx: (new_no - 1 unless type == :del) }
+          row = { type:, old: (old_no unless type == :add), new: (new_no unless type == :del), text:,
+                  old_idx: (old_no - 1 unless type == :add), new_idx: (new_no - 1 unless type == :del) }
+          next skipped << row unless keep[i]
+
+          push_fold(skipped)
+          skipped = []
+          @rows << row
         end
-        push_gap(skipped)
+        push_fold(skipped, last: true)
         mark_words
       end
 
@@ -276,6 +279,14 @@ module Community
 
       def push_gap(count)
         @rows << { type: :gap, count: } if count.positive?
+      end
+
+      def push_fold(lines, last: false)
+        return if lines.empty?
+        return @rows << lines.first if lines.one?
+
+        @folds = (@folds || 0) + 1
+        @rows << { type: :gap, count: lines.length, lines:, gap: @folds, first: @rows.empty?, last: }
       end
     end
   end

@@ -11,6 +11,14 @@
 // a grid row's aria-selected): the one card added or removed by name, and
 // in multiple mode the count, except when the first card is selected.
 //
+// A card with data-href, and every card when the grid has actions, acts as
+// the original's onAction and links do: while nothing is selected, Enter or
+// a press (and Space where nothing can be selected) dispatches
+// community--react-aria-css-gridlist:action with detail { value, href },
+// then follows the card's link unless a listener prevented it. Once a card
+// is selected they toggle instead, Space selects, and the checkbox always
+// toggles.
+//
 // Adapted from React Aria's css-gridlist (Apache-2.0, Copyright Adobe),
 // https://github.com/adobe/react-spectrum.
 import { Controller } from "@hotwired/stimulus"
@@ -20,8 +28,10 @@ import { createTypeahead } from "@poetry/controllers/helpers/typeahead"
 const ITEM = '[data-slot="react-aria-css-gridlist-item"]'
 
 export default class extends Controller {
-  static values = { selectionMode: { type: String, default: "none" }, layout: { type: String, default: "grid" }, name: String }
-  static events = ["change"]
+  static values = {
+    selectionMode: { type: String, default: "none" }, layout: { type: String, default: "grid" }, name: String, actions: Boolean
+  }
+  static events = ["change", "action"]
 
   #wasAll = false
 
@@ -63,7 +73,11 @@ export default class extends Controller {
     } else if (event.key === " " || event.key === "Enter") {
       if (!item) return
       event.preventDefault()
-      this.toggle(item)
+      if (item.hasAttribute("data-disabled")) return
+      const selectable = this.selectionModeValue !== "none"
+      const primary = this.acts(item) && (!selectable || this.selectedItems().length === 0)
+      if (primary && (event.key === "Enter" || !selectable)) this.act(item, event)
+      else this.toggle(item)
     } else if (event.key.length === 1) {
       this.search(event.key, item)
     }
@@ -74,7 +88,32 @@ export default class extends Controller {
     if (!item || item.hasAttribute("data-disabled") || !this.element.contains(item)) return
 
     this.focus(item)
-    this.toggle(item)
+    const onBox = event.target.closest('[data-slot="checkbox"]')
+    if (!onBox && this.acts(item) && this.selectedItems().length === 0) this.act(item, event)
+    else this.toggle(item)
+  }
+
+  acts(item) {
+    return this.actionsValue || item.hasAttribute("data-href")
+  }
+
+  // The action event, then the card's link: a link the page builds and
+  // presses, so Turbo, a new tab with a modifier key, and the browser's
+  // own rules for links all apply.
+  act(item, event) {
+    const href = item.dataset.href || null
+    const proceed = this.dispatch("action", { detail: { value: item.dataset.value, href }, cancelable: true })
+    if (!href || proceed.defaultPrevented) return
+
+    const link = document.createElement("a")
+    link.href = href
+    link.hidden = true
+    this.element.append(link)
+    link.dispatchEvent(new MouseEvent("click", {
+      bubbles: true, cancelable: true, button: 0,
+      ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey, altKey: event.altKey
+    }))
+    link.remove()
   }
 
   // The card a row above or below: in stack layout the neighbour, in grid

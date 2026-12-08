@@ -13,9 +13,17 @@ module Community
     # settled the request reads as a past-tense receipt. Every decision and
     # answer is a form posting to the URL the host passes.
     #
+    # The run time is timing: {started_at:, completed_at:} (epoch ms), the
+    # original's, or elapsed_ms:; while the call runs with a start and no
+    # end, the controller on the trigger ticks it every second. Across a
+    # Turbo Stream re-render the controller carries focus as the original
+    # does: from the pending controls to the receipt of the decision, to
+    # the new controls while the call still waits, and to the trigger when
+    # the controls are gone with no receipt and focus was lost.
+    #
     # The part is a hash, symbol or string keys:
     #   { id:, type: "tool-call", tool_call_id:, tool_name:, args:, args_text:, result:, is_error:,
-    #     status: "running" | "requires-action" | "complete" | "error", reason:, error:, elapsed_ms:,
+    #     status: "running" | "requires-action" | "complete" | "error", reason:, error:, elapsed_ms:, timing:,
     #     response_delivery_status:, interrupt:, approval: }
     # With an id: the root is "part_<id>" with data-status, so a Turbo
     # Stream replaces it as the server moves the call on.
@@ -37,7 +45,8 @@ module Community
 
       AGENT_RULES = [
         "part: is a tool-call part hash, symbol or string keys; status is \"running\", \"requires-action\", \"complete\" " \
-        "or \"error\" (reason: \"cancelled\" reads as cancelled, error: is the message); elapsed_ms: is the run time.",
+        "or \"error\" (reason: \"cancelled\" reads as cancelled, error: is the message); the run time is timing: " \
+        "{started_at:, completed_at:} in epoch ms (ticking while the call runs, unless now: fixes the clock), or elapsed_ms:.",
         "approval: {id:, prompt:, display:, dismissible:, allow_freeform:, options: [{id:, kind:, label:, description:, " \
         "confirm:, grants:}], questions: [...]} renders the controls; approved:/resolution: settle it into a receipt.",
         "Decisions post to approval_url:, answers (questions, text) to answer_url: (defaults to approval_url:), as " \
@@ -48,6 +57,12 @@ module Community
         on :approval do
           controller(:"community--assistant-ui-tool-fallback") { register }
         end
+        on :trigger do
+          controller :"community--assistant-ui-tool-fallback" do
+            register
+            value :started_at, from: :ticking_started_at, if: :ticking?
+          end
+        end
       end
 
       option :part, ActiveModel::Type::Value.new, required: true, doc: "The tool-call part, a hash with symbol or string keys."
@@ -56,11 +71,13 @@ module Community
       option :approval_url, :string, doc: "Where a decision posts (Allow, Deny, an option, a note, Dismiss)."
       option :answer_url, :string, doc: "Where answers post (questions, a typed answer); defaults to approval_url:."
       option :approval_error, :string, doc: "A message shown under the controls when the host refused the last response."
+      option :now, :integer,
+             doc: "The time a running call's run time is measured against, in epoch ms; set, it renders that text and does not tick (defaults to the clock)."
 
       part "assistant-ui-tool-fallback", "The disclosure root; \"part_<id>\" when the part has an id",
            states: { "data-status" => { condition: "the call's status", values: %w[running requires-action complete error] } }
       part "assistant-ui-tool-fallback-trigger", "The status line that opens the panel (the Collapsible's trigger)"
-      part "assistant-ui-tool-fallback-duration", "The run time"
+      part "assistant-ui-tool-fallback-duration", "The run time; ticks every second while the call runs with timing: and no now:"
       part "assistant-ui-tool-fallback-error", "The error or cancel reason"
       part "assistant-ui-tool-fallback-args", "The arguments, pretty-printed"
       part "assistant-ui-tool-fallback-approval", "The pending request's controls",
@@ -117,9 +134,29 @@ module Community
         cancelled? ? css(:label_cancelled) : css(:label)
       end
 
+      def timing = @timing ||= tool[:timing].respond_to?(:to_h) ? tool[:timing].to_h.with_indifferent_access : {}
+
+      def started_at = timing[:started_at].is_a?(Numeric) ? timing[:started_at] : nil
+
+      def completed_at = timing[:completed_at].is_a?(Numeric) ? timing[:completed_at] : nil
+
+      # useToolCallElapsed: a finished timing's span, or a running call's
+      # time so far; else elapsed_ms: as given.
+      def elapsed
+        if started_at
+          return [ completed_at - started_at, 0 ].max if completed_at
+          return [ (now || (Time.now.to_r * 1000).to_i) - started_at, 0 ].max if running?
+        end
+        tool[:elapsed_ms]
+      end
+
+      def ticking? = started_at.present? && completed_at.nil? && running? && now.nil?
+
+      def ticking_started_at = started_at
+
       # formatToolDuration: <1s, 4.2s, 12s, 2m 5s.
       def duration
-        ms = tool[:elapsed_ms]
+        ms = elapsed
         return if ms.nil?
 
         ms = ms.to_f

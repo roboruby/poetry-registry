@@ -5,20 +5,24 @@ description: Items that glide past in an endless loop, horizontal or vertical, w
 traits:
   - animated
 docs: >-
-  Pass the items as the block. duration: is the seconds one loop takes, gap:
-  the space between items in pixels, direction: left, right, up or down, and
-  hover_duration: a different loop time while the pointer is over it. As in
-  the original, the pointer never stops it. The loop is poetry-motion's
-  marquee, so it has a pause control, holds still while keyboard focus is on
-  an item, and stands still under reduced motion.
+  Pass the items as the block. speed: is the pace in pixels per second, as
+  the original takes it (100 is the original's default), and
+  speed_on_hover: the pace while the pointer is over the items; or give
+  duration: (seconds per loop, 40 by default) and hover_duration:. gap: is
+  the space between items in pixels and direction: left, right, up or down.
+  The loop renders at duration: and a Stimulus controller
+  (app/javascript/controllers/community/motion_primitives_infinite_slider_controller.js,
+  added to config/controllers_manifest.json by poetry:add) measures the
+  items and sets the pace by the loop's playback rate, so a hover pace
+  carries on from where the items are. As in the original, the pointer
+  never stops it. The loop is poetry-motion's marquee, so it has a pause
+  control, holds still while keyboard focus is on an item, and stands still
+  under reduced motion.
 css: |
   /* Adapted from motion-primitives' infinite-slider (MIT, Copyright (c) 2024
      ibelick), https://github.com/ibelick/motion-primitives. */
   [data-slot="motion-primitives-infinite-slider"] [data-slot="marquee-viewport"] {
     --marquee-gap: var(--slider-gap, 16px);
-  }
-  [data-slot="motion-primitives-infinite-slider"][data-hover-duration]:hover [data-slot="marquee"] {
-    --marquee-duration: var(--slider-hover-duration);
   }
   /* The original keeps moving under the pointer. The loop holds still only
      for the Pause control (WCAG 2.2.2) and while keyboard focus is on an

@@ -7,7 +7,10 @@ module Community
     # square up to 600px, fades in once drawn, turns slowly while on screen,
     # and drags sideways with a spring; the arrow keys turn it too. Under
     # reduced motion it stands still and dragging still works. The globe is
-    # a picture: say what it shows with label: or in text beside it.
+    # a picture: say what it shows with label: or in text beside it. Under a
+    # .dark ancestor it draws the dark globe; config:, the original's config
+    # prop, sets any of the kernel's own options, colours included, which
+    # then hold in both schemes.
     #
     # Adapted from Magic UI's globe (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui.
@@ -16,6 +19,8 @@ module Community
     #   <div class="relative h-96 overflow-hidden">
     #     <%= magicui_globe(label: "Where our customers are", class: "top-28") %>
     #   </div>
+    # @example The original's white globe, whatever the scheme
+    #   <%= magicui_globe(label: "Our cities", config: { dark: 0, baseColor: [ 1, 1, 1 ], glowColor: [ 1, 1, 1 ] }) %>
     class Component < Poetry::Core::Component
       helper :magicui_globe
 
@@ -44,6 +49,7 @@ module Community
           controller :"community--magicui-globe" do
             register
             value :markers, from: :markers_json
+            value :config, from: :config_json
           end
         end
         on :canvas do
@@ -62,11 +68,18 @@ module Community
       option :markers, ActiveModel::Type::Value.new, default: MARKERS, doc: "[{ location: [latitude, longitude], size: }, ...]"
       option :marker_color, :string, default: "var(--chart-1)", doc: "Any CSS colour for the markers."
       option :label, :string, default: "A turning globe", doc: "What the globe shows, for a screen reader."
+      option :config, ActiveModel::Type::Value.new, default: {}.freeze,
+                                                    doc: "The original's config: the globe kernel's options, by its own names " \
+                                                         "(theta:, dark:, diffuse:, mapSamples:, mapBrightness:, baseColor:, " \
+                                                         "markerColor:, glowColor:, markers:, scale:, offset:, opacity:), " \
+                                                         "over the port's own; a colour given here holds in both schemes."
 
       part "magicui-globe", "The square the globe fills, absolutely positioned in its parent"
       part "magicui-globe-canvas", "The canvas the globe is drawn on; it drags and takes the arrow keys"
 
       def before_render
+        raise ArgumentError, "magicui_globe config: takes a Hash of the globe's options" unless config.is_a?(Hash)
+
         bad = Array(markers).reject { |marker| valid_marker?(marker) }
         return if bad.empty?
 
@@ -94,6 +107,13 @@ module Community
         location.is_a?(Array) && location.size == 2 && location.all?(Numeric) && marker[:size].is_a?(Numeric)
       rescue NoMethodError, TypeError
         false
+      end
+
+      # The config as the kernel names its options. width:, height: and
+      # onRender: are the controller's, as they are the original's: it
+      # sizes the globe to its canvas and turns it every frame.
+      def config_json
+        config.to_h.transform_keys { |key| key.to_s.camelize(:lower) }.except("width", "height", "onRender").to_json
       end
 
       def markers_json

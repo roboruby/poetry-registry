@@ -2,8 +2,8 @@
 /* Adapted from React Aria's css-toast (Apache-2.0, Adobe),
    https://github.com/adobe/react-spectrum. A restyle of poetry_toast through
    its data-slot seam, scoped to .react-aria-css-toast. The tint is the
-   theme's primary token; the view-transition slide gives way to Poetry's own
-   corner-aware toast enter and exit. */
+   theme's primary token. The original's view-transition slide is carried as
+   keyframes on Poetry's open and closed states. */
 :is(.react-aria-css-toast [data-slot="toaster"], [data-slot="toaster"].react-aria-css-toast) {
   right: 1rem;
   bottom: 1rem;
@@ -83,5 +83,39 @@
 .react-aria-css-toast [data-slot="toast"] [data-slot="toast-close"] svg {
   width: 1rem;
   height: 1rem;
+}
+/* The original wraps each change in a view transition: a new toast slides
+   in from the right over 400ms as it fades in, and a dismissed one slides
+   back out and fades. Poetry's toast holds its node until the exit ends. */
+@keyframes community-react-aria-css-toast-slide-in {
+  from {
+    translate: 100% 0;
+    opacity: 0;
+  }
+}
+@keyframes community-react-aria-css-toast-slide-out {
+  to {
+    translate: 100% 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.react-aria-css-toast [data-slot="toast"][data-open],
+[data-slot="toaster"].react-aria-css-toast [data-slot="toast"][data-open] {
+  animation: community-react-aria-css-toast-slide-in 400ms;
+}
+.react-aria-css-toast [data-slot="toast"][data-closed],
+[data-slot="toaster"].react-aria-css-toast [data-slot="toast"][data-closed] {
+  animation: community-react-aria-css-toast-slide-out 400ms forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-aria-css-toast [data-slot="toast"]:is([data-open], [data-closed]),
+  [data-slot="toaster"].react-aria-css-toast [data-slot="toast"]:is([data-open], [data-closed]) {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .react-aria-css-toast [data-slot="toast"]:is([data-open], [data-closed]),
+:root[data-motion="reduce"] [data-slot="toaster"].react-aria-css-toast [data-slot="toast"]:is([data-open], [data-closed]) {
+  animation: none;
 }
 

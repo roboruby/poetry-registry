@@ -9,7 +9,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "bbb539fd4110",
+    "version": "dc344f598d37",
     "javascript": "none",
     "source": {
       "registry": "@motion-primitives",
@@ -26,9 +26,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-accordion.webp",
       "width": 1344,
-      "height": 1222
+      "height": 1332
     },
-    "demo": "<% sections = [\n  [\"getting-started\", \"Getting Started\", \"Discover the fundamental concepts of Motion-Primitives. This section guides you through the installation process and provides an overview of how to integrate these components into your projects.\"],\n  [\"animation-properties\", \"Animation Properties\", \"Dive into the extensive list of properties available for animating elements. Learn how to define and manipulate these properties to bring your UI to life.\"],\n  [\"advanced-usage\", \"Advanced Usage\", \"Learn how to combine multiple components, sequence animations, and tune transitions for more complex interactions.\"],\n  [\"community-and-support\", \"Community and Support\", \"Get engaged with the Motion-Primitives community. Find resources for support, contributions, and sharing your creations.\"]\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-12\">\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Fade (the first section open)</p>\n    <%= motion_primitives_accordion(open: \"getting-started\") do |accordion| %>\n      <% sections.each do |value, title, body| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= body %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Scale (all closed)</p>\n    <%= motion_primitives_accordion(effect: :scale) do |accordion| %>\n      <% sections.first(3).each do |value, title, body| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= body %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n</div>",
+    "demo": "<% sections = [\n  [\"getting-started\", \"Getting Started\", \"Discover the fundamental concepts of Motion-Primitives. This section guides you through the installation process and provides an overview of how to integrate these components into your projects.\"],\n  [\"animation-properties\", \"Animation Properties\", \"Dive into the extensive list of properties available for animating elements. Learn how to define and manipulate these properties to bring your UI to life.\"],\n  [\"advanced-usage\", \"Advanced Usage\", \"Learn how to combine multiple components, sequence animations, and tune transitions for more complex interactions.\"],\n  [\"community-and-support\", \"Community and Support\", \"Get engaged with the Motion-Primitives community. Find resources for support, contributions, and sharing your creations.\"]\n] %>\n<% questions = [\n  [\"getting-started\", \"How do I start with Motion-Primitives?\", \"Kick off your experience by setting up Motion-Primitives. This section covers the basics of installation and how to add animations to your projects. You'll get familiar with the initial setup and the core features quickly.\"],\n  [\"animation-properties\", \"What are the key animation properties?\", \"Discover a variety of properties to customize your animations. Learn to adjust timing, easing, and delays for smoother effects. This guide will help you tailor these settings to your app's needs.\"],\n  [\"advanced-usage\", \"How do I use advanced features?\", \"Advance your skills by using more complex functions of Motion-Primitives. Explore how to link animations together, create intricate sequences, and interact with motion sensors for dynamic effects.\"],\n  [\"community-and-support\", \"How do I engage with the community?\", \"Connect with the Motion-Primitives community for support and collaboration. Learn how to contribute, share knowledge, and access helpful resources. Stay updated on new updates and collective insights.\"]\n] %>\n<div class=\"flex w-full min-w-0 flex-col gap-12\">\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Fade (the first section open)</p>\n    <%= motion_primitives_accordion(open: \"getting-started\") do |accordion| %>\n      <% sections.each do |value, title, body| %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= body %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n  <%# The original's variant demo: each panel scales up from 70% on a spring\n      of 120 and 20, and each trigger is rich markup, a chevron that turns a\n      quarter beside the question, in place of the default chevron. %>\n  <section class=\"w-full min-w-0\">\n    <p class=\"mb-2 text-sm font-medium text-muted-foreground\">Variants, a spring and rich triggers (all closed)</p>\n    <%= motion_primitives_accordion(indicator: false,\n          variants: { expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } },\n          transition: { type: \"spring\", stiffness: 120, damping: 20 }) do |accordion| %>\n      <% questions.each do |value, question, answer| %>\n        <% title = tag.div(class: \"flex items-center\") do %>\n          <%= poetry_icon(name: :\"chevron-right\", class: \"size-4 transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-90\") %>\n          <span class=\"ml-2\"><%= question %></span>\n        <% end %>\n        <% accordion.with_item(value: value, title: title) do %>\n          <p class=\"text-muted-foreground\"><%= answer %></p>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n</div>",
     "component": {
       "helper": "motion_primitives_accordion",
       "options": [
@@ -43,9 +43,25 @@
           "description": "How a panel enters and leaves: :fade (height and opacity) or :scale (height, opacity and scale)."
         },
         {
+          "name": "indicator",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows Poetry's chevron; false for a trigger that draws its own."
+        },
+        {
           "name": "open",
           "type": null,
           "description": "The value of the section rendered open on load; none by default."
+        },
+        {
+          "name": "transition",
+          "type": null,
+          "description": "The original's transition for the height and the content: { duration: 0.2, ease: \"easeInOut\" } or { type: \"spring\", stiffness: 120, damping: 20 }; 0.2 s eased in and out when left out."
+        },
+        {
+          "name": "variants",
+          "type": null,
+          "description": "The original's variants, { expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } }: the content leaves for collapsed and comes back to its own style (opacity, scale, x, y, rotate, filter). Replaces effect:."
         }
       ],
       "styles": [],
@@ -65,7 +81,9 @@
       "agent_rules": [
         "Items via with_item(value:, title:) { panel content }; value is the open-state key.",
         "One section is open at a time and its own trigger closes it again; open: names the section rendered open on load.",
-        "effect: :fade grows the height and fades the content in; :scale also scales it up from 70%."
+        "effect: :fade grows the height and fades the content in; :scale also scales it up from 70%.",
+        "variants: { expanded:, collapsed: } (opacity, scale, x, y, rotate, filter) and transition: (duration and ease, or type: \"spring\" with stiffness and damping or bounce) take the original's motion values.",
+        "title: takes markup (an icon beside the text); indicator: false drops the chevron, and group-aria-expanded/accordion-trigger: turns the host's own."
       ]
     }
   },
@@ -87,5 +105,5 @@
       "target": "app/components/community/motion_primitives_accordion/style.rb"
     }
   ],
-  "docs": "Call motion_primitives_accordion and add sections with accordion.with_item(value:, title:) { panel content }. One section is open at a time and its trigger closes it again; open: names the section rendered open on load. effect: :fade (the default) grows the height and fades the content in; effect: :scale also scales it up from 70%. It composes Poetry's accordion, so keyboard roving, the measured height and the region labels are Poetry's, and the dividers, type and padding follow the theme. Reduced motion keeps the states and drops the fade and scale."
+  "docs": "Call motion_primitives_accordion and add sections with accordion.with_item(value:, title:) { panel content }. One section is open at a time and its trigger closes it again; open: names the section rendered open on load. effect: :fade (the default) grows the height and fades the content in; effect: :scale also scales it up from 70%. It composes Poetry's accordion, so keyboard roving, the measured height and the region labels are Poetry's, and the dividers, type and padding follow the theme. variants: { expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } } and transition: { type: \"spring\", stiffness: 120, damping: 20 } take the original's motion values in place of effect: (the collapsed look in opacity, scale, x, y, rotate and filter; a tween's duration and ease, or a spring by stiffness, damping and mass or bounce and duration, run as a linear() easing over its settling time), and time the height too. title: takes markup for the original's rich triggers, title: tag.div { icon + text }, and indicator: false drops the chevron so the host's own can turn with group-aria-expanded/accordion-trigger:rotate-90. Reduced motion keeps the states and drops the fade and scale."
 }

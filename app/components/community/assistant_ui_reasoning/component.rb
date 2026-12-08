@@ -11,6 +11,9 @@ module Community
     # the range is running: a part still marked "running" in a finished
     # message reads as settled. The panel's root is "part_<first id>" with
     # data-status, so a Turbo Stream replaces the group as tokens arrive.
+    # While streaming, a running part's Markdown ends in the pulsing dot, as
+    # the original's MarkdownText does; the part goes to the Markdown
+    # without its id, so only the panel's root carries a part_ id.
     #
     # The message is a hash, symbol or string keys:
     #   { id:, role: "assistant", status: "running" | "complete" | ..., parts: [
@@ -77,6 +80,12 @@ module Community
         return group if streaming?
 
         group.map { _1[:status].to_s == "running" ? _1.merge(status: "complete") : _1 }
+      end
+
+      # The part as the Markdown draws it: no id (the panel's root holds
+      # the part_ id), and "running", for the dot, only while streaming.
+      def text_part(part)
+        { text: part[:text].to_s, status: (streaming? && part[:status].to_s == "running" ? "running" : nil) }
       end
 
       def panel

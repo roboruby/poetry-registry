@@ -11,7 +11,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "e44bcd036972",
+    "version": "14885d0b00ab",
     "javascript": "stimulus",
     "source": {
       "registry": "@tool-ui",
@@ -27,10 +27,15 @@
       "width": 1344,
       "height": 1440
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= tool_ui_geo_map(\n        title: \"Coffee in San Francisco\",\n        description: \"Four roasters a short walk from Market Street.\",\n        markers: [\n          { id: \"sightglass\", lat: 37.7770, lng: -122.4085, label: \"Sightglass Coffee\", description: \"Roastery and bar in a SoMa warehouse.\" },\n          { id: \"blue-bottle\", lat: 37.7825, lng: -122.4076, label: \"Blue Bottle\", description: \"Pour-overs off Mint Plaza.\" },\n          { id: \"ritual\", lat: 37.7564, lng: -122.4213, label: \"Ritual Coffee\", description: \"Espresso on Valencia Street.\", tooltip: \"always\" },\n          { id: \"four-barrel\", lat: 37.7670, lng: -122.4220, label: \"Four Barrel\", description: \"Roasting in the Mission since 2008.\",\n            icon: { type: \"dot\", color: \"var(--chart-2)\", radius: 8 } }\n        ]) %>\n\n  <%= tool_ui_geo_map(\n        title: \"Pacific Coast Highway\",\n        description: \"Three days from San Francisco to Los Angeles.\",\n        markers: [\n          { id: \"sf\", lat: 37.7749, lng: -122.4194, label: \"San Francisco\", tooltip: \"always\", icon: { type: \"emoji\", value: \"🌉\" } },\n          { id: \"big-sur\", lat: 36.2704, lng: -121.8081, label: \"Big Sur\", description: \"Night two at a cabin above the coast.\", icon: { type: \"emoji\", value: \"🏕️\" } },\n          { id: \"la\", lat: 34.0522, lng: -118.2437, label: \"Los Angeles\", tooltip: \"always\", icon: { type: \"emoji\", value: \"🌴\" } }\n        ],\n        routes: [\n          { id: \"pch\", label: \"Highway 1, about 450 miles\", dashArray: \"6 6\", points: [\n            { lat: 37.7749, lng: -122.4194 }, { lat: 37.5, lng: -122.48 }, { lat: 36.97, lng: -122.03 }, { lat: 36.6, lng: -121.9 },\n            { lat: 36.2704, lng: -121.8081 }, { lat: 35.66, lng: -121.25 }, { lat: 35.28, lng: -120.66 }, { lat: 34.95, lng: -120.43 },\n            { lat: 34.42, lng: -119.7 }, { lat: 34.03, lng: -118.78 }, { lat: 34.0522, lng: -118.2437 }\n          ] }\n        ]) %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= tool_ui_geo_map(\n        title: \"Coffee in San Francisco\",\n        description: \"Four roasters a short walk from Market Street.\",\n        clustering: { enabled: true },\n        markers: [\n          { id: \"sightglass\", lat: 37.7770, lng: -122.4085, label: \"Sightglass Coffee\", description: \"Roastery and bar in a SoMa warehouse.\" },\n          { id: \"blue-bottle\", lat: 37.7825, lng: -122.4076, label: \"Blue Bottle\", description: \"Pour-overs off Mint Plaza.\" },\n          { id: \"ritual\", lat: 37.7564, lng: -122.4213, label: \"Ritual Coffee\", description: \"Espresso on Valencia Street.\", tooltip: \"always\" },\n          { id: \"four-barrel\", lat: 37.7670, lng: -122.4220, label: \"Four Barrel\", description: \"Roasting in the Mission since 2008.\",\n            icon: { type: \"dot\", color: \"var(--chart-2)\", radius: 8 } }\n        ]) %>\n\n  <%= tool_ui_geo_map(\n        title: \"Pacific Coast Highway\",\n        description: \"Three days from San Francisco to Los Angeles.\",\n        markers: [\n          { id: \"sf\", lat: 37.7749, lng: -122.4194, label: \"San Francisco\", tooltip: \"always\", icon: { type: \"emoji\", value: \"🌉\" } },\n          { id: \"big-sur\", lat: 36.2704, lng: -121.8081, label: \"Big Sur\", description: \"Night two at a cabin above the coast.\", icon: { type: \"emoji\", value: \"🏕️\" } },\n          { id: \"la\", lat: 34.0522, lng: -118.2437, label: \"Los Angeles\", tooltip: \"always\", icon: { type: \"emoji\", value: \"🌴\" } }\n        ],\n        routes: [\n          { id: \"pch\", label: \"Highway 1, about 450 miles\", description: \"Two nights on the coast, the second in Big Sur.\", dashArray: \"6 6\", points: [\n            { lat: 37.7749, lng: -122.4194 }, { lat: 37.5, lng: -122.48 }, { lat: 36.97, lng: -122.03 }, { lat: 36.6, lng: -121.9 },\n            { lat: 36.2704, lng: -121.8081 }, { lat: 35.66, lng: -121.25 }, { lat: 35.28, lng: -120.66 }, { lat: 34.95, lng: -120.43 },\n            { lat: 34.42, lng: -119.7 }, { lat: 34.03, lng: -118.78 }, { lat: 34.0522, lng: -118.2437 }\n          ] }\n        ]) %>\n</div>",
     "component": {
       "helper": "tool_ui_geo_map",
       "options": [
+        {
+          "name": "clustering",
+          "type": null,
+          "description": "{ enabled: true, radius:, max_zoom:, min_points: }: gathers markers that sit close together into a numbered cluster, as the original's (radius 60, max_zoom 16, min_points 2); off by default."
+        },
         {
           "name": "description",
           "type": "string",
@@ -46,7 +51,7 @@
           "name": "routes",
           "type": null,
           "default": [],
-          "description": "Lines to draw: hashes with points (lat and lng) and optionally label, color, weight, opacity and dash_array."
+          "description": "Lines to draw: hashes with points (lat and lng) and optionally id, label, description, tooltip (none, hover, always), color, weight, opacity and dash_array."
         },
         {
           "name": "show_zoom_control",
@@ -85,7 +90,8 @@
       "slots": [],
       "agent_rules": [
         "markers: is a list of hashes with lat and lng, and optionally id, label, description, tooltip (none, hover, always) and icon ({type: dot, color, border_color, radius}, {type: emoji, value, size, bg_color}, {type: image, url, width, height}).",
-        "routes: is a list of hashes with points (lat and lng, two or more), and optionally label, color, weight, opacity and dash_array.",
+        "routes: is a list of hashes with points (lat and lng, two or more), and optionally id, label, description, tooltip (none, hover, always), color, weight, opacity and dash_array.",
+        "clustering: {enabled: true, radius, max_zoom, min_points} gathers nearby markers into numbered clusters; off by default.",
         "viewport: is {mode: fit, padding, max_zoom, target: markers|routes|all} (the default) or {mode: center, center: {lat, lng}, zoom}.",
         "Keys may be camelCase as tool-ui sends them or snake_case. styles: { light:, dark: } takes MapLibre style URLs."
       ]
@@ -113,5 +119,5 @@
       "target": "app/javascript/controllers/community/tool_ui_geo_map_controller.js"
     }
   ],
-  "docs": "Pass markers (lat, lng, label, description, tooltip, icon) and optionally routes, a title and a viewport; camelCase keys from a tool-ui payload work as they are, and zooms are on the original's scale as tool-ui gives them. The map is a mapcn_map (MapLibre GL), so it follows the page's light or dark class with OpenFreeMap's positron and dark styles; styles: { light:, dark: } points it at any MapLibre style, theme: forces one, and mapcn-map's Content Security Policy notes apply. Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_geo_map_controller.js that sizes the map to its box and refits the view (again when the box changes, until the map is moved), places the markers, draws the routes and opens popups; poetry:add adds it to config/controllers_manifest.json. It dispatches community--tool-ui-geo-map:marker-click with the marker's id and index."
+  "docs": "Pass markers (lat, lng, label, description, tooltip, icon) and optionally routes (points, label, description, tooltip, color, weight, opacity, dash_array), clustering, a title and a viewport; camelCase keys from a tool-ui payload work as they are, and zooms are on the original's scale as tool-ui gives them. The map is a mapcn_map (MapLibre GL), so it follows the page's light or dark class with OpenFreeMap's positron and dark styles; styles: { light:, dark: } points it at any MapLibre style, theme: forces one, and mapcn-map's Content Security Policy notes apply. Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_geo_map_controller.js that sizes the map to its box and refits the view (again when the box changes, until the map is moved), places the markers, draws the routes and opens popups; poetry:add adds it to config/controllers_manifest.json. It dispatches community--tool-ui-geo-map:marker-click with the marker's id and index. A route, as the original's, shows its label (or description) at the middle of its line while the pointer is over the line (tooltip: always keeps it, none drops it), opens a popup with its label and description where the line is clicked, and dispatches community--tool-ui-geo-map:route-click with its id and index; as in the original, a route's line takes the pointer, not the keyboard. clustering: { enabled: true } gathers markers that sit close together into a numbered cluster, recounted as the map zooms, and a click on one zooms in until it parts; radius: (60), max_zoom: (16) and min_points: (2) are the original's, on its zoom scale."
 }

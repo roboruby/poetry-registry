@@ -12,13 +12,17 @@ docs: >-
   community--supabase-realtime-flow-nextjs:change with { nodes, edges } for
   the host to save. To share the diagram live, pass url:, publishable_key: and
   channel: (and status: :syncing to show the overlay until the channel joins);
-  without them no connection opens. The controller is added to
+  without them no connection opens. A connection that drops, or stops
+  answering its heartbeat, is opened again after 1, 2, 5 and then every 10
+  seconds, as the original's client retries, and rejoins the channel,
+  sending the diagram if it changed meanwhile. The controller is added to
   config/controllers_manifest.json by poetry:add. It ships no Supabase client
-  and no Yjs: peers exchange whole-diagram snapshots, the last writer winning.
+  and does not merge edits as the original does: peers exchange whole-diagram
+  snapshots, the last writer winning.
 css: |
   /* Adapted from Supabase UI's realtime-flow-nextjs (Apache-2.0, Copyright
-     Supabase), https://github.com/supabase/supabase, after React Flow's
-     default stylesheet. */
+     Supabase), https://github.com/supabase/supabase, after the original
+     canvas's default stylesheet. */
   [data-slot="supabase-realtime-flow-nextjs-pane"] {
     background-image: radial-gradient(circle, color-mix(in oklab, var(--muted-foreground) 65%, transparent) calc(var(--flow-zoom, 1) * 0.75px), transparent calc(var(--flow-zoom, 1) * 0.75px + 0.5px));
     background-size: var(--flow-gap, 20px) var(--flow-gap, 20px);

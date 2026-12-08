@@ -7,7 +7,11 @@
 // for the host to save. Given url, key and channel values it joins that
 // Supabase Realtime channel over the Phoenix websocket and shares the
 // diagram as broadcast snapshots, the last writer winning; without them it
-// opens no connection.
+// opens no connection. A socket that closes, errors on the channel or
+// misses a heartbeat reply is opened again after 1, 2, 5, then every 10
+// seconds, as the original's client retries, and rejoins: it then
+// sends the diagram if it changed while away, else asks the others for
+// theirs.
 //
 // Adapted from Supabase UI's realtime-flow-nextjs (Apache-2.0, Copyright
 // Supabase), https://github.com/supabase/supabase.
@@ -23,6 +27,7 @@ const CONNECT_RADIUS = 20
 const INITIAL_SYNC_MS = 350
 const HEARTBEAT_MS = 25000
 const BROADCAST_MS = 50
+const RECONNECT_MS = [1000, 2000, 5000, 10000]
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
@@ -233,7 +238,7 @@ export default class extends Controller {
     this.share()
   }
 
-  // React Flow's default bezier, from the source's bottom to the target's top.
+  // The original's default bezier, from the source's bottom to the target's top.
   curve(sx, sy, tx, ty) {
     const distance = ty - sy
     const offset = distance >= 0 ? distance / 2 : 0.25 * 25 * Math.sqrt(-distance)
@@ -416,9 +421,11 @@ export default class extends Controller {
 
   commit() {
     this.dispatch("change", { detail: this.snapshot() })
+    this.share()
   }
 
   share() {
+    if (this.away && this.synced && !this.applying) this.changedAway = true
     if (!this.joined || !this.synced || this.applying || this.pending) return
     this.pending = setTimeout(() => {
       this.pending = null
@@ -453,25 +460,61 @@ export default class extends Controller {
     const base = this.urlValue.replace(/^http/, "ws").replace(/\/+$/, "")
     this.topic = `realtime:${this.channelValue}`
     this.ref = 1
-    this.socket = new WebSocket(`${base}/realtime/v1/websocket?apikey=${encodeURIComponent(this.keyValue)}&vsn=1.0.0`)
-    this.socket.onopen = () => {
+    this.heartbeatRef = null
+    const socket = (this.socket = new WebSocket(`${base}/realtime/v1/websocket?apikey=${encodeURIComponent(this.keyValue)}&vsn=1.0.0`))
+    socket.onopen = () => {
       this.send(this.topic, "phx_join", {
         config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false },
         access_token: this.keyValue,
       }, "1")
-      this.heartbeat = setInterval(() => this.send("phoenix", "heartbeat", {}), HEARTBEAT_MS)
+      clearInterval(this.heartbeat)
+      this.heartbeat = setInterval(() => this.beat(), HEARTBEAT_MS)
     }
-    this.socket.onmessage = (message) => this.receive(JSON.parse(message.data))
-    this.socket.onerror = () => this.failed()
-    this.socket.onclose = () => {
+    socket.onmessage = (message) => this.receive(JSON.parse(message.data))
+    socket.onerror = () => this.failed()
+    socket.onclose = () => {
       this.joined = false
       this.failed()
+      this.reconnect()
     }
+  }
+
+  // A heartbeat; one still unanswered when the next is due means the
+  // socket has gone quiet, so it is closed and opened again.
+  beat() {
+    if (this.heartbeatRef) {
+      this.heartbeatRef = null
+      this.socket?.close()
+      return
+    }
+    this.heartbeatRef = String(++this.ref)
+    this.send("phoenix", "heartbeat", {}, this.heartbeatRef)
+  }
+
+  // Opens the socket again after the next wait, keeping the controller's
+  // diagram; a socket that joins resets the count.
+  reconnect() {
+    clearInterval(this.heartbeat)
+    clearTimeout(this.retry)
+    const old = this.socket
+    if (old) {
+      old.onclose = old.onerror = old.onmessage = old.onopen = null
+      if (old.readyState === WebSocket.CONNECTING || old.readyState === WebSocket.OPEN) old.close()
+    }
+    this.socket = null
+    this.away = true
+    const wait = RECONNECT_MS[Math.min(this.tries || 0, RECONNECT_MS.length - 1)]
+    this.tries = (this.tries || 0) + 1
+    this.retry = setTimeout(() => {
+      if (this.element.isConnected) this.join()
+    }, wait)
   }
 
   leave() {
     clearTimeout(this.initialSync)
     clearTimeout(this.pending)
+    clearTimeout(this.retry)
+    this.away = false
     clearInterval(this.heartbeat)
     if (!this.socket) return
     this.socket.onclose = this.socket.onerror = this.socket.onmessage = null
@@ -481,12 +524,20 @@ export default class extends Controller {
   }
 
   receive({ topic, event, payload, ref }) {
+    if (topic === "phoenix" && ref === this.heartbeatRef) this.heartbeatRef = null
     if (topic !== this.topic) return
     if (event === "phx_reply" && ref === "1") {
       if (payload.status !== "ok") return this.failed(payload.response?.reason)
       this.joined = true
+      this.tries = 0
+      this.away = false
+      if (this.synced && this.changedAway) {
+        this.changedAway = false
+        this.broadcast("sync", this.snapshot())
+        return
+      }
       this.broadcast("request", {})
-      this.initialSync = setTimeout(() => this.markSynced(), INITIAL_SYNC_MS)
+      if (!this.synced) this.initialSync = setTimeout(() => this.markSynced(), INITIAL_SYNC_MS)
     } else if (event === "broadcast") {
       if (payload.event === "request" && this.synced) this.broadcast("sync", this.snapshot())
       if (payload.event === "sync") {
@@ -495,6 +546,11 @@ export default class extends Controller {
       }
     } else if (event === "phx_error" || event === "phx_close") {
       this.failed()
+      // The channel went away under an open socket: start again.
+      if (this.joined) {
+        this.joined = false
+        this.reconnect()
+      }
     }
   }
 

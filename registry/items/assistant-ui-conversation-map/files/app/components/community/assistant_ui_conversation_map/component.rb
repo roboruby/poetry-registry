@@ -24,6 +24,8 @@ module Community
     #
     # @example In a gutter beside the thread
     #   <%= assistant_ui_conversation_map(messages: messages) %>
+    # @example Inside the thread viewport, as the original places it
+    #   <%= assistant_ui_conversation_map(messages: messages, sticky: true, side: :left) %>
     class Component < Poetry::Core::Component
       helper :assistant_ui_conversation_map
 
@@ -35,7 +37,7 @@ module Community
 
       AGENT_RULES = [
         "messages: is the thread in order, [{id:, role:, parts:, status:, attachments:}]; each message's root has DOM id message_<id>.",
-        "Place it in a full-height gutter beside the thread viewport; the controller finds the viewport from the message elements."
+        "Place it in a full-height gutter beside the thread viewport, or with sticky: true as the first child inside the viewport; the controller finds the viewport from the message elements."
       ].freeze
 
       use_stimulus do
@@ -54,11 +56,14 @@ module Community
       option :messages, ActiveModel::Type::Value.new, default: [], doc: "The thread's messages, in order."
       option :side, :symbol, default: :right, doc: "Which side of the thread the rail sits on: right or left (the card opens toward the thread)."
       option :viewport, :string, doc: "The DOM id of the thread's scroll viewport; defaults to the messages' nearest scrollable ancestor, else the page."
+      option :sticky, :boolean, default: false,
+                                doc: "true places it as the original does: the first child inside the thread viewport, a zero-height strip stuck to its top with the rail laid over the thread's edge at the viewport's height."
 
       validates :side, inclusion: { in: SIDES }
 
-      part "assistant-ui-conversation-map", "The gutter holding the rail; the controller's root",
-           states: { "data-side" => "right or left" }
+      part "assistant-ui-conversation-map", "The gutter holding the rail, or the sticky strip; the controller's root",
+           states: { "data-side" => "right or left", "data-placement" => "gutter or sticky" }
+      part "assistant-ui-conversation-map-rail", "With sticky: true, the rail's box over the thread's edge, as tall as the viewport"
 
       # The projection, public for tests and hosts that want the titles.
       def entries = @entries ||= turns.map { describe(_1) }
@@ -133,6 +138,8 @@ module Community
       def member_pairs = turns.flat_map { |members| members.map { [ _1[:id].to_s, members.first[:id].to_s ] } }
 
       def viewport_id = viewport.to_s
+
+      def placement = sticky ? "sticky" : "gutter"
 
       # The merged map's bar tiers, so the controller sets exactly the classes
       # the map renders.

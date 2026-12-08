@@ -2,7 +2,7 @@
   "name": "react-aria-tailwind-gridlist",
   "type": "registry:component",
   "title": "Grid list (Tailwind)",
-  "description": "React Aria's Tailwind GridList, a 200px bordered list (or a 500px scrolling row) of selectable rows, each with a checkbox, a tinted selected fill, translucent section headers and pale disabled rows.",
+  "description": "React Aria's Tailwind GridList, a 200px bordered list (or a 500px scrolling row) of selectable rows, each with a checkbox, a tinted selected fill, translucent section headers and pale disabled rows; rows can hold any content and have an action of their own.",
   "registryDependencies": [
     "react-aria-tailwind-checkbox",
     "react-aria-css-checkbox",
@@ -12,8 +12,8 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "59ccdf534840",
-    "javascript": "none",
+    "version": "1ab8a6bfa2cb",
+    "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
       "item": "tailwind-gridlist",
@@ -26,12 +26,18 @@
     "screenshot": {
       "path": "screenshots/react-aria-tailwind-gridlist.webp",
       "width": 1344,
-      "height": 1372
+      "height": 1774
     },
-    "demo": "<%\n  flavors = [\n    { value: \"chocolate\", label: \"Chocolate\" },\n    { value: \"mint\", label: \"Mint\" },\n    { value: \"strawberry\", label: \"Strawberry\" },\n    { value: \"vanilla\", label: \"Vanilla\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Multiple selection</span>\n    <%= react_aria_tailwind_gridlist(label: \"Ice cream flavors\", selection_mode: :multiple, selected: %w[mint strawberry], name: \"flavors\",\n          items: flavors + [{ value: \"pistachio\", label: \"Pistachio\", disabled: true }]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Single, disabled and selected</span>\n    <%= react_aria_tailwind_gridlist(label: \"Ice cream flavor\", selection_mode: :single, selected: [\"vanilla\"],\n          items: flavors.map { |f| f[:value] == \"vanilla\" ? f.merge(disabled: true) : f }) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Sections</span>\n    <%= react_aria_tailwind_gridlist(label: \"Desserts\", selection_mode: :multiple, selected: [\"sorbet-lemon\"], items: [\n          { section: \"Ice cream\", items: flavors.first(2) },\n          { section: \"Sorbet\", items: [\n            { value: \"sorbet-lemon\", label: \"Lemon\" },\n            { value: \"sorbet-mango\", label: \"Mango\" }\n          ] }\n        ]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">No selection</span>\n    <%= react_aria_tailwind_gridlist(label: \"Flavors\", items: flavors) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Horizontal</span>\n    <%= react_aria_tailwind_gridlist(label: \"Toppings\", orientation: \"horizontal\", selection_mode: :multiple, selected: [\"sprinkles\"], items: [\n          { value: \"sprinkles\", label: \"Sprinkles\" },\n          { value: \"fudge\", label: \"Hot fudge\" },\n          { value: \"nuts\", label: \"Nuts\" },\n          { value: \"cherry\", label: \"Cherry\" },\n          { value: \"caramel\", label: \"Caramel\" }\n        ]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Empty</span>\n    <%= react_aria_tailwind_gridlist(label: \"Search results\", items: [], empty_text: \"No results found.\") %>\n  </div>\n</div>",
+    "demo": "<%\n  flavors = [\n    { value: \"chocolate\", label: \"Chocolate\" },\n    { value: \"mint\", label: \"Mint\" },\n    { value: \"strawberry\", label: \"Strawberry\" },\n    { value: \"vanilla\", label: \"Vanilla\" }\n  ]\n  # Rows with their own content: a second line and a button, which keeps\n  # its own click.\n  files = [\n    { value: \"report\", label: \"Annual report\", detail: \"PDF, 2.4 MB\" },\n    { value: \"budget\", label: \"Budget\", detail: \"Sheet, 88 KB\" },\n    { value: \"photos\", label: \"Team photos\", detail: \"Folder, 14 items\" }\n  ]\n  file_rows = files.map do |file|\n    lines = tag.span(class: \"flex min-w-0 flex-1 flex-col\") do\n      safe_join([ tag.span(file[:label], class: \"truncate\"), tag.span(file[:detail], class: \"truncate text-xs text-muted-foreground\") ])\n    end\n    info = poetry_button(variant: :ghost, size: :icon, label: \"About #{file[:label]}\", class: \"size-7 self-center\") { poetry_icon(name: :info) }\n    file.slice(:value, :label).merge(content: safe_join([ lines, info ]))\n  end\n%>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Multiple selection</span>\n    <%= react_aria_tailwind_gridlist(label: \"Ice cream flavors\", selection_mode: :multiple, selected: %w[mint strawberry], name: \"flavors\",\n          items: flavors + [{ value: \"pistachio\", label: \"Pistachio\", disabled: true }]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Single, disabled and selected</span>\n    <%= react_aria_tailwind_gridlist(label: \"Ice cream flavor\", selection_mode: :single, selected: [\"vanilla\"],\n          items: flavors.map { |f| f[:value] == \"vanilla\" ? f.merge(disabled: true) : f }) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Sections</span>\n    <%= react_aria_tailwind_gridlist(label: \"Desserts\", selection_mode: :multiple, selected: [\"sorbet-lemon\"], items: [\n          { section: \"Ice cream\", items: flavors.first(2) },\n          { section: \"Sorbet\", items: [\n            { value: \"sorbet-lemon\", label: \"Lemon\" },\n            { value: \"sorbet-mango\", label: \"Mango\" }\n          ] }\n        ]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Actions and content</span>\n    <%= react_aria_tailwind_gridlist(label: \"Files\", selection_mode: :multiple, actions: true, items: file_rows) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">No selection</span>\n    <%= react_aria_tailwind_gridlist(label: \"Flavors\", items: flavors) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Horizontal</span>\n    <%= react_aria_tailwind_gridlist(label: \"Toppings\", orientation: \"horizontal\", selection_mode: :multiple, selected: [\"sprinkles\"], items: [\n          { value: \"sprinkles\", label: \"Sprinkles\" },\n          { value: \"fudge\", label: \"Hot fudge\" },\n          { value: \"nuts\", label: \"Nuts\" },\n          { value: \"cherry\", label: \"Cherry\" },\n          { value: \"caramel\", label: \"Caramel\" }\n        ]) %>\n  </div>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <span class=\"text-sm font-medium\">Empty</span>\n    <%= react_aria_tailwind_gridlist(label: \"Search results\", items: [], empty_text: \"No results found.\") %>\n  </div>\n</div>",
     "component": {
       "helper": "react_aria_tailwind_gridlist",
       "options": [
+        {
+          "name": "actions",
+          "type": "boolean",
+          "default": false,
+          "description": "Rows have an action: a click or Enter on a row dispatches community--react-aria-tailwind-gridlist:action while nothing is selected."
+        },
         {
           "name": "empty_text",
           "type": "string",
@@ -42,7 +48,7 @@
           "name": "items",
           "type": null,
           "default": [],
-          "description": "The rows: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
+          "description": "The rows: { value:, label:, disabled:, content: } hashes (content: is HTML shown in place of the label), or { section:, items: [...] } hashes for a group under a header."
         },
         {
           "name": "label",
@@ -86,6 +92,8 @@
       "slots": [],
       "agent_rules": [
         "items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups rows under a header.",
+        "A row's content: (HTML, from capture or render) is shown in place of its label; label: still names the row and drives typeahead.",
+        "actions: true makes a click or Enter on a row dispatch community--react-aria-tailwind-gridlist:action (detail.value) while nothing is selected; once a row is selected a click toggles and Enter does nothing, and Space and the checkbox always toggle.",
         "Always pass label: so the grid has an accessible name.",
         "selection_mode: :single or :multiple makes rows selectable, each with a checkbox; selected: lists the selected values.",
         "Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form."
@@ -108,7 +116,11 @@
     {
       "path": "app/components/community/react_aria_tailwind_gridlist/style.rb",
       "target": "app/components/community/react_aria_tailwind_gridlist/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/react_aria_tailwind_gridlist_controller.js",
+      "target": "app/javascript/controllers/community/react_aria_tailwind_gridlist_controller.js"
     }
   ],
-  "docs": "Call react_aria_tailwind_gridlist(label: \"Ice cream flavors\", selection_mode: :multiple, selected: [\"mint\"], items: [{ value: \"mint\", label: \"Mint\" }]). A { section: \"Sorbets\", items: [...] } entry groups rows under a header; disabled: true on a row locks it (its checkbox is disabled). selection_mode: is :none (the default), :single or :multiple; either selectable mode puts a checkbox before each row's text. orientation: \"horizontal\" lays the rows out in a scrolling row up to 500px wide; name: submits the selection as hidden fields (name[] when multiple). The rows are driven by the merged react-aria-css-gridlist controller, which dispatches community--react-aria-css-gridlist:change with detail { value, selected, values } on every change and announces it as the original does (\"Chocolate selected.\"). The arrows along the axis, Home and End move focus, typing jumps to a row, Space, Enter or a click toggles, Escape clears and Ctrl or Cmd+A selects all. A row is named by its text; a section header is a row holding a rowheader."
+  "docs": "Call react_aria_tailwind_gridlist(label: \"Ice cream flavors\", selection_mode: :multiple, selected: [\"mint\"], items: [{ value: \"mint\", label: \"Mint\" }]). A { section: \"Sorbets\", items: [...] } entry groups rows under a header; disabled: true on a row locks it (its checkbox is disabled). selection_mode: is :none (the default), :single or :multiple; either selectable mode puts a checkbox before each row's text. orientation: \"horizontal\" lays the rows out in a scrolling row up to 500px wide; name: submits the selection as hidden fields (name[] when multiple). The rows are driven by the merged react-aria-css-gridlist controller, which dispatches community--react-aria-css-gridlist:change with detail { value, selected, values } on every change and announces it as the original does (\"Chocolate selected.\"). The arrows along the axis, Home and End move focus, typing jumps to a row, Space, Enter or a click toggles, Escape clears and Ctrl or Cmd+A selects all. A row is named by its text; a section header is a row holding a rowheader. A row's content: (HTML, from capture, render or safe_join) is shown in place of its label, which still names the row and drives typeahead. Controls in a row (a button, a link, a field) keep their own clicks and keys and leave the Tab order; in a vertical list Right moves from a row into its controls and Left back out. actions: true gives every row an action: a click or Enter on a row dispatches community--react-aria-tailwind-gridlist:action with detail { value } while nothing is selected (or selection_mode: is :none), as the original's onAction; once a row is selected a click toggles and Enter does nothing, and Space and the checkbox always toggle. A disabled row has no action."
 }

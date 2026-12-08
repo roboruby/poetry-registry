@@ -3,10 +3,12 @@
 module Community
   module MagicuiSparklesText
     # Bold text with small four-point stars that grow, turn and fade
-    # around it. The stars are drawn on the server at fixed positions
-    # (a seeded layout, so a Turbo morph keeps them) and twinkle with a
-    # CSS animation; the text stays real text and the stars are hidden
-    # from assistive technology.
+    # around it. The first stars are drawn on the server (a seeded layout,
+    # so the page reads the same on every load) and twinkle with a CSS
+    # animation; a small controller then gives each star a life of 5 to 15
+    # seconds and draws a new one in its place, as the original does, unless
+    # the visitor asks for reduced motion. The text stays real text and the
+    # stars are hidden from assistive technology.
     #
     # Adapted from Magic UI's sparkles-text (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui. The original's purple and
@@ -21,16 +23,36 @@ module Community
 
       AGENT_RULES = [
         "Wrap a short heading or phrase; the size comes from class: (text-6xl by default).",
-        "color_first: and color_second: take any CSS color and default to the theme's chart-1 and chart-4. seed: picks another star layout."
+        "color_first: and color_second: take any CSS color and default to the theme's chart-1 and chart-4. seed: picks " \
+        "the first star layout; the stars then move on their own."
       ].freeze
 
       option :sparkles_count, :integer, default: 10, doc: "How many stars twinkle around the text."
       option :color_first, :string, default: "var(--chart-1)", doc: "One of the two star colors, any CSS color."
       option :color_second, :string, default: "var(--chart-4)", doc: "The other star color, any CSS color."
-      option :seed, :integer, default: 7, doc: "Picks the star layout; the same seed always draws the same stars."
+      option :seed, :integer, default: 7, doc: "Picks the first star layout; the same seed always draws the same first stars."
+
+      use_stimulus do
+        on :root do
+          controller :"community--magicui-sparkles-text" do
+            register
+            value :first, from: :color_first
+            value :second, from: :color_second
+          end
+        end
+        on(:star) { controller(:"community--magicui-sparkles-text") { target :star } }
+      end
 
       part "magicui-sparkles-text", "The text block"
-      part "magicui-sparkles-text-star", "One twinkling star"
+      part "magicui-sparkles-text-star", "One twinkling star; the controller moves it when its life is over"
+
+      # One star's svg: its place, colour, wait and size, and the
+      # controller's target.
+      # @api private
+      def star_attributes(star)
+        element_attributes(:star, { "style" => star[:style], "width" => "21", "height" => "21",
+                                    "viewBox" => "0 0 21 21", "aria-hidden" => "true" })
+      end
 
       private
 

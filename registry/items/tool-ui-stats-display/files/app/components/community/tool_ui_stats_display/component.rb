@@ -28,6 +28,7 @@ module Community
       option :title, :string, doc: "Heading above the stats."
       option :description, :string, doc: "Muted line under the heading."
       option :stats, ActiveModel::Type::Value.new, default: [], doc: "Stats as { key:, label:, value: } hashes with optional format:, diff:, sparkline:."
+      option :locale, :string, doc: "The locale numbers and currencies are formatted for (\"de\", \"en-GB\"); the request's when blank, or when the host has no such locale."
 
       part "tool-ui-stats-display", "The article holding the card"
       part "tool-ui-stats-display-card", "The bordered card"
@@ -44,8 +45,35 @@ module Community
       def value_size = single? ? "text-5xl" : "text-3xl"
       def delay(index, extra) = "animation-delay: #{index * 175 + extra}ms"
 
+      # The locale the numbers are written for: the one asked for, or its
+      # language, when the host has it; the request's otherwise. The
+      # original takes the browser's language.
+      def number_locale
+        @number_locale ||= [ locale.to_s, locale.to_s.split("-").first ].compact_blank
+                           .find { |code| I18n.available_locales.map(&:to_s).include?(code) } || I18n.locale
+      end
+
+      # Digits rounded and grouped by the locale's number format (its
+      # precision format leaves the grouping out, so it is asked for).
       def grouped(number, decimals)
-        helpers.number_with_precision(number, precision: decimals, delimiter: ",")
+        delimiter = I18n.t("number.format.delimiter", locale: number_locale, default: ",")
+        helpers.number_with_precision(number, precision: decimals, delimiter: delimiter, locale: number_locale)
+      end
+
+      def compact_suffix(suffix)
+        t("community.tool_ui_stats_display.compact.#{suffix.downcase}", locale: number_locale, default: suffix)
+      end
+
+      # A currency by the locale's currency format, its symbol for the
+      # common ones and its code for the rest.
+      def currency(value, code, decimals)
+        symbol = SYMBOLS[code]
+        options = { precision: decimals, unit: symbol || code, locale: number_locale }
+        unless symbol
+          options[:format] = I18n.t("number.currency.format.format", locale: number_locale, default: "%u%n").sub("%u%n", "%u %n")
+          options[:negative_format] = "-#{options[:format]}"
+        end
+        helpers.number_to_currency(value, **options)
       end
 
       # Returns [text, suffix, spoken label]
@@ -59,17 +87,14 @@ module Community
           decimals = (format[:decimals] || 0).to_i
           if format[:compact]
             limit, suffix = COMPACT.find { |floor, _| value.abs >= floor }
-            return [ grouped(value / limit, decimals), suffix, grouped(value, 0) ] if limit
+            return [ grouped(value / limit, decimals), compact_suffix(suffix), grouped(value, 0) ] if limit
           end
           [ grouped(value, decimals), nil, nil ]
         when "currency"
           decimals = (format[:decimals] || 2).to_i
           code = format[:currency].to_s
-          digits = grouped(value.abs, decimals)
           sign = value.negative? ? "-" : ""
-          symbol = SYMBOLS[code]
-          text = symbol ? "#{sign}#{symbol}#{digits}" : "#{sign}#{code} #{digits}"
-          [ text, nil, "#{sign}#{digits} #{code}" ]
+          [ currency(value, code, decimals), nil, "#{sign}#{grouped(value.abs, decimals)} #{code}" ]
         when "percent"
           decimals = (format[:decimals] || 2).to_i
           numeric = (format[:basis] || "fraction") == "fraction" ? value * 100 : value

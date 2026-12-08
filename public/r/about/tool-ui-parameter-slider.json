@@ -5,12 +5,13 @@
   "description": "A card of tall labelled sliders for tuning numeric parameters, with a tinted fill, ticks, a handle that parts around the text it crosses, and Reset and Apply buttons.",
   "registryDependencies": [
     "button",
+    "icon",
     "slider"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "ebea51d350c9",
+    "version": "4b19e52b66bf",
     "javascript": "stimulus",
     "source": {
       "registry": "@tool-ui",
@@ -26,14 +27,14 @@
       "width": 1344,
       "height": 1480
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8\">\n  <%= tool_ui_parameter_slider(id: \"audio-eq\", sliders: [\n        { id: \"bass\", label: \"Bass\", min: -12, max: 12, step: 0.5, value: 3, unit: \"dB\", precision: 1 },\n        { id: \"mid\", label: \"Mid\", min: -12, max: 12, step: 0.5, value: -2.5, unit: \"dB\", precision: 1 },\n        { id: \"treble\", label: \"Treble\", min: -12, max: 12, step: 0.5, value: 0, unit: \"dB\", precision: 1 },\n        { id: \"volume\", label: \"Volume\", min: 0, max: 100, value: 100, unit: \"%\" }\n      ]) %>\n  <%= tool_ui_parameter_slider(id: \"model-settings\", sliders: [\n        { id: \"temperature\", label: \"Temperature\", min: 0, max: 2, step: 0.1, value: 0.7, precision: 1 },\n        { id: \"top_p\", label: \"Top P\", min: 0, max: 1, step: 0.05, value: 0.9, precision: 2 },\n        { id: \"max_tokens\", label: \"Max tokens\", min: 256, max: 8192, step: 256, value: 2048 },\n        { id: \"seed\", label: \"Seed\", min: 0, max: 100, value: 42, disabled: true }\n      ], actions: [ { id: \"reset\", label: \"Reset\", variant: :ghost }, { id: \"apply\", label: \"Run again\" } ]) %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8\">\n  <%= tool_ui_parameter_slider(id: \"audio-eq\", sliders: [\n        { id: \"bass\", label: \"Bass\", min: -12, max: 12, step: 0.5, value: 3, unit: \"dB\", precision: 1 },\n        { id: \"mid\", label: \"Mid\", min: -12, max: 12, step: 0.5, value: -2.5, unit: \"dB\", precision: 1 },\n        { id: \"treble\", label: \"Treble\", min: -12, max: 12, step: 0.5, value: 0, unit: \"dB\", precision: 1 },\n        { id: \"volume\", label: \"Volume\", min: 0, max: 100, value: 100, unit: \"%\" }\n      ]) %>\n  <%= tool_ui_parameter_slider(id: \"model-settings\", sliders: [\n        { id: \"temperature\", label: \"Temperature\", min: 0, max: 2, step: 0.1, value: 0.7, precision: 1 },\n        { id: \"top_p\", label: \"Top P\", min: 0, max: 1, step: 0.05, value: 0.9, precision: 2 },\n        { id: \"max_tokens\", label: \"Max tokens\", min: 256, max: 8192, step: 256, value: 2048 },\n        { id: \"seed\", label: \"Seed\", min: 0, max: 100, value: 42, disabled: true }\n      ], actions: [ { id: \"reset\", label: \"Reset\", variant: :ghost, confirm_label: \"Reset all?\" },\n                    { id: \"apply\", label: \"Run again\", icon: \"play\", shortcut: \"⌘↵\" } ]) %>\n</div>",
     "component": {
       "helper": "tool_ui_parameter_slider",
       "options": [
         {
           "name": "actions",
           "type": null,
-          "description": "The buttons, a list of { id:, label:, variant: }; defaults to Reset (ghost) and Apply. An id of reset restores the values."
+          "description": "The buttons, a list of { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: }; defaults to Reset (ghost) and Apply. An id of reset restores the values."
         },
         {
           "name": "align",
@@ -45,6 +46,12 @@
           ],
           "default": "right",
           "description": "Where the buttons sit from the sm container width up: left, center or right."
+        },
+        {
+          "name": "confirm_timeout",
+          "type": "integer",
+          "default": 3000,
+          "description": "How long, in milliseconds, a button with confirm_label: waits for its second press."
         },
         {
           "name": "fill_class",
@@ -78,6 +85,7 @@
       "agent_rules": [
         "sliders: is a list of { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes; ids are unique and min < value range < max.",
         "Buttons only dispatch community--tool-ui-parameter-slider:action with { id, values }; an action with id reset also restores the payload's values. The host page applies them.",
+        "An action may take confirm_label: (a second press confirms), shortcut:, icon: (a lucide name), disabled: and loading:.",
         "Each slider submits its value under its id inside a form."
       ]
     }
@@ -104,5 +112,5 @@
       "target": "app/javascript/controllers/community/tool_ui_parameter_slider_controller.js"
     }
   ],
-  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_parameter_slider_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass sliders: as { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes. Each one is a Poetry Slider, so the arrow keys, Home and End and pointer drags work, and inside a form each submits its value under its id. Moves dispatch community--tool-ui-parameter-slider:change with { values }; every button dispatches :action with { id, values }, and Reset puts the payload's values back first. actions: replaces the buttons ({ id:, label:, variant: }). A handle grows on hover and while dragged, as the original's; keyboard focus draws a ring round it, which the original asks for but never paints, kept on purpose so a keyboard user can see the focused slider."
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_parameter_slider_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass sliders: as { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes. Each one is a Poetry Slider, so the arrow keys, Home and End and pointer drags work, and inside a form each submits its value under its id. Moves dispatch community--tool-ui-parameter-slider:change with { values }; every button dispatches :action with { id, values }, and Reset puts the payload's values back first. actions: replaces the buttons ({ id:, label:, variant: }, and as the original's confirm_label:, which asks for a second press within confirm_timeout: (3000 ms, Escape takes it back), shortcut:, shown as a key and in the button's name, icon: (a lucide name), disabled: and loading:). :before-action comes first and is cancelable: preventDefault refuses the action, as does a promise passed to its waitUntil that answers false. A promise passed to :action's waitUntil shows the button's spinner and holds the other buttons until it settles, as the original does while its onAction runs. A handle grows on hover and while dragged, as the original's; keyboard focus draws a ring round it, which the original asks for but never paints, kept on purpose so a keyboard user can see the focused slider."
 }

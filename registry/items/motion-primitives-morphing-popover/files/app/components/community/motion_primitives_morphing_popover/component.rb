@@ -5,16 +5,21 @@ module Community
     # A trigger that morphs into its popover: pressing it, the panel grows
     # out of the trigger's box to its own, centred over the trigger, and on
     # Escape, a press outside or a close control it shrinks back into the
-    # trigger. The server renders the closed trigger (or, with open: true,
-    # the open panel); the controller runs the morph through poetry-motion,
-    # and reduced motion opens and closes at once.
+    # trigger. A piece the trigger and the panel both mark with the same
+    # shared name (shared(:label): the trigger's words and the panel's
+    # placeholder) travels from its place on one side to its place on the
+    # other as the panel grows or shrinks. The server renders the closed
+    # trigger (or, with open: true, the open panel); the controller runs
+    # the morph through poetry-motion, and reduced motion opens and closes
+    # at once.
     #
     # Adapted from motion-primitives/morphing-popover (MIT, Copyright (c)
     # 2024 ibelick), https://github.com/ibelick/motion-primitives. The React
     # version is a context provider with Trigger and Content parts sharing
     # a motion layoutId; here the root is the provider, with_trigger is the
-    # trigger, the content block is the panel, and onOpenChange becomes the
-    # open and close events.
+    # trigger, the content block is the panel, a piece the two share (the
+    # demo's label) is shared(name), and onOpenChange becomes the open and close
+    # events.
     #
     # @example A note that opens from an "Add Note" button
     #   <%= motion_primitives_morphing_popover(content_class: "w-80 p-0") do |popover| %>
@@ -27,12 +32,15 @@ module Community
       helper :motion_primitives_morphing_popover
 
       CONTROLLER = :"community--motion-primitives-morphing-popover"
+      SHARED = /\A[a-z][a-z0-9_]*\z/
 
       AGENT_RULES = [
         Poetry::Ui::ComposableTrigger::AGENT_RULE,
         "with_trigger takes Button props and opens the popover; the content block is the panel, centred over the trigger.",
         "Size the panel with content_class: (w-80 h-48 p-0 ...); close it from inside with any control wired to " \
-        "community--motion-primitives-morphing-popover#close."
+        "community--motion-primitives-morphing-popover#close.",
+        "Splat **popover.shared(:label) on a piece of the trigger and on one of the panel (a placeholder): " \
+        "it travels from one to the other as the panel opens and closes."
       ].freeze
 
       REQUIRED_SLOTS = { trigger: "the control that opens the popover" }.freeze
@@ -81,6 +89,8 @@ module Community
            states: { "data-open" => "open or shrinking back", "data-closed" => "closed" }
       part "motion-primitives-morphing-popover-content", "The panel (role=dialog) that grows out of the trigger",
            states: { "data-open" => "open or shrinking back", "data-closed" => "closed" }
+      part "motion-primitives-morphing-popover-label", "shared(:label): a piece of the trigger and one of the " \
+                                                       "panel that travels between them"
 
       def before_render
         raise ArgumentError, "MotionPrimitivesMorphingPopover requires with_trigger" unless trigger?
@@ -89,6 +99,19 @@ module Community
       end
 
       def root_attributes = super({ "data-#{state}" => "" })
+
+      # The attributes that mark an element as a shared piece: the same name
+      # on a piece of the trigger and one of the panel travels between them.
+      #
+      # @param name [Symbol, String] :label or a name of your own
+      # @return [Hash] attributes to splat onto the element
+      def shared(name)
+        unless name.to_s.match?(SHARED) && !%w[trigger content].include?(name.to_s)
+          raise ArgumentError, "shared(#{name.inspect}) takes a lowercase name like :label"
+        end
+
+        { "data-slot" => "#{root_slot}-#{name.to_s.tr("_", "-")}", "data-#{CONTROLLER}-target" => "shared" }
+      end
 
       private
 

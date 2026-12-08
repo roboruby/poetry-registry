@@ -3,7 +3,10 @@
 // only then), Cancel puts every control back, and each action dispatches
 // community--tool-ui-preferences-panel:action with { id, value } for the
 // page to save. A single toggle never empties: re-pressing the pressed
-// pill keeps it pressed, as in the original.
+// pill keeps it pressed, as in the original. A promise the page passes to
+// the event's waitUntil shows the pressed button's spinner and holds the
+// other buttons until it settles, as the original does while its
+// onAction runs.
 //
 // Adapted from tool-ui's preferences-panel (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -18,6 +21,7 @@ export default class extends Controller {
 
   #last = new Map()
   #queued = false
+  #executing = null
 
   connect() {
     this.#sync()
@@ -37,12 +41,33 @@ export default class extends Controller {
     this.#sync()
   }
 
-  run(event) {
+  async run(event) {
     const button = event.currentTarget
-    if (button.disabled) return
+    if (button.disabled || this.#executing || button.hasAttribute("data-loading")) return
     const id = button.dataset.actionId
     if (id === "cancel") this.#reset()
-    this.dispatch("action", { detail: { id, value: this.#values() } })
+    const waits = []
+    this.dispatch("action", { detail: { id, value: this.#values(), waitUntil: (promise) => waits.push(promise) } })
+    if (waits.length === 0) return
+    this.#busy(button, true)
+    try {
+      await Promise.allSettled(waits)
+    } finally {
+      this.#busy(button, false)
+    }
+  }
+
+  // While the page works on an action its button spins and the others wait.
+  #busy(button, on) {
+    this.#executing = on ? button : null
+    button.toggleAttribute("data-loading", on)
+    if (on) button.setAttribute("aria-busy", "true")
+    else button.removeAttribute("aria-busy")
+    this.#sync()
+  }
+
+  #held(button) {
+    return this.#executing !== null && this.#executing !== button
   }
 
   #sync() {
@@ -55,7 +80,10 @@ export default class extends Controller {
     }
     const values = this.#values()
     const dirty = Object.keys(values).some((id) => values[id] !== this.initialValue[id])
-    for (const save of this.saveTargets) save.disabled = save.hasAttribute("data-locked") || !dirty
+    for (const save of this.saveTargets) save.disabled = save.hasAttribute("data-locked") || !dirty || this.#held(save)
+    for (const button of this.element.querySelectorAll("[data-action-id]")) {
+      if (!this.saveTargets.includes(button)) button.disabled = button.hasAttribute("data-locked") || this.#held(button)
+    }
   }
 
   #reset() {

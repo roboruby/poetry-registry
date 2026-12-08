@@ -6,6 +6,12 @@
 // community--tool-ui-parameter-slider:action with { id, values }, and
 // every move dispatches :change with { values }.
 //
+// The buttons are the original's: one with a confirm label asks for a
+// second press (Escape or the timeout puts it back), :before-action can
+// refuse an action (preventDefault, or a promise given to waitUntil that
+// answers false), and a promise given to :action's waitUntil shows the
+// button's spinner, and holds the other buttons, until it settles.
+//
 // Adapted from tool-ui's parameter-slider (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
 import { Controller } from "@hotwired/stimulus"
@@ -23,10 +29,14 @@ const RELEASE_INSET = 8
 const OUTER_RADIUS = 0.3
 
 export default class extends Controller {
-  static targets = ["row"]
-  static events = ["change", "action"]
+  static targets = ["row", "button"]
+  static values = { confirmTimeout: { type: Number, default: 3000 } }
+  static events = ["change", "action", "before-action"]
 
   #observer = null
+  #confirming = null
+  #confirmTimer = null
+  #running = false
 
   connect() {
     if (typeof ResizeObserver !== "undefined") {
@@ -39,6 +49,7 @@ export default class extends Controller {
   disconnect() {
     this.#observer?.disconnect()
     this.#observer = null
+    clearTimeout(this.#confirmTimer)
   }
 
   // Redraws every row from its slider (connect, resize, a Turbo morph).
@@ -62,18 +73,92 @@ export default class extends Controller {
     requestAnimationFrame(() => this.repaint())
   }
 
-  run(event) {
-    const id = event.currentTarget.dataset.actionId
-    if (id === "reset") {
-      this.rowTargets.forEach((row) => {
-        const initial = Number(row.dataset.initial)
-        const slider = this.#slider(row)
-        slider?.setAttribute("data-poetry--core--slider-value-value", JSON.stringify([initial]))
-        this.#thumb(row)?.setAttribute("aria-valuenow", String(initial))
-        this.#paint(row, initial)
-      })
+  async run(event) {
+    const button = event.currentTarget
+    if (this.#running || button.disabled || button.hasAttribute("data-loading")) return
+    if (button.dataset.confirmLabel && this.#confirming !== button) {
+      this.#arm(button)
+      return
     }
-    this.dispatch("action", { detail: { id, values: this.#values() } })
+
+    const id = button.dataset.actionId
+    this.#running = true
+    try {
+      if (!(await this.#allowed(id))) return
+      if (id === "reset") this.#reset()
+      const waits = []
+      this.dispatch("action", { detail: { id, values: this.#values(), waitUntil: (promise) => waits.push(promise) } })
+      if (waits.length === 0) return
+      this.#busy(button, true)
+      await Promise.allSettled(waits)
+      this.#busy(button, false)
+    } finally {
+      this.#running = false
+      this.#disarm()
+    }
+  }
+
+  // Escape takes back a first press of a button that asks for a second.
+  escape(event) {
+    if (event.key === "Escape" && this.#confirming) this.#disarm()
+  }
+
+  #reset() {
+    this.rowTargets.forEach((row) => {
+      const initial = Number(row.dataset.initial)
+      const slider = this.#slider(row)
+      slider?.setAttribute("data-poetry--core--slider-value-value", JSON.stringify([initial]))
+      this.#thumb(row)?.setAttribute("aria-valuenow", String(initial))
+      this.#paint(row, initial)
+    })
+  }
+
+  // The original's onBeforeAction: a listener refuses with preventDefault,
+  // or answers later through waitUntil with a promise of true or false.
+  async #allowed(id) {
+    const waits = []
+    const event = this.dispatch("before-action", {
+      cancelable: true,
+      detail: { id, values: this.#values(), waitUntil: (promise) => waits.push(promise) }
+    })
+    if (event.defaultPrevented) return false
+    const results = await Promise.allSettled(waits)
+    return results.every((result) => result.status === "fulfilled" && result.value !== false)
+  }
+
+  // The first press of a button with a confirm label: the label turns to
+  // it, a ring pulses round the button, and the timeout puts it back.
+  #arm(button) {
+    this.#disarm()
+    this.#confirming = button
+    button.setAttribute("data-confirming", "")
+    this.#label(button, button.dataset.confirmLabel)
+    this.#confirmTimer = setTimeout(() => this.#disarm(), this.confirmTimeoutValue)
+  }
+
+  #disarm() {
+    clearTimeout(this.#confirmTimer)
+    const button = this.#confirming
+    this.#confirming = null
+    if (!button) return
+    button.removeAttribute("data-confirming")
+    this.#label(button, button.dataset.label)
+  }
+
+  #label(button, text) {
+    const label = button.querySelector('[data-slot="tool-ui-parameter-slider-button-label"]')
+    if (label && label.textContent !== text) label.textContent = text
+    if (button.dataset.shortcut) button.setAttribute("aria-label", `${text} (${button.dataset.shortcut})`)
+  }
+
+  // While an action's promise runs its button spins and the others wait.
+  #busy(button, on) {
+    button.toggleAttribute("data-loading", on)
+    if (on) button.setAttribute("aria-busy", "true")
+    else button.removeAttribute("aria-busy")
+    this.buttonTargets.forEach((other) => {
+      if (other !== button) other.disabled = on || other.hasAttribute("data-locked")
+    })
   }
 
   #values() {

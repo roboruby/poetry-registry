@@ -12,7 +12,10 @@ module Community
     # The host owns the MCP connections: servers: is their state, and
     # every action is a form posting to a URL the host passes, with the
     # server's id as server_id. A host re-renders the dialog (or replaces
-    # a card, DOM id mcp_server_<id>, by Turbo Stream) with the new state.
+    # a card, DOM id mcp_server_<id>, by Turbo Stream) with the new state;
+    # each card's status region carries what to announce, and the
+    # controller announces it when the card's status or error changes, as
+    # the original's ServerAnnouncement does, then clears it after a second.
     #
     # Adapted from assistant-ui's mcp-config (MIT, Copyright (c) 2026
     # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -45,9 +48,14 @@ module Community
       ].freeze
 
       use_stimulus do
-        on :custom do
+        on :root do
           controller :"community--assistant-ui-mcp-config" do
             register
+          end
+        end
+        on :card do
+          controller :"community--assistant-ui-mcp-config" do
+            target :card
           end
         end
         on :add_trigger do
@@ -83,6 +91,7 @@ module Community
       part "assistant-ui-mcp-config-server", "One server card | states: data-connection-state"
       part "assistant-ui-mcp-config-add", "The custom servers section, holding the add trigger and form"
       part "assistant-ui-mcp-config-add-form", "The new-server form | states: hidden while folded"
+      part "assistant-ui-mcp-config-announcement", "A card's polite status region; data-status and data-error hold what a change announces"
 
       private
 
@@ -113,12 +122,19 @@ module Community
       def card_attributes(server)
         attrs = { class: css(:card), data: { slot: "assistant-ui-mcp-config-server", connection_state: server[:state] } }
         attrs[:id] = "mcp_server_#{server[:id]}" if server[:id].present?
-        attrs
+        Poetry::Core::HTML::Attributes.merged(attrs, stimulus_attributes_for(:card))
+      end
+
+      # The original's announcement texts: the status label, and "Error:"
+      # with the message.
+      def announcement_attributes(server)
+        { role: "status", class: "sr-only",
+          data: { slot: "assistant-ui-mcp-config-announcement", status: status_label(server),
+                  error: server[:error_message] && "#{STATUS_LABEL["error"]}: #{server[:error_message]}" } }
       end
 
       def section_attributes(kind)
-        own = { class: css(:section), data: { slot: kind == :custom ? "assistant-ui-mcp-config-add" : "assistant-ui-mcp-config-connectors" } }
-        kind == :custom ? Poetry::Core::HTML::Attributes.merged(own, stimulus_attributes_for(:custom)) : own
+        { class: css(:section), data: { slot: kind == :custom ? "assistant-ui-mcp-config-add" : "assistant-ui-mcp-config-connectors" } }
       end
 
       def add_form_attributes

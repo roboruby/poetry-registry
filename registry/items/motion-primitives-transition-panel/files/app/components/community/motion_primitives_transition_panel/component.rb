@@ -9,7 +9,10 @@ module Community
     # :previous) show their pressed or disabled state from the same index.
     # A Stimulus controller swaps the panels on click; the entry and exit
     # are CSS keyframes, the exiting panel lifted out of flow (the
-    # original's popLayout). Reduced motion swaps at once.
+    # original's popLayout). With animate_height: the panels' box eases from
+    # the old panel's height to the new one's on the same timing, as the
+    # original's card demo does by measuring its content. Reduced motion
+    # swaps at once.
     #
     # Adapted from motion-primitives/transition-panel (MIT, Copyright (c)
     # 2024 ibelick), https://github.com/ibelick/motion-primitives. The
@@ -52,6 +55,7 @@ module Community
             register
             value :index, from: :current_index
             value :animate
+            value :animate_height
             action :show, on: :click
           end
         end
@@ -90,6 +94,8 @@ module Community
       option :enter_from, :string, default: "0 -50px", doc: "Where an entering panel starts, a CSS translate value."
       option :exit_to, :string, default: "0 50px", doc: "Where an exiting panel ends, a CSS translate value."
       option :blur, :string, default: "4px", doc: "The blur at both ends of the move (0px for none)."
+      option :animate_height, :boolean, default: false,
+                                        doc: "Eases the panels' box from the old panel's height to the new one's."
       option :directional, :boolean, default: false,
                                      doc: "Going back swaps enter_from and exit_to, so the panels slide the other way."
       option :controls, :symbol, default: :before, doc: "Where the triggers' row sits: before or after the panels."

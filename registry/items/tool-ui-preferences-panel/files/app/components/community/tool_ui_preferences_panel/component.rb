@@ -32,7 +32,8 @@ module Community
         "sections: is a list of { heading:, items: [...] }; an item is { id:, type: switch|toggle|select, label:, description: }.",
         "A switch takes default_checked:; a toggle takes options: [{ value:, label: }] and default_value:; " \
         "a select takes select_options: [{ value:, label: }] and default_selected:.",
-        "Actions only dispatch community--tool-ui-preferences-panel:action with { id, value }; the host page saves."
+        "Actions only dispatch community--tool-ui-preferences-panel:action with { id, value }; the host page saves, " \
+        "and passes its promise to event.detail.waitUntil to show the button's spinner until the save settles."
       ].freeze
 
       use_stimulus do
@@ -61,7 +62,7 @@ module Community
       option :sections, ActiveModel::Type::Value.new, default: [],
                                                      doc: "A list of { heading:, items: } hashes; see the agent rules for an item."
       option :actions, ActiveModel::Type::Value.new,
-             doc: "A list of { id:, label:, variant:, disabled: } hashes; default Cancel and Save Changes."
+             doc: "A list of { id:, label:, variant:, disabled:, loading: } hashes; default Cancel and Save Changes."
       option :align, :symbol, default: :right, doc: "left, center or right: where the actions sit."
       option :choice, ActiveModel::Type::Value.new,
              doc: "A hash of item id to the saved value: renders the read-only receipt."

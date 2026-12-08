@@ -12,9 +12,12 @@
     <% end %>
   </span>
 <% end %>
-<% todo_list = proc do |list| %>
+<%# The rows enter once, as the page loads. Rows inside "n more" do not: the original's entrance is over before anyone %>
+<%# opens the fold, and an animation on a row the fold reveals would play again on every opening. %>
+<% todo_list = proc do |list, enter| %>
   <% list.each_with_index do |todo, index| %>
-    <%= element_tag(:li, class: css(todo[:description] ? :todo_detail : :todo), style: "animation-delay: #{index * 50}ms",
+    <%= element_tag(:li, class: class_names(css(todo[:description] ? :todo_detail : :todo), (css(:enter) if enter)),
+                    style: ("animation-delay: #{index * 50}ms" if enter),
                     "data-slot": "tool-ui-plan-todo", "data-status": todo[:status], "data-todo-id": todo[:id]) do %>
       <% if index < list.size - 1 %><%= element_tag(:div, "", class: css(:connector), "aria-hidden": "true") %><% end %>
       <% if todo[:description] %>
@@ -54,7 +57,7 @@
         <% end %>
       <% end %>
       <ul class="<%= css(compact ? :list_compact : :list) %>">
-        <%= capture(visible_todos, &todo_list) %>
+        <%= capture(visible_todos, true, &todo_list) %>
         <% if hidden_todos.any? %>
           <li class="<%= css(:more) %>" data-slot="tool-ui-plan-more">
             <%= render(Poetry::Ui::Collapsible::Component.new(content_class: css(:panel_body))) do |more| %>
@@ -69,7 +72,7 @@
                 </h3>
               <% end %>
               <div role="region" aria-labelledby="<%= more_trigger_id %>">
-                <ul class="<%= css(:more_list) %>"><%= capture(hidden_todos, &todo_list) %></ul>
+                <ul class="<%= css(:more_list) %>"><%= capture(hidden_todos, false, &todo_list) %></ul>
               </div>
             <% end %>
           </li>

@@ -8,6 +8,9 @@
 // fills. Enter submits the form unless an open menu takes it, never while
 // an IME is composing. The voice button dispatches
 // "community--assistant-ui-elements-composer:voice" for the host to act on.
+// Files dragged over the bar tint it (ComposerBar's dragActive) while the
+// composer takes attachments, and dropped there they go to the host as
+// "community--assistant-ui-elements-composer:drop" with {files}.
 //
 // Adapted from @assistant-ui/elements-composer (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -26,6 +29,9 @@ export default class extends Controller {
   #onPointerdown = (event) => this.#pointerdown(event)
   #onOutside = (event) => this.#outside(event)
   #onMorph = () => queueMicrotask(() => this.#reapply())
+  #onDragOver = (event) => this.#dragOver(event)
+  #onDragLeave = (event) => this.#dragLeave(event)
+  #onDrop = (event) => this.#drop(event)
 
   connect() {
     this.element.addEventListener("input", this.#onInput)
@@ -33,6 +39,10 @@ export default class extends Controller {
     this.element.addEventListener("click", this.#onClick)
     this.element.addEventListener("pointerdown", this.#onPointerdown)
     this.element.addEventListener("turbo:morph-element", this.#onMorph)
+    this.element.addEventListener("dragenter", this.#onDragOver)
+    this.element.addEventListener("dragover", this.#onDragOver)
+    this.element.addEventListener("dragleave", this.#onDragLeave)
+    this.element.addEventListener("drop", this.#onDrop)
     document.addEventListener("pointerdown", this.#onOutside)
     if (typeof ResizeObserver !== "undefined") {
       this.#observer = new ResizeObserver(() => this.#fitAll())
@@ -48,6 +58,10 @@ export default class extends Controller {
     this.element.removeEventListener("click", this.#onClick)
     this.element.removeEventListener("pointerdown", this.#onPointerdown)
     this.element.removeEventListener("turbo:morph-element", this.#onMorph)
+    this.element.removeEventListener("dragenter", this.#onDragOver)
+    this.element.removeEventListener("dragover", this.#onDragOver)
+    this.element.removeEventListener("dragleave", this.#onDragLeave)
+    this.element.removeEventListener("drop", this.#onDrop)
     document.removeEventListener("pointerdown", this.#onOutside)
     this.#observer?.disconnect()
     this.#observer = null
@@ -196,6 +210,40 @@ export default class extends Controller {
       this.#closeModel(!this.element.contains(event.target))
     }
     if (!this.element.contains(event.target) && this.#openText()) this.#dismiss()
+  }
+
+  // --- dropping files on the bar ---
+
+  // The bar a file drag is over, when the composer takes attachments (its
+  // attach button is live). A text drag into the field keeps the browser's
+  // own drop.
+  #dropBar(event) {
+    const bar = this.#part("bar")
+    const attach = this.#part("attach")
+    if (!bar || !attach || attach.disabled || !bar.contains(event.target)) return null
+    return Array.from(event.dataTransfer?.types ?? []).includes("Files") ? bar : null
+  }
+
+  #dragOver(event) {
+    const bar = this.#dropBar(event)
+    if (!bar) return
+    event.preventDefault()
+    if (!bar.hasAttribute("data-drag-active")) bar.setAttribute("data-drag-active", "")
+  }
+
+  #dragLeave(event) {
+    const bar = this.#part("bar")
+    if (!bar || (event.relatedTarget && bar.contains(event.relatedTarget))) return
+    bar.removeAttribute("data-drag-active")
+  }
+
+  #drop(event) {
+    const bar = this.#dropBar(event)
+    this.#part("bar")?.removeAttribute("data-drag-active")
+    if (!bar) return
+    event.preventDefault()
+    const files = Array.from(event.dataTransfer.files)
+    if (files.length > 0) this.dispatch("drop", { detail: { files } })
   }
 
   // --- choosing ---

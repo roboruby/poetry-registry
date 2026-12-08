@@ -9,7 +9,10 @@ docs: >-
   morph or replace when the block closes), library: (where beautiful-mermaid's
   ES module is imported from; jsDelivr's bundled beautiful-mermaid@1.1.3/+esm
   by default, or pin "beautiful-mermaid" in config/importmap.rb and pass
-  library: "beautiful-mermaid"). The server renders the source in a pre; the
+  library: "beautiful-mermaid"). The server renders the skeleton and the
+  source in a pre; until the first draw the skeleton shows (a URL library
+  gets a modulepreload link, so it is fetched with the page), and the source
+  shows only when the diagram cannot be drawn, or without scripts. The
   Stimulus controller community--assistant-ui-elements-mermaid-diagram
   (app/javascript/controllers/community/assistant_ui_elements_mermaid_diagram_controller.js)
   draws the SVG with var(--background), var(--foreground),
@@ -35,6 +38,16 @@ css: |
   }
   @media (prefers-reduced-motion: reduce) {
     [data-slot="assistant-ui-elements-mermaid-diagram-overlay"][open] { animation: none; }
+  }
+  /* The skeleton stands in while streaming and until the first draw; the
+     source shows once the diagram cannot be drawn, or without scripts. */
+  [data-slot="assistant-ui-elements-mermaid-diagram"]:not([data-state="streaming"], [data-state="pending"]) > [data-slot="assistant-ui-elements-mermaid-diagram-skeleton"],
+  [data-slot="assistant-ui-elements-mermaid-diagram"][data-state="pending"] > [data-slot="assistant-ui-elements-mermaid-diagram-fallback"] {
+    display: none;
+  }
+  @media (scripting: none) {
+    [data-slot="assistant-ui-elements-mermaid-diagram"][data-state="pending"] > [data-slot="assistant-ui-elements-mermaid-diagram-skeleton"] { display: none; }
+    [data-slot="assistant-ui-elements-mermaid-diagram"][data-state="pending"] > [data-slot="assistant-ui-elements-mermaid-diagram-fallback"] { display: block; }
   }
 source:
   registry: "@assistant-ui"

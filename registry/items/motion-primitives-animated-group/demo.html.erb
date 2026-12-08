@@ -14,6 +14,27 @@
       <% end %>
     </div>
   <% end %>
+  <%# The original's second custom variants demo: each item drops 60px,
+      unblurs and tips forward from 90 degrees on a spring, 0.05 s apart. %>
+  <div class="space-y-3">
+    <p class="text-sm font-medium text-muted-foreground">Custom variants</p>
+    <%= motion_primitives_animated_group(class: "grid grid-cols-3 gap-3 [perspective:600px]", variants: {
+          container: { visible: { transition: { stagger_children: 0.05 } } },
+          item: {
+            hidden: { opacity: 0, filter: "blur(12px)", y: -60, rotate_x: 90 },
+            visible: { opacity: 1, filter: "blur(0px)", y: 0, rotate_x: 0, transition: { type: "spring", bounce: 0.3, duration: 1 } }
+          }
+        }) do |group| %>
+      <% %w[Design Build Ship].each_with_index do |title, i| %>
+        <% group.with_item do %>
+          <div class="rounded-lg border bg-card p-4 text-card-foreground">
+            <p class="text-sm font-semibold"><%= title %></p>
+            <p class="mt-1 text-xs text-muted-foreground">Step <%= i + 1 %></p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
   <%= motion_primitives_animated_group(preset: :fade, as: :ul, item_as: :li, class: "w-full space-y-2") do |group| %>
     <% ["Install the gem", "Add the group", "Pick a preset"].each do |text| %>
       <% group.with_item { tag.span(text, class: "block rounded-md border px-3 py-2 text-sm") } %>

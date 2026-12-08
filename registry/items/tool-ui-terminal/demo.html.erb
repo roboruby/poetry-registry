@@ -14,11 +14,20 @@
   "\e[1m     Tests\e[0m  \e[32m72 passed\e[0m (72)",
   "\e[2m  Duration\e[0m  1.24s"
 ].join("\n") %>
+<% jest_out = [
+  "\e[7m\e[1m\e[32m PASS \e[39m\e[22m\e[27m src/cart.test.ts",
+  "\e[7m\e[1m\e[31m FAIL \e[39m\e[22m\e[27m src/checkout.test.ts",
+  "  \e[38;5;208m●\e[39m checkout › applies the discount",
+  "    Expected: \e[38;2;22;163;74m90\e[39m",
+  "    Received: \e[38;2;220;38;38m100\e[39m",
+  "  \e[2m○\e[22m \e[9mlegacy coupon flow\e[29m \e[38;5;244m(skipped)\e[39m"
+].join("\n") %>
 <div class="flex w-full min-w-0 flex-col gap-6 overflow-x-auto">
   <%= tool_ui_terminal(command: "npm test", cwd: "~/projects/my-app", exit_code: 0, duration_ms: 1_243,
                        stdout: test_out, max_collapsed_lines: 8) %>
   <%= tool_ui_terminal(command: "npm run build", cwd: "~/projects/my-app", exit_code: 1, duration_ms: 3_450,
                        stdout: "\e[36m> my-app@1.0.0 build\e[0m\n\e[36m> tsc && vite build\e[0m",
                        stderr: "src/index.ts(12,5): \e[1merror\e[22m TS2322: Type 'string' is not assignable to type 'number'.") %>
+  <%= tool_ui_terminal(command: "npx jest", cwd: "~/projects/my-app", exit_code: 1, duration_ms: 2_180, stdout: jest_out) %>
   <%= tool_ui_terminal(command: "git status --short", exit_code: 0, duration_ms: 42) %>
 </div>

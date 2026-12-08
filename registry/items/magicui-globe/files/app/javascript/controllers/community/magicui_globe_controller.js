@@ -1,11 +1,14 @@
-// The globe: cobe's dotted globe drawn with WebGL on the server-rendered
+// The globe: the original's dotted globe drawn with WebGL on the server-rendered
 // canvas, through the kernel poetry-motion ships (loaded on demand). It
 // turns 0.3 radians a second while on screen (useFrame pauses it off screen
 // and in hidden tabs) and stops while held. A sideways drag pushes a target
 // that the turn follows on a spring (mass 1, stiffness 100, damping 30, as
-// the original); the arrow keys push it too. Under reduced motion it never
+// the original); the arrow keys push it too. The markers sit on the
+// surface, as the original's kernel drew them. Under reduced motion it never
 // turns on its own and a drag moves it at once. Colours follow a .dark
-// ancestor; the markers take the canvas's CSS colour.
+// ancestor; the markers take the canvas's CSS colour. The config value is
+// the original's config prop: the kernel's own options, laid over these,
+// and a colour it names holds whatever the scheme.
 //
 // Adapted from Magic UI's globe (MIT, Copyright (c) Magic UI),
 // https://github.com/magicuidesign/magicui.
@@ -26,7 +29,8 @@ export default class extends Controller {
   static targets = ["canvas"]
 
   static values = {
-    markers: { type: Array, default: [] }
+    markers: { type: Array, default: [] },
+    config: { type: Object, default: {} }
   }
 
   connect() {
@@ -34,7 +38,7 @@ export default class extends Controller {
 
     const canvas = this.canvasTarget
     const scope = scopeOf(this)
-    this.phi = 0
+    this.phi = this.configValue.phi ?? 0
     this.target = 0
     this.offset = 0
     this.velocity = 0
@@ -54,10 +58,10 @@ export default class extends Controller {
       if (stopped) return
       this.size = canvas.getBoundingClientRect().width
       this.globe = createGlobe(canvas, {
-        devicePixelRatio: 2, width: this.size, height: this.size, phi: 0, theta: 0.3,
-        diffuse: 0.4, mapSamples: 16000, mapBrightness: 1.2,
+        devicePixelRatio: 2, phi: this.phi, theta: 0.3,
+        diffuse: 0.4, mapSamples: 16000, mapBrightness: 1.2, markerElevation: 0,
         markers: this.markersValue.map(({ location, size }) => ({ location, size })),
-        ...this.#colors()
+        ...this.configValue, ...this.#colors(), width: this.size, height: this.size
       })
       this.#draw()
       this.#showReady()
@@ -68,7 +72,10 @@ export default class extends Controller {
         this.size = width
         this.globe.update({ width, height: width })
       })
-      if (prefersReducedMotion()) return
+      if (prefersReducedMotion()) {
+        this.#settle()
+        return
+      }
       useFrame(this, canvas, (_timestamp, delta) => this.#tick(Math.min(delta || 16, 64) / 1000))
     })
   }
@@ -119,6 +126,19 @@ export default class extends Controller {
     this.#draw()
   }
 
+  // The kernel takes its land in once the map image has decoded and draws
+  // nothing by itself then: with no frame loop running (reduced motion),
+  // draw again over the first second, so the land shows once it is in.
+  #settle() {
+    let frames = 60
+    const step = () => {
+      if (!this.globe || frames-- <= 0) return
+      this.#draw()
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+
   #draw() {
     this.globe?.update({ phi: this.phi + this.offset })
   }
@@ -127,12 +147,16 @@ export default class extends Controller {
     if (this.globe && this.hasCanvasTarget) this.canvasTarget.dataset.ready = ""
   }
 
+  // The scheme's colours, under the ones the config names.
   #colors() {
     const markerColor = toRgb(getComputedStyle(this.canvasTarget).color)
-    if (!this.element.closest(".dark")) {
-      return { dark: 0, baseColor: [1, 1, 1], glowColor: [1, 1, 1], markerColor }
+    const scheme = this.element.closest(".dark")
+      ? { dark: 1, baseColor: [0.3, 0.3, 0.3], glowColor: [0.2, 0.2, 0.2], markerColor }
+      : { dark: 0, baseColor: [1, 1, 1], glowColor: [1, 1, 1], markerColor }
+    for (const key of Object.keys(scheme)) {
+      if (key in this.configValue) scheme[key] = this.configValue[key]
     }
-    return { dark: 1, baseColor: [0.3, 0.3, 0.3], glowColor: [0.2, 0.2, 0.2], markerColor }
+    return scheme
   }
 }
 

@@ -10,6 +10,9 @@ module Community
     # chart color. It renders on the server as one SVG: the land is sampled
     # in Ruby from the same outlines, projection and grid as the original,
     # and the pulse is a CSS keyframe that stops under reduced motion.
+    # with_marker_overlay draws your own SVG over each marker (a flag, a
+    # label), given where the marker landed, as the original's
+    # renderMarkerOverlay does.
     #
     # Adapted from Magic UI's dotted-map (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui, and the svg-dotted-map
@@ -20,6 +23,12 @@ module Community
     #   <%= magicui_dotted_map(label: "Our offices", markers: [
     #         { lat: 40.71, lng: -74.01, pulse: true }, { lat: 51.51, lng: -0.13 }, { lat: 35.68, lng: 139.65 }
     #       ]) %>
+    # @example A label beside each marker
+    #   <%= magicui_dotted_map(markers: @offices.map { { lat: _1.lat, lng: _1.lng, size: 1, city: _1.city } }) do |map| %>
+    #     <% map.with_marker_overlay do |marker| %>
+    #       <%= content_tag(:text, marker[:city], x: marker[:x] + marker[:r] * 1.6, y: marker[:y], "font-size": 2) %>
+    #     <% end %>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :magicui_dotted_map
 
@@ -45,11 +54,21 @@ module Community
       option :pulse, :boolean, default: false, doc: "Pulses every marker that does not say pulse: false."
       option :label, :string, doc: "What the map shows, for a screen reader; without it the map is aria-hidden."
 
+      renders_one :marker_overlay,
+                  doc: "SVG drawn over each marker, the original's renderMarkerOverlay: the block is called once " \
+                       "per marker with a Hash of the marker's own keys (lat:, lng:, size:, pulse: and any of yours) " \
+                       "and where it was drawn, x:, y: and r: in map units, and its index:.",
+                  renders: lambda { |&block|
+                    @marker_overlay = block
+                    nil
+                  }
+
       validates :width, :height, :map_samples, :dot_radius, numericality: { greater_than: 0 }
 
       part "magicui-dotted-map", "The svg, as wide as its parent at the map's aspect"
       part "magicui-dotted-map-dots", "The group of land dots, filled with dot_color"
       part "magicui-dotted-map-marker", "One marker: its dot and, when it pulses, its rings"
+      part "magicui-dotted-map-overlay", "What with_marker_overlay draws for one marker, after it"
       part "magicui-dotted-map-ring", "A ring spreading out of a pulsing marker",
            vars: { "--magicui-dotted-map-r" => "the marker's radius, where the ring starts",
                    "--magicui-dotted-map-to" => "the radius the ring spreads to",
@@ -169,9 +188,10 @@ module Community
       def dots = grid[:points].map { |x, y| [ x + offset(y), y ] }
 
       # Each marker snapped to the grid point nearest it, as the library
-      # places it, with its radius and whether it pulses.
+      # places it, with its radius, whether it pulses, and the marker as
+      # given with its place and index, for the overlay.
       def placed_markers
-        Array(markers).map do |marker|
+        Array(markers).each_with_index.map do |marker, index|
           marker = marker.to_h.symbolize_keys
           px, py = self.class.project(marker[:lng].to_f, marker[:lat].to_f)
           column = self.class.js_round((px - grid[:x_min]) / grid[:x_range] * (grid[:columns] - 1))
@@ -180,7 +200,7 @@ module Community
           x = PADDING + (column.to_f / (grid[:columns] - 1) * grid[:span_x]) + offset(y)
           r = (marker[:size] || dot_radius).to_f
           pulses = pulse ? marker[:pulse] != false : marker[:pulse] == true
-          { x:, y:, r:, pulses: }
+          { x:, y:, r:, pulses:, overlay: marker.merge(x:, y:, r:, index:) }
         end
       end
 
@@ -196,6 +216,15 @@ module Community
           "style" => "--magicui-dotted-map-r: #{number(marker[:r])}px; --magicui-dotted-map-to: #{number(marker[:r] * 2.8)}px; " \
                      "--magicui-dotted-map-delay: #{second ? "0.7s" : "0s"}"
         })
+      end
+
+      # What the overlay block draws for one marker, in a group of its
+      # own after the marker's, so it takes none of the marker's fill.
+      def overlay(marker)
+        marker_overlay? # the content block sets the slot
+        return if @marker_overlay.nil?
+
+        element_tag(:g, @marker_overlay.call(marker[:overlay]), **element_attributes(:overlay))
       end
 
       def number(value) = format("%g", value.to_f.round(3))

@@ -12,6 +12,7 @@ module Community
 
       def default = render_component(messages: MESSAGES)
       def left = render_component(messages: MESSAGES, side: :left)
+      def sticky = render_component(messages: MESSAGES, sticky: true, side: :left)
     end
   end
 end

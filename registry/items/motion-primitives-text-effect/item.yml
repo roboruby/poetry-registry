@@ -23,6 +23,16 @@ docs: >-
   app/javascript/controllers/community/motion_primitives_text_effect_controller.js,
   which poetry:add adds to config/controllers_manifest.json; it dispatches
   community--motion-primitives-text-effect:start and :complete with { shown }.
+  variants:, container_transition: and segment_transition: take the
+  original's own: variants: { container: { visible: { opacity: 1,
+  transition: { staggerChildren: 0.05 } } }, item: { hidden: { opacity: 0,
+  rotateX: 90, y: 10 }, visible: { opacity: 1, rotateX: 0, y: 0 } } },
+  segment_transition: { type: "spring", bounce: 0.3 } or
+  container_transition: { delayChildren: 0.5 }. The server merges them as
+  the original does (the stagger is the container's staggerChildren, else
+  speed_reveal's; each piece takes 0.3 s over speed_segment unless
+  segment_transition: says otherwise) and the same controller plays them
+  through poetry-motion's engine, in and out, in place of the keyframes.
 css: |
   /* Adapted from motion-primitives/text-effect (MIT, Copyright (c) 2024
      ibelick), https://github.com/ibelick/motion-primitives. The original
@@ -39,6 +49,11 @@ css: |
   }
   @keyframes community-motion-primitives-text-effect-fade {
     from { opacity: 0; }
+  }
+  /* With variants the controller plays the motion, so no keyframe runs. */
+  [data-slot="motion-primitives-text-effect"][data-variants],
+  [data-slot="motion-primitives-text-effect"][data-variants] [data-slot="motion-primitives-text-effect-segment"] {
+    animation: none;
   }
   /* The way out: from each piece's own style to the preset's hidden look. */
   @keyframes community-motion-primitives-text-effect-exit {

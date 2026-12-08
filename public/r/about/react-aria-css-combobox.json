@@ -2,7 +2,7 @@
   "name": "react-aria-css-combobox",
   "type": "registry:component",
   "title": "Combo box",
-  "description": "A text input with a chevron button and a filtered list of options in a popover below it, for single or multiple selection, after React Aria's CSS ComboBox.",
+  "description": "A text input with a chevron button and a filtered list of options in a popover below it, for single or multiple selection, with sections, custom values and options loaded from the host, after React Aria's CSS ComboBox.",
   "registryDependencies": [
     "react-aria-css-form",
     "react-aria-css-listbox",
@@ -14,7 +14,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "b5799eeedb2a",
+    "version": "dff30a406e85",
     "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
@@ -28,12 +28,18 @@
     "screenshot": {
       "path": "screenshots/react-aria-css-combobox.webp",
       "width": 1344,
-      "height": 1156
+      "height": 1450
     },
-    "demo": "<% animals = [\n     { value: \"aardvark\", label: \"Aardvark\" },\n     { value: \"cat\", label: \"Cat\" },\n     { value: \"dog\", label: \"Dog\" },\n     { value: \"kangaroo\", label: \"Kangaroo\" },\n     { value: \"panda\", label: \"Panda\" },\n     { value: \"snake\", label: \"Snake\" }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8 pb-64\">\n  <%= react_aria_css_combobox(label: \"Favorite animal\", placeholder: \"Select an animal\", name: \"animal\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Pet\", selected: [\"kangaroo\"], description: \"Pick the one you would adopt.\", name: \"pet\",\n        items: animals.map { |a| a[:value] == \"snake\" ? a.merge(disabled: true) : a }) %>\n  <%= react_aria_css_combobox(label: \"Animals\", selection_mode: :multiple, selected: [\"cat\", \"dog\"], name: \"animals\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Shelter\", placeholder: \"Select an animal\", error_message: \"Please pick an animal.\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Open\", selected: [\"dog\"], open: true, items: animals) %>\n</div>",
+    "demo": "<% animals = [\n     { value: \"aardvark\", label: \"Aardvark\" },\n     { value: \"cat\", label: \"Cat\" },\n     { value: \"dog\", label: \"Dog\" },\n     { value: \"kangaroo\", label: \"Kangaroo\" },\n     { value: \"panda\", label: \"Panda\" },\n     { value: \"snake\", label: \"Snake\" }\n   ] %>\n<% fruits = [\n     { value: \"apple\", label: \"Apple\" },\n     { value: \"banana\", label: \"Banana\" },\n     { value: \"orange\", label: \"Orange\" }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8 pb-64\">\n  <%= react_aria_css_combobox(label: \"Favorite animal\", placeholder: \"Select an animal\", name: \"animal\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Pet\", selected: [\"kangaroo\"], description: \"Pick the one you would adopt.\", name: \"pet\",\n        items: animals.map { |a| a[:value] == \"snake\" ? a.merge(disabled: true) : a }) %>\n  <%= react_aria_css_combobox(label: \"Animals\", selection_mode: :multiple, selected: [\"cat\", \"dog\"], name: \"animals\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Shelter\", placeholder: \"Select an animal\", error_message: \"Please pick an animal.\", items: animals) %>\n  <%= react_aria_css_combobox(label: \"Preferred fruit\", placeholder: \"Select a fruit\", name: \"fruit\", items: [\n        { section: \"Fruit\", items: fruits },\n        { section: \"Vegetable\", items: [\n          { value: \"cabbage\", label: \"Cabbage\" },\n          { value: \"broccoli\", label: \"Broccoli\" },\n          { value: \"carrots\", label: \"Carrots\" }\n        ] }\n      ]) %>\n  <%= react_aria_css_combobox(label: \"Snack\", allows_custom_value: true, selected: [\"Mango\"], name: \"snack\",\n        description: \"Pick one or type your own.\", items: fruits) %>\n  <%# A card that clips its content: the open list still shows whole, above it. %>\n  <div class=\"h-24 w-56 max-w-full overflow-hidden rounded-lg border p-3\">\n    <%= react_aria_css_combobox(label: \"In a clipped card\", placeholder: \"Select an animal\", items: animals) %>\n  </div>\n  <%= react_aria_css_combobox(label: \"Open\", selected: [\"dog\"], open: true, items: animals) %>\n</div>",
     "component": {
       "helper": "react_aria_css_combobox",
       "options": [
+        {
+          "name": "allows_custom_value",
+          "type": "boolean",
+          "default": false,
+          "description": "Single only: typed text that matches no option is kept as the value (selected: may hold it)."
+        },
         {
           "name": "description",
           "type": "string",
@@ -54,7 +60,7 @@
           "name": "items",
           "type": null,
           "default": [],
-          "description": "The options: { value:, label:, disabled: } hashes."
+          "description": "The options: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
         },
         {
           "name": "label",
@@ -78,6 +84,12 @@
           "description": "The input's placeholder."
         },
         {
+          "name": "query_param",
+          "type": "string",
+          "default": "q",
+          "description": "The parameter src: receives the typed text in."
+        },
+        {
           "name": "selected",
           "type": "list",
           "default": "dynamic",
@@ -94,6 +106,11 @@
           "description": "single or multiple."
         },
         {
+          "name": "src",
+          "type": "string",
+          "description": "A URL answering JSON options for the typed text; the list then comes from the host, not items:."
+        },
+        {
           "name": "value_placeholder",
           "type": "string",
           "default": "No items selected",
@@ -103,7 +120,9 @@
       "styles": [],
       "slots": [],
       "agent_rules": [
-        "items: is an array of { value:, label:, disabled: } hashes.",
+        "items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups options under a header.",
+        "allows_custom_value: true (single mode) keeps typed text that matches no option; the text is the value.",
+        "src: is a URL answering JSON [{ value:, label:, disabled: }] for ?q=<typed text>; the options then come from the host.",
         "Always pass label: (the visible field label) so the input has an accessible name.",
         "selection_mode: :multiple toggles picks and shows the selection under the field; selected: lists the selected values.",
         "Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form."
@@ -132,5 +151,5 @@
       "target": "app/javascript/controllers/community/react_aria_css_combobox_controller.js"
     }
   ],
-  "docs": "Call react_aria_css_combobox(label: \"Favorite animal\", placeholder: \"Select an animal\", items: [{ value: \"cat\", label: \"Cat\" }, { value: \"dog\", label: \"Dog\", disabled: true }]). selected: lists the picked values; selection_mode: :multiple toggles picks, keeps the list open and names the selection on a line under the field (value_placeholder: is what it says while empty). description: and error_message: render under the field in React Aria's form look; name: submits the selection as hidden fields (name[] when multiple). Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_combobox_controller.js (poetry:add adds it to config/controllers_manifest.json); it dispatches community--react-aria-css-combobox:change with detail { value, values }. Typing filters by label, the chevron or the arrow keys open the whole list, arrows move the highlight while focus stays in the input, Enter or a click picks, Escape or blur closes. A visually hidden polite log says how many options the open list shows (\"2 options available.\") and a pick (\"Kangaroo, selected\"); the chevron button is named with its field's label (\"Show suggestions Pet\"). The popup wears react-aria-css-popover and the options react-aria-css-listbox's dropdown items."
+  "docs": "Call react_aria_css_combobox(label: \"Favorite animal\", placeholder: \"Select an animal\", items: [{ value: \"cat\", label: \"Cat\" }, { value: \"dog\", label: \"Dog\", disabled: true }]). A { section: \"Mammals\", items: [...] } entry groups options under a header, and a section whose options are all filtered away hides. selected: lists the picked values; selection_mode: :multiple toggles picks, keeps the list open and names the selection on a line under the field (value_placeholder: is what it says while empty). allows_custom_value: true (single mode) keeps typed text that names no option: blur, Enter or Escape leave it in the field, no option is selected, and the text is the value (selected: [\"Mango\"] renders one). src: makes the options the host's: opening the list or typing (a quarter second after the last key) asks src with ?q=<the text> (query_param: renames q) and Accept: application/json, and the list shows the JSON array it answers, [{ value:, label:, disabled: }]; the listbox is aria-busy while it waits. description: and error_message: render under the field in React Aria's form look; name: submits the selection as hidden fields (name[] when multiple). The popup opens in the browser's top layer (a manual popover), so an ancestor with overflow hidden or a stacking context never clips or covers it. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_combobox_controller.js (poetry:add adds it to config/controllers_manifest.json); it dispatches community--react-aria-css-combobox:change with detail { value, values }. Typing filters by label, the chevron or the arrow keys open the whole list, arrows move the highlight while focus stays in the input, Enter or a click picks, Escape or blur closes. A visually hidden polite log says how many options the open list shows (\"2 options available.\") and a pick (\"Kangaroo, selected\"); the chevron button is named with its field's label (\"Show suggestions Pet\"). The popup wears react-aria-css-popover, the options react-aria-css-listbox's dropdown items and the headers its dropdown section headers."
 }

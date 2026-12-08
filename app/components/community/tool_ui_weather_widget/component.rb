@@ -66,6 +66,9 @@ module Community
         on :strip do
           controller(CONTROLLER) { target :strip }
         end
+        on :glass do
+          controller(CONTROLLER) { target :glass }
+        end
       end
 
       option :location, :string, required: true, doc: "The place's name."

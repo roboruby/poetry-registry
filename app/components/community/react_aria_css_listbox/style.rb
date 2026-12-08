@@ -45,6 +45,7 @@ module Community
       element :check, "absolute top-1/2 left-1 hidden size-4 -translate-y-1/2 group-data-selected/item:flex " \
                       "[&_svg]:size-4 [&_svg]:stroke-3"
       element :loader, "flex h-6 w-full shrink-0 items-center justify-center"
+      element :sentinel, "relative size-px shrink-0"
     end
   end
 end

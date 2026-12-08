@@ -2,15 +2,15 @@
   "name": "react-aria-css-tabs",
   "type": "registry:style",
   "title": "Tabs",
-  "description": "A restyle of Poetry's tabs after React Aria's plain CSS Tabs, with flat text triggers, a hairline under the list and a 3px selection bar on the active tab.",
+  "description": "A restyle of Poetry's tabs after React Aria's plain CSS Tabs, with flat text triggers, a hairline under the list, a 3px selection bar that slides to the active tab and panels that crossfade.",
   "registryDependencies": [
     "tabs"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "f8746fe84bc7",
-    "javascript": "none",
+    "version": "40d9fdce3a46",
+    "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
       "item": "css-tabs",
@@ -26,8 +26,13 @@
       "width": 2304,
       "height": 570
     },
-    "demo": "<div class=\"react-aria-css-tabs flex w-full min-w-0 flex-col gap-8\">\n  <%= poetry_tabs(default: \"founding\", label: \"History of Ancient Rome\") do |tabs| %>\n    <% tabs.with_tab(\"Founding of Rome\", value: \"founding\") do %>\n      <p>Arma virumque cano, Troiae qui primus ab oris.</p>\n    <% end %>\n    <% tabs.with_tab(\"Monarchy\", value: \"monarchy\") do %>\n      <p>Senatus Populusque Romanus.</p>\n    <% end %>\n    <% tabs.with_tab(\"Republic\", value: \"republic\") do %>\n      <p>Alea jacta est.</p>\n    <% end %>\n    <% tabs.with_tab(\"Empire\", value: \"empire\", disabled: true) do %>\n      <p>Veni, vidi, vici.</p>\n    <% end %>\n  <% end %>\n  <%= poetry_tabs(default: \"jane\", label: \"Contacts\", orientation: :vertical) do |tabs| %>\n    <% tabs.with_tab(\"Jane\", value: \"jane\") do %>\n      <p>Jane works on the editor.</p>\n    <% end %>\n    <% tabs.with_tab(\"Marcus\", value: \"marcus\") do %>\n      <p>Marcus keeps the build green.</p>\n    <% end %>\n    <% tabs.with_tab(\"Ines\", value: \"ines\") do %>\n      <p>Ines writes the docs.</p>\n    <% end %>\n  <% end %>\n</div>"
+    "demo": "<%# The controller beside the restyle eases the panel height between tabs. %>\n<div class=\"react-aria-css-tabs flex w-full min-w-0 flex-col gap-8\" data-controller=\"community--react-aria-css-tabs\">\n  <%= poetry_tabs(default: \"founding\", label: \"History of Ancient Rome\") do |tabs| %>\n    <% tabs.with_tab(\"Founding of Rome\", value: \"founding\") do %>\n      <p>Arma virumque cano, Troiae qui primus ab oris.</p>\n    <% end %>\n    <% tabs.with_tab(\"Monarchy\", value: \"monarchy\") do %>\n      <p>Senatus Populusque Romanus.</p>\n      <p>Seven kings ruled the city before the republic.</p>\n    <% end %>\n    <% tabs.with_tab(\"Republic\", value: \"republic\") do %>\n      <p>Alea jacta est.</p>\n    <% end %>\n    <% tabs.with_tab(\"Empire\", value: \"empire\", disabled: true) do %>\n      <p>Veni, vidi, vici.</p>\n    <% end %>\n  <% end %>\n  <%= poetry_tabs(default: \"jane\", label: \"Contacts\", orientation: :vertical) do |tabs| %>\n    <% tabs.with_tab(\"Jane\", value: \"jane\") do %>\n      <p>Jane works on the editor.</p>\n    <% end %>\n    <% tabs.with_tab(\"Marcus\", value: \"marcus\") do %>\n      <p>Marcus keeps the build green.</p>\n      <p>He also runs the release on Fridays.</p>\n      <p>Ask him about the test farm.</p>\n      <p>He reviews every pull request to the build scripts.</p>\n    <% end %>\n    <% tabs.with_tab(\"Ines\", value: \"ines\") do %>\n      <p>Ines writes the docs.</p>\n    <% end %>\n  <% end %>\n</div>"
   },
-  "files": [],
-  "docs": "A restyle of poetry_tabs, applied inside any element carrying the react-aria-css-tabs class. Both orientations work: the bar sits under the active tab when horizontal and on the inline end when vertical. The tabs are 14px; a panel's text keeps the page's size, as the original's does. A disabled tab pales, and so does its bar when it is the selected one. Markup, slots and options stay Poetry's."
+  "files": [
+    {
+      "path": "app/javascript/controllers/community/react_aria_css_tabs_controller.js",
+      "target": "app/javascript/controllers/community/react_aria_css_tabs_controller.js"
+    }
+  ],
+  "docs": "A restyle of poetry_tabs, applied inside any element carrying the react-aria-css-tabs class. Both orientations work: the bar sits under the active tab when horizontal and on the inline end when vertical, and slides 200 ms to a newly chosen tab through CSS anchor positioning (a browser without it draws the bar on the active tab, without the slide). The new panel fades in over 400 ms while the old one fades out over it. For the rest of the original's motion, put data-controller=\"community--react-aria-css-tabs\" on the same element: the panel area then eases from the old panel's height to the new one's over 400 ms, and the bar slides in a browser that does not transition an anchored position (the controller is at app/javascript/controllers/community/react_aria_css_tabs_controller.js; poetry:add adds it to config/controllers_manifest.json). Nothing moves under reduced motion. The tabs are 14px; a panel's text keeps the page's size, as the original's does. A disabled tab pales, and so does its bar when it is the selected one. Markup, slots and options stay Poetry's."
 }

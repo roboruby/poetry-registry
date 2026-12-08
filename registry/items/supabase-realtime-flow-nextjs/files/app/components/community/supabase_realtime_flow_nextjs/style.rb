@@ -2,7 +2,7 @@
 
 module Community
   module SupabaseRealtimeFlowNextjs
-    # Style dictionary for the flow: React Flow's default look in theme
+    # Style dictionary for the flow: the original canvas's default look in theme
     # tokens. Card nodes with a foreground border and dark handles, muted
     # curves, a dotted pane, a stacked controls bar at the bottom left and
     # a blurred overlay for the syncing and error states.

@@ -4,6 +4,12 @@
   ["advanced-usage", "Advanced Usage", "Learn how to combine multiple components, sequence animations, and tune transitions for more complex interactions."],
   ["community-and-support", "Community and Support", "Get engaged with the Motion-Primitives community. Find resources for support, contributions, and sharing your creations."]
 ] %>
+<% questions = [
+  ["getting-started", "How do I start with Motion-Primitives?", "Kick off your experience by setting up Motion-Primitives. This section covers the basics of installation and how to add animations to your projects. You'll get familiar with the initial setup and the core features quickly."],
+  ["animation-properties", "What are the key animation properties?", "Discover a variety of properties to customize your animations. Learn to adjust timing, easing, and delays for smoother effects. This guide will help you tailor these settings to your app's needs."],
+  ["advanced-usage", "How do I use advanced features?", "Advance your skills by using more complex functions of Motion-Primitives. Explore how to link animations together, create intricate sequences, and interact with motion sensors for dynamic effects."],
+  ["community-and-support", "How do I engage with the community?", "Connect with the Motion-Primitives community for support and collaboration. Learn how to contribute, share knowledge, and access helpful resources. Stay updated on new updates and collective insights."]
+] %>
 <div class="flex w-full min-w-0 flex-col gap-12">
   <section class="w-full min-w-0">
     <p class="mb-2 text-sm font-medium text-muted-foreground">Fade (the first section open)</p>
@@ -15,12 +21,21 @@
       <% end %>
     <% end %>
   </section>
+  <%# The original's variant demo: each panel scales up from 70% on a spring
+      of 120 and 20, and each trigger is rich markup, a chevron that turns a
+      quarter beside the question, in place of the default chevron. %>
   <section class="w-full min-w-0">
-    <p class="mb-2 text-sm font-medium text-muted-foreground">Scale (all closed)</p>
-    <%= motion_primitives_accordion(effect: :scale) do |accordion| %>
-      <% sections.first(3).each do |value, title, body| %>
+    <p class="mb-2 text-sm font-medium text-muted-foreground">Variants, a spring and rich triggers (all closed)</p>
+    <%= motion_primitives_accordion(indicator: false,
+          variants: { expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } },
+          transition: { type: "spring", stiffness: 120, damping: 20 }) do |accordion| %>
+      <% questions.each do |value, question, answer| %>
+        <% title = tag.div(class: "flex items-center") do %>
+          <%= poetry_icon(name: :"chevron-right", class: "size-4 transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-90") %>
+          <span class="ml-2"><%= question %></span>
+        <% end %>
         <% accordion.with_item(value: value, title: title) do %>
-          <p class="text-muted-foreground"><%= body %></p>
+          <p class="text-muted-foreground"><%= answer %></p>
         <% end %>
       <% end %>
     <% end %>

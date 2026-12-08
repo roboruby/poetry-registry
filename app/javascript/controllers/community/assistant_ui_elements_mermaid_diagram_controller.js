@@ -1,6 +1,8 @@
-// Draws a Mermaid diagram in the browser. The server renders the source in
-// the fallback panel; this controller loads beautiful-mermaid (one dynamic
-// import per library address), renders the SVG in the theme's colours,
+// Draws a Mermaid diagram in the browser. The server renders a skeleton,
+// which the item's CSS shows while the root's data-state is pending, and
+// the source in the fallback panel, which it shows once the state is error
+// (or in a browser without scripts). This controller loads the library (one
+// dynamic import per library address), renders the SVG in the theme's colours,
 // moves the SVG's <style> into a constructed stylesheet scoped to diagrams
 // and its style="" attributes into the CSSOM (so a Content Security Policy
 // without 'unsafe-inline' still draws it), and swaps it in. Source that does

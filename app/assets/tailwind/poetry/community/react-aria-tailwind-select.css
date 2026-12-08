@@ -2,13 +2,12 @@
 /* Adapted from React Aria's Tailwind Select (Apache-2.0, Adobe),
    https://github.com/adobe/react-spectrum. A restyle of poetry_select through
    its data-slot seam, scoped to .react-aria-tailwind-select. The popup follows
-   tailwind-popover, the rows tailwind-listbox's dropdown item, the label and
-   description tailwind-field; colours are Poetry tokens. */
-/* The row fill is set on the popup too: open, Poetry moves the popup to
-   body, out of reach of the form's custom properties, and an unset fill
-   left the focused row (the selected one, on open) unfilled. */
-.react-aria-tailwind-select,
-body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
+   tailwind-popover, the rows tailwind-listbox's dropdown item, the section
+   header its DropdownSection, the label and description tailwind-field;
+   colours are Poetry tokens. The popup is reached inside the scope: the
+   select names a container in it (data-poetry-portal-container), so open it
+   is moved there rather than to body. */
+.react-aria-tailwind-select {
   --community-react-aria-tailwind-select-fill: color-mix(in oklab, var(--ring) 55%, var(--foreground));
   --community-react-aria-tailwind-select-on-fill: var(--background);
 }
@@ -89,7 +88,7 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
 }
 
 /* The popup: the popover's rounded-xl hairline panel, at least the trigger's width. */
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"] {
+.react-aria-tailwind-select [data-slot="select-content"] {
   min-width: var(--anchor-width);
   padding: 0;
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
@@ -102,14 +101,14 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   outline: 0;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"]::before {
+.react-aria-tailwind-select [data-slot="select-content"]::before {
   display: none;
 }
-.dark :is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-content"] {
+.dark .react-aria-tailwind-select [data-slot="select-content"] {
   background: color-mix(in oklab, var(--popover) 70%, transparent);
   backdrop-filter: blur(40px) saturate(2);
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-viewport"] {
+.react-aria-tailwind-select [data-slot="select-viewport"] {
   box-sizing: border-box;
   min-width: 0;
   padding: calc(var(--spacing) * 1);
@@ -118,7 +117,7 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
 }
 
 /* Dropdown rows: label, then a 20px column holding the check. */
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"] {
+.react-aria-tailwind-select [data-slot="select-item"] {
   position: relative;
   display: flex;
   flex-direction: row;
@@ -137,29 +136,29 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
   cursor: default;
   transition: none;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-selected] {
+.react-aria-tailwind-select [data-slot="select-item"][data-selected] {
   padding-right: calc(var(--spacing) * 1);
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:is(:focus, :focus-visible, [data-highlighted]) {
+.react-aria-tailwind-select [data-slot="select-item"]:is(:focus, :focus-visible, [data-highlighted]) {
   background: var(--community-react-aria-tailwind-select-fill) !important;
   color: var(--community-react-aria-tailwind-select-on-fill) !important;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-disabled] {
+.react-aria-tailwind-select [data-slot="select-item"][data-disabled] {
   opacity: 1;
   pointer-events: none;
   color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-text"] {
+.react-aria-tailwind-select [data-slot="select-item-text"] {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"][data-selected] [data-slot="select-item-text"] {
+.react-aria-tailwind-select [data-slot="select-item"][data-selected] [data-slot="select-item-text"] {
   font-weight: 600;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-indicator"] {
+.react-aria-tailwind-select [data-slot="select-item-indicator"] {
   position: static;
   inset: auto;
   translate: none;
@@ -172,23 +171,56 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
   height: calc(var(--spacing) * 5);
 }
 /* The 20px column stays reserved while unselected. */
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:not([data-selected]) > [data-slot="select-item-indicator"] {
+.react-aria-tailwind-select [data-slot="select-item"]:not([data-selected]) > [data-slot="select-item-indicator"] {
   visibility: hidden;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item-indicator"] svg {
+.react-aria-tailwind-select [data-slot="select-item-indicator"] svg {
   width: 1rem;
   height: 1rem;
   stroke-width: 2;
 }
 
-/* Sections: a quiet header, muted. */
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-label"] {
+/* Sections (DropdownSection): a 5px gap after each but the last, and a
+   header that sticks 5px above the scrolled top, flush with the list's
+   edges, translucent over the rows that pass under it. */
+.react-aria-tailwind-select [data-slot="select-group"] {
+  padding: 0;
+  scroll-margin: 0;
+}
+.react-aria-tailwind-select [data-slot="select-group"]:first-child {
+  margin-top: -5px;
+}
+.react-aria-tailwind-select [data-slot="select-group"]::after {
+  content: "";
+  display: block;
+  height: 5px;
+}
+.react-aria-tailwind-select [data-slot="select-group"]:last-child::after {
+  display: none;
+}
+.react-aria-tailwind-select [data-slot="select-label"] {
+  position: sticky;
+  top: -5px;
+  z-index: 10;
+  margin: -1px calc(var(--spacing) * -1) 0;
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  border-block: 1px solid var(--border);
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
   font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   font-weight: 600;
   color: var(--muted-foreground);
+  @apply truncate backdrop-blur-md;
 }
-:is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-separator"] {
+@supports (-moz-appearance: none) {
+  .react-aria-tailwind-select [data-slot="select-label"] {
+    background-color: var(--muted);
+  }
+}
+.react-aria-tailwind-select [data-slot="select-label"] + * {
+  margin-top: calc(var(--spacing) * 1);
+}
+.react-aria-tailwind-select [data-slot="select-separator"] {
   margin: calc(var(--spacing) * 1) 0;
   background: var(--border);
 }
@@ -196,7 +228,7 @@ body:has(.react-aria-tailwind-select) [data-slot="select-content"] {
   .react-aria-tailwind-select [data-slot="select-trigger"]:disabled {
     color: GrayText;
   }
-  :is(.react-aria-tailwind-select, body:has(.react-aria-tailwind-select)) [data-slot="select-item"]:is(:focus, [data-highlighted]) {
+  .react-aria-tailwind-select [data-slot="select-item"]:is(:focus, [data-highlighted]) {
     background: Highlight !important;
     color: HighlightText !important;
   }

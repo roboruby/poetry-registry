@@ -14,6 +14,15 @@ docs: >-
   refuses many browsers' hotlinks. logo: "x" draws the X mark in the corner
   where the bird is the default. Failures are announced as
   error.magicui_client_tweet_card through ActiveSupport::Notifications.
+  lazy: true keeps the page from waiting on X, as the original streams its
+  tweet in: a tweet already in the cache renders at once, and any other renders
+  the original's loading skeleton inside a Turbo frame (target _top) whose src
+  is the page's own address. That GET carries the frame's id in its Turbo-Frame
+  header; the card with that id fetches the tweet then, caches it, and answers
+  inside the frame, which Turbo swaps for the skeleton. The page must answer a
+  GET at its own address and load Turbo; the frame's id is
+  magicui-client-tweet-card-<id>-<n>, n counting the lazy cards for that tweet
+  on the page.
 source:
   registry: "@magicui"
   item: client-tweet-card

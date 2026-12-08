@@ -2,6 +2,10 @@
 // the panel (centred over the trigger) and grows it out of the trigger's
 // box by translate and scale while it fades in, as the original's shared
 // layoutId does; closing shrinks it back into the trigger before it hides.
+// A piece the trigger and the panel both mark as shared (the same
+// data-slot) travels between its two places meanwhile, as the original
+// demo's second shared piece takes the trigger's words to the placeholder: a
+// copy flies over both, fixed to the viewport, while the two wait hidden.
 // Escape, a press outside the panel and any control wired to #close close
 // it; open and close are dispatched as the original's onOpenChange. The
 // morph runs through poetry-motion's useAnimate, so reduced motion opens
@@ -25,12 +29,13 @@ const DURATION = 400
 const FOCUSABLE = "[autofocus], textarea, input:not([type=hidden]), select, button, [href], [tabindex]:not([tabindex='-1'])"
 
 export default class extends Controller {
-  static targets = ["trigger", "control", "content"]
+  static targets = ["trigger", "control", "content", "shared"]
   static events = ["open", "close"]
 
   #isOpen = false
   #morph = null
   #refocus = false
+  #flights = []
 
   connect() {
     this.#isOpen = !this.contentTarget.hidden
@@ -61,7 +66,9 @@ export default class extends Controller {
     this.#stop()
     this.#reflect()
     this.dispatch("open")
+    const flights = this.#pairs(this.triggerTarget, this.contentTarget)
     this.#animate(from, null)
+    this.#fly(flights)
     this.#focusInside()
   }
 
@@ -82,7 +89,9 @@ export default class extends Controller {
     // The trigger stays invisible (unfocusable) until the shrink ends, so
     // focus goes back to it then.
     this.#refocus = restore && this.contentTarget.contains(document.activeElement) && this.hasControlTarget
+    const flights = this.#pairs(this.contentTarget, this.triggerTarget)
     this.#animate(null, this.#box(this.triggerTarget))
+    this.#fly(flights)
     if (this.#morph === null) this.#returnFocus()
   }
 
@@ -136,7 +145,63 @@ export default class extends Controller {
     })
   }
 
+  // Each shared piece of `from` with its match in `to`, and where each is
+  // now: the panel at rest, before its morph moves it.
+  #pairs(from, to) {
+    if (prefersReducedMotion()) return []
+    return this.sharedTargets.filter((piece) => from.contains(piece)).flatMap((piece) => {
+      const match = this.sharedTargets.find((other) => to.contains(other) && other.dataset.slot === piece.dataset.slot)
+      return match ? [{ from: piece, to: match, start: this.#box(piece), end: this.#box(match) }] : []
+    })
+  }
+
+  // Flies a copy of each piece from its place to its match's, on the
+  // morph's timing, its colour turning to the match's; both real pieces
+  // wait hidden until it lands.
+  #fly(pairs) {
+    this.#flights = pairs.map(({ from, to, start, end }) => {
+      const look = getComputedStyle(from)
+      const copy = from.cloneNode(true)
+      copy.removeAttribute("data-slot")
+      copy.removeAttribute(`data-${this.identifier}-target`)
+      copy.setAttribute("aria-hidden", "true")
+      Object.assign(copy.style, {
+        position: "fixed", left: `${start.left}px`, top: `${start.top}px`, width: `${start.width}px`,
+        height: `${start.height}px`, margin: "0", zIndex: "60", pointerEvents: "none", whiteSpace: "nowrap",
+        fontFamily: look.fontFamily, fontSize: look.fontSize, fontWeight: look.fontWeight,
+        lineHeight: look.lineHeight, letterSpacing: look.letterSpacing, color: look.color
+      })
+      document.body.append(copy)
+      from.style.visibility = "hidden"
+      to.style.visibility = "hidden"
+      const flight = useAnimate(this, copy, {
+        transformOrigin: ["0 0", "0 0"],
+        translate: ["0px 0px", `${end.left - start.left}px ${end.top - start.top}px`],
+        scale: ["1 1", `${start.width ? end.width / start.width : 1} ${start.height ? end.height / start.height : 1}`],
+        color: [look.color, getComputedStyle(to).color]
+      }, { duration: DURATION, easing: "emphasized" })
+      return { copy, from, to, flight }
+    })
+    const flights = this.#flights
+    Promise.all(flights.map(({ flight }) => flight.finished)).finally(() => {
+      if (this.#flights === flights) this.#land()
+    })
+  }
+
+  // Ends the flights: the copies go and the real pieces show.
+  #land() {
+    const flights = this.#flights
+    this.#flights = []
+    for (const { copy, from, to, flight } of flights) {
+      flight.stop()
+      copy.remove()
+      from.style.visibility = ""
+      to.style.visibility = ""
+    }
+  }
+
   #stop() {
+    this.#land()
     this.#morph?.stop()
     this.#morph = null
   }

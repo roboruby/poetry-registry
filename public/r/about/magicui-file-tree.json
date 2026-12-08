@@ -4,13 +4,14 @@
   "title": "File Tree",
   "description": "A file tree whose folders open and close with their folder icons, a guide line down each open folder, and a selectable row.",
   "registryDependencies": [
+    "button",
     "collapsible",
     "icon"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "d5fbfc98c562",
+    "version": "b14bcfc53477",
     "javascript": "stimulus",
     "source": {
       "registry": "@magicui",
@@ -26,7 +27,7 @@
       "width": 1344,
       "height": 696
     },
-    "demo": "<% project = [\n     { id: \"1\", name: \"src\", children: [\n       { id: \"2\", name: \"app\", children: [{ id: \"3\", name: \"layout.tsx\" }, { id: \"4\", name: \"page.tsx\" }] },\n       { id: \"5\", name: \"components\", children: [\n         { id: \"6\", name: \"header.tsx\" },\n         { id: \"7\", name: \"ui\", children: [{ id: \"8\", name: \"button.tsx\" }] },\n         { id: \"9\", name: \"footer.tsx\" }\n       ] },\n       { id: \"10\", name: \"lib\", children: [{ id: \"11\", name: \"utils.ts\" }] }\n     ] }\n   ] %>\n<% gem = [\n     { id: \"g1\", name: \"lib\", children: [\n       { id: \"g2\", name: \"version.rb\" },\n       { id: \"g3\", name: \"tasks\", children: [{ id: \"g4\", name: \"release10.rake\" }, { id: \"g5\", name: \"release2.rake\" }] },\n       { id: \"g6\", name: \"secrets.yml\", selectable: false }\n     ] },\n     { id: \"g7\", name: \"README.md\" },\n     { id: \"g8\", name: \"vendor\", type: \"folder\", selectable: false }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 sm:flex-row\">\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: project, initial_selected_id: \"7\",\n                          initial_expanded_items: %w[1 2 3 4 5 6 7 8 9 10 11]) %>\n  </div>\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: gem, initial_selected_id: \"g4\", indicator: false) %>\n  </div>\n</div>",
+    "demo": "<% project = [\n     { id: \"1\", name: \"src\", children: [\n       { id: \"2\", name: \"app\", children: [{ id: \"3\", name: \"layout.tsx\" }, { id: \"4\", name: \"page.tsx\" }] },\n       { id: \"5\", name: \"components\", children: [\n         { id: \"6\", name: \"header.tsx\" },\n         { id: \"7\", name: \"ui\", children: [{ id: \"8\", name: \"button.tsx\" }] },\n         { id: \"9\", name: \"footer.tsx\" }\n       ] },\n       { id: \"10\", name: \"lib\", children: [{ id: \"11\", name: \"utils.ts\" }] }\n     ] }\n   ] %>\n<% gem = [\n     { id: \"g1\", name: \"lib\", children: [\n       { id: \"g2\", name: \"version.rb\" },\n       { id: \"g3\", name: \"tasks\", children: [{ id: \"g4\", name: \"release10.rake\" }, { id: \"g5\", name: \"release2.rake\" }] },\n       { id: \"g6\", name: \"secrets.yml\", selectable: false }\n     ] },\n     { id: \"g7\", name: \"README.md\" },\n     { id: \"g8\", name: \"vendor\", type: \"folder\", selectable: false }\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-6 sm:flex-row\">\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: project, initial_selected_id: \"7\",\n                          initial_expanded_items: %w[1 2 3 4 5 6 7 8 9 10 11]) %>\n  </div>\n  <div class=\"relative flex h-[300px] w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-background p-2 md:shadow-xl\">\n    <%= magicui_file_tree(elements: gem, initial_selected_id: \"g4\", indicator: false) do |tree| %>\n      <% tree.with_collapse_button { poetry_icon(name: :\"chevrons-down-up\", class: \"size-4\") } %>\n    <% end %>\n  </div>\n</div>",
     "component": {
       "helper": "magicui_file_tree",
       "options": [
@@ -93,11 +94,29 @@
         }
       ],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "collapse_button",
+          "many": false,
+          "description": "The original's CollapseButton: a ghost button in the tree's bottom corner that closes every open folder, or, when none is open, opens every folder that can open. The block is its visible label (an icon by default); expand_all: true renders every folder open.",
+          "setter_args": {
+            "collapse_button": 0
+          },
+          "setter_kwargs": {
+            "collapse_button": [
+              "expand_all"
+            ]
+          },
+          "yieldless": [
+            "collapse_button"
+          ]
+        }
+      ],
       "agent_rules": [
         "elements: is a list of hashes: id:, name:, type: (\"file\" or \"folder\", else a folder is what has children:), selectable: (false disables the row) and children:.",
         "initial_selected_id: selects a row and opens its folders; initial_expanded_items: opens folders by id.",
-        "Selection is client state: listen for community--magicui-file-tree:select (detail.value is the id)."
+        "Selection is client state: listen for community--magicui-file-tree:select (detail.value is the id).",
+        "with_collapse_button { label } adds the toggle that closes every open folder, or opens them all when none is open; with_collapse_button(expand_all: true) renders every folder open."
       ]
     }
   },
@@ -123,5 +142,5 @@
       "target": "app/javascript/controllers/community/magicui_file_tree_controller.js"
     }
   ],
-  "docs": "Pass elements: as a list of hashes with id:, name:, children: and, optionally, type: (\"file\" or \"folder\") and selectable: false. initial_selected_id: selects a row and opens the folders above it; initial_expanded_items: opens folders by id. Folders sort first, then names in natural order (sort: :none keeps yours). Includes a Stimulus controller at app/javascript/controllers/community/magicui_file_tree_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--magicui-file-tree:select with the row's id as detail.value. Each folder is a Poetry Collapsible, so opening and closing need no code of your own."
+  "docs": "Pass elements: as a list of hashes with id:, name:, children: and, optionally, type: (\"file\" or \"folder\") and selectable: false. initial_selected_id: selects a row and opens the folders above it; initial_expanded_items: opens folders by id. Folders sort first, then names in natural order (sort: :none keeps yours). Includes a Stimulus controller at app/javascript/controllers/community/magicui_file_tree_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--magicui-file-tree:select with the row's id as detail.value. Each folder is a Poetry Collapsible, so opening and closing need no code of your own. ArrowDown and ArrowUp move between the folder rows of one level (round from the last to the first), Home and End to its ends, as the original's accordion does. with_collapse_button { label } adds the original's CollapseButton in the bottom corner: it closes every open folder, or opens every folder that can when none is open; expand_all: true renders them all open."
 }

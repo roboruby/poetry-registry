@@ -13,4 +13,28 @@
           { lat: 52.52, lng: 13.40, size: 0.5 }
         ]) %>
   </div>
+  <div class="relative w-full min-w-0 overflow-hidden rounded-lg border bg-background">
+    <%= magicui_dotted_map(label: "Seoul and New York", markers: [
+          { lat: 37.5665, lng: 126.978, size: 2.8, country: "kr", city: "Seoul" },
+          { lat: 40.7128, lng: -74.006, size: 2.8, country: "us", city: "NYC" }
+        ]) do |map| %>
+      <% map.with_marker_overlay do |marker| %>
+        <% r = marker[:r]
+           image_r = r * 0.75
+           font_size = r * 0.9
+           pill_h = r * 1.5
+           pill_w = (marker[:city].length * font_size * 0.62) + (r * 1.4)
+           pill_x = marker[:x] + r + (r * 0.6)
+           clip = "magicui-dotted-map-demo-flag-#{marker[:index]}" %>
+        <%= content_tag(:g, class: "pointer-events-none") do %>
+          <%= content_tag("clipPath", tag.circle(cx: marker[:x], cy: marker[:y], r: image_r), id: clip) %>
+          <%= content_tag(:image, "", href: "https://flagcdn.com/w80/#{marker[:country]}.webp", x: marker[:x] - image_r, y: marker[:y] - image_r,
+                width: image_r * 2, height: image_r * 2, preserveAspectRatio: "xMidYMid slice", "clip-path": "url(##{clip})") %>
+          <%= tag.rect(x: pill_x, y: marker[:y] - (pill_h / 2), width: pill_w, height: pill_h, rx: pill_h / 2, class: "fill-foreground/55") %>
+          <%= content_tag(:text, marker[:city], x: pill_x + (r * 0.7), y: marker[:y] + (font_size * 0.35), "font-size": font_size, class: "fill-background") %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <div class="pointer-events-none absolute inset-0 bg-radial from-transparent to-background to-200%"></div>
+  </div>
 </div>

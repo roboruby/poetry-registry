@@ -1,13 +1,13 @@
 <%= element_tag(:div, **root_attributes) do %>
-  <% if streaming %>
-    <%= element_tag(:div, role: "status", "aria-label": label(:rendering, "Rendering diagram"), **element_attributes(:skeleton)) do %>
-      <span class="<%= css(:skeleton_box) %>"></span>
-      <span class="<%= css(:skeleton_line) %>"></span>
-      <span class="<%= css(:skeleton_box) %>"></span>
-      <span class="<%= css(:skeleton_line) %>"></span>
-      <span class="<%= css(:skeleton_box) %>"></span>
-    <% end %>
-  <% else %>
+  <%= element_tag(:div, role: "status", "aria-label": label(:rendering, "Rendering diagram"), **element_attributes(:skeleton)) do %>
+    <span class="<%= css(:skeleton_box) %>"></span>
+    <span class="<%= css(:skeleton_line) %>"></span>
+    <span class="<%= css(:skeleton_box) %>"></span>
+    <span class="<%= css(:skeleton_line) %>"></span>
+    <span class="<%= css(:skeleton_box) %>"></span>
+  <% end %>
+  <% unless streaming %>
+    <% if preload_library? %><%= tag.link(rel: "modulepreload", href: library) %><% end %>
     <%= element_tag(:div, **element_attributes(:fallback)) do %>
       <pre class="<%= css(:code) %>"><%= source %></pre>
       <%= element_tag(:p, label(:failed, "diagram could not be rendered"), hidden: true, **element_attributes(:message)) %>

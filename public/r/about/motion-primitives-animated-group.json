@@ -7,7 +7,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "75422dbeef94",
+    "version": "304110658c48",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -24,9 +24,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-animated-group.webp",
       "width": 1344,
-      "height": 1460
+      "height": 1736
     },
-    "demo": "<div class=\"w-full min-w-0 space-y-8\">\n  <% { slide: \"Slide\", bounce: \"Bounce\", \"blur-slide\": \"Blur slide\", zoom: \"Zoom\" }.each do |preset, label| %>\n    <div class=\"space-y-3\">\n      <p class=\"text-sm font-medium text-muted-foreground\"><%= label %></p>\n      <%= motion_primitives_animated_group(preset: preset, class: \"grid grid-cols-3 gap-3\") do |group| %>\n        <% %w[Design Build Ship].each_with_index do |title, i| %>\n          <% group.with_item do %>\n            <div class=\"rounded-lg border bg-card p-4 text-card-foreground\">\n              <p class=\"text-sm font-semibold\"><%= title %></p>\n              <p class=\"mt-1 text-xs text-muted-foreground\">Step <%= i + 1 %></p>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  <% end %>\n  <%= motion_primitives_animated_group(preset: :fade, as: :ul, item_as: :li, class: \"w-full space-y-2\") do |group| %>\n    <% [\"Install the gem\", \"Add the group\", \"Pick a preset\"].each do |text| %>\n      <% group.with_item { tag.span(text, class: \"block rounded-md border px-3 py-2 text-sm\") } %>\n    <% end %>\n  <% end %>\n</div>",
+    "demo": "<div class=\"w-full min-w-0 space-y-8\">\n  <% { slide: \"Slide\", bounce: \"Bounce\", \"blur-slide\": \"Blur slide\", zoom: \"Zoom\" }.each do |preset, label| %>\n    <div class=\"space-y-3\">\n      <p class=\"text-sm font-medium text-muted-foreground\"><%= label %></p>\n      <%= motion_primitives_animated_group(preset: preset, class: \"grid grid-cols-3 gap-3\") do |group| %>\n        <% %w[Design Build Ship].each_with_index do |title, i| %>\n          <% group.with_item do %>\n            <div class=\"rounded-lg border bg-card p-4 text-card-foreground\">\n              <p class=\"text-sm font-semibold\"><%= title %></p>\n              <p class=\"mt-1 text-xs text-muted-foreground\">Step <%= i + 1 %></p>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  <% end %>\n  <%# The original's second custom variants demo: each item drops 60px,\n      unblurs and tips forward from 90 degrees on a spring, 0.05 s apart. %>\n  <div class=\"space-y-3\">\n    <p class=\"text-sm font-medium text-muted-foreground\">Custom variants</p>\n    <%= motion_primitives_animated_group(class: \"grid grid-cols-3 gap-3 [perspective:600px]\", variants: {\n          container: { visible: { transition: { stagger_children: 0.05 } } },\n          item: {\n            hidden: { opacity: 0, filter: \"blur(12px)\", y: -60, rotate_x: 90 },\n            visible: { opacity: 1, filter: \"blur(0px)\", y: 0, rotate_x: 0, transition: { type: \"spring\", bounce: 0.3, duration: 1 } }\n          }\n        }) do |group| %>\n      <% %w[Design Build Ship].each_with_index do |title, i| %>\n        <% group.with_item do %>\n          <div class=\"rounded-lg border bg-card p-4 text-card-foreground\">\n            <p class=\"text-sm font-semibold\"><%= title %></p>\n            <p class=\"mt-1 text-xs text-muted-foreground\">Step <%= i + 1 %></p>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <%= motion_primitives_animated_group(preset: :fade, as: :ul, item_as: :li, class: \"w-full space-y-2\") do |group| %>\n    <% [\"Install the gem\", \"Add the group\", \"Pick a preset\"].each do |text| %>\n      <% group.with_item { tag.span(text, class: \"block rounded-md border px-3 py-2 text-sm\") } %>\n    <% end %>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_animated_group",
       "options": [
@@ -68,6 +68,11 @@
           "type": "float",
           "default": 0.1,
           "description": "Seconds between one item's start and the next."
+        },
+        {
+          "name": "variants",
+          "type": null,
+          "description": "The original's variants, { item: { hidden:, visible: }, container: { hidden:, visible: } }, in the original's keys (opacity, x, y, scale, rotateX, filter; a transition: in visible). Each item runs from hidden to visible; container's visible transition: staggerChildren and delayChildren order them. Without item the preset plays; without container the group fades in a step apart."
         }
       ],
       "styles": [],
@@ -89,7 +94,8 @@
       ],
       "agent_rules": [
         "Each with_item block is one animated child; a group of cards, list rows or logos is the use. The group is the finished state, so it reads right without JavaScript.",
-        "preset: picks the effect (fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate, swing); step: is the seconds between items. Use as: :ul with item_as: :li for a list."
+        "preset: picks the effect (fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate, swing); step: is the seconds between items. Use as: :ul with item_as: :li for a list.",
+        "variants: takes the original's { item: { hidden:, visible: }, container: { hidden:, visible: } }: visible's transition: times each item, and container's visible transition: staggerChildren and delayChildren order them."
       ]
     }
   },
@@ -115,5 +121,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_animated_group_controller.js"
     }
   ],
-  "docs": "Wrap each child in with_item and pick a preset:. The items are rendered in place, and a controller (app/javascript/controllers/community/motion_primitives_animated_group_controller.js, added to config/controllers_manifest.json by poetry:add) staggers them in when the group connects. Reduced motion leaves the items where they are."
+  "docs": "Wrap each child in with_item and pick a preset:. The items are rendered in place, and a controller (app/javascript/controllers/community/motion_primitives_animated_group_controller.js, added to config/controllers_manifest.json by poetry:add) staggers them in when the group connects. variants: takes the original's variants instead, { item: { hidden: { opacity: 0, y: 40, filter: \"blur(4px)\" }, visible: { opacity: 1, y: 0, filter: \"blur(0px)\", transition: { type: \"spring\", bounce: 0.3, duration: 1.2 } } }, container: { visible: { transition: { staggerChildren: 0.05 } } } }: each item runs from hidden to visible on visible's transition (a spring, a duration and ease, one per property), the group runs its own container variants, and staggerChildren and delayChildren order the items. Reduced motion leaves the items where they are."
 }

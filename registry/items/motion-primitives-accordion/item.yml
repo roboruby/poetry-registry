@@ -11,12 +11,23 @@ docs: >-
   open on load. effect: :fade (the default) grows the height and fades the
   content in; effect: :scale also scales it up from 70%. It composes Poetry's
   accordion, so keyboard roving, the measured height and the region labels are
-  Poetry's, and the dividers, type and padding follow the theme. Reduced
-  motion keeps the states and drops the fade and scale.
+  Poetry's, and the dividers, type and padding follow the theme. variants: {
+  expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } }
+  and transition: { type: "spring", stiffness: 120, damping: 20 } take the
+  original's motion values in place of effect: (the collapsed look in
+  opacity, scale, x, y, rotate and filter; a tween's duration and ease, or a
+  spring by stiffness, damping and mass or bounce and duration, run as a
+  linear() easing over its settling time), and time the height too. title:
+  takes markup for the original's rich triggers, title: tag.div { icon +
+  text }, and indicator: false drops the chevron so the host's own can turn
+  with group-aria-expanded/accordion-trigger:rotate-90. Reduced motion keeps
+  the states and drops the fade and scale.
 css: |
   /* Adapted from Motion-Primitives' accordion (MIT), https://github.com/ibelick/motion-primitives.
      The panel's height keyframe is Poetry's; the content fades (and scales) beside it only while
-     Poetry's controller marks the panel data-transitioning, so a re-shown panel never replays it. */
+     Poetry's controller marks the panel data-transitioning, so a re-shown panel never replays it.
+     transition: sets the duration, easing and delay of both; variants: sets the collapsed look the
+     content leaves for and comes back from. */
   @keyframes community-motion-primitives-accordion-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -33,15 +44,34 @@ css: |
     from { opacity: 1; scale: 1; }
     to { opacity: 0; scale: 0.7; }
   }
+  @keyframes community-motion-primitives-accordion-variants-in {
+    from {
+      opacity: var(--motion-primitives-accordion-opacity);
+      scale: var(--motion-primitives-accordion-scale);
+      translate: var(--motion-primitives-accordion-translate);
+      rotate: var(--motion-primitives-accordion-rotate);
+      filter: var(--motion-primitives-accordion-filter);
+    }
+  }
+  @keyframes community-motion-primitives-accordion-variants-out {
+    to {
+      opacity: var(--motion-primitives-accordion-opacity);
+      scale: var(--motion-primitives-accordion-scale);
+      translate: var(--motion-primitives-accordion-translate);
+      rotate: var(--motion-primitives-accordion-rotate);
+      filter: var(--motion-primitives-accordion-filter);
+    }
+  }
   [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"] {
-    animation-duration: 0.2s;
-    animation-timing-function: ease-in-out;
+    animation-duration: var(--motion-primitives-accordion-duration, 0.2s);
+    animation-timing-function: var(--motion-primitives-accordion-easing, ease-in-out);
+    animation-delay: var(--motion-primitives-accordion-delay, 0s);
   }
   [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
-    animation: community-motion-primitives-accordion-fade-in 0.2s ease-in-out both;
+    animation: community-motion-primitives-accordion-fade-in var(--motion-primitives-accordion-duration, 0.2s) var(--motion-primitives-accordion-easing, ease-in-out) var(--motion-primitives-accordion-delay, 0s) both;
   }
   [data-slot="motion-primitives-accordion"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
-    animation: community-motion-primitives-accordion-fade-out 0.2s ease-in-out both;
+    animation: community-motion-primitives-accordion-fade-out var(--motion-primitives-accordion-duration, 0.2s) var(--motion-primitives-accordion-easing, ease-in-out) var(--motion-primitives-accordion-delay, 0s) both;
   }
   [data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
     animation-name: community-motion-primitives-accordion-scale-in;
@@ -49,8 +79,17 @@ css: |
   [data-slot="motion-primitives-accordion"][data-effect="scale"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
     animation-name: community-motion-primitives-accordion-scale-out;
   }
+  [data-slot="motion-primitives-accordion"][data-effect="variants"] [data-slot="accordion-content"][data-transitioning][data-open] > * {
+    animation-name: community-motion-primitives-accordion-variants-in;
+  }
+  [data-slot="motion-primitives-accordion"][data-effect="variants"] [data-slot="accordion-content"][data-transitioning][data-closed] > * {
+    animation-name: community-motion-primitives-accordion-variants-out;
+  }
   [data-slot="motion-primitives-accordion"] [data-slot="accordion-trigger-icon"] {
     rotate: 180deg;
+  }
+  [data-slot="motion-primitives-accordion"][data-indicator="false"] [data-slot="accordion-trigger-icon"] {
+    display: none;
   }
   [data-slot="motion-primitives-accordion"] [aria-expanded="true"] > [data-slot="accordion-trigger-icon"] {
     rotate: 0deg;

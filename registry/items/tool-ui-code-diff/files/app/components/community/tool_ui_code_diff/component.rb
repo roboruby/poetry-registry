@@ -5,7 +5,8 @@ module Community
     # A code change in a bordered card: the language and file name with
     # the added and removed line counts and a copy button in the header,
     # then the diff, unified or side by side, with line numbers and the
-    # unchanged stretches between hunks folded into "N unmodified lines".
+    # unchanged stretches between hunks folded into "N unmodified lines",
+    # which unfold from two files (a patch does not hold their lines).
     # Where a removed line and an added one pair up, the words that differ
     # are marked in both.
     # It takes two files (old_code:, new_code:) or a unified patch
@@ -31,6 +32,9 @@ module Community
       }.freeze
       LINE_NUMBERS = %i[visible hidden].freeze
       DIFF_STYLES = %i[unified split].freeze
+      # A fold longer than this unfolds a hundred lines a press from either
+      # end, or all at once, as the original's does.
+      EXPANSION_LINES = 100
 
       AGENT_RULES = [
         "Pass either patch: (a unified diff) or old_code:/new_code:, never both.",
@@ -44,13 +48,18 @@ module Community
             value :text, from: :copyable_code
             value :message, from: :copied_message
           end
-          controller :"community--tool-ui-code-diff", if: :collapsible? do
+          controller :"community--tool-ui-code-diff", if: :interactive? do
             register
             value :expanded
           end
         end
         on :copy_button do
           controller(:clipboard_text) { action :copy, on: :click }
+        end
+        on :expand do
+          controller :"community--tool-ui-code-diff" do
+            action :expand, on: :click
+          end
         end
         on :toggle do
           controller :"community--tool-ui-code-diff" do
@@ -80,6 +89,10 @@ module Community
       part "tool-ui-code-diff-line", "One row of the diff (change: a split row with a side added or removed)",
            states: { "data-type" => { condition: "always", values: %w[context add del change gap] } }
       part "tool-ui-code-diff-word", "A stretch of a changed line that differs from the line it pairs with"
+      part "tool-ui-code-diff-gap-count", "A fold's \"N unmodified lines\""
+      part "tool-ui-code-diff-expand", "A button that unfolds a fold of two files: its first hundred lines (start), " \
+                                       "its last (end) or all of it",
+           states: { "data-expand" => { condition: "always", values: %w[start end all] } }
       part "tool-ui-code-diff-toggle", "Show full diff / Collapse"
 
       def root_attributes
@@ -105,6 +118,28 @@ module Community
       def collapsible? = max_collapsed_lines.to_i.positive? && diff.line_count > max_collapsed_lines
 
       def collapsed? = collapsible? && !expanded
+
+      def interactive? = collapsible? || diff.rows.any? { expandable?(_1) }
+
+      def expandable?(row) = row[:lines].present?
+
+      def chunked?(row) = row[:count] > EXPANSION_LINES
+
+      # A fold's buttons as the original lays them out: a short fold has
+      # one that unfolds it all, drawn toward the code it grows from; a
+      # long one has a button for each end it touches a change at, and
+      # Expand all after its count.
+      def gap_buttons(row)
+        start = [ "start", :"chevron-down", t("community.tool_ui_code_diff.expand_down", default: "Expand down") ]
+        finish = [ "end", :"chevron-up", t("community.tool_ui_code_diff.expand_up", default: "Expand up") ]
+        return [ (start unless row[:first]), (finish unless row[:last]) ].compact if chunked?(row)
+        return [ finish ] if row[:first]
+        return [ start ] if row[:last]
+
+        [ [ "all", :"chevrons-up-down", expand_all_text ] ]
+      end
+
+      def expand_all_text = t("community.tool_ui_code_diff.expand_all", default: "Expand all")
 
       def numbers? = line_numbers == :visible
 

@@ -9,10 +9,14 @@ module Community
     # input shows the picked label and reverts to it on blur; in multiple
     # mode each pick toggles, the list stays open and a line under the field
     # names the selection. With name: the selection is submitted through
-    # hidden fields (name[] when multiple). The label, description and error
-    # are Poetry's field in React Aria's form look (react-aria-css-form); the
+    # hidden fields (name[] when multiple). Options may be grouped into
+    # sections under headers; allows_custom_value: keeps typed text that
+    # matches no option as the value; src: loads the options from the host
+    # as the visitor types. The popup opens in the browser's top layer, so
+    # no ancestor's overflow clips it. The label, description and error are
+    # Poetry's field in React Aria's form look (react-aria-css-form); the
     # popup wears react-aria-css-popover and the options react-aria-css-listbox's
-    # dropdown items.
+    # dropdown items and section headers.
     #
     # Adapted from React Aria's css-combobox (Apache-2.0, Copyright Adobe),
     # https://github.com/adobe/react-spectrum. The React version is
@@ -28,7 +32,9 @@ module Community
       SELECTION_MODES = %i[single multiple].freeze
 
       AGENT_RULES = [
-        "items: is an array of { value:, label:, disabled: } hashes.",
+        "items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups options under a header.",
+        "allows_custom_value: true (single mode) keeps typed text that matches no option; the text is the value.",
+        "src: is a URL answering JSON [{ value:, label:, disabled: }] for ?q=<typed text>; the options then come from the host.",
         "Always pass label: (the visible field label) so the input has an accessible name.",
         "selection_mode: :multiple toggles picks and shows the selection under the field; selected: lists the selected values.",
         "Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form."
@@ -39,6 +45,9 @@ module Community
           controller :"community--react-aria-css-combobox" do
             register
             value :multiple
+            value :custom, from: :custom_value?
+            value :src
+            value :query_param
           end
           behavior :popper, side: "bottom", align: "start", side_offset: 0
         end
@@ -80,7 +89,7 @@ module Community
 
       option :label, :string, doc: "The visible field label, the input's accessible name."
       option :items, ActiveModel::Type::Value.new, default: [].freeze,
-                     doc: "The options: { value:, label:, disabled: } hashes."
+                     doc: "The options: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
       option :selection_mode, :symbol, default: :single, doc: "single or multiple."
       option :selected, :list, default: -> { [] }, doc: "The selected values."
       option :placeholder, :string, doc: "The input's placeholder."
@@ -91,6 +100,10 @@ module Community
       option :disabled, :boolean, default: false, doc: "Disables the input and the button."
       option :value_placeholder, :string, default: "No items selected",
                                  doc: "Multiple only: what the selection line says while nothing is selected."
+      option :allows_custom_value, :boolean, default: false,
+                                   doc: "Single only: typed text that matches no option is kept as the value (selected: may hold it)."
+      option :src, :string, doc: "A URL answering JSON options for the typed text; the list then comes from the host, not items:."
+      option :query_param, :string, default: "q", doc: "The parameter src: receives the typed text in."
 
       validates :selection_mode, inclusion: { in: SELECTION_MODES }
 
@@ -102,7 +115,10 @@ module Community
            states: { "data-placeholder" => "nothing is selected" }
       part "react-aria-css-combobox-popover", "The popup (data-slot popover-content, so react-aria-css-popover styles it)",
            states: { "data-open" => "the popup is open", "data-closed" => "the popup is closed or closing" }
-      part "react-aria-css-combobox-list", "The role=listbox"
+      part "react-aria-css-combobox-list", "The role=listbox; aria-busy while src: options load"
+      part "react-aria-css-combobox-section", "A role=group of options under a header"
+      part "react-aria-css-combobox-header", "A section's header"
+      part "react-aria-css-combobox-template", "src: only - the option the controller copies for each loaded option"
       part "react-aria-css-combobox-item", "One role=option",
            states: { "data-selected" => "the option is selected", "data-focused" => "the option holds the highlight",
                      "data-disabled" => "the option cannot be picked", "data-value" => "always - the option's value" }
@@ -120,6 +136,14 @@ module Community
 
       def entries = Array(items).map { |entry| entry.to_h.symbolize_keys }
 
+      def section?(entry) = entry.key?(:section)
+
+      def section_items(entry) = Array(entry[:items]).map { |item| item.to_h.symbolize_keys }
+
+      def flat_items = entries.flat_map { |entry| section?(entry) ? section_items(entry) : [ entry ] }
+
+      def custom_value? = allows_custom_value && !multiple
+
       def selected_values
         @selected_values ||= begin
           values = Array(selected).map(&:to_s)
@@ -129,9 +153,15 @@ module Community
 
       def selected?(item) = selected_values.include?(item[:value].to_s)
 
-      def selected_labels = entries.select { selected?(_1) }.map { _1[:label] }
+      def selected_labels = flat_items.select { selected?(_1) }.map { _1[:label] }
 
-      def input_value = multiple ? nil : selected_labels.first
+      # A custom value shows as typed; a picked option shows its label.
+      def input_value
+        return if multiple
+        return selected_labels.first if selected_labels.any? || !custom_value?
+
+        selected_values.first
+      end
 
       def input_attributes(field)
         attrs = { "type" => "text", "role" => "combobox", "autocomplete" => "off", "spellcheck" => "false",
@@ -151,9 +181,10 @@ module Community
       # (aria-labelledby on both): "Show suggestions Favorite animal".
       def button_label = [ "Show suggestions", label.presence ].compact.join(" ")
 
+      # popover="manual": the controller shows it in the top layer while open.
       def popover_attributes
         attrs = { "data-slot" => "popover-content", "class" => class_names(Poetry::Ui::Popover::Style.css(:content), css(:popover), "react-aria-css-popover"),
-                  "data-side" => "bottom", "data-align" => "start" }
+                  "data-side" => "bottom", "data-align" => "start", "popover" => "manual" }
         if open
           attrs["data-open"] = ""
         else
@@ -189,13 +220,35 @@ module Community
         element_tag(:div, safe_join([ check, text ]), **item_attributes(item, index))
       end
 
+      # The options in order, sections as a group under their header; ids
+      # number the options across sections.
+      def list_entries
+        index = -1
+        parts = entries.each_with_index.map do |entry, position|
+          next item_tag(entry, index += 1) unless section?(entry)
+
+          header_id = "#{list_id}-section-#{position}"
+          header = tag.header(entry[:section], id: header_id, data: { slot: "react-aria-css-combobox-header" },
+                                               class: Community::ReactAriaCssListbox::Style.css(:dropdown_header))
+          options = section_items(entry).map { |item| item_tag(item, index += 1) }
+          tag.section(safe_join([ header, *options ]), role: "group", "aria-labelledby": header_id,
+                                                       data: { slot: "react-aria-css-combobox-section" },
+                                                       class: Community::ReactAriaCssListbox::Style.css(:section))
+        end
+        safe_join(parts)
+      end
+
+      # The option the controller copies for each option src: loads.
+      def option_template = tag.template(item_tag({ value: "", label: "" }, "template"), data: { slot: "react-aria-css-combobox-template" })
+
       def value_text = selected_labels.any? ? selected_labels.to_sentence : value_placeholder
 
       def field_name = multiple ? "#{name}[]" : name
 
-      private :base_id, :input_id, :list_id, :entries, :selected_values, :selected?, :selected_labels, :input_value,
+      private :base_id, :input_id, :list_id, :entries, :section?, :section_items, :flat_items, :custom_value?,
+              :selected_values, :selected?, :selected_labels, :input_value,
               :input_attributes, :button_label, :button_attributes, :popover_attributes, :list_attributes, :item_attributes,
-              :item_tag, :value_text, :field_name
+              :item_tag, :list_entries, :option_template, :value_text, :field_name
     end
   end
 end

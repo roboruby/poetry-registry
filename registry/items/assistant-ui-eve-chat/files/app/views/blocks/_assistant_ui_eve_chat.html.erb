@@ -22,20 +22,35 @@
   with Resume, posting to resume_url) or "in-progress" when another tab or
   session is still writing it (a grey box with Refresh, a GET of
   refresh_url); the host decides which, from its own record of the run. The
-  sample states :interrupted and :elsewhere show the two. Audio and video
+  sample states :interrupted and :elsewhere show the two; while the last
+  turn is "stale" and the composer is empty, the composer's Send gives way
+  to Resume. The state :loading is a session still fetching its history:
+  the skeleton in place of the transcript. With earlier turns than those
+  shown (has_earlier:), the transcript opens on Load earlier messages, a
+  Turbo Stream GET of earlier_url. Audio and video
   files on another host are not fetched until play is pressed (the media
   player's rule; pass it media_origins: to load them at once).
+
+  The original's component overrides are locals, nil for its defaults:
+  composer_extra: (HTML beside the attach button), task_group: (a lambda
+  given each run of tool calls that carry a nested conversation, messages:,
+  which else draw as any tool call; the task card port's parts: group
+  draws them as one) and data_parts: ({ name => lambda } drawing a data
+  part {type: "data", name:, data:} by its name; one with none draws
+  nothing).
 %>
 <%
   state = local_assigns.fetch(:state, :running).to_sym
   chat_id = local_assigns.fetch(:chat_id, "eve-chat")
   running = state == :running
+  loading = state == :loading
 
   # The URLs the host passes: every action is a form.
   send_url = "/eve/messages"                    # POST message[text], message[files][], quote[...]
   cancel_url = "/eve/run/cancel"                # POST, stops the run
   resume_url = "/eve/run/resume"                # POST message_id, resumes an interrupted run
   refresh_url = "/eve"                          # GET, reads the session again (a run another tab holds)
+  earlier_url = "/eve/messages/earlier"         # GET as a Turbo Stream, before: the first turn shown
   regenerate_url = "/eve/messages/regenerate"   # POST message_id
   edit_url = "/eve/messages/edit"               # POST message_id, message[text]
   branch_url = "/eve/messages/branch"           # POST message_id, direction (previous | next)
@@ -51,9 +66,18 @@
   # finished (:interrupted) or still being written elsewhere (:elsewhere).
   held_reply = { interrupted: "stale", elsewhere: "in-progress" }[state]
 
+  # The session has turns before the first one shown (the sample's does
+  # when complete).
+  has_earlier = local_assigns.fetch(:has_earlier, state == :complete)
+
+  # The original's component overrides; nil keeps its default.
+  composer_extra = local_assigns[:composer_extra]
+  task_group = local_assigns[:task_group]
+  data_parts = local_assigns.fetch(:data_parts, nil).to_h.transform_keys(&:to_s)
+
   # The session, in the convention's shape. A host reading a JSON column
   # gets string keys, as this first message has.
-  messages = state == :empty ? [] : [
+  messages = %i[empty loading].include?(state) ? [] : [
     JSON.parse(<<~JSON),
       { "id": "u1", "role": "user", "status": "complete",
         "attachments": [{ "id": "a1", "type": "image", "name": "view-from-the-rental.jpg",
@@ -64,6 +88,12 @@
     { id: "m1", role: "assistant", status: "complete", parts: [
       { id: "m1r", type: "reasoning", status: "complete", duration: 6,
         text: "The photo shows terracotta roofs falling to the river with a castle wall on the left, which reads as Alfama from the Graça side.\n\nThey arrive late Friday, so Saturday should start slow and stay on foot near the viewpoint." },
+      # A sub-agent's call: it carries its own conversation.
+      { id: "m1t0", type: "tool-call", tool_name: "task", status: "complete",
+        args: { description: "Check which viewpoints are quiet at sunrise" },
+        messages: [{ id: "m1t0m1", role: "assistant",
+                     parts: [{ type: "text", text: "Senhora do Monte is empty before eight; Santa Luzia fills with tour groups by nine." }] }],
+        result: "Senhora do Monte at sunrise, Santa Luzia before nine." },
       { id: "m1t1", type: "tool-call", tool_name: "search_places", status: "complete",
         args: { query: "miradouros near Alfama", limit: 3 },
         result: { places: ["Miradouro da Senhora do Monte", "Miradouro da Graça", "Miradouro de Santa Luzia"] } },
@@ -74,6 +104,8 @@
         args: { title: "Lisbon weekend", days: 2 }, result: { saved: true },
         approval: { id: "ap_m1t3", prompt: "Save this itinerary to your trips?", approved: true, option_id: "once",
                     options: [{ id: "once", kind: "allow-once" }, { id: "deny", kind: "reject-once" }] } },
+      # A data part: drawn by its renderer in data_parts:, else nothing.
+      { id: "m1d", type: "data", name: "forecast", data: { saturday: "Sunny, 24°C", sunday: "Cloud, 21°C, showers after 4pm" } },
       { id: "m1x", type: "text", status: "complete",
         text: "That view is from the **Miradouro da Senhora do Monte**, the highest viewpoint in Graça.\n\n**Saturday**\n- Sunrise at the viewpoint, then ride tram `28` down through Alfama\n- Lunch at a tasca near the cathedral\n- Evening at Time Out Market\n\n**Sunday**\n- Belém in the morning, before the showers\n- MAAT and the river walk if the rain holds off" },
       { id: "m1f", type: "file", name: "lisbon-weekend.txt", content_type: "text/plain", status: "complete",
@@ -359,24 +391,38 @@
 
   # The assistant parts in groupPartByType's order: consecutive reasoning
   # parts as one disclosure, consecutive tool calls as one group; the
-  # ask-question tool stands alone.
+  # ask-question tool stands alone. With task_group:, consecutive tool
+  # calls that carry a nested conversation (messages:) group apart, as
+  # tasks; data parts stand alone.
   group_key = lambda do |part, index|
     case part[:type]
     when "reasoning" then "reasoning"
-    when "tool-call" then part[:tool_name] == "ask_question" ? "ask-#{part[:id]}" : "tool"
+    when "tool-call"
+      if part[:tool_name] == "ask_question" then "ask-#{part[:id]}"
+      elsif task_group && part[:messages].present? then "task"
+      else "tool"
+      end
     else "part-#{index}"
     end
   end
   render_parts = lambda do |message|
     message_running = message[:status] == "running"
     parts = message[:parts].each_with_index.map { |part, index| [part, index] }
-    groups = parts.chunk_while { |(a, i), (b, j)| group_key.(a, i) == group_key.(b, j) && %w[reasoning tool].include?(group_key.(a, i)) }
+    groups = parts.chunk_while { |(a, i), (b, j)| group_key.(a, i) == group_key.(b, j) && %w[reasoning tool task].include?(group_key.(a, i)) }
     safe_join(groups.map do |group|
       first = group.first.first
       chunk = group.map(&:first)
       case first[:type]
       when "reasoning" then render_reasoning.(chunk, message_running && chunk.any? { _1[:status] == "running" })
-      when "tool-call" then first[:tool_name] == "ask_question" ? render_ask.(first) : render_tool_group.(chunk)
+      when "tool-call"
+        case group_key.(first, group.first.last)
+        when "task" then task_group.(chunk)
+        when "tool" then render_tool_group.(chunk)
+        else render_ask.(first)
+        end
+      when "data"
+        renderer = data_parts[first[:name].to_s]
+        tag.div(renderer.(first), **part_attrs.(first, "assistant-ui-eve-chat-data")) if renderer
       when "text" then tag.div(markdown.(first[:text]), **part_attrs.(first, "assistant-ui-eve-chat-text"))
       when "image" then tag.div(assistant_ui_image(part: first.except(:id)), **part_attrs.(first, "assistant-ui-eve-chat-image", "py-1"))
       when "file" then tag.div(render_file.(first), **part_attrs.(first, "assistant-ui-eve-chat-file", "py-1"))
@@ -412,6 +458,10 @@
                   attachments: Array(message[:attachments]).map { sample_id.(_1.to_h.with_indifferent_access) })
   end
   last_id = messages.last&.dig(:id)
+
+  # The original's canResume: the last turn's run stopped before it
+  # finished, so the empty composer offers Resume for it.
+  resumable_id = (last_id if messages.last && messages.last[:run_state].to_s == "stale")
 %>
 <%= tag.div(id: chat_id, class: "flex h-[640px] w-full min-w-0 flex-col overflow-hidden bg-background @container",
             data: { slot: "assistant-ui-eve-chat", state: state, controller: "community--assistant-ui-eve-chat" }) do %>
@@ -428,7 +478,14 @@
                             class: "max-h-48 min-h-10 resize-none rounded-none border-0 bg-transparent px-2.5 py-1 text-base leading-6 caret-primary shadow-none placeholder:text-muted-foreground/60 focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent") %>
         <div class="relative flex items-center justify-between">
           <%= file_field_tag "message[files][]", multiple: true, id: "#{chat_id}-files", class: "sr-only", tabindex: -1, "aria-hidden": "true" %>
-          <%= assistant_ui_attachment(piece: :add, input_id: "#{chat_id}-files") %>
+          <% if composer_extra %>
+            <div class="flex items-center gap-1.5" data-slot="assistant-ui-eve-chat-composer-start">
+              <%= assistant_ui_attachment(piece: :add, input_id: "#{chat_id}-files") %>
+              <%= composer_extra %>
+            </div>
+          <% else %>
+            <%= assistant_ui_attachment(piece: :add, input_id: "#{chat_id}-files") %>
+          <% end %>
           <div class="flex items-center gap-1.5">
             <% if running %>
               <%= poetry_button(type: :submit, variant: :default, size: :icon, label: "Stop generating",
@@ -436,9 +493,20 @@
                 <%= icon.(:square, "size-3.5 fill-current") %>
               <% end %>
             <% else %>
-              <%= assistant_ui_tooltip_icon_button(tooltip: "Send message", side: :bottom, type: :submit, variant: :default,
-                                                   class: "size-7 rounded-full p-0") do %>
-                <%= icon.(:"arrow-up", "size-4") %>
+              <%= tag.span(class: "contents", data: { slot: "assistant-ui-eve-chat-send", resumable: ("" if resumable_id) }) do %>
+                <%= assistant_ui_tooltip_icon_button(tooltip: "Send message", side: :bottom, type: :submit, variant: :default,
+                                                     class: "size-7 rounded-full p-0") do %>
+                  <%= icon.(:"arrow-up", "size-4") %>
+                <% end %>
+              <% end %>
+              <% if resumable_id %>
+                <%= tag.span(data: { slot: "assistant-ui-eve-chat-resume" }) do %>
+                  <%= assistant_ui_tooltip_icon_button(tooltip: "Resume generating", side: :bottom, type: :submit, variant: :default,
+                                                       formaction: resume_url, formmethod: "post", name: "message_id", value: resumable_id,
+                                                       class: "size-7 rounded-full p-0") do %>
+                    <%= icon.(:play, "size-4") %>
+                  <% end %>
+                <% end %>
               <% end %>
             <% end %>
           </div>
@@ -447,7 +515,7 @@
     <% end %>
   <% end %>
 
-  <% if messages.empty? %>
+  <% if messages.empty? && !loading %>
     <div class="mx-auto flex w-full max-w-[44rem] flex-1 flex-col justify-center overflow-y-auto px-4 pt-4 pb-4">
       <div class="mb-6 flex flex-col px-2">
         <p class="community-assistant-ui-eve-chat-enter text-2xl font-medium tracking-tight">How can I help you today?</p>
@@ -470,9 +538,45 @@
   <% else %>
     <div class="relative min-h-0 flex-1">
       <%= poetry_message_scroller(id: "#{chat_id}-thread") do %>
+        <% if loading %>
+          <%# A session still fetching its history: the skeleton, not the welcome. %>
+          <div class="community-assistant-ui-eve-chat-history mx-auto flex w-full max-w-[44rem] flex-col gap-y-6 px-4 pt-4"
+               role="status" data-slot="assistant-ui-eve-chat-history-skeleton">
+            <span class="sr-only">Loading conversation</span>
+            <%= poetry_skeleton(class: "ms-auto h-9 w-2/5 rounded-xl motion-reduce:animate-none") %>
+            <div class="flex flex-col gap-y-2">
+              <%= poetry_skeleton(class: "h-4 w-11/12 motion-reduce:animate-none") %>
+              <%= poetry_skeleton(class: "h-4 w-4/5 motion-reduce:animate-none") %>
+              <%= poetry_skeleton(class: "h-4 w-3/5 motion-reduce:animate-none") %>
+            </div>
+            <%= poetry_skeleton(class: "ms-auto h-9 w-1/3 rounded-xl motion-reduce:animate-none") %>
+            <div class="flex flex-col gap-y-2">
+              <%= poetry_skeleton(class: "h-4 w-10/12 motion-reduce:animate-none") %>
+              <%= poetry_skeleton(class: "h-4 w-2/3 motion-reduce:animate-none") %>
+            </div>
+          </div>
+        <% end %>
+        <%# Load earlier: a Turbo Stream "after" this slot adds the earlier
+            turns, and "remove" of the form takes it away on the last page. %>
+        <%= tag.div(id: "#{chat_id}-earlier", class: "contents", data: { slot: "assistant-ui-eve-chat-load-earlier" }) do %>
+          <span role="status" class="sr-only" data-slot="assistant-ui-eve-chat-load-earlier-status"></span>
+          <% if has_earlier && messages.any? %>
+            <%= form_with(url: earlier_url, method: :get, id: "#{chat_id}-load-earlier",
+                          class: "group/earlier mx-auto flex w-full max-w-[44rem] justify-center px-4 pt-4",
+                          data: { turbo_stream: true,
+                                  action: "turbo:submit-start->community--assistant-ui-eve-chat#earlierStart turbo:submit-end->community--assistant-ui-eve-chat#earlierEnd" }) do %>
+              <%= hidden_field_tag :before, messages.first[:id], id: nil %>
+              <%= poetry_button(type: :submit, variant: :ghost, size: :sm, class: "rounded-full text-muted-foreground") do %>
+                <span class="group-aria-busy/earlier:hidden">Load earlier messages</span>
+                <span class="community-assistant-ui-eve-chat-shimmer hidden group-aria-busy/earlier:inline">Loading earlier messages</span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
         <% messages.each do |message| %>
           <% last = message[:id] == last_id %>
-          <% bar_visibility = last ? "" : "opacity-0 transition-opacity group-hover/turn:opacity-100 focus-within:opacity-100" %>
+          <%# Not the last turn: its action bar hides until the turn is hovered. %>
+          <% autohide = last ? nil : "community-assistant-ui-eve-chat-autohide" %>
           <%= poetry_message_scroller_item(id: message[:id], dom_id: "message_#{message[:id]}",
                                            class: "group/turn mx-auto w-full max-w-[44rem] px-4 pt-4 first:pt-4",
                                            data: { role: message[:role], status: message[:status].presence || "complete" }) do %>
@@ -494,7 +598,7 @@
                     <% end %>
                   <% end %>
                   <% unless running %>
-                  <div class="absolute start-0 top-1/2 -translate-x-full -translate-y-1/2 pe-2 rtl:translate-x-full <%= bar_visibility %>">
+                  <div class="absolute start-0 top-1/2 -translate-x-full -translate-y-1/2 pe-2 rtl:translate-x-full <%= autohide %>">
                     <%= assistant_ui_tooltip_icon_button(tooltip: "Edit", data: { action: "community--assistant-ui-eve-chat#edit", edit_trigger: "" }) do %>
                       <%= icon.(:pencil) %>
                     <% end %>
@@ -558,8 +662,9 @@
                 </div>
                 <div class="ms-2 flex min-h-7.5 items-center pt-1.5" data-slot="assistant-ui-eve-chat-assistant-footer">
                   <%= render_branches.(message, "-ms-2 me-2") %>
-                  <% unless running %>
-                  <div class="-ms-1 flex gap-1 text-muted-foreground <%= bar_visibility %>" data-slot="assistant-ui-eve-chat-action-bar">
+                  <%# Hidden while a run goes, here or (in-progress) elsewhere. %>
+                  <% unless running || message[:run_state].to_s == "in-progress" %>
+                  <div class="-ms-1 flex gap-1 text-muted-foreground <%= "#{autohide} community-assistant-ui-eve-chat-autohide-fade" if autohide %>" data-slot="assistant-ui-eve-chat-action-bar">
                     <%= assistant_ui_tooltip_icon_button(tooltip: "Copy", data: { action: "poetry--core--clipboard-text#copy" }) do %>
                       <%= icon.(:copy, "size-4 group-data-copied/copy:hidden") %>
                       <%= icon.(:check, "hidden size-4 group-data-copied/copy:block") %>
@@ -583,7 +688,7 @@
         <% end %>
       <% end %>
     </div>
-    <div class="mx-auto flex w-full max-w-[44rem] flex-col gap-4 bg-background px-4 pt-2 pb-4">
+    <div class="mx-auto flex w-full max-w-[44rem] flex-col gap-4 bg-background px-4 pt-2 pb-4" data-slot="assistant-ui-eve-chat-footer">
       <%= assistant_ui_follow_up_suggestions(id: "#{chat_id}-follow-ups", url: suggestion_url, suggestions: follow_ups) %>
       <%= composer %>
     </div>

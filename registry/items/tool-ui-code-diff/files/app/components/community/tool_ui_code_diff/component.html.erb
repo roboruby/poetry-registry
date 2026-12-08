@@ -1,3 +1,23 @@
+<%# A fold of unchanged lines: from two files its buttons unfold it, as the original's separators do; a patch's only counts. %>
+<% gap_buttons_for = proc do |row| %>
+  <% if expandable?(row) %>
+    <span class="<%= css(:gap_buttons) %>">
+      <% gap_buttons(row).each do |direction, icon, label| %>
+        <%= element_tag(:button, type: "button", class: css(:gap_button), "aria-label": label, "data-expand": direction,
+                        "data-slot": "tool-ui-code-diff-expand", **stimulus_attributes_for(:expand)) do %>
+          <%= render Poetry::Ui::Icon::Component.new(name: icon, class: css(:gap_icon)) %>
+        <% end %>
+      <% end %>
+    </span>
+  <% end %>
+<% end %>
+<% gap_label_for = proc do |row| %>
+  <span data-slot="tool-ui-code-diff-gap-count" data-one="<%= gap_text(count: 1) %>"><%= gap_text(row) %></span>
+  <% if expandable?(row) && chunked?(row) %>
+    <%= element_tag(:button, type: "button", class: css(:gap_all), "data-expand": "all", "data-slot": "tool-ui-code-diff-expand",
+                    **stimulus_attributes_for(:expand)) { expand_all_text } %>
+  <% end %>
+<% end %>
 <%= element_tag(:div, **root_attributes) do %>
   <div class="<%= css(:card) %>">
     <div data-slot="tool-ui-code-diff-header" class="<%= css(:header) %>">
@@ -28,9 +48,22 @@
           <% if split? %>
             <% diff.split_rows.each do |left, right, gap| %>
               <% if gap %>
-                <tr data-slot="tool-ui-code-diff-line" data-type="gap" class="<%= css(:gap) %>">
-                  <td colspan="4" class="<%= css(:gap_text) %>"><%= gap_text(gap) %></td>
+                <tr data-slot="tool-ui-code-diff-line" data-type="gap" data-gap="<%= gap[:gap] %>" class="<%= css(:gap) %>">
+                  <% if numbers? %>
+                    <td class="<%= css(:number) %>"><%= capture(gap, &gap_buttons_for) %></td>
+                    <td colspan="3" class="<%= css(:gap_text) %>"><span class="<%= css(:gap_line) %>"><%= capture(gap, &gap_label_for) %></span></td>
+                  <% else %>
+                    <td colspan="4" class="<%= css(:gap_text) %>"><span class="<%= css(:gap_line) %>"><%= capture(gap, &gap_buttons_for) %><%= capture(gap, &gap_label_for) %></span></td>
+                  <% end %>
                 </tr>
+                <% Array(gap[:lines]).each do |line| %>
+                  <tr data-slot="tool-ui-code-diff-line" data-type="context" data-gap-line="<%= gap[:gap] %>" hidden>
+                    <% if numbers? %><td class="<%= number_class(:context) %>"><%= line[:old] %></td><% end %>
+                    <td class="<%= code_class(:context) %>"><%= code_html(line, :old) %></td>
+                    <% if numbers? %><td class="<%= class_names(number_class(:context), css(:split_edge)) %>"><%= line[:new] %></td><% end %>
+                    <td class="<%= class_names(code_class(:context), (css(:split_edge) unless numbers?)) %>"><%= code_html(line, :new) %></td>
+                  </tr>
+                <% end %>
               <% else %>
                 <% ltype = left ? (left[:type] == :del ? :del : :context) : :empty %>
                 <% rtype = right ? (right[:type] == :add ? :add : :context) : :empty %>
@@ -45,10 +78,20 @@
           <% else %>
             <% diff.rows.each do |row| %>
               <% if row[:type] == :gap %>
-                <tr data-slot="tool-ui-code-diff-line" data-type="gap" class="<%= css(:gap) %>">
-                  <% if numbers? %><td class="<%= css(:number) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"unfold-vertical", class: css(:gap_icon)) %></td><% end %>
-                  <td class="<%= css(:gap_text) %>"><%= gap_text(row) %></td>
+                <tr data-slot="tool-ui-code-diff-line" data-type="gap" data-gap="<%= row[:gap] %>" class="<%= css(:gap) %>">
+                  <% if numbers? %>
+                    <td class="<%= css(:number) %>"><%= capture(row, &gap_buttons_for) %></td>
+                    <td class="<%= css(:gap_text) %>"><span class="<%= css(:gap_line) %>"><%= capture(row, &gap_label_for) %></span></td>
+                  <% else %>
+                    <td class="<%= css(:gap_text) %>"><span class="<%= css(:gap_line) %>"><%= capture(row, &gap_buttons_for) %><%= capture(row, &gap_label_for) %></span></td>
+                  <% end %>
                 </tr>
+                <% Array(row[:lines]).each do |line| %>
+                  <tr data-slot="tool-ui-code-diff-line" data-type="context" data-gap-line="<%= row[:gap] %>" hidden>
+                    <% if numbers? %><td class="<%= number_class(:context) %>"><%= line[:new] %></td><% end %>
+                    <td class="<%= code_class(:context) %>"><%= code_html(line) %></td>
+                  </tr>
+                <% end %>
               <% else %>
                 <tr data-slot="tool-ui-code-diff-line" data-type="<%= row[:type] %>">
                   <% if numbers? %><td class="<%= number_class(row[:type]) %>"><%= row[:type] == :del ? row[:old] : row[:new] %></td><% end %>

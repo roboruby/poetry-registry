@@ -3,8 +3,10 @@
 // keyframe out of flow and hides when it ends, the next one unhides and
 // runs the entry keyframe. Going back with data-directional="true" flips
 // the root's data-direction, which swaps the enter and exit offsets in
-// CSS. Triggers mirror the index (data-active, aria-pressed, disabled at
-// the ends). Reduced motion or animate: false swaps at once. Each change
+// CSS. With animateHeight the panels' box eases from the old panel's
+// height to the new one's on the entry keyframe's timing. Triggers
+// mirror the index (data-active, aria-pressed, disabled at the ends).
+// Reduced motion or animate: false swaps at once. Each change
 // dispatches community--motion-primitives-transition-panel:change with
 // { index }.
 //
@@ -15,9 +17,10 @@ import { prefersReducedMotion } from "@poetry/motion/policy"
 
 export default class extends Controller {
   static targets = ["trigger", "panel"]
-  static values = { index: Number, animate: { type: Boolean, default: true } }
+  static values = { index: Number, animate: { type: Boolean, default: true }, animateHeight: Boolean }
 
   #shown = 0
+  #resize = null
   #reapply = () => this.#reflect()
 
   connect() {
@@ -27,6 +30,7 @@ export default class extends Controller {
 
   disconnect() {
     this.element.removeEventListener("turbo:morph-element", this.#reapply)
+    this.#resize?.cancel()
     for (const panel of this.panelTargets) this.#settle(panel)
   }
 
@@ -46,6 +50,8 @@ export default class extends Controller {
     this.indexValue = next
     this.element.dataset.direction = next > from ? "forward" : "backward"
     const motion = this.animateValue && !prefersReducedMotion()
+    const box = motion && this.animateHeightValue ? this.panelTargets[0]?.parentElement : null
+    const before = box ? box.getBoundingClientRect().height : null
     for (const panel of this.panelTargets) {
       const index = Number(panel.dataset.index)
       if (index === next) this.#enter(panel, motion)
@@ -53,6 +59,7 @@ export default class extends Controller {
       else { this.#settle(panel); panel.hidden = true }
     }
     this.#reflect()
+    if (box) this.#ease(box, before, this.panelTargets.find((panel) => Number(panel.dataset.index) === next))
     this.dispatch("change", { detail: { index: next } })
   }
 
@@ -80,6 +87,21 @@ export default class extends Controller {
     const end = () => { panel.removeEventListener("animationend", end); panel.removeEventListener("animationcancel", end); done() }
     panel.addEventListener("animationend", end)
     panel.addEventListener("animationcancel", end)
+  }
+
+  // The panels' box from its height before the change to its height now,
+  // the entering panel in flow and the exiting one lifted out, on the
+  // entry keyframe's duration and easing. It rests at its own height after.
+  #ease(box, before, entering) {
+    this.#resize?.cancel()
+    this.#resize = null
+    const after = box.getBoundingClientRect().height
+    const effect = entering?.getAnimations()[0]?.effect
+    if (!effect || Math.abs(after - before) < 0.5) return
+    // A CSS animation's timing function sits on its keyframes.
+    const easing = effect.getKeyframes()[0]?.easing || "ease"
+    this.#resize = box.animate([{ height: `${before}px`, overflow: "clip" }, { height: `${after}px`, overflow: "clip" }],
+      { duration: effect.getComputedTiming().duration, easing })
   }
 
   #settle(panel) {

@@ -80,3 +80,59 @@ end
 expect("the leaving state goes once its transition has run") do
   after_turn.call(500, 900).then { |held| held.any? && held.none? { |_, word, _| word[1] } }
 end
+
+# motion_props:, per heading: the third heading slides sideways, 40 px from
+# the left and out to the right, 0.4 s each half on the original's easeInOut.
+# Its copy is put back in the same way and read every frame, each word as
+# [showing, leaving, opacity, horizontal offset in px, visibility].
+sideways = %(document.querySelectorAll('[data-slot="magicui-word-rotate"]')[2])
+expect("the third heading carries its motion_props: as custom properties") do
+  js(%(getComputedStyle(#{sideways}).getPropertyValue("--magicui-word-rotate-initial-translate").trim())) == "-40px 0px" &&
+    js(%(getComputedStyle(#{sideways}).getPropertyValue("--magicui-word-rotate-ease").trim())) == "cubic-bezier(0.42, 0, 0.58, 1)"
+end
+expect("its next word waits 40 px to the left, hidden") do
+  js(<<~JS) == [ 0, -40, "hidden" ]
+    (() => {
+      const style = getComputedStyle(#{sideways}.querySelectorAll('[data-slot="word-rotate-word"]')[1]);
+      return [Number(style.opacity), parseFloat(style.translate.split(" ")[0]) || 0, style.visibility];
+    })()
+  JS
+end
+js(<<~JS)
+  (() => {
+    const rotate = #{sideways}.querySelector('[data-slot="word-rotate"]');
+    const copy = rotate.cloneNode(true);
+    const words = Array.from(copy.querySelectorAll('[data-slot="word-rotate-word"]'));
+    const state = (word) => {
+      const style = getComputedStyle(word);
+      return [word.hasAttribute("data-active"), word.hasAttribute("data-ending-style"), Number(style.opacity),
+              parseFloat(style.translate.split(" ")[0]) || 0, style.visibility];
+    };
+    const started = performance.now();
+    window.sidewaysReadings = [];
+    const frame = () => {
+      const now = performance.now() - started;
+      window.sidewaysReadings.push([now, ...words.slice(0, 2).map(state)]);
+      if (now < 3900) requestAnimationFrame(frame);
+    };
+    rotate.replaceWith(copy);
+    requestAnimationFrame(frame);
+    return true;
+  })()
+JS
+wait 4.1
+readings = js("window.sidewaysReadings")
+turn = readings.find { |_, _, arriving| arriving[0] }&.first
+after_turn = ->(from, to) { turn ? readings.select { |time, *| time.between?(turn + from, turn + to) } : [] }
+note("the sideways turn, ms after the words were put back", turn&.round)
+expect("the sideways heading turns at 2.5 s too") { turn&.between?(2_400, 2_750) }
+expect("the word leaving slides out to the right as it fades") do
+  after_turn.call(120, 280).any? { |_, word, _| word[3].between?(3, 37) && word[2].between?(0.02, 0.98) }
+end
+expect("the next waits 40 px to the left, hidden, for the whole 0.4 s exit") do
+  after_turn.call(0, 370).then { |held| held.any? && held.all? { |_, _, arriving| arriving[3] <= -39 && arriving[4] == "hidden" } }
+end
+expect("then slides in from the left, shown") do
+  after_turn.call(480, 720).any? { |_, _, arriving| arriving[3].between?(-37, -3) && arriving[4] == "visible" } &&
+    after_turn.call(860, 1300).then { |held| held.any? && held.all? { |_, _, arriving| arriving[3].abs < 0.5 && arriving[2] > 0.99 } }
+end

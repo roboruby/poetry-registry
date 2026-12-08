@@ -11,6 +11,7 @@ module Community
       element :dots, ""
       element :marker, ""
       element :ring, "pointer-events-none"
+      element :overlay, ""
     end
   end
 end

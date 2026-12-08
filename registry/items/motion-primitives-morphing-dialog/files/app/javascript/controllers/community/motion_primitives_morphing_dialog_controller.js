@@ -4,8 +4,12 @@
 // poetry-motion's useLayout: the trigger card grows into the panel, and each
 // piece the two sides mark with the same shared data-slot (image, title,
 // subtitle) travels from its place in the card to its place in the panel,
-// the way the original's motion layoutIds do. Closing runs it back. Escape,
-// a press outside the panel and the close button close it. Reduced motion,
+// the way the original's motion layoutIds do. Closing runs it back, while
+// the panel's description leaves on its own path (down 100px, to 80% and
+// out, the original demo's exit variant) and the backdrop fades out over
+// the page: the dialog stays open, its panel gone, until the fade has run.
+// Escape, a press outside the panel and the close button close it. Reduced
+// motion,
 // a running Turbo visit or a browser without view transitions open and
 // close at once; the Turbo cache gets the closed card and a morph gets back
 // what this controller wrote.
@@ -21,6 +25,9 @@ import { setState } from "@poetry/controllers/helpers/state"
 import { useLayout } from "@poetry/motion/behaviors/layout"
 
 const PREFIX = "motion-primitives-morphing-dialog-"
+// The description's way out, the original demo's exit variant
+// { opacity: 0, scale: 0.8, y: 100 }.
+const DESCRIPTION_EXIT = { opacity: 0, transform: "translateY(100px) scale(0.8)" }
 
 export default class extends Controller {
   static targets = ["trigger", "content", "panel"]
@@ -30,6 +37,8 @@ export default class extends Controller {
   }
 
   #open = false
+  #leaving = false
+  #fade = null
   #layout = null
   #scrollLock = null
 
@@ -59,7 +68,15 @@ export default class extends Controller {
     if (!this.#open) return
 
     this.#open = false
-    this.#layout(() => this.#hide(), (view) => this.#pair(view, this.panelTarget, this.triggerTarget))
+    this.#leaving = false
+    this.#layout(() => this.#leave(), (view) => {
+      // Called only when the morph runs, before its update.
+      this.#leaving = true
+      this.#pair(view, this.panelTarget, this.triggerTarget)
+      // The panel is hidden by the update, so its description is a subject of
+      // the old state alone, which is what takes an exit.
+      view.add(`${this.#select(this.panelTarget)}:not([hidden]) [data-slot="${PREFIX}description"]`).exit(DESCRIPTION_EXIT)
+    })
   }
 
   /**
@@ -108,6 +125,8 @@ export default class extends Controller {
   }
 
   #show() {
+    // Opened again while a close was running: the panel comes back.
+    if (this.#fade || this.#leaving) this.#settle()
     const dialog = this.contentTarget
     if (dialog.open && !this.#modal(dialog)) dialog.close()
     if (!dialog.open) dialog.showModal()
@@ -126,6 +145,38 @@ export default class extends Controller {
     ;(first || dialog).focus({ preventScroll: true })
   }
 
+  // The morph's last frame, when it runs: the card back in place and the
+  // panel gone, its description leaving as a picture of its own, while the
+  // dialog stays open for its backdrop to fade out over the page. The
+  // dialog closes once the fade has run. Without the morph it closes now.
+  #leave() {
+    if (!this.#leaving) {
+      this.#hide()
+      return
+    }
+    this.#reflect()
+    this.panelTarget.hidden = true
+    this.#fade?.cancel()
+    const fade = this.contentTarget.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: this.durationValue, easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" })
+    this.#fade = fade
+    const settle = () => {
+      if (this.#fade !== fade) return
+      this.#settle()
+      if (!this.#open) this.#hide()
+    }
+    fade.finished.then(settle, settle)
+  }
+
+  // Ends a close in progress: the panel and the backdrop as they rest.
+  #settle() {
+    this.#leaving = false
+    this.panelTarget.hidden = false
+    const fade = this.#fade
+    this.#fade = null
+    fade?.cancel()
+  }
+
   // The trigger shows again before the dialog closes, so the dialog hands
   // focus back to it.
   #hide() {
@@ -137,6 +188,7 @@ export default class extends Controller {
   // Closes at once: what the Turbo cache keeps.
   #rest() {
     this.#open = false
+    this.#settle()
     this.#hide()
   }
 

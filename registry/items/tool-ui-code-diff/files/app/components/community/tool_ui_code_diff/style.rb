@@ -56,6 +56,12 @@ module Community
       element :gap, "bg-muted/60 text-xs text-muted-foreground"
       element :gap_icon, "size-3.5"
       element :gap_text, "py-1 ps-3 font-sans"
+      element :gap_line, "inline-flex items-center gap-2"
+      element :gap_buttons, "inline-flex items-center gap-0.5 align-middle"
+      element :gap_button, "inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors " \
+                           "hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      element :gap_all, "cursor-pointer rounded-md px-1.5 py-0.5 font-medium text-foreground underline-offset-4 hover:underline " \
+                        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       element :toggle, "w-full rounded-none border-t font-normal text-muted-foreground"
       element :when_collapsed, "hidden items-center gap-1 group-data-collapsed/tool-ui-code-diff:inline-flex"
       element :when_expanded, "inline-flex items-center gap-2 group-data-collapsed/tool-ui-code-diff:hidden"

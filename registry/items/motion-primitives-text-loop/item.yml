@@ -10,7 +10,59 @@ docs: >-
   forever. It composes poetry_word_rotate (poetry-motion): the items are
   server-rendered, the first is what a screen reader hears, hover and focus
   pause it, and reduced motion leaves the first item showing. Pass class: to
-  style the line.
+  style the line. variants: and transition: take the original's own:
+  variants: { initial: { y: 20, rotateX: 90, opacity: 0, filter: "blur(4px)" },
+  animate: { y: 0, rotateX: 0, opacity: 1, filter: "blur(0px)" }, exit: { y:
+  -20, rotateX: -90, opacity: 0, filter: "blur(4px)" } }, transition: { type:
+  "spring", stiffness: 900, damping: 80, mass: 10 } (looks in opacity, x, y,
+  scale, rotate, rotateX, rotateY and filter; a tween's duration and ease, or a
+  spring run as a linear() easing over its settling time), the original's
+  rise and fade on 0.3 s when only one is given. mode: :wait brings the next
+  phrase in once the last has left (:pop_layout and :sync overlap them, the
+  phrases sharing one cell). trigger: false keeps the first phrase still,
+  and a Turbo morph that flips it starts or stops the loop. Each turn
+  dispatches community--motion-primitives-text-loop:change with { index },
+  the original's onIndexChange, from a Stimulus controller at
+  app/javascript/controllers/community/motion_primitives_text_loop_controller.js
+  that poetry:add adds to config/controllers_manifest.json.
+css: |
+  /* Adapted from motion-primitives/text-loop (MIT, Copyright (c) 2024
+     ibelick), https://github.com/ibelick/motion-primitives. With variants:
+     or transition: the phrases take the original's looks from the root's
+     custom properties: a waiting phrase rests at initial, the showing one
+     at animate and the leaving one runs to exit, on the transition's
+     duration and easing; mode: :wait holds the next one for that long. */
+  [data-slot="motion-primitives-text-loop"][data-variants] [data-slot="word-rotate-word"] {
+    opacity: var(--motion-primitives-text-loop-initial-opacity);
+    translate: var(--motion-primitives-text-loop-initial-translate);
+    scale: var(--motion-primitives-text-loop-initial-scale);
+    transform: var(--motion-primitives-text-loop-initial-transform);
+    filter: var(--motion-primitives-text-loop-initial-filter);
+    transition-property: opacity, translate, scale, transform, filter;
+    transition-duration: var(--motion-primitives-text-loop-duration);
+    transition-timing-function: var(--motion-primitives-text-loop-easing);
+    transition-delay: var(--motion-primitives-text-loop-delay);
+  }
+  [data-slot="motion-primitives-text-loop"][data-variants] [data-slot="word-rotate-word"][data-active] {
+    opacity: var(--motion-primitives-text-loop-animate-opacity);
+    translate: var(--motion-primitives-text-loop-animate-translate);
+    scale: var(--motion-primitives-text-loop-animate-scale);
+    transform: var(--motion-primitives-text-loop-animate-transform);
+    filter: var(--motion-primitives-text-loop-animate-filter);
+  }
+  [data-slot="motion-primitives-text-loop"][data-variants] [data-slot="word-rotate-word"][data-ending-style] {
+    opacity: var(--motion-primitives-text-loop-exit-opacity);
+    translate: var(--motion-primitives-text-loop-exit-translate);
+    scale: var(--motion-primitives-text-loop-exit-scale);
+    transform: var(--motion-primitives-text-loop-exit-transform);
+    filter: var(--motion-primitives-text-loop-exit-filter);
+  }
+  [data-slot="motion-primitives-text-loop"][data-variants][data-mode="wait"] [data-slot="word-rotate-word"][data-active] {
+    transition-delay: calc(var(--motion-primitives-text-loop-delay) + var(--motion-primitives-text-loop-duration));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="motion-primitives-text-loop"][data-variants] [data-slot="word-rotate-word"] { transition: none; }
+  }
 source:
   registry: "@motion-primitives"
   item: text-loop

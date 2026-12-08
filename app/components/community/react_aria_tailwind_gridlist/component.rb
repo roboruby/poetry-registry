@@ -12,10 +12,17 @@ module Community
     # toggles, Escape clears and Ctrl or Cmd+A selects everything in
     # multiple mode. Selection shows at once and is dispatched as
     # community--react-aria-css-gridlist:change; with name: it is also
-    # submitted through hidden fields.
+    # submitted through hidden fields. A row shows its label, or any
+    # content: given (a second line, a button); controls in a row keep
+    # their own clicks and keys, and in a vertical list Right and Left move
+    # into and through them. With actions: true a click or Enter on a row
+    # performs its action while nothing is selected, dispatched as
+    # community--react-aria-tailwind-gridlist:action.
     #
     # Selection, typeahead and hidden fields are the merged
-    # react-aria-css-gridlist controller, attached to these rows.
+    # react-aria-css-gridlist controller, attached to these rows; row
+    # actions and controls in rows are this item's own controller, which
+    # takes a press before it.
     #
     # Adapted from React Aria's tailwind-gridlist (Apache-2.0, Copyright
     # Adobe), https://github.com/adobe/react-spectrum. GridList,
@@ -35,6 +42,8 @@ module Community
 
       AGENT_RULES = [
         "items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups rows under a header.",
+        "A row's content: (HTML, from capture or render) is shown in place of its label; label: still names the row and drives typeahead.",
+        "actions: true makes a click or Enter on a row dispatch community--react-aria-tailwind-gridlist:action (detail.value) while nothing is selected; once a row is selected a click toggles and Enter does nothing, and Space and the checkbox always toggle.",
         "Always pass label: so the grid has an accessible name.",
         "selection_mode: :single or :multiple makes rows selectable, each with a checkbox; selected: lists the selected values.",
         "Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form."
@@ -42,6 +51,16 @@ module Community
 
       use_stimulus do
         on :root do
+          # First, so it can keep a press that is its own (a row's action, a
+          # control inside a row) from the selection controller after it.
+          controller :"community--react-aria-tailwind-gridlist" do
+            register
+            value :actions
+            value :selection_mode
+            value :orientation
+            action :press, on: :click
+            action :keydown, on: :keydown
+          end
           controller :"community--react-aria-css-gridlist" do
             register
             value :selection_mode
@@ -55,7 +74,10 @@ module Community
       end
 
       option :items, ActiveModel::Type::Value.new, default: [].freeze,
-                     doc: "The rows: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
+                     doc: "The rows: { value:, label:, disabled:, content: } hashes (content: is HTML shown in place of the label), " \
+                          "or { section:, items: [...] } hashes for a group under a header."
+      option :actions, :boolean, default: false,
+                       doc: "Rows have an action: a click or Enter on a row dispatches community--react-aria-tailwind-gridlist:action while nothing is selected."
       option :selection_mode, :symbol, default: :none, doc: "none, single or multiple."
       option :selected, :list, default: -> { [] }, doc: "The selected values."
       option :orientation, :string, default: "vertical", doc: "vertical (a 200px column) or horizontal (a scrolling row)."
@@ -146,8 +168,9 @@ module Community
         attrs
       end
 
-      # One row: the checkbox (when selectable) and the text, in the row's
-      # one gridcell (display: contents, as React Aria renders it).
+      # One row: the checkbox (when selectable) and the text, or the row's
+      # content: in its place, in the row's one gridcell (display: contents,
+      # as React Aria renders it).
       def item_tag(item)
         parts = []
         unless selection_mode == :none
@@ -156,7 +179,7 @@ module Community
           parts << tag.span(render(box), data: { slot: "react-aria-tailwind-gridlist-selection" },
                                          class: "react-aria-tailwind-checkbox #{css(:selection)}")
         end
-        parts << item[:label].to_s
+        parts << (item[:content].presence || item[:label].to_s)
         tag.div(tag.div(safe_join(parts), role: "gridcell", class: css(:cell)), **item_attributes(item))
       end
 

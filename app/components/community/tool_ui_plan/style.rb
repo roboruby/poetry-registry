@@ -28,10 +28,11 @@ module Community
                      "motion-safe:animate-[community-tool-ui-plan-celebrate_1s_ease-in-out]"
       element :list, "mt-4 min-w-0 space-y-1"
       element :list_compact, "mt-0 min-w-0 space-y-1"
-      element :todo, "relative -mx-2 flex cursor-default items-start gap-3 rounded-md px-2 py-1.5 " \
-                     "motion-safe:animate-[community-tool-ui-plan-enter_300ms_ease-out_backwards]"
-      element :todo_detail, "relative -mx-2 min-w-0 cursor-default rounded-md " \
-                            "motion-safe:animate-[community-tool-ui-plan-enter_300ms_ease-out_backwards]"
+      element :todo, "relative -mx-2 flex cursor-default items-start gap-3 rounded-md px-2 py-1.5"
+      element :todo_detail, "relative -mx-2 min-w-0 cursor-default rounded-md"
+      # A row's entrance, given to the rows shown on load and not to those
+      # folded under "n more".
+      element :enter, "motion-safe:animate-[community-tool-ui-plan-enter_300ms_ease-out_backwards]"
       element :connector, "absolute top-6 left-5 h-[calc(100%+0.25rem)] w-px bg-border"
       element :marker, "relative z-10"
       element :icon_pending, "flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-card"

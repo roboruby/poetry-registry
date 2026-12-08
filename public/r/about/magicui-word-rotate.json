@@ -9,7 +9,7 @@
   ],
   "meta": {
     "community": true,
-    "version": "c16aa698312b",
+    "version": "904b2867d974",
     "javascript": "none",
     "source": {
       "registry": "@magicui",
@@ -26,9 +26,9 @@
     "screenshot": {
       "path": "screenshots/magicui-word-rotate.webp",
       "width": 1344,
-      "height": 416
+      "height": 624
     },
-    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <%= magicui_word_rotate(words: %w[Word Rotate], heading_class: \"text-4xl font-bold tracking-tighter\") %>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-sm text-muted-foreground\">Slower, longer words</p>\n    <%= magicui_word_rotate(words: %w[Components Animations Templates], duration: 4000, heading_class: \"text-2xl font-semibold\") %>\n  </div>\n</div>",
+    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <%= magicui_word_rotate(words: %w[Word Rotate], heading_class: \"text-4xl font-bold tracking-tighter\") %>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-sm text-muted-foreground\">Slower, longer words</p>\n    <%= magicui_word_rotate(words: %w[Components Animations Templates], duration: 4000, heading_class: \"text-2xl font-semibold\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-sm text-muted-foreground\">Sideways, through motion_props:</p>\n    <%= magicui_word_rotate(words: %w[Build Ship Learn], heading_class: \"text-2xl font-semibold\",\n                            motion_props: { initial: { opacity: 0, x: -40 }, animate: { opacity: 1, x: 0 },\n                                            exit: { opacity: 0, x: 40 }, transition: { duration: 0.4, ease: \"easeInOut\" } }) %>\n  </div>\n</div>",
     "component": {
       "helper": "magicui_word_rotate",
       "options": [
@@ -45,6 +45,12 @@
           "description": "Classes for the heading, e.g. its size and weight."
         },
         {
+          "name": "motion_props",
+          "type": null,
+          "default": {},
+          "description": "The original's motionProps: { initial:, animate:, exit:, transition: }. A state given no value for a property rests at no offset, full size and opacity 1; without motion_props: the turn is the original's."
+        },
+        {
           "name": "words",
           "type": "list",
           "required": true,
@@ -55,7 +61,8 @@
       "slots": [],
       "agent_rules": [
         "The first word is what renders and what a screen reader hears; order the words so the page reads right with only it.",
-        "It rotates forever, so use it as decoration on a heading, never for content a reader must catch."
+        "It rotates forever, so use it as decoration on a heading, never for content a reader must catch.",
+        "motion_props: takes initial:, animate:, exit: (opacity:, x:, y:, scale:, rotate:, filter:) and transition: (duration: and delay: in seconds, ease:), as the original's motionProps; numbers for x: and y: are pixels, for rotate: degrees."
       ]
     }
   },
@@ -77,5 +84,5 @@
       "target": "app/components/community/magicui_word_rotate/style.rb"
     }
   ],
-  "docs": "magicui_word_rotate(words: %w[Word Rotate Magic], duration: 2500, heading_class: \"text-4xl font-bold\") renders the first word and turns through the others every duration milliseconds, forever. heading_class: styles the heading. It composes poetry_word_rotate (poetry-motion) turning down: the words are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first word showing. The item's stylesheet gives the turn the original's timing: the word leaving drops 50 px and fades out, and only then the next drops in from 50 px above, a quarter second each, inside the padded, clipped wrapper. On load the first word drops in the same way, at once."
+  "docs": "magicui_word_rotate(words: %w[Word Rotate Magic], duration: 2500, heading_class: \"text-4xl font-bold\") renders the first word and turns through the others every duration milliseconds, forever. heading_class: styles the heading. It composes poetry_word_rotate (poetry-motion) turning down: the words are server-rendered, the first is what a screen reader hears, hover and focus pause it, and reduced motion leaves the first word showing. The item's stylesheet gives the turn the original's timing: the word leaving drops 50 px and fades out, and only then the next drops in from 50 px above, a quarter second each, inside the padded, clipped wrapper. On load the first word drops in the same way, at once. motion_props:, the original's motionProps, changes the turn per heading: initial:, animate: and exit: (opacity:, x:, y:, scale:, rotate:, filter:; numbers for x: and y: are pixels, for rotate: degrees) and transition: (duration: and delay: in seconds; ease: one of the original's names linear, easeIn, easeOut, easeInOut, backIn, backOut, four bezier numbers, or a CSS timing function). A property a state leaves out rests in place, and the transition left out stays the original's quarter second, ease-out. Other keys raise, a spring transition and per-property transitions among them."
 }

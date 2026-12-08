@@ -5,6 +5,20 @@
     { value: "strawberry", label: "Strawberry" },
     { value: "vanilla", label: "Vanilla" }
   ]
+  # Rows with their own content: a second line and a button, which keeps
+  # its own click.
+  files = [
+    { value: "report", label: "Annual report", detail: "PDF, 2.4 MB" },
+    { value: "budget", label: "Budget", detail: "Sheet, 88 KB" },
+    { value: "photos", label: "Team photos", detail: "Folder, 14 items" }
+  ]
+  file_rows = files.map do |file|
+    lines = tag.span(class: "flex min-w-0 flex-1 flex-col") do
+      safe_join([ tag.span(file[:label], class: "truncate"), tag.span(file[:detail], class: "truncate text-xs text-muted-foreground") ])
+    end
+    info = poetry_button(variant: :ghost, size: :icon, label: "About #{file[:label]}", class: "size-7 self-center") { poetry_icon(name: :info) }
+    file.slice(:value, :label).merge(content: safe_join([ lines, info ]))
+  end
 %>
 <div class="flex w-full min-w-0 flex-wrap items-start gap-6">
   <div class="flex min-w-0 flex-col gap-2">
@@ -26,6 +40,10 @@
             { value: "sorbet-mango", label: "Mango" }
           ] }
         ]) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-2">
+    <span class="text-sm font-medium">Actions and content</span>
+    <%= react_aria_tailwind_gridlist(label: "Files", selection_mode: :multiple, actions: true, items: file_rows) %>
   </div>
   <div class="flex min-w-0 flex-col gap-2">
     <span class="text-sm font-medium">No selection</span>

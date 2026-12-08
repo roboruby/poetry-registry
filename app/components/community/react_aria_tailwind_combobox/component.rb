@@ -26,7 +26,7 @@ module Community
       helper :react_aria_tailwind_combobox
 
       AGENT_RULES = [
-        "Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:.",
+        "Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:, allows_custom_value:, src:, query_param:.",
         "Always pass label: (the visible field label) so the input has an accessible name.",
         "Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form."
       ].freeze
@@ -44,6 +44,10 @@ module Community
       option :disabled, :boolean, default: false, doc: "Disables the input and the button."
       option :value_placeholder, :string, default: "No items selected",
                                  doc: "Multiple only: what the selection line says while nothing is selected."
+      option :allows_custom_value, :boolean, default: false,
+                                   doc: "Single only: typed text that matches no option is kept as the value (selected: may hold it)."
+      option :src, :string, doc: "A URL answering JSON options for the typed text; the list then comes from the host, not items:."
+      option :query_param, :string, default: "q", doc: "The parameter src: receives the typed text in."
 
       validates :selection_mode, inclusion: { in: Community::ReactAriaCssCombobox::Component::SELECTION_MODES }
 
@@ -59,7 +63,7 @@ module Community
       def combobox
         Community::ReactAriaCssCombobox::Component.new(
           label:, items:, selection_mode:, selected:, placeholder:, description:, error_message:,
-          name:, open:, disabled:, value_placeholder:
+          name:, open:, disabled:, value_placeholder:, allows_custom_value:, src:, query_param:
         )
       end
     end

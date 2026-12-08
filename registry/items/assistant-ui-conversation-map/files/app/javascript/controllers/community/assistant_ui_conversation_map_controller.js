@@ -7,13 +7,16 @@
 // setting on the merged map's ticks the same attributes and bar classes it
 // renders. A tick's click scrolls only that viewport, smoothly, to the turn
 // (scrollIntoView would drag every scrollable ancestor) and dispatches
-// community--assistant-ui-conversation-map:select with {id}.
+// community--assistant-ui-conversation-map:select with {id}. Placed sticky
+// inside the viewport, the rail's box is kept as tall as the viewport, as
+// the original sizes it from the viewport's measured height.
 //
 // Adapted from @assistant-ui/conversation-map (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
 import { Controller } from "@hotwired/stimulus"
 
 const TICK = '[data-slot="assistant-ui-elements-conversation-map-tick"]'
+const RAIL = '[data-slot="assistant-ui-conversation-map-rail"]'
 // A message scrolled to the top lands a fraction of a pixel below it, which
 // would otherwise hand the active tick to the turn before.
 const TOP_TOLERANCE = 1
@@ -113,6 +116,7 @@ export default class extends Controller {
     const viewport = this.#viewport
     if (!viewport) return
 
+    this.#fit(viewport)
     const view = frame(viewport)
     const line = readingLine(viewport)
     let current
@@ -127,6 +131,20 @@ export default class extends Controller {
       if (box.bottom > view.top && !onScreen.includes(head)) onScreen.push(head)
     }
     this.#paint(current ?? this.membersValue[0]?.[1], onScreen)
+  }
+
+  // The sticky rail's box takes the viewport's height, and the strip gives
+  // back the row gap of a flex or grid thread it sits first in, so the
+  // first message stays where it was. A morph puts the server's boxes back
+  // without either, and the re-attach measures again.
+  #fit(viewport) {
+    const rail = this.element.querySelector(RAIL)
+    if (!rail) return
+    const height = `${viewport.clientHeight}px`
+    if (rail.style.height !== height) rail.style.height = height
+    const gap = parseFloat(getComputedStyle(this.element.parentElement).rowGap) || 0
+    const margin = gap > 0 ? `-${gap}px` : ""
+    if (this.element.style.marginBottom !== margin) this.element.style.marginBottom = margin
   }
 
   // The merged map's server render, re-applied tick by tick.

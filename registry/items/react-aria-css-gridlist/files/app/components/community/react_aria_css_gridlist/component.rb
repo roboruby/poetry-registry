@@ -13,7 +13,10 @@ module Community
     # to a matching title, Space, Enter or a click toggles, Escape clears
     # and Ctrl or Cmd+A selects everything in multiple mode. Selection shows
     # at once and is dispatched as community--react-aria-css-gridlist:change;
-    # with name: it is also submitted through hidden fields.
+    # with name: it is also submitted through hidden fields. A card with an
+    # href: is a link, and with actions: every card acts: while nothing is
+    # selected, Enter or a press dispatches
+    # community--react-aria-css-gridlist:action and follows the card's link.
     #
     # Adapted from React Aria's css-gridlist (Apache-2.0, Copyright Adobe),
     # https://github.com/adobe/react-spectrum. The React version is
@@ -37,7 +40,8 @@ module Community
         "items: is an array of { value:, title:, description:, src:, alt:, disabled: } hashes; a { section:, items: [...] } hash groups items under a header.",
         "Always pass label: so the grid has an accessible name.",
         "selection_mode: :single or :multiple makes items selectable (multiple adds a checkbox per card); selected: lists the selected values.",
-        "Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form."
+        "Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form.",
+        "href: on an item makes the card a link; actions: true makes every card act: listen for community--react-aria-css-gridlist:action (detail.value)."
       ].freeze
 
       use_stimulus do
@@ -47,6 +51,7 @@ module Community
             value :selection_mode
             value :layout
             value :name
+            value :actions
             action :keydown, on: :keydown
             action :press, on: :click
           end
@@ -64,6 +69,8 @@ module Community
       option :name, :string, doc: "A form field name; the selection is submitted as hidden fields (name[] when multiple)."
       option :loading, :boolean, default: false, doc: "Shows the load-more spinner after the last card."
       option :empty_text, :string, default: "No results.", doc: "What an empty grid says."
+      option :actions, :boolean, default: false,
+                       doc: "Every card acts: while nothing is selected, Enter or a press dispatches the action event."
 
       validates :selection_mode, inclusion: { in: SELECTION_MODES }
       validates :layout, inclusion: { in: LAYOUTS }
@@ -78,7 +85,8 @@ module Community
       part "react-aria-css-gridlist-item", "One card (role=row)",
            states: { "data-selected" => "the card is selected (controller-written with aria-selected)",
                      "data-disabled" => "the card cannot be focused or selected",
-                     "data-value" => "always - the card's value" }
+                     "data-value" => "always - the card's value",
+                     "data-href" => "the card is a link to this address" }
       part "react-aria-css-gridlist-cell", "The card's gridcell, a column of image and text"
       part "react-aria-css-gridlist-selection", "The checkbox holder over the image (multiple mode)"
       part "react-aria-css-gridlist-image", "The card's image"
@@ -151,6 +159,7 @@ module Community
                   "data-value" => value, "data-text-value" => item[:text_value] || item[:title],
                   "data-poetry-collection-item" => "" }
         attrs["aria-label"] = item[:title] if item[:title].present?
+        attrs["data-href"] = item[:href] if item[:href].present?
         if id
           attrs["id"] = id
           attrs["aria-labelledby"] = "#{id} #{id}-description"

@@ -49,9 +49,9 @@ module Community
       use_stimulus do
         on :root do
           controller CONTROLLER do
-            register if: :paged?
+            register if: :controlled?
             value :page, from: :page_size, if: :paged?
-            action :morphed, on: "turbo:morph-element", if: :paged?
+            action :morphed, on: "turbo:morph-element", if: :controlled?
           end
         end
         on :group_lane do
@@ -86,6 +86,8 @@ module Community
       part "assistant-ui-task-card-error", "A failed task's error"
       part "assistant-ui-task-card-args", "A waiting task's arguments above the approval: a named region that scrolls and takes focus"
       part "assistant-ui-task-card-approval", "A waiting task's prompt and decision controls"
+      part "assistant-ui-task-card-choices", "The prompt and the decision buttons, hidden while an option's confirm step shows"
+      part "assistant-ui-task-card-confirm", "An option's confirm step (title, description, grants, Confirm and Back), shown in place of the choices"
       part "assistant-ui-task-card-result", "The task's result"
 
       def render? = group.any? || task.present?
@@ -117,6 +119,10 @@ module Community
       def page_size = TASK::TASK_PAGE_SIZE
 
       def paged? = group? && group.size > page_size
+
+      # The controller runs for a paged group, or a task whose decision has
+      # an option to confirm.
+      def controlled? = paged? || confirming?
 
       def lane_attributes(index)
         attrs = {}
@@ -254,9 +260,39 @@ module Community
         ].compact)
       end
 
-      def decision_button(label, primary:, **attrs)
-        render(Poetry::Ui::Button::Component.new(size: :sm, variant: primary ? :default : :outline, type: :submit,
+      def decision_button(label, primary:, type: :submit, **attrs)
+        render(Poetry::Ui::Button::Component.new(size: :sm, variant: primary ? :default : :outline, type: type,
                                                  class: css(:pressable), **attrs)) { label }
+      end
+
+      # -- the confirm step (ToolFallbackApproval's): an option with
+      # confirm: true or {title:, description:} opens it instead of posting;
+      # Confirm posts the option, Back returns to the choices.
+
+      def confirm_options
+        return [] unless !group? && actions? && decide?
+
+        Array(approval&.dig(:options)).map { _1.to_h.with_indifferent_access }.select { _1[:confirm].present? }
+      end
+
+      def confirming? = confirm_options.any?
+
+      # Still a submit button, so the option posts as before where the
+      # controller is not running; the controller stops it and opens the step.
+      def opener_attributes(option)
+        return {} unless option[:confirm].present?
+
+        { data: { action: "#{CONTROLLER}#confirm", option: option[:id], "#{CONTROLLER}-target": "opener" } }
+      end
+
+      def confirm_title(option)
+        meta = option[:confirm].is_a?(Hash) ? option[:confirm].to_h.with_indifferent_access : {}
+        meta[:title].presence || "#{option_label(option)}?"
+      end
+
+      def confirm_description(option)
+        meta = option[:confirm].is_a?(Hash) ? option[:confirm].to_h.with_indifferent_access : {}
+        meta[:description].presence || option[:description].presence
       end
     end
   end

@@ -44,6 +44,8 @@ module Community
       element :align_center, "@sm/actions:justify-center"
       element :align_right, "@sm/actions:justify-end"
       element :button, "min-h-11 w-full justify-center rounded-full px-4! text-base @sm/actions:min-h-0 @sm/actions:w-auto @sm/actions:px-3 @sm/actions:py-2 @sm/actions:text-sm"
+      # The original's spinner, shown while the button's action runs.
+      element :spinner, "hidden size-4 motion-safe:animate-spin group-data-loading/button:block"
     end
   end
 end

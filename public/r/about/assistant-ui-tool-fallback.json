@@ -11,7 +11,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "b2fda6d806bd",
+    "version": "7ac660b3d01b",
     "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
@@ -47,6 +47,11 @@
           "description": "Where a decision posts (Allow, Deny, an option, a note, Dismiss)."
         },
         {
+          "name": "now",
+          "type": "integer",
+          "description": "The time a running call's run time is measured against, in epoch ms; set, it renders that text and does not tick (defaults to the clock)."
+        },
+        {
           "name": "open",
           "type": null,
           "description": "Server-renders the panel open or closed; by default it opens while the call requires action."
@@ -61,7 +66,7 @@
       "styles": [],
       "slots": [],
       "agent_rules": [
-        "part: is a tool-call part hash, symbol or string keys; status is \"running\", \"requires-action\", \"complete\" or \"error\" (reason: \"cancelled\" reads as cancelled, error: is the message); elapsed_ms: is the run time.",
+        "part: is a tool-call part hash, symbol or string keys; status is \"running\", \"requires-action\", \"complete\" or \"error\" (reason: \"cancelled\" reads as cancelled, error: is the message); the run time is timing: {started_at:, completed_at:} in epoch ms (ticking while the call runs, unless now: fixes the clock), or elapsed_ms:.",
         "approval: {id:, prompt:, display:, dismissible:, allow_freeform:, options: [{id:, kind:, label:, description:, confirm:, grants:}], questions: [...]} renders the controls; approved:/resolution: settle it into a receipt.",
         "Decisions post to approval_url:, answers (questions, text) to answer_url: (defaults to approval_url:), as approval[...] params with approval[tool_call_id]; with neither URL only the prompt shows."
       ]
@@ -89,5 +94,5 @@
       "target": "app/javascript/controllers/community/assistant_ui_tool_fallback_controller.js"
     }
   ],
-  "docs": "Pass part: a tool-call part {id:, type: \"tool-call\", tool_call_id:, tool_name:, args:, args_text:, result:, is_error:, status:, reason:, error:, elapsed_ms:, response_delivery_status:, interrupt:, approval:}, symbol or string keys. status is \"running\" (spinner, shimmering label), \"requires-action\" (opens by default), \"complete\" or \"error\" (reason: \"cancelled\" reads as cancelled; error: is the message shown); a complete call whose is_error: is true reads \"Failed tool\" in its status line, its result shown as it is; elapsed_ms: is the run time; response_delivery_status: \"queued\" reads \"Reply queued, not sent yet\". open: true/false overrides the initial state. With an id: the root is \"part_<id>\" with data-status, so a Turbo Stream replaces it as the call moves on. approval: is {id:, prompt:, display: nil | \"select\" | \"text\" | \"questions\", dismissible:, allow_freeform:, options: [{id:, kind: \"allow-once\" | \"allow-always\" | \"reject-once\" | \"reject-always\" | custom, label:, description:, confirm: true | {title:, description:}, grants: []}], questions: [{id:, header:, prompt:, multiple:, allow_freeform:, options: [{id:, label:, description:}]}]} while pending; once settled it adds approved: true/false or resolution: \"cancelled\" | \"expired\", with option_id:, is_automatic:, text:, reason: and answers: {question_id => {option_ids: [], text:}}, and renders a receipt. Decisions post to approval_url: and answers to answer_url: (defaults to approval_url:), as approval[tool_call_id], approval[id] and one of approval[approved] (\"true\"/\"false\"), approval[option_id], approval[text] (the note or typed answer) or approval[answers][<question id>][option_ids][] / [text]; Dismiss posts approval[approved]=false alone. Without either URL only the prompt shows. approval_error: shows the host's refusal under the controls. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_tool_fallback_controller.js (identifier community--assistant-ui-tool-fallback) for question picks and the confirm step."
+  "docs": "Pass part: a tool-call part {id:, type: \"tool-call\", tool_call_id:, tool_name:, args:, args_text:, result:, is_error:, status:, reason:, error:, elapsed_ms:, response_delivery_status:, interrupt:, approval:}, symbol or string keys. status is \"running\" (spinner, shimmering label), \"requires-action\" (opens by default), \"complete\" or \"error\" (reason: \"cancelled\" reads as cancelled; error: is the message shown); a complete call whose is_error: is true reads \"Failed tool\" in its status line, its result shown as it is; the run time is timing: {started_at:, completed_at:} (epoch ms, the original's) or elapsed_ms:, and while the call runs with a start and no end it ticks every second in the browser (now: fixes the clock and stops the tick); response_delivery_status: \"queued\" reads \"Reply queued, not sent yet\". open: true/false overrides the initial state. With an id: the root is \"part_<id>\" with data-status, so a Turbo Stream replaces it as the call moves on. approval: is {id:, prompt:, display: nil | \"select\" | \"text\" | \"questions\", dismissible:, allow_freeform:, options: [{id:, kind: \"allow-once\" | \"allow-always\" | \"reject-once\" | \"reject-always\" | custom, label:, description:, confirm: true | {title:, description:}, grants: []}], questions: [{id:, header:, prompt:, multiple:, allow_freeform:, options: [{id:, label:, description:}]}]} while pending; once settled it adds approved: true/false or resolution: \"cancelled\" | \"expired\", with option_id:, is_automatic:, text:, reason: and answers: {question_id => {option_ids: [], text:}}, and renders a receipt. Decisions post to approval_url: and answers to answer_url: (defaults to approval_url:), as approval[tool_call_id], approval[id] and one of approval[approved] (\"true\"/\"false\"), approval[option_id], approval[text] (the note or typed answer) or approval[answers][<question id>][option_ids][] / [text]; Dismiss posts approval[approved]=false alone. Without either URL only the prompt shows. approval_error: shows the host's refusal under the controls. Includes a Stimulus controller at app/javascript/controllers/community/assistant_ui_tool_fallback_controller.js (identifier community--assistant-ui-tool-fallback) for question picks, the confirm step, the ticking run time and the focus moves across a Turbo Stream replace of the call (root \"part_<id>\"): from the pending controls to the receipt of that decision, or to the trigger when the controls are gone with no receipt and focus was lost."
 }

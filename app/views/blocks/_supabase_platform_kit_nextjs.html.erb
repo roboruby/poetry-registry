@@ -274,12 +274,37 @@
                 <div class="mb-16">
                   <h2 class="mb-1 text-base font-semibold @3xl:text-xl">Add New Secret</h2>
                   <p class="mb-6 text-sm text-muted-foreground @3xl:text-base">Add sensitive information like API keys that your app needs to work securely.</p>
-                  <%= form_with url: routes[:secrets], scope: :secret, namespace: manager_id.underscore, builder: Poetry::Ui::FormBuilder, class: "space-y-6" do |form| %>
-                    <div class="grid grid-cols-1 gap-2 @lg:grid-cols-2">
-                      <%= form.input :name, label: "Name", placeholder: "SECRET_NAME", autocomplete: "off" %>
-                      <%= form.input :value, as: :password, label: "Value", placeholder: "••••••••", autocomplete: "off" %>
+                  <%# The original's field array: a row per secret, Add Secret appends one and a row's minus removes it (never the last). Rows post as secrets[][name] and secrets[][value]. %>
+                  <% secret_row = proc do |row| %>
+                    <div class="group/secret-row flex items-start gap-2" data-community--supabase-platform-kit-nextjs-target="row">
+                      <div class="flex flex-1 flex-col gap-2">
+                        <%= poetry_label(for_id: "#{manager_id}-secret-#{row}-name", class: "group-[:not(:first-child)]/secret-row:sr-only") { "Name" } %>
+                        <%= poetry_input(id: "#{manager_id}-secret-#{row}-name", name: "secrets[][name]", placeholder: "SECRET_NAME", autocomplete: "off") %>
+                      </div>
+                      <div class="flex flex-1 flex-col gap-2">
+                        <%= poetry_label(for_id: "#{manager_id}-secret-#{row}-value", class: "group-[:not(:first-child)]/secret-row:sr-only") { "Value" } %>
+                        <%= poetry_input(id: "#{manager_id}-secret-#{row}-value", type: "password", name: "secrets[][value]", placeholder: "••••••••", autocomplete: "off") %>
+                      </div>
+                      <div class="flex w-9 flex-col gap-2">
+                        <span class="invisible text-sm leading-none font-medium select-none group-[:not(:first-child)]/secret-row:hidden" aria-hidden="true">Remove</span>
+                        <%= poetry_button(type: :button, variant: :outline, size: :icon, label: "Remove secret", disabled: row == 0,
+                                          data: { action: "community--supabase-platform-kit-nextjs#remove", "community--supabase-platform-kit-nextjs-target": "remove" }) do %>
+                          <%= poetry_icon(name: :minus) %>
+                        <% end %>
+                      </div>
                     </div>
-                    <%= form.submit "Create Secrets" %>
+                  <% end %>
+                  <%= form_with url: routes[:secrets], builder: Poetry::Ui::FormBuilder, class: "space-y-2",
+                                data: { controller: "community--supabase-platform-kit-nextjs" } do |form| %>
+                    <div class="space-y-2" data-community--supabase-platform-kit-nextjs-target="rows"><%= capture(0, &secret_row) %></div>
+                    <template data-community--supabase-platform-kit-nextjs-target="template"><%= capture("ROW", &secret_row) %></template>
+                    <div class="flex items-center gap-2">
+                      <%= poetry_button(type: :button, variant: :outline, size: :sm, data: { action: "community--supabase-platform-kit-nextjs#add" }) do |button| %>
+                        <% button.with_leading { poetry_icon(name: :plus) } %>
+                        Add Secret
+                      <% end %>
+                    </div>
+                    <%= form.submit "Create Secrets", class: "mt-6" %>
                   <% end %>
                 </div>
                 <div>

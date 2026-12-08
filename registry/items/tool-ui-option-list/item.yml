@@ -13,7 +13,18 @@ docs: >-
   community--tool-ui-option-list:change, Clear dispatches :cancel, and Confirm
   swaps in the receipt at once and dispatches :confirm, each with { value }
   (an id in single mode, a list of ids in multi), so your page can post the
-  choice. Render with choice: to show the receipt from the server.
+  choice. Render with choice: to show the receipt from the server. actions:
+  replaces Clear and Confirm with your own buttons, { id:, label:, variant:,
+  confirm_label:, shortcut:, icon:, disabled:, loading: } as the original's:
+  id cancel clears and id confirm confirms, every button dispatches :action
+  with { id, value }, align: places them (right), a confirm_label: asks for a
+  second press within confirm_timeout: (3000 ms; Escape takes it back), and
+  shortcut: shows a key and joins the button's name. :before-action comes
+  first and is cancelable: preventDefault refuses the action, as does a
+  promise passed to its waitUntil that answers false. A promise passed to
+  waitUntil on :action, :confirm or :cancel spins the button and holds the
+  others until it settles; Confirm shows the receipt once it has, unless it
+  failed.
 css: |
   /* Adapted from tool-ui's option-list (MIT, Copyright (c) 2026 AgentbaseAI
      Inc.), https://github.com/assistant-ui/assistant-ui. The receipt's

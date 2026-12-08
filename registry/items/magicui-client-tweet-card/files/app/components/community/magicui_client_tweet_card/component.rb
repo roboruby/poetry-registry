@@ -14,12 +14,18 @@ module Community
     # When the fetch fails (a timeout, a deleted or private tweet, a bad
     # id) it shows "Tweet not found" in a bordered box as wide as its
     # column, as the original does, or the block when the host passes one.
+    # With lazy: the page never waits on X: a tweet already in the cache
+    # renders at once, and any other shows the original's loading skeleton
+    # in a Turbo frame that asks this page again; that request fetches the
+    # tweet and answers with the card, which Turbo puts in the skeleton's
+    # place, as the original streams its tweet in.
     #
     # Adapted from Magic UI's client-tweet-card (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui.
     #
     # @example
     #   <%= magicui_client_tweet_card(id: "1668408059125702661") %>
+    #   <%= magicui_client_tweet_card(id: "1668408059125702661", lazy: true) %>
     #   <%= magicui_client_tweet_card(id: params[:tweet_id]) do %>
     #     <p>That tweet is gone.</p>
     #   <% end %>
@@ -29,7 +35,9 @@ module Community
       AGENT_RULES = [
         "Pass id: (the tweet's numeric id); the server fetches the tweet at render time and caches it in Rails.cache for an hour.",
         "On any failure it renders Tweet not found in a box as wide as its column, or the block when one is given.",
-        "api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under \"data\"."
+        "api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under \"data\".",
+        "lazy: true keeps a cold fetch off the page's render: a skeleton shows and a Turbo frame loads the tweet by asking " \
+        "the page again (a GET of the same address), so the page must answer that GET and load Turbo."
       ].freeze
 
       SYNDICATION = "https://cdn.syndication.twimg.com/tweet-result"
@@ -41,13 +49,31 @@ module Community
       option :play_video, :boolean, default: true, doc: "false shows a video tweet's poster as a photo instead of the video."
       option :expires_in, ActiveModel::Type::Value.new, default: 1.hour, doc: "How long a fetched tweet stays in Rails.cache."
       option :logo, :string, doc: "The mark in the corner, passed to the tweet card: \"twitter\" (the bird, its default) or \"x\"."
+      option :lazy, :boolean, default: false,
+                            doc: "true renders a tweet the cache lacks as the original's loading skeleton and loads it in a " \
+                                 "Turbo frame, so the page does not wait on X."
 
       part "magicui-client-tweet-card", "The tweet card's root (its parts keep the magicui-tweet-card names), or the Tweet not found box"
       part "magicui-client-tweet-card-not-found", "The Tweet not found heading"
+      part "magicui-client-tweet-card-frame", "With lazy:, the Turbo frame the tweet loads into (display: contents)"
+      part "magicui-client-tweet-card-skeleton", "The original's loading skeleton: an avatar, a line and a block, pulsing"
 
-      # The tweet card with the fetched tweet's fields, or the fallback.
+      # The tweet, the fallback, or with lazy: on a cold cache the skeleton
+      # in a frame; the frame's own request gets the tweet in the frame.
       # @api private
       def call
+        frame = lazy_frame_id
+        return tweet_or_fallback if frame.nil?
+        return lazy_frame(frame, tweet_or_fallback) if frame_request?(frame)
+        return tweet_or_fallback if cached?
+
+        lazy_frame(frame, skeleton, src: request.fullpath)
+      end
+
+      private
+
+      # The card with the fetched tweet's fields, or the fallback.
+      def tweet_or_fallback
         fields = tweet_fields
         return content if fields.nil? && content?
         return not_found if fields.nil?
@@ -55,7 +81,36 @@ module Community
         render Community::MagicuiTweetCard::Component.new(**fields, **{ logo: logo.presence }.compact, **card_attributes)
       end
 
-      private
+      # With lazy: and a request, this card's frame id: the tweet's id and
+      # its place among this page's lazy cards for that tweet, the same on
+      # the frame's own request, which renders the page again.
+      def lazy_frame_id
+        return @lazy_frame_id if defined?(@lazy_frame_id)
+
+        @lazy_frame_id = if lazy && tweet_address && request
+                           seen = (request.env["magicui_client_tweet_card.frames"] ||= Hash.new(0))
+                           "magicui-client-tweet-card-#{id.presence || "api"}-#{seen[tweet_address] += 1}"
+        end
+      end
+
+      def frame_request?(frame) = request.headers["Turbo-Frame"] == frame
+
+      def cached? = defined?(Rails.cache) && Rails.cache.exist?(cache_key)
+
+      def cache_key = "magicui_client_tweet_card/#{tweet_address}"
+
+      # The frame the tweet loads into; a link in it leaves the page.
+      def lazy_frame(frame, inner, src: nil)
+        element_tag(:"turbo-frame", inner, **element_attributes(:frame, { "id" => frame, "src" => src, "target" => "_top" }.compact))
+      end
+
+      # The original's TweetSkeleton, named for a screen reader.
+      def skeleton
+        bone = ->(part) { render Poetry::Ui::Skeleton::Component.new(class: css(part)) }
+        row = tag.div(safe_join([ bone.(:skeleton_avatar), bone.(:skeleton_line) ]), class: css(:skeleton_row))
+        element_tag(:div, safe_join([ tag.span("Loading the tweet", class: "sr-only"), row, bone.(:skeleton_block) ]),
+                    **element_attributes(:skeleton))
+      end
 
       # The original's Tweet not found: a bordered box as wide as its column
       # (size-full), not the tweet card's 512 px card.
@@ -108,7 +163,7 @@ module Community
         cache = defined?(Rails.cache) ? Rails.cache : nil
         return load_json(address) unless cache
 
-        cache.fetch("magicui_client_tweet_card/#{address}", expires_in:, skip_nil: true) { load_json(address) }
+        cache.fetch(cache_key, expires_in:, skip_nil: true) { load_json(address) }
       end
 
       def tweet_address

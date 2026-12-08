@@ -1,9 +1,11 @@
 <div class="flex w-full min-w-0 flex-col items-center gap-10 py-8">
   <div class="flex h-[240px] w-full items-center justify-center">
     <%= motion_primitives_morphing_popover(label: "Add a note", content_class: "h-[200px] w-[min(364px,calc(100vw-3rem))] rounded-xl bg-muted p-0 shadow-xs") do |popover| %>
-      <% popover.with_trigger(variant: :outline) { "Add Note" } %>
-      <div class="flex h-full flex-col">
-        <textarea name="note" placeholder="Add Note" aria-label="Note" class="h-full w-full resize-none bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground"></textarea>
+      <% popover.with_trigger(variant: :outline) { tag.span("Add Note", **popover.shared(:label)) } %>
+      <div class="relative flex h-full flex-col">
+        <%# The placeholder is a shared piece the trigger's words travel to; it hides once the note has words. %>
+        <textarea name="note" placeholder=" " aria-label="Note" class="peer h-full w-full resize-none bg-transparent px-4 py-3 text-sm outline-none"></textarea>
+        <%= tag.span("Add Note", "aria-hidden": "true", class: "pointer-events-none absolute top-3 left-4 text-sm text-muted-foreground select-none peer-[:not(:placeholder-shown)]:opacity-0", **popover.shared(:label)) %>
         <div class="flex items-center justify-between py-3 pr-4 pl-2">
           <%= poetry_button(variant: :ghost, size: :icon, label: "Close popover", data: { action: "community--motion-primitives-morphing-popover#close" }) do %>
             <%= poetry_icon(name: :"arrow-left", class: "size-4") %>

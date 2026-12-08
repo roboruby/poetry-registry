@@ -13,10 +13,17 @@ docs: >-
   finished list reads newest first; the server renders that finished list. The
   sequence is a CSS keyframe from this item's stylesheet, eased by the
   original's spring and played once per page load; reduced motion (or
-  data-motion="reduce" on html) shows the finished list at once. The list is a
-  poetry_animated_list (poetry-motion), so with an id: on the list a
-  turbo_stream.prepend of one new element (give it w-full) animates in, and a
-  turbo_stream.remove of an item's id: animates out. Space the items with the
+  data-motion="reduce" on html) shows the finished list at once. Items added
+  later arrive as the original's do: with an id: on the list, a
+  turbo_stream.prepend of a new element (give it w-full) is held back by the
+  controller at
+  app/javascript/controllers/community/magicui_animated_list_controller.js until
+  a delay: after the last item's turn (the server's included), then springs in
+  from nothing at its top while the rest slide down; several arrive a delay:
+  apart. A turbo_stream.remove of an item's id: shrinks it away while the rest
+  slide up. A replace, or an element with an id already in the list, shows at
+  once. The list is a poetry_animated_list (poetry-motion) with its own
+  transition off. Space the items with the
   --magicui-animated-list-gap variable (1rem), and give a long feed a parent
   with a fixed height and overflow-hidden.
 css: |

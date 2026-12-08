@@ -1,7 +1,7 @@
 name: react-aria-tailwind-disclosure
 type: registry:style
 title: React Aria Tailwind disclosure
-description: A restyle of Poetry's collapsible after React Aria's Tailwind Disclosure, with a quiet full-width trigger, a muted chevron that turns a quarter turn and an animated panel.
+description: A restyle of Poetry's collapsible after React Aria's Tailwind Disclosure, with a quiet full-width trigger, a muted chevron that turns a quarter turn and an animated panel, and of Poetry's accordion as its DisclosureGroup.
 restyles: collapsible
 registryDependencies:
   - react-aria-tailwind-button
@@ -13,32 +13,42 @@ docs: >-
   the panel is open. Wrap panel content in one element, which takes the
   padding. Pass heading_level: :h3 for the original's header, a level-3
   heading around the trigger, and disabled: true for its disabled disclosure,
-  whose trigger and chevron pale. Markup, slots and options stay Poetry's.
+  whose trigger and chevron pale. For the original's DisclosureGroup, render
+  poetry_accordion(type: :single, collapsible: true, heading_level: :h3)
+  inside the same element: each section wears the same disclosure look (its
+  chevron moves before the title), opening one closes the open one, and all
+  may be closed; type: :multiple is allowsMultipleExpanded and disabled: true
+  on a section is a disabled disclosure. Markup, slots and options stay
+  Poetry's.
 css: |
-  /* Adapted from React Aria's tailwind-disclosure (Apache-2.0),
-     https://github.com/adobe/react-spectrum. A restyle of poetry_collapsible
-     through its data-slot seam, scoped to .react-aria-tailwind-disclosure.
+  /* Adapted from React Aria's tailwind-disclosure and tailwind-disclosuregroup
+     (Apache-2.0), https://github.com/adobe/react-spectrum. A restyle of
+     poetry_collapsible, and of poetry_accordion as the DisclosureGroup (a
+     group with no look of its own around the same disclosures), through
+     their data-slot seams, scoped to .react-aria-tailwind-disclosure.
      Colours are Poetry tokens: neutral-900/200 -> foreground, neutral-500/400
      -> muted-foreground, neutral-300/600 (disabled) -> muted-foreground at 30%
      (rgb 212 on white).
      The trigger looks like the tailwind button's quiet face; it is inlined here
-     because the collapsible trigger carries its own data-slot. */
-  .react-aria-tailwind-disclosure [data-slot="collapsible"] {
+     because the collapsible and accordion triggers carry their own data-slot. */
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible"], [data-slot="accordion-item"]) {
     min-width: calc(var(--spacing) * 50);
     max-width: 100%;
+    border: 0;
     border-radius: 8px;
     color: var(--foreground);
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-header"] {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-header"], [data-slot="accordion-header"]) {
     margin: 0;
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
     font-weight: 600;
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"] {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]) {
     box-sizing: border-box;
     width: 100%;
     height: 2.25rem;
+    align-items: center;
     justify-content: flex-start;
     gap: 0.5rem;
     padding: 0 calc(0.875rem + 1px);
@@ -49,28 +59,39 @@ css: |
     outline: none;
     color: var(--foreground);
     font-size: 0.875rem;
+    line-height: var(--text-sm--line-height);
     font-weight: 500;
     text-align: start;
+    text-decoration: none;
     cursor: default;
     transition-property: background, color;
     transition-duration: 150ms;
     -webkit-tap-highlight-color: transparent;
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"]:hover:not(:disabled) {
-    background: var(--accent);
+  /* The accordion draws its title before its chevron: the row runs from the
+     end, so the chevron comes first, as in the original's header. */
+  .react-aria-tailwind-disclosure [data-slot="accordion-trigger"] {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"]:active:not(:disabled) {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):hover:not(:disabled) {
+    background: var(--accent);
+    text-decoration: none;
+  }
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):active:not(:disabled) {
     background: color-mix(in oklab, var(--accent) 80%, var(--foreground));
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"]:focus-visible {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):focus-visible {
+    box-shadow: none;
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"] svg {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]) svg {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
     color: var(--muted-foreground);
+    translate: none;
     rotate: 0deg;
     transition: rotate 200ms ease-in-out;
   }
@@ -78,34 +99,62 @@ css: |
   .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"][aria-expanded="true"] svg {
     rotate: 90deg;
   }
+  /* The accordion's chevron points down: a quarter turn back points it
+     right while the section is closed. */
+  .react-aria-tailwind-disclosure [data-slot="accordion-trigger"] > svg {
+    rotate: -90deg;
+  }
+  .react-aria-tailwind-disclosure [data-slot="accordion-trigger"][aria-expanded="true"] > svg {
+    rotate: 0deg;
+  }
   /* Disabled comes last so it wins over hover, press and open. */
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"]:disabled,
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"][data-disabled] {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):disabled,
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"])[data-disabled] {
     opacity: 1;
     background: transparent;
     color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"]:disabled svg,
-  .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"][data-disabled] svg {
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):disabled svg,
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"])[data-disabled] svg {
     color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
   }
+  /* The panel's height runs on Tailwind's default transition: 150ms. */
   .react-aria-tailwind-disclosure [data-slot="collapsible-content"] {
     height: var(--collapsible-panel-height, auto);
-    transition: height 200ms;
+    transition: height 150ms cubic-bezier(0.4, 0, 0.2, 1);
     overflow: clip;
   }
   .react-aria-tailwind-disclosure [data-slot="collapsible-content"][data-starting-style],
   .react-aria-tailwind-disclosure [data-slot="collapsible-content"][data-ending-style] {
     height: 0;
   }
-  .react-aria-tailwind-disclosure [data-slot="collapsible-content"] > * {
+  /* The accordion's panel keeps Poetry's height keyframes, timed as the
+     original's transition, and the page's type size: the original's panel
+     sets none. */
+  .react-aria-tailwind-disclosure [data-slot="accordion-content"] {
+    overflow: clip;
+    color: var(--foreground);
+    font-size: inherit;
+    line-height: inherit;
+    animation-duration: 150ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .react-aria-tailwind-disclosure :is([data-slot="collapsible-content"], [data-slot="accordion-content"]) > * {
     padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
   }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]):disabled svg {
+      color: GrayText;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .react-aria-tailwind-disclosure [data-slot="collapsible-content"],
-    .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"],
-    .react-aria-tailwind-disclosure [data-slot="collapsible-trigger"] svg {
+    .react-aria-tailwind-disclosure :is([data-slot="collapsible-content"], [data-slot="accordion-content"]),
+    .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]),
+    .react-aria-tailwind-disclosure :is([data-slot="collapsible-trigger"], [data-slot="accordion-trigger"]) svg {
       transition: none;
+    }
+    .react-aria-tailwind-disclosure [data-slot="accordion-content"] {
+      animation: none;
     }
   }
 source:

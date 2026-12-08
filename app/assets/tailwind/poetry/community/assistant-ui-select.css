@@ -20,26 +20,56 @@
 .assistant-ui-select [data-slot="select-trigger"] svg {
   @apply text-muted-foreground;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-content"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"] {
   @apply min-w-32 rounded-[var(--radius-surface,var(--radius-lg))] border-0 bg-popover text-popover-foreground shadow-none! backdrop-blur-none ring-1 ring-foreground/10;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-viewport"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-viewport"] {
   @apply p-1;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-label"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-label"] {
   @apply px-2 py-1.5 text-xs text-muted-foreground;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-item"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-item"] {
   @apply gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-item-indicator"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-item-indicator"] {
   @apply end-2 start-auto size-3.5;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-separator"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-separator"] {
   @apply -mx-1 my-1 h-px bg-border;
 }
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-scroll-up-button"],
-:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"][aria-expanded="true"])) [data-slot="select-scroll-down-button"] {
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-scroll-up-button"],
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-scroll-down-button"] {
   @apply flex cursor-default items-center justify-center py-1;
+}
+/* The popup's motion, the original's as it opens beside its trigger: it
+   fades in from 95% with a 2-unit slide from the side it opens on, and
+   fades out to 95%, over 150ms. The theme's menus run no animation, so
+   this rides transitions on Poetry's starting and ending style hooks. */
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"] {
+  transition-property: opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(0.95);
+}
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"][data-starting-style][data-side="bottom"] {
+  transform: translateY(-0.5rem) scale(0.95);
+}
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"][data-starting-style][data-side="top"] {
+  transform: translateY(0.5rem) scale(0.95);
+}
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"][data-starting-style][data-side="right"] {
+  transform: translateX(-0.5rem) scale(0.95);
+}
+:is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"][data-starting-style][data-side="left"] {
+  transform: translateX(0.5rem) scale(0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"] {
+    transition: none;
+  }
 }
 

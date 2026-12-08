@@ -17,6 +17,10 @@ module Community
     # keep its values (12 px blur, 20 px of travel, scale from 0), its
     # 0.3 s per piece divided by speed_segment, and its stagger (0.03 s a
     # character, 0.05 s a word, 0.1 s a line) divided by speed_reveal.
+    # variants:, container_transition: and segment_transition: take the
+    # original's own: the server merges them as the original does and
+    # the controller plays the result through poetry-motion's engine, in
+    # place of the keyframes.
     #
     # @example A heading that blurs in word by word
     #   <%= motion_primitives_text_effect(text: "Animate your ideas", preset: :blur, tag: :h3, class: "text-2xl") %>
@@ -42,7 +46,9 @@ module Community
         "An entrance for text already on the page: the finished text renders on the server and reads the same without motion.",
         "Split by line only for text: with newlines in it; each line becomes one block.",
         "trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and " \
-        "command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance."
+        "command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance.",
+        "variants: { container:, item: } (each hidden:, visible:, exit:), container_transition: and segment_transition: " \
+        "take the original's motion values; any of them hands the motion to the controller."
       ].freeze
 
       use_stimulus do
@@ -50,6 +56,7 @@ module Community
           controller :"community--motion-primitives-text-effect" do
             register
             value :shown, from: :trigger
+            value :variants, from: :variants_json, if: -> { engine? }
             action :command, on: :command
           end
         end
@@ -64,6 +71,13 @@ module Community
       option :speed_segment, :float, default: 1.0, doc: "Divides each piece's 0.3 s; higher moves each piece faster."
       option :segment_wrapper_class, :string, doc: "Wraps every segment in a span with these classes."
       option :trigger, :boolean, default: true, doc: "Whether the text shows; false renders it hidden, and a later change plays the way out or in."
+      option :variants, ActiveModel::Type::Value.new,
+             doc: "The original's variants, { container: { hidden:, visible:, exit: }, item: { hidden:, visible:, exit: } }, " \
+                  "in its keys (opacity, x, y, scale, rotateX, filter; a transition: in visible). Replaces the preset's."
+      option :container_transition, ActiveModel::Type::Value.new,
+             doc: "Merged into the container's visible transition, e.g. { staggerChildren: 0.1, delayChildren: 0.2 }."
+      option :segment_transition, ActiveModel::Type::Value.new,
+             doc: "Merged into each piece's transition, e.g. { type: \"spring\", bounce: 0.3 } or { duration: 0.6, ease: \"easeOut\" }."
 
       validates :text, presence: true
       validates :per, inclusion: { in: PERS }
@@ -71,9 +85,11 @@ module Community
       validates :preset, inclusion: { in: PRESETS.keys }
       validates :delay, numericality: { greater_than_or_equal_to: 0 }
       validates :speed_reveal, :speed_segment, numericality: { greater_than: 0 }
+      validate :motion_shape
 
       part "motion-primitives-text-effect", "The text element; class: and other attributes land here",
-           states: { "data-state" => { condition: "always", values: %w[shown leaving hidden] } },
+           states: { "data-state" => { condition: "always", values: %w[shown leaving hidden] },
+                     "data-variants" => "the controller plays the motion (variants: or a transition given)" },
            vars: { "--motion-primitives-text-effect-y" => "the pieces' starting vertical offset",
                    "--motion-primitives-text-effect-scale" => "the pieces' starting scale",
                    "--motion-primitives-text-effect-blur" => "the pieces' starting blur",
@@ -89,7 +105,8 @@ module Community
         @pieces = per == :char ? segments.sum { _1.chars.size } : segments.size
         body = safe_join(segments.map { |segment| segment_markup(segment) })
         body = safe_join([ element_tag(:span, text, class: "sr-only"), body ]) unless per == :line
-        state = { "style" => motion_style, "data-state" => trigger ? "shown" : "hidden", "hidden" => (trigger ? nil : "") }
+        state = { "style" => motion_style, "data-state" => trigger ? "shown" : "hidden", "hidden" => (trigger ? nil : ""),
+                  "data-variants" => (engine? ? "" : nil) }
         element_tag(tag, body, **root_attributes(state.compact))
       end
 
@@ -134,6 +151,67 @@ module Community
       end
 
       def seconds(value) = "#{format('%g', value.to_f.round(3) + 0.0)}s"
+
+      # The original's default container: it fades in and staggers its pieces.
+      CONTAINER = {
+        "hidden" => { "opacity" => 0 },
+        "visible" => { "opacity" => 1, "transition" => { "staggerChildren" => 0.05 } },
+        "exit" => { "transition" => { "staggerChildren" => 0.05, "staggerDirection" => -1 } }
+      }.freeze
+
+      def engine? = [ variants, container_transition, segment_transition ].any?(&:present?)
+
+      # The variants the controller plays, merged as the original merges
+      # them: its stagger (or the container's own staggerChildren) and delay
+      # go under container_transition:, and each piece's 0.3 s over
+      # speed_segment under segment_transition:, in visible and exit alike.
+      def variants_json
+        given = camelized(variants || {})
+        timing = given.dig("container", "visible", "transition") || {}
+        stagger = timing.fetch("staggerChildren", STAGGER.fetch(per) / speed_reveal)
+        container = with_transition(given["container"] || CONTAINER,
+                                     { "staggerChildren" => stagger, "delayChildren" => timing.fetch("delayChildren", delay) }
+                                       .merge(camelized(container_transition || {})))
+        item = with_transition(given["item"] || preset_item,
+                               { "duration" => 0.3 / speed_segment }.merge(camelized(segment_transition || {})))
+        { "container" => container, "item" => item }.to_json
+      end
+
+      def with_transition(base, transition)
+        main = transition.except("exit")
+        base.merge(
+          "visible" => (base["visible"] || {}).merge("transition" => (base.dig("visible", "transition") || {}).merge(main)),
+          "exit" => (base["exit"] || {}).merge("transition" => (base.dig("exit", "transition") || {}).merge(main, "staggerDirection" => -1))
+        )
+      end
+
+      # The preset as the original's item variants.
+      def preset_item
+        look = PRESETS.fetch(preset, {})
+        hidden = { "opacity" => 0 }
+        visible = { "opacity" => 1 }
+        hidden["y"], visible["y"] = look[:y], 0 if look[:y]
+        hidden["scale"], visible["scale"] = look[:scale], 1 if look[:scale]
+        hidden["filter"], visible["filter"] = "blur(#{look[:blur]}px)", "blur(0px)" if look[:blur]
+        { "hidden" => hidden, "visible" => visible, "exit" => hidden }
+      end
+
+      # The original's keys, given in either case: rotate_x is rotateX.
+      def camelized(value)
+        case value
+        when Hash then value.to_h { |key, inner| [ key.to_s.camelize(:lower), camelized(inner) ] }
+        when Array then value.map { camelized(_1) }
+        else value
+        end
+      end
+
+      def motion_shape
+        unless variants.nil? || (variants.is_a?(Hash) && variants.all? { |key, value| %w[container item].include?(key.to_s) && value.is_a?(Hash) })
+          errors.add(:variants, "must be a hash of container: and item:, each a hash of hidden:, visible: and exit:")
+        end
+        errors.add(:container_transition, "must be a hash") unless container_transition.nil? || container_transition.is_a?(Hash)
+        errors.add(:segment_transition, "must be a hash") unless segment_transition.nil? || segment_transition.is_a?(Hash)
+      end
     end
   end
 end

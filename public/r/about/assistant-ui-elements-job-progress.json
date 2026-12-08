@@ -11,8 +11,8 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "cce9bfead3b9",
-    "javascript": "none",
+    "version": "39762b878bef",
+    "javascript": "stimulus",
     "source": {
       "registry": "@assistant-ui",
       "item": "elements-job-progress",
@@ -27,7 +27,7 @@
       "width": 1344,
       "height": 1506
     },
-    "demo": "<% stages = [\n  { name: \"fetch\", weight: 1, description: \"Downloading 1,284 rows from the warehouse\" },\n  { name: \"clean\", weight: 2, description: \"Dropping duplicates and filling gaps\" },\n  { name: \"embed\", weight: 4, description: \"Embedding rows in batches of 64\" },\n  { name: \"index\", weight: 1 }\n] %>\n<% title = \"Index the support archive\" %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 2, stage_progress: 0.4,\n        eta: \"~2m left\", cancel_url: \"/jobs/9/cancel\") %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 4, stage_progress: 0, eta: \"~2m left\",\n        outcome: { status: \"success\", summary: \"Indexed 1,284 rows.\" }, elapsed_ms: 222_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 4, stage_progress: 0, eta: \"~2m left\",\n        outcome: { status: \"partial\", summary: \"Indexed 1,190 of 1,284 rows; 94 failed to embed.\" }, elapsed_ms: 185_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 2, stage_progress: 0.1, eta: \"~2m left\",\n        outcome: { status: \"failed\", summary: \"The embedding service returned 503.\" }, elapsed_ms: 61_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 1, stage_progress: 0.5, eta: \"~2m left\",\n        outcome: { status: \"cancelled\" }, elapsed_ms: 30_000) %>\n</div>",
+    "demo": "<% stages = [\n  { name: \"fetch\", weight: 1, description: \"Downloading 1,284 rows from the warehouse\" },\n  { name: \"clean\", weight: 2, description: \"Dropping duplicates and filling gaps\" },\n  { name: \"embed\", weight: 4, description: \"Embedding rows in batches of 64\" },\n  { name: \"index\", weight: 1 }\n] %>\n<% title = \"Index the support archive\" %>\n<div class=\"flex w-full min-w-0 flex-col items-start gap-4\">\n  <%= assistant_ui_elements_job_progress(id: \"support-archive-job\", class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 2, stage_progress: 0.4,\n        eta: \"~2m left\", cancel_url: \"/jobs/9/cancel\") %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 4, stage_progress: 0, eta: \"~2m left\",\n        outcome: { status: \"success\", summary: \"Indexed 1,284 rows.\" }, elapsed_ms: 222_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 4, stage_progress: 0, eta: \"~2m left\",\n        outcome: { status: \"partial\", summary: \"Indexed 1,190 of 1,284 rows; 94 failed to embed.\" }, elapsed_ms: 185_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 2, stage_progress: 0.1, eta: \"~2m left\",\n        outcome: { status: \"failed\", summary: \"The embedding service returned 503.\" }, elapsed_ms: 61_000) %>\n  <%= assistant_ui_elements_job_progress(class: \"shrink-0 min-w-0\", title:, stages:, stage_index: 1, stage_progress: 0.5, eta: \"~2m left\",\n        outcome: { status: \"cancelled\" }, elapsed_ms: 30_000) %>\n</div>",
     "component": {
       "helper": "assistant_ui_elements_job_progress",
       "options": [
@@ -97,7 +97,11 @@
     {
       "path": "app/components/community/assistant_ui_elements_job_progress/style.rb",
       "target": "app/components/community/assistant_ui_elements_job_progress/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/assistant_ui_elements_job_progress_controller.js",
+      "target": "app/javascript/controllers/community/assistant_ui_elements_job_progress_controller.js"
     }
   ],
-  "docs": "Pass title:, stages: (a list of { name:, weight:, description: }), stage_index: (how many stages are finished), stage_progress: (0 to 1 within the current stage) and eta:. The bar is the weighted share of all stages. While the job runs and cancel_url: is given, a cancel button posts to it. Pass outcome: { status: \"success\" | \"partial\" | \"failed\" | \"cancelled\", summary: } once it ends, and elapsed_ms: to show how long it took. The host owns the job: send a fresh component through a Turbo Stream as it advances and the bar eases to its new width. Colours are theme tokens (chart-2, success, warning, destructive)."
+  "docs": "Pass title:, stages: (a list of { name:, weight:, description: }), stage_index: (how many stages are finished), stage_progress: (0 to 1 within the current stage) and eta:. The bar is the weighted share of all stages. While the job runs and cancel_url: is given, a cancel button posts to it. Pass outcome: { status: \"success\" | \"partial\" | \"failed\" | \"cancelled\", summary: } once it ends, and elapsed_ms: to show how long it took. The host owns the job: give the card an id: and send a fresh one through a Turbo Stream as it advances. The bar eases to its new width either way: a morph keeps the fill and its transition runs; on a replace the Stimulus controller community--assistant-ui-elements-job-progress starts the new bar at the width the card with that id showed. Colours are theme tokens (chart-2, success, warning, destructive)."
 }

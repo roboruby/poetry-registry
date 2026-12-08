@@ -1,7 +1,8 @@
 /* react-aria-css-listbox - installed by bin/rails g poetry:add */
 /* Adapted from React Aria's css-listbox (Apache-2.0, Copyright Adobe),
-   https://github.com/adobe/react-spectrum. The separators between items
-   and the joined corners of adjacent selected items. */
+   https://github.com/adobe/react-spectrum. The separators between items,
+   the joined corners of adjacent selected items, and the stack and grid
+   layouts. */
 [data-slot="react-aria-css-listbox"][data-variant="default"] {
   &:has([data-slot="react-aria-css-listbox-section"]) {
     scroll-padding: 24px;
@@ -14,6 +15,22 @@
   }
   [data-slot="react-aria-css-listbox-item"] {
     --community-react-aria-css-listbox-rule: var(--border);
+    &[data-selected] {
+      --community-react-aria-css-listbox-rule: transparent;
+      &:has(+ [data-selected]) {
+        --community-react-aria-css-listbox-rule: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
+      }
+    }
+  }
+}
+[data-slot="react-aria-css-listbox"] [data-slot="react-aria-css-listbox-item"][href] {
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+/* The vertical stack, the default: rules under each item, corners joined top to bottom. */
+[data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="stack"]:not([aria-orientation="horizontal"]) {
+  [data-slot="react-aria-css-listbox-item"] {
     &:where(:nth-child(1 of [data-slot="react-aria-css-listbox-item"])) {
       margin-top: calc(var(--spacing) * 1);
     }
@@ -29,9 +46,7 @@
       border-bottom: 0.5px solid var(--community-react-aria-css-listbox-rule);
     }
     &[data-selected] {
-      --community-react-aria-css-listbox-rule: transparent;
       &:has(+ [data-selected]) {
-        --community-react-aria-css-listbox-rule: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
         border-end-start-radius: 0;
         border-end-end-radius: 0;
       }
@@ -40,6 +55,70 @@
         border-start-end-radius: 0;
       }
     }
+  }
+}
+/* The horizontal stack: one row as wide as its place, rules between items, corners joined side to side. */
+[data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="stack"][aria-orientation="horizontal"] {
+  flex-direction: row;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  max-height: inherit;
+  [data-slot="react-aria-css-listbox-item"] {
+    min-width: max-content;
+    margin-inline: 0;
+    margin-block: calc(var(--spacing) * 1);
+    &:where(:nth-child(1 of [data-slot="react-aria-css-listbox-item"])) {
+      margin-inline-start: calc(var(--spacing) * 1);
+    }
+    &:where(:nth-last-child(1 of [data-slot="react-aria-css-listbox-item"])) {
+      margin-inline-end: calc(var(--spacing) * 1);
+    }
+    &:not(:nth-last-child(1 of [data-slot="react-aria-css-listbox-item"]))::after {
+      content: "";
+      display: block;
+      position: absolute;
+      inset-inline-end: 0;
+      height: calc(100% - var(--spacing) * 2);
+      border-inline-end: 0.5px solid var(--community-react-aria-css-listbox-rule);
+    }
+    &[data-selected] {
+      &:has(+ [data-selected]) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+      & + [data-selected] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+    }
+  }
+}
+/* The grid: two columns, or with a horizontal flow two rows of 160px columns. */
+[data-slot="react-aria-css-listbox"][data-variant="default"][data-layout="grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--spacing) * 1);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  max-height: inherit;
+  padding: calc(var(--spacing) * 1);
+  &[aria-orientation="horizontal"] {
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    grid-template-columns: none;
+    grid-auto-columns: 160px;
+  }
+  [data-slot="react-aria-css-listbox-item"] {
+    margin: 0;
+  }
+  > :is([data-slot="react-aria-css-listbox-sentinel"], [data-slot="react-aria-css-listbox-loader"]) {
+    grid-column: 1 / -1;
+  }
+  &[aria-orientation="horizontal"] > :is([data-slot="react-aria-css-listbox-sentinel"], [data-slot="react-aria-css-listbox-loader"]) {
+    grid-column: auto;
+    grid-row: 1 / -1;
   }
 }
 

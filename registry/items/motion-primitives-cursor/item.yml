@@ -11,7 +11,13 @@ docs: >-
   it as that element's last child): it shows while the mouse is over the
   parent and hides when it leaves. spring: :gentle, :snappy or :bouncy makes
   it trail the mouse; unset, it follows exactly. presence: :fade or :scale
-  animates the content in and out (the original's variants). Each move
+  animates the content in and out; variants: and transition: take the
+  original's own instead, variants: { initial: { scale: 0.3, opacity: 0 },
+  animate: { scale: 1, opacity: 1 }, exit: { scale: 0.3, opacity: 0 } },
+  transition: { ease: "easeInOut", duration: 0.15 }, which poetry-motion's
+  engine plays (height: "auto" and springs included). spring_config: takes
+  the original's springConfig in place of spring:, { stiffness: 300,
+  damping: 30 } or { bounce: 0.1, duration: 0.5 }. Each move
   dispatches community--motion-primitives-cursor:move with detail { x, y }
   (the original's onPositionChange):
   data-action="community--motion-primitives-cursor:move->yours#track". Touch
@@ -24,7 +30,8 @@ css: |
   .community-motion-primitives-cursor {
     translate: calc(var(--cursor-x, 50vw) - 50%) calc(var(--cursor-y, 50vh) - 50%);
   }
-  .community-motion-primitives-cursor:not([data-visible]) > .community-motion-primitives-cursor-content {
+  .community-motion-primitives-cursor:not([data-visible]):not([data-presence="variants"]) > .community-motion-primitives-cursor-content,
+  .community-motion-primitives-cursor[data-gone] > .community-motion-primitives-cursor-content {
     visibility: hidden;
   }
   .community-motion-primitives-cursor[data-presence="fade"] > .community-motion-primitives-cursor-content,

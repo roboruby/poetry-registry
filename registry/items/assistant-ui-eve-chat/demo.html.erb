@@ -1,3 +1,24 @@
+<%
+  # The original's component overrides, as a host might pass them: a
+  # button beside attach, tool calls that carry a nested conversation drawn
+  # as tasks, and a renderer for the "forecast" data part.
+  search_button = assistant_ui_tooltip_icon_button(tooltip: "Search the web", class: "size-7 rounded-full p-0") do
+    poetry_icon(name: :globe, class: "size-4")
+  end
+  task_group = lambda do |parts|
+    tag.div(class: "my-2 flex flex-col gap-2", data: { slot: "eve-demo-task-group" }) do
+      safe_join(parts.map do |part|
+        tag.div(class: "rounded-lg border px-3 py-2 text-sm") do
+          safe_join([tag.p(part[:args][:description], class: "font-medium"), tag.p(part[:result], class: "text-muted-foreground")])
+        end
+      end)
+    end
+  end
+  forecast = lambda do |part|
+    tag.p("Saturday: #{part[:data][:saturday]} · Sunday: #{part[:data][:sunday]}",
+          class: "my-2 rounded-lg bg-muted/50 px-3 py-2 text-sm", data: { slot: "eve-demo-forecast" })
+  end
+%>
 <div class="flex w-full min-w-0 flex-col gap-8">
   <div class="w-full min-w-0 overflow-hidden rounded-xl border">
     <%= render "blocks/assistant_ui_eve_chat", state: :running, chat_id: "eve-running" %>
@@ -9,9 +30,13 @@
     <%= render "blocks/assistant_ui_eve_chat", state: :empty, chat_id: "eve-empty" %>
   </div>
   <div class="w-full min-w-0 overflow-hidden rounded-xl border">
+    <%= render "blocks/assistant_ui_eve_chat", state: :loading, chat_id: "eve-loading" %>
+  </div>
+  <div class="w-full min-w-0 overflow-hidden rounded-xl border">
     <%= render "blocks/assistant_ui_eve_chat", state: :interrupted, chat_id: "eve-interrupted" %>
   </div>
   <div class="w-full min-w-0 overflow-hidden rounded-xl border">
-    <%= render "blocks/assistant_ui_eve_chat", state: :elsewhere, chat_id: "eve-elsewhere" %>
+    <%= render "blocks/assistant_ui_eve_chat", state: :elsewhere, chat_id: "eve-elsewhere",
+               composer_extra: search_button, task_group: task_group, data_parts: { "forecast" => forecast } %>
   </div>
 </div>

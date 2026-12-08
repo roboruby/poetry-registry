@@ -6,8 +6,9 @@ module Community
     # positron and dark styles by default) fitted to the markers and routes,
     # or centred where the payload says, with dot, emoji or image markers, a
     # label tooltip on hover and focus (or always), a popup with the label
-    # and description on click, routes drawn as line layers, an optional
-    # title card and zoom buttons. The server renders the frame, the title
+    # and description on click, routes drawn as line layers with their own
+    # tooltip and popup, markers gathered into clusters when clustering: is
+    # on, an optional title card and zoom buttons. The server renders the frame, the title
     # card, the zoom bar and the map opened on the fitted view; the
     # controller refits to the real width, places the markers from their
     # templates and adds the routes once the map has loaded.
@@ -38,12 +39,14 @@ module Community
       TOOLTIPS = %w[none hover always].freeze
 
       Marker = Data.define(:index, :id, :lat, :lng, :label, :description, :tooltip, :icon, :half)
-      Route = Data.define(:id, :points, :label, :color, :weight, :opacity, :dash)
+      Route = Data.define(:index, :id, :points, :label, :description, :tooltip, :color, :weight, :opacity, :dash)
 
       AGENT_RULES = [
         "markers: is a list of hashes with lat and lng, and optionally id, label, description, tooltip (none, hover, always) " \
         "and icon ({type: dot, color, border_color, radius}, {type: emoji, value, size, bg_color}, {type: image, url, width, height}).",
-        "routes: is a list of hashes with points (lat and lng, two or more), and optionally label, color, weight, opacity and dash_array.",
+        "routes: is a list of hashes with points (lat and lng, two or more), and optionally id, label, description, " \
+        "tooltip (none, hover, always), color, weight, opacity and dash_array.",
+        "clustering: {enabled: true, radius, max_zoom, min_points} gathers nearby markers into numbered clusters; off by default.",
         "viewport: is {mode: fit, padding, max_zoom, target: markers|routes|all} (the default) or {mode: center, center: {lat, lng}, zoom}.",
         "Keys may be camelCase as tool-ui sends them or snake_case. styles: { light:, dark: } takes MapLibre style URLs."
       ].freeze
@@ -56,6 +59,7 @@ module Community
             value :padding, from: :padding_value
             value :max_zoom, from: :max_zoom_value
             value :routes, from: :routes_value
+            value :clustering, from: :clustering_value
             action :keydown, on: :keydown
             action :morphed, on: :"turbo:morph-element"
           end
@@ -69,6 +73,16 @@ module Community
           controller :"community--tool-ui-geo-map" do
             action :press, on: :pointerdown
             action :toggle, on: :click
+          end
+        end
+        on :route do
+          controller :"community--tool-ui-geo-map" do
+            target :route
+          end
+        end
+        on :cluster do
+          controller :"community--tool-ui-geo-map" do
+            target :cluster
           end
         end
         on :close do
@@ -91,7 +105,12 @@ module Community
       end
 
       option :markers, ActiveModel::Type::Value.new, required: true, doc: "The places to pin: hashes with lat, lng and optionally id, label, description, tooltip and icon."
-      option :routes, ActiveModel::Type::Value.new, default: [], doc: "Lines to draw: hashes with points (lat and lng) and optionally label, color, weight, opacity and dash_array."
+      option :routes, ActiveModel::Type::Value.new, default: [],
+                                                     doc: "Lines to draw: hashes with points (lat and lng) and optionally id, label, description, " \
+                                                          "tooltip (none, hover, always), color, weight, opacity and dash_array."
+      option :clustering, ActiveModel::Type::Value.new,
+             doc: "{ enabled: true, radius:, max_zoom:, min_points: }: gathers markers that sit close together into a numbered " \
+                  "cluster, as the original's (radius 60, max_zoom 16, min_points 2); off by default."
       option :title, :string, doc: "The title on the card over the top left of the map."
       option :description, :string, doc: "A line below the title."
       option :viewport, ActiveModel::Type::Value.new, doc: "How the map frames itself: {mode: fit, padding, max_zoom, target} or {mode: center, center: {lat, lng}, zoom}."
@@ -104,7 +123,10 @@ module Community
       part "tool-ui-geo-map", "The root"
       part "tool-ui-geo-map-marker", "One marker, its tooltip and its popup"
       part "tool-ui-geo-map-tooltip", "A marker's label on hover, focus or always"
-      part "tool-ui-geo-map-popup", "A marker's label and description, opened on click"
+      part "tool-ui-geo-map-popup", "A marker's or a route's label and description, opened on click"
+      part "tool-ui-geo-map-route", "A route's tooltip, at the middle of its line, and its popup, at the click",
+           states: { "data-hover" => "while the pointer is over the route's line", "data-open" => "while its popup is open" }
+      part "tool-ui-geo-map-cluster", "A numbered cluster of markers; a click zooms in until it parts"
       part "tool-ui-geo-map-header", "The title card"
       part "tool-ui-geo-map-zoom", "The zoom buttons"
 
@@ -161,7 +183,9 @@ module Community
           end
           next if points.size < 2
 
-          Route.new(id: data["id"].presence || "route-#{index}", points:, label: data["label"].presence || data["description"].presence,
+          Route.new(index:, id: data["id"].presence || "route-#{index}", points:, label: data["label"].presence,
+                    description: data["description"].presence,
+                    tooltip: TOOLTIPS.include?(data["tooltip"].to_s) ? data["tooltip"].to_s : "hover",
                     color: data["color"].presence || "var(--primary)", weight: number(data["weight"]) || 3,
                     opacity: number(data["opacity"]) || 0.85, dash: data["dash_array"].presence)
         end
@@ -171,6 +195,20 @@ module Community
       def placed_routes = @placed_routes ||= place_routes
 
       def routes_value = placed_routes.map(&:to_h)
+
+      # The original's clustering settings, in its units: the controller
+      # gathers the clusters as it does.
+      def clustering_value
+        config = options_hash(clustering)
+        return {} unless config["enabled"] == true
+
+        { radius: (number(config["radius"]) || 60).clamp(20, 120), max_zoom: (number(config["max_zoom"]) || 16).clamp(1, 22).to_i,
+          min_points: (number(config["min_points"]) || 2).clamp(2, 20).to_i }
+      end
+
+      def clustering? = clustering_value.any?
+
+      def cluster_label = t("community.tool_ui_geo_map.cluster", default: "Cluster containing {count} locations")
 
       def icon_half(icon)
         case icon["type"]
@@ -253,6 +291,8 @@ module Community
 
       def tooltip_text(marker) = marker.label || marker.description
       def popup?(marker) = marker.label || marker.description
+
+      def route_overlay?(route) = (route.tooltip != "none" && tooltip_text(route)) || popup?(route)
 
       # The original's circle of radius r with a 2px stroke centred on its
       # edge spans r * 2 + 2; the border here sits inside the box.

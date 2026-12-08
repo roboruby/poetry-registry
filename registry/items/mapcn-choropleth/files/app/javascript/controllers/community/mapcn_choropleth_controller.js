@@ -29,6 +29,22 @@ function loadGeojson(address) {
   return mapcnChoroplethData.get(address)
 }
 
+// The tooltip's anchor, the edge of it that sits on the point, 12px off
+// it: for each, the shift that puts that edge on the point and the offset
+// away from it. A corner takes the offset's diagonal.
+const OFFSET = 12
+const CORNER = Math.round(OFFSET / Math.SQRT2)
+const ANCHORS = {
+  top: ["-50%", "0%", 0, OFFSET],
+  "top-left": ["0%", "0%", CORNER, CORNER],
+  "top-right": ["-100%", "0%", -CORNER, CORNER],
+  bottom: ["-50%", "-100%", 0, -OFFSET],
+  "bottom-left": ["0%", "-100%", CORNER, -CORNER],
+  "bottom-right": ["-100%", "-100%", -CORNER, -CORNER],
+  left: ["0%", "-50%", OFFSET, 0],
+  right: ["-100%", "-50%", -OFFSET, 0]
+}
+
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
@@ -150,9 +166,26 @@ export default class extends Controller {
       this.valueTarget.textContent = value.toLocaleString()
     }
     this.map.getCanvas().style.cursor = "pointer"
-    this.tooltipTarget.style.left = `${event.point.x}px`
-    this.tooltipTarget.style.top = `${event.point.y}px`
     this.tooltipTarget.hidden = false
+    this.#place(event.point)
+  }
+
+  // Above the point by default; below it when the map's top edge leaves no
+  // room, and to the right or left of it near the side edges, as the
+  // original's popup chooses its anchor.
+  #place({ x, y }) {
+    const tooltip = this.tooltipTarget
+    const { offsetWidth: width, offsetHeight: height } = tooltip
+    const box = this.map.getContainer()
+    const sides = []
+    if (y - OFFSET < height) sides.push("top")
+    else if (y > box.clientHeight - height) sides.push("bottom")
+    if (x < width / 2) sides.push("left")
+    else if (x > box.clientWidth - width / 2) sides.push("right")
+    const anchor = sides.join("-") || "bottom"
+    const [shiftX, shiftY, offsetX, offsetY] = ANCHORS[anchor]
+    tooltip.dataset.anchor = anchor
+    tooltip.style.transform = `translate(${shiftX}, ${shiftY}) translate(${Math.round(x + offsetX)}px, ${Math.round(y + offsetY)}px)`
   }
 
   #leave() {

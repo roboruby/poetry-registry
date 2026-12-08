@@ -23,6 +23,16 @@ module Community
                         "after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-4 after:border-transparent " \
                         "after:border-t-foreground group-data-[open]:hidden"
       element :tooltip_hover, "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+      # A route's line is drawn on the canvas, so the controller marks the
+      # hover on its overlay.
+      element :route_tooltip_hover, "opacity-0 group-data-[hover]:opacity-100"
+      # The original's cluster: a primary disc ringed in the background,
+      # 34, 38 or 42 px across by its count.
+      element :cluster, "absolute top-0 left-0 flex size-[34px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center " \
+                        "rounded-full border-2 border-background bg-primary text-xs leading-none font-bold text-primary-foreground " \
+                        "shadow-[0_2px_6px_color-mix(in_oklab,var(--foreground)_25%,transparent)] outline-none " \
+                        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " \
+                        "data-[size=md]:size-[38px] data-[size=lg]:size-[42px]"
       element :popup, "absolute bottom-[calc(var(--tool-ui-geo-map-half)+12px)] left-0 z-10 w-max max-w-72 -translate-x-1/2 " \
                       "cursor-auto rounded-[calc(var(--radius)+2px)] border bg-popover/95 py-2.5 pr-8 pl-3 text-popover-foreground " \
                       "shadow-xl backdrop-blur-sm"

@@ -4,12 +4,13 @@
   "title": "Client Tweet Card",
   "description": "A tweet card that loads its tweet by id from X's syndication endpoint and falls back to \"Tweet not found\" or your own content when the fetch fails.",
   "registryDependencies": [
-    "magicui-tweet-card"
+    "magicui-tweet-card",
+    "skeleton"
   ],
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "bb390adf80f8",
+    "version": "9be52246559d",
     "javascript": "none",
     "source": {
       "registry": "@magicui",
@@ -23,9 +24,9 @@
     "screenshot": {
       "path": "screenshots/magicui-client-tweet-card.webp",
       "width": 1344,
-      "height": 1496
+      "height": 2712
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-6 p-4\">\n  <%= magicui_client_tweet_card(id: \"1668408059125702661\", play_video: false) %>\n  <%= magicui_client_tweet_card(id: \"1668408059125702660\") %>\n  <%= magicui_client_tweet_card(id: \"1668408059125702660\") do %>\n    <div class=\"w-full max-w-lg shrink-0 rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground\">This tweet is no longer available.</div>\n  <% end %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-6 p-4\">\n  <%= magicui_client_tweet_card(id: \"1668408059125702661\", play_video: false) %>\n  <p class=\"w-full max-w-lg text-sm text-muted-foreground\">lazy: true, with the X logo: the tweet above is in the cache now, so it renders at once; a tweet the cache lacks would show a loading skeleton and load in a Turbo frame.</p>\n  <%= magicui_client_tweet_card(id: \"1668408059125702661\", play_video: false, logo: \"x\", lazy: true) %>\n  <%= magicui_client_tweet_card(id: \"1668408059125702660\") %>\n  <%= magicui_client_tweet_card(id: \"1668408059125702660\") do %>\n    <div class=\"w-full max-w-lg shrink-0 rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground\">This tweet is no longer available.</div>\n  <% end %>\n</div>",
     "component": {
       "helper": "magicui_client_tweet_card",
       "options": [
@@ -46,6 +47,12 @@
           "description": "The tweet's numeric id."
         },
         {
+          "name": "lazy",
+          "type": "boolean",
+          "default": false,
+          "description": "true renders a tweet the cache lacks as the original's loading skeleton and loads it in a Turbo frame, so the page does not wait on X."
+        },
+        {
           "name": "logo",
           "type": "string",
           "description": "The mark in the corner, passed to the tweet card: \"twitter\" (the bird, its default) or \"x\"."
@@ -62,7 +69,8 @@
       "agent_rules": [
         "Pass id: (the tweet's numeric id); the server fetches the tweet at render time and caches it in Rails.cache for an hour.",
         "On any failure it renders Tweet not found in a box as wide as its column, or the block when one is given.",
-        "api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under \"data\"."
+        "api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under \"data\".",
+        "lazy: true keeps a cold fetch off the page's render: a skeleton shows and a Turbo frame loads the tweet by asking the page again (a GET of the same address), so the page must answer that GET and load Turbo."
       ]
     }
   },
@@ -80,5 +88,5 @@
       "target": "app/components/community/magicui_client_tweet_card/style.rb"
     }
   ],
-  "docs": "Pass id: with the tweet's numeric id. The server fetches the tweet at render time (a 3 second timeout), keeps it in Rails.cache for expires_in: (an hour), and renders it with magicui-tweet-card. On any failure it shows \"Tweet not found\", or the block when you pass one. api_url: points the fetch at your own endpoint answering the syndication JSON, bare or under \"data\". play_video: false shows a video's poster as a photo, since video.twimg.com refuses many browsers' hotlinks. logo: \"x\" draws the X mark in the corner where the bird is the default. Failures are announced as error.magicui_client_tweet_card through ActiveSupport::Notifications."
+  "docs": "Pass id: with the tweet's numeric id. The server fetches the tweet at render time (a 3 second timeout), keeps it in Rails.cache for expires_in: (an hour), and renders it with magicui-tweet-card. On any failure it shows \"Tweet not found\", or the block when you pass one. api_url: points the fetch at your own endpoint answering the syndication JSON, bare or under \"data\". play_video: false shows a video's poster as a photo, since video.twimg.com refuses many browsers' hotlinks. logo: \"x\" draws the X mark in the corner where the bird is the default. Failures are announced as error.magicui_client_tweet_card through ActiveSupport::Notifications. lazy: true keeps the page from waiting on X, as the original streams its tweet in: a tweet already in the cache renders at once, and any other renders the original's loading skeleton inside a Turbo frame (target _top) whose src is the page's own address. That GET carries the frame's id in its Turbo-Frame header; the card with that id fetches the tweet then, caches it, and answers inside the frame, which Turbo swaps for the skeleton. The page must answer a GET at its own address and load Turbo; the frame's id is magicui-client-tweet-card-<id>-<n>, n counting the lazy cards for that tweet on the page."
 }

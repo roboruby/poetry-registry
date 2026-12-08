@@ -6,7 +6,8 @@ registryDependencies:
   - mapcn-map
 docs: >-
   Pass markers (lat, lng, label, description, tooltip, icon) and optionally
-  routes, a title and a viewport; camelCase keys from a tool-ui payload work
+  routes (points, label, description, tooltip, color, weight, opacity,
+  dash_array), clustering, a title and a viewport; camelCase keys from a tool-ui payload work
   as they are, and zooms are on the original's scale as tool-ui gives them. The map is a
   mapcn_map (MapLibre GL), so it follows the page's light or dark class with
   OpenFreeMap's positron and dark styles; styles: { light:, dark: } points it
@@ -18,6 +19,16 @@ docs: >-
   popups;
   poetry:add adds it to config/controllers_manifest.json. It dispatches
   community--tool-ui-geo-map:marker-click with the marker's id and index.
+  A route, as the original's, shows its label (or description) at the
+  middle of its line while the pointer is over the line (tooltip: always
+  keeps it, none drops it), opens a popup with its label and description
+  where the line is clicked, and dispatches
+  community--tool-ui-geo-map:route-click with its id and index; as in the
+  original, a route's line takes the pointer, not the keyboard. clustering:
+  { enabled: true } gathers markers that sit close together into a
+  numbered cluster, recounted as the map zooms, and a click on one zooms in
+  until it parts; radius: (60), max_zoom: (16) and min_points: (2) are the
+  original's, on its zoom scale.
 source:
   registry: "@tool-ui"
   item: geo-map

@@ -14,9 +14,9 @@ module Community
     #
     # Adapted from Supabase UI's realtime-flow-nextjs (Apache-2.0,
     # Copyright Supabase), https://github.com/supabase/supabase. The
-    # original renders an @xyflow/react canvas synced through Yjs over
-    # Supabase broadcast; the port has no flow engine, no Yjs and no
-    # Supabase client: it sends whole-diagram snapshots over Realtime's
+    # original renders its canvas with a flow library and merges edits
+    # over Supabase broadcast; the port has no flow engine, no merging and
+    # no Supabase client: it sends whole-diagram snapshots over Realtime's
     # websocket, the last writer winning.
     #
     # @example A saved flow, shared live
@@ -115,7 +115,7 @@ module Community
       end
 
       # Nodes as { id:, label:, type:, x:, y:, width: }, from flat hashes or
-      # React Flow's { position: { x:, y: }, data: { label: } } shape.
+      # the original's { position: { x:, y: }, data: { label: } } shape.
       def flow_nodes
         @flow_nodes ||= Array(nodes).map do |node|
           node = node.to_h.deep_symbolize_keys
@@ -143,7 +143,7 @@ module Community
       end
 
       # The curve from a source's bottom handle to a target's top handle,
-      # React Flow's default bezier, and the point halfway along it.
+      # the original's default bezier, and the point halfway along it.
       def curve(edge)
         source = edge[:source]
         target = edge[:target]

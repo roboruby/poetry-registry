@@ -8,15 +8,18 @@ module Community
     # has arrived. The server renders the finished list, the last item
     # declared on top; a CSS keyframe holds each item back for its turn and
     # grows it into place, and reduced motion shows the finished list at
-    # once. The list itself is a poetry_animated_list, so a Turbo Stream
-    # that adds or removes an item later animates as well.
+    # once. An item a Turbo Stream adds later keeps to the same sequence: a
+    # small controller holds it back until a delay: after the last item's
+    # turn, then springs it in the same way; a stream that removes an item
+    # lets it shrink away while the rest slide up. The list itself is a
+    # poetry_animated_list, its own transition off.
     #
     # Adapted from Magic UI's animated-list (MIT, Copyright (c) Magic UI),
     # https://github.com/magicuidesign/magicui. The original drives the
     # sequence with a timer and motion's spring and layout animations; here
     # the same spring (stiffness 350, damping 40, mass 1) is sampled into
     # the keyframe's easing, and the push is the arriving item's own row
-    # growing.
+    # growing (for a streamed item, its bottom margin giving its room back).
     #
     # @example Notifications arriving a second apart, the latest on top
     #   <%= magicui_animated_list(id: "notifications") do |list| %>
@@ -31,8 +34,8 @@ module Community
         "Declare the items in the order they arrive: the first with_item shows at once at the bottom, " \
         "each later one a delay: after the last, on top.",
         "It plays once per page load, so keep the total (items x delay) to what a visitor will watch.",
-        "For live items give the list an id: and turbo_stream.prepend one element to it (poetry_animated_list " \
-        "animates it in); give each with_item an id: so a stream can remove it and a morph keeps it."
+        "For live items give the list an id: and turbo_stream.prepend an element (w-full) to it: it arrives a delay: " \
+        "after the last item's turn, as the original's do. Give each with_item an id: so a stream can remove it and a morph keeps it."
       ].freeze
 
       # The required slot, stated statically so checks can flag it unrendered.
@@ -54,6 +57,15 @@ module Community
 
       option :delay, :integer, default: 1000, doc: "Milliseconds between one item's arrival and the next."
 
+      use_stimulus do
+        on :root do
+          controller :"community--magicui-animated-list" do
+            register
+            value :delay
+          end
+        end
+      end
+
       validates :delay, numericality: { greater_than_or_equal_to: 0 }
 
       part "magicui-animated-list", "The list, a poetry_animated_list: a column with the newest item on top",
@@ -70,11 +82,13 @@ module Community
       end
 
       # The poetry_animated_list's options: this component's root markup,
-      # classes and the caller's attributes, worn by the animated list's root.
+      # classes, controller and the caller's attributes, worn by the animated
+      # list's root. Its own stream transition is off: the controller here
+      # runs the original's arrivals instead.
       # @api private
       def list_options
-        { as: :div, identity: self.class.component_title }
-          .merge(Poetry::Core::HTML::Attributes.merged({ "data-slot" => root_slot }, html_attributes))
+        { as: :div, animate: false, identity: self.class.component_title }
+          .merge(Poetry::Core::HTML::Attributes.merged({ "data-slot" => root_slot }, stimulus_attributes_for(:root), html_attributes))
           .symbolize_keys
       end
 

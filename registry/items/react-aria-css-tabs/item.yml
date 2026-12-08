@@ -1,35 +1,57 @@
 name: react-aria-css-tabs
 type: registry:style
 title: Tabs
-description: A restyle of Poetry's tabs after React Aria's plain CSS Tabs, with flat text triggers, a hairline under the list and a 3px selection bar on the active tab.
+description: A restyle of Poetry's tabs after React Aria's plain CSS Tabs, with flat text triggers, a hairline under the list, a 3px selection bar that slides to the active tab and panels that crossfade.
 restyles: tabs
 docs: >-
   A restyle of poetry_tabs, applied inside any element carrying the
   react-aria-css-tabs class. Both orientations work: the bar sits under the
-  active tab when horizontal and on the inline end when vertical. The tabs
-  are 14px; a panel's text keeps the page's size, as the original's does. A
-  disabled tab pales, and so does its bar when it is the selected one.
-  Markup, slots and options stay Poetry's.
+  active tab when horizontal and on the inline end when vertical, and slides
+  200 ms to a newly chosen tab through CSS anchor positioning (a browser
+  without it draws the bar on the active tab, without the slide). The new
+  panel fades in over 400 ms while the old one fades out over it. For the
+  rest of the original's motion, put
+  data-controller="community--react-aria-css-tabs" on the same element: the
+  panel area then eases from the old panel's height to the new one's over
+  400 ms, and the bar slides in a browser that does not transition an
+  anchored position (the controller is at
+  app/javascript/controllers/community/react_aria_css_tabs_controller.js;
+  poetry:add adds it to config/controllers_manifest.json). Nothing moves
+  under reduced motion. The tabs are 14px; a panel's text keeps the page's
+  size, as the original's does. A disabled tab pales, and so does its bar
+  when it is the selected one. Markup, slots and options stay Poetry's.
 css: |
   /* Adapted from React Aria Components' css-tabs (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tabs through
-     its data-slot seam, scoped to .react-aria-css-tabs. The original's 200ms
-     slide of the bar between tabs is left out: the bar is a static rule on the
-     active trigger. */
+     its data-slot seam, scoped to .react-aria-css-tabs. The selection bar is
+     the list's own ::after, anchored to the active trigger with CSS anchor
+     positioning, so it slides 200ms from tab to tab. The panels share one
+     grid cell: the new one fades in over 400ms while the old one fades out
+     over it, and the cell clips them, as the original's TabPanels does. */
   .react-aria-css-tabs [data-slot="tabs"] {
-    display: flex;
+    display: grid;
+    position: relative;
     gap: calc(var(--spacing) * 2);
     max-width: 100%;
+    overflow-x: visible;
+    overflow-y: clip;
+    overflow-clip-margin: 2px;
     color: var(--foreground);
   }
   .react-aria-css-tabs [data-slot="tabs"][data-orientation="horizontal"] {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "list" "panel";
+    align-content: start;
   }
   .react-aria-css-tabs [data-slot="tabs"][data-orientation="vertical"] {
-    flex-direction: row;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "list panel";
     width: 100%;
   }
   .react-aria-css-tabs [data-slot="tabs-list"] {
+    grid-area: list;
+    position: relative;
+    anchor-scope: --rac-tabs-active;
     display: flex;
     height: auto;
     width: auto;
@@ -83,29 +105,37 @@ css: |
     box-shadow: none;
     color: var(--foreground);
   }
-  .react-aria-css-tabs [data-slot="tabs-trigger"][data-active]::after {
+  .react-aria-css-tabs [data-slot="tabs-trigger"][data-active] {
+    anchor-name: --rac-tabs-active;
+  }
+  /* The selection bar: 3px, on the bottom edge when horizontal and on the
+     inline end when vertical, over the active trigger. It comes after the
+     triggers in tree order, as an anchor requires. */
+  .react-aria-css-tabs [data-slot="tabs-list"]::after {
     content: "";
-    display: block;
     position: absolute;
+    position-anchor: --rac-tabs-active;
     border-radius: 3px;
     background: var(--primary);
-    opacity: 1;
+    pointer-events: none;
+    transition-duration: 200ms;
   }
-  .react-aria-css-tabs [data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-trigger"][data-active]::after {
-    left: 0;
+  .react-aria-css-tabs [data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"]::after {
+    left: anchor(left, 0px);
+    width: anchor-size(width, 0px);
     bottom: 0;
-    top: auto;
-    right: auto;
-    width: 100%;
     height: 3px;
+    transition-property: left, width;
   }
-  .react-aria-css-tabs [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-trigger"][data-active]::after {
-    top: 0;
+  .react-aria-css-tabs [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"]::after {
+    top: anchor(top, 0px);
+    height: anchor-size(height, 0px);
     right: 0;
-    left: auto;
-    bottom: auto;
-    height: 100%;
     width: 3px;
+    transition-property: top, height;
+  }
+  .react-aria-css-tabs [data-slot="tabs-list"]:not(:has(> [data-active]))::after {
+    content: none;
   }
   /* Disabled: the original's --text-color-disabled (rgb 165 on white) for
      the text and, on a selected disabled tab, for the bar. */
@@ -114,9 +144,42 @@ css: |
     color: color-mix(in oklab, var(--foreground) 37%, transparent);
     opacity: 1;
   }
-  .react-aria-css-tabs [data-slot="tabs-trigger"][data-disabled][data-active]::after,
-  .react-aria-css-tabs [data-slot="tabs-trigger"]:disabled[data-active]::after {
+  .react-aria-css-tabs [data-slot="tabs-list"]:has(> [data-active]:is([data-disabled], :disabled))::after {
     background: color-mix(in oklab, var(--foreground) 37%, transparent);
+  }
+  /* Without anchor positioning the active trigger draws the bar itself,
+     without the slide. */
+  @supports not (anchor-name: --a) {
+    .react-aria-css-tabs [data-slot="tabs-list"]::after {
+      content: none;
+    }
+    .react-aria-css-tabs [data-slot="tabs-trigger"][data-active]::after {
+      content: "";
+      display: block;
+      position: absolute;
+      border-radius: 3px;
+      background: var(--primary);
+      opacity: 1;
+    }
+    .react-aria-css-tabs [data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-trigger"][data-active]::after {
+      left: 0;
+      bottom: 0;
+      top: auto;
+      right: auto;
+      width: 100%;
+      height: 3px;
+    }
+    .react-aria-css-tabs [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-trigger"][data-active]::after {
+      top: 0;
+      right: 0;
+      left: auto;
+      bottom: auto;
+      height: 100%;
+      width: 3px;
+    }
+    .react-aria-css-tabs [data-slot="tabs-trigger"]:is([data-disabled], :disabled)[data-active]::after {
+      background: color-mix(in oklab, var(--foreground) 37%, transparent);
+    }
   }
   .react-aria-css-tabs [data-slot="tabs-trigger"]:focus-visible {
     border-radius: calc(var(--radius) + 2px);
@@ -126,21 +189,50 @@ css: |
     border-color: transparent;
   }
   /* The original's panel sets no type: its text is the page's size and
-     line height, not the 14px the triggers take. */
+     line height, not the 14px the triggers take. Every panel sits in the
+     one panel cell; the active one fades in, and one just left stays out
+     of flow over it while it fades out. */
   .react-aria-css-tabs [data-slot="tabs-content"] {
-    flex: 1;
+    grid-area: panel;
+    align-self: start;
     font-size: inherit;
     line-height: inherit;
     padding: calc(var(--spacing) * 3);
     border-radius: var(--radius);
     outline: none;
     box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 400ms;
+  }
+  @starting-style {
+    .react-aria-css-tabs [data-slot="tabs-content"] {
+      opacity: 0;
+    }
   }
   .react-aria-css-tabs [data-slot="tabs-content"]:focus-visible {
     outline: 2px solid var(--ring);
   }
   .react-aria-css-tabs [data-slot="tabs-content"][data-hidden] {
     display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms, display 400ms allow-discrete;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .react-aria-css-tabs [data-slot="tabs-list"]::after,
+    .react-aria-css-tabs [data-slot="tabs-content"],
+    .react-aria-css-tabs [data-slot="tabs-content"][data-hidden] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] .react-aria-css-tabs [data-slot="tabs-list"]::after,
+  :root[data-motion="reduce"] .react-aria-css-tabs [data-slot="tabs-content"],
+  :root[data-motion="reduce"] .react-aria-css-tabs [data-slot="tabs-content"][data-hidden] {
+    transition: none;
   }
 source:
   registry: "@react-aria"

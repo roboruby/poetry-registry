@@ -3,16 +3,36 @@
 // relabels the button or hides it when none are left. A Turbo morph puts
 // the server's page back, so the reader's count is re-applied after one.
 //
+// A waiting task's option with confirm: opens its confirm step in place of
+// the choices instead of posting (the server rendered each step hidden),
+// focus moving to the step; Back returns to the choices and to the option.
+// A morph keeps the step that is open.
+//
 // Adapted from @assistant-ui/task-card (MIT, Copyright (c) 2026
 // AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["lane", "more"]
+  static targets = ["lane", "more", "choices", "confirm", "opener"]
   static values = { page: { type: Number, default: 4 } }
 
   connect() {
     this.shownCount = null
+    this.confirming = null
+  }
+
+  confirm(event) {
+    event.preventDefault()
+    this.confirming = event.currentTarget.dataset.option
+    this.#applyConfirm()
+    this.#panel(this.confirming)?.focus({ preventScroll: true })
+  }
+
+  back() {
+    const option = this.confirming
+    this.confirming = null
+    this.#applyConfirm()
+    this.openerTargets.find((button) => button.dataset.option === option)?.focus({ preventScroll: true })
   }
 
   more() {
@@ -27,8 +47,21 @@ export default class extends Controller {
   }
 
   morphed(event) {
-    if (this.shownCount === null || !this.element.contains(event.target)) return
-    queueMicrotask(() => this.#apply(this.shownCount))
+    if (!this.element.contains(event.target)) return
+    queueMicrotask(() => {
+      if (this.shownCount !== null) this.#apply(this.shownCount)
+      if (this.confirming !== null) this.#applyConfirm()
+    })
+  }
+
+  #applyConfirm() {
+    if (this.confirming !== null && !this.#panel(this.confirming)) this.confirming = null
+    if (this.hasChoicesTarget) this.choicesTarget.hidden = this.confirming !== null
+    this.confirmTargets.forEach((panel) => { panel.hidden = panel.dataset.option !== this.confirming })
+  }
+
+  #panel(option) {
+    return this.confirmTargets.find((panel) => panel.dataset.option === option)
   }
 
   #apply(count) {

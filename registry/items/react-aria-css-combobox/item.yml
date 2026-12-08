@@ -1,7 +1,7 @@
 name: react-aria-css-combobox
 type: registry:component
 title: Combo box
-description: A text input with a chevron button and a filtered list of options in a popover below it, for single or multiple selection, after React Aria's CSS ComboBox.
+description: A text input with a chevron button and a filtered list of options in a popover below it, for single or multiple selection, with sections, custom values and options loaded from the host, after React Aria's CSS ComboBox.
 registryDependencies:
   - react-aria-css-form
   - react-aria-css-listbox
@@ -9,12 +9,23 @@ registryDependencies:
 docs: >-
   Call react_aria_css_combobox(label: "Favorite animal", placeholder: "Select
   an animal", items: [{ value: "cat", label: "Cat" }, { value: "dog", label:
-  "Dog", disabled: true }]). selected: lists the picked values;
-  selection_mode: :multiple toggles picks, keeps the list open and names the
-  selection on a line under the field (value_placeholder: is what it says
-  while empty). description: and error_message: render under the field in
-  React Aria's form look; name: submits the selection as hidden fields (name[]
-  when multiple). Includes a Stimulus controller at
+  "Dog", disabled: true }]). A { section: "Mammals", items: [...] } entry
+  groups options under a header, and a section whose options are all filtered
+  away hides. selected: lists the picked values; selection_mode: :multiple
+  toggles picks, keeps the list open and names the selection on a line under
+  the field (value_placeholder: is what it says while empty).
+  allows_custom_value: true (single mode) keeps typed text that names no
+  option: blur, Enter or Escape leave it in the field, no option is selected,
+  and the text is the value (selected: ["Mango"] renders one). src: makes the
+  options the host's: opening the list or typing (a quarter second after the
+  last key) asks src with ?q=<the text> (query_param: renames q) and Accept:
+  application/json, and the list shows the JSON array it answers, [{ value:,
+  label:, disabled: }]; the listbox is aria-busy while it waits.
+  description: and error_message: render under the field in React Aria's
+  form look; name: submits the selection as hidden fields (name[] when
+  multiple). The popup opens in the browser's top layer (a manual popover),
+  so an ancestor with overflow hidden or a stacking context never clips or
+  covers it. Includes a Stimulus controller at
   app/javascript/controllers/community/react_aria_css_combobox_controller.js
   (poetry:add adds it to config/controllers_manifest.json); it dispatches
   community--react-aria-css-combobox:change with detail { value, values }.
@@ -23,8 +34,9 @@ docs: >-
   picks, Escape or blur closes. A visually hidden polite log says how many
   options the open list shows ("2 options available.") and a pick ("Kangaroo,
   selected"); the chevron button is named with its field's label ("Show
-  suggestions Pet"). The popup wears react-aria-css-popover and the options
-  react-aria-css-listbox's dropdown items.
+  suggestions Pet"). The popup wears react-aria-css-popover, the options
+  react-aria-css-listbox's dropdown items and the headers its dropdown
+  section headers.
 css: |
   /* Adapted from React Aria's css-combobox (Apache-2.0, Copyright Adobe),
      https://github.com/adobe/react-spectrum. The input's inset field look,
@@ -48,6 +60,13 @@ css: |
       width: var(--anchor-width);
       padding: 0;
       gap: 0;
+    }
+    /* Shown in the top layer as a manual popover: the browser's own popover
+       box (centred between inset 0, its margin) gives way to the popper's
+       placement. */
+    [data-slot="popover-content"][popover] {
+      inset: auto;
+      margin: 0;
     }
     [data-slot="react-aria-css-combobox-item"][data-focused] {
       @apply bg-primary text-primary-foreground;

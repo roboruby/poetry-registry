@@ -10,7 +10,11 @@ module Community
     # through ascending, descending and cleared in the browser from per-row
     # ranks the server writes, and dispatches
     # community--assistant-ui-elements-data-table:sort with {key, direction}
-    # (or null when cleared).
+    # (or null when cleared). The server writes dates in UTC as of the
+    # render; the controller writes them again in the viewer's time zone and
+    # locale, as the original formats them, and keeps relative dates current
+    # on the original's timer unless relative_to: fixes the time they count
+    # from.
     #
     # Adapted from assistant-ui's elements-data-table (MIT, Copyright (c)
     # 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -40,6 +44,8 @@ module Community
             register
             value :sort_key, from: :sort_key_value
             value :sort_direction, from: :sort_direction_value
+            value :locale, from: :locale_value
+            value :relative_to, from: :relative_to_value, if: :relative_to_given?
           end
         end
       end
@@ -49,9 +55,10 @@ module Community
       option :row_key, ActiveModel::Type::Value.new, default: nil, doc: "The row field that identifies a row (written as data-row-key)."
       option :caption, :string, default: nil, doc: "A screen-reader caption for the table."
       option :sort, ActiveModel::Type::Value.new, default: nil, doc: "The sort the server renders: { key:, direction: \"asc\" | \"desc\" }."
-      option :locale, :string, default: "en-US", doc: "The formatting locale (en-US formatting either way)."
+      option :locale, :string, default: "en-US", doc: "The formatting locale: dates in the browser; the server writes en-US."
       option :empty_message, :string, default: "No rows", doc: "What an empty table says."
-      option :relative_to, ActiveModel::Type::Value.new, default: nil, doc: "Epoch ms relative dates count from; the render time when nil."
+      option :relative_to, ActiveModel::Type::Value.new, default: nil,
+                           doc: "Epoch ms relative dates count from; when nil, the viewer's clock, kept current on a timer."
 
       part "assistant-ui-elements-data-table", "The root, a container"
       part "assistant-ui-elements-data-table-table", "The table, shown from the container's md width"
@@ -59,6 +66,7 @@ module Community
       part "assistant-ui-elements-data-table-row", "One table row, carrying data-index and data-rank-<column>"
       part "assistant-ui-elements-data-table-card", "One card in the narrow list, carrying the same ranks"
       part "assistant-ui-elements-data-table-cell", "One value, a td or a card's dd"
+      part "assistant-ui-elements-data-table-date", "A date value: data-date the value as given, data-date-style date, datetime or relative"
       part "assistant-ui-elements-data-table-badge", "A badge value", states: { "data-tone" => { condition: "the badge's tone", values: TONES } }
       part "assistant-ui-elements-data-table-empty", "The empty message, role status"
       part "assistant-ui-elements-data-table-announcement", "The polite live region the sort announces into"
@@ -66,6 +74,12 @@ module Community
       def sort_key_value = active_sort ? active_sort[:key] : ""
 
       def sort_direction_value = active_sort ? active_sort[:direction] : ""
+
+      def locale_value = locale.presence || "en-US"
+
+      def relative_to_given? = relative_to.is_a?(Numeric)
+
+      def relative_to_value = relative_to
 
       private
 
@@ -220,7 +234,10 @@ module Community
         time = Values.as_date(value)
         return Values.text(value) unless time
 
-        element_tag(:span, Values.date_label(time, format[:style].to_s, relative_ms), title: Values.iso(time))
+        style = format[:style].to_s
+        element_tag(:span, Values.date_label(time, style, relative_ms), title: Values.iso(time),
+                           data: { slot: "assistant-ui-elements-data-table-date", date: Values.text(value),
+                                   date_style: %w[datetime relative].include?(style) ? style : "date" })
       end
 
       def link_value(format, row, value)

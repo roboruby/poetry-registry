@@ -3,8 +3,8 @@
    https://github.com/adobe/react-spectrum. A restyle of poetry_toast through
    its data-slot seam, scoped to .react-aria-tailwind-toast. Colours are Poetry
    tokens: blue-600 -> primary, white -> primary-foreground, blue focus -> ring.
-   The view-transition slide gives way to Poetry's own corner-aware toast
-   enter and exit. */
+   The original's view-transition slide is written as keyframes on the
+   toasts inside the toaster (below). */
 :is(.react-aria-tailwind-toast [data-slot="toaster"], [data-slot="toaster"].react-aria-tailwind-toast) {
   right: 1rem;
   bottom: 1rem;
@@ -84,5 +84,33 @@
 .react-aria-tailwind-toast [data-slot="toast"] [data-slot="toast-close"] svg {
   width: 1rem;
   height: 1rem;
+}
+/* The original's slide: a toast the toaster shows slides in from the
+   right edge as it fades in, and slides back out as it fades away, each
+   over 400ms on the default ease. This replaces Poetry's own enter and
+   exit; Poetry keeps a closing toast until its slide has ended. */
+:is(.react-aria-tailwind-toast [data-slot="toaster"], [data-slot="toaster"].react-aria-tailwind-toast) [data-slot="toast"][data-open] {
+  animation: community-react-aria-tailwind-toast-slide-in 400ms ease;
+}
+:is(.react-aria-tailwind-toast [data-slot="toaster"], [data-slot="toaster"].react-aria-tailwind-toast) [data-slot="toast"][data-closed] {
+  animation: community-react-aria-tailwind-toast-slide-out 400ms ease forwards;
+}
+@keyframes community-react-aria-tailwind-toast-slide-in {
+  from {
+    translate: 100% 0;
+    opacity: 0;
+  }
+}
+@keyframes community-react-aria-tailwind-toast-slide-out {
+  to {
+    translate: 100% 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.react-aria-tailwind-toast [data-slot="toaster"], [data-slot="toaster"].react-aria-tailwind-toast) [data-slot="toast"]:is([data-open], [data-closed]) {
+    animation: none;
+  }
 }
 

@@ -2,20 +2,32 @@
 // (one in single mode, up to max in multi), the arrows, Home and End move a
 // roving focus, Escape and Clear empty the selection, and Confirm swaps the
 // list for its receipt. Each step dispatches community--tool-ui-option-list:
-// change, :cancel or :confirm with { value } for the page to act on.
+// change, :cancel or :confirm with { value } for the page to act on, and
+// every button :action with { id, value }.
+//
+// The buttons are the original's: one with a confirm label asks for a
+// second press (Escape or the timeout puts it back), :before-action can
+// refuse an action (preventDefault, or a promise given to waitUntil that
+// answers false), and a promise given to waitUntil on :action, :confirm or
+// :cancel shows the button's spinner, and holds the other buttons, until
+// it settles; Confirm then shows the receipt unless the promise failed.
 //
 // Adapted from tool-ui's option-list (MIT, Copyright (c) 2026 AgentbaseAI
 // Inc.), https://github.com/assistant-ui/assistant-ui.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["option", "clear", "confirm", "confirmLabel", "list", "receipt", "row"]
-  static values = { mode: String, max: Number, min: Number, label: String }
-  static events = ["change", "cancel", "confirm"]
+  static targets = ["option", "list", "receipt", "row", "button"]
+  static values = { mode: String, max: Number, min: Number, label: String, confirmTimeout: { type: Number, default: 3000 } }
+  static events = ["change", "cancel", "confirm", "action", "before-action"]
 
   #selected = new Set()
   #active = 0
   #confirmed = false
+  #confirming = null
+  #confirmTimer = null
+  #running = false
+  #executing = null
   #reapply = () => this.#reflect()
 
   connect() {
@@ -30,6 +42,7 @@ export default class extends Controller {
 
   disconnect() {
     this.element.removeEventListener("turbo:morph-element", this.#reapply)
+    clearTimeout(this.#confirmTimer)
   }
 
   toggle(event) {
@@ -64,24 +77,97 @@ export default class extends Controller {
       case "Escape":
         event.preventDefault()
         event.stopPropagation()
-        if (this.#selected.size > 0) this.clear()
+        if (this.#selected.size > 0) this.#clearSelection()
     }
   }
 
-  clear(event) {
-    event?.preventDefault()
+  // A button's press: id cancel clears, id confirm confirms, any other id
+  // only tells the page.
+  async run(event) {
+    event.preventDefault()
+    const button = event.currentTarget
+    if (this.#running || button.disabled || button.hasAttribute("data-loading")) return
+    if (button.dataset.confirmLabel && this.#confirming !== button) {
+      this.#arm(button)
+      return
+    }
+
+    const id = button.dataset.actionId
+    if (id === "confirm" && (this.#selected.size === 0 || this.#selected.size < this.minValue)) return
+    this.#running = true
+    try {
+      if (!(await this.#allowed(id))) return
+      if (id === "cancel") this.#clearSelection()
+      const waits = []
+      const detail = { value: this.#value(), waitUntil: (promise) => waits.push(promise) }
+      if (id === "cancel") this.dispatch("cancel", { detail })
+      if (id === "confirm") this.dispatch("confirm", { detail })
+      this.dispatch("action", { detail: { id, ...detail } })
+      let succeeded = true
+      if (waits.length > 0) {
+        this.#busy(button, true)
+        const results = await Promise.allSettled(waits)
+        succeeded = results.every((result) => result.status === "fulfilled")
+        this.#busy(button, false)
+      }
+      if (id === "confirm" && succeeded) this.#confirmed = true
+    } finally {
+      this.#running = false
+      this.#disarm()
+      this.#reflect()
+    }
+  }
+
+  // Escape takes back a first press of a button that asks for a second.
+  escape(event) {
+    if (event.key === "Escape" && this.#confirming) this.#disarm()
+  }
+
+  #clearSelection() {
     this.#selected.clear()
     this.#reflect()
     this.dispatch("change", { detail: { value: this.#value() } })
-    if (event) this.dispatch("cancel", { detail: { value: this.#value() } })
   }
 
-  confirm(event) {
-    event?.preventDefault()
-    if (this.#selected.size === 0 || this.#selected.size < this.minValue) return
-    this.#confirmed = true
-    this.#reflect()
-    this.dispatch("confirm", { detail: { value: this.#value() } })
+  // The original's onBeforeAction: a listener refuses with preventDefault,
+  // or answers later through waitUntil with a promise of true or false.
+  async #allowed(id) {
+    const waits = []
+    const event = this.dispatch("before-action", {
+      cancelable: true,
+      detail: { id, value: this.#value(), waitUntil: (promise) => waits.push(promise) }
+    })
+    if (event.defaultPrevented) return false
+    const results = await Promise.allSettled(waits)
+    return results.every((result) => result.status === "fulfilled" && result.value !== false)
+  }
+
+  // The first press of a button with a confirm label: the label turns to
+  // it, a ring pulses round the button, and the timeout puts it back.
+  #arm(button) {
+    this.#disarm()
+    this.#confirming = button
+    button.setAttribute("data-confirming", "")
+    this.#paintLabel(button)
+    this.#confirmTimer = setTimeout(() => this.#disarm(), this.confirmTimeoutValue)
+  }
+
+  #disarm() {
+    clearTimeout(this.#confirmTimer)
+    const button = this.#confirming
+    this.#confirming = null
+    if (!button) return
+    button.removeAttribute("data-confirming")
+    this.#paintLabel(button)
+  }
+
+  // While an action's promise runs its button spins and the others wait.
+  #busy(button, on) {
+    this.#executing = on ? button : null
+    button.toggleAttribute("data-loading", on)
+    if (on) button.setAttribute("aria-busy", "true")
+    else button.removeAttribute("aria-busy")
+    this.#reflectButtons()
   }
 
   #toggleAt(index) {
@@ -141,18 +227,41 @@ export default class extends Controller {
     }
     this.#reflectTabStops()
 
-    const count = this.#selected.size
-    if (this.hasClearTarget) this.clearTarget.disabled = count === 0
-    if (this.hasConfirmTarget) this.confirmTarget.disabled = count === 0 || count < this.minValue
-    if (this.hasConfirmLabelTarget) {
-      // One text with the label, as the original writes it: "Confirm (2)".
-      const text = !this.#single() && count > 0 ? `${this.labelValue} (${count})` : this.labelValue
-      if (this.confirmLabelTarget.textContent !== text) this.confirmLabelTarget.textContent = text
-    }
+    this.#reflectButtons()
 
     if (this.hasListTarget) this.listTarget.hidden = this.#confirmed
     if (this.hasReceiptTarget) this.receiptTarget.hidden = !this.#confirmed
     if (this.#confirmed) this.#reflectReceipt()
+  }
+
+  // Each button's disabled state (the host's, the selection's, another
+  // action running) and its label.
+  #reflectButtons() {
+    const count = this.#selected.size
+    this.buttonTargets.forEach((button) => {
+      const id = button.dataset.actionId
+      let disabled = button.hasAttribute("data-locked") || (this.#executing !== null && this.#executing !== button)
+      if (id === "cancel") disabled ||= count === 0
+      if (id === "confirm") disabled ||= count === 0 || count < this.minValue
+      button.disabled = disabled
+      this.#paintLabel(button)
+    })
+  }
+
+  // A button's text: its confirm label while it waits for a second press,
+  // else its label, Confirm's with the count as the original writes it:
+  // "Confirm (2)". A shortcut rides in its name.
+  #paintLabel(button) {
+    const count = this.#selected.size
+    let text = button.dataset.label ?? ""
+    if (this.#confirming === button) text = button.dataset.confirmLabel
+    else if (button.dataset.actionId === "confirm") text = !this.#single() && count > 0 ? `${this.labelValue} (${count})` : this.labelValue
+    const label = button.querySelector('[data-slot="tool-ui-option-list-button-label"]')
+    if (label && label.textContent !== text) label.textContent = text
+    if (button.dataset.shortcut) {
+      const name = `${text} (${button.dataset.shortcut})`
+      if (button.getAttribute("aria-label") !== name) button.setAttribute("aria-label", name)
+    }
   }
 
   #reflectTabStops() {

@@ -12,7 +12,8 @@ module Community
       base "relative w-full max-w-lg"
 
       element :form, "contents"
-      element :bar, "#{S::PAPER} flex w-full flex-col gap-2 rounded-[24px] p-2.5 transition-colors"
+      element :bar, "#{S::PAPER} flex w-full flex-col gap-2 rounded-[24px] p-2.5 transition-colors " \
+                    "data-[drag-active]:bg-chart-2/[0.04] dark:data-[drag-active]:bg-chart-2/10"
       element :default_submit, "sr-only"
 
       element :menu, "#{S::FLOATING} absolute bottom-full z-10 mb-2 flex w-72 flex-col gap-0.5 rounded-2xl p-1.5 " \

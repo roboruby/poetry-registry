@@ -22,18 +22,37 @@
             <% if decide? %>
               <%= form_with(url: approval_url, method: :post, scope: :approval, class: css(:form)) do %>
                 <%= hidden_ids %>
-                <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
-                <div class="<%= css(:row) %>">
-                  <% ordered, primary = ordered_options %>
-                  <% if ordered.any? %>
-                    <% ordered.each do |option| %>
-                      <%= decision_button(option_label(option), primary: option.equal?(primary), name: "approval[option_id]", value: option[:id]) %>
+                <%= element_tag(:div, **element_attributes(:choices, { "data-#{CONTROLLER}-target" => ("choices" if confirming?) })) do %>
+                  <% if prompt %><p class="<%= css(:prompt) %>"><%= prompt %></p><% end %>
+                  <div class="<%= css(:row) %>">
+                    <% ordered, primary = ordered_options %>
+                    <% if ordered.any? %>
+                      <% ordered.each do |option| %>
+                        <%= decision_button(option_label(option), primary: option.equal?(primary), name: "approval[option_id]", value: option[:id],
+                                            **opener_attributes(option)) %>
+                      <% end %>
+                    <% else %>
+                      <%= decision_button("Allow", primary: true, name: "approval[approved]", value: "true") %>
+                      <%= decision_button("Deny", primary: false, name: "approval[approved]", value: "false") %>
                     <% end %>
-                  <% else %>
-                    <%= decision_button("Allow", primary: true, name: "approval[approved]", value: "true") %>
-                    <%= decision_button("Deny", primary: false, name: "approval[approved]", value: "false") %>
+                  </div>
+                <% end %>
+                <% confirm_options.each do |option| %>
+                  <%= element_tag(:div, **element_attributes(:confirm, { "hidden" => true, "tabindex" => -1, "data-option" => option[:id],
+                        "data-#{CONTROLLER}-target" => "confirm" })) do %>
+                    <p class="<%= css(:confirm_title) %>"><%= confirm_title(option) %></p>
+                    <% if confirm_description(option) %><p class="<%= css(:confirm_description) %>"><%= confirm_description(option) %></p><% end %>
+                    <% if Array(option[:grants]).any? %>
+                      <ul class="<%= css(:grants) %>">
+                        <% Array(option[:grants]).each do |grant| %><li><code class="<%= css(:grant) %>"><%= grant %></code></li><% end %>
+                      </ul>
+                    <% end %>
+                    <div class="<%= css(:confirm_row) %>">
+                      <%= decision_button("Confirm", primary: true, name: "approval[option_id]", value: option[:id]) %>
+                      <%= decision_button("Back", primary: false, type: :button, data: { action: "#{CONTROLLER}#back" }) %>
+                    </div>
                   <% end %>
-                </div>
+                <% end %>
               <% end %>
             <% elsif prompt %>
               <p class="<%= css(:prompt) %>"><%= prompt %></p>

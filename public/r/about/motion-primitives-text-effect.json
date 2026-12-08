@@ -7,7 +7,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "5ce3c79f9169",
+    "version": "9e11c844d15f",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -24,12 +24,17 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-text-effect.webp",
       "width": 1344,
-      "height": 1000
+      "height": 1088
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char) %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :blur, tag: :h3, class: \"text-xl font-semibold\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :fade_in_blur, speed_reveal: 1.1, speed_segment: 0.3, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :scale, per: :char, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"now live on motion-primitives!\\nported to Poetry, one line at a time.\", per: :line, preset: :slide, segment_wrapper_class: \"overflow-hidden\", class: \"leading-normal\") %>\n  <div class=\"flex min-h-9 flex-wrap items-center gap-4\">\n    <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--toggle\", commandfor: \"text-effect-demo\") { \"Toggle\" } %>\n    <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char, preset: :blur, id: \"text-effect-demo\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <%= motion_primitives_text_effect(text: \"Animate your ideas\", per: :char, preset: :fade, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"with motion-primitives\", per: :char, preset: :fade, delay: 0.5, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"and Poetry\", per: :char, preset: :fade, delay: 1.0, class: \"text-sm text-muted-foreground\") %>\n  </div>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char) %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :blur, tag: :h3, class: \"text-xl font-semibold\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :fade_in_blur, speed_reveal: 1.1, speed_segment: 0.3, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", preset: :scale, per: :char, class: \"text-lg\") %>\n  <%= motion_primitives_text_effect(text: \"now live on motion-primitives!\\nported to Poetry, one line at a time.\", per: :line, preset: :slide, segment_wrapper_class: \"overflow-hidden\", class: \"leading-normal\") %>\n  <div class=\"flex min-h-9 flex-wrap items-center gap-4\">\n    <%= poetry_button(variant: :outline, size: :sm, type: \"button\", command: \"--toggle\", commandfor: \"text-effect-demo\") { \"Toggle\" } %>\n    <%# The original's exit demo: each character clears from a dark blur, and\n        leaves 30px up into one, last first. %>\n    <%= motion_primitives_text_effect(text: \"Animate your ideas with motion-primitives\", per: :char, id: \"text-effect-demo\",\n          class: \"inline-flex\", variants: {\n            container: { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { stagger_children: 0.01 } },\n                         exit: { transition: { stagger_children: 0.01, stagger_direction: 1 } } },\n            item: {\n              hidden: { opacity: 0, filter: \"blur(10px) brightness(0%)\", y: 0 },\n              visible: { opacity: 1, y: 0, filter: \"blur(0px) brightness(100%)\", transition: { duration: 0.4 } },\n              exit: { opacity: 0, y: -30, filter: \"blur(10px) brightness(0%)\", transition: { duration: 0.4 } }\n            }\n          }) %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <%# The original's custom delay demo: the first line's characters tip up\n        from 90 degrees, then the second line fades in, then the third blurs in. %>\n    <%= motion_primitives_text_effect(text: \"Animate your ideas\", per: :char, delay: 0.5, class: \"text-sm\", variants: {\n          container: { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { stagger_children: 0.05 } } },\n          item: { hidden: { opacity: 0, rotate_x: 90, y: 10 }, visible: { opacity: 1, rotate_x: 0, y: 0, transition: { duration: 0.2 } } }\n        }) %>\n    <%= motion_primitives_text_effect(text: \"with motion-primitives\", per: :char, delay: 1.5, class: \"text-sm\") %>\n    <%= motion_primitives_text_effect(text: \"(and delay!)\", per: :char, delay: 2.5, preset: :blur, class: \"pt-12 text-xs\") %>\n  </div>\n</div>",
     "component": {
       "helper": "motion_primitives_text_effect",
       "options": [
+        {
+          "name": "container_transition",
+          "type": null,
+          "description": "Merged into the container's visible transition, e.g. { staggerChildren: 0.1, delayChildren: 0.2 }."
+        },
         {
           "name": "delay",
           "type": "float",
@@ -59,6 +64,11 @@
           ],
           "default": "fade",
           "description": "The look pieces start from: fade, blur, fade_in_blur, scale or slide."
+        },
+        {
+          "name": "segment_transition",
+          "type": null,
+          "description": "Merged into each piece's transition, e.g. { type: \"spring\", bounce: 0.3 } or { duration: 0.6, ease: \"easeOut\" }."
         },
         {
           "name": "segment_wrapper_class",
@@ -108,6 +118,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the text shows; false renders it hidden, and a later change plays the way out or in."
+        },
+        {
+          "name": "variants",
+          "type": null,
+          "description": "The original's variants, { container: { hidden:, visible:, exit: }, item: { hidden:, visible:, exit: } }, in its keys (opacity, x, y, scale, rotateX, filter; a transition: in visible). Replaces the preset's."
         }
       ],
       "styles": [],
@@ -115,7 +130,8 @@
       "agent_rules": [
         "An entrance for text already on the page: the finished text renders on the server and reads the same without motion.",
         "Split by line only for text: with newlines in it; each line becomes one block.",
-        "trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance."
+        "trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\", plays the way out and the entrance.",
+        "variants: { container:, item: } (each hidden:, visible:, exit:), container_transition: and segment_transition: take the original's motion values; any of them hands the motion to the controller."
       ]
     }
   },
@@ -137,5 +153,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_text_effect_controller.js"
     }
   ],
-  "docs": "Pass text: and pick how to split it (per: :word, :char or :line) and a preset (:fade, :blur, :fade_in_blur, :scale or :slide); tag: sets the element (p by default), delay: the wait before the first piece, speed_reveal: divides the step between pieces and speed_segment: each piece's 0.3 s, and segment_wrapper_class: wraps every segment in a span (overflow-hidden makes a slide rise from a mask). The server renders the finished text with the whole string once for assistive technology; the motion is a CSS keyframe from this item's stylesheet that plays on load, with no JavaScript, and holds still for reduced motion. To replay it, render it again (a Turbo Stream replace or frame reload restarts it). trigger: false renders it hidden; when trigger: changes later through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\" asks, the pieces leave last first to the preset's hidden look and the element hides, or it shows and enters again. That part is a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_effect_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--motion-primitives-text-effect:start and :complete with { shown }."
+  "docs": "Pass text: and pick how to split it (per: :word, :char or :line) and a preset (:fade, :blur, :fade_in_blur, :scale or :slide); tag: sets the element (p by default), delay: the wait before the first piece, speed_reveal: divides the step between pieces and speed_segment: each piece's 0.3 s, and segment_wrapper_class: wraps every segment in a span (overflow-hidden makes a slide rise from a mask). The server renders the finished text with the whole string once for assistive technology; the motion is a CSS keyframe from this item's stylesheet that plays on load, with no JavaScript, and holds still for reduced motion. To replay it, render it again (a Turbo Stream replace or frame reload restarts it). trigger: false renders it hidden; when trigger: changes later through a Turbo morph, or a button with commandfor: its id and command: \"--toggle\", \"--show\" or \"--hide\" asks, the pieces leave last first to the preset's hidden look and the element hides, or it shows and enters again. That part is a Stimulus controller at app/javascript/controllers/community/motion_primitives_text_effect_controller.js, which poetry:add adds to config/controllers_manifest.json; it dispatches community--motion-primitives-text-effect:start and :complete with { shown }. variants:, container_transition: and segment_transition: take the original's own: variants: { container: { visible: { opacity: 1, transition: { staggerChildren: 0.05 } } }, item: { hidden: { opacity: 0, rotateX: 90, y: 10 }, visible: { opacity: 1, rotateX: 0, y: 0 } } }, segment_transition: { type: \"spring\", bounce: 0.3 } or container_transition: { delayChildren: 0.5 }. The server merges them as the original does (the stagger is the container's staggerChildren, else speed_reveal's; each piece takes 0.3 s over speed_segment unless segment_transition: says otherwise) and the same controller plays them through poetry-motion's engine, in and out, in place of the keyframes."
 }

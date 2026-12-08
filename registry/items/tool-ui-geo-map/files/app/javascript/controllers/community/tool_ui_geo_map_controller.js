@@ -9,6 +9,16 @@
 // Escape, the close button or a click on the map closes it. Drag, wheel,
 // arrow-key and +/- zoom are MapLibre's own.
 //
+// A route, as the original's: its tooltip sits at the middle of its line,
+// shown while the pointer is over the line (or always), and a click on
+// the line opens its popup there and dispatches
+// community--tool-ui-geo-map:route-click with the route's id and index.
+// With clustering, markers that sit close together at the map's zoom
+// give way to one numbered cluster, gathered as the original gathers
+// them: greedily, each zoom's clusters from the zoom above's, in its
+// units (a radius out of a 512-unit tile, its zoom scale); a click on one
+// zooms in to where it parts.
+//
 // Adapted from tool-ui's geo-map (MIT, Copyright (c) 2026 AgentbaseAI Inc.),
 // https://github.com/assistant-ui/assistant-ui.
 import { Controller } from "@hotwired/stimulus"
@@ -21,12 +31,14 @@ function reducedMotion() {
 }
 
 export default class extends Controller {
-  static targets = ["marker", "zoomIn", "zoomOut"]
-  static values = { bounds: Array, padding: Number, maxZoom: Number, routes: Array }
-  static events = ["marker-click"]
+  static targets = ["marker", "route", "cluster", "zoomIn", "zoomOut"]
+  static values = { bounds: Array, padding: Number, maxZoom: Number, routes: Array, clustering: Object }
+  static events = ["marker-click", "route-click"]
 
   connect() {
     this.placed = new Map()
+    this.overlays = new Map()
+    this.clusters = new Map()
     this.mapRoot = this.element.querySelector("[data-slot='mapcn-map']")
     if (!this.mapRoot) return
     const connection = (this.connection = {})
@@ -39,8 +51,14 @@ export default class extends Controller {
         this.maplibregl = maplibregl
         this.onZoom = () => this.#reflectZoom()
         this.onMapClick = (event) => {
-          if (!event.originalEvent?.target?.closest?.("[data-slot=tool-ui-geo-map-marker]")) this.#open(null)
+          if (event.originalEvent?.target?.closest?.("[data-slot=tool-ui-geo-map-marker], [data-slot=tool-ui-geo-map-route], [data-slot=tool-ui-geo-map-cluster]")) return
+          const index = this.#routeAt(event.point)
+          if (index === null) this.#open(null)
+          else this.#clickRoute(index, event.lngLat)
         }
+        this.onMouseMove = (event) => this.#hoverRoute(this.#routeAt(event.point))
+        this.onMouseOut = () => this.#hoverRoute(null)
+        this.onMoveEnd = () => this.#cluster()
         this.onMoveStart = (event) => {
           if (!event.originalEvent) return
           this.moved = true
@@ -49,6 +67,9 @@ export default class extends Controller {
         map.on("zoom", this.onZoom)
         map.on("click", this.onMapClick)
         map.on("movestart", this.onMoveStart)
+        map.on("mousemove", this.onMouseMove)
+        map.on("mouseout", this.onMouseOut)
+        map.on("moveend", this.onMoveEnd)
         // MapLibre can size its canvas before the card has its width and
         // let the change that follows pass: size it to the box it has now
         // and fit the view to it, and again whenever the box changes.
@@ -56,7 +77,10 @@ export default class extends Controller {
         this.resizeObserver = new ResizeObserver(() => this.#resize())
         this.resizeObserver.observe(this.mapRoot)
         this.#placeMarkers()
+        this.#placeOverlays()
         this.#drawRoutes()
+        this.#gather()
+        this.#cluster()
         this.#reflectZoom()
       })
       .catch(() => {})
@@ -71,9 +95,16 @@ export default class extends Controller {
       this.map.off("zoom", this.onZoom)
       this.map.off("click", this.onMapClick)
       this.map.off("movestart", this.onMoveStart)
+      this.map.off("mousemove", this.onMouseMove)
+      this.map.off("mouseout", this.onMouseOut)
+      this.map.off("moveend", this.onMoveEnd)
     }
     this.placed?.forEach(({ marker }) => marker.remove())
     this.placed?.clear()
+    this.overlays?.forEach(({ marker }) => marker.remove())
+    this.overlays?.clear()
+    this.clusters?.forEach(({ marker }) => marker.remove())
+    this.clusters?.clear()
     this.opened = null
     this.map = null
   }
@@ -92,7 +123,7 @@ export default class extends Controller {
     if (event.key === "Escape" && this.opened) {
       const marker = this.opened
       this.#open(null)
-      marker.querySelector("button")?.focus()
+      this.#refocus(marker)
     }
   }
 
@@ -115,7 +146,7 @@ export default class extends Controller {
   close(event) {
     const marker = this.opened
     this.#open(null)
-    marker?.querySelector("button")?.focus()
+    if (marker) this.#refocus(marker)
     event.stopPropagation()
   }
 
@@ -127,14 +158,21 @@ export default class extends Controller {
     queueMicrotask(() => {
       this.morphQueued = false
       if (!this.map) return
-      const openId = this.opened?.dataset.id
+      const openId = this.opened?.matches("[data-slot=tool-ui-geo-map-marker]") ? this.opened.dataset.id : null
       this.placed.forEach(({ marker }) => marker.remove())
       this.placed.clear()
+      this.overlays.forEach(({ marker }) => marker.remove())
+      this.overlays.clear()
+      this.clusters.forEach(({ marker }) => marker.remove())
+      this.clusters.clear()
       this.opened = null
       this.#placeMarkers()
+      this.#placeOverlays()
       const reopen = openId && this.placed.get(openId)
       if (reopen) this.#open(reopen.element)
       this.#drawRoutes()
+      this.#gather()
+      this.#cluster()
       this.#reflectZoom()
     })
   }
@@ -169,6 +207,8 @@ export default class extends Controller {
       const id = template.dataset.id
       if (this.placed.has(id)) return
       const element = template.content.firstElementChild.cloneNode(true)
+      // With clustering a marker waits for the clusters to say it stands alone.
+      if (this.#clustering()) element.hidden = true
       const marker = new this.maplibregl.Marker({ element })
         .setLngLat([Number(template.dataset.lng), Number(template.dataset.lat)])
         .addTo(this.map)
@@ -176,8 +216,168 @@ export default class extends Controller {
     })
   }
 
-  // One GeoJSON source and line layer per route; a label is the canvas's
-  // native hover tip over its line.
+  // Each route's tooltip and popup, on one overlay that rests at the
+  // middle of the line (by length, as the original measures it) and moves
+  // to a click while its popup is open.
+  #placeOverlays() {
+    this.routeTargets.forEach((template) => {
+      const index = Number(template.dataset.index)
+      const route = this.routesValue[index]
+      if (!route || this.overlays.has(index)) return
+      const element = template.content.firstElementChild.cloneNode(true)
+      const middle = this.#middle(route.points)
+      const marker = new this.maplibregl.Marker({ element }).setLngLat(middle).addTo(this.map)
+      this.overlays.set(index, { marker, element, middle })
+    })
+  }
+
+  // The point halfway along a line. Distance is measured on the projected
+  // map, where every zoom scales it alike, so it holds at any zoom.
+  #middle(points) {
+    const pixels = points.map((point) => this.map.project(point))
+    const lengths = pixels.slice(1).map((pixel, index) => Math.hypot(pixel.x - pixels[index].x, pixel.y - pixels[index].y))
+    let left = lengths.reduce((sum, length) => sum + length, 0) / 2
+    for (let index = 0; index < lengths.length; index++) {
+      if (left <= lengths[index] && lengths[index] > 0) {
+        const share = left / lengths[index]
+        const from = pixels[index]
+        const to = pixels[index + 1]
+        return this.map.unproject([from.x + (to.x - from.x) * share, from.y + (to.y - from.y) * share])
+      }
+      left -= lengths[index]
+    }
+    return points[0]
+  }
+
+  // The route whose line is under a point, as its index, or null.
+  #routeAt(point) {
+    if (!this.map) return null
+    const layers = this.routesValue.map((_, index) => `${ROUTE}${index}`).filter((id) => this.map.getLayer(id))
+    if (layers.length === 0) return null
+    const box = [[point.x - 2, point.y - 2], [point.x + 2, point.y + 2]]
+    const [feature] = this.map.queryRenderedFeatures(box, { layers })
+    return feature ? Number(feature.layer.id.slice(ROUTE.length)) : null
+  }
+
+  #hoverRoute(index) {
+    if (index === this.hoveredRoute) return
+    if (this.hoveredRoute != null) this.overlays.get(this.hoveredRoute)?.element.removeAttribute("data-hover")
+    this.hoveredRoute = index
+    if (index != null) this.overlays.get(index)?.element.setAttribute("data-hover", "")
+    this.map.getCanvas().style.cursor = index == null ? "" : "pointer"
+  }
+
+  // A click on a route's line opens its popup at the click, as the
+  // original's path popups do, and tells the page.
+  #clickRoute(index, lngLat) {
+    const overlay = this.overlays.get(index)
+    this.#open(null)
+    if (overlay?.element.querySelector("[role=dialog]")) {
+      overlay.marker.setLngLat(lngLat)
+      this.#open(overlay.element)
+    }
+    const route = this.routesValue[index]
+    this.dispatch("route-click", { detail: { id: route?.id, index } })
+  }
+
+  #clustering() {
+    return Number(this.clusteringValue?.radius) > 0
+  }
+
+  // The original's clusters for every zoom from its max_zoom down: at each
+  // zoom a node not yet taken gathers the untaken nodes within the radius
+  // (in world units, a radius out of a 512-unit tile at that zoom) into
+  // one cluster at their weighted middle when they reach min_points.
+  #gather() {
+    this.levels = null
+    if (!this.#clustering()) return
+    const radius = Number(this.clusteringValue.radius)
+    const maxZoom = Number(this.clusteringValue.max_zoom)
+    const minPoints = Number(this.clusteringValue.min_points)
+    let nodes = this.markerTargets.map((template) => {
+      const lat = Math.min(Math.max(Number(template.dataset.lat), -85.05112878), 85.05112878)
+      const sin = Math.sin((lat * Math.PI) / 180)
+      return { x: Number(template.dataset.lng) / 360 + 0.5, y: 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI), count: 1, id: template.dataset.id }
+    })
+    const levels = new Map([[maxZoom + 1, nodes]])
+    let serial = 0
+    for (let zoom = maxZoom; zoom >= 0; zoom--) {
+      const reach = radius / (512 * 2 ** zoom)
+      const taken = new Set()
+      const next = []
+      nodes.forEach((node) => {
+        if (taken.has(node)) return
+        taken.add(node)
+        const near = nodes.filter((other) => !taken.has(other) && Math.hypot(other.x - node.x, other.y - node.y) <= reach)
+        const count = near.reduce((sum, other) => sum + other.count, node.count)
+        if (count > node.count && count >= minPoints) {
+          let x = node.x * node.count
+          let y = node.y * node.count
+          near.forEach((other) => {
+            taken.add(other)
+            x += other.x * other.count
+            y += other.y * other.count
+          })
+          next.push({ x: x / count, y: y / count, count, key: serial++, zoom })
+        } else {
+          next.push(node)
+          if (count > 1) near.forEach((other) => { taken.add(other); next.push(other) })
+        }
+      })
+      levels.set(zoom, next)
+      nodes = next
+    }
+    this.levels = levels
+    this.maxClusterZoom = maxZoom
+  }
+
+  // Shows the markers that stand alone at the map's zoom (one above it on
+  // the original's scale) and a numbered cluster for each group.
+  #cluster() {
+    if (!this.map || !this.levels) return
+    const zoom = Math.min(Math.max(Math.floor(this.map.getZoom() + 1), 0), this.maxClusterZoom + 1)
+    const nodes = this.levels.get(zoom) || []
+    const alone = new Set(nodes.filter((node) => node.id !== undefined).map((node) => node.id))
+    this.placed.forEach(({ element }, id) => {
+      const hidden = !alone.has(id)
+      if (hidden && this.opened === element) this.#open(null)
+      element.hidden = hidden
+    })
+    const groups = new Map(nodes.filter((node) => node.key !== undefined).map((node) => [node.key, node]))
+    this.clusters.forEach(({ marker }, key) => {
+      if (groups.has(key)) return
+      marker.remove()
+      this.clusters.delete(key)
+    })
+    groups.forEach((node, key) => {
+      if (this.clusters.has(key) || !this.hasClusterTarget) return
+      const at = [(node.x - 0.5) * 360, (360 * Math.atan(Math.exp(((180 - node.y * 360) * Math.PI) / 180))) / Math.PI - 90]
+      const element = this.clusterTarget.content.firstElementChild.cloneNode(true)
+      const button = element.querySelector("button")
+      button.dataset.size = node.count >= 100 ? "lg" : node.count >= 10 ? "md" : "sm"
+      button.setAttribute("aria-label", (button.dataset.label || "").replace("{count}", String(node.count)))
+      button.title = button.getAttribute("aria-label")
+      element.querySelector("[data-count]").textContent = String(node.count)
+      // A cluster made at a zoom parts one zoom in, on the original's
+      // scale: the map's zoom of the same number.
+      button.addEventListener("click", (event) => {
+        event.stopPropagation()
+        this.#expandCluster(at, node.zoom)
+      })
+      const marker = new this.maplibregl.Marker({ element }).setLngLat(at).addTo(this.map)
+      this.clusters.set(key, { marker, element })
+    })
+  }
+
+  // As the original: fly to the zoom at which the cluster parts.
+  #expandCluster(at, zoom) {
+    const map = this.map
+    if (!map) return
+    this.handled = true
+    map.flyTo({ center: at, zoom: Math.min(zoom, map.getMaxZoom()), animate: !reducedMotion() })
+  }
+
+  // One GeoJSON source and line layer per route.
   #drawRoutes() {
     const map = this.map
     if (!map) return
@@ -197,21 +397,10 @@ export default class extends Controller {
         const dash = String(route.dash || "").split(/[\s,]+/).map(Number).filter((n) => n > 0)
         if (dash.length) paint["line-dasharray"] = dash.map((n) => n / route.weight)
         map.addLayer({ id, type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint })
-        if (route.label && !this.#hovers(id)) {
-          map.on("mouseenter", id, () => { map.getCanvas().title = route.label })
-          map.on("mouseleave", id, () => { map.getCanvas().title = "" })
-        }
       })
     } catch {
       // The style is between loads; style-load brings the routes back.
     }
-  }
-
-  #hovers(id) {
-    this.hovered ||= new Set()
-    if (this.hovered.has(id)) return true
-    this.hovered.add(id)
-    return false
   }
 
   // MapLibre reads rgb, not var() or oklch: paint the colour through CSS on
@@ -240,9 +429,22 @@ export default class extends Controller {
     if (this.hasZoomOutTarget) this.zoomOutTarget.disabled = zoom <= this.map.getMinZoom()
   }
 
+  // Focus goes back to the marker a popup closed from; a route's line is
+  // not focusable, so to the map.
+  #refocus(marker) {
+    const pin = marker.querySelector(":scope > button")
+    if (pin) pin.focus()
+    else this.map?.getCanvas().focus()
+  }
+
   #open(marker) {
     const previous = this.opened
-    if (previous && previous !== marker) this.#reflect(previous, false)
+    if (previous && previous !== marker) {
+      this.#reflect(previous, false)
+      // A route's overlay goes back to the middle of its line.
+      const overlay = this.overlays.get(Number(previous.dataset.index))
+      if (overlay?.element === previous) overlay.marker.setLngLat(overlay.middle)
+    }
     this.opened = marker || null
     if (marker) {
       this.#reflect(marker, true)
@@ -266,6 +468,6 @@ export default class extends Controller {
     const popup = marker.querySelector("[role=dialog]")
     if (popup) popup.hidden = !open
     marker.toggleAttribute("data-open", open)
-    marker.querySelector("button")?.setAttribute("aria-expanded", String(open))
+    marker.querySelector(":scope > button")?.setAttribute("aria-expanded", String(open))
   }
 }

@@ -4,9 +4,10 @@ module Community
   module MagicuiFileTree
     # Style dictionary for the file tree: compact rows that fit their
     # text, the selected row on the muted surface, a one-pixel guide line
-    # down each open folder, and the folder panel's height animation.
+    # down each open folder, the folder panel's height animation, and the
+    # collapse button in the bottom corner, where the original puts it.
     class Style < Poetry::Core::Style
-      base "size-full text-sm"
+      base "relative size-full text-sm"
 
       element :scroller, "relative h-full overflow-auto px-2"
       element :list, "flex flex-col gap-1"
@@ -24,6 +25,7 @@ module Community
                       "data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none"
       element :indicator, "absolute left-1.5 h-full w-px rounded-md bg-muted py-3 duration-300 ease-in-out hover:bg-border " \
                           "rtl:right-1.5 rtl:left-auto"
+      element :collapse_button, "absolute right-2 bottom-1 h-8 w-fit p-1"
       element :children, "ml-5 flex flex-col gap-1 py-1 rtl:mr-5 rtl:ml-0"
     end
   end

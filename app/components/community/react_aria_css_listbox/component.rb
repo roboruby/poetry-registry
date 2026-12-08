@@ -13,6 +13,15 @@ module Community
     # variant is the borderless list that sits in a popover, highlighting
     # the item under the pointer and marking selected items with a check.
     #
+    # layout: :grid and orientation: :horizontal lay the default list out as
+    # the original's stack and grid layouts do: a row, two columns, or two
+    # rows of 160px columns; the arrow keys follow the layout. An item with
+    # href: is a link (it navigates and is never selected); actions: true
+    # makes every item act; both dispatch community--react-aria-css-listbox:action.
+    # load_more: true ends the list with a sentinel: when it scrolls near
+    # view the list dispatches community--react-aria-css-listbox:load-more
+    # and shows the spinner until options arrive before the sentinel.
+    #
     # Adapted from React Aria's css-listbox (Apache-2.0, Copyright Adobe),
     # https://github.com/adobe/react-spectrum. The React version is
     # composed from ListBox, ListBoxItem, ListBoxSection, Header and Text;
@@ -27,12 +36,18 @@ module Community
 
       SELECTION_MODES = %i[none single multiple].freeze
       VARIANTS = %i[default dropdown].freeze
+      LAYOUTS = %i[stack grid].freeze
+      ORIENTATIONS = %i[vertical horizontal].freeze
 
       AGENT_RULES = [
         "items: is an array of { value:, label:, description:, disabled: } hashes; a { section:, items: [...] } hash groups items under a header.",
         "Always pass label: so the listbox has an accessible name.",
         "selection_mode: :single or :multiple makes items selectable; selected: lists the selected values.",
-        "Listen for community--react-aria-css-listbox:change (detail.values) or pass name: to submit the selection in a form."
+        "Listen for community--react-aria-css-listbox:change (detail.values) or pass name: to submit the selection in a form.",
+        "layout: :grid and orientation: :horizontal change the default variant's layout; the dropdown variant is always a vertical stack.",
+        "href: on an item makes it a link; actions: true makes every item act: listen for community--react-aria-css-listbox:action (detail.value, detail.href).",
+        "load_more: true dispatches community--react-aria-css-listbox:load-more as the end of the list nears view; insert the next options before its " \
+        "[data-slot=\"react-aria-css-listbox-sentinel\"] element, and remove that element when nothing is left."
       ].freeze
 
       use_stimulus do
@@ -42,11 +57,14 @@ module Community
             value :selection_mode
             value :variant
             value :name
+            value :layout, from: :layout_value
+            value :orientation, from: :orientation_value
+            value :actions
             action :keydown, on: :keydown
             action :press, on: :click
             action :hover, on: :pointermove
           end
-          behavior :roving_focus, orientation: "vertical", loop: false
+          behavior :roving_focus, orientation: { from: :roving_orientation }, loop: false
         end
       end
 
@@ -61,26 +79,37 @@ module Community
       option :name, :string, doc: "A form field name; the selection is submitted as hidden fields (name[] when multiple)."
       option :loading, :boolean, default: false, doc: "Shows the load-more spinner after the last item."
       option :empty_text, :string, default: "No results.", doc: "What an empty list says."
+      option :layout, :symbol, default: :stack, doc: "stack (one item after another) or grid (two columns, or two rows when horizontal). Default variant only."
+      option :orientation, :symbol, default: :vertical, doc: "vertical or horizontal: the stack's direction, or the grid's flow. Default variant only."
+      option :actions, :boolean, default: false,
+                       doc: "Every item acts: Enter, or a press while nothing is selected, dispatches the action event."
+      option :load_more, :boolean, default: false,
+                         doc: "Ends the list with a sentinel that dispatches the load-more event as it nears view, showing the spinner until options arrive."
 
       validates :selection_mode, inclusion: { in: SELECTION_MODES }
+      validates :layout, inclusion: { in: LAYOUTS }
+      validates :orientation, inclusion: { in: ORIENTATIONS }
 
       part "react-aria-css-listbox", "The role=listbox root - selection, typeahead and roving focus ride here",
            states: { "data-variant" => { condition: "always", values: VARIANTS.map(&:to_s) },
+                     "data-layout" => { condition: "always", values: LAYOUTS.map(&:to_s) },
                      "data-empty" => "the list has no items" }
       part "react-aria-css-listbox-section", "A role=group of items under a header"
       part "react-aria-css-listbox-header", "A section's sticky header"
-      part "react-aria-css-listbox-item", "One role=option",
+      part "react-aria-css-listbox-item", "One role=option (an a element when it has href:)",
            states: { "data-selected" => "the item is selected (controller-written with aria-selected)",
                      "data-disabled" => "the item cannot be focused or selected",
                      "data-value" => "always - the item's value" }
       part "react-aria-css-listbox-label", "An item's label"
       part "react-aria-css-listbox-description", "An item's description"
       part "react-aria-css-listbox-check", "The dropdown variant's check mark, shown on selected items"
-      part "react-aria-css-listbox-loader", "The load-more row holding the progress circle"
+      part "react-aria-css-listbox-loader", "The load-more row holding the progress circle; hidden while load_more: waits for nothing"
+      part "react-aria-css-listbox-sentinel", "load_more: only - the mark whose nearing view asks for more options"
       part "react-aria-css-listbox-fields", "The hidden fields that submit the selection under name:"
 
       def root_attributes
-        attrs = { "role" => "listbox", "data-variant" => variant }
+        attrs = { "role" => "listbox", "data-variant" => variant, "data-layout" => layout_value }
+        attrs["aria-orientation"] = "horizontal" if orientation_value == "horizontal"
         attrs["aria-label"] = label if label.present?
         attrs["aria-multiselectable"] = "true" if selection_mode == :multiple
         if entries.empty?
@@ -93,6 +122,23 @@ module Community
       private
 
       def entries = Array(items).map { |entry| entry.to_h.symbolize_keys }
+
+      # The dropdown variant is always a vertical stack.
+      def layout_value = variant == :dropdown ? "stack" : layout.to_s
+
+      def orientation_value = variant == :dropdown ? "vertical" : orientation.to_s
+
+      # The axis Poetry's roving focus moves along; the controller moves the
+      # other one by position in a grid. A horizontal stack moves on all four
+      # arrows, as the original's does.
+      def roving_orientation
+        horizontal = orientation_value == "horizontal"
+        if layout_value == "grid" then horizontal ? "vertical" : "horizontal"
+        else horizontal ? "both" : "vertical"
+        end
+      end
+
+      def link?(item) = item[:href].present?
 
       def section?(entry) = entry.key?(:section)
 
@@ -131,8 +177,8 @@ module Community
         attrs = { "role" => "option", "data-slot" => "react-aria-css-listbox-item", "class" => css(:"#{prefix}item"),
                   "data-value" => value, "data-text-value" => item[:text_value] || item[:label],
                   "data-poetry-collection-item" => "" }
-        attrs["aria-selected"] = selected?(item).to_s unless selection_mode == :none
-        attrs["data-selected"] = "" if selected?(item)
+        attrs["aria-selected"] = selected?(item).to_s unless selection_mode == :none || link?(item)
+        attrs["data-selected"] = "" if selected?(item) && !link?(item)
         if item[:disabled]
           attrs["aria-disabled"] = "true"
           attrs["data-disabled"] = ""
@@ -156,6 +202,10 @@ module Community
         parts << tag.span(item[:description], id: "#{key}-description", data: { slot: "react-aria-css-listbox-description" }, class: css(:description)) if described
         attrs = item_attributes(item)
         attrs.merge!("aria-labelledby" => "#{key}-label", "aria-describedby" => "#{key}-description") if described
+        if link?(item)
+          attrs["href"] = item[:href] unless item[:disabled]
+          return tag.a(safe_join(parts), **attrs)
+        end
         tag.div(safe_join(parts), **attrs)
       end
 
@@ -163,7 +213,8 @@ module Community
 
       def field_name = selection_mode == :multiple ? "#{name}[]" : name
 
-      private :entries, :section?, :section_items, :flat_items, :selected_values, :selected?, :tab_stop,
+      private :entries, :layout_value, :orientation_value, :roving_orientation, :link?,
+              :section?, :section_items, :flat_items, :selected_values, :selected?, :tab_stop,
               :base_id, :header_id, :item_attributes, :item_tag, :prefix, :field_name
     end
   end

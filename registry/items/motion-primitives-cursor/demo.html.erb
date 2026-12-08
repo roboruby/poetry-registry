@@ -1,36 +1,51 @@
-<div class="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-3">
-  <div class="relative min-w-0">
-    <%= poetry_card(class: "h-full") do |card| %>
-      <% card.with_title { "Basic" } %>
-      <% card.with_description { "An arrow that follows the mouse exactly." } %>
-      <div class="flex h-32 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">Move the mouse here</div>
-    <% end %>
-    <%= motion_primitives_cursor(attach_to_parent: true) do %>
-      <%= poetry_icon(name: :"mouse-pointer-2", class: "size-6 fill-current text-chart-2") %>
-    <% end %>
-  </div>
-  <div class="relative min-w-0">
-    <%= poetry_card(class: "h-full") do |card| %>
-      <% card.with_title { "With spring" } %>
-      <% card.with_description { "A frosted bubble trails the mouse and scales in and out." } %>
-      <div class="flex h-32 items-center justify-center rounded-md bg-gradient-to-br from-chart-1 to-chart-4 text-sm text-background">Hover the gallery</div>
-    <% end %>
-    <%= motion_primitives_cursor(attach_to_parent: true, spring: :gentle, presence: :scale) do %>
-      <div class="flex size-12 items-center justify-center rounded-full bg-foreground/40 text-background backdrop-blur-md">
-        <%= poetry_icon(name: :plus, class: "size-5") %>
+<%# motion-primitives's three cursor demos, from its demo files. The first
+    is a bubble that trails the mouse and opens into a "More" label over the
+    picture (the original reads the move event; here :has(img:hover) does);
+    the second a pointer and its label offset from the mouse; the third a
+    picture that grows out of nothing on a spring. The original's greys and
+    green are the theme's muted and success tokens. %>
+<% presence = { initial: { scale: 0.3, opacity: 0 }, animate: { scale: 1, opacity: 1 }, exit: { scale: 0.3, opacity: 0 } } %>
+<div class="flex w-full min-w-0 flex-col items-center gap-8">
+  <div class="group/cursor-demo flex h-[400px] w-full items-center justify-center">
+    <%= motion_primitives_cursor(attach_to_parent: true, variants: presence, spring_config: { bounce: 0.001 },
+                                 transition: { ease: "easeInOut", duration: 0.15 }) do %>
+      <div class="flex size-4 items-center justify-center rounded-[24px] bg-muted-foreground/40 backdrop-blur-md transition-[width,height] duration-300 ease-[cubic-bezier(0.25,0.1,0.35,1)] group-has-[img:hover]/cursor-demo:h-8 group-has-[img:hover]/cursor-demo:w-20">
+        <div class="inline-flex w-full scale-60 items-center justify-center opacity-0 transition-[opacity,scale] duration-300 group-has-[img:hover]/cursor-demo:scale-100 group-has-[img:hover]/cursor-demo:opacity-100">
+          <div class="inline-flex items-center text-sm text-background">More <%= poetry_icon(name: :plus, class: "ml-1 size-4") %></div>
+        </div>
       </div>
     <% end %>
+    <div>
+      <img src="https://i.pinimg.com/564x/75/3c/3f/753c3f1a9f85871ffa7a7a78bcf49f66.jpg" alt="Olympic logo Paris 2024"
+           class="h-52 w-full max-w-48 rounded-[8px] border object-cover">
+    </div>
   </div>
-  <div class="relative min-w-0">
-    <%= poetry_card(class: "h-full") do |card| %>
-      <% card.with_title { "Label" } %>
-      <% card.with_description { "A pill that fades in and springs after the mouse." } %>
-      <div class="flex h-32 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">Open the case study</div>
+
+  <div class="py-12">
+    <div class="overflow-hidden rounded-[12px] bg-card p-2 shadow-md">
+      <%= motion_primitives_cursor(attach_to_parent: true, variants: presence, transition: { ease: "easeInOut", duration: 0.15 },
+                                   class: "top-4 left-12") do %>
+        <div>
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="31" fill="none" viewBox="0 0 26 31" class="size-6">
+            <path class="fill-success stroke-background" fill-rule="evenodd" stroke-linecap="square" stroke-width="2"
+                  d="M21.993 14.425 2.549 2.935l4.444 23.108 4.653-10.002z" clip-rule="evenodd" />
+          </svg>
+          <div class="mt-1 ml-4 rounded-[4px] bg-success px-2 py-0.5 text-background">The city below</div>
+        </div>
+      <% end %>
+      <img src="https://i.pinimg.com/564x/a0/6a/5f/a06a5f814569fcf4a67f3ad89ae1babf.jpg" alt="Green herbs"
+           class="h-40 w-full max-w-32 rounded-[8px] object-cover">
+    </div>
+  </div>
+
+  <div class="p-4">
+    <%= motion_primitives_cursor(attach_to_parent: true, class: "overflow-hidden", spring_config: { bounce: 0.01 },
+                                 variants: { initial: { height: 0, opacity: 0, scale: 0.3 },
+                                             animate: { height: "auto", opacity: 1, scale: 1 },
+                                             exit: { height: 0, opacity: 0, scale: 0.3 } },
+                                 transition: { type: "spring", duration: 0.3, bounce: 0.1 }) do %>
+      <img src="https://i.pinimg.com/564x/4c/95/69/4c9569ab2928e5ae400a6a34e7c537a0.jpg" alt="Christian Church, Eastern Europe" class="size-40">
     <% end %>
-    <%= motion_primitives_cursor(attach_to_parent: true, spring: :snappy, presence: :fade) do %>
-      <span class="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-sm font-medium text-primary-foreground shadow-md">
-        View <%= poetry_icon(name: :"arrow-up-right", class: "size-4") %>
-      </span>
-    <% end %>
+    Christian Church, Eastern Europe
   </div>
 </div>

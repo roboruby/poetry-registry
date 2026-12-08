@@ -13,10 +13,14 @@
       <%= item_tag(entry) %>
     <% end %>
   <% end %>
-  <% if loading %>
-    <div role="option" data-slot="react-aria-css-listbox-loader" class="<%= css(:loader) %>">
+  <% if load_more %>
+    <%# The sentinel: as it nears view the controller asks for more options. %>
+    <div data-slot="react-aria-css-listbox-sentinel" class="<%= css(:sentinel) %>" aria-hidden="true" inert></div>
+  <% end %>
+  <% if loading || load_more %>
+    <%= tag.div(role: "option", data: { slot: "react-aria-css-listbox-loader" }, class: css(:loader), hidden: !loading) do %>
       <%= render Community::ReactAriaCssProgresscircle::Component.new(indeterminate: true, label: "Loading more...") %>
-    </div>
+    <% end %>
   <% end %>
   <% if name.present? %>
     <span data-slot="react-aria-css-listbox-fields" hidden>

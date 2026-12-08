@@ -1,8 +1,9 @@
 <%# poetry:block title="Connected agents" description="The headless app's agents page: the MCP server URL with Copy prompt and Copy URL, the authorized agents with Revoke access, and the empty, loading and error states." keywords="mcp, agents, oauth, grants, revoke, supabase, headless" %>
 <%# Adapted from supabase/headless-app-tanstack (Apache-2.0), https://github.com/supabase/supabase.
     Sample grants and routes are locals: load the signed-in user's OAuth grants on the server and
-    point the routes at your actions. Revoke posts the client id (CSRF included); Refresh reloads
-    the list; Turbo shows the pending labels. Copying happens in the browser. %>
+    point the routes at your actions. Revoke posts the client id (CSRF included) and Refresh
+    fetches the list, both in place: the list is a Turbo frame, so the answer swaps only it.
+    Turbo shows the pending labels. Copying happens in the browser. %>
 <%
   product_name = local_assigns.fetch(:product_name, "Your product")
   mcp_server_url = local_assigns.fetch(:mcp_server_url, "https://your-project.supabase.co/functions/v1/mcp")
@@ -14,6 +15,7 @@
   loading = local_assigns.fetch(:loading, false)
   error = local_assigns.fetch(:error, nil)
   routes = local_assigns.fetch(:routes, { revoke: "/agents/revoke", refresh: "/agents" })
+  frame_id = local_assigns.fetch(:frame_id, "connected-agents")
   prompt = "Connect to #{product_name} using this MCP server:\n\n#{mcp_server_url}\n\nUse your MCP connection setup to authorize access in my browser. Then call whoami to verify the connection and list the available tools."
   controller = "community--supabase-headless-app-tanstack"
   copy_data = ->(kind, text) { { action: "#{controller}#copy", "#{controller}-kind-param": kind, "#{controller}-text-param": text } }
@@ -50,6 +52,8 @@
               class: "text-sm text-destructive", data: { "#{controller}-target": "error" }) %>
   </section>
 
+  <%# The list's frame: Revoke's redirect and Refresh's page come back into it alone, as the original refetches its list in place. %>
+  <%= tag.turbo_frame(id: frame_id, class: "contents") do %>
   <section class="flex flex-col gap-3" aria-label="Authorized agents">
     <div class="flex items-center justify-between gap-4">
       <h2 class="font-medium">Authorized agents</h2>
@@ -86,4 +90,5 @@
       <p class="text-xs text-muted-foreground">Revoking access prevents an agent from renewing its session. Its current access token may work until it expires.</p>
     <% end %>
   </section>
+  <% end %>
 <% end %>

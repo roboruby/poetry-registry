@@ -6,14 +6,35 @@
 // re-applied after one. Files dragged over the composer mark it
 // data-dragging="true" (the dashed dropzone look), and dropped there they
 // join the files already in the composer's file input, which sends them
-// with the message, as the add button's choice does.
+// with the message, as the add button's choice does. Load earlier says
+// "Loading earlier messages" in its status region while its request runs,
+// and a keyboard user on it when the last page takes it away continues
+// from the next control, as in the original.
 //
 // Adapted from assistant-ui's eve-chat (MIT, Copyright (c) 2026 AgentbaseAI
 // Inc.), https://github.com/assistant-ui/assistant-ui.
 import { Controller } from "@hotwired/stimulus"
 
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1']):not([disabled])"
+const EARLIER = '[data-slot="assistant-ui-eve-chat-load-earlier"]'
+
+const nextFocusable = (start) => {
+  for (let element = start.nextElementSibling; element; element = element.nextElementSibling) {
+    const target = element.matches(FOCUSABLE) ? element : element.querySelector(FOCUSABLE)
+    if (target instanceof HTMLElement) return target
+  }
+  return null
+}
+
 export default class extends Controller {
   connect() {
+    this.onEarlierFocus = (event) => {
+      const slot = event.target.closest?.(EARLIER)
+      if (slot) this.earlierFocused = { element: event.target, slot }
+    }
+    this.element.addEventListener("focusin", this.onEarlierFocus)
+    this.earlierObserver = new MutationObserver(() => this.#earlierGone())
+    this.earlierObserver.observe(this.element, { childList: true, subtree: true })
     this.editing = new Set()
     this.morphQueued = false
     this.onMorph = () => {
@@ -29,6 +50,30 @@ export default class extends Controller {
 
   disconnect() {
     this.element.removeEventListener("turbo:morph-element", this.onMorph)
+    this.element.removeEventListener("focusin", this.onEarlierFocus)
+    this.earlierObserver.disconnect()
+  }
+
+  earlierStart(event) {
+    const status = event.currentTarget.closest(EARLIER)?.querySelector('[role="status"]')
+    if (status) status.textContent = "Loading earlier messages"
+  }
+
+  earlierEnd(event) {
+    const status = event.currentTarget.closest(EARLIER)?.querySelector('[role="status"]')
+    if (status) status.textContent = ""
+  }
+
+  // The button gone with focus on it and focus lost: on to the next control.
+  #earlierGone() {
+    const focused = this.earlierFocused
+    if (!focused || focused.element.isConnected) return
+    this.earlierFocused = null
+    const status = focused.slot.querySelector('[role="status"]')
+    if (status) status.textContent = ""
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    if (focused.slot.isConnected) nextFocusable(focused.slot)?.focus()
   }
 
   send(event) {

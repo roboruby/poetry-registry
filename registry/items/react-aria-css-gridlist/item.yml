@@ -14,7 +14,14 @@ docs: >-
   :single or :multiple (a checkbox over each image); layout: is :grid
   (responsive columns, two below 500px) or :stack (one column); size: :small
   makes 150px cards; name: submits the selection as hidden fields (name[] when
-  multiple); loading: true shows the load-more spinner. Includes a Stimulus
+  multiple); loading: true shows the load-more spinner. href: on an item makes
+  its card a link, and actions: true makes every card act: while nothing is
+  selected, Enter or a press (and Space with no selection mode) dispatches
+  community--react-aria-css-gridlist:action with detail { value, href }
+  (once anything is selected they toggle, as the checkbox and Space always
+  do), then follows the card's link unless a listener
+  called preventDefault (Ctrl, Cmd or Shift with the press go to the browser,
+  as with any link). Includes a Stimulus
   controller at
   app/javascript/controllers/community/react_aria_css_gridlist_controller.js
   (poetry:add adds it to config/controllers_manifest.json); it dispatches
@@ -85,6 +92,9 @@ css: |
       }
       &[data-selected]::after {
         opacity: 1;
+      }
+      &[data-href] {
+        cursor: pointer;
       }
     }
     [data-slot="react-aria-css-gridlist-image"] {

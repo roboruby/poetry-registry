@@ -7,7 +7,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "67cae07e9d72",
+    "version": "5d6c982c299a",
     "javascript": "stimulus",
     "source": {
       "registry": "@motion-primitives",
@@ -24,9 +24,9 @@
     "screenshot": {
       "path": "screenshots/motion-primitives-in-view.webp",
       "width": 1344,
-      "height": 1504
+      "height": 1836
     },
-    "demo": "<div class=\"w-full min-w-0 space-y-6\">\n  <p class=\"text-sm text-muted-foreground\">Scroll down: each block eases in as it enters the view.</p>\n  <% { fade: \"Fade\", slide_up: \"Slide up\", slide_down: \"Slide down\", scale: \"Scale\", blur: \"Blur\" }.each do |effect, label| %>\n    <%= motion_primitives_in_view(effect: effect, once: true) do %>\n      <div class=\"rounded-lg border bg-card p-5 text-card-foreground\">\n        <p class=\"text-sm font-semibold\"><%= label %></p>\n        <p class=\"mt-1 text-xs text-muted-foreground\">Eases from its hidden look to where it already is.</p>\n      </div>\n    <% end %>\n  <% end %>\n  <%= motion_primitives_in_view(effect: :slide_up, as: :ul, class: \"space-y-2\") do %>\n    <% [\"Repeats each time it enters\", \"Hides again when it leaves\", \"Reads fine without motion\"].each do |text| %>\n      <li class=\"rounded-md border px-3 py-2 text-sm\"><%= text %></li>\n    <% end %>\n  <% end %>\n</div>",
+    "demo": "<div class=\"w-full min-w-0 space-y-6\">\n  <p class=\"text-sm text-muted-foreground\">Scroll down: each block eases in as it enters the view.</p>\n  <%# The original's basic demo: variants and a transition of its own, the\n      text rising 100px out of a blur as it clears the bottom 200px. %>\n  <%= motion_primitives_in_view(variants: { hidden: { opacity: 0, y: 100, filter: \"blur(4px)\" },\n                                            visible: { opacity: 1, y: 0, filter: \"blur(0px)\" } },\n                                transition: { duration: 0.3, ease: \"easeInOut\" }, margin: \"0px 0px -200px 0px\") do %>\n    <div class=\"max-w-96 rounded-lg border bg-card p-5 text-sm text-card-foreground\">\n      <strong class=\"font-medium\">Craft beautiful animated components with Motion-Primitives.</strong>\n      Designed for developers and designers, with intuitive APIs that make complex animations simple.\n      Start building more dynamic interfaces today.\n    </div>\n  <% end %>\n  <% { fade: \"Fade\", slide_up: \"Slide up\", slide_down: \"Slide down\", scale: \"Scale\", blur: \"Blur\" }.each do |effect, label| %>\n    <%= motion_primitives_in_view(effect: effect, once: true) do %>\n      <div class=\"rounded-lg border bg-card p-5 text-card-foreground\">\n        <p class=\"text-sm font-semibold\"><%= label %></p>\n        <p class=\"mt-1 text-xs text-muted-foreground\">Eases from its hidden look to where it already is.</p>\n      </div>\n    <% end %>\n  <% end %>\n  <%= motion_primitives_in_view(effect: :slide_up, as: :ul, class: \"space-y-2\") do %>\n    <% [\"Repeats each time it enters\", \"Hides again when it leaves\", \"Reads fine without motion\"].each do |text| %>\n      <li class=\"rounded-md border px-3 py-2 text-sm\"><%= text %></li>\n    <% end %>\n  <% end %>\n</div>",
     "component": {
       "helper": "motion_primitives_in_view",
       "options": [
@@ -84,13 +84,24 @@
           "type": "boolean",
           "default": false,
           "description": "Stays shown after the first reveal instead of hiding again when it leaves."
+        },
+        {
+          "name": "transition",
+          "type": null,
+          "description": "The original's transition for variants:, e.g. { duration: 0.3, ease: \"easeInOut\" } or { type: \"spring\", bounce: 0.2 }; a variant's own transition: wins."
+        },
+        {
+          "name": "variants",
+          "type": null,
+          "description": "The original's variants, { hidden: { opacity: 0, y: 100 }, visible: { opacity: 1, y: 0 } }: it starts hidden and runs to visible on entering, back on leaving. Replaces effect: and duration:."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
         "An entrance for content already on the page: it never hides anything for good, and reads the same without it.",
-        "effect: picks the hidden look (fade, slide_up, slide_down, scale, blur); once: keeps it shown after the first reveal."
+        "effect: picks the hidden look (fade, slide_up, slide_down, scale, blur); once: keeps it shown after the first reveal.",
+        "variants: { hidden:, visible: } and transition: take the original's motion values (opacity, x, y, scale, filter; duration, ease, type: \"spring\") in place of effect: and duration:."
       ]
     }
   },
@@ -116,5 +127,5 @@
       "target": "app/javascript/controllers/community/motion_primitives_in_view_controller.js"
     }
   ],
-  "docs": "Wrap any content: motion_primitives_in_view(effect: :slide_up) { ... }. The server renders the content as it is; a Stimulus controller (app/javascript/controllers/community/motion_primitives_in_view_controller.js, added to config/controllers_manifest.json by poetry:add) holds it hidden while it is off screen and lets a CSS transition bring it in. With once: true it stays shown after the first reveal. Reduced motion shows it at once."
+  "docs": "Wrap any content: motion_primitives_in_view(effect: :slide_up) { ... }. The server renders the content as it is; a Stimulus controller (app/javascript/controllers/community/motion_primitives_in_view_controller.js, added to config/controllers_manifest.json by poetry:add) holds it hidden while it is off screen and lets a CSS transition bring it in. With once: true it stays shown after the first reveal. variants: and transition: take the original's own in place of effect: and duration, as in variants: { hidden: { opacity: 0, y: 100, filter: \"blur(4px)\" }, visible: { opacity: 1, y: 0, filter: \"blur(0px)\" } }, transition: { duration: 0.3, ease: \"easeInOut\" } starts it at hidden and runs it to visible as it enters (and back as it leaves) through poetry-motion's engine, a spring or a tween, one per property if the transition names them; a variant's own transition: wins. Reduced motion shows it at once."
 }

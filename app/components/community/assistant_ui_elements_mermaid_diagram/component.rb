@@ -10,7 +10,11 @@ module Community
     # and zooms by wheel or the toolbar. Source that does not parse, a
     # flowchart cut off mid-edge, or a library that will not load leaves the
     # source showing with "diagram could not be rendered". While the
-    # message is still streaming, streaming: true shows a skeleton.
+    # message is still streaming, streaming: true shows a skeleton. The
+    # skeleton also stands in while the first draw waits on the library (a
+    # modulepreload link starts fetching it with the page), so the first
+    # paint is not the source; the source shows when the diagram cannot be
+    # drawn, and in a browser without scripts.
     #
     # Adapted from assistant-ui's elements-mermaid-diagram (MIT, Copyright
     # (c) 2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
@@ -105,8 +109,8 @@ module Community
         doc: "Where beautiful-mermaid's ES module is imported from: a URL, or a bare specifier the host's importmap pins (\"beautiful-mermaid\")."
 
       part "assistant-ui-elements-mermaid-diagram", "The root: a relative box holding the diagram and its maximize button; data-state is pending, rendered or error"
-      part "assistant-ui-elements-mermaid-diagram-skeleton", "Three pulsing boxes joined by lines, shown while streaming"
-      part "assistant-ui-elements-mermaid-diagram-fallback", "The source in a pre: shown until the diagram draws, and when it cannot"
+      part "assistant-ui-elements-mermaid-diagram-skeleton", "Three pulsing boxes joined by lines, shown while streaming and until the first draw"
+      part "assistant-ui-elements-mermaid-diagram-fallback", "The source in a pre: shown when the diagram cannot be drawn, and without scripts"
       part "assistant-ui-elements-mermaid-diagram-diagram", "The drawn SVG, its styles scoped to this diagram"
       part "assistant-ui-elements-mermaid-diagram-trigger", "The maximize button, top right, shown on hover and focus"
       part "assistant-ui-elements-mermaid-diagram-overlay", "The full-screen modal dialog with its own background"
@@ -119,6 +123,10 @@ module Community
       end
 
       def source = code.to_s.strip
+
+      # A URL library is fetched with the page; a bare specifier is the
+      # host's importmap's to preload.
+      def preload_library? = library.to_s.match?(%r{\A(?:https?:/|/)})
 
       def label(key, default) = t("community.assistant_ui_elements_mermaid_diagram.#{key}", default:)
     end

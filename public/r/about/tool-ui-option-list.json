@@ -11,7 +11,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "3cf1ec81fceb",
+    "version": "afedf94c997e",
     "javascript": "stimulus",
     "source": {
       "registry": "@tool-ui",
@@ -27,10 +27,26 @@
       "width": 1344,
       "height": 2124
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_option_list(default_value: %w[email slack], max_selections: 3, items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" },\n        { id: \"sms\", label: \"SMS\", description: \"Text messages are not available on this plan\", icon: \"smartphone\", disabled: true }\n      ]) %>\n  <%= tool_ui_option_list(selection_mode: :single, default_value: \"staging\", items: [\n        { id: \"preview\", label: \"Preview\", description: \"A throwaway environment for this branch\" },\n        { id: \"staging\", label: \"Staging\", description: \"Shared with the team before release\" },\n        { id: \"production\", label: \"Production\", description: \"Every customer sees it\" }\n      ]) %>\n  <%= tool_ui_option_list(items: [\n        { id: \"csv\", label: \"CSV\" }, { id: \"json\", label: \"JSON\" }, { id: \"parquet\", label: \"Parquet\" }\n      ]) %>\n  <%= tool_ui_option_list(choice: %w[email webhook], items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" }\n      ]) %>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= tool_ui_option_list(default_value: %w[email slack], max_selections: 3, items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" },\n        { id: \"sms\", label: \"SMS\", description: \"Text messages are not available on this plan\", icon: \"smartphone\", disabled: true }\n      ]) %>\n  <%= tool_ui_option_list(selection_mode: :single, default_value: \"staging\", items: [\n        { id: \"preview\", label: \"Preview\", description: \"A throwaway environment for this branch\" },\n        { id: \"staging\", label: \"Staging\", description: \"Shared with the team before release\" },\n        { id: \"production\", label: \"Production\", description: \"Every customer sees it\" }\n      ]) %>\n  <%= tool_ui_option_list(id: \"export-formats\", items: [\n        { id: \"csv\", label: \"CSV\" }, { id: \"json\", label: \"JSON\" }, { id: \"parquet\", label: \"Parquet\" }\n      ], actions: [\n        { id: \"skip\", label: \"Skip\" },\n        { id: \"cancel\", label: \"Clear\" },\n        { id: \"confirm\", label: \"Export\", confirm_label: \"Export now?\", icon: \"download\", shortcut: \"⌘↵\" }\n      ], align: :left) %>\n  <%= tool_ui_option_list(choice: %w[email webhook], items: [\n        { id: \"email\", label: \"Email\", description: \"A summary of each deploy every morning\", icon: \"mail\" },\n        { id: \"slack\", label: \"Slack\", description: \"A message in the #deploys channel\", icon: \"message-square\" },\n        { id: \"webhook\", label: \"Webhook\", description: \"A POST to your endpoint\", icon: \"webhook\" }\n      ]) %>\n</div>",
     "component": {
       "helper": "tool_ui_option_list",
       "options": [
+        {
+          "name": "actions",
+          "type": null,
+          "description": "The buttons in place of Clear and Confirm: { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: } hashes. id cancel clears and id confirm confirms; a confirm_label: asks for a second press."
+        },
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "center",
+            "right"
+          ],
+          "default": "right",
+          "description": "Where the buttons sit from the sm container width up: left, center or right."
+        },
         {
           "name": "choice",
           "type": null,
@@ -47,6 +63,12 @@
           "type": "string",
           "default": "Confirm",
           "description": "The confirm button's text; a multi list adds the count."
+        },
+        {
+          "name": "confirm_timeout",
+          "type": "integer",
+          "default": 3000,
+          "description": "How long, in milliseconds, a button with confirm_label: waits for its second press."
         },
         {
           "name": "default_value",
@@ -86,7 +108,8 @@
       "agent_rules": [
         "items: is a list of { id:, label:, description:, icon:, disabled: } hashes; icon: is a lucide name.",
         "Clear and Confirm only dispatch community--tool-ui-option-list:cancel and :confirm with { value }; the host page posts the choice.",
-        "Render with choice: (an id, or a list of ids) to show the confirmed receipt from the server."
+        "Render with choice: (an id, or a list of ids) to show the confirmed receipt from the server.",
+        "actions: replaces Clear and Confirm with { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: } hashes; id cancel clears and id confirm confirms, any other id only dispatches :action with { id, value }."
       ]
     }
   },
@@ -112,5 +135,5 @@
       "target": "app/javascript/controllers/community/tool_ui_option_list_controller.js"
     }
   ],
-  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_option_list_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass items: as { id:, label:, description:, icon:, disabled: } hashes, selection_mode: :single or :multi, and optionally default_value:, min_selections: and max_selections:. Selecting dispatches community--tool-ui-option-list:change, Clear dispatches :cancel, and Confirm swaps in the receipt at once and dispatches :confirm, each with { value } (an id in single mode, a list of ids in multi), so your page can post the choice. Render with choice: to show the receipt from the server."
+  "docs": "Includes a Stimulus controller at app/javascript/controllers/community/tool_ui_option_list_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest), and a running server restarts. Pass items: as { id:, label:, description:, icon:, disabled: } hashes, selection_mode: :single or :multi, and optionally default_value:, min_selections: and max_selections:. Selecting dispatches community--tool-ui-option-list:change, Clear dispatches :cancel, and Confirm swaps in the receipt at once and dispatches :confirm, each with { value } (an id in single mode, a list of ids in multi), so your page can post the choice. Render with choice: to show the receipt from the server. actions: replaces Clear and Confirm with your own buttons, { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: } as the original's: id cancel clears and id confirm confirms, every button dispatches :action with { id, value }, align: places them (right), a confirm_label: asks for a second press within confirm_timeout: (3000 ms; Escape takes it back), and shortcut: shows a key and joins the button's name. :before-action comes first and is cancelable: preventDefault refuses the action, as does a promise passed to its waitUntil that answers false. A promise passed to waitUntil on :action, :confirm or :cancel spins the button and holds the others until it settles; Confirm shows the receipt once it has, unless it failed."
 }

@@ -6,11 +6,27 @@
   <%= motion_primitives_text_effect(text: "now live on motion-primitives!\nported to Poetry, one line at a time.", per: :line, preset: :slide, segment_wrapper_class: "overflow-hidden", class: "leading-normal") %>
   <div class="flex min-h-9 flex-wrap items-center gap-4">
     <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--toggle", commandfor: "text-effect-demo") { "Toggle" } %>
-    <%= motion_primitives_text_effect(text: "Animate your ideas with motion-primitives", per: :char, preset: :blur, id: "text-effect-demo") %>
+    <%# The original's exit demo: each character clears from a dark blur, and
+        leaves 30px up into one, last first. %>
+    <%= motion_primitives_text_effect(text: "Animate your ideas with motion-primitives", per: :char, id: "text-effect-demo",
+          class: "inline-flex", variants: {
+            container: { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { stagger_children: 0.01 } },
+                         exit: { transition: { stagger_children: 0.01, stagger_direction: 1 } } },
+            item: {
+              hidden: { opacity: 0, filter: "blur(10px) brightness(0%)", y: 0 },
+              visible: { opacity: 1, y: 0, filter: "blur(0px) brightness(100%)", transition: { duration: 0.4 } },
+              exit: { opacity: 0, y: -30, filter: "blur(10px) brightness(0%)", transition: { duration: 0.4 } }
+            }
+          }) %>
   </div>
   <div class="flex flex-col gap-1">
-    <%= motion_primitives_text_effect(text: "Animate your ideas", per: :char, preset: :fade, class: "text-sm") %>
-    <%= motion_primitives_text_effect(text: "with motion-primitives", per: :char, preset: :fade, delay: 0.5, class: "text-sm") %>
-    <%= motion_primitives_text_effect(text: "and Poetry", per: :char, preset: :fade, delay: 1.0, class: "text-sm text-muted-foreground") %>
+    <%# The original's custom delay demo: the first line's characters tip up
+        from 90 degrees, then the second line fades in, then the third blurs in. %>
+    <%= motion_primitives_text_effect(text: "Animate your ideas", per: :char, delay: 0.5, class: "text-sm", variants: {
+          container: { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { stagger_children: 0.05 } } },
+          item: { hidden: { opacity: 0, rotate_x: 90, y: 10 }, visible: { opacity: 1, rotate_x: 0, y: 0, transition: { duration: 0.2 } } }
+        }) %>
+    <%= motion_primitives_text_effect(text: "with motion-primitives", per: :char, delay: 1.5, class: "text-sm") %>
+    <%= motion_primitives_text_effect(text: "(and delay!)", per: :char, delay: 2.5, preset: :blur, class: "pt-12 text-xs") %>
   </div>
 </div>

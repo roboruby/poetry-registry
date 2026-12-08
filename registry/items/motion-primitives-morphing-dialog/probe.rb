@@ -26,3 +26,44 @@ js(%(document.documentElement.classList.remove("dark")))
 press "Escape"
 wait 0.5
 expect("Escape closes it") { !visible?(close) }
+
+# With motion on, closing runs the morph back while the description leaves
+# on the original demo's exit (down 100px, to 80%, out) and the backdrop
+# fades out over the page; the dialog closes once the fade has run, and
+# focus is back on the card.
+trigger = 'button[data-slot="motion-primitives-morphing-dialog-trigger"]'
+js(%(document.documentElement.dataset.motion = "full"))
+click trigger
+wait 0.8
+expect("with motion on the card opens into the dialog again") { visible?(close) }
+js(<<~JS)
+  (() => {
+    const dialog = document.querySelector('[data-slot="motion-primitives-morphing-dialog-content"]');
+    window.closing = { backdrop: [], exits: [] };
+    const watch = () => {
+      if (dialog.open) window.closing.backdrop.push([Math.round(performance.now()), parseFloat(getComputedStyle(dialog, "::backdrop").opacity)]);
+      for (const animation of document.getAnimations()) {
+        const pseudo = animation.effect?.pseudoElement || "";
+        const frames = JSON.stringify(animation.effect?.getKeyframes?.() || []);
+        if (pseudo.startsWith("::view-transition-old") && frames.includes("translateY(100px) scale(0.8)") && !window.closing.exits.includes(pseudo)) {
+          window.closing.exits.push(pseudo);
+        }
+      }
+      if (performance.now() < window.closingUntil) requestAnimationFrame(watch);
+    };
+    window.closingUntil = performance.now() + 900;
+    requestAnimationFrame(watch);
+    return true;
+  })()
+JS
+press "Escape"
+wait 1
+closing = js("window.closing")
+fading = closing["backdrop"].map(&:last).select { _1 > 0.05 && _1 < 0.95 }
+note("the backdrop's opacity by the millisecond while the dialog closes", closing["backdrop"].map { |at, opacity| [at, opacity.round(2)] })
+expect("the backdrop fades out while the dialog closes") { fading.size >= 2 }
+expect("the description leaves on its own exit") { closing["exits"].size == 1 }
+expect("then the dialog is closed") { !js(%(document.querySelector('[data-slot="motion-primitives-morphing-dialog-content"]').open)) }
+expect("its panel rests unhidden for the next open") { !js(%(document.querySelector('[data-slot="motion-primitives-morphing-dialog-panel"]').hidden)) }
+expect("and focus is back on the card") { active.start_with?("button motion-primitives-morphing-dialog-trigger") }
+js(%(delete document.documentElement.dataset.motion))
