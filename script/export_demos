@@ -67,8 +67,12 @@ COLUMN = { "registry:block" => 816, "registry:style" => 816 }.freeze
 GUTTER = 48
 DEVICES = { "desktop" => [1280, 900], "phone" => [390, 844] }.freeze
 DEMO_HEIGHT = "Math.round(document.getElementById('demo').getBoundingClientRect().height)"
-# Every word of the demo, hidden or shown, to hold the saved page against the host's.
-DEMO_TEXT = "document.getElementById('demo').textContent.replace(/\\s+/g, ' ').trim()"
+# Every word of the demo, hidden or shown, to hold the saved page against the
+# host's. The data inside script and style elements is no word of the demo: a
+# chart laid out at its measured size rewrites its coordinates for each width.
+DEMO_TEXT = "(() => { const demo = document.getElementById('demo').cloneNode(true); " \
+            "demo.querySelectorAll('script, style').forEach((element) => element.remove()); " \
+            "return demo.textContent.replace(/\\s+/g, ' ').trim(); })()"
 
 # What the saved page adds to its head, after Poetry's scheme script: the
 # scheme its address names, before first paint, and no scrollbar of its
