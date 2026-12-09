@@ -13,7 +13,7 @@ module Community
   # assistant_ui_elements_surfaces(kind: :shimmer) and (kind: :swap).
   # Every class is the original's, verbatim, except LIVE, whose raw blue is
   # the theme's info colour, and SHIMMER, which stands for tw-shimmer's `shimmer`
-  # utility (Poetry's shimmer, tuned in the item's stylesheet).
+  # utility (its rules, carried into the item's stylesheet).
   #
   # Adapted from @assistant-ui/elements-surfaces (MIT, Copyright (c) 2026
   # AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui
@@ -62,9 +62,9 @@ module Community
 
     MONO = "font-mono text-[11px] tracking-tight"
 
-    # tw-shimmer's `shimmer`: Poetry's shimmer utility, tuned to tw-shimmer's numbers
-    # by the item's stylesheet, with the original's motion-reduce:animate-none.
-    SHIMMER = "shimmer community-assistant-ui-elements-surfaces-shimmer motion-reduce:animate-none"
+    # tw-shimmer's `shimmer`: its rules, carried into the item's stylesheet
+    # under this class, with the original's motion-reduce:animate-none.
+    SHIMMER = "community-assistant-ui-elements-surfaces-shimmer motion-reduce:animate-none"
 
     # A scroll region for content that keeps its own whitespace: a long
     # line scrolls instead of clipping. CODE_SURFACE wraps all the rows as

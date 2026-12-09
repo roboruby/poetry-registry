@@ -16,7 +16,13 @@ docs: >-
   warning tint (the theme has no yellow). Add data-selected="true" to a tag
   for the selected face, a look only: it does not make the tag selected for
   assistive technology. Disabled tags use with_tag(disabled: true) and read
-  pale. Markup and options stay Poetry's.
+  pale. For the original's description and error text, put the group in
+  poetry_field(id:, hint:, error:) and pass it the field's wiring,
+  poetry_tag_group(label:, id: field.id, described_by:
+  field.control_attributes["aria-describedby"]), as form.tag_group does
+  from the model's errors: the 12px description, as the original's
+  Description is, and the 14px error show under the tags and describe the
+  grid. Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind TagGroup (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tag_group through
@@ -44,6 +50,18 @@ css: |
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing);
+  }
+  /* A field around the group puts its description and error under the
+     tags, 8px apart as in the original's gap-2 column. The description
+     stays the field's 12px line, as the original's Description is, and the
+     error is the original's 14px line (react-aria-tailwind-field gives its
+     colour). */
+  .react-aria-tailwind-taggroup [data-slot="field"]:has(> [data-slot="tag-group"]) {
+    gap: calc(var(--spacing) * 2);
+  }
+  .react-aria-tailwind-taggroup [data-slot="field"]:has(> [data-slot="tag-group"]) > [data-slot="field-error"] {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
   .react-aria-tailwind-taggroup [data-slot="tag-group-tag"] {
     --rac-bg: var(--background);

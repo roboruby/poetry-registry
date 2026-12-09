@@ -9,7 +9,9 @@ registryDependencies:
   - react-aria-tailwind-listbox
 docs: >-
   Call react_aria_tailwind_combobox with react_aria_css_combobox's options:
-  label:, items: ({ value:, label:, disabled: }), selection_mode: (:single or
+  label:, items: ({ value:, label:, disabled: }, or { section: "Fruit",
+  items: [...] } for a group under a sticky, blurred header, the original's
+  ComboBoxSection), selection_mode: (:single or
   :multiple), selected:, placeholder:, description:, error_message:, name:
   (hidden fields), open:, disabled:, value_placeholder:, allows_custom_value:
   (typed text that matches no option is kept), and src: with query_param:
@@ -243,6 +245,47 @@ css: |
         width: 1rem;
         height: 1rem;
         stroke-width: 2;
+      }
+    }
+
+    /* DropdownSection: a section opens 5px higher when it leads the list
+       and keeps 5px under it unless it ends the list; its header is
+       sticky, blurred, flush with the list's edges, and the row under it
+       starts 4px lower. "Leads" and "ends" skip what filtering hid. */
+    [data-slot="react-aria-css-combobox-section"] {
+      &:not([hidden]):not(:not([hidden]) ~ *) {
+        margin-top: -5px;
+      }
+      &::after {
+        content: "";
+        display: block;
+        height: 5px;
+      }
+      &:not(:has(~ :not([hidden])))::after {
+        display: none;
+      }
+    }
+    [data-slot="react-aria-css-combobox-header"] {
+      position: sticky;
+      top: -5px;
+      z-index: 10;
+      margin: -1px calc(var(--spacing) * -1) 0;
+      padding: var(--spacing) calc(var(--spacing) * 4);
+      overflow: hidden;
+      border-width: 1px 0;
+      border-style: solid;
+      border-color: var(--border);
+      background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+      box-shadow: none;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      @apply backdrop-blur-md;
+      & + [data-slot="react-aria-css-combobox-item"] {
+        margin-top: var(--spacing);
       }
     }
   }

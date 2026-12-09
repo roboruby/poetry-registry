@@ -11,6 +11,7 @@
     "react-aria-css-checkboxgroup",
     "calendar",
     "date-field",
+    "date-time-field",
     "field",
     "icon",
     "popover"
@@ -18,7 +19,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "4fc1e6d23b4e",
+    "version": "83d0a358cddf",
     "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
@@ -32,9 +33,9 @@
     "screenshot": {
       "path": "screenshots/react-aria-css-daterangepicker.webp",
       "width": 1344,
-      "height": 1550
+      "height": 1766
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= react_aria_css_daterangepicker(label: \"Trip dates\", name: \"trip\") %>\n  <%# The open example sits high, with room under it, so its calendar opens downward and covers nothing. %>\n  <div class=\"w-full min-w-0 pb-96\">\n    <%= react_aria_css_daterangepicker(label: \"Vacation\", name: \"vacation\", value: Date.new(2026, 11, 5)..Date.new(2026, 11, 18), open: true) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n    <%= react_aria_css_daterangepicker(label: \"Stay\", name: \"stay\", value: Date.new(2026, 11, 12)..Date.new(2026, 11, 19),\n          description: \"Check-in to check-out.\") %>\n    <%= react_aria_css_daterangepicker(label: \"Conference\", name: \"conference\", value: [Date.new(2026, 12, 3), Date.new(2026, 12, 5)],\n          error_message: \"Pick dates inside the conference week.\") %>\n    <%= react_aria_css_daterangepicker(label: \"Archived\", name: \"archived\", value: Date.new(2026, 1, 5)..Date.new(2026, 1, 9), disabled: true) %>\n  </div>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-start gap-8\">\n  <%= react_aria_css_daterangepicker(label: \"Trip dates\", name: \"trip\") %>\n  <%# The open example sits high, with room under it, so its calendar opens downward and covers nothing. %>\n  <div class=\"w-full min-w-0 pb-96\">\n    <%= react_aria_css_daterangepicker(label: \"Vacation\", name: \"vacation\", value: Date.new(2026, 11, 5)..Date.new(2026, 11, 18), open: true) %>\n  </div>\n  <div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n    <%= react_aria_css_daterangepicker(label: \"Stay\", name: \"stay\", value: Date.new(2026, 11, 12)..Date.new(2026, 11, 19),\n          description: \"Check-in to check-out.\") %>\n    <%# The original's format example: both ends a date and a time, edited to the minute. %>\n    <%= react_aria_css_daterangepicker(label: \"Booking\", name: \"booking\", value: [ \"2026-11-03T08:45\", \"2026-11-14T08:45\" ], granularity: :minute) %>\n    <%= react_aria_css_daterangepicker(label: \"Conference\", name: \"conference\", value: [Date.new(2026, 12, 3), Date.new(2026, 12, 5)],\n          error_message: \"Pick dates inside the conference week.\") %>\n    <%= react_aria_css_daterangepicker(label: \"Archived\", name: \"archived\", value: Date.new(2026, 1, 5)..Date.new(2026, 1, 9), disabled: true) %>\n  </div>\n</div>",
     "component": {
       "helper": "react_aria_css_daterangepicker",
       "options": [
@@ -53,6 +54,17 @@
           "name": "error_message",
           "type": "string",
           "description": "An error under the field; marks both dates invalid."
+        },
+        {
+          "name": "granularity",
+          "type": "symbol",
+          "variants": [
+            "day",
+            "minute",
+            "second"
+          ],
+          "default": "day",
+          "description": "The smallest unit each end edits: :day, or :minute or :second to add time segments (Poetry's DateTimeField); the calendar still picks the days."
         },
         {
           "name": "label",
@@ -84,7 +96,7 @@
         {
           "name": "value",
           "type": null,
-          "description": "The preselected range: Date..Date, [start, end] or { start:, end: }."
+          "description": "The preselected range: Date..Date, [start, end] or { start:, end: } (Times or ISO date-times with a time granularity)."
         }
       ],
       "styles": [],
@@ -93,7 +105,8 @@
         "name: is the form base: the dates post as name[start] and name[end], ISO yyyy-mm-dd.",
         "value: preselects the range - Date..Date, [start, end] or { start:, end: }.",
         "Always pass label: (the visible field label); it names the group of two fields.",
-        "Listen for community--react-aria-css-daterangepicker:change (detail.start, detail.end)."
+        "Listen for community--react-aria-css-daterangepicker:change (detail.start, detail.end).",
+        "granularity: :minute (or :second) adds time segments at both ends; each posts as yyyy-mm-ddThh:mm(:ss)."
       ]
     }
   },
@@ -119,5 +132,5 @@
       "target": "app/javascript/controllers/community/react_aria_css_daterangepicker_controller.js"
     }
   ],
-  "docs": "Call react_aria_css_daterangepicker(label: \"Trip dates\", name: \"trip\", value: Date.new(2026, 11, 12)..Date.new(2026, 11, 19)). The dates post as trip[start] and trip[end] (ISO yyyy-mm-dd) with or without JS; value: also takes [start, end] or { start:, end: }, and min:/max: bound both the fields and the calendar. description: and error_message: render under the field in React Aria's form look; disabled: dims both fields and the button; open: server-renders the calendar. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_daterangepicker_controller.js (poetry:add adds it to config/controllers_manifest.json); it dispatches community--react-aria-css-daterangepicker:change with detail { start, end }. Typing a complete pair re-selects the calendar; picking a range in the calendar fills both fields and closes the popover. The open calendar is the original's: a level-two month heading, only the weeks the month needs, one-letter weekdays, the neighbouring months' days disabled, and the chosen range described to a screen reader. The fields wear react-aria-css-datefield, the chevron is the original's tinted field button (the primary mixed into the background), the label react-aria-css-form, the popover react-aria-css-popover and the calendar react-aria-css-rangecalendar."
+  "docs": "Call react_aria_css_daterangepicker(label: \"Trip dates\", name: \"trip\", value: Date.new(2026, 11, 12)..Date.new(2026, 11, 19)). The dates post as trip[start] and trip[end] (ISO yyyy-mm-dd) with or without JS; value: also takes [start, end] or { start:, end: }, and min:/max: bound both the fields and the calendar. description: and error_message: render under the field in React Aria's form look; disabled: dims both fields and the button; open: server-renders the calendar. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_daterangepicker_controller.js (poetry:add adds it to config/controllers_manifest.json); it dispatches community--react-aria-css-daterangepicker:change with detail { start, end }. Typing a complete pair re-selects the calendar; picking a range in the calendar fills both fields and closes the popover. The open calendar is the original's: a level-two month heading, only the weeks the month needs, one-letter weekdays, the neighbouring months' days disabled, and the chosen range described to a screen reader. The fields wear react-aria-css-datefield, the chevron is the original's tinted field button (the primary mixed into the background), the label react-aria-css-form, the popover react-aria-css-popover and the calendar react-aria-css-rangecalendar. granularity: :minute (or :second) adds the original's time segments to both ends: each field becomes Poetry's DateTimeField, value: takes Times or ISO date-times (a Date starts at midnight), each end posts as yyyy-mm-ddThh:mm (with :ss) and the change event carries the date-times; the calendar still picks the days, keeping the times the fields hold (midnight where one holds none). There is no hour-only granularity."
 }

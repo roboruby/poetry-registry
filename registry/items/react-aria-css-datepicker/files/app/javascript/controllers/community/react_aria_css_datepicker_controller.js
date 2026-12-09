@@ -4,7 +4,10 @@
 // (the form value), rebuilds the segments from it and closes the popover.
 // When the calendar opens, focus goes to its day (the selected one, else
 // today, else the month's first open day), as the original's does, not to
-// the first button in the panel.
+// the first button in the panel. With a time granularity the field is a
+// date-and-time field: the calendar follows its day, and a picked day
+// keeps the time the field holds (midnight when it holds none, as the
+// original's does).
 //
 // Adapted from React Aria/css-datepicker (Apache-2.0, Adobe),
 // https://github.com/adobe/react-spectrum.
@@ -16,6 +19,9 @@ const POPOVER = "poetry--core--popover"
 // event is cancelable, and Poetry's portal bridge re-fires it from the
 // panel's home when the panel sits in body.
 const MOUNT_FOCUS = "poetry--core--focus-scope:mount-auto-focus"
+// The segmented field, a date field or a date-and-time field, and its native input.
+const FIELD = '[data-slot="date-field"], [data-slot="date-time-field"]'
+const INPUT = '[data-slot="date-field-input"], [data-slot="date-time-field-input"]'
 
 export default class extends Controller {
   connect() {
@@ -27,14 +33,14 @@ export default class extends Controller {
     document.removeEventListener(MOUNT_FOCUS, this.onMountFocus)
   }
 
-  // The date field's change action: a complete date moves the calendar.
+  // The field's change action: a complete date moves the calendar to its day.
   typed(event) {
     const iso = event.detail?.value
     const calendar = this.#controllerIn(this.#panel(), CALENDAR)
     if (!iso || !calendar) return
 
     calendar.monthValue = iso.slice(0, 7)
-    calendar.selectedValue = iso
+    calendar.selectedValue = iso.slice(0, 10)
   }
 
   // The calendar change action on the root. The panel portals to body
@@ -47,12 +53,13 @@ export default class extends Controller {
     const iso = event.detail?.value
     if (!panel || !iso || !panel.contains(origin)) return
 
-    const field = this.element.querySelector('[data-slot="date-field"]')
-    const input = field?.querySelector('[data-slot="date-field-input"]')
+    const field = this.element.querySelector(FIELD)
+    const input = field?.querySelector(INPUT)
     if (!input) return
 
-    if (input.value !== iso) {
-      input.value = iso
+    const next = input.type === "datetime-local" ? `${iso}T${input.value.split("T")[1] || "00:00"}` : iso
+    if (input.value !== next) {
+      input.value = next
       input.dispatchEvent(new Event("change", { bubbles: true }))
       this.#rebuild(field)
     }

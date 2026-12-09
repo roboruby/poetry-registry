@@ -18,7 +18,12 @@ docs: >-
   error line (and the invalid colours), min:/max: bound the calendar and the
   field. The open calendar is the original's: a level-two month heading, only
   the weeks the month needs, one-letter weekdays and the neighbouring months'
-  days disabled. Includes a Stimulus controller at
+  days disabled. granularity: :minute (or :second) adds the original's time
+  segments: the field becomes Poetry's DateTimeField, value: takes a Time or an
+  ISO date-time (a Date starts at midnight), the value posts as
+  yyyy-mm-ddThh:mm (with :ss), and the calendar still picks the day, keeping
+  the time the field holds (midnight when it holds none). There is no hour-only
+  granularity. Includes a Stimulus controller at
   app/javascript/controllers/community/react_aria_css_datepicker_controller.js;
   poetry:add adds it to config/controllers_manifest.json.
 css: |
@@ -42,7 +47,70 @@ css: |
     flex: 1;
     min-width: 0;
   }
-  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-field-group"] {
+  /* granularity: :minute or :second renders Poetry's DateTimeField, whose
+     root and group carry date-time-field slots (its segments keep the
+     date-field ones). The react-aria-css-datefield look is restated for
+     them here: the 32px inset well, its focus outline, the red value when
+     invalid and the pale one when disabled. */
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field"] {
+    display: flex;
+    flex-direction: column;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"] {
+    box-sizing: border-box;
+    height: calc(var(--spacing) * 8);
+    min-width: 150px;
+    padding: 0 calc(var(--spacing) * 3);
+    border-radius: var(--radius);
+    line-height: calc(var(--spacing) * 8);
+    white-space: nowrap;
+    color: var(--foreground);
+    cursor: text;
+    border-color: color-mix(in oklab, var(--foreground) 17%, var(--background));
+    box-shadow:
+      inset 0 2px 4px oklch(0 0 0 / 0.15),
+      0 1px 0 var(--muted);
+  }
+  .dark .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"] {
+    box-shadow:
+      inset 0 -1px 0 var(--border),
+      inset 0 1px 6px oklch(0 0 0);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"]:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-invalid] {
+    border-color: var(--destructive);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-invalid]:focus-within {
+    outline-color: var(--destructive);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-disabled] {
+    opacity: 1 !important;
+    border-color: var(--input);
+    box-shadow: none;
+    color: color-mix(in oklab, var(--foreground) 37%, transparent);
+    cursor: default;
+  }
+  /* The original's field is one run of text, so the space after the
+     date's comma shows; Poetry's row makes each literal its own box,
+     which would drop that trailing space. */
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"] [data-slot="date-field-literal"] {
+    white-space: pre;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-invalid] :is([data-slot="date-field-segment"], [data-slot="date-field-literal"]) {
+    color: var(--destructive);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-invalid] [data-slot="date-field-segment"]:focus {
+    color: var(--primary-foreground);
+    background: var(--destructive);
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker [data-slot="date-time-field-group"][data-disabled] :is([data-slot="date-field-segment"], [data-slot="date-field-literal"]) {
+    color: color-mix(in oklab, var(--foreground) 37%, transparent);
+    cursor: default;
+  }
+  .react-aria-css-datepicker.react-aria-css-datepicker :is([data-slot="date-field-group"], [data-slot="date-time-field-group"]) {
     width: 100%;
     padding-right: calc(var(--spacing) * 10);
     overflow-x: auto;

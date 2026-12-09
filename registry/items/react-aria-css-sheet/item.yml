@@ -1,7 +1,7 @@
 name: react-aria-css-sheet
 type: registry:style
 title: React Aria sheet
-description: A restyle of Poetry's sheet after React Aria's CSS Sheet, a floating, deeply rounded drawer inset from the screen edge with a drag handle, a hairline outline, a soft shadow and a fading 40 percent backdrop.
+description: A restyle of Poetry's sheet after React Aria's CSS Sheet, a floating, deeply rounded drawer inset from the screen edge with a drag handle, a hairline outline, a soft shadow and a fading 40 percent backdrop, a look Poetry's drawer also takes to add snap points.
 restyles: sheet
 docs: >-
   Pass the class to the sheet's panel: poetry_sheet(side: :bottom,
@@ -10,7 +10,17 @@ docs: >-
   handle and backdrop on every side; bottom is the React Aria default. The
   handle hides on a sheet built with dismissible: false, as React Aria hides
   it with preventDismissal. Markup, slots, options and the slide stay
-  Poetry's; there is no swipe, no snap points and no stacking.
+  Poetry's; the sheet has no swipe and no stacking. For the original's snap
+  points, give the class to Poetry's drawer instead, the sheet that swipes:
+  poetry_drawer(snap_points: [0.5, 1], class: "react-aria-css-sheet"). It
+  wears the same float, radius, outline, handle and title, is as tall as
+  its content up to 32px short of the window (a fraction among the points
+  is a share of that height), opens at the first point, and its handle (a
+  button there) and a drag move it between points. End the points with 1, the full
+  height: the 40 percent backdrop stays hidden until the sheet stands
+  there, as the original's does until it is dragged past its last snap
+  point, and fades as it arrives and leaves. The class has to sit on the
+  drawer itself; on an ancestor it reaches sheets only.
 css: |
   /* Adapted from React Aria's CSS Sheet (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_sheet
@@ -115,6 +125,90 @@ css: |
   @media (prefers-reduced-motion: reduce) {
     :is(.react-aria-css-sheet[data-slot="sheet-content"], .react-aria-css-sheet [data-slot="sheet-content"])::backdrop {
       animation: none !important;
+    }
+  }
+
+  /* Snap points: the same look on poetry_drawer, which swipes and rests at
+     snap_points:, with the class on the drawer itself. A class on an
+     ancestor reaches sheets only, so a host that styles every sheet keeps
+     its drawers as they were. The drawer's inset puts the 8px float on its
+     edges, and its own slide and swipe stay as they are. */
+  [data-slot="drawer"].react-aria-css-sheet {
+    [data-slot="drawer-content"] {
+      --drawer-inset: calc(var(--spacing) * 2);
+      gap: calc(var(--spacing) * 4);
+      padding: calc(var(--spacing) * 8);
+      border-width: 0;
+      border-radius: 32px;
+      outline: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 8px 20px color-mix(in oklab, var(--color-black) 12%, transparent);
+    }
+    [data-slot="drawer-content"]:is([data-swipe-direction="down"], [data-swipe-direction="up"]) {
+      width: calc(100% - var(--spacing) * 3);
+      max-width: 800px;
+      max-height: calc(100% - 32px);
+      margin-inline: auto;
+    }
+    [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+      width: min(340px, calc(100% - var(--spacing) * 3));
+      max-width: none;
+    }
+    /* A sheet with snap points is as tall as its content, up to 32px short
+       of the window, as the original's is; a fraction among its points is a
+       share of that height (Poetry's own runs the window's full height). */
+    [data-slot="drawer-content"][data-snap-points] {
+      height: fit-content;
+      max-height: calc(100% - 32px);
+    }
+    :is([data-slot="drawer-header"], [data-slot="drawer-body"], [data-slot="drawer-footer"]) {
+      padding: 0;
+    }
+    [data-slot="drawer-header"] {
+      gap: calc(var(--spacing) * 1);
+      text-align: start;
+    }
+    [data-slot="drawer-title"] {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 400;
+    }
+    /* The handle: the same pill, 12px from the top edge. On a sheet with
+       snap points it is the drawer's button that steps between them. */
+    [data-slot="drawer-swipe-handle"] {
+      position: absolute;
+      top: 9px;
+      left: 0;
+      width: 100%;
+      height: 12px;
+      margin: 0;
+    }
+    [data-slot="drawer-swipe-handle"]::after {
+      width: 80px;
+      height: 6px;
+      border-radius: 6px;
+      background-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+    }
+    [data-slot="drawer-content"]::backdrop {
+      background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
+      backdrop-filter: blur(0px);
+    }
+    /* The backdrop stays hidden until the sheet stands at its last snap
+       point, the full height (1): the offset the drawer writes is 0 there.
+       It fades as the sheet travels to or from that point, a drag
+       included, and is hidden while the sheet opens and closes. */
+    [data-slot="drawer-content"][data-snap-points]::backdrop {
+      opacity: calc(1 - sign(var(--drawer-snap-point-offset, 1px) + var(--drawer-swipe-movement-y, 0px)));
+      transition: opacity 450ms ease-in-out;
+    }
+    [data-slot="drawer-content"][data-snap-points]:is([data-starting-style], [data-ending-style])::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="drawer"].react-aria-css-sheet [data-slot="drawer-content"][data-snap-points]::backdrop {
+      transition: none;
     }
   }
 source:

@@ -12,6 +12,7 @@
     "react-aria-css-button",
     "calendar",
     "date-field",
+    "date-time-field",
     "field",
     "icon",
     "popover"
@@ -19,7 +20,7 @@
   "dependencies": [],
   "meta": {
     "community": true,
-    "version": "58dd2eb3db7d",
+    "version": "04f0e904a644",
     "javascript": "stimulus",
     "source": {
       "registry": "@react-aria",
@@ -33,9 +34,9 @@
     "screenshot": {
       "path": "screenshots/react-aria-css-datepicker.webp",
       "width": 1344,
-      "height": 464
+      "height": 642
     },
-    "demo": "<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[date]\", label: \"Event date\", value: Date.new(2026, 11, 12)) %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[starts_on]\", label: \"Starts on\", description: \"Type a date or pick one.\", month: Date.new(2026, 11, 1)) %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[due_on]\", label: \"Due on\", value: Date.new(2026, 10, 1), error_message: \"Must be in the future.\") %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[locked_on]\", label: \"Locked\", value: Date.new(2026, 11, 8), disabled: true) %>\n  </div>\n</div>",
+    "demo": "<div class=\"flex w-full min-w-0 flex-wrap items-start gap-8\">\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[date]\", label: \"Event date\", value: Date.new(2026, 11, 12)) %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[starts_on]\", label: \"Starts on\", description: \"Type a date or pick one.\", month: Date.new(2026, 11, 1)) %>\n  </div>\n  <%# The original's format example: a date and a time, edited to the minute. %>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[starts_at]\", label: \"Starts at\", value: \"2026-11-12T08:45\", granularity: :minute) %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[due_on]\", label: \"Due on\", value: Date.new(2026, 10, 1), error_message: \"Must be in the future.\") %>\n  </div>\n  <div class=\"w-full min-w-0 max-w-[15rem]\">\n    <%= react_aria_css_datepicker(name: \"event[locked_on]\", label: \"Locked\", value: Date.new(2026, 11, 8), disabled: true) %>\n  </div>\n</div>",
     "component": {
       "helper": "react_aria_css_datepicker",
       "options": [
@@ -54,6 +55,17 @@
           "name": "error_message",
           "type": "string",
           "description": "The error line; its presence marks the field invalid."
+        },
+        {
+          "name": "granularity",
+          "type": "symbol",
+          "variants": [
+            "day",
+            "minute",
+            "second"
+          ],
+          "default": "day",
+          "description": "The smallest unit the field edits: :day, or :minute or :second to add time segments (Poetry's DateTimeField); the calendar still picks the day."
         },
         {
           "name": "input_id",
@@ -101,13 +113,14 @@
         {
           "name": "value",
           "type": null,
-          "description": "The chosen date, a Date or ISO string; nil renders empty."
+          "description": "The chosen date, a Date or ISO string (a Time or ISO date-time with a time granularity); nil renders empty."
         }
       ],
       "styles": [],
       "slots": [],
       "agent_rules": [
         "name: is required; the date posts as ISO yyyy-mm-dd through the date field's native input.",
+        "granularity: :minute (or :second) adds time segments; the value then posts as yyyy-mm-ddThh:mm(:ss).",
         "error_message: shows the error line and marks the field invalid; invalid: marks it without a line."
       ]
     }
@@ -134,5 +147,5 @@
       "target": "app/javascript/controllers/community/react_aria_css_datepicker_controller.js"
     }
   ],
-  "docs": "react_aria_css_datepicker(name: \"event[date]\", label: \"Event date\", value: Date.new(2026, 11, 12)). Type a date into the segments or press the chevron (or focus it and press Enter) to pick one from the calendar; the two stay in step. The date posts as ISO yyyy-mm-dd through the date field's native input, with or without JS. description: adds help text, error_message: the error line (and the invalid colours), min:/max: bound the calendar and the field. The open calendar is the original's: a level-two month heading, only the weeks the month needs, one-letter weekdays and the neighbouring months' days disabled. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_datepicker_controller.js; poetry:add adds it to config/controllers_manifest.json."
+  "docs": "react_aria_css_datepicker(name: \"event[date]\", label: \"Event date\", value: Date.new(2026, 11, 12)). Type a date into the segments or press the chevron (or focus it and press Enter) to pick one from the calendar; the two stay in step. The date posts as ISO yyyy-mm-dd through the date field's native input, with or without JS. description: adds help text, error_message: the error line (and the invalid colours), min:/max: bound the calendar and the field. The open calendar is the original's: a level-two month heading, only the weeks the month needs, one-letter weekdays and the neighbouring months' days disabled. granularity: :minute (or :second) adds the original's time segments: the field becomes Poetry's DateTimeField, value: takes a Time or an ISO date-time (a Date starts at midnight), the value posts as yyyy-mm-ddThh:mm (with :ss), and the calendar still picks the day, keeping the time the field holds (midnight when it holds none). There is no hour-only granularity. Includes a Stimulus controller at app/javascript/controllers/community/react_aria_css_datepicker_controller.js; poetry:add adds it to config/controllers_manifest.json."
 }

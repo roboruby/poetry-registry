@@ -5,10 +5,11 @@
   ["label-add", "Add label…"], ["label-remove", "Remove label…"]
 ] %>
 <div class="react-aria-css-modal react-aria-css-commandpalette w-full min-w-0 flex flex-col gap-6 items-start">
-  <%# The trigger (or Cmd+J, Ctrl+J elsewhere) opens the real, restyled palette. %>
+  <%# The trigger, or Cmd+J (Ctrl+J elsewhere), opens the real, restyled palette. The shortcut
+      clicks the trigger, which only opens: pressed again, it leaves the palette open. %>
   <div class="flex flex-wrap items-center gap-3">
-    <%= poetry_command_dialog(hotkey: "meta+j", placeholder: "Search commands", list_label: "Commands", show_clear: true) do |palette| %>
-      <% palette.with_trigger(variant: :outline) { "Open Command Palette" } %>
+    <%= poetry_command_dialog(placeholder: "Search commands", list_label: "Commands", show_clear: true) do |palette| %>
+      <% palette.with_trigger(variant: :outline, data: { controller: "poetry--core--hotkey", "poetry--core--hotkey-keys-value": "meta+j" }) { "Open Command Palette" } %>
       <% palette.with_empty { "No results found." } %>
       <% commands.each do |value, label| %>
         <% palette.with_item(value: value) { label } %>

@@ -88,6 +88,8 @@ module Community
       option :options, ActiveModel::Type::Value.new, default: {}, doc: "Further MapLibre MapOptions, with MapLibre's camelCase keys."
       option :loading, :boolean, default: false, doc: "Keeps the loader over the map, for data still on its way."
       option :label, :string, doc: "What the map shows, for a screen reader; \"Map\" by default."
+      option :region, :boolean, default: true,
+                                doc: "The root is a region named by label:. false leaves out the role and the name, for a host whose own box around the map is the labelled region."
       option :library, :string, default: LIBRARY, doc: "Where MapLibre GL's ES module is imported from: a URL, or a bare specifier the host's importmap pins (\"maplibre-gl\")."
       option :stylesheet, ActiveModel::Type::Value.new, default: STYLESHEET, doc: "MapLibre's stylesheet, linked once per page; false when the host links it itself."
 
@@ -122,6 +124,9 @@ module Community
       end
 
       def map_label = label.presence || t("community.mapcn_map.label", default: "Map")
+
+      # The root's role and name; none when the host's own box is the region.
+      def region_attributes = region ? { role: "region", "aria-label": map_label } : {}
     end
   end
 end

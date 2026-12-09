@@ -11,11 +11,16 @@ docs: >-
   styles the popup of an assistant-ui-select trigger that is open, or whose
   popup is still out of its root as it closes (the trigger is then the
   root's last element), through body:has(); the class on the
-  root, or on any ancestor, covers both. The popup moves as the original's
-  does beside its trigger: it fades in from 95% with a 2-unit slide from
-  the side it opens on, and fades out to 95%, over 150ms (none with reduced
-  motion). Nothing else changes: the slots, options, keyboard and
-  positioning are Poetry's.
+  root, or on any ancestor, covers both. Pass align_item_with_trigger: true
+  to every select it styles: the original opens its popup over the trigger
+  with the chosen item on the value, and so does Poetry's select with that
+  option (on a touch screen, and for a trigger at the window's edge, it
+  falls back to opening beside the trigger). An aligned popup opens and
+  closes at once, as Poetry's aligned mode does. Beside its trigger the
+  popup moves as the original's does there: it fades in from 95% with a
+  2-unit slide from the side it opens on, and fades out to 95%, over 150ms
+  (none with reduced motion). Nothing else changes: the slots, options,
+  keyboard and positioning are Poetry's.
 css: |
   /* Adapted from assistant-ui's select (MIT, Copyright (c) 2026 AgentbaseAI
      Inc.), https://github.com/assistant-ui/assistant-ui. A restyle of
@@ -87,6 +92,15 @@ css: |
   }
   @media (prefers-reduced-motion: reduce) {
     :is(.assistant-ui-select, body:has(.assistant-ui-select [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child))) [data-slot="select-content"] {
+      transition: none;
+    }
+  }
+  /* Over its trigger (align_item_with_trigger: true, a fine pointer) the
+     popup opens at once, as Poetry's aligned mode does, and closes at once:
+     Poetry puts it back beside the trigger as its exit starts, so a fade
+     would show it there. */
+  @media not (pointer: coarse) {
+    body:has(:is(.assistant-ui-select, .assistant-ui-select *)[data-poetry--core--select-align-item-with-trigger-value="true"] [data-slot="select-trigger"]:is([aria-expanded="true"], :last-child)) [data-slot="select-content"][data-ending-style] {
       transition: none;
     }
   }

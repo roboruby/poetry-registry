@@ -7,7 +7,10 @@ docs: >-
   A restyle of poetry_toggle_group, applied inside any element carrying the
   react-aria-css-togglebuttongroup class (on body for the whole app). Pass
   spacing: 0 so the items join; single and multiple selection and both
-  orientations are Poetry's own options. Nothing else changes.
+  orientations are Poetry's own options. Give each item its label in a span
+  (g.with_item(value: "left") { tag.span("Left") }): the span shrinks to 0.9
+  while the item is pressed, as the original's label does, and the item
+  keeps its size. A bare label works too and does not shrink.
 css: |
   /* Adapted from React Aria's css-togglebuttongroup (Apache-2.0),
      https://github.com/adobe/react-spectrum. A restyle of poetry_toggle_group
@@ -60,7 +63,18 @@ css: |
     color: var(--muted-foreground);
     box-shadow: inset 0 0 0 1px var(--border);
   }
-  @media (prefers-reduced-motion: reduce) { .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value] { transition: none; } }
+  /* The label, in the span the host passes: it shrinks to 0.9 while the
+     item is pressed (React Aria's data-pressed is the pointer held down),
+     and the item itself keeps its size. */
+  .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value] > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: scale 200ms;
+  }
+  .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value]:active:not(:disabled) { scale: 1; }
+  .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value]:active:not(:disabled) > span { scale: 0.9; }
+  @media (prefers-reduced-motion: reduce) { .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value], .react-aria-css-togglebuttongroup [data-slot="toggle-group-item"][data-spacing][data-variant][data-size][data-value] > span { transition: none; } }
 source:
   registry: "@react-aria"
   item: css-togglebuttongroup

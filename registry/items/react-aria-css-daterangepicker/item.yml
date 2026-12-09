@@ -28,6 +28,12 @@ docs: >-
   button (the primary mixed into the background), the label
   react-aria-css-form, the popover
   react-aria-css-popover and the calendar react-aria-css-rangecalendar.
+  granularity: :minute (or :second) adds the original's time segments to both
+  ends: each field becomes Poetry's DateTimeField, value: takes Times or ISO
+  date-times (a Date starts at midnight), each end posts as yyyy-mm-ddThh:mm
+  (with :ss) and the change event carries the date-times; the calendar still
+  picks the days, keeping the times the fields hold (midnight where one holds
+  none). There is no hour-only granularity.
 css: |
   /* Adapted from React Aria's css-daterangepicker (Apache-2.0, Copyright Adobe),
      https://github.com/adobe/react-spectrum. The inset group, the two date
@@ -59,14 +65,14 @@ css: |
       outline-color: var(--destructive);
     }
     /* Each date field sheds its own field chrome inside the group. */
-    [data-slot="react-aria-css-daterangepicker-fields"] > [data-slot="date-field"] {
+    [data-slot="react-aria-css-daterangepicker-fields"] > :is([data-slot="date-field"], [data-slot="date-time-field"]) {
       width: auto;
       flex: none;
     }
-    [data-slot="react-aria-css-daterangepicker-fields"] > [data-slot="date-field"]:last-child {
+    [data-slot="react-aria-css-daterangepicker-fields"] > :is([data-slot="date-field"], [data-slot="date-time-field"]):last-child {
       flex: 1;
     }
-    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-field"] [data-slot="date-field-group"] {
+    [data-slot="react-aria-css-daterangepicker-fields"] :is([data-slot="date-field"] [data-slot="date-field-group"], [data-slot="date-time-field"] [data-slot="date-time-field-group"]) {
       width: auto !important;
       min-width: 0 !important;
       height: auto !important;
@@ -79,12 +85,31 @@ css: |
       line-height: normal !important;
       opacity: 1 !important;
     }
-    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"] {
+    [data-slot="react-aria-css-daterangepicker-fields"] :is([data-slot="date-field"]:not([data-enhanced]) [data-slot="date-field-input"], [data-slot="date-time-field"]:not([data-enhanced]) [data-slot="date-time-field-input"]) {
       height: auto;
       padding: 0;
       border: 0;
       background: none;
       box-shadow: none;
+    }
+    /* A date-and-time field (granularity:) keeps react-aria-css-datefield's
+       segment colours, which that restyle keys on date-field-group: the
+       whole value red when invalid, pale when disabled. */
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-time-field-group"][data-invalid] :is([data-slot="date-field-segment"], [data-slot="date-field-literal"]) {
+      color: var(--destructive);
+    }
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-time-field-group"][data-invalid] [data-slot="date-field-segment"]:focus {
+      color: var(--primary-foreground);
+      background: var(--destructive);
+    }
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-time-field-group"][data-disabled] :is([data-slot="date-field-segment"], [data-slot="date-field-literal"]) {
+      color: color-mix(in oklab, var(--foreground) 37%, transparent);
+      cursor: default;
+    }
+    /* The space after the date's comma: Poetry's row makes each literal
+       its own box, which would drop it. */
+    [data-slot="react-aria-css-daterangepicker-fields"] [data-slot="date-time-field-group"] [data-slot="date-field-literal"] {
+      white-space: pre;
     }
     /* The FieldButton: a tinted square, the original's tint-200 face under
        a tint-1400 chevron, tint-300 under the pointer and while pressed,

@@ -4,8 +4,12 @@
    its data-slot seam, scoped to .react-aria-tailwind-tabs. The original's
    white SelectionIndicator in mix-blend-difference reads as a foreground
    pill with a background-coloured label on both light and dark pages, so it
-   is drawn as exactly that with tokens. The focus ring is tailwind-utils'
-   focusRing written inline: 2px solid ring, offset 2, on focus-visible. */
+   is drawn as exactly that with tokens. The pill is the list's own ::after,
+   anchored to the active trigger with CSS anchor positioning and drawn
+   under the labels, so it slides and resizes over the original's 150ms;
+   without anchor positioning the active trigger's background is the pill.
+   The focus ring is tailwind-utils' focusRing written inline: 2px solid
+   ring, offset 2, on focus-visible. */
 .react-aria-tailwind-tabs [data-slot="tabs"] {
   display: flex;
   gap: calc(var(--spacing) * 4);
@@ -19,6 +23,9 @@
   flex-direction: row;
 }
 .react-aria-tailwind-tabs [data-slot="tabs-list"] {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --react-aria-tailwind-tabs-active;
   display: flex;
   height: auto;
   width: auto;
@@ -78,7 +85,8 @@
 }
 .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active],
 .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:hover {
-  background: var(--foreground);
+  anchor-name: --react-aria-tailwind-tabs-active;
+  background: transparent;
   border: none;
   color: var(--background);
 }
@@ -87,18 +95,71 @@
   opacity: 1;
   color: color-mix(in oklab, var(--foreground) 22%, var(--background));
 }
-/* A disabled selected tab is the original's light grey pill with a white
-   label (neutral-200 under white, neutral-600 under neutral-500 in the
-   dark scheme): the mixes land on those lightnesses in oklab. */
 .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active],
 .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:disabled {
-  background: color-mix(in oklab, var(--foreground) 9%, var(--background));
   color: var(--background);
 }
 .dark .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active],
 .dark .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:disabled {
-  background: color-mix(in oklab, var(--foreground) 35%, var(--background));
   color: color-mix(in oklab, var(--foreground) 49%, var(--background));
+}
+/* The pill: the list's ::after, the active trigger's size and place, under
+   the labels. It comes after the triggers in tree order, as an anchor
+   requires, and eases as the original's indicator does. */
+.react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+  content: "";
+  position: absolute;
+  position-anchor: --react-aria-tailwind-tabs-active;
+  left: anchor(left, 0px);
+  top: anchor(top, 0px);
+  width: anchor-size(width, 0px);
+  height: anchor-size(height, 0px);
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--foreground);
+  pointer-events: none;
+  transition-property: left, top, width, height;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.react-aria-tailwind-tabs [data-slot="tabs-list"]:not(:has(> [data-active]))::after {
+  content: none;
+}
+/* A disabled selected tab is the original's light grey pill with a white
+   label (neutral-200 under white, neutral-600 under neutral-500 in the
+   dark scheme): the mixes land on those lightnesses in oklab. */
+.react-aria-tailwind-tabs [data-slot="tabs-list"]:has(> [data-active]:is([data-disabled], :disabled))::after {
+  background: color-mix(in oklab, var(--foreground) 9%, var(--background));
+}
+.dark .react-aria-tailwind-tabs [data-slot="tabs-list"]:has(> [data-active]:is([data-disabled], :disabled))::after {
+  background: color-mix(in oklab, var(--foreground) 35%, var(--background));
+}
+/* Without anchor positioning the active trigger draws the pill itself,
+   without the slide. */
+@supports not (anchor-name: --a) {
+  .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+    content: none;
+  }
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active],
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:hover {
+    background: var(--foreground);
+  }
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active],
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:disabled {
+    background: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  }
+  .dark .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active],
+  .dark .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active]:disabled {
+    background: color-mix(in oklab, var(--foreground) 35%, var(--background));
+  }
+  @media (forced-colors: active) {
+    .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active] {
+      background: Highlight;
+    }
+    .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active] {
+      background: GrayText;
+    }
+  }
 }
 .react-aria-tailwind-tabs [data-slot="tabs-trigger"]:focus-visible {
   outline: 2px solid var(--ring);
@@ -127,23 +188,36 @@
   from { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .react-aria-tailwind-tabs [data-slot="tabs-trigger"] {
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"],
+  .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
     transition: none;
   }
   .react-aria-tailwind-tabs [data-slot="tabs-content"] {
     animation: none;
   }
 }
+:root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-trigger"],
+:root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+  transition: none;
+}
+:root[data-motion="reduce"] .react-aria-tailwind-tabs [data-slot="tabs-content"] {
+  animation: none;
+}
 @media (forced-colors: active) {
-  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active] {
+  .react-aria-tailwind-tabs [data-slot="tabs-list"]::after {
+    forced-color-adjust: none;
     background: Highlight;
+  }
+  .react-aria-tailwind-tabs [data-slot="tabs-list"]:has(> [data-active]:is([data-disabled], :disabled))::after {
+    background: GrayText;
+  }
+  .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-active] {
     color: HighlightText;
   }
   .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled] {
     color: GrayText;
   }
   .react-aria-tailwind-tabs [data-slot="tabs-trigger"][data-disabled][data-active] {
-    background: GrayText;
     color: HighlightText;
   }
 }

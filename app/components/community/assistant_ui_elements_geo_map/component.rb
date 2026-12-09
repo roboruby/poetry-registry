@@ -155,8 +155,9 @@ module Community
           # padding) once the map and its box have their size.
           { center: [ (lngs.min + lngs.max) / 2, (lats.min + lats.max) / 2 ], zoom: WORLD_ZOOM }
         end
+        # The card's map box is the labelled region, so the map inside it is none.
         Community::MapcnMap::Component.new(**view, theme: theme == "auto" ? nil : theme.to_sym, styles: map_styles || {},
-                                           label: "Map tiles", class: css(:canvas))
+                                           region: false, class: css(:canvas))
       end
 
       def map_attributes

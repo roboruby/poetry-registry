@@ -2,6 +2,7 @@
   described = Poetry::Ui::Field::Component.new(id: "ria-tw-sf-hint", label_text: "Search", hint: "Find a project by name.")
   bad = Poetry::Ui::Field::Component.new(id: "ria-tw-sf-bad", label_text: "Search", error: "Enter at least three characters.")
 %>
+<%# Inside a field the input takes the field's id, its hint and error ids (described_by:) and its invalid state, so they describe the input itself. %>
 <%# A bare label takes react-aria-tailwind-field's 4px margin (the original's gap-1), so its wrapper has no gap of its own. %>
 <div class="react-aria-tailwind-field react-aria-tailwind-fieldbutton react-aria-tailwind-searchfield flex w-full min-w-0 max-w-xs flex-col gap-6">
   <div class="flex flex-col">
@@ -13,10 +14,10 @@
     <%= poetry_search_field(id: "ria-tw-sf-filled", name: "q_filled", label: "Search", placeholder: "Search…", value: "react aria") %>
   </div>
   <%= render(described) do %>
-    <%= poetry_search_field(name: "q_hint", label: "Search", placeholder: "Search projects", **described.control_attributes.transform_keys(&:to_sym)) %>
+    <%= poetry_search_field(name: "q_hint", placeholder: "Search projects", id: described.id, described_by: described.control_attributes["aria-describedby"]) %>
   <% end %>
   <%= render(bad) do %>
-    <%= poetry_search_field(name: "q_bad", label: "Search", value: "ab", invalid: true, **bad.control_attributes.transform_keys(&:to_sym)) %>
+    <%= poetry_search_field(name: "q_bad", value: "ab", id: bad.id, described_by: bad.control_attributes["aria-describedby"], invalid: bad.invalid?) %>
   <% end %>
   <div class="flex flex-col">
     <%= poetry_label(for_id: "ria-tw-sf-off") { "Disabled" } %>

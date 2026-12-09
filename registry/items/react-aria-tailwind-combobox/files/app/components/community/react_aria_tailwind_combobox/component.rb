@@ -8,7 +8,8 @@ module Community
     # label, description and error (react-aria-tailwind-field), the popup in
     # react-aria-tailwind-popover's large rounded, deep-shadowed panel as wide
     # as the field, and DropdownItem rows (filled while highlighted, a check
-    # and a semibold label on the selected item). In multiple mode a small
+    # and a semibold label on the selected item), sections under sticky,
+    # blurred headers. In multiple mode a small
     # line under the field names the selection. Markup, filtering, keyboard,
     # selection, hidden fields and the change event are the css combo box's,
     # composed here; this component only scopes the stylesheet.
@@ -26,14 +27,14 @@ module Community
       helper :react_aria_tailwind_combobox
 
       AGENT_RULES = [
-        "Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:, allows_custom_value:, src:, query_param:.",
+        "Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }, or { section:, items: [...] } for a group under a header), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:, allows_custom_value:, src:, query_param:.",
         "Always pass label: (the visible field label) so the input has an accessible name.",
         "Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form."
       ].freeze
 
       option :label, :string, doc: "The visible field label, the input's accessible name."
       option :items, ActiveModel::Type::Value.new, default: [].freeze,
-                     doc: "The options: { value:, label:, disabled: } hashes."
+                     doc: "The options: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header."
       option :selection_mode, :symbol, default: :single, doc: "single or multiple."
       option :selected, :list, default: -> { [] }, doc: "The selected values."
       option :placeholder, :string, doc: "The input's placeholder."

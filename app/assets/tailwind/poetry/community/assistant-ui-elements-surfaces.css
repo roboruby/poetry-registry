@@ -1,14 +1,143 @@
 /* assistant-ui-elements-surfaces - installed by bin/rails g poetry:add */
-/* Adapted from tw-shimmer 0.4.14 (MIT, Copyright (c) AgentbaseAI Inc.),
-   https://github.com/assistant-ui/assistant-ui, as assistant-ui's
-   elements-surfaces uses it. Poetry ships the shimmer utility; this sets
-   it to tw-shimmer's numbers: a highlight 4ch + 80px wide in all (Poetry's
-   spread is half of it), tilted 15deg, crossing a 200px track at 200px a
-   second plus its 100ms rest (about 1.9s). */
-.community-assistant-ui-elements-surfaces-shimmer,
-[data-slot="assistant-ui-elements-surfaces"][data-shimmer] {
-  --shimmer-spread: calc(2ch + 40px);
-  --shimmer-angle: 15deg;
-  --shimmer-duration: 1.9s;
+/* Adapted from @assistant-ui/elements-surfaces (MIT, Copyright (c) 2026
+   AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui.
+   ShimmerLabel's sweep is tw-shimmer 0.4.14's `shimmer` utility (MIT,
+   Copyright (c) 2026 AgentbaseAI Inc.), the stylesheet the original
+   imports, carried from its src/index.css at its defaults: a highlight
+   4ch + 80px wide with a 17-stop sine falloff, tilted 15deg, crossing a
+   200px track at 200px a second with a 100ms rest (about 1.9s). Where
+   text masks work (Chrome, Safari) the text keeps its colour and a
+   highlight is translated across it; elsewhere the gradient is clipped
+   to the text and its position sweeps. The highlight is the page's
+   background in light and the foreground in dark (the original's white).
+   Its knobs are fixed here, so Poetry's own shimmer properties do not
+   reach it. */
+.community-assistant-ui-elements-surfaces-shimmer {
+  --_angle: 15deg;
+  --_speed: 200;
+  --_spread: calc(4ch + 80px);
+  --_gradient-width: calc(var(--_spread) + 200px * tan(var(--_angle)));
+  --_active-distance: calc(200px + var(--_gradient-width));
+  --_duration: calc(var(--_active-distance) / var(--_speed) / 1px * 1000);
+  --_repeat-delay: calc(20000 / var(--_speed));
+  --_repeat-delay-px: calc(var(--_repeat-delay) * var(--_active-distance) / var(--_duration));
+  --_bg-width: calc(200% + var(--_gradient-width) + var(--_repeat-delay-px));
+  --_travel: calc(100% + var(--_gradient-width) + var(--_repeat-delay-px));
+  --_position: calc((100% - var(--_gradient-width) - var(--_repeat-delay-px)) / 2 + var(--_gradient-width) / 2 + var(--_repeat-delay-px));
+  --_bg: currentColor;
+  --_overlay: var(--background);
+  --_fg: oklch(from currentColor l c h / calc(alpha * 0.2));
+  --_mix-96: color-mix(in oklch, var(--_fg), var(--_bg) 96%);
+  --_mix-83: color-mix(in oklch, var(--_fg), var(--_bg) 83%);
+  --_mix-67: color-mix(in oklch, var(--_fg), var(--_bg) 67%);
+  --_mix-50: color-mix(in oklch, var(--_fg), var(--_bg) 50%);
+  --_mix-33: color-mix(in oklch, var(--_fg), var(--_bg) 33%);
+  --_mix-17: color-mix(in oklch, var(--_fg), var(--_bg) 17%);
+  --_mix-4: color-mix(in oklch, var(--_fg), var(--_bg) 4%);
+  background: linear-gradient(
+      calc(90deg + var(--_angle)),
+      var(--_bg) calc(var(--_position) - var(--_spread) * 0.5),
+      var(--_mix-96) calc(var(--_position) - var(--_spread) * 0.44),
+      var(--_mix-83) calc(var(--_position) - var(--_spread) * 0.37),
+      var(--_mix-67) calc(var(--_position) - var(--_spread) * 0.31),
+      var(--_mix-50) calc(var(--_position) - var(--_spread) * 0.25),
+      var(--_mix-33) calc(var(--_position) - var(--_spread) * 0.19),
+      var(--_mix-17) calc(var(--_position) - var(--_spread) * 0.12),
+      var(--_mix-4) calc(var(--_position) - var(--_spread) * 0.06),
+      var(--_fg) var(--_position),
+      var(--_mix-4) calc(var(--_position) + var(--_spread) * 0.06),
+      var(--_mix-17) calc(var(--_position) + var(--_spread) * 0.12),
+      var(--_mix-33) calc(var(--_position) + var(--_spread) * 0.19),
+      var(--_mix-50) calc(var(--_position) + var(--_spread) * 0.25),
+      var(--_mix-67) calc(var(--_position) + var(--_spread) * 0.31),
+      var(--_mix-83) calc(var(--_position) + var(--_spread) * 0.37),
+      var(--_mix-96) calc(var(--_position) + var(--_spread) * 0.44),
+      var(--_bg) calc(var(--_position) + var(--_spread) * 0.5)
+    )
+    0 0 / var(--_bg-width) 100% no-repeat;
+  animation: community-assistant-ui-elements-surfaces-shimmer-sweep 1s linear 0s infinite backwards;
+  animation-duration: calc((var(--_duration) + var(--_repeat-delay)) * 1ms);
+}
+.community-assistant-ui-elements-surfaces-shimmer:where(.dark, .dark *) {
+  --_overlay: var(--foreground);
+  --_fg: oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4));
+}
+@supports (background-clip: text) and (color: oklch(from red l c h)) {
+  .community-assistant-ui-elements-surfaces-shimmer {
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@supports not ((background-clip: text) and (color: oklch(from red l c h))) {
+  .community-assistant-ui-elements-surfaces-shimmer {
+    background: none;
+    animation: none;
+  }
+}
+@supports (-webkit-mask-clip: text) {
+  .community-assistant-ui-elements-surfaces-shimmer {
+    position: relative;
+    animation: none;
+    background: linear-gradient(transparent, transparent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: currentColor;
+    -webkit-mask-image: linear-gradient(#000, #000);
+    -webkit-mask-clip: text;
+    --_shimmer-play-state: running;
+  }
+  .community-assistant-ui-elements-surfaces-shimmer::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(-1 * var(--_gradient-width));
+    width: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        calc(90deg + var(--_angle)),
+        transparent calc(50% - var(--_spread) * 0.5),
+        color-mix(in oklch, var(--_overlay), transparent 96%) calc(50% - var(--_spread) * 0.44),
+        color-mix(in oklch, var(--_overlay), transparent 83%) calc(50% - var(--_spread) * 0.37),
+        color-mix(in oklch, var(--_overlay), transparent 67%) calc(50% - var(--_spread) * 0.31),
+        color-mix(in oklch, var(--_overlay), transparent 50%) calc(50% - var(--_spread) * 0.25),
+        color-mix(in oklch, var(--_overlay), transparent 33%) calc(50% - var(--_spread) * 0.19),
+        color-mix(in oklch, var(--_overlay), transparent 17%) calc(50% - var(--_spread) * 0.12),
+        color-mix(in oklch, var(--_overlay), transparent 4%) calc(50% - var(--_spread) * 0.06),
+        var(--_overlay) 50%,
+        color-mix(in oklch, var(--_overlay), transparent 4%) calc(50% + var(--_spread) * 0.06),
+        color-mix(in oklch, var(--_overlay), transparent 17%) calc(50% + var(--_spread) * 0.12),
+        color-mix(in oklch, var(--_overlay), transparent 33%) calc(50% + var(--_spread) * 0.19),
+        color-mix(in oklch, var(--_overlay), transparent 50%) calc(50% + var(--_spread) * 0.25),
+        color-mix(in oklch, var(--_overlay), transparent 67%) calc(50% + var(--_spread) * 0.31),
+        color-mix(in oklch, var(--_overlay), transparent 83%) calc(50% + var(--_spread) * 0.37),
+        color-mix(in oklch, var(--_overlay), transparent 96%) calc(50% + var(--_spread) * 0.44),
+        transparent calc(50% + var(--_spread) * 0.5)
+      )
+      0 0 / var(--_gradient-width) 100% no-repeat;
+    animation: community-assistant-ui-elements-surfaces-shimmer-translate calc((var(--_duration) + var(--_repeat-delay)) * 1ms) linear infinite;
+    animation-play-state: var(--_shimmer-play-state);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .community-assistant-ui-elements-surfaces-shimmer::before {
+      will-change: translate;
+    }
+  }
+}
+@-moz-document url-prefix() {
+  .community-assistant-ui-elements-surfaces-shimmer {
+    --_duration: calc(375000 / var(--_speed));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-assistant-ui-elements-surfaces-shimmer {
+    animation-play-state: paused;
+    --_shimmer-play-state: paused;
+  }
+}
+@keyframes community-assistant-ui-elements-surfaces-shimmer-sweep {
+  from { background-position: 100% 0; }
+}
+@keyframes community-assistant-ui-elements-surfaces-shimmer-translate {
+  to { translate: var(--_travel) 0; }
 }
 

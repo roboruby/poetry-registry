@@ -9,11 +9,14 @@ module Community
     # and error, and a calendar in a popover anchored to the field. Typing
     # in the segments re-selects the calendar; picking a day fills the
     # segments and closes the popover. The date field is the form value
-    # (ISO yyyy-mm-dd, with or without JS).
+    # (ISO yyyy-mm-dd, with or without JS). granularity: :minute or
+    # :second adds the original's time segments: the field is then Poetry's
+    # DateTimeField (ISO yyyy-mm-ddThh:mm, :ss with seconds) and the
+    # calendar still picks the day, keeping the time the field holds.
     #
-    # Composes Poetry's Field, DateField, Popover, Button and Calendar,
-    # dressed by the merged react-aria-css-form, -datefield, -popover,
-    # -calendar and -button restyles.
+    # Composes Poetry's Field, DateField (or DateTimeField), Popover,
+    # Button and Calendar, dressed by the merged react-aria-css-form,
+    # -datefield, -popover, -calendar and -button restyles.
     #
     # Adapted from React Aria/css-datepicker (Apache-2.0, Adobe),
     # https://github.com/adobe/react-spectrum.
@@ -26,8 +29,13 @@ module Community
 
       AGENT_RULES = [
         "name: is required; the date posts as ISO yyyy-mm-dd through the date field's native input.",
+        "granularity: :minute (or :second) adds time segments; the value then posts as yyyy-mm-ddThh:mm(:ss).",
         "error_message: shows the error line and marks the field invalid; invalid: marks it without a line."
       ].freeze
+
+      # The original's granularity, down to the smallest unit the field
+      # edits: the day alone, or the day and a time to the minute or second.
+      GRANULARITIES = %i[day minute second].freeze
 
       use_stimulus do
         on :root do
@@ -40,7 +48,12 @@ module Community
       end
 
       option :name, :string, required: true, doc: "The form field name; the date posts as ISO yyyy-mm-dd."
-      option :value, ActiveModel::Type::Value.new, doc: "The chosen date, a Date or ISO string; nil renders empty."
+      option :value, ActiveModel::Type::Value.new,
+             doc: "The chosen date, a Date or ISO string (a Time or ISO date-time with a time granularity); nil " \
+                  "renders empty."
+      option :granularity, :symbol, default: :day,
+                                    doc: "The smallest unit the field edits: :day, or :minute or :second to add " \
+                                         "time segments (Poetry's DateTimeField); the calendar still picks the day."
       option :label, :string, doc: "The visible label above the field."
       option :description, :string, doc: "Help text under the field, hidden while it is invalid."
       option :error_message, :string, doc: "The error line; its presence marks the field invalid."
@@ -52,9 +65,23 @@ module Community
       option :disabled, :boolean, default: false, doc: "Disables the field and its button."
       option :input_id, :string, doc: "The native input's DOM id; derived from name: when absent."
 
+      validates :granularity, inclusion: { in: GRANULARITIES }
+
       part "react-aria-css-datepicker", "The root: the label, the field row, the description and the error"
 
       private
+
+      # The segmented field: a DateField for the day alone, a DateTimeField
+      # when the granularity reaches the time.
+      def date_field
+        if time?
+          Poetry::Ui::DateTimeField::Component.new(**date_field_options, seconds: granularity == :second)
+        else
+          Poetry::Ui::DateField::Component.new(**date_field_options)
+        end
+      end
+
+      def time? = granularity != :day
 
       def field
         @field ||= Poetry::Ui::Field::Component.new(
@@ -69,9 +96,27 @@ module Community
 
       def date_field_options
         describedby = field.control_attributes["aria-describedby"]
-        { name: name, value: parsed(value), id: control_id, min: parsed(min), max: parsed(max),
+        { name: name, value: field_value(value), id: control_id, min: field_value(min), max: field_value(max, last: true),
           required: required, disabled: disabled, invalid: invalid || error_message.present?,
           described_by: describedby, label: (label.presence ? nil : t_choose) }.compact
+      end
+
+      # What the field holds: the day, or with a time granularity the wall
+      # time as given (a Time or DateTime keeps its own clock, an ISO string
+      # reads as written, a bare day starts at midnight; a latest day, max:,
+      # runs to its last minute).
+      def field_value(given, last: false)
+        return parsed(given) unless time?
+        return if given.blank?
+
+        moment = case given
+        when DateTime, Time, ActiveSupport::TimeWithZone then given
+        when Date then last ? given.end_of_day : given.beginning_of_day
+        else DateTime.parse(given.to_s)
+        end
+        moment.strftime(granularity == :second ? "%FT%T" : "%FT%H:%M")
+      rescue Date::Error
+        nil
       end
 
       # The field row (the popover's root, holding the date field and the
@@ -100,8 +145,11 @@ module Community
       def t_choose = t("community.react_aria_css_datepicker.choose", default: "Choose date")
       def t_calendar = t("community.react_aria_css_datepicker.calendar", default: "Calendar")
 
+      # A value's day: a Date as it is, a Time or DateTime by its own clock,
+      # an ISO date or date-time string by its date.
       def parsed(date)
-        return date if date.is_a?(Date) || date.nil?
+        return date if date.nil? || date.instance_of?(Date)
+        return date.to_date if date.respond_to?(:strftime)
 
         Date.iso8601(date.to_s)
       rescue Date::Error

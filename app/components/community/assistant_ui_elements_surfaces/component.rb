@@ -6,9 +6,9 @@ module Community
     #
     # kind: :shimmer is ShimmerLabel: a span whose text a soft highlight
     # sweeps across while active: (default true), for a label that is still
-    # working ("Thinking...", "Searching the web"): Poetry's shimmer utility,
-    # tuned to tw-shimmer's numbers. The server flips active: when the work
-    # ends; under reduced motion the text stays plain.
+    # working ("Thinking...", "Searching the web"): tw-shimmer's shimmer, its
+    # rules carried into the item's stylesheet. The server flips active: when
+    # the work ends; under reduced motion the text stays plain.
     #
     # kind: :swap is SwapLabel: two labels stacked in one cell, the active:
     # one (0 or 1) shown and the other blurred out, the box's width easing
@@ -81,7 +81,7 @@ module Community
         attrs = { "data-kind" => kind }
         attrs["data-shimmer"] = "" if shimmering?
         own = super(attrs)
-        # The shimmer is a class (Poetry's shimmer utility), set after the
+        # The shimmer is a class (the item stylesheet's), set after the
         # dictionary merge so the caller's classes stay beside it.
         own["class"] = class_names(own["class"], SURFACES::SHIMMER) if shimmering?
         own

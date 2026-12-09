@@ -13,7 +13,14 @@ docs: >-
 css: |
   /* Adapted from @assistant-ui/elements-subagent-list (MIT, Copyright (c)
      2026 AgentbaseAI Inc.), https://github.com/assistant-ui/assistant-ui:
-     tw-animate entrances and tw-shimmer's shimmer-bg, written as keyframes. */
+     tw-animate entrances written as keyframes, and the summary bar's
+     sweep, tw-shimmer 0.4.14's `shimmer shimmer-bg` (MIT, Copyright (c)
+     2026 AgentbaseAI Inc.) carried from its src/index.css at its
+     defaults: a band 480px wide with a 17-stop sine falloff from the
+     current colour at lightness 0 (6% in light, 30% in dark) to
+     transparent, tilted 15deg, crossing a 200px track at 1000px a second
+     with a 20ms rest. Its knobs are fixed here, so Poetry's own shimmer
+     properties do not reach it. */
   .community-assistant-ui-elements-subagent-list-check {
     animation: community-assistant-ui-elements-subagent-list-check-in 200ms ease both;
   }
@@ -29,13 +36,59 @@ css: |
     to { opacity: 1; translate: 0 0; }
   }
   .community-assistant-ui-elements-subagent-list-sweep {
-    background-image: linear-gradient(90deg, color-mix(in oklch, var(--foreground) 8%, transparent) 30%, color-mix(in oklch, var(--foreground) 40%, transparent) 50%, color-mix(in oklch, var(--foreground) 8%, transparent) 70%);
-    background-size: 300% 100%;
-    animation: community-assistant-ui-elements-subagent-list-sweep 1.9s linear infinite;
+    --_angle: 15deg;
+    --_speed: 1000;
+    --_spread: 480px;
+    --_gradient-width: calc(var(--_spread) + 200px * tan(var(--_angle)));
+    --_active-distance: calc(200px + var(--_gradient-width));
+    --_duration: calc(var(--_active-distance) / var(--_speed) / 1px * 1000);
+    --_repeat-delay: calc(20000 / var(--_speed));
+    --_repeat-delay-px: calc(var(--_repeat-delay) * var(--_active-distance) / var(--_duration));
+    --_bg-width: calc(200% + var(--_gradient-width) + var(--_repeat-delay-px));
+    --_position: calc((100% - var(--_gradient-width) - var(--_repeat-delay-px)) / 2 + var(--_gradient-width) / 2 + var(--_repeat-delay-px));
+    --_bg: transparent;
+    --_fg: oklch(from currentColor 0 c h / 0.06);
+    --_mix-96: color-mix(in oklch, var(--_fg), var(--_bg) 96%);
+    --_mix-83: color-mix(in oklch, var(--_fg), var(--_bg) 83%);
+    --_mix-67: color-mix(in oklch, var(--_fg), var(--_bg) 67%);
+    --_mix-50: color-mix(in oklch, var(--_fg), var(--_bg) 50%);
+    --_mix-33: color-mix(in oklch, var(--_fg), var(--_bg) 33%);
+    --_mix-17: color-mix(in oklch, var(--_fg), var(--_bg) 17%);
+    --_mix-4: color-mix(in oklch, var(--_fg), var(--_bg) 4%);
+    background: linear-gradient(
+        calc(90deg + var(--_angle)),
+        var(--_bg) calc(var(--_position) - var(--_spread) * 0.5),
+        var(--_mix-96) calc(var(--_position) - var(--_spread) * 0.44),
+        var(--_mix-83) calc(var(--_position) - var(--_spread) * 0.37),
+        var(--_mix-67) calc(var(--_position) - var(--_spread) * 0.31),
+        var(--_mix-50) calc(var(--_position) - var(--_spread) * 0.25),
+        var(--_mix-33) calc(var(--_position) - var(--_spread) * 0.19),
+        var(--_mix-17) calc(var(--_position) - var(--_spread) * 0.12),
+        var(--_mix-4) calc(var(--_position) - var(--_spread) * 0.06),
+        var(--_fg) var(--_position),
+        var(--_mix-4) calc(var(--_position) + var(--_spread) * 0.06),
+        var(--_mix-17) calc(var(--_position) + var(--_spread) * 0.12),
+        var(--_mix-33) calc(var(--_position) + var(--_spread) * 0.19),
+        var(--_mix-50) calc(var(--_position) + var(--_spread) * 0.25),
+        var(--_mix-67) calc(var(--_position) + var(--_spread) * 0.31),
+        var(--_mix-83) calc(var(--_position) + var(--_spread) * 0.37),
+        var(--_mix-96) calc(var(--_position) + var(--_spread) * 0.44),
+        var(--_bg) calc(var(--_position) + var(--_spread) * 0.5)
+      )
+      0 0 / var(--_bg-width) 100% no-repeat;
+    animation: community-assistant-ui-elements-subagent-list-sweep 1s linear 0s infinite backwards;
+    animation-duration: calc((var(--_duration) + var(--_repeat-delay)) * 1ms);
+  }
+  .community-assistant-ui-elements-subagent-list-sweep:where(.dark, .dark *) {
+    --_fg: oklch(from currentColor 0 c h / 0.3);
+  }
+  @-moz-document url-prefix() {
+    .community-assistant-ui-elements-subagent-list-sweep {
+      --_duration: calc(1500000 / var(--_speed));
+    }
   }
   @keyframes community-assistant-ui-elements-subagent-list-sweep {
     from { background-position: 100% 0; }
-    to { background-position: 0 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .community-assistant-ui-elements-subagent-list-check,

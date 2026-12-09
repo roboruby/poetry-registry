@@ -25,3 +25,25 @@ press "ArrowDown"
 expect("ArrowDown from November 26 turns to December and lands on the 3rd") do
   shown.call(%(#{title}.textContent.trim())) == "December 2026" && active == "button calendar-day Thursday, December 3, 2026"
 end
+press "Escape"
+wait 0.4
+
+# granularity: :minute adds the original's time segments: the field edits
+# the day and the time, and a day picked in the calendar keeps the time.
+timed = %([data-slot="react-aria-css-datepicker"]:has(input[name="event[starts_at]"]))
+segments = js(%(Array.from(document.querySelectorAll(#{"#{timed} [data-slot=\"date-field-segment\"]".to_json})).map((segment) => `${segment.dataset.type}=${segment.textContent}`).join(" ")))
+expect("the timed picker shows the day and the time, to the minute") do
+  segments == "month=11 day=12 year=2026 hour=8 minute=45 dayPeriod=AM"
+end
+click %(#{timed} [data-slot="popover-trigger"])
+wait 0.5
+expect("its chevron opens November 2026 with the 12th selected") do
+  shown.call(%([#{title}.textContent.trim(), root.querySelector('[data-slot="calendar-day"][aria-selected="true"], [data-slot="calendar-day"][data-selected]')?.dataset.date])) == [ "November 2026", "2026-11-12" ]
+end
+click '[data-slot="calendar-day"][data-date="2026-11-20"]'
+wait 0.5
+expect("picking the 20th keeps 8:45") { value(%(#{timed} input[name="event[starts_at]"])) == "2026-11-20T08:45" }
+expect("and the segments show it") do
+  js(%(Array.from(document.querySelectorAll(#{"#{timed} [data-slot=\"date-field-segment\"]".to_json})).map((segment) => segment.textContent).join(" "))) == "11 20 2026 8 45 AM"
+end
+expect("and the calendar closes") { count('[data-slot="calendar"]') == 0 }

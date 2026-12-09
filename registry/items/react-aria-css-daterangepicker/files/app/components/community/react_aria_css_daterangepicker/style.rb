@@ -10,7 +10,10 @@ module Community
     class Style < Poetry::Core::Style
       base "flex w-fit max-w-full flex-col text-foreground"
 
-      element :control, "relative w-fit max-w-full"
+      # min-w-0 lets the field's column shrink below the two dates' width, so
+      # a range wider than its frame (a date and a time at each end on a
+      # phone) scrolls inside the group, as the original's group does.
+      element :control, "relative w-fit min-w-0 max-w-full"
       # pe-14: the end date's 1.75rem margin, the 24px button and the 4px
       # padding after it, as the original's group lays them out.
       element :group, "flex h-8 w-fit min-w-55 max-w-full cursor-text items-center overflow-clip whitespace-nowrap " \
