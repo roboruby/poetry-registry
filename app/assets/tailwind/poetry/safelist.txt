@@ -38,7 +38,6 @@
 -ms-2.5
 -ms-7
 -mt-0.5
--mt-3
 -mt-4
 -mt-px
 -mx-1
@@ -70,7 +69,6 @@
 -translate-y-0.5
 -translate-y-1/2
 -translate-y-[calc(50%+0.5px)]
--translate-y-full
 -z-10
 -z-20
 -z-30
@@ -309,6 +307,7 @@
 [[data-slot=code-block]>&]:transition-opacity
 [[data-slot=code-block]>&]:z-10
 [[data-slot=combobox-trigger]:has(+[data-slot=combobox-clear]:not([hidden]))_&]:invisible
+[[data-slot=tag-group-grid]:has([data-slot=tag-group-tag])_&]:hidden
 [[data-state=masked]:not([data-disabled])_&]:cursor-pointer
 [[data-state=masked]:not([data-disabled])_&]:pointer-events-auto
 [[data-state=masked]_&]:flex
@@ -466,6 +465,7 @@ animate-in
 animate-ping
 animate-pulse
 animate-spin
+animation-duration-1000
 antialiased
 appearance-none
 aria-[current=true]:bg-background
@@ -1448,6 +1448,7 @@ dark:border-foreground/20
 dark:border-muted-foreground/15
 dark:data-[active=true]:bg-foreground/[0.06]
 dark:data-[active]:bg-foreground/[0.06]
+dark:data-[drag-active]:bg-chart-2/10
 dark:data-[kind=removed]:text-destructive
 dark:data-[status=error]:text-destructive
 dark:data-[tone=destructive]:text-destructive
@@ -1553,12 +1554,14 @@ data-[discount=true]:bg-foreground
 data-[discount=true]:border-transparent
 data-[discount=true]:text-background
 data-[display=true]:gap-5
+data-[drag-active]:bg-chart-2/[0.04]
 data-[dragging=true]:cursor-grabbing
 data-[dragging]:cursor-grabbing
 data-[effect=blur]:data-hidden:blur-md
 data-[effect=scale]:data-hidden:scale-90
 data-[effect=slide-down]:data-hidden:-translate-y-6
 data-[effect=slide-up]:data-hidden:translate-y-6
+data-[effect=variants]:transition-none
 data-[enter=backward]:motion-safe:animate-[community-tool-ui-question-flow-in-backward_250ms_ease-in-out_both]
 data-[enter=forward]:motion-safe:animate-[community-tool-ui-question-flow-in-forward_250ms_ease-in-out_both]
 data-[error]:after:ring-destructive/60
@@ -1574,6 +1577,7 @@ data-[exiting]:top-0
 data-[expanded]:h-0
 data-[expanded]:rotate-180
 data-[filled]:scale-x-100
+data-[fresh]:text-info
 data-[highlighted]:bg-accent
 data-[highlighted]:bg-foreground/[0.06]
 data-[highlighted]:text-inherit
@@ -1685,6 +1689,16 @@ data-[piece=toolbar]:p-1
 data-[piece=toolbar]:rounded-lg
 data-[piece=toolbar]:top-0
 data-[piece=toolbar]:z-50
+data-[placement=gutter]:flex
+data-[placement=gutter]:h-full
+data-[placement=gutter]:px-3
+data-[placement=gutter]:py-10
+data-[placement=sticky]:h-0
+data-[placement=sticky]:pointer-events-none
+data-[placement=sticky]:sticky
+data-[placement=sticky]:top-0
+data-[placement=sticky]:w-full
+data-[placement=sticky]:z-10
 data-[play-once]:before:transition-none
 data-[play-once]:hover:before:transition-[background-position]
 data-[popup-open]:bg-foreground
@@ -1745,10 +1759,12 @@ data-[side]:visible
 data-[size=lg]:gap-2
 data-[size=lg]:px-3
 data-[size=lg]:py-1.5
+data-[size=lg]:size-[42px]
 data-[size=lg]:text-sm
 data-[size=md]:gap-1.5
 data-[size=md]:px-2.5
 data-[size=md]:py-1
+data-[size=md]:size-[38px]
 data-[size=md]:text-sm
 data-[size=sm]:gap-1
 data-[size=sm]:px-2
@@ -1864,6 +1880,10 @@ data-closed:overflow-hidden
 data-closed:pointer-events-none
 data-closed:slide-out-to-bottom-2
 data-closed:zoom-out-95
+data-confirming:ring-2
+data-confirming:ring-destructive
+data-confirming:ring-offset-2
+data-confirming:ring-offset-background
 data-current:bg-muted
 data-disabled:cursor-default
 data-disabled:cursor-not-allowed
@@ -2025,6 +2045,7 @@ end-4
 fade-in
 fade-in-0
 field-sizing-content
+field-sizing-fixed
 file:bg-transparent
 file:border-0
 file:inline-flex
@@ -2293,6 +2314,7 @@ group-data-[expanded=true]/server:rotate-90
 group-data-[expanded]/tree-item:rotate-90
 group-data-[failed]:flex
 group-data-[failed]:hidden
+group-data-[hover]:opacity-100
 group-data-[icon-failed]/source:flex
 group-data-[icon-failed]/source:hidden
 group-data-[keyboard-open=true]/mobile-composer:block
@@ -2440,6 +2462,8 @@ group-data-horizontal/tabs:after:h-0.5
 group-data-horizontal/tabs:after:inset-x-0
 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0
 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l
+group-data-loading/button:block
+group-data-loading/button:hidden
 group-data-open/card:bg-muted
 group-data-open/navigation-menu-trigger:rotate-180
 group-data-open/tool-fallback:rotate-0
@@ -2793,6 +2817,7 @@ hover:bg-foreground/[0.03]
 hover:bg-foreground/[0.04]
 hover:bg-foreground/[0.06]
 hover:bg-foreground/[0.07]
+hover:bg-info/10
 hover:bg-info/15
 hover:bg-muted
 hover:bg-muted-foreground/15
@@ -2846,6 +2871,7 @@ hover:text-foreground/70
 hover:text-foreground/80
 hover:text-foreground/90
 hover:text-foreground/95
+hover:text-info
 hover:text-muted-foreground
 hover:text-primary
 hover:text-primary/80
@@ -3019,6 +3045,7 @@ max-h-[90%]
 max-h-[calc(100dvh-6rem)]
 max-h-[inherit]
 max-h-full
+max-h-max
 max-h-none
 max-w-(--available-width)
 max-w-(--skeleton-width)
@@ -3166,11 +3193,13 @@ ml-(--drawer-inset,0px)
 ml-0.5
 ml-1
 ml-1.5
+ml-2.5
 ml-5
 ml-[-200%]
 ml-auto
 motion-reduce:after:animate-none
 motion-reduce:animate-none
+motion-reduce:animate-pulse
 motion-reduce:backdrop:animate-none
 motion-reduce:before:transition-none
 motion-reduce:data-[play-once]:hover:before:transition-none
@@ -3182,6 +3211,7 @@ motion-reduce:opacity-40
 motion-reduce:rotate-[120deg]
 motion-reduce:scale-(--sparkle-scale)
 motion-reduce:shimmer-none
+motion-reduce:start-[30%]
 motion-reduce:transition-none
 motion-safe:active:scale-90
 motion-safe:active:scale-96
@@ -3203,6 +3233,7 @@ motion-safe:animate-spin
 motion-safe:blur-in-sm
 motion-safe:data-[entering]:animate-[community-motion-primitives-animated-background-in_var(--community-motion-primitives-animated-background-fade)_ease-out_both]
 motion-safe:data-[leaving]:animate-[community-motion-primitives-animated-background-out_var(--community-motion-primitives-animated-background-fade)_ease-out_both]
+motion-safe:data-confirming:animate-pulse
 motion-safe:duration-200
 motion-safe:duration-300
 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]
@@ -3266,6 +3297,7 @@ not-aria-pressed:hover:bg-foreground/[0.035]
 not-aria-selected:hover:bg-foreground/[0.03]
 not-data-disabled:active:bg-accent
 not-data-disabled:active:scale-[0.98]
+not-data-expanded:font-medium
 not-data-open:opacity-0
 not-data-open:translate-y-2
 not-first:border-t
@@ -3408,6 +3440,7 @@ pt-10
 pt-12
 pt-2
 pt-2.5
+pt-24
 pt-3
 pt-3.5
 pt-4
@@ -3466,6 +3499,7 @@ react-aria-tailwind-listbox
 react-aria-tailwind-popover
 react-aria-tailwind-tokenfield
 relative
+repeat-infinite
 resize-none
 right-0
 right-1
@@ -3537,6 +3571,7 @@ rounded-xl
 rounded-xs
 row-span-2
 row-start-1
+row-start-2
 rtl:cursor-nesw-resize
 rtl:data-[orientation=horizontal]:translate-x-(--slider-end)
 rtl:data-[orientation=horizontal]:translate-x-(--slider-mid)
@@ -3548,6 +3583,7 @@ rtl:pl-1
 rtl:pr-0
 rtl:right-1.5
 rtl:rotate-180
+rtl:slide-in-from-right-[350%]
 rtl:space-x-reverse
 rtl:translate-x-1/2
 saturate-150
@@ -3582,6 +3618,7 @@ shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_6%,transparent)]
 shadow-[0_0_20px_var(--color-success)]
 shadow-[0_16px_48px_-24px_rgb(0_0_0/0.25)]
 shadow-[0_2px_4px_rgba(0,0,0,0.15),inset_0_1px_1px_rgba(255,255,255,0.15),inset_0_-1px_2px_rgba(0,0,0,0.3)]
+shadow-[0_2px_6px_color-mix(in_oklab,var(--foreground)_25%,transparent)]
 shadow-[0_2px_8px_rgba(0,0,0,0.15),0_1px_3px_rgba(0,0,0,0.1)]
 shadow-[0_3px_5px_rgba(0,0,0,0.2),inset_0_0.5px_1px_rgba(255,255,255,0.1),inset_0_-2px_3px_rgba(0,0,0,0.4)]
 shadow-[0_4px_20px_rgba(0,0,0,0.08)]
@@ -3634,6 +3671,7 @@ size-[10%]
 size-[18px]
 size-[26px]
 size-[30px]
+size-[34px]
 size-[4.25rem]
 size-[5px]
 size-[9px]
@@ -3642,6 +3680,8 @@ size-auto!
 size-fit
 size-full
 size-full!
+size-px
+slide-in-from-left-[350%]
 sm:[&:nth-last-child(-n+2)]:border-b-0
 sm:aspect-[16/9]
 sm:aspect-square
@@ -3663,6 +3703,7 @@ sm:h-10
 sm:h-20
 sm:h-24
 sm:hidden
+sm:inline-block
 sm:items-center
 sm:justify-between
 sm:justify-end
@@ -3734,6 +3775,7 @@ space-y-6
 sr-only
 start-0
 start-3
+start-full
 static
 sticky
 stroke-(--magicui-highlighter-color)
@@ -3993,6 +4035,7 @@ w-14
 w-16
 w-2
 w-2.5
+w-2/5
 w-20
 w-24
 w-24.5

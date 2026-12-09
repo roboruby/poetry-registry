@@ -135,11 +135,13 @@ Class: Community::AssistantUiContextDisplay::Component - BEM block `community-as
 Class: Community::AssistantUiConversationMap::Component - BEM block `community-assistant_ui_conversation_map`.
 - `messages:` () - default [] - The thread's messages, in order.
 - `side:` (symbol) - one of right|left, default "right" - Which side of the thread the rail sits on: right or left (the card opens toward the thread).
-- `viewport:` (string) - The DOM id of the thread's scroll viewport; defaults to the messages' nearest scrollable ancestor.
-- PART `assistant-ui-conversation-map` - The gutter holding the rail; the controller's root | states: data-side (right or left)
+- `sticky:` (boolean) - default false - true places it as the original does: the first child inside the thread viewport, a zero-height strip stuck to its top with the rail laid over the thread's edge at the viewport's height.
+- `viewport:` (string) - The DOM id of the thread's scroll viewport; defaults to the messages' nearest scrollable ancestor, else the page.
+- PART `assistant-ui-conversation-map` - The gutter holding the rail, or the sticky strip; the controller's root | states: data-side (right or left); data-placement (gutter or sticky)
+- PART `assistant-ui-conversation-map-rail` - With sticky: true, the rail's box over the thread's edge, as tall as the viewport
 - WIRING root: `community--assistant-ui-conversation-map` registers; values members, viewport, active_bar, in_view_bar, rest_bar
 - RULE: messages: is the thread in order, [{id:, role:, parts:, status:, attachments:}]; each message's root has DOM id message_<id>.
-- RULE: Place it in a full-height gutter beside the thread viewport; the controller finds the viewport from the message elements.
+- RULE: Place it in a full-height gutter beside the thread viewport, or with sticky: true as the first child inside the viewport; the controller finds the viewport from the message elements.
 
 ## community_assistant_ui_diff_viewer (`assistant_ui_diff_viewer`)
 
@@ -396,6 +398,7 @@ Class: Community::AssistantUiElementsChatPanel::Component - BEM block `community
 - PART `assistant-ui-elements-chat-panel-message` - One message | states: data-role=user|assistant (the message's role)
 - PART `assistant-ui-elements-chat-panel-typing` - The typing dots
 - PART `assistant-ui-elements-chat-panel-composer` - The composer pill
+- WIRING root: `community--assistant-ui-elements-chat-panel` registers
 - RULE: messages: is [{id:, role: "user" | "assistant", parts: [{type: "text", text:}], status:}]; each root is #message_<id>.
 - RULE: typing: true, or a last assistant message with status "running" and no text, shows the dots.
 - RULE: url: is where the send button posts; without it the button is disabled.
@@ -419,6 +422,7 @@ Class: Community::AssistantUiElementsCheckpointHistory::Component - BEM block `c
 
 Class: Community::AssistantUiElementsCodeDiff::Component - BEM block `community-assistant_ui_elements_code_diff`.
 - `additions:` (integer) - default 0 - The added-lines count.
+- `cycle:` (integer) - default 0 - Part of each row's key: a new value plays every row's entrance again.
 - `deletions:` (integer) - default 0 - The removed-lines count.
 - `filename:` (string) - The file name in the header.
 - `lines:` () - default [] - Rows as {kind:, text:}.
@@ -428,10 +432,11 @@ Class: Community::AssistantUiElementsCodeDiff::Component - BEM block `community-
 - PART `assistant-ui-elements-code-diff-counts` - The +/- counts
 - PART `assistant-ui-elements-code-diff-scroll` - The sideways scroller
 - PART `assistant-ui-elements-code-diff-surface` - The block wrapping all rows
-- PART `assistant-ui-elements-code-diff-row` - One diff line | states: data-kind=context|added|removed (the line's kind)
+- PART `assistant-ui-elements-code-diff-row` - One diff line; its id is the card's id, the cycle, its index and its text's checksum | states: data-kind=context|added|removed (the line's kind)
 - PART `assistant-ui-elements-code-diff-gutter` - The +/minus mark
 - PART `assistant-ui-elements-code-diff-text` - The line's text
 - RULE: lines: is a list of {kind: 'context' | 'added' | 'removed', text:}; additions: and deletions: are the counts shown in the header.
+- RULE: cycle: (an integer) plays the rows' entrance again when it changes; give the card a stable id: when a Turbo Stream renders it.
 
 ## community_assistant_ui_elements_code_runner (`assistant_ui_elements_code_runner`)
 
@@ -657,8 +662,8 @@ Class: Community::AssistantUiElementsDataTable::Component - BEM block `community
 - `caption:` (string) - default nil - A screen-reader caption for the table.
 - `columns:` () - required - The columns, each { key:, label:, format:, align:, sortable:, priority:, width: }.
 - `empty_message:` (string) - default "No rows" - What an empty table says.
-- `locale:` (string) - default "en-US" - The formatting locale (en-US formatting either way).
-- `relative_to:` () - default nil - Epoch ms relative dates count from; the render time when nil.
+- `locale:` (string) - default "en-US" - The formatting locale: dates in the browser; the server writes en-US.
+- `relative_to:` () - default nil - Epoch ms relative dates count from; when nil, the viewer's clock, kept current on a timer.
 - `row_key:` () - default nil - The row field that identifies a row (written as data-row-key).
 - `rows:` () - default [] - The rows, hashes keyed by column key.
 - `sort:` () - default nil - The sort the server renders: { key:, direction: "asc" | "desc" }.
@@ -668,10 +673,11 @@ Class: Community::AssistantUiElementsDataTable::Component - BEM block `community
 - PART `assistant-ui-elements-data-table-row` - One table row, carrying data-index and data-rank-<column>
 - PART `assistant-ui-elements-data-table-card` - One card in the narrow list, carrying the same ranks
 - PART `assistant-ui-elements-data-table-cell` - One value, a td or a card's dd
+- PART `assistant-ui-elements-data-table-date` - A date value: data-date the value as given, data-date-style date, datetime or relative
 - PART `assistant-ui-elements-data-table-badge` - A badge value | states: data-tone=neutral|success|warning|danger (the badge's tone)
 - PART `assistant-ui-elements-data-table-empty` - The empty message, role status
 - PART `assistant-ui-elements-data-table-announcement` - The polite live region the sort announces into
-- WIRING root: `community--assistant-ui-elements-data-table` registers; values sort_key, sort_direction
+- WIRING root: `community--assistant-ui-elements-data-table` registers; values sort_key, sort_direction, locale, relative_to (if relative_to_given?)
 - RULE: columns: is a list of { key:, label:, format:, align:, sortable:, priority:, width: }; format is { kind: text|number|currency|percent|delta|date|boolean|link|badge|list, ... } with the original's keys in snake_case.
 - RULE: rows: is a list of hashes keyed by column key; a nil value prints a muted none and sorts last in both directions.
 - RULE: sort: is { key:, direction: asc|desc } or nil; the server renders that order and the browser takes over from there.
@@ -1029,6 +1035,7 @@ Class: Community::AssistantUiElementsJobProgress::Component - BEM block `communi
 - PART `assistant-ui-elements-job-progress-description` - The current stage's description
 - PART `assistant-ui-elements-job-progress-summary` - The outcome summary
 - PART `assistant-ui-elements-job-progress-announcement` - The screen reader status
+- WIRING root: `community--assistant-ui-elements-job-progress` registers
 
 ## community_assistant_ui_elements_launcher_bubble (`assistant_ui_elements_launcher_bubble`)
 
@@ -1200,8 +1207,8 @@ Class: Community::AssistantUiElementsMermaidDiagram::Component - BEM block `comm
 - `library:` (string) - default "https://cdn.jsdelivr.net/npm/beautiful-mermaid@1.1.3/+esm" - Where beautiful-mermaid's ES module is imported from: a URL, or a bare specifier the host's importmap pins ("beautiful-mermaid").
 - `streaming:` (boolean) - default false - Shows a skeleton instead of the diagram while the source is still arriving.
 - PART `assistant-ui-elements-mermaid-diagram` - The root: a relative box holding the diagram and its maximize button; data-state is pending, rendered or error
-- PART `assistant-ui-elements-mermaid-diagram-skeleton` - Three pulsing boxes joined by lines, shown while streaming
-- PART `assistant-ui-elements-mermaid-diagram-fallback` - The source in a pre: shown until the diagram draws, and when it cannot
+- PART `assistant-ui-elements-mermaid-diagram-skeleton` - Three pulsing boxes joined by lines, shown while streaming and until the first draw
+- PART `assistant-ui-elements-mermaid-diagram-fallback` - The source in a pre: shown when the diagram cannot be drawn, and without scripts
 - PART `assistant-ui-elements-mermaid-diagram-diagram` - The drawn SVG, its styles scoped to this diagram
 - PART `assistant-ui-elements-mermaid-diagram-trigger` - The maximize button, top right, shown on hover and focus
 - PART `assistant-ui-elements-mermaid-diagram-overlay` - The full-screen modal dialog with its own background
@@ -1996,7 +2003,9 @@ Class: Community::AssistantUiElementsStreamingText::Component - BEM block `commu
 - `streaming:` (boolean) - default false - Colours the last two words and shows the caret.
 - PART `assistant-ui-elements-streaming-text` - The paragraph | states: data-status=running|complete (whether the run is streaming)
 - PART `assistant-ui-elements-streaming-text-word` - One word, fading in
+- PART `assistant-ui-elements-streaming-text-word-inner` - The word's text | states: data-fresh (one of the newest two words while streaming)
 - PART `assistant-ui-elements-streaming-text-caret` - The pulsing caret while streaming
+- WIRING root: `community--assistant-ui-elements-streaming-text` registers
 
 ## community_assistant_ui_elements_subagent_list (`assistant_ui_elements_subagent_list`)
 
@@ -2551,7 +2560,9 @@ Class: Community::AssistantUiMcpConfig::Component - BEM block `community-assista
 - PART `assistant-ui-mcp-config-server` - One server card | states: data-connection-state
 - PART `assistant-ui-mcp-config-add` - The custom servers section, holding the add trigger and form
 - PART `assistant-ui-mcp-config-add-form` - The new-server form | states: hidden while folded
-- WIRING custom: `community--assistant-ui-mcp-config` registers
+- PART `assistant-ui-mcp-config-announcement` - A card's polite status region; data-status and data-error hold what a change announces
+- WIRING root: `community--assistant-ui-mcp-config` registers
+- WIRING card: `community--assistant-ui-mcp-config` targets card
 - WIRING add_trigger: `community--assistant-ui-mcp-config` actions open on click; targets trigger
 - WIRING add_form: `community--assistant-ui-mcp-config` actions authChanged on change, submitted on submit; targets form
 - WIRING add_close: `community--assistant-ui-mcp-config` actions close on click
@@ -2704,8 +2715,10 @@ Class: Community::AssistantUiTaskCard::Component - BEM block `community-assistan
 - PART `assistant-ui-task-card-error` - A failed task's error
 - PART `assistant-ui-task-card-args` - A waiting task's arguments above the approval: a named region that scrolls and takes focus
 - PART `assistant-ui-task-card-approval` - A waiting task's prompt and decision controls
+- PART `assistant-ui-task-card-choices` - The prompt and the decision buttons, hidden while an option's confirm step shows
+- PART `assistant-ui-task-card-confirm` - An option's confirm step (title, description, grants, Confirm and Back), shown in place of the choices
 - PART `assistant-ui-task-card-result` - The task's result
-- WIRING root: `community--assistant-ui-task-card` registers (if paged?); values page (if paged?); actions morphed on turbo:morph-element (if paged?)
+- WIRING root: `community--assistant-ui-task-card` registers (if controlled?); values page (if paged?); actions morphed on turbo:morph-element (if controlled?)
 - WIRING group_lane: `community--assistant-ui-task-card` targets lane (if paged?)
 - WIRING group_more: `community--assistant-ui-task-card` actions more on click; targets more
 - RULE: part: is one task (a tool-call part with messages:); parts: is a group of them. Pass one or the other.
@@ -2777,11 +2790,12 @@ Class: Community::AssistantUiToolFallback::Component - BEM block `community-assi
 - `answer_url:` (string) - Where answers post (questions, a typed answer); defaults to approval_url:.
 - `approval_error:` (string) - A message shown under the controls when the host refused the last response.
 - `approval_url:` (string) - Where a decision posts (Allow, Deny, an option, a note, Dismiss).
+- `now:` (integer) - The time a running call's run time is measured against, in epoch ms; set, it renders that text and does not tick (defaults to the clock).
 - `open:` () - Server-renders the panel open or closed; by default it opens while the call requires action.
 - `part:` () - required - The tool-call part, a hash with symbol or string keys.
 - PART `assistant-ui-tool-fallback` - The disclosure root; "part_<id>" when the part has an id | states: data-status=running|requires-action|complete|error (the call's status)
 - PART `assistant-ui-tool-fallback-trigger` - The status line that opens the panel (the Collapsible's trigger)
-- PART `assistant-ui-tool-fallback-duration` - The run time
+- PART `assistant-ui-tool-fallback-duration` - The run time; ticks every second while the call runs with timing: and no now:
 - PART `assistant-ui-tool-fallback-error` - The error or cancel reason
 - PART `assistant-ui-tool-fallback-args` - The arguments, pretty-printed
 - PART `assistant-ui-tool-fallback-approval` - The pending request's controls | states: data-mode=prompt|questions|options|question|decide (what the request asks)
@@ -2789,7 +2803,8 @@ Class: Community::AssistantUiToolFallback::Component - BEM block `community-assi
 - PART `assistant-ui-tool-fallback-receipt` - The settled request | states: data-outcome=allowed|refused|closed (how it settled)
 - PART `assistant-ui-tool-fallback-result` - The result, pretty-printed
 - WIRING approval: `community--assistant-ui-tool-fallback` registers
-- RULE: part: is a tool-call part hash, symbol or string keys; status is "running", "requires-action", "complete" or "error" (reason: "cancelled" reads as cancelled, error: is the message); elapsed_ms: is the run time.
+- WIRING trigger: `community--assistant-ui-tool-fallback` registers; values started_at (if ticking?)
+- RULE: part: is a tool-call part hash, symbol or string keys; status is "running", "requires-action", "complete" or "error" (reason: "cancelled" reads as cancelled, error: is the message); the run time is timing: {started_at:, completed_at:} in epoch ms (ticking while the call runs, unless now: fixes the clock), or elapsed_ms:.
 - RULE: approval: {id:, prompt:, display:, dismissible:, allow_freeform:, options: [{id:, kind:, label:, description:, confirm:, grants:}], questions: [...]} renders the controls; approved:/resolution: settle it into a receipt.
 - RULE: Decisions post to approval_url:, answers (questions, text) to answer_url: (defaults to approval_url:), as approval[...] params with approval[tool_call_id]; with neither URL only the prompt shows.
 
@@ -8880,9 +8895,10 @@ Slots: items (One item of the list, as the block. Declare them in the order they
 - PART `magicui-animated-list` - The list, a poetry_animated_list: a column with the newest item on top | vars: --magicui-animated-list-gap (the space between items (1rem))
 - PART `magicui-animated-list-item` - One item's place: hidden until its turn, then it springs in from the top and its row grows, pushing the items below it down | vars: --magicui-animated-list-delay (how long after the list renders its turn comes)
 - PART `magicui-animated-list-item-content` - The item's content, laid out at full size inside the growing row
+- WIRING root: `community--magicui-animated-list` registers; values delay
 - RULE: Declare the items in the order they arrive: the first with_item shows at once at the bottom, each later one a delay: after the last, on top.
 - RULE: It plays once per page load, so keep the total (items x delay) to what a visitor will watch.
-- RULE: For live items give the list an id: and turbo_stream.prepend one element to it (poetry_animated_list animates it in); give each with_item an id: so a stream can remove it and a morph keeps it.
+- RULE: For live items give the list an id: and turbo_stream.prepend an element (w-full) to it: it arrives a delay: after the last item's turn, as the original's do. Give each with_item an id: so a stream can remove it and a morph keeps it.
 
 ## community_magicui_animated_shiny_text (`magicui_animated_shiny_text`)
 
@@ -8990,13 +9006,17 @@ Class: Community::MagicuiClientTweetCard::Component - BEM block `community-magic
 - `api_url:` (string) - Your own address for the tweet's JSON, in place of X's syndication endpoint.
 - `expires_in:` () - default 1 hour - How long a fetched tweet stays in Rails.cache.
 - `id:` (string) - The tweet's numeric id.
+- `lazy:` (boolean) - default false - true renders a tweet the cache lacks as the original's loading skeleton and loads it in a Turbo frame, so the page does not wait on X.
 - `logo:` (string) - The mark in the corner, passed to the tweet card: "twitter" (the bird, its default) or "x".
 - `play_video:` (boolean) - default true - false shows a video tweet's poster as a photo instead of the video.
 - PART `magicui-client-tweet-card` - The tweet card's root (its parts keep the magicui-tweet-card names), or the Tweet not found box
 - PART `magicui-client-tweet-card-not-found` - The Tweet not found heading
+- PART `magicui-client-tweet-card-frame` - With lazy:, the Turbo frame the tweet loads into (display: contents)
+- PART `magicui-client-tweet-card-skeleton` - The original's loading skeleton: an avatar, a line and a block, pulsing
 - RULE: Pass id: (the tweet's numeric id); the server fetches the tweet at render time and caches it in Rails.cache for an hour.
 - RULE: On any failure it renders Tweet not found in a box as wide as its column, or the block when one is given.
 - RULE: api_url: replaces the syndication address with your own JSON endpoint answering the syndication tweet, bare or under "data".
+- RULE: lazy: true keeps a cold fetch off the page's render: a skeleton shows and a Turbo frame loads the tweet by asking the page again (a GET of the same address), so the page must answer that GET and load Turbo.
 
 ## community_magicui_code_comparison (`magicui_code_comparison`)
 
@@ -9114,9 +9134,11 @@ Class: Community::MagicuiDottedMap::Component - BEM block `community-magicui_dot
 - `pulse:` (boolean) - default false - Pulses every marker that does not say pulse: false.
 - `stagger:` (boolean) - default true - Shifts every other row half a step, for a honeycomb grid.
 - `width:` (integer) - default 150 - The map's width in map units; with height: it sets the aspect.
+Slots: marker_overlay (SVG drawn over each marker, the original's renderMarkerOverlay: the block is called once per marker with a Hash of the marker's own keys (lat:, lng:, size:, pulse: and any of yours) and where it was drawn, x:, y: and r: in map units, and its index:.; with_marker_overlay yields NOTHING to the block - no |param|, write content directly).
 - PART `magicui-dotted-map` - The svg, as wide as its parent at the map's aspect
 - PART `magicui-dotted-map-dots` - The group of land dots, filled with dot_color
 - PART `magicui-dotted-map-marker` - One marker: its dot and, when it pulses, its rings
+- PART `magicui-dotted-map-overlay` - What with_marker_overlay draws for one marker, after it
 - PART `magicui-dotted-map-ring` - A ring spreading out of a pulsing marker | vars: --magicui-dotted-map-r (the marker's radius, where the ring starts); --magicui-dotted-map-to (the radius the ring spreads to); --magicui-dotted-map-delay (when the ring starts)
 - RULE: markers: is an array of { lat:, lng: } hashes, each with an optional size: (the dot's radius in map units) and pulse: (true or false, overriding pulse:).
 - RULE: The map is a picture: give it label: or name the places in text beside it; without label: it is hidden from screen readers.
@@ -9134,14 +9156,18 @@ Class: Community::MagicuiFileTree::Component - BEM block `community-magicui_file
 - `initial_selected_id:` (string) - The id selected at first; its folders render open.
 - `open_icon:` (string) - default "folder-open" - The lucide icon of an open folder.
 - `sort:` (symbol) - one of default|none, default "default" - default puts folders first, then names in natural order; none keeps the given order.
+Slots: collapse_button (The original's CollapseButton: a ghost button in the tree's bottom corner that closes every open folder, or, when none is open, opens every folder that can open. The block is its visible label (an icon by default); expand_all: true renders every folder open.; with_collapse_button yields NOTHING to the block - no |param|, write content directly; with_collapse_button keywords: expand_all: ONLY).
 - PART `magicui-file-tree` - The tree root, which owns the selection
 - PART `magicui-file-tree-folder` - One folder: a Collapsible holding its row and its children | states: data-open (the folder is open)
 - PART `magicui-file-tree-file` - One file row | states: data-selected (the row is selected (folder rows too))
 - PART `magicui-file-tree-indicator` - The guide line down an open folder
-- WIRING root: `community--magicui-file-tree` registers; actions select on click
+- PART `magicui-file-tree-collapse-button` - The button that closes every open folder, or opens them all
+- WIRING root: `community--magicui-file-tree` registers; actions select on click, travel on keydown
+- WIRING collapse_button: `community--magicui-file-tree` actions toggleAll on click
 - RULE: elements: is a list of hashes: id:, name:, type: ("file" or "folder", else a folder is what has children:), selectable: (false disables the row) and children:.
 - RULE: initial_selected_id: selects a row and opens its folders; initial_expanded_items: opens folders by id.
 - RULE: Selection is client state: listen for community--magicui-file-tree:select (detail.value is the id).
+- RULE: with_collapse_button { label } adds the toggle that closes every open folder, or opens them all when none is open; with_collapse_button(expand_all: true) renders every folder open.
 
 ## community_magicui_flickering_grid (`magicui_flickering_grid`)
 
@@ -9195,12 +9221,13 @@ Class: Community::MagicuiGlareHover::Component - BEM block `community-magicui_gl
 ## community_magicui_globe (`magicui_globe`)
 
 Class: Community::MagicuiGlobe::Component - BEM block `community-magicui_globe`.
+- `config:` () - default {} - The original's config: the globe kernel's options, by its own names (theta:, dark:, diffuse:, mapSamples:, mapBrightness:, baseColor:, markerColor:, glowColor:, markers:, scale:, offset:, opacity:), over the port's own; a colour given here holds in both schemes.
 - `label:` (string) - default "A turning globe" - What the globe shows, for a screen reader.
 - `marker_color:` (string) - default "var(--chart-1)" - Any CSS colour for the markers.
 - `markers:` () - default [{"location" => [14.5995, 120.9842], "size" => 0.03}, {"location" => [19.076, 72.8777], "size" => 0.1}, {"location" => [23.8103, 90.4125], "size" => 0.05}, {"location" => [30.0444, 31.2357], "size" => 0.07}, {"location" => [39.9042, 116.4074], "size" => 0.08}, {"location" => [-23.5505, -46.6333], "size" => 0.1}, {"location" => [19.4326, -99.1332], "size" => 0.1}, {"location" => [40.7128, -74.006], "size" => 0.1}, {"location" => [34.6937, 135.5022], "size" => 0.05}, {"location" => [41.0082, 28.9784], "size" => 0.06}] - [{ location: [latitude, longitude], size: }, ...]
 - PART `magicui-globe` - The square the globe fills, absolutely positioned in its parent
 - PART `magicui-globe-canvas` - The canvas the globe is drawn on; it drags and takes the arrow keys
-- WIRING root: `community--magicui-globe` registers; values markers
+- WIRING root: `community--magicui-globe` registers; values markers, config
 - WIRING canvas: `community--magicui-globe` actions grab on pointerdown, release on pointerup, release on pointerout, release on pointercancel, move on pointermove, turn on keydown; targets canvas
 - RULE: The globe is absolutely positioned: put it in a relative parent with a height, and move it with class: (top-28).
 - RULE: markers: is [{ location: [latitude, longitude], size: 0.01..0.2 }]. The globe is a picture: give it label: or name the places in text beside it.
@@ -9597,13 +9624,14 @@ Class: Community::MagicuiPulsatingButton::Component - BEM block `community-magic
 - `disabled:` (boolean) - default false - Disables the button natively.
 - `distance:` (string) - default "8px" - How far the ring spreads, as a CSS length.
 - `duration:` (string) - default "1.5s" - One cycle of the ring, as a CSS time.
-- `pulse_color:` (string) - Any CSS colour for the ring; defaults to the button's primary background.
+- `pulse_color:` (string) - Any CSS colour for the ring; defaults to the button's own background.
 - `type:` (symbol) - one of button|submit|reset, default "button" - The native button type.
-- PART `magicui-pulsating-button` - The button; --duration, --distance and --pulse-color ride here as inline custom properties
+- PART `magicui-pulsating-button` - The button; --duration, --distance and --pulse-color ride here as inline custom properties | vars: --magicui-pulsating-button-bg (the button's computed background, which the ring takes without pulse_color: (controller-written))
 - PART `magicui-pulsating-button-label` - The label above the ring
 - PART `magicui-pulsating-button-ring` - The decorative layer the ring animates on
+- WIRING root: `community--magicui-pulsating-button` (if follows_background?) registers
 - RULE: The visible text is the content block.
-- RULE: pulse_color: is any CSS colour; without it the ring follows the button's primary background.
+- RULE: pulse_color: is any CSS colour; without it the ring follows the button's own background, a class: that changes it (bg-chart-2) included.
 - RULE: duration: and distance: take CSS lengths ("1.5s", "8px"). A form submit passes type: :submit.
 
 ## community_magicui_rainbow_button (`magicui_rainbow_button`)
@@ -9750,12 +9778,14 @@ Class: Community::MagicuiSmoothCursor::Component - BEM block `community-magicui_
 Class: Community::MagicuiSparklesText::Component - BEM block `community-magicui_sparkles_text`.
 - `color_first:` (string) - default "var(--chart-1)" - One of the two star colors, any CSS color.
 - `color_second:` (string) - default "var(--chart-4)" - The other star color, any CSS color.
-- `seed:` (integer) - default 7 - Picks the star layout; the same seed always draws the same stars.
+- `seed:` (integer) - default 7 - Picks the first star layout; the same seed always draws the same first stars.
 - `sparkles_count:` (integer) - default 10 - How many stars twinkle around the text.
 - PART `magicui-sparkles-text` - The text block
-- PART `magicui-sparkles-text-star` - One twinkling star
+- PART `magicui-sparkles-text-star` - One twinkling star; the controller moves it when its life is over
+- WIRING root: `community--magicui-sparkles-text` registers; values first, second
+- WIRING star: `community--magicui-sparkles-text` targets star
 - RULE: Wrap a short heading or phrase; the size comes from class: (text-6xl by default).
-- RULE: color_first: and color_second: take any CSS color and default to the theme's chart-1 and chart-4. seed: picks another star layout.
+- RULE: color_first: and color_second: take any CSS color and default to the theme's chart-1 and chart-4. seed: picks the first star layout; the stars then move on their own.
 
 ## community_magicui_spinning_text (`magicui_spinning_text`)
 
@@ -9944,11 +9974,13 @@ Class: Community::MagicuiWarpBackground::Component - BEM block `community-magicu
 Class: Community::MagicuiWordRotate::Component - BEM block `community-magicui_word_rotate`.
 - `duration:` (integer) - default 2500 - Milliseconds each word shows.
 - `heading_class:` (string) - default "" - Classes for the heading, e.g. its size and weight.
+- `motion_props:` () - default {} - The original's motionProps: { initial:, animate:, exit:, transition: }. A state given no value for a property rests at no offset, full size and opacity 1; without motion_props: the turn is the original's.
 - `words:` (list) - required - The words, the first one first (at least two).
-- PART `magicui-word-rotate` - The clipped wrapper
+- PART `magicui-word-rotate` - The clipped wrapper; motion_props: rides here as custom properties | vars: --magicui-word-rotate-initial-* (where a word waits: -opacity, -translate, -scale, -rotate, -filter (the original's: faded, 50 px above)); --magicui-word-rotate-animate-* (where the word showing rests (the original's: in place)); --magicui-word-rotate-exit-* (where the word leaving goes (the original's: faded, 50 px below)); --magicui-word-rotate-duration (each half of the turn (0.25s)); --magicui-word-rotate-ease (its curve (ease-out)); --magicui-word-rotate-delay (the wait before each half (0s))
 - PART `magicui-word-rotate-heading` - The heading holding the rotating word
 - RULE: The first word is what renders and what a screen reader hears; order the words so the page reads right with only it.
 - RULE: It rotates forever, so use it as decoration on a heading, never for content a reader must catch.
+- RULE: motion_props: takes initial:, animate:, exit: (opacity:, x:, y:, scale:, rotate:, filter:) and transition: (duration: and delay: in seconds, ease:), as the original's motionProps; numbers for x: and y: are pixels, for rotate: degrees.
 
 ## community_manifest_amount_input (`manifest_amount_input`)
 
@@ -10115,7 +10147,7 @@ Class: Community::ManifestEventList::Component - BEM block `community-manifest_e
 - `styles:` () - default {} - { light:, dark: } MapLibre style URLs for mapcn_map; OpenFreeMap positron and dark by default.
 - `title:` (string) - The heading over the events.
 - `variant:` (symbol) - one of list|grid|carousel|fullwidth, default "list" - list, grid, carousel or fullwidth (list and filters beside a map).
-- `zoom:` (float) - default 12.0 - The fullwidth map's zoom, on Leaflet's scale as in the original.
+- `zoom:` (float) - default 12.0 - The fullwidth map's zoom, on the original's scale.
 - PART `manifest-event-list` - The root, laid out by variant
 - PART `manifest-event-list-track` - The carousel's sliding row of cards
 - PART `manifest-event-list-dot` - A carousel dot (a button); data-active on the current slide
@@ -10219,7 +10251,7 @@ Class: Community::ManifestMapCarousel::Component - BEM block `community-manifest
 - `map_height:` (string) - default "504px" - The height of the inline map, any CSS length.
 - `styles:` () - default {} - { light:, dark: } MapLibre style URLs for mapcn_map; OpenFreeMap positron and dark by default.
 - `title:` (string) - The heading over the list in fullscreen.
-- `zoom:` (float) - default 14.0 - The zoom the map opens at, on Leaflet's scale.
+- `zoom:` (float) - default 14.0 - The zoom the map opens at, on the original's scale.
 - PART `manifest-map-carousel` - The root: the bordered map box inline, the split screen in fullscreen
 - PART `manifest-map-carousel-marker` - A price marker on the map (a button); data-selected when its place is
 - PART `manifest-map-carousel-carousel` - The draggable row of cards over the bottom of the inline map
@@ -10228,7 +10260,7 @@ Class: Community::ManifestMapCarousel::Component - BEM block `community-manifest
 - PART `manifest-map-carousel-filters` - The filter panel that slides over the list
 - WIRING root: `community--manifest-map-carousel` registers; values mode; actions reapply on turbo:morph-element
 - RULE: Each location is a hash: name, subtitle, image, price, price_label, price_subtext, rating, link, and coordinates: [latitude, longitude] (required). center: is [latitude, longitude] too, as in the original.
-- RULE: zoom: is on the original's Leaflet scale (14 is a neighbourhood); the map shows it one MapLibre level lower, the same view.
+- RULE: zoom: is on the original's zoom scale (14 is a neighbourhood); the map shows it one MapLibre level lower, the same view.
 - RULE: filters: (fullscreen) is a list of { id:, title:, options:, field:, match: }. A location passes a section when any checked option matches it: match: ->(location, option) { ... }, or by default the location's field (field:, else id:) equals or includes the option.
 
 ## community_manifest_message_bubble (`manifest_message_bubble`)
@@ -10618,6 +10650,7 @@ Class: Community::MapcnMap::Component - BEM block `community-mapcn_map`.
 - `options:` () - default {} - Further MapLibre MapOptions, with MapLibre's camelCase keys.
 - `pitch:` (float) - default 0.0 - Tilt in degrees.
 - `projection:` (symbol) - one of |mercator|globe - mercator (the default) or globe.
+- `region:` (boolean) - default true - The root is a region named by label:. false leaves out the role and the name, for a host whose own box around the map is the labelled region.
 - `styles:` () - default {} - { light:, dark: }, each a MapLibre style URL or style hash; OpenFreeMap by default.
 - `stylesheet:` () - default "https://cdn.jsdelivr.net/npm/maplibre-gl@6.15.0/dist/maplibre-gl.css" - MapLibre's stylesheet, linked once per page; false when the host links it itself.
 - `theme:` (symbol) - one of |light|dark - light or dark; by default the .dark class on <html> (not the system preference).
@@ -10639,12 +10672,17 @@ Class: Community::MapcnMap::Component - BEM block `community-mapcn_map`.
 Class: Community::MotionPrimitivesAccordion::Component - BEM block `community-motion_primitives_accordion`.
 Slot REQUIRED: with_item (at least one item) - a call without it raises.
 - `effect:` (symbol) - one of fade|scale, default "fade" - How a panel enters and leaves: :fade (height and opacity) or :scale (height, opacity and scale).
+- `indicator:` (boolean) - default true - Shows Poetry's chevron; false for a trigger that draws its own.
 - `open:` () - The value of the section rendered open on load; none by default.
+- `transition:` () - The original's transition for the height and the content: { duration: 0.2, ease: "easeInOut" } or { type: "spring", stiffness: 120, damping: 20 }; 0.2 s eased in and out when left out.
+- `variants:` () - The original's variants, { expanded: { opacity: 1, scale: 1 }, collapsed: { opacity: 0, scale: 0.7 } }: the content leaves for collapsed and comes back to its own style (opacity, scale, x, y, rotate, filter). Replaces effect:.
 Slots: items (One section: value: (its open-state key), title: (the trigger's text) and a block of panel content; class: lands on the section.; many; with_item yields NOTHING to the block - no |param|, write content directly).
-- PART `motion-primitives-accordion` - The wrapper around Poetry's accordion; its data-effect picks the panel motion | states: data-effect=fade|scale (always - the panel motion)
+- PART `motion-primitives-accordion` - The wrapper around Poetry's accordion; its data-effect picks the panel motion | states: data-effect=fade|scale|variants (always - the panel motion); data-indicator (false when indicator: false hides the chevron) | vars: --motion-primitives-accordion-duration (the transition's length (a spring's settling time)); --motion-primitives-accordion-easing (the transition's timing function (a spring as linear())); --motion-primitives-accordion-delay (the transition's delay); --motion-primitives-accordion-opacity (collapsed opacity (variants:)); --motion-primitives-accordion-scale (collapsed scale (variants:)); --motion-primitives-accordion-translate (collapsed x and y (variants:)); --motion-primitives-accordion-rotate (collapsed rotation (variants:)); --motion-primitives-accordion-filter (collapsed filter (variants:))
 - RULE: Items via with_item(value:, title:) { panel content }; value is the open-state key.
 - RULE: One section is open at a time and its own trigger closes it again; open: names the section rendered open on load.
 - RULE: effect: :fade grows the height and fades the content in; :scale also scales it up from 70%.
+- RULE: variants: { expanded:, collapsed: } (opacity, scale, x, y, rotate, filter) and transition: (duration and ease, or type: "spring" with stiffness and damping or bounce) take the original's motion values.
+- RULE: title: takes markup (an icon beside the text); indicator: false drops the chevron, and group-aria-expanded/accordion-trigger: turns the host's own.
 
 ## community_motion_primitives_animated_background (`motion_primitives_animated_background`)
 
@@ -10675,12 +10713,14 @@ Slot REQUIRED: with_item (at least one item) - a call without it raises.
 - `item_as:` (symbol) - one of div|li|section|article|span, default "div" - The element each item renders as; li inside a ul or ol.
 - `preset:` (symbol) - default "fade" - The effect each item plays: fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate or swing.
 - `step:` (float) - default 0.1 - Seconds between one item's start and the next.
+- `variants:` () - The original's variants, { item: { hidden:, visible: }, container: { hidden:, visible: } }, in the original's keys (opacity, x, y, scale, rotateX, filter; a transition: in visible). Each item runs from hidden to visible; container's visible transition: staggerChildren and delayChildren order them. Without item the preset plays; without container the group fades in a step apart.
 Slots: items (One animated child of the group, as the block.; many; with_item yields NOTHING to the block - no |param|, write content directly; with_item REQUIRES a content block (the animated content)).
 - PART `motion-primitives-animated-group` - The group; its items enter in order
 - PART `motion-primitives-animated-group-item` - One animated child
-- WIRING root: `community--motion-primitives-animated-group` registers; values preset, step
+- WIRING root: `community--motion-primitives-animated-group` registers; values preset, step, variants (if)
 - RULE: Each with_item block is one animated child; a group of cards, list rows or logos is the use. The group is the finished state, so it reads right without JavaScript.
 - RULE: preset: picks the effect (fade, slide, scale, blur, blur-slide, zoom, flip, bounce, rotate, swing); step: is the seconds between items. Use as: :ul with item_as: :li for a list.
+- RULE: variants: takes the original's { item: { hidden:, visible: }, container: { hidden:, visible: } }: visible's transition: times each item, and container's visible transition: staggerChildren and delayChildren order them.
 
 ## community_motion_primitives_animated_number (`motion_primitives_animated_number`)
 
@@ -10744,13 +10784,17 @@ Class: Community::MotionPrimitivesCursor::Component - BEM block `community-motio
 - `attach_to_parent:` (boolean) - default false - Covers only the parent element, showing while the mouse is over it.
 - `presence:` (symbol) - one of none|fade|scale, default "none" - How the content appears and leaves: none, fade or scale.
 - `spring:` (symbol) - one of gentle|snappy|bouncy - Trails the mouse on a spring (gentle, snappy or bouncy); unset follows it exactly.
-- PART `motion-primitives-cursor` - The fixed, click-through layer centred on the mouse | states: data-visible (the cursor shows: always page-wide, while the mouse is over the parent when attached) | vars: --cursor-x (the mouse's x in the viewport (the centre until it moves)); --cursor-y (the mouse's y in the viewport (the centre until it moves))
+- `spring_config:` () - The original's springConfig for following the mouse: { stiffness:, damping:, mass: } or { bounce:, duration: } (0.8 s when left out). Replaces spring:.
+- `transition:` () - The original's transition for variants:, e.g. { ease: "easeInOut", duration: 0.15 } or { type: "spring", duration: 0.3, bounce: 0.1 }.
+- `variants:` () - The original's presence variants, { initial: { scale: 0.3, opacity: 0 }, animate: { scale: 1, opacity: 1 }, exit: { scale: 0.3, opacity: 0 } }, in its keys (height: "auto" too). Replaces presence:.
+- PART `motion-primitives-cursor` - The fixed, click-through layer centred on the mouse | states: data-visible (the cursor shows: always page-wide, while the mouse is over the parent when attached); data-gone (with variants:, the content has run its exit and is hidden) | vars: --cursor-x (the mouse's x in the viewport (the centre until it moves)); --cursor-y (the mouse's y in the viewport (the centre until it moves))
 - PART `motion-primitives-cursor-content` - The content, which appears and leaves as presence: says
-- WIRING root: `community--motion-primitives-cursor` registers; values attach, spring
+- WIRING root: `community--motion-primitives-cursor` registers; values attach, spring, variants (if), transition (if)
 - RULE: Give it a content block: the cursor is whatever the block holds.
 - RULE: With attach_to_parent: true, place it as a child of the element it covers; without it, render it once per page.
 - RULE: The cursor is decoration (aria-hidden): never put information or controls in it.
 - RULE: Listen for community--motion-primitives-cursor:move (detail x, y) where the original passed onPositionChange.
+- RULE: variants: { initial:, animate:, exit: } with transition:, and spring_config: { stiffness:, damping: } or { bounce:, duration: }, take the original's own motion values in place of presence: and spring:.
 
 ## community_motion_primitives_dialog (`motion_primitives_dialog`)
 
@@ -10837,24 +10881,31 @@ Class: Community::MotionPrimitivesInView::Component - BEM block `community-motio
 - `effect:` (symbol) - one of fade|slide_up|slide_down|scale|blur, default "fade" - The hidden look it eases from: fade, slide_up, slide_down, scale or blur.
 - `margin:` (string) - default "0px" - The viewport margin for the in-view test, in px or %.
 - `once:` (boolean) - default false - Stays shown after the first reveal instead of hiding again when it leaves.
-- PART `motion-primitives-in-view` - The wrapper that eases in | states: data-hidden (while the controller holds it off screen); data-effect (always: the hidden look) | vars: --motion-primitives-in-view-duration (seconds the transition takes)
-- WIRING root: `community--motion-primitives-in-view` registers; values once, margin, amount
+- `transition:` () - The original's transition for variants:, e.g. { duration: 0.3, ease: "easeInOut" } or { type: "spring", bounce: 0.2 }; a variant's own transition: wins.
+- `variants:` () - The original's variants, { hidden: { opacity: 0, y: 100 }, visible: { opacity: 1, y: 0 } }: it starts hidden and runs to visible on entering, back on leaving. Replaces effect: and duration:.
+- PART `motion-primitives-in-view` - The wrapper that eases in | states: data-hidden (while the controller holds it off screen); data-effect (always: the hidden look, or variants when variants: plays) | vars: --motion-primitives-in-view-duration (seconds the transition takes)
+- WIRING root: `community--motion-primitives-in-view` registers; values once, margin, amount, variants (if), transition (if)
 - RULE: An entrance for content already on the page: it never hides anything for good, and reads the same without it.
 - RULE: effect: picks the hidden look (fade, slide_up, slide_down, scale, blur); once: keeps it shown after the first reveal.
+- RULE: variants: { hidden:, visible: } and transition: take the original's motion values (opacity, x, y, scale, filter; duration, ease, type: "spring") in place of effect: and duration:.
 
 ## community_motion_primitives_infinite_slider (`motion_primitives_infinite_slider`)
 
 Class: Community::MotionPrimitivesInfiniteSlider::Component - BEM block `community-motion_primitives_infinite_slider`.
 Content block REQUIRED (the items that scroll) - a blockless call raises.
 - `direction:` (symbol) - one of left|right|up|down, default "left" - left, right, up or down.
-- `duration:` (integer) - default 40 - Seconds for one loop.
+- `duration:` (integer) - default 40 - Seconds for one loop, until speed: is measured or without it.
 - `gap:` (integer) - default 16 - Pixels between items and between copies.
-- `hover_duration:` (integer) - Seconds for one loop while the pointer is over it; unset keeps the pace and pauses on hover.
+- `hover_duration:` (integer) - Seconds for one loop while the pointer is over it; unset keeps the pace.
 - `label:` (string) - The region's accessible name.
 - `pausable:` (boolean) - default true - Renders the pause control.
-- PART `motion-primitives-infinite-slider` - The wrapper that carries the gap and hover pace
+- `speed:` (float) - Pixels per second, measured in the browser; set, it takes over from duration:.
+- `speed_on_hover:` (float) - Pixels per second while the pointer is over the items.
+- PART `motion-primitives-infinite-slider` - The wrapper that carries the gap and the pace
+- WIRING root: `community--motion-primitives-infinite-slider` registers; values speed (if speed), speed_on_hover (if speed_on_hover), duration, hover_duration (if hover_duration), gap, vertical
 - RULE: Items carry no ids and no controls the reader needs: the loop copies them.
 - RULE: Keep pausable: true; a loop longer than five seconds needs a pause control.
+- RULE: speed: and speed_on_hover: are pixels per second (the original's 100 is a calm pace); duration: is the fallback before the browser measures.
 
 ## community_motion_primitives_magnetic (`motion_primitives_magnetic`)
 
@@ -10888,14 +10939,14 @@ Slots: trigger (The card that opens the dialog: a <button> holding the block, wi
 - PART `motion-primitives-morphing-dialog-image` - shared(:image): an image that travels between card and panel
 - PART `motion-primitives-morphing-dialog-title` - shared(:title): the title that travels between card and panel
 - PART `motion-primitives-morphing-dialog-subtitle` - shared(:subtitle): the subtitle that travels between card and panel
-- PART `motion-primitives-morphing-dialog-description` - shared(:description): panel text that fades and rises in as the panel opens
+- PART `motion-primitives-morphing-dialog-description` - shared(:description): panel text that fades and rises in as the panel opens and back out as it closes
 - WIRING root: `community--motion-primitives-morphing-dialog` registers; values duration
 - WIRING trigger: `community--motion-primitives-morphing-dialog` actions open on click; targets trigger
 - WIRING content: `community--motion-primitives-morphing-dialog` actions dismiss on cancel, outside on pointerdown, closed on close; targets content
 - WIRING panel: `community--motion-primitives-morphing-dialog` targets panel
 - WIRING close: `community--motion-primitives-morphing-dialog` actions close on click
 - RULE: label: is the dialog's accessible name; with_trigger is the card that opens it (a <button>: keep interactive controls out of it).
-- RULE: Mark the pieces that travel with **dialog.shared(:image), (:title), (:subtitle): the same name in the trigger and the panel morphs one into the other. shared(:description) fades and rises in with the panel.
+- RULE: Mark the pieces that travel with **dialog.shared(:image), (:title), (:subtitle): the same name in the trigger and the panel morphs one into the other. shared(:description) fades and rises in with the panel and leaves the same way.
 - RULE: The content block is the panel; leave its top right corner to the close button.
 
 ## community_motion_primitives_morphing_popover (`motion_primitives_morphing_popover`)
@@ -10910,6 +10961,7 @@ Slots: trigger (The control that opens the popover - a composed Button (keywords
 - PART `motion-primitives-morphing-popover` - The root: centres the panel over the trigger | states: data-open (open); data-closed (closed)
 - PART `motion-primitives-morphing-popover-trigger` - Holds the trigger; hidden while the panel covers it | states: data-open (open or shrinking back); data-closed (closed)
 - PART `motion-primitives-morphing-popover-content` - The panel (role=dialog) that grows out of the trigger | states: data-open (open or shrinking back); data-closed (closed)
+- PART `motion-primitives-morphing-popover-label` - shared(:label): a piece of the trigger and one of the panel that travels between them
 - WIRING root: `community--motion-primitives-morphing-popover` registers
 - WIRING trigger: `community--motion-primitives-morphing-popover` targets trigger
 - WIRING control: `community--motion-primitives-morphing-popover` actions open on click; targets control
@@ -10917,6 +10969,7 @@ Slots: trigger (The control that opens the popover - a composed Button (keywords
 - RULE: with_trigger(compose: true) { |wiring| ... } composes YOUR control as the trigger: the block is yielded the trigger wiring (the Stimulus behavior the overlay needs; poppers add id/aria and their trigger slot, modals hand only the open action) - splat it onto a wiring-free control (poetry_sidebar_menu_button, a plain tag); without compose: the classic composed Button renders.
 - RULE: with_trigger takes Button props and opens the popover; the content block is the panel, centred over the trigger.
 - RULE: Size the panel with content_class: (w-80 h-48 p-0 ...); close it from inside with any control wired to community--motion-primitives-morphing-popover#close.
+- RULE: Splat **popover.shared(:label) on a piece of the trigger and on one of the panel (a placeholder): it travels from one to the other as the panel opens and closes.
 
 ## community_motion_primitives_progressive_blur (`motion_primitives_progressive_blur`)
 
@@ -10991,31 +11044,41 @@ Class: Community::MotionPrimitivesSpotlight::Component - BEM block `community-mo
 ## community_motion_primitives_text_effect (`motion_primitives_text_effect`)
 
 Class: Community::MotionPrimitivesTextEffect::Component - BEM block `community-motion_primitives_text_effect`.
+- `container_transition:` () - Merged into the container's visible transition, e.g. { staggerChildren: 0.1, delayChildren: 0.2 }.
 - `delay:` (float) - default 0.0 - Seconds before the first piece starts.
 - `per:` (symbol) - one of word|char|line, default "word" - How to split it: word, char or line.
 - `preset:` (symbol) - one of fade|blur|fade_in_blur|scale|slide, default "fade" - The look pieces start from: fade, blur, fade_in_blur, scale or slide.
+- `segment_transition:` () - Merged into each piece's transition, e.g. { type: "spring", bounce: 0.3 } or { duration: 0.6, ease: "easeOut" }.
 - `segment_wrapper_class:` (string) - Wraps every segment in a span with these classes.
 - `speed_reveal:` (float) - default 1.0 - Divides the step between pieces; higher reveals faster.
 - `speed_segment:` (float) - default 1.0 - Divides each piece's 0.3 s; higher moves each piece faster.
 - `tag:` (symbol) - one of article|div|h1|h2|h3|h4|h5|h6|li|p|section|span, default "p" - The element: article, div, h1 to h6, li, p, section or span.
 - `text:` (string) - required - The text to animate, a plain string.
 - `trigger:` (boolean) - default true - Whether the text shows; false renders it hidden, and a later change plays the way out or in.
-- PART `motion-primitives-text-effect` - The text element; class: and other attributes land here | states: data-state=shown|leaving|hidden (always) | vars: --motion-primitives-text-effect-y (the pieces' starting vertical offset); --motion-primitives-text-effect-scale (the pieces' starting scale); --motion-primitives-text-effect-blur (the pieces' starting blur); --motion-primitives-text-effect-duration (how long each piece takes)
+- `variants:` () - The original's variants, { container: { hidden:, visible:, exit: }, item: { hidden:, visible:, exit: } }, in its keys (opacity, x, y, scale, rotateX, filter; a transition: in visible). Replaces the preset's.
+- PART `motion-primitives-text-effect` - The text element; class: and other attributes land here | states: data-state=shown|leaving|hidden (always); data-variants (the controller plays the motion (variants: or a transition given)) | vars: --motion-primitives-text-effect-y (the pieces' starting vertical offset); --motion-primitives-text-effect-scale (the pieces' starting scale); --motion-primitives-text-effect-blur (the pieces' starting blur); --motion-primitives-text-effect-duration (how long each piece takes)
 - PART `motion-primitives-text-effect-segment` - One animated piece: a line, a word, a space or a character | vars: --motion-primitives-text-effect-at (when this piece starts); --motion-primitives-text-effect-out (when this piece leaves)
 - PART `motion-primitives-text-effect-wrapper` - A word (per: :char) or segment_wrapper_class span around a segment
-- WIRING root: `community--motion-primitives-text-effect` registers; values shown; actions command on command
+- WIRING root: `community--motion-primitives-text-effect` registers; values shown, variants (if); actions command on command
 - RULE: An entrance for text already on the page: the finished text renders on the server and reads the same without motion.
 - RULE: Split by line only for text: with newlines in it; each line becomes one block.
 - RULE: trigger: false renders it hidden. Flipping trigger: through a Turbo morph, or a button with commandfor: its id and command: "--toggle", "--show" or "--hide", plays the way out and the entrance.
+- RULE: variants: { container:, item: } (each hidden:, visible:, exit:), container_transition: and segment_transition: take the original's motion values; any of them hands the motion to the controller.
 
 ## community_motion_primitives_text_loop (`motion_primitives_text_loop`)
 
 Class: Community::MotionPrimitivesTextLoop::Component - BEM block `community-motion_primitives_text_loop`.
 - `interval:` (float) - default 2 - Seconds each phrase shows.
 - `items:` (list) - required - The phrases, the first one first (at least two).
-- PART `motion-primitives-text-loop` - The inline wrapper
+- `mode:` (symbol) - one of pop_layout|sync|wait, default "pop_layout" - pop_layout or sync: the next phrase comes in as the last leaves; wait: it comes in once the last has left.
+- `transition:` () - The original's transition: { duration: 0.3 } (its default once variants: is given), an ease, or { type: "spring", stiffness: 900, damping: 80, mass: 10 }.
+- `trigger:` (boolean) - default true - Whether it loops; false keeps the first phrase still.
+- `variants:` () - The original's variants, { initial:, animate:, exit: }, each a look in opacity, x, y, scale, rotate, rotateX, rotateY and filter: a waiting phrase rests at initial, the showing one at animate, the leaving one runs to exit. Left out with transition: given, the original's rise and fade of 20px.
+- PART `motion-primitives-text-loop` - The inline wrapper | states: data-variants (variants: or transition: given: the item's stylesheet runs the phrases); data-mode (wait when the next phrase waits for the last to leave) | vars: --motion-primitives-text-loop-duration (the transition's length (a spring's settling time)); --motion-primitives-text-loop-easing (the transition's timing function (a spring as linear())); --motion-primitives-text-loop-delay (the transition's delay); --motion-primitives-text-loop-initial-opacity (a waiting phrase's opacity; likewise translate, scale, transform and filter, and the animate- and exit- looks)
+- WIRING root: `community--motion-primitives-text-loop` registers
 - RULE: The first item is what renders and what a screen reader hears; order the items so the page reads right with only it.
 - RULE: It loops forever, so use it as decoration, never for content a reader must catch.
+- RULE: variants: { initial:, animate:, exit: } (opacity, x, y, scale, rotate, rotateX, rotateY, filter) and transition: (duration and ease, or type: "spring" with stiffness and damping) take the original's motion values; listen for community--motion-primitives-text-loop:change (detail index) where the original took onIndexChange.
 
 ## community_motion_primitives_text_morph (`motion_primitives_text_morph`)
 
@@ -11139,6 +11202,7 @@ Class: Community::MotionPrimitivesTransitionPanel::Component - BEM block `commun
 Slot REQUIRED: with_panel (at least one panel) - a call without it raises.
 - `active_index:` (integer) - default 0 - The panel shown on first render (zero-based).
 - `animate:` (boolean) - default true - Turns the motion off; the effect renders its finished state either way.
+- `animate_height:` (boolean) - default false - Eases the panels' box from the old panel's height to the new one's.
 - `blur:` (string) - default "4px" - The blur at both ends of the move (0px for none).
 - `controls:` (symbol) - one of before|after, default "before" - Where the triggers' row sits: before or after the panels.
 - `controls_class:` (string) - Classes for the triggers' row (flex gap-2 by default).
@@ -11154,7 +11218,7 @@ Slots: panels (One panel, the block its content; class: and other attributes go 
 - PART `motion-primitives-transition-panel-trigger` - One trigger button | states: data-active ("true" on the index trigger of the shown panel)
 - PART `motion-primitives-transition-panel-viewport` - The relative box the panels stack in
 - PART `motion-primitives-transition-panel-panel` - One panel, hidden unless shown | states: data-entering (the entry keyframe is running); data-exiting (the exit keyframe is running; the panel is out of flow)
-- WIRING root: `community--motion-primitives-transition-panel` registers; values index, animate; actions show on click
+- WIRING root: `community--motion-primitives-transition-panel` registers; values index, animate, animate_height; actions show on click
 - WIRING trigger: `community--motion-primitives-transition-panel` targets trigger
 - WIRING panel: `community--motion-primitives-transition-panel` targets panel
 - RULE: Each with_panel block is one panel, in order; active_index: picks the one rendered (zero-based).
@@ -11179,22 +11243,27 @@ Slots: icon (A leading glyph before the title, such as a poetry_icon.).
 ## community_react_aria_css_colorarea (`react_aria_css_colorarea`)
 
 Class: Community::ReactAriaCssColorarea::Component - BEM block `community-react_aria_css_colorarea`.
-- `color_space:` (symbol) - one of hsb|hsl, default "hsb" - hsb (saturation by brightness) or hsl (saturation by lightness).
+- `color_space:` (symbol) - one of hsb|hsl|rgb, default "hsb" - hsb, hsl or rgb: the space the axes' channels belong to.
 - `disabled:` (boolean) - default false - Greys the area out and ignores the pointer and keys.
-- `value:` (string) - required - The colour: #rgb, #rrggbb, rgb(), hsl() or hsb().
-- `x_name:` (string) - The form name the saturation is submitted under (0 to 100).
-- `y_name:` (string) - The form name the brightness or lightness is submitted under (0 to 100).
-- PART `react-aria-css-colorarea` - The square the colour is painted on
-- WIRING root: `community--react-aria-css-colorarea` registers; values space, hue, x, y; actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel
+- `value:` (string) - required - The colour: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha optional.
+- `x_channel:` (symbol) - The channel across: hue, saturation, brightness or lightness, or red, green or blue in rgb.
+- `x_name:` (string) - The form name the x channel is submitted under.
+- `y_channel:` (symbol) - The channel up, from the same space as x_channel:.
+- `y_name:` (string) - The form name the y channel is submitted under.
+- PART `react-aria-css-colorarea` - The square the colour is painted on | states: data-space=hsb|hsl|rgb (always); data-x-channel (always - the channel across); data-y-channel (always - the channel up)
+- WIRING root: `community--react-aria-css-colorarea` registers; values space, hue, x, y, x_channel, y_channel, z, alpha; actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel
 - WIRING thumb: `community--react-aria-css-colorarea` targets thumb
 - WIRING x_input: `community--react-aria-css-colorarea` actions key on keydown, input on input; targets xInput
 - WIRING y_input: `community--react-aria-css-colorarea` actions key on keydown, input on input; targets yInput
-- RULE: value: is the colour, as #rgb, #rrggbb, rgb(), hsl() or hsb(); there is no default colour.
-- RULE: Listen for community--react-aria-css-colorarea:change and :change-end; detail carries hue, x, y, value (in the area's space) and hex.
+- RULE: value: is the colour, as #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb() (with or without alpha); there is no default colour.
+- RULE: x_channel: and y_channel: name two channels of color_space: (hsb, hsl or rgb); by default saturation by brightness or lightness, red by green.
+- RULE: Listen for community--react-aria-css-colorarea:change and :change-end; detail carries x, y, each channel by name, alpha, value (in the area's space) and hex.
 
 ## community_react_aria_css_colorfield (`react_aria_css_colorfield`)
 
 Class: Community::ReactAriaCssColorfield::Component - BEM block `community-react_aria_css_colorfield`.
+- `channel:` (symbol) - Edits one channel as a number: hue, saturation, lightness, brightness, red, green, blue or alpha.
+- `color_space:` (symbol) - The channel's colour space: hsl, hsb or rgb; the channel's own when absent (hsl for hue and saturation).
 - `description:` (string) - Help text under the input.
 - `disabled:` (boolean) - default false - Disables the input.
 - `error:` (string) - The error line; marks the field invalid.
@@ -11205,10 +11274,12 @@ Class: Community::ReactAriaCssColorfield::Component - BEM block `community-react
 - `required:` (boolean) - default false - Marks the input aria-required.
 - `value:` (string) - The colour, #rgb or #rrggbb; empty renders an empty field.
 - PART `react-aria-css-colorfield` - The field: label, input, description and error
-- WIRING root: `community--react-aria-css-colorfield` registers; values value
+- PART `react-aria-css-colorfield-value` - Channel mode: the hidden field submitting the whole colour under name:
+- WIRING root: `community--react-aria-css-colorfield` registers; values value, channel, color_space, name
 - WIRING input: `community--react-aria-css-colorfield` actions key on keydown, type on input, commit on blur; targets input
 - RULE: value: is a hex colour (#rgb or #rrggbb, the # optional); it renders as #RRGGBB.
 - RULE: Listen for community--react-aria-css-colorfield:change; detail.value is the committed #RRGGBB, or an empty string when cleared.
+- RULE: channel: (hue, saturation, lightness, brightness, red, green, blue or alpha) edits one channel as a number in color_space: (hsl, hsb or rgb); value: stays the whole colour (#rrggbbaa allowed), detail.channel carries the number.
 
 ## community_react_aria_css_colorpicker (`react_aria_css_colorpicker`)
 
@@ -11236,7 +11307,7 @@ Class: Community::ReactAriaCssColorslider::Component - BEM block `community-reac
 - PART `react-aria-css-colorslider` - The slider root: label, value and track
 - PART `react-aria-css-colorslider-output` - The formatted channel value
 - PART `react-aria-css-colorslider-track` - The channel's gradient over a checkerboard; holds the thumb
-- WIRING root: `community--react-aria-css-colorslider` registers; values channel, space, color
+- WIRING root: `community--react-aria-css-colorslider` registers; values channel, space, color, separator, percent
 - WIRING track: `community--react-aria-css-colorslider` actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel; targets track
 - WIRING thumb: `community--react-aria-css-colorslider` targets thumb
 - WIRING output: `community--react-aria-css-colorslider` targets output
@@ -11295,16 +11366,19 @@ Class: Community::ReactAriaCssColorwheel::Component - BEM block `community-react
 ## community_react_aria_css_combobox (`react_aria_css_combobox`)
 
 Class: Community::ReactAriaCssCombobox::Component - BEM block `community-react_aria_css_combobox`.
+- `allows_custom_value:` (boolean) - default false - Single only: typed text that matches no option is kept as the value (selected: may hold it).
 - `description:` (string) - Help text under the field (hidden while an error shows).
 - `disabled:` (boolean) - default false - Disables the input and the button.
 - `error_message:` (string) - An error under the field; marks the field invalid.
-- `items:` () - default [] - The options: { value:, label:, disabled: } hashes.
+- `items:` () - default [] - The options: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header.
 - `label:` (string) - The visible field label, the input's accessible name.
 - `name:` (string) - A form field name; the selection is submitted as hidden fields (name[] when multiple).
 - `open:` (boolean) - default false - Server-renders the list open.
 - `placeholder:` (string) - The input's placeholder.
+- `query_param:` (string) - default "q" - The parameter src: receives the typed text in.
 - `selected:` (list) - default "dynamic" - The selected values.
 - `selection_mode:` (symbol) - one of single|multiple, default "single" - single or multiple.
+- `src:` (string) - A URL answering JSON options for the typed text; the list then comes from the host, not items:.
 - `value_placeholder:` (string) - default "No items selected" - Multiple only: what the selection line says while nothing is selected.
 - PART `react-aria-css-combobox` - The root: the controller and the popper pair
 - PART `react-aria-css-combobox-field` - The row holding the input and the button; the popup's anchor
@@ -11312,11 +11386,14 @@ Class: Community::ReactAriaCssCombobox::Component - BEM block `community-react_a
 - PART `react-aria-css-combobox-button` - The chevron FieldButton that opens the whole list
 - PART `react-aria-css-combobox-value` - Multiple only: the line naming the selection | states: data-placeholder (nothing is selected)
 - PART `react-aria-css-combobox-popover` - The popup (data-slot popover-content, so react-aria-css-popover styles it) | states: data-open (the popup is open); data-closed (the popup is closed or closing)
-- PART `react-aria-css-combobox-list` - The role=listbox
+- PART `react-aria-css-combobox-list` - The role=listbox; aria-busy while src: options load
+- PART `react-aria-css-combobox-section` - A role=group of options under a header
+- PART `react-aria-css-combobox-header` - A section's header
+- PART `react-aria-css-combobox-template` - src: only - the option the controller copies for each loaded option
 - PART `react-aria-css-combobox-item` - One role=option | states: data-selected (the option is selected); data-focused (the option holds the highlight); data-disabled (the option cannot be picked); data-value (always - the option's value)
 - PART `react-aria-css-combobox-fields` - The hidden fields that submit the selection under name:
 - PART `react-aria-css-combobox-announcer` - A visually hidden polite log: how many options the open list shows as it filters, and the pick
-- WIRING root: `community--react-aria-css-combobox` registers; values multiple | `poetry--core--popper` registers; values side, align, side_offset
+- WIRING root: `community--react-aria-css-combobox` registers; values multiple, custom, src, query_param | `poetry--core--popper` registers; values side, align, side_offset
 - WIRING field: `poetry--core--popper` targets anchor
 - WIRING input: `community--react-aria-css-combobox` actions typed on input, keydown on keydown, blurred on focusout; targets input
 - WIRING button: `community--react-aria-css-combobox` actions hold on mousedown, toggle on click; targets button
@@ -11324,7 +11401,9 @@ Class: Community::ReactAriaCssCombobox::Component - BEM block `community-react_a
 - WIRING item: `community--react-aria-css-combobox` actions press on click, hover on pointermove
 - WIRING announcer: `community--react-aria-css-combobox` targets announcer
 - BEHAVIOR popper (on root) - Positions the panel against its anchor and keeps it inside the viewport.
-- RULE: items: is an array of { value:, label:, disabled: } hashes.
+- RULE: items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups options under a header.
+- RULE: allows_custom_value: true (single mode) keeps typed text that matches no option; the text is the value.
+- RULE: src: is a URL answering JSON [{ value:, label:, disabled: }] for ?q=<typed text>; the options then come from the host.
 - RULE: Always pass label: (the visible field label) so the input has an accessible name.
 - RULE: selection_mode: :multiple toggles picks and shows the selection under the field; selected: lists the selected values.
 - RULE: Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form.
@@ -11335,6 +11414,7 @@ Class: Community::ReactAriaCssDatepicker::Component - BEM block `community-react
 - `description:` (string) - Help text under the field, hidden while it is invalid.
 - `disabled:` (boolean) - default false - Disables the field and its button.
 - `error_message:` (string) - The error line; its presence marks the field invalid.
+- `granularity:` (symbol) - one of day|minute|second, default "day" - The smallest unit the field edits: :day, or :minute or :second to add time segments (Poetry's DateTimeField); the calendar still picks the day.
 - `input_id:` (string) - The native input's DOM id; derived from name: when absent.
 - `invalid:` (boolean) - default false - Marks the field invalid without an error line.
 - `label:` (string) - The visible label above the field.
@@ -11343,10 +11423,11 @@ Class: Community::ReactAriaCssDatepicker::Component - BEM block `community-react
 - `month:` () - The month the calendar opens on when no value is set.
 - `name:` (string) - required - The form field name; the date posts as ISO yyyy-mm-dd.
 - `required:` (boolean) - default false - Marks the date required.
-- `value:` () - The chosen date, a Date or ISO string; nil renders empty.
+- `value:` () - The chosen date, a Date or ISO string (a Time or ISO date-time with a time granularity); nil renders empty.
 - PART `react-aria-css-datepicker` - The root: the label, the field row, the description and the error
 - WIRING root: `community--react-aria-css-datepicker` registers; actions typed on poetry:date-field:change, picked on poetry:calendar:change
 - RULE: name: is required; the date posts as ISO yyyy-mm-dd through the date field's native input.
+- RULE: granularity: :minute (or :second) adds time segments; the value then posts as yyyy-mm-ddThh:mm(:ss).
 - RULE: error_message: shows the error line and marks the field invalid; invalid: marks it without a line.
 
 ## community_react_aria_css_daterangepicker (`react_aria_css_daterangepicker`)
@@ -11355,12 +11436,13 @@ Class: Community::ReactAriaCssDaterangepicker::Component - BEM block `community-
 - `description:` (string) - Help text under the field (hidden while an error shows).
 - `disabled:` (boolean) - default false - Disables both fields and the button.
 - `error_message:` (string) - An error under the field; marks both dates invalid.
+- `granularity:` (symbol) - one of day|minute|second, default "day" - The smallest unit each end edits: :day, or :minute or :second to add time segments (Poetry's DateTimeField); the calendar still picks the days.
 - `label:` (string) - The visible field label; it names the group of two date fields.
 - `max:` () - The latest allowed date (Date or ISO string).
 - `min:` () - The earliest allowed date (Date or ISO string).
 - `name:` (string) - required - The form base: the dates post as name[start] and name[end].
 - `open:` (boolean) - default false - Server-renders the calendar popover open.
-- `value:` () - The preselected range: Date..Date, [start, end] or { start:, end: }.
+- `value:` () - The preselected range: Date..Date, [start, end] or { start:, end: } (Times or ISO date-times with a time granularity).
 - PART `react-aria-css-daterangepicker` - The root: the glue controller between the fields and the calendar
 - PART `react-aria-css-daterangepicker-group` - The inset field: the two dates, the dash and the chevron button | states: data-invalid (error_message: is set); data-disabled (disabled: is set)
 - PART `react-aria-css-daterangepicker-fields` - The row holding the start date, the dash and the end date
@@ -11369,10 +11451,12 @@ Class: Community::ReactAriaCssDaterangepicker::Component - BEM block `community-
 - RULE: value: preselects the range - Date..Date, [start, end] or { start:, end: }.
 - RULE: Always pass label: (the visible field label); it names the group of two fields.
 - RULE: Listen for community--react-aria-css-daterangepicker:change (detail.start, detail.end).
+- RULE: granularity: :minute (or :second) adds time segments at both ends; each posts as yyyy-mm-ddThh:mm(:ss).
 
 ## community_react_aria_css_gridlist (`react_aria_css_gridlist`)
 
 Class: Community::ReactAriaCssGridlist::Component - BEM block `community-react_aria_css_gridlist`.
+- `actions:` (boolean) - default false - Every card acts: while nothing is selected, Enter or a press dispatches the action event.
 - `empty_text:` (string) - default "No results." - What an empty grid says.
 - `items:` () - default [] - The cards: { value:, title:, description:, src:, alt:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header.
 - `label:` (string) - The grid's accessible name.
@@ -11385,7 +11469,7 @@ Class: Community::ReactAriaCssGridlist::Component - BEM block `community-react_a
 - PART `react-aria-css-gridlist` - The role=grid root - selection, typeahead and roving focus ride here | states: data-layout=grid|stack (always); data-size=default|small (always); data-empty (the grid has no items)
 - PART `react-aria-css-gridlist-section` - A role=rowgroup of cards under a header
 - PART `react-aria-css-gridlist-header` - A section's sticky header: a row holding the rowheader that names the section
-- PART `react-aria-css-gridlist-item` - One card (role=row) | states: data-selected (the card is selected (controller-written with aria-selected)); data-disabled (the card cannot be focused or selected); data-value (always - the card's value)
+- PART `react-aria-css-gridlist-item` - One card (role=row) | states: data-selected (the card is selected (controller-written with aria-selected)); data-disabled (the card cannot be focused or selected); data-value (always - the card's value); data-href (the card is a link to this address)
 - PART `react-aria-css-gridlist-cell` - The card's gridcell, a column of image and text
 - PART `react-aria-css-gridlist-selection` - The checkbox holder over the image (multiple mode)
 - PART `react-aria-css-gridlist-image` - The card's image
@@ -11393,39 +11477,48 @@ Class: Community::ReactAriaCssGridlist::Component - BEM block `community-react_a
 - PART `react-aria-css-gridlist-description` - The card's description
 - PART `react-aria-css-gridlist-loader` - The load-more row holding the progress circle
 - PART `react-aria-css-gridlist-fields` - The hidden fields that submit the selection under name:
-- WIRING root: `community--react-aria-css-gridlist` registers; values selection_mode, layout, name; actions keydown on keydown, press on click | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
+- WIRING root: `community--react-aria-css-gridlist` registers; values selection_mode, layout, name, actions; actions keydown on keydown, press on click | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
 - BEHAVIOR roving_focus (on root) - Arrow, Home and End keys move focus across the group's items.
 - RULE: items: is an array of { value:, title:, description:, src:, alt:, disabled: } hashes; a { section:, items: [...] } hash groups items under a header.
 - RULE: Always pass label: so the grid has an accessible name.
 - RULE: selection_mode: :single or :multiple makes items selectable (multiple adds a checkbox per card); selected: lists the selected values.
 - RULE: Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form.
+- RULE: href: on an item makes the card a link; actions: true makes every card act: listen for community--react-aria-css-gridlist:action (detail.value).
 
 ## community_react_aria_css_listbox (`react_aria_css_listbox`)
 
 Class: Community::ReactAriaCssListbox::Component - BEM block `community-react_aria_css_listbox`.
 - `variant:` (symbol) - one of default|dropdown, default "default", required - :default is the bordered stand-alone list; :dropdown the borderless list with check marks for a popover.
+- `actions:` (boolean) - default false - Every item acts: Enter, or a press while nothing is selected, dispatches the action event.
 - `empty_text:` (string) - default "No results." - What an empty list says.
 - `items:` () - default [] - The options: { value:, label:, description:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header.
 - `label:` (string) - The listbox's accessible name.
+- `layout:` (symbol) - one of stack|grid, default "stack" - stack (one item after another) or grid (two columns, or two rows when horizontal). Default variant only.
+- `load_more:` (boolean) - default false - Ends the list with a sentinel that dispatches the load-more event as it nears view, showing the spinner until options arrive.
 - `loading:` (boolean) - default false - Shows the load-more spinner after the last item.
 - `name:` (string) - A form field name; the selection is submitted as hidden fields (name[] when multiple).
+- `orientation:` (symbol) - one of vertical|horizontal, default "vertical" - vertical or horizontal: the stack's direction, or the grid's flow. Default variant only.
 - `selected:` (list) - default "dynamic" - The selected values.
 - `selection_mode:` (symbol) - one of none|single|multiple, default "none" - none, single or multiple.
-- PART `react-aria-css-listbox` - The role=listbox root - selection, typeahead and roving focus ride here | states: data-variant=default|dropdown (always); data-empty (the list has no items)
+- PART `react-aria-css-listbox` - The role=listbox root - selection, typeahead and roving focus ride here | states: data-variant=default|dropdown (always); data-layout=stack|grid (always); data-empty (the list has no items)
 - PART `react-aria-css-listbox-section` - A role=group of items under a header
 - PART `react-aria-css-listbox-header` - A section's sticky header
-- PART `react-aria-css-listbox-item` - One role=option | states: data-selected (the item is selected (controller-written with aria-selected)); data-disabled (the item cannot be focused or selected); data-value (always - the item's value)
+- PART `react-aria-css-listbox-item` - One role=option (an a element when it has href:) | states: data-selected (the item is selected (controller-written with aria-selected)); data-disabled (the item cannot be focused or selected); data-value (always - the item's value)
 - PART `react-aria-css-listbox-label` - An item's label
 - PART `react-aria-css-listbox-description` - An item's description
 - PART `react-aria-css-listbox-check` - The dropdown variant's check mark, shown on selected items
-- PART `react-aria-css-listbox-loader` - The load-more row holding the progress circle
+- PART `react-aria-css-listbox-loader` - The load-more row holding the progress circle; hidden while load_more: waits for nothing
+- PART `react-aria-css-listbox-sentinel` - load_more: only - the mark whose nearing view asks for more options
 - PART `react-aria-css-listbox-fields` - The hidden fields that submit the selection under name:
-- WIRING root: `community--react-aria-css-listbox` registers; values selection_mode, variant, name; actions keydown on keydown, press on click, hover on pointermove | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
+- WIRING root: `community--react-aria-css-listbox` registers; values selection_mode, variant, name, layout, orientation, actions; actions keydown on keydown, press on click, hover on pointermove | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
 - BEHAVIOR roving_focus (on root) - Arrow, Home and End keys move focus across the group's items.
 - RULE: items: is an array of { value:, label:, description:, disabled: } hashes; a { section:, items: [...] } hash groups items under a header.
 - RULE: Always pass label: so the listbox has an accessible name.
 - RULE: selection_mode: :single or :multiple makes items selectable; selected: lists the selected values.
 - RULE: Listen for community--react-aria-css-listbox:change (detail.values) or pass name: to submit the selection in a form.
+- RULE: layout: :grid and orientation: :horizontal change the default variant's layout; the dropdown variant is always a vertical stack.
+- RULE: href: on an item makes it a link; actions: true makes every item act: listen for community--react-aria-css-listbox:action (detail.value, detail.href).
+- RULE: load_more: true dispatches community--react-aria-css-listbox:load-more as the end of the list nears view; insert the next options before its [data-slot="react-aria-css-listbox-sentinel"] element, and remove that element when nothing is left.
 
 ## community_react_aria_css_meter (`react_aria_css_meter`)
 
@@ -11474,19 +11567,21 @@ Class: Community::ReactAriaCssTokenfield::Component - BEM block `community-react
 - WIRING input: `community--react-aria-css-tokenfield` actions input on input, keydown on keydown, paste on paste, drop on drop, composed on compositionend, pick on click; targets input
 - WIRING hidden: `community--react-aria-css-tokenfield` targets hidden
 - RULE: value: is plain text; the tokens are the runs pattern: matches. pattern: is a regular expression source both Ruby and JavaScript read (lookbehind, classes, \uHHHH escapes).
-- RULE: name: posts the plain text through a hidden input; the controller dispatches community--react-aria-css-tokenfield:change with { value } and, single-line, :submit on Enter.
+- RULE: name: posts the plain text through a hidden input (not while disabled:); the controller dispatches community--react-aria-css-tokenfield:change with { value } and, single-line, :submit on Enter.
 - RULE: Name the field: label: shows a label, aria_label: names it without one.
 
 ## community_react_aria_tailwind_colorarea (`react_aria_tailwind_colorarea`)
 
 Class: Community::ReactAriaTailwindColorarea::Component - BEM block `community-react_aria_tailwind_colorarea`.
-- `color_space:` (symbol) - one of hsb|hsl, default "hsb" - hsb (saturation by brightness) or hsl (saturation by lightness).
+- `color_space:` (symbol) - one of hsb|hsl|rgb, default "hsb" - hsb, hsl or rgb: the space the axes' channels belong to.
 - `disabled:` (boolean) - default false - Greys the area out and ignores the pointer and keys.
-- `value:` (string) - required - The colour: #rgb, #rrggbb, rgb(), hsl() or hsb().
-- `x_name:` (string) - The form name the saturation is submitted under (0 to 100).
-- `y_name:` (string) - The form name the brightness or lightness is submitted under (0 to 100).
+- `value:` (string) - required - The colour: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl() or hsb(), alpha optional.
+- `x_channel:` (symbol) - The channel across: hue, saturation, brightness or lightness, or red, green or blue in rgb.
+- `x_name:` (string) - The form name the x channel is submitted under.
+- `y_channel:` (symbol) - The channel up, from the same space as x_channel:.
+- `y_name:` (string) - The form name the y channel is submitted under.
 - PART `react-aria-tailwind-colorarea` - The square the colour is painted on
-- WIRING root: `community--react-aria-css-colorarea` registers; values space, hue, x, y; actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel
+- WIRING root: `community--react-aria-css-colorarea` registers; values space, hue, x, y, x_channel, y_channel, z, alpha; actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel
 - WIRING thumb: `community--react-aria-css-colorarea` targets thumb
 - WIRING x_input: `community--react-aria-css-colorarea` actions key on keydown, input on input; targets xInput
 - WIRING y_input: `community--react-aria-css-colorarea` actions key on keydown, input on input; targets yInput
@@ -11496,6 +11591,8 @@ Class: Community::ReactAriaTailwindColorarea::Component - BEM block `community-r
 ## community_react_aria_tailwind_colorfield (`react_aria_tailwind_colorfield`)
 
 Class: Community::ReactAriaTailwindColorfield::Component - BEM block `community-react_aria_tailwind_colorfield`.
+- `channel:` (symbol) - Edits one channel as a number: hue, saturation, lightness, brightness, red, green, blue or alpha.
+- `color_space:` (symbol) - The channel's colour space: hsl, hsb or rgb; the channel's own when absent (hsl for hue and saturation).
 - `description:` (string) - Help text under the input.
 - `disabled:` (boolean) - default false - Disables the input.
 - `error:` (string) - The error line; marks the field invalid.
@@ -11506,7 +11603,7 @@ Class: Community::ReactAriaTailwindColorfield::Component - BEM block `community-
 - `required:` (boolean) - default false - Marks the input aria-required.
 - `value:` (string) - The colour, #rgb or #rrggbb; empty renders an empty field.
 - PART `react-aria-tailwind-colorfield` - The field: label, input, description and error
-- WIRING root: `community--react-aria-css-colorfield` registers; values value
+- WIRING root: `community--react-aria-css-colorfield` registers; values value, channel, color_space, name
 - WIRING input: `community--react-aria-css-colorfield` actions key on keydown, type on input, commit on blur; targets input
 - RULE: value: is a hex colour (#rgb or #rrggbb, the # optional); it renders as #RRGGBB.
 - RULE: It runs the community--react-aria-css-colorfield controller: listen for community--react-aria-css-colorfield:change; detail.value is the committed #RRGGBB, or an empty string when cleared.
@@ -11535,7 +11632,7 @@ Class: Community::ReactAriaTailwindColorslider::Component - BEM block `community
 - `orientation:` (symbol) - one of horizontal|vertical, default "horizontal" - horizontal (label and value over the track) or vertical (a 200px track alone).
 - `value:` (string) - required - The colour: #rgb(a), #rrggbb(aa), rgb(), hsl() or hsb(), alpha allowed.
 - PART `react-aria-tailwind-colorslider` - The slider root: label, value and track
-- WIRING root: `community--react-aria-css-colorslider` registers; values channel, space, color
+- WIRING root: `community--react-aria-css-colorslider` registers; values channel, space, color, separator, percent
 - WIRING track: `community--react-aria-css-colorslider` actions press on pointerdown, drag on pointermove, release on pointerup/pointercancel; targets track
 - WIRING thumb: `community--react-aria-css-colorslider` targets thumb
 - WIRING output: `community--react-aria-css-colorslider` targets output
@@ -11594,19 +11691,22 @@ Class: Community::ReactAriaTailwindColorwheel::Component - BEM block `community-
 ## community_react_aria_tailwind_combobox (`react_aria_tailwind_combobox`)
 
 Class: Community::ReactAriaTailwindCombobox::Component - BEM block `community-react_aria_tailwind_combobox`.
+- `allows_custom_value:` (boolean) - default false - Single only: typed text that matches no option is kept as the value (selected: may hold it).
 - `description:` (string) - Help text under the field.
 - `disabled:` (boolean) - default false - Disables the input and the button.
 - `error_message:` (string) - An error under the field; marks the field invalid.
-- `items:` () - default [] - The options: { value:, label:, disabled: } hashes.
+- `items:` () - default [] - The options: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header.
 - `label:` (string) - The visible field label, the input's accessible name.
 - `name:` (string) - A form field name; the selection is submitted as hidden fields (name[] when multiple).
 - `open:` (boolean) - default false - Server-renders the list open.
 - `placeholder:` (string) - The input's placeholder.
+- `query_param:` (string) - default "q" - The parameter src: receives the typed text in.
 - `selected:` (list) - default "dynamic" - The selected values.
 - `selection_mode:` (symbol) - one of single|multiple, default "single" - single or multiple.
+- `src:` (string) - A URL answering JSON options for the typed text; the list then comes from the host, not items:.
 - `value_placeholder:` (string) - default "No items selected" - Multiple only: what the selection line says while nothing is selected.
 - PART `react-aria-tailwind-combobox` - The scope wrapper: carries the Tailwind look over the composed css combo box | states: data-disabled (the field is disabled)
-- RULE: Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:.
+- RULE: Takes react_aria_css_combobox's options: items: ({ value:, label:, disabled: }, or { section:, items: [...] } for a group under a header), selection_mode: (:single, :multiple), selected:, label:, placeholder:, description:, error_message:, name:, open:, disabled:, value_placeholder:, allows_custom_value:, src:, query_param:.
 - RULE: Always pass label: (the visible field label) so the input has an accessible name.
 - RULE: Listen for community--react-aria-css-combobox:change (detail.values) or pass name: to submit the selection in a form.
 
@@ -11654,8 +11754,9 @@ Class: Community::ReactAriaTailwindDaterangepicker::Component - BEM block `commu
 ## community_react_aria_tailwind_gridlist (`react_aria_tailwind_gridlist`)
 
 Class: Community::ReactAriaTailwindGridlist::Component - BEM block `community-react_aria_tailwind_gridlist`.
+- `actions:` (boolean) - default false - Rows have an action: a click or Enter on a row dispatches community--react-aria-tailwind-gridlist:action while nothing is selected.
 - `empty_text:` (string) - default "No results." - What an empty grid says.
-- `items:` () - default [] - The rows: { value:, label:, disabled: } hashes, or { section:, items: [...] } hashes for a group under a header.
+- `items:` () - default [] - The rows: { value:, label:, disabled:, content: } hashes (content: is HTML shown in place of the label), or { section:, items: [...] } hashes for a group under a header.
 - `label:` (string) - The grid's accessible name.
 - `name:` (string) - A form field name; the selection is submitted as hidden fields (name[] when multiple).
 - `orientation:` (string) - one of vertical|horizontal, default "vertical" - vertical (a 200px column) or horizontal (a scrolling row).
@@ -11667,9 +11768,11 @@ Class: Community::ReactAriaTailwindGridlist::Component - BEM block `community-re
 - PART `react-aria-tailwind-gridlist-item` - One row (role=row); it wears data-slot react-aria-css-gridlist-item, the merged controller's item seam | states: data-selected (the row is selected (controller-written with aria-selected)); data-disabled (the row cannot be focused or selected); data-value (always - the row's value)
 - PART `react-aria-tailwind-gridlist-selection` - The checkbox holder before the text
 - PART `react-aria-tailwind-gridlist-fields` - The hidden fields under name: (data-slot react-aria-css-gridlist-fields, the merged controller's seam)
-- WIRING root: `community--react-aria-css-gridlist` registers; values selection_mode, layout, name; actions keydown on keydown, press on click | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
+- WIRING root: `community--react-aria-tailwind-gridlist` registers; values actions, selection_mode, orientation; actions press on click, keydown on keydown | `community--react-aria-css-gridlist` registers; values selection_mode, layout, name; actions keydown on keydown, press on click | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
 - BEHAVIOR roving_focus (on root) - Arrow, Home and End keys move focus across the group's items.
 - RULE: items: is an array of { value:, label:, disabled: } hashes; a { section:, items: [...] } hash groups rows under a header.
+- RULE: A row's content: (HTML, from capture or render) is shown in place of its label; label: still names the row and drives typeahead.
+- RULE: actions: true makes a click or Enter on a row dispatch community--react-aria-tailwind-gridlist:action (detail.value) while nothing is selected; once a row is selected a click toggles and Enter does nothing, and Space and the checkbox always toggle.
 - RULE: Always pass label: so the grid has an accessible name.
 - RULE: selection_mode: :single or :multiple makes rows selectable, each with a checkbox; selected: lists the selected values.
 - RULE: Listen for community--react-aria-css-gridlist:change (detail.values) or pass name: to submit the selection in a form.
@@ -11991,6 +12094,7 @@ Class: Community::ToolUiCitation::Component - BEM block `community-tool_ui_citat
 
 Class: Community::ToolUiCodeBlock::Component - BEM block `community-tool_ui_code_block`.
 - `code:` (string) - required - The source text.
+- `expanded:` (boolean) - default false - Opens a block past max_collapsed_lines whole; its toggle reads Collapse and still collapses it.
 - `filename:` (string) - The file name shown beside the language.
 - `highlight_lines:` () - 1-based line numbers to tint.
 - `language:` (string) - default "text" - The lexer name; its display name heads the block.
@@ -12004,6 +12108,7 @@ Class: Community::ToolUiCodeBlock::Component - BEM block `community-tool_ui_code
 - WIRING toggle: `community--tool-ui-code-block` actions toggle on click; targets toggle
 - RULE: code: is the snippet; language: a lexer name (typescript, python, ruby, ...); filename: shows beside it.
 - RULE: max_collapsed_lines: opens a longer snippet collapsed with a Show all toggle; highlight_lines: are 1-based.
+- RULE: expanded: true opens such a snippet whole, its toggle reading Collapse.
 
 ## community_tool_ui_code_diff (`tool_ui_code_diff`)
 
@@ -12022,9 +12127,12 @@ Class: Community::ToolUiCodeDiff::Component - BEM block `community-tool_ui_code_
 - PART `tool-ui-code-diff-content` - The scrolling diff; clipped to 200px while collapsed | states: data-collapsed (on the root while a long diff is clipped)
 - PART `tool-ui-code-diff-line` - One row of the diff (change: a split row with a side added or removed) | states: data-type=context|add|del|change|gap (always)
 - PART `tool-ui-code-diff-word` - A stretch of a changed line that differs from the line it pairs with
+- PART `tool-ui-code-diff-gap-count` - A fold's "N unmodified lines"
+- PART `tool-ui-code-diff-expand` - A button that unfolds a fold of two files: its first hundred lines (start), its last (end) or all of it | states: data-expand=start|end|all (always)
 - PART `tool-ui-code-diff-toggle` - Show full diff / Collapse
-- WIRING root: `poetry--core--clipboard-text` registers; values text, message | `community--tool-ui-code-diff` (if collapsible?) registers; values expanded
+- WIRING root: `poetry--core--clipboard-text` registers; values text, message | `community--tool-ui-code-diff` (if interactive?) registers; values expanded
 - WIRING copy_button: `poetry--core--clipboard-text` actions copy on click
+- WIRING expand: `community--tool-ui-code-diff` actions expand on click
 - WIRING toggle: `community--tool-ui-code-diff` actions toggle on click; targets toggle
 - RULE: Pass either patch: (a unified diff) or old_code:/new_code:, never both.
 - RULE: max_collapsed_lines: clips a longer diff under a Show full diff toggle; expanded: true opens it.
@@ -12055,9 +12163,10 @@ Class: Community::ToolUiDataTable::Component - BEM block `community-tool_ui_data
 ## community_tool_ui_geo_map (`tool_ui_geo_map`)
 
 Class: Community::ToolUiGeoMap::Component - BEM block `community-tool_ui_geo_map`.
+- `clustering:` () - { enabled: true, radius:, max_zoom:, min_points: }: gathers markers that sit close together into a numbered cluster, as the original's (radius 60, max_zoom 16, min_points 2); off by default.
 - `description:` (string) - A line below the title.
 - `markers:` () - required - The places to pin: hashes with lat, lng and optionally id, label, description, tooltip and icon.
-- `routes:` () - default [] - Lines to draw: hashes with points (lat and lng) and optionally label, color, weight, opacity and dash_array.
+- `routes:` () - default [] - Lines to draw: hashes with points (lat and lng) and optionally id, label, description, tooltip (none, hover, always), color, weight, opacity and dash_array.
 - `show_zoom_control:` (boolean) - default true - Shows the zoom in and out buttons at the top right.
 - `styles:` () - default {} - { light:, dark: }: MapLibre style URLs or hashes; OpenFreeMap positron and dark by default.
 - `theme:` (symbol) - one of |light|dark - Forces the light or dark map; by default it follows the page's dark class.
@@ -12066,17 +12175,22 @@ Class: Community::ToolUiGeoMap::Component - BEM block `community-tool_ui_geo_map
 - PART `tool-ui-geo-map` - The root
 - PART `tool-ui-geo-map-marker` - One marker, its tooltip and its popup
 - PART `tool-ui-geo-map-tooltip` - A marker's label on hover, focus or always
-- PART `tool-ui-geo-map-popup` - A marker's label and description, opened on click
+- PART `tool-ui-geo-map-popup` - A marker's or a route's label and description, opened on click
+- PART `tool-ui-geo-map-route` - A route's tooltip, at the middle of its line, and its popup, at the click | states: data-hover (while the pointer is over the route's line); data-open (while its popup is open)
+- PART `tool-ui-geo-map-cluster` - A numbered cluster of markers; a click zooms in until it parts
 - PART `tool-ui-geo-map-header` - The title card
 - PART `tool-ui-geo-map-zoom` - The zoom buttons
-- WIRING root: `community--tool-ui-geo-map` registers; values bounds, padding, max_zoom, routes; actions keydown on keydown, morphed on turbo:morph-element
+- WIRING root: `community--tool-ui-geo-map` registers; values bounds, padding, max_zoom, routes, clustering; actions keydown on keydown, morphed on turbo:morph-element
 - WIRING marker: `community--tool-ui-geo-map` targets marker
 - WIRING pin: `community--tool-ui-geo-map` actions press on pointerdown, toggle on click
+- WIRING route: `community--tool-ui-geo-map` targets route
+- WIRING cluster: `community--tool-ui-geo-map` targets cluster
 - WIRING close: `community--tool-ui-geo-map` actions close on click
 - WIRING zoom_in: `community--tool-ui-geo-map` actions zoomIn on click; targets zoomIn
 - WIRING zoom_out: `community--tool-ui-geo-map` actions zoomOut on click; targets zoomOut
 - RULE: markers: is a list of hashes with lat and lng, and optionally id, label, description, tooltip (none, hover, always) and icon ({type: dot, color, border_color, radius}, {type: emoji, value, size, bg_color}, {type: image, url, width, height}).
-- RULE: routes: is a list of hashes with points (lat and lng, two or more), and optionally label, color, weight, opacity and dash_array.
+- RULE: routes: is a list of hashes with points (lat and lng, two or more), and optionally id, label, description, tooltip (none, hover, always), color, weight, opacity and dash_array.
+- RULE: clustering: {enabled: true, radius, max_zoom, min_points} gathers nearby markers into numbered clusters; off by default.
 - RULE: viewport: is {mode: fit, padding, max_zoom, target: markers|routes|all} (the default) or {mode: center, center: {lat, lng}, zoom}.
 - RULE: Keys may be camelCase as tool-ui sends them or snake_case. styles: { light:, dark: } takes MapLibre style URLs.
 
@@ -12247,9 +12361,12 @@ Class: Community::ToolUiMessageDraft::Component - BEM block `community-tool_ui_m
 ## community_tool_ui_option_list (`tool_ui_option_list`)
 
 Class: Community::ToolUiOptionList::Component - BEM block `community-tool_ui_option_list`.
+- `actions:` () - The buttons in place of Clear and Confirm: { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: } hashes. id cancel clears and id confirm confirms; a confirm_label: asks for a second press.
+- `align:` (symbol) - one of left|center|right, default "right" - Where the buttons sit from the sm container width up: left, center or right.
 - `choice:` () - The confirmed id (or ids): renders the receipt instead of the list.
 - `clear_label:` (string) - default "Clear" - The clear button's text.
 - `confirm_label:` (string) - default "Confirm" - The confirm button's text; a multi list adds the count.
+- `confirm_timeout:` (integer) - default 3000 - How long, in milliseconds, a button with confirm_label: waits for its second press.
 - `default_value:` () - The id (or ids) selected on first render.
 - `items:` () - default [] - The options as a list of { id:, label:, description:, icon:, disabled: } hashes.
 - `max_selections:` (integer) - The most options a multi list accepts; the rest lock once reached.
@@ -12259,18 +12376,17 @@ Class: Community::ToolUiOptionList::Component - BEM block `community-tool_ui_opt
 - PART `tool-ui-option-list-list` - The interactive list: the options and the Clear and Confirm buttons
 - PART `tool-ui-option-list-option` - One option row (role=option), aria-selected when chosen
 - PART `tool-ui-option-list-receipt` - The confirmed selection shown once Confirm is pressed
-- WIRING root: `community--tool-ui-option-list` registers; values mode, max, min, label
+- WIRING root: `community--tool-ui-option-list` registers; values mode, max, min, label, confirm_timeout; actions escape on keydown@window
 - WIRING list: `community--tool-ui-option-list` targets list
 - WIRING listbox: `community--tool-ui-option-list` actions key on keydown
 - WIRING option: `community--tool-ui-option-list` actions toggle on click, focused on focus; targets option
-- WIRING clear: `community--tool-ui-option-list` actions clear on click; targets clear
-- WIRING confirm: `community--tool-ui-option-list` actions confirm on click; targets confirm
-- WIRING confirm_label: `community--tool-ui-option-list` targets confirmLabel
+- WIRING button: `community--tool-ui-option-list` actions run on click; targets button
 - WIRING receipt: `community--tool-ui-option-list` targets receipt
 - WIRING row: `community--tool-ui-option-list` targets row
 - RULE: items: is a list of { id:, label:, description:, icon:, disabled: } hashes; icon: is a lucide name.
 - RULE: Clear and Confirm only dispatch community--tool-ui-option-list:cancel and :confirm with { value }; the host page posts the choice.
 - RULE: Render with choice: (an id, or a list of ids) to show the confirmed receipt from the server.
+- RULE: actions: replaces Clear and Confirm with { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: } hashes; id cancel clears and id confirm confirms, any other id only dispatches :action with { id, value }.
 
 ## community_tool_ui_order_summary (`tool_ui_order_summary`)
 
@@ -12288,8 +12404,9 @@ Class: Community::ToolUiOrderSummary::Component - BEM block `community-tool_ui_o
 ## community_tool_ui_parameter_slider (`tool_ui_parameter_slider`)
 
 Class: Community::ToolUiParameterSlider::Component - BEM block `community-tool_ui_parameter_slider`.
-- `actions:` () - The buttons, a list of { id:, label:, variant: }; defaults to Reset (ghost) and Apply. An id of reset restores the values.
+- `actions:` () - The buttons, a list of { id:, label:, variant:, confirm_label:, shortcut:, icon:, disabled:, loading: }; defaults to Reset (ghost) and Apply. An id of reset restores the values.
 - `align:` (symbol) - one of left|center|right, default "right" - Where the buttons sit from the sm container width up: left, center or right.
+- `confirm_timeout:` (integer) - default 3000 - How long, in milliseconds, a button with confirm_label: waits for its second press.
 - `fill_class:` (string) - Classes for every fill (default bg-primary/30, dark:bg-primary/40).
 - `handle_class:` (string) - Classes for every handle's bars (default bg-primary).
 - `id:` (string) - A stable id for the payload (data-tool-ui-id).
@@ -12298,11 +12415,12 @@ Class: Community::ToolUiParameterSlider::Component - BEM block `community-tool_u
 - PART `tool-ui-parameter-slider` - The root: the card of sliders and the buttons under it
 - PART `tool-ui-parameter-slider-row` - One slider: track, fill, ticks, handle, label and value over a Poetry Slider | states: data-edge (the value sits within 3% of an end: the rest handle hides and the edge glint shows); data-split (the controller found the handle crossing the label or value: the bars part around it) | vars: --tool-ui-parameter-slider-pos (the handle's centre along the track); --tool-ui-parameter-slider-cut-top (how far the upper bar shortens while split); --tool-ui-parameter-slider-cut-bottom (how far the lower bar shortens while split)
 - PART `tool-ui-parameter-slider-actions` - The row of buttons under the card
-- WIRING root: `community--tool-ui-parameter-slider` registers; actions release on pointerup@window, repaint on turbo:morph-element@window
+- WIRING root: `community--tool-ui-parameter-slider` registers; values confirm_timeout; actions release on pointerup@window, repaint on turbo:morph-element@window, escape on keydown@window
 - WIRING row: `community--tool-ui-parameter-slider` actions update on poetry:slider:change, press on pointerdown; targets row
-- WIRING button: `community--tool-ui-parameter-slider` actions run on click
+- WIRING button: `community--tool-ui-parameter-slider` actions run on click; targets button
 - RULE: sliders: is a list of { id:, label:, min:, max:, value:, step:, unit:, precision:, disabled: } hashes; ids are unique and min < value range < max.
 - RULE: Buttons only dispatch community--tool-ui-parameter-slider:action with { id, values }; an action with id reset also restores the payload's values. The host page applies them.
+- RULE: An action may take confirm_label: (a second press confirms), shortcut:, icon: (a lucide name), disabled: and loading:.
 - RULE: Each slider submits its value under its id inside a form.
 
 ## community_tool_ui_plan (`tool_ui_plan`)
@@ -12324,7 +12442,7 @@ Class: Community::ToolUiPlan::Component - BEM block `community-tool_ui_plan`.
 ## community_tool_ui_preferences_panel (`tool_ui_preferences_panel`)
 
 Class: Community::ToolUiPreferencesPanel::Component - BEM block `community-tool_ui_preferences_panel`.
-- `actions:` () - A list of { id:, label:, variant:, disabled: } hashes; default Cancel and Save Changes.
+- `actions:` () - A list of { id:, label:, variant:, disabled:, loading: } hashes; default Cancel and Save Changes.
 - `align:` (symbol) - one of left|center|right, default "right" - left, center or right: where the actions sit.
 - `choice:` () - A hash of item id to the saved value: renders the read-only receipt.
 - `error:` () - With choice:, a hash of item id to an error message.
@@ -12338,7 +12456,7 @@ Class: Community::ToolUiPreferencesPanel::Component - BEM block `community-tool_
 - WIRING save: `community--tool-ui-preferences-panel` actions run on click; targets save
 - RULE: sections: is a list of { heading:, items: [...] }; an item is { id:, type: switch|toggle|select, label:, description: }.
 - RULE: A switch takes default_checked:; a toggle takes options: [{ value:, label: }] and default_value:; a select takes select_options: [{ value:, label: }] and default_selected:.
-- RULE: Actions only dispatch community--tool-ui-preferences-panel:action with { id, value }; the host page saves.
+- RULE: Actions only dispatch community--tool-ui-preferences-panel:action with { id, value }; the host page saves, and passes its promise to event.detail.waitUntil to show the button's spinner until the save settles.
 
 ## community_tool_ui_progress_tracker (`tool_ui_progress_tracker`)
 
@@ -12388,6 +12506,7 @@ Class: Community::ToolUiQuestionFlow::Component - BEM block `community-tool_ui_q
 Class: Community::ToolUiStatsDisplay::Component - BEM block `community-tool_ui_stats_display`.
 - `description:` (string) - Muted line under the heading.
 - `id:` (string) - required - A stable id for the card.
+- `locale:` (string) - The locale numbers and currencies are formatted for ("de", "en-GB"); the request's when blank, or when the host has no such locale.
 - `stats:` () - default [] - Stats as { key:, label:, value: } hashes with optional format:, diff:, sparkline:.
 - `title:` (string) - Heading above the stats.
 - PART `tool-ui-stats-display` - The article holding the card
@@ -12467,6 +12586,7 @@ Class: Community::ToolUiWeatherWidget::Component - BEM block `community-tool_ui_
 - PART `tool-ui-weather-widget-forecast` - The glass forecast strip
 - WIRING root: `community--tool-ui-weather-widget` registers; actions track on pointermove, clear on pointerleave
 - WIRING strip: `community--tool-ui-weather-widget` targets strip
+- WIRING glass: `community--tool-ui-weather-widget` targets glass
 - RULE: condition: and each forecast day's condition: is one of clear, partly-cloudy, cloudy, overcast, fog, drizzle, rain, heavy-rain, thunderstorm, snow, sleet, hail, windy.
 - RULE: forecast: is up to five { label:, condition:, temp_max:, temp_min: } hashes; the first is today.
 - RULE: The time of day comes from time_bucket: (0 to 11, two hours each from midnight), else local_time_of_day: (0 to 1), else updated_at:'s UTC hour, else noon.

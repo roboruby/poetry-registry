@@ -74,16 +74,18 @@ Class: Poetry::Ui::Card::Component - BEM block `poetry-ui-card`.
 - `content_class:` (string) - Extra classes merged into the body cell (caller classes win). A chat-in-a-card layout passes min-h-0 flex-1 p-0 so the transcript can flex and scroll.
 - `header_class:` (string) - Extra classes merged into the header row - border-b rules the title off from the body.
 - `title_tag:` (symbol) - one of h1|h2|h3|h4|h5|h6, default "h3" - The heading element for the title - pick it to fit the page outline.
-Slots: title (The heading line, rendered as a real heading element (title_tag:).), description (Muted one-liner under the title.), action (The header's trailing corner control (a button, menu, or link).), footer (The bottom row (actions/meta). class: merges into the footer div (a border-t divider is the canonical use); every other option (id:, data:, ...) rides onto the footer div verbatim.; with_footer yields NOTHING to the block - no |param|, write content directly).
+Slots: media (A visual above the title, inside the header (an avatar, an icon, a logo, a row of them): the header's first row, across its full width. With an action, the action moves down to sit beside the title.), title (The heading line, rendered as a real heading element (title_tag:).), description (Muted one-liner under the title.), action (The header's trailing corner control (a button, menu, or link).), footer (The bottom row (actions/meta). class: merges into the footer div (a border-t divider is the canonical use); every other option (id:, data:, ...) rides onto the footer div verbatim.; with_footer yields NOTHING to the block - no |param|, write content directly).
 - PART `card` - Root container - the vertical flex stack
-- PART `card-header` - The title row grid - gains a trailing auto column when card-action is present
+- PART `card-header` - The title row grid - gains a trailing auto column when card-action is present; card-media, when given, is its first row
+- PART `card-media` - The visual above the title (with_media) - the header's first row, spanning its columns
 - PART `card-title` - The heading (title_tag, h3 by default)
 - PART `card-description` - Muted one-liner under the title
 - PART `card-action` - The header's trailing corner control
 - PART `card-content` - The body - renders when the content block gives content (a header-and-footer card has no empty body cell)
 - PART `card-footer` - The bottom row (actions/meta)
 In blocks: `app-shell`, `dashboard`, `pricing`, `section-card`, `stepper` - for a screen, start from the block (MCP compose/describe_block, or `bin/rails g poetry:block`), not from scratch.
-- RULE: Compose with the slots (title/description/action/footer) - never rebuild the header grid by hand.
+- RULE: Compose with the slots (media/title/description/action/footer) - never rebuild the header grid by hand.
+- RULE: A visual that heads the card above its title (an avatar, a logo, a row of initials) goes in with_media, inside the header - not in the body under the title.
 - RULE: The card body is the content block; use CardAction for the header-corner control.
 - RULE: The title renders as a real heading (h3 default) - set title_tag: to fit the page outline.
 
@@ -388,12 +390,14 @@ Class: Poetry::Ui::TagGroup::Component - BEM block `poetry-ui-tag_group`.
 - `described_by:` (string) - Space-separated hint/error ids for the GRID (the labelled element) - a raw aria-describedby in html_attributes would land on the outer wrapper div, unassociated for AT.
 - `label:` (string) - required - The grid's accessible name, rendered as a caption span. Required.
 - `name:` (string) - Makes the group a form value: one hidden <name>[] input submits per tag.
-Slots: tags (Declares one chip. value: is its identity (and form value); label: is the accessible name and the visible text when no block is given; removable: false drops the remove button.; many; with_tag yields NOTHING to the block - no |param|, write content directly).
+Slots: empty (What the group shows while it holds no tag ("No topics yet"). Rendered whenever given and hidden while any tag remains, so it shows when the last tag is removed. Without it an empty group shows nothing.), tags (Declares one chip. value: is its identity (and form value); label: is the accessible name and the visible text when no block is given; removable: false drops the remove button; href: makes it a link tag (its text is the link, Enter on the tag follows it).; many; with_tag yields NOTHING to the block - no |param|, write content directly).
 - PART `tag-group` - The labelled wrapper - caption span + grid stack here
 - PART `tag-group-label` - The caption span (label:), wired via aria-labelledby (a grid is not a labelable form control - never a <label>)
 - PART `tag-group-grid` - The tag collection (role=grid; role=group + the tab stop when empty) - roving focus, removal keys, and the focus-scoped live region ride here | states: data-empty (no tags remain (controller-kept after removals))
 - PART `tag-group-tag` - One chip (role=row > gridcell): content, the remove button, and - in form mode - the hidden name[] input | states: data-disabled (the tag is disabled (skipped by arrows and removal; aria-disabled is its twin for assistive technology)); data-value (always - the tag's value (the remove event's detail and the hidden input's value))
 - PART `tag-group-remove` - The per-tag remove button - tabbable (Tab steps from the row into it), removes exactly its own tag
+- PART `tag-group-link` - A link tag's text (href:) - an <a> off the tab order: the tag is the stop and Enter on it follows the link; a disabled tag renders its text bare
+- PART `tag-group-empty` - with_empty's content, inside the grid after the tags - hidden while the grid holds a tag (read from the rows with :has, so a removal or a streamed tag moves it)
 - WIRING grid: `poetry--core--tag-group` registers; actions keydown on keydown | `poetry--core--roving-focus` registers; values orientation, loop; actions keydown on keydown
 - WIRING remove: `poetry--core--tag-group` actions remove on click
 - BEHAVIOR roving_focus (on grid) - Arrow, Home and End keys move focus across the group's items.
@@ -402,6 +406,8 @@ Slots: tags (Declares one chip. value: is its identity (and form value); label: 
 - RULE: name: turns the group into a form value - one hidden <name>[] input per tag submits; removing a tag removes its input.
 - RULE: Removal is cancelable: listen for poetry:tag-group:remove and preventDefault to own the removal server-side (Turbo re-render).
 - RULE: Choosing from options is Combobox multiple; toggling fixed choices is ToggleGroup - a TagGroup holds items that exist until removed.
+- RULE: A tag that leads somewhere takes href: - its text renders as a link and Enter on the focused tag follows it; never wrap a tag's block in your own <a>.
+- RULE: with_empty is what the group shows with no tag (rendered always, shown only while no tag remains, so a removal that empties the group shows it).
 
 ## timeline (`poetry_timeline`)
 
@@ -429,17 +435,17 @@ Slots: items (Declares one event: title:, optional time: (renders a <time>), opt
 A horizontal group of controls that acts as one keyboard tab stop - Tab passes over the group, Arrow keys move between its controls.
 
 Class: Poetry::Ui::Toolbar::Component - BEM block `poetry-ui-toolbar`.
-Slot REQUIRED: with_button (at least one control (with_button / with_input)) - a call without it raises.
+Slot REQUIRED: with_button (at least one control (with_button / with_input / with_toggle_group)) - a call without it raises.
 - `orientation:` (symbol) - one of horizontal|vertical, default "horizontal" - The strip's axis; :vertical stacks the controls and flips the arrow keys.
 - `label:` (string) - required - The toolbar's accessible name. Required.
 - `loop:` (boolean) - default true - Whether arrow navigation wraps at the ends.
-Slots: items (The control slots: with_button (a real Button - tag: :a makes it a link), with_input (search/filter), with_separator (role=separator, its orientation flips automatically).; many; types button|input|separator - one with_<type> setter each, options as keywords).
+Slots: items (The control slots: with_button (a real Button - tag: :a makes it a link), with_input (search/filter), with_toggle_group (a ToggleGroup whose items join the strip's Tab stop and arrows, in the strip's orientation), with_separator (role=separator, its orientation flips automatically).; many; types button|input|toggle_group|separator - one with_<type> setter each, options as keywords).
 - PART `toolbar` - The role=toolbar root - one Tab stop; arrow keys rove across the slotted controls (roving-focus, with the caret guard protecting inputs) | states: data-orientation=horizontal|vertical (always - which arrows rove)
 - WIRING `poetry--core--roving-focus`: values loop, manageTabindex, orientation; actions keydown; events poetry--core--roving-focus:entry
 - RULE: A Toolbar is ONE Tab stop: arrows move between its controls - use it for grouped actions over a surface (table bulk actions, editor strips), never as page navigation.
-- RULE: Compose through the typed slots: with_button (a real poetry Button - tag: :a makes it a link), with_input (search/filter - the caret keeps its arrow keys), with_separator (announced as a separator between groups; orientation flips automatically).
+- RULE: Compose through the typed slots: with_button (a real poetry Button - tag: :a makes it a link), with_input (search/filter - the caret keeps its arrow keys), with_toggle_group (a ToggleGroup), with_separator (announced as a separator between groups; orientation flips automatically). Only the slots render: markup in the block raises in development.
 - RULE: label: is the toolbar's accessible name and is required - screen readers announce it on entry.
-- RULE: A ToggleGroup composed inside keeps its own arrow navigation (its items rove locally); place it between separators so the seam reads as a group.
+- RULE: A toggle group goes in with with_toggle_group: its items join the toolbar's one Tab stop and arrow order (arrows move, Space/Enter press) and it takes the toolbar's orientation. Give it label: and place it between separators so the seam reads as a group.
 
 ## tree (`poetry_tree`)
 
@@ -448,16 +454,17 @@ A hierarchical list of expandable, selectable nodes.
 Class: Poetry::Ui::Tree::Component - BEM block `poetry-ui-tree`.
 - `label:` (string) - required - The tree's accessible name. Required.
 - PART `tree` - The treegrid container (role=treegrid, the accessible name) - roving focus, expansion keys, and typeahead ride here; rows are FLAT siblings
-- PART `tree-item` - One row (role=row > gridcell) - hierarchy in aria-level/posinset/setsize, indentation via --poetry-tree-level; rows under a collapsed ancestor render hidden | states: data-expanded (the row's subtree is open (parents only; aria-expanded is the canonical twin)); data-disabled (the item is disabled (skipped by arrows and typeahead)); data-value (always - the toggle event's identity); data-level (always - the 1-based depth (aria-level's twin; --poetry-tree-level drives the indent)) | vars: --poetry-tree-level (the 1-based depth - indentation is calc((level - 1) * step) in the dictionary)
+- PART `tree-item` - One row (role=row > gridcell) - hierarchy in aria-level/posinset/setsize, indentation via --poetry-tree-level; rows under a collapsed ancestor render hidden | states: data-expanded (the row's subtree is open (parents only; aria-expanded is the canonical twin)); data-disabled (the item is disabled (skipped by arrows and typeahead)); data-current (the item is the page being shown (current: true; its label carries aria-current="page")); data-current-ancestor (a row above the current one, so it holds the current page; without data-expanded it hides it); data-value (always - the toggle event's identity); data-level (always - the 1-based depth (aria-level's twin; --poetry-tree-level drives the indent)) | vars: --poetry-tree-level (the 1-based depth - indentation is calc((level - 1) * step) in the dictionary)
 - PART `tree-item-toggle` - The chevron (parents only): tabindex -1, never steals focus, named by its aria-label (flips Expand/Collapse) and the row's label - "Collapse Documents" | states: data-expand-label (always - the localized Expand string the controller swaps in on collapse); data-collapse-label (always - the localized Collapse string the controller swaps in on expand)
-- PART `tree-item-label` - The row's text - a link when href: is given; it names the row (aria-labelledby) and, after its word, the row's toggle
+- PART `tree-item-label` - The row's text - a link when href: is given; it names the row (aria-labelledby) and, after its word, the row's toggle; the current row's carries aria-current="page"
 - WIRING root: `poetry--core--tree` registers; actions keydown on keydown, press on click
 - WIRING toggle: `poetry--core--tree` actions pressStart on pointerdown, toggle on click
 - RULE: Hierarchical expandable lists are a Tree - never hand-rolled nested <ul>s with click handlers; the treegrid semantics, expansion keys, and focus rules ride the controller.
 - RULE: label: is REQUIRED (the treegrid's accessible name).
-- RULE: Items: tree.with_item(text:, value:, expanded:, disabled:, href:) with nesting via the block - the component flattens and computes aria-level/posinset/setsize.
+- RULE: Items: tree.with_item(text:, value:, expanded:, disabled:, href:, current:) with nesting via the block - the component flattens and computes aria-level/posinset/setsize.
 - RULE: Expansion is client state; persist it by listening for poetry:tree:toggle and re-rendering with expanded: from your store.
 - RULE: Navigation destinations take href: (the label renders as a link); a Tree is not a menu - actions belong to DropdownMenu, picking to Select/Combobox.
+- RULE: Mark the page being shown with current: true on its item, never with a class: its label gets aria-current="page", its row data-current, every row above it data-current-ancestor (style a collapsed one with [data-current-ancestor]:not([data-expanded])), and it takes Tab.
 
 ## typeset (`poetry_typeset`)
 
