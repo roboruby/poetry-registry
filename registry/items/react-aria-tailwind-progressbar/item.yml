@@ -11,8 +11,13 @@ docs: >-
   The label sits left in small medium-weight text and the percent right in
   muted text, over a 256px, 8px-high rounded track with a solid fill. Set
   --react-aria-tailwind-progressbar-tint on the wrapper to change the fill (a
-  chart token by default). Markup and options stay Poetry's; Poetry's progress
-  is determinate only.
+  chart token by default). With indeterminate: true (an amount not known yet)
+  a 40% segment slides across the track again and again, mirrored right to
+  left, and pulses in the middle under reduced motion; there is no readout
+  then. value_text: prints its words in place of the percent and becomes
+  aria-valuetext; format a number in Ruby first (number_to_human_size,
+  number_to_currency, number_to_percentage). Markup and options stay
+  Poetry's.
 css: |
   /* Adapted from React Aria's Tailwind ProgressBar (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_progress through
@@ -59,10 +64,22 @@ css: |
   .react-aria-tailwind-progressbar [data-slot="progress-indicator"] {
     position: absolute;
     top: 0;
-    left: 0;
     height: 100%;
     border-radius: 9999px;
     background-color: var(--react-aria-tailwind-progressbar-tint);
+  }
+  /* A known amount fills from the start; an amount not known keeps
+     Poetry's sliding segment, which starts past the track's end. */
+  .react-aria-tailwind-progressbar [data-slot="progress"]:not([data-indeterminate]) [data-slot="progress-indicator"] {
+    left: 0;
+  }
+  /* The segment slides in from 20rem back, as the original's does, so on
+     a 16rem track each pass starts with it partly in sight. */
+  .react-aria-tailwind-progressbar [data-slot="progress"][data-indeterminate] [data-slot="progress-indicator"] {
+    --tw-enter-translate-x: -20rem;
+  }
+  .react-aria-tailwind-progressbar [data-slot="progress"][data-indeterminate] [data-slot="progress-indicator"]:dir(rtl) {
+    --tw-enter-translate-x: 20rem;
   }
   @media (forced-colors: active) {
     .react-aria-tailwind-progressbar [data-slot="progress-indicator"] {

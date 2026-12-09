@@ -20,8 +20,14 @@
   padding-inline-start: calc((var(--poetry-tree-level, 1) - 1) * 1rem);
   -webkit-tap-highlight-color: transparent;
 }
-.react-aria-css-navigationtree [data-slot="tree-item"]:hover {
+/* Poetry tints a hovered and the current row, and sets the current row and
+   a collapsed one above it heavier; the original marks them with the pill
+   and the dot alone. */
+.react-aria-css-navigationtree [data-slot="tree-item"]:is(:hover, [data-current]) {
   background-color: transparent;
+}
+.react-aria-css-navigationtree [data-slot="tree-item"]:is([data-current], [data-current-ancestor]) {
+  font-weight: inherit;
 }
 .react-aria-css-navigationtree [data-slot="tree-item"]:focus-visible {
   outline: 2px solid var(--ring);
@@ -52,6 +58,11 @@
 /* The current page: the pill stays, in the focus colour. */
 .react-aria-css-navigationtree [data-slot="tree-item-label"][aria-current="page"]::before {
   @apply block bg-ring;
+}
+/* A collapsed row above the current page: a 4px dot where the pill would
+   be, on a link or a plain label, and over the hover pill. */
+.react-aria-css-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
+  @apply block size-1;
 }
 /* The chevron moves to the row's end; a leaf keeps its space. */
 .react-aria-css-navigationtree [data-slot="tree-item-toggle"],

@@ -14,8 +14,12 @@ docs: >-
   --react-aria-css-progressbar-tint on the wrapper to change the fill colour
   (a chart token by default). At 0% the fill has no width, but its edge
   shadow still draws a small rounded nub at the track's start, as the
-  original's page shows. Markup and options stay Poetry's; Poetry's progress
-  is determinate only.
+  original's page shows. With indeterminate: true (an amount not known yet)
+  the fill spans the track in diagonal stripes that scroll twice as fast, and
+  stand still under reduced motion; there is no readout then. value_text:
+  prints its words in place of the percent and becomes aria-valuetext;
+  format a number in Ruby first (number_to_human_size, number_to_currency).
+  Markup and options stay Poetry's.
 css: |
   /* Adapted from React Aria's CSS ProgressBar (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_progress through
@@ -82,6 +86,22 @@ css: |
       0 1px 0 color-mix(in oklch, var(--react-aria-css-progressbar-tint) 70%, black),
       0 0 0 1px color-mix(in oklch, var(--react-aria-css-progressbar-tint) 60%, black);
   }
+  /* An amount not known (indeterminate: true): the fill spans the track,
+     in place of Poetry's sliding segment, in diagonal stripes that scroll
+     twice as fast. */
+  .react-aria-css-progressbar [data-slot="progress"][data-indeterminate] [data-slot="progress-indicator"] {
+    --react-aria-css-progressbar-stripe-dark: color-mix(in oklch, var(--react-aria-css-progressbar-tint) 85%, black);
+    --react-aria-css-progressbar-stripe-light: color-mix(in oklab, var(--react-aria-css-progressbar-tint) 30%, var(--background));
+    position: static;
+    width: calc(100% - 2px);
+    background-image: linear-gradient(
+      45deg,
+      var(--react-aria-css-progressbar-stripe-dark) 0px 12px,
+      var(--react-aria-css-progressbar-stripe-light) 15px 25px,
+      var(--react-aria-css-progressbar-stripe-dark) 28px
+    );
+    animation-duration: 0.5s;
+  }
   @keyframes community-react-aria-css-progressbar-fill {
     from { background-position-x: 0; }
     to { background-position-x: -40px; }
@@ -97,6 +117,10 @@ css: |
       background-image: none;
       background-color: Highlight;
       box-shadow: none;
+    }
+    .react-aria-css-progressbar [data-slot="progress"][data-indeterminate] [data-slot="progress-indicator"] {
+      --react-aria-css-progressbar-stripe-dark: Highlight;
+      --react-aria-css-progressbar-stripe-light: HighlightText;
     }
   }
 source:

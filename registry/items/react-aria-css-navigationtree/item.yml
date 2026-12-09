@@ -1,7 +1,7 @@
 name: react-aria-css-navigationtree
 type: registry:style
 title: React Aria navigation tree
-description: A restyle of Poetry's tree after React Aria's plain CSS NavigationTree, a sidebar of link rows with the chevron at the row's end, a hover pill, level indents of 16px and semibold section headers.
+description: A restyle of Poetry's tree after React Aria's plain CSS NavigationTree, a sidebar of link rows with the chevron at the row's end, a hover pill, a current-page pill, level indents of 16px and semibold section headers.
 restyles: tree
 docs: >-
   A restyle of poetry_tree, applied inside any element carrying the
@@ -15,9 +15,11 @@ docs: >-
   original's max-h-[300px] overflow-auto, so a long sidebar scrolls). React
   Aria's theme.css variables map to Poetry tokens (text to foreground, border
   to border, overlay background to popover, focus ring and current pill to
-  ring, disabled text to muted-foreground). poetry_tree has no current: option
-  yet, so the current-page pill keys on aria-current="page" on the label link
-  and lights up once the tree stamps it.
+  ring, disabled text to muted-foreground). Mark the page being shown with
+  current: true on its item (current: current_page?(path) in an app): its
+  label keeps the pill, in the ring colour, and while a row above it is
+  collapsed that row shows a 4px dot where the pill would be. Poetry's own
+  tint and heavier weight on those rows give way to the pill and the dot.
 css: |
   /* Adapted from React Aria's CSS NavigationTree (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
@@ -40,8 +42,14 @@ css: |
     padding-inline-start: calc((var(--poetry-tree-level, 1) - 1) * 1rem);
     -webkit-tap-highlight-color: transparent;
   }
-  .react-aria-css-navigationtree [data-slot="tree-item"]:hover {
+  /* Poetry tints a hovered and the current row, and sets the current row and
+     a collapsed one above it heavier; the original marks them with the pill
+     and the dot alone. */
+  .react-aria-css-navigationtree [data-slot="tree-item"]:is(:hover, [data-current]) {
     background-color: transparent;
+  }
+  .react-aria-css-navigationtree [data-slot="tree-item"]:is([data-current], [data-current-ancestor]) {
+    font-weight: inherit;
   }
   .react-aria-css-navigationtree [data-slot="tree-item"]:focus-visible {
     outline: 2px solid var(--ring);
@@ -72,6 +80,11 @@ css: |
   /* The current page: the pill stays, in the focus colour. */
   .react-aria-css-navigationtree [data-slot="tree-item-label"][aria-current="page"]::before {
     @apply block bg-ring;
+  }
+  /* A collapsed row above the current page: a 4px dot where the pill would
+     be, on a link or a plain label, and over the hover pill. */
+  .react-aria-css-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
+    @apply block size-1;
   }
   /* The chevron moves to the row's end; a leaf keeps its space. */
   .react-aria-css-navigationtree [data-slot="tree-item-toggle"],

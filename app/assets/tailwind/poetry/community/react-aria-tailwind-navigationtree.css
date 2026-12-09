@@ -65,8 +65,14 @@
   box-shadow: none;
   -webkit-tap-highlight-color: transparent;
 }
-.react-aria-tailwind-navigationtree [data-slot="tree-item"]:hover {
+/* Poetry tints a hovered and the current row, and sets the current row and
+   a collapsed one above it heavier; the original marks them with the pill
+   and the dot alone. */
+.react-aria-tailwind-navigationtree [data-slot="tree-item"]:is(:hover, [data-current]) {
   background-color: transparent;
+}
+.react-aria-tailwind-navigationtree [data-slot="tree-item"]:is([data-current], [data-current-ancestor]) {
+  font-weight: inherit;
 }
 .react-aria-tailwind-navigationtree [data-slot="tree-item"]:focus-visible {
   outline: 2px solid var(--ring);
@@ -115,6 +121,14 @@
   display: block;
   background: var(--ring);
 }
+/* A collapsed row above the current page: a 4px dot in the hover pill's
+   colour where the pill would be, on a link or a plain label, and kept
+   while hovered. */
+.react-aria-tailwind-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
+  display: block;
+  width: var(--spacing);
+  height: var(--spacing);
+}
 /* The chevron moves to the row's end; a leaf keeps its 24px space. */
 .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"],
 .react-aria-tailwind-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
@@ -152,7 +166,8 @@
   }
 }
 @media (forced-colors: active) {
-  .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]:is(:hover, [aria-current="page"])::before {
+  .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]:is(:hover, [aria-current="page"])::before,
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
     background: Highlight;
   }
   .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-disabled] {

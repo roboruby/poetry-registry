@@ -1,7 +1,7 @@
 name: react-aria-tailwind-navigationtree
 type: registry:style
 title: React Aria Tailwind NavigationTree
-description: A restyle of Poetry's tree after React Aria's Tailwind NavigationTree, a 224px bordered scrolling panel of link rows with a leading-edge pill on hover, the chevron at the row's end turning as a parent opens, 16px level indents and semibold section headers.
+description: A restyle of Poetry's tree after React Aria's Tailwind NavigationTree, a 224px bordered scrolling panel of link rows with a leading-edge pill on hover and on the current page, the chevron at the row's end turning as a parent opens, 16px level indents and semibold section headers.
 restyles: tree
 docs: >-
   Add the react-aria-tailwind-navigationtree class to an element around
@@ -14,11 +14,15 @@ docs: >-
   level, the label is a 14px link with 6px 8px padding, a hovered link shows a
   2px pill at its leading edge, and the chevron sits at the row's end in a
   24px box (a leaf keeps the space) and rotates 90 degrees as its parent
-  expands. The current page's pill (in the ring colour) keys on
-  aria-current="page" on the label link, which poetry_tree does not yet emit.
+  expands. Mark the page being shown with current: true on its item (current:
+  current_page?(path) in an app): its label keeps the pill, in the ring
+  colour even on hover, and while a row above it is collapsed that row shows
+  a 4px dot where the pill would be. Poetry's own tint and heavier weight on
+  those rows give way to the pill and the dot.
   Colours follow the token map: white surface to background, neutral text to
-  foreground, borders to border, the chevron and hover pill to
-  muted-foreground, the blue current pill and focus outline to ring.
+  foreground, borders to border, the chevron, the hover pill and the
+  ancestor's dot to muted-foreground, the blue current pill and focus outline
+  to ring.
 css: |
   /* Adapted from React Aria's Tailwind NavigationTree (Apache-2.0, Adobe),
      https://github.com/adobe/react-spectrum. A restyle of poetry_tree through
@@ -86,8 +90,14 @@ css: |
     box-shadow: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .react-aria-tailwind-navigationtree [data-slot="tree-item"]:hover {
+  /* Poetry tints a hovered and the current row, and sets the current row and
+     a collapsed one above it heavier; the original marks them with the pill
+     and the dot alone. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"]:is(:hover, [data-current]) {
     background-color: transparent;
+  }
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"]:is([data-current], [data-current-ancestor]) {
+    font-weight: inherit;
   }
   .react-aria-tailwind-navigationtree [data-slot="tree-item"]:focus-visible {
     outline: 2px solid var(--ring);
@@ -136,6 +146,14 @@ css: |
     display: block;
     background: var(--ring);
   }
+  /* A collapsed row above the current page: a 4px dot in the hover pill's
+     colour where the pill would be, on a link or a plain label, and kept
+     while hovered. */
+  .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
+    display: block;
+    width: var(--spacing);
+    height: var(--spacing);
+  }
   /* The chevron moves to the row's end; a leaf keeps its 24px space. */
   .react-aria-tailwind-navigationtree [data-slot="tree-item-toggle"],
   .react-aria-tailwind-navigationtree [data-slot="tree-item"] [role="gridcell"] > span[aria-hidden="true"] {
@@ -173,7 +191,8 @@ css: |
     }
   }
   @media (forced-colors: active) {
-    .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]:is(:hover, [aria-current="page"])::before {
+    .react-aria-tailwind-navigationtree [data-slot="tree-item-label"]:is(:hover, [aria-current="page"])::before,
+    .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-current-ancestor]:not([data-expanded]) [data-slot="tree-item-label"]::before {
       background: Highlight;
     }
     .react-aria-tailwind-navigationtree [data-slot="tree-item"][data-disabled] {
