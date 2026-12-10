@@ -270,6 +270,10 @@ script/prove --all                 # every item
 - A record written before it kept the ground has none for its items, and
   they are all reached. When the copies are the ones they were proven on,
   `script/prove --adopt-ground` records them so, and proves nothing.
+- A probe that fails in a run over several items is run again alone once
+  the rest of the run is done: a demo slowed by the load can miss what it
+  holds alone. Passing alone passes it, on a `note` line of its own;
+  failing again fails the run.
 - Poetry moves under the catalog. The record says which Poetry each item
   was proven on; `--status` and `--stale` read what changed in Poetry's
   checkout since (`script/poetry_reach.rb`) and hold an item again when

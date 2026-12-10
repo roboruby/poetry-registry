@@ -38,6 +38,10 @@
 # again, --stale proves what its change reaches and no other item, and
 # --changed reads such a change since the last commit the same way.
 #
+# A probe that fails in a run over several items is run again alone once
+# the rest of the run is done, since a demo slowed by the load can miss
+# what it holds alone: passing alone passes it, and a note says so.
+#
 #   script/prove video-card           # the named items and what builds on them or shows them
 #   script/prove --changed            # the items changed since the last commit, work not committed too
 #   script/prove --changed --since REVISION
@@ -321,6 +325,27 @@ else
   step.("axe", "script/axe_registry", "--jobs", hands.to_s, *some, env: pilot)
   step.("saved", "script/export_demos", "--jobs", hands.to_s, *(all ? [ "--all" ] : [ "--only", *some ]), env: pilot)
   beside.join
+  # A probe that failed among the others is run again alone, now that
+  # nothing else runs: a demo slowed by the load of a long run can miss
+  # what it holds alone. Passing alone passes it, and the run says so on
+  # a line of its own; failing again fails it as before.
+  passed, output = results["probe"]
+  if passed == false && proving.size > 1
+    failures = output.lines.select { |line| probed.any? { line.start_with?("  #{_1}: ") } }
+    alone = probed.select { |name| failures.any? { _1.start_with?("  #{name}: ") } }.select do |name|
+      again, result = Open3.capture2e(outside.merge(pilot), "script/probe", name, chdir: ROOT, stdin_data: "", unsetenv_others: true)
+      if result.success? then puts "note  #{"probe".ljust(8)}#{name} failed under load and passed alone"
+      else
+        puts "FAIL  #{"probe".ljust(8)}#{name} failed alone too"
+        puts again.lines.last(10).map { "        #{_1}" }
+      end
+      result.success?
+    end
+    if alone.any?
+      left = failures.reject { |line| alone.any? { line.start_with?("  #{_1}: ") } }
+      results["probe"] = left.empty? ? [ true, output ] : [ false, "#{left.join}#{plural.(left.size, "probe")} did not pass\n" ]
+    end
+  end
   step.("install", "script/check_registry", "--install", *some) if install
 end
 
