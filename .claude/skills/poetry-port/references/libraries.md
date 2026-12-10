@@ -139,6 +139,12 @@ screenshot is kept unless the item's look changed.
 - **Every keyframe honours data-motion**: the `prefers-reduced-motion` rule guarded by `:root:not([data-motion="full"])`, plus `:root[data-motion="reduce"]`, also for entrances (analytics-chart had only `no-preference`).
 - **traps.md, probes**: `press("Control+Enter")` in `script/probe` does not hold Control on the bundled Ferrum 0.20.1 (it types "C"); hold the modifier through the page's keyboard (as cult-ui-prompt-composer's probe does) until the harness is fixed.
 
+
+- **cult-ui `animated-*` (all 34)**: deprecated aliases with `files: []` and one registryDependency (`halo-*`, `prompt-composer`, `rolling-number`, and their `-demo`s). Skip with no worker: "deprecated alias with no files; same UI as `cult-ui-<target>`".
+- **cult-ui `*-demo` items (152 in the sources)**: a `registry:component` under the original's `example/`, the demo of `<item>`. The item's port builds its demo from the `<item>-demo` source. The demo item is then skipped as "same UI as `cult-ui-<item>`'s demo" once it is compared with the landed `demo.html.erb`. It is held when `<item>` has not landed. A landed demo that lacks a section is a fix to that port, not a new port.
+- **cult-ui items over shadcn parts** (ai-instructions): bare registryDependencies (`popover`, `command`, `dialog`, `hover-card`) come from `@/components/ui/*` and are shadcn's, so compose Poetry's components even where items.json maps them to a cult-ui port of the same name. Copy `cult-ui-ai-instructions` for a popover over a command with checked rows (`data-state`/`aria-checked`, since the command keeps `aria-selected`), per-row hover cards, and a create dialog whose new rows are cloned from a server-rendered `<template>`.
+- **traps.md, focus return after a transition**: `focus()` on an element whose visibility transition still computes `hidden` does nothing. Loop frames until `el.checkVisibility({ visibilityProperty: true })`, with a turn counter a new open bumps and a deadline. motion-primitives-morphing-popover and cult-ui-popover both do it this way.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

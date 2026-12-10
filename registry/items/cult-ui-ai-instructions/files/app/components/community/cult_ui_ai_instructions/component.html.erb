@@ -1,0 +1,52 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= hidden_inputs %>
+  <%= render(Poetry::Ui::Popover::Component.new(side: :top, align: :start, side_offset: 8, label: label, content_class: css(:panel))) do |popover| %>
+    <% popover.with_trigger(variant: :ghost, size: :sm, class: css(:trigger), "data-active": active_ids.any? ? "" : nil, "data-cult-ui-ai-instructions-trigger": "") do %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :settings, class: css(:trigger_icon)) %>
+      <span><%= label %></span>
+      <%= element_tag(:span, active_ids.size.to_s, class: css(:count), hidden: active_ids.empty?, "data-slot": "cult-ui-ai-instructions-count") %>
+    <% end %>
+    <%= render(Poetry::Ui::Command::Component.new(placeholder: placeholder, "aria-label": placeholder.delete_suffix("..."), list_label: heading, class: css(:command))) do |command| %>
+      <% command.with_empty { empty_text } %>
+      <% if instruction_list.any? %>
+        <% command.with_group(heading: heading, class: css(:group)) do |group| %>
+          <% instruction_list.each_with_index do |instruction, index| %>
+            <% group.with_item(value: instruction[:id], filter_value: instruction[:title], **item_attributes(instruction, index)) do %>
+              <%= instruction_body(instruction, index) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, class: css(:footer), "data-slot": "cult-ui-ai-instructions-footer") do %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :ghost, size: :sm, class: css(:create), "data-cult-ui-ai-instructions-create": "")) do %>
+        <%= render Poetry::Ui::Icon::Component.new(name: :plus, class: css(:create_icon)) %>
+        <%= create_label %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <template data-cult-ui-ai-instructions-prototype>
+    <%= render(Poetry::Ui::Command::Component.new("aria-label": heading)) do |command| %>
+      <% command.with_group(heading: heading, class: css(:group)) do |group| %>
+        <% group.with_item(value: PROTOTYPE[:id], filter_value: "", **item_attributes(PROTOTYPE, PROTOTYPE[:id])) do %>
+          <%= instruction_body(PROTOTYPE, PROTOTYPE[:id]) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </template>
+  <%= render(Poetry::Ui::Dialog::Component.new(content_class: css(:dialog), "data-cult-ui-ai-instructions-dialog": "")) do |dialog| %>
+    <% dialog.with_title { dialog_title } %>
+    <% dialog.with_description { dialog_description } %>
+    <%= form_with(url: "#", scope: :instruction, namespace: base_id, builder: Poetry::Ui::FormBuilder, id: form_id, class: css(:form),
+                  data: { slot: "cult-ui-ai-instructions-form", action: "submit->#{IDENTIFIER}#create", turbo: false }) do |form| %>
+      <%= form.field(:title, label: "Title", placeholder: "e.g., Be Concise", required: true) %>
+      <%= form.field(:description, label: "Description", placeholder: "e.g., Keep responses short and to the point", required: true) %>
+      <%= form.field(:content, as: :textarea, label: "Full Instruction (optional)", class: css(:textarea),
+                               placeholder: "Detailed instruction text that will be shown in the preview...") %>
+    <% end %>
+    <% dialog.with_footer do %>
+      <%= render(Poetry::Ui::Button::Component.new(variant: :outline, data: { action: "poetry--core--dialog#close" })) { "Cancel" } %>
+      <%= render(Poetry::Ui::Button::Component.new(type: "submit", form: form_id)) { "Create" } %>
+    <% end %>
+  <% end %>
+<% end %>

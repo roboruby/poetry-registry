@@ -26,6 +26,7 @@ import { prefersReducedMotion } from "@poetry/motion/policy"
 
 // The original's spring (bounce 0.1, 0.4 s) as a duration and an easing.
 const DURATION = 400
+const SETTLE = 2000
 const FOCUSABLE = "[autofocus], textarea, input:not([type=hidden]), select, button, [href], [tabindex]:not([tabindex='-1'])"
 
 export default class extends Controller {
@@ -35,6 +36,7 @@ export default class extends Controller {
   #isOpen = false
   #morph = null
   #refocus = false
+  #returning = 0
   #flights = []
 
   connect() {
@@ -60,6 +62,7 @@ export default class extends Controller {
   open() {
     if (this.#isOpen) return
     this.#refocus = false
+    this.#returning++
 
     const from = this.#box(this.triggerTarget)
     this.#isOpen = true
@@ -134,15 +137,28 @@ export default class extends Controller {
     }
   }
 
+  // Focuses the trigger on the first frame it is visible again: its
+  // visibility transitions with the morph, so a focus() while it still
+  // computes hidden does nothing. Gives up when the popover opens again,
+  // when focus went elsewhere outside the panel, or after SETTLE.
   #returnFocus() {
     if (!this.#refocus) return
     this.#refocus = false
     this.#reflect()
-    // A frame later: the Button transitions visibility with everything
-    // else, so at the instant the trigger shows it still computes hidden.
-    requestAnimationFrame(() => {
-      if (!this.#isOpen && this.hasControlTarget) this.controlTarget.focus({ preventScroll: true })
-    })
+    const turn = ++this.#returning
+    const until = performance.now() + SETTLE
+    const step = () => {
+      if (turn !== this.#returning || this.#isOpen || !this.hasControlTarget || performance.now() > until) return
+      const trigger = this.controlTarget
+      const active = document.activeElement
+      if (active === trigger || (active && active !== document.body && !this.contentTarget.contains(active))) return
+      if (trigger.checkVisibility({ visibilityProperty: true })) {
+        trigger.focus({ preventScroll: true })
+        return
+      }
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
   }
 
   // Each shared piece of `from` with its match in `to`, and where each is

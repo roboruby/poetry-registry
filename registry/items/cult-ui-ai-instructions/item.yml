@@ -1,0 +1,49 @@
+name: cult-ui-ai-instructions
+type: registry:component
+title: AI Instructions
+description: A trigger that counts the active AI instructions and opens a searchable list to toggle them, preview their full text on hover and create custom ones in a dialog.
+docs: >-
+  cult_ui_ai_instructions(instructions: [...], value: %w[concise]) renders a
+  ghost Instructions button with a count of the active ones, opening a list
+  above it: a search box, a row per instruction with a check square, its
+  title and a two-line description, and a New Instruction row under the
+  list. Pass instructions: as hashes {id:, title:, description:, content:,
+  custom:} (string keys work); a row with content: previews that full text
+  in a hover card to its right after 300 ms, and the arrow keys open the
+  highlighted row's preview too. value: lists the active ids. Choosing a
+  row (click or Enter) toggles it and keeps the list open, and the
+  controller dispatches community--cult-ui-ai-instructions:change with
+  detail.value, the active ids; pass name: and hidden inputs name[] (a blank
+  one first) carry the ids in a host form. New Instruction closes the list
+  and opens a dialog whose Title and Description are required; Create adds
+  the instruction to the list, not active and marked custom, and dispatches
+  :create with detail.instruction {id, title, description, content,
+  isCustom}. The new row lives in the page only, so persist it from that
+  event. label:, heading:, placeholder:, empty_text:, create_label:,
+  dialog_title: and dialog_description: change the words. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_ai_instructions_controller.js.
+source:
+  registry: "@cult-ui"
+  item: ai-instructions
+  url: https://cult-ui.com/r/ai-instructions.json
+  sha256: 7ad67d3d95c459ba9c49306e74e10c3ac2aed01515977c2b3727310e9c552f28
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+css: |
+  /* Adapted from cult-ui's ai-instructions (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The rows of
+     the list lose their rounding but the first and the last one shown,
+     which keep the medium radius at their top and their bottom. */
+  .cult-ui-ai-instructions-group > [data-slot="command-item"] {
+    border-radius: 0;
+  }
+  .cult-ui-ai-instructions-group > [data-slot="command-item"]:nth-child(1 of [data-slot="command-item"]:not([hidden])) {
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
+  }
+  .cult-ui-ai-instructions-group > [data-slot="command-item"]:nth-last-child(1 of [data-slot="command-item"]:not([hidden])) {
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+  }
