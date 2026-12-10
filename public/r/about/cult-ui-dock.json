@@ -1,0 +1,92 @@
+{
+  "name": "cult-ui-dock",
+  "type": "registry:component",
+  "title": "Dock",
+  "description": "A macOS-style dock of image cards that widen toward the pointer and bounce while open, with dividers you can drag up and down.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "dd7e20092667",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "dock",
+      "url": "https://cult-ui.com/r/dock.json",
+      "sha256": "60e7860c04139401587583612c175185a748d756ac23291d6cc2c9b888de81e1",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-dock.webp",
+      "width": 1344,
+      "height": 608
+    },
+    "demo": "<%# cult-ui's dock demo: six mesh-gradient cards, a divider and a seventh\n    card, resting at the bottom of the frame, each opening on its own shape.\n    In a frame narrower than 28rem the first three cards are left out, as\n    the original's demo does on a small phone. %>\n<% images = \"https://products.ls.graphics/mesh-gradients/images\" %>\n<% shape = \"size-8 rounded-full fill-foreground stroke-foreground dark:fill-background dark:stroke-background\" %>\n<% cards = [\n     [ \"03.-Snowy-Mint_1\", \"Snowy Mint\", :circle ],\n     [ \"04.-Hopbush_1\", \"Hopbush\", :triangle ],\n     [ \"06.-Wisteria\", \"Wisteria\", :square ],\n     [ \"09.-Light-Sky-Blue\", \"Light Sky Blue\", :pentagon ],\n     [ \"12.-Tumbleweed\", \"Tumbleweed\", :hexagon ],\n     [ \"15.-Perfume_1\", \"Perfume\", :octagon ],\n     nil,\n     [ \"36.-Pale-Chestnut\", \"Pale Chestnut\", :blocks ]\n   ] %>\n<div class=\"@container relative h-64 w-full min-w-0\">\n  <%= cult_ui_dock(label: \"Gradients\") do |dock| %>\n    <% cards.each_with_index do |card, index| %>\n      <% if card %>\n        <% file, name, icon = card %>\n        <% dock.with_card(src: \"#{images}/#{file}-p-130x130q80.jpeg\", label: name, class: (\"@max-md:hidden\" if index < 3)) do %>\n          <%= poetry_icon(name: icon, class: shape) %>\n        <% end %>\n      <% else %>\n        <% dock.with_divider %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_dock",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Dock",
+          "description": "The dock's accessible name."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "The dock's contents, in order: with_card (src:, label:, class: for the card's column, and the open icon as the block) and with_divider (a rule that drags up and down).",
+          "types": [
+            "card",
+            "divider"
+          ],
+          "setter_args": {
+            "card": 0,
+            "divider": 0
+          },
+          "yieldless": [
+            "card"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "The dock is absolutely placed at the bottom centre of its container: give that container position (relative) and a height, with room above the dock for the cards to grow and bounce.",
+        "Each with_card is one button: src: is its image, label: its accessible name, and the block its open icon, shown in place of the image while the card is open. with_divider separates groups."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_dock/component.html.erb",
+      "target": "app/components/community/cult_ui_dock/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dock/component.rb",
+      "target": "app/components/community/cult_ui_dock/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dock/preview.rb",
+      "target": "app/components/community/cult_ui_dock/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dock/style.rb",
+      "target": "app/components/community/cult_ui_dock/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_dock_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_dock_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_dock inside a positioned container with a height (relative h-64): the dock sits at its bottom centre, and cards grow and bounce into the room above it. Call with_card once per card: src: is its image (shown as a round chip over a blurred glow of itself), label: its accessible name, class: goes on the card's column, and the block is its open icon (a poetry_icon at size-8). with_divider adds a rule between groups, which drags up 100px and down 50px. label: names the dock (\"Dock\"). Cards near the pointer widen from 40px to 80px within 150px on Poetry's dock, pushing their neighbours aside; a click, or Enter or Space, opens a card (it bounces 24px every half second, its open icon replaces its image and a dot shows under it) and another closes it, with aria-pressed telling which. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_dock_controller.js. Touch and reduced motion leave the cards at rest, and reduced motion keeps an open card still."
+}

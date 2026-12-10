@@ -1,0 +1,386 @@
+<%# The original's page: five drawers in a two-column grid, each opened from an in-flow pill. The upload flow's file picker, drag and drop and image previews read real files, which a page with no server cannot keep, so its drop zone opens the preview on three sample files; the confirmation flow's typed DELETE check is left out, and its processing view moves on by itself after three seconds as the original's does. %>
+<% red = "text-[oklch(from_var(--destructive)_calc(l*0.85)_c_h)] dark:text-destructive" %>
+<% row = "flex items-center gap-3 text-[15px] font-semibold text-muted-foreground md:font-medium" %>
+<% rule = "mt-6 space-y-4 border-t pt-6" %>
+<% label = "text-[15px] leading-normal font-semibold md:font-medium" %>
+<% back = "bg-secondary text-secondary-foreground" %>
+<% go = "bg-primary text-primary-foreground" %>
+<% danger = "bg-destructive text-background" %>
+<div class="w-full min-w-0 space-y-12 p-2 md:p-8">
+  <div>
+    <h1 class="text-3xl font-bold">Family Drawer Examples</h1>
+    <p class="mt-2 text-muted-foreground">Drawers that move between views, each fading into the next as the sheet's height follows it</p>
+  </div>
+
+  <div class="grid items-start gap-8 md:grid-cols-2">
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">Views as Slots</h3>
+      <p class="text-sm text-muted-foreground">Each with_view block is a view, and a row names the view it opens</p>
+      <%= cult_ui_family_drawer(id: "family-drawer-custom") do |drawer| %>
+        <% drawer.with_trigger { "Open Custom Drawer" } %>
+        <% drawer.with_view(:default) do %>
+          <header class="mb-4 flex h-[72px] items-center border-b pl-2">
+            <%= drawer.title(class: "text-[19px]") { "Custom Menu" } %>
+          </header>
+          <div class="space-y-3">
+            <%= drawer.button(to: :settings) { "⚙️ Settings" } %>
+            <%= drawer.button(to: :profile) { "👤 Profile" } %>
+            <%= drawer.button(to: :about) { "ℹ️ About" } %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:settings) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("⚙️", class: "text-4xl", "aria-hidden": "true"), title: "Settings",
+                              description: "Configure your preferences and application settings.") %>
+            <div class="<%= rule %>">
+              <div class="flex items-center justify-between">
+                <%= poetry_label(for_id: "family-drawer-notifications", class: label) { "Notifications" } %>
+                <%= poetry_checkbox(id: "family-drawer-notifications", name: "notifications", checked: true) %>
+              </div>
+              <div class="flex items-center justify-between">
+                <%= poetry_label(for_id: "family-drawer-dark-mode", class: label) { "Dark Mode" } %>
+                <%= poetry_checkbox(id: "family-drawer-dark-mode", name: "dark_mode") %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) { "Back" } %>
+            <%= drawer.secondary_button(to: :default, class: go) { "Save" } %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:profile) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("👤", class: "text-4xl", "aria-hidden": "true"), title: "Profile",
+                              description: "View and edit your profile information.") %>
+            <div class="<%= rule %>">
+              <div>
+                <%= poetry_label(for_id: "family-drawer-name", class: label) { "Name" } %>
+                <%= poetry_input(id: "family-drawer-name", name: "name", value: "John Doe", class: "mt-2") %>
+              </div>
+              <div>
+                <%= poetry_label(for_id: "family-drawer-email", class: label) { "Email" } %>
+                <%= poetry_input(id: "family-drawer-email", name: "email", type: "email", value: "john@example.com", class: "mt-2") %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) { "Cancel" } %>
+            <%= drawer.secondary_button(to: :default, class: go) { "Update" } %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:about) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("ℹ️", class: "text-4xl", "aria-hidden": "true"), title: "About",
+                              description: "Learn more about this application.") %>
+            <div class="<%= rule %>">
+              <p class="text-[15px] font-medium text-muted-foreground md:font-normal">Version 1.0.0</p>
+              <p class="text-[15px] font-medium text-muted-foreground md:font-normal">Built with Ruby on Rails and ViewComponent</p>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) { "Close" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">Composable Pattern</h3>
+      <p class="text-sm text-muted-foreground">Buttons of your own switch views by naming the one they open</p>
+      <%= cult_ui_family_drawer(id: "family-drawer-composable") do |drawer| %>
+        <% drawer.with_trigger { "Open Composable Drawer" } %>
+        <% drawer.with_view(:default) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("🎨", class: "text-4xl", "aria-hidden": "true"), title: "Composable Example",
+                              description: "This view uses the composable pattern with manual view control.") %>
+            <div class="<%= rule %>">
+              <p class="text-[15px] font-medium text-muted-foreground md:font-normal">Current view: <strong>default</strong></p>
+              <div class="flex flex-wrap gap-2">
+                <% { view1: "View 1", view2: "View 2", view3: "View 3" }.each do |view, words| %>
+                  <%= tag.button(words, type: "button", class: "rounded-lg bg-muted px-4 py-2 text-sm text-foreground",
+                                        data: { cult_ui_family_drawer_to: view }) %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        <% drawer.with_view(:view1) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("1️⃣", class: "text-4xl", "aria-hidden": "true"), title: "View 1",
+                              description: "This is the first view in the composable pattern.") %>
+            <div class="mt-6 space-y-3 border-t pt-6">
+              <div class="<%= row %>"><span aria-hidden="true">✓</span>First step completed</div>
+              <div class="<%= row %>"><span aria-hidden="true">→</span>Ready to proceed</div>
+            </div>
+            <div class="mt-7 flex gap-4">
+              <%= drawer.secondary_button(to: :default, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+              <%= drawer.secondary_button(to: :view2, class: go) do %><%= poetry_icon(name: :"arrow-right") %> View 2<% end %>
+            </div>
+          </div>
+        <% end %>
+        <% drawer.with_view(:view2) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("2️⃣", class: "text-4xl", "aria-hidden": "true"), title: "View 2",
+                              description: "This is the second view in the composable pattern with additional content.") %>
+            <div class="<%= rule %>">
+              <div class="<%= row %>"><span aria-hidden="true">✓</span>First step completed</div>
+              <div class="<%= row %>"><span aria-hidden="true">✓</span>Second step in progress</div>
+              <div class="<%= row %>"><span aria-hidden="true">→</span>Continue to final step</div>
+              <p class="mt-4 text-sm text-muted-foreground">This view has more content to demonstrate height differences between views.</p>
+            </div>
+            <div class="mt-7 flex gap-4">
+              <%= drawer.secondary_button(to: :view1, class: back) do %><%= poetry_icon(name: :"arrow-left") %> View 1<% end %>
+              <%= drawer.secondary_button(to: :view3, class: go) do %><%= poetry_icon(name: :"arrow-right") %> View 3<% end %>
+            </div>
+          </div>
+        <% end %>
+        <% drawer.with_view(:view3) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: tag.span("3️⃣", class: "text-4xl", "aria-hidden": "true"), title: "View 3",
+                              description: "This is the final view in the composable pattern.") %>
+            <div class="mt-6 space-y-3 border-t pt-6">
+              <div class="<%= row %>"><span aria-hidden="true">✓</span>All steps completed</div>
+              <div class="<%= row %>"><span aria-hidden="true">🎉</span>Ready to finish</div>
+            </div>
+            <div class="mt-7 flex gap-4">
+              <%= drawer.secondary_button(to: :view2, class: back) do %><%= poetry_icon(name: :"arrow-left") %> View 2<% end %>
+              <%= drawer.secondary_button(to: :default, class: go) { "Back to Menu" } %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">Minimal Example</h3>
+      <p class="text-sm text-muted-foreground">A simple, single-view drawer</p>
+      <%= cult_ui_family_drawer(id: "family-drawer-minimal") do |drawer| %>
+        <% drawer.with_trigger { "Open Minimal Drawer" } %>
+        <% drawer.with_view(:default) do %>
+          <div class="px-2 py-4">
+            <%= drawer.title(class: "text-xl font-semibold") { "Minimal View" } %>
+            <%= drawer.description(class: "mt-2 text-sm") { "A simple, minimal view example." } %>
+            <%= poetry_button(class: "mt-4", data: { action: "poetry--core--drawer#close" }) { "Close" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">File Upload Flow</h3>
+      <p class="text-sm text-muted-foreground">Multi-step upload with a drop zone, preview, and metadata editing</p>
+      <%= cult_ui_family_drawer(id: "family-drawer-upload") do |drawer| %>
+        <% drawer.with_trigger { "Open Upload Flow" } %>
+        <% drawer.with_view(:default) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :upload, class: "size-12"), title: "Upload Files",
+                              description: "Drag and drop files here or click to browse") %>
+            <div class="mt-6">
+              <%= tag.button(type: "button", class: "w-full rounded-lg border-2 border-dashed bg-muted/30 p-8 text-center transition-colors",
+                             data: { cult_ui_family_drawer_to: "preview" }) do %>
+                <%= poetry_icon(name: :upload, class: "mx-auto mb-3 size-10 text-muted-foreground") %>
+                <span class="mb-2 block text-sm font-medium text-foreground">Drag and drop files here</span>
+                <span class="mb-4 block text-xs text-muted-foreground">or click to browse</span>
+                <span class="inline-block rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Choose Files</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <% drawer.with_view(:preview) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :image, class: "size-12"), title: "Preview Files",
+                              description: "3 files selected") %>
+            <div class="mt-6 space-y-3 border-t pt-6">
+              <% [["quarterly-report.pdf", "1.2 MB", :file], ["team-photo.jpg", "850 KB", :image], ["meeting-notes.txt", "350 KB", :file]].each do |name, size, icon| %>
+                <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
+                  <div class="flex size-12 items-center justify-center rounded bg-muted">
+                    <%= poetry_icon(name: icon, class: "size-6 text-muted-foreground") %>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-foreground"><%= name %></p>
+                    <p class="text-xs text-muted-foreground"><%= size %></p>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+            <%= drawer.secondary_button(to: :edit, class: go) do %>Continue <%= poetry_icon(name: :"arrow-right") %><% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:edit) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :file, class: "size-12"), title: "Edit Metadata",
+                              description: "Add details to your files") %>
+            <div class="<%= rule %>">
+              <div>
+                <%= poetry_label(for_id: "family-drawer-file-name", class: label) { "File Name" } %>
+                <%= poetry_input(id: "family-drawer-file-name", name: "file_name", placeholder: "my-document.pdf", class: "mt-2") %>
+              </div>
+              <div>
+                <%= poetry_label(for_id: "family-drawer-file-description", class: label) { "Description" } %>
+                <%= poetry_textarea(id: "family-drawer-file-description", name: "description", placeholder: "Add a description...", rows: 3, class: "mt-2") %>
+              </div>
+              <div>
+                <%= poetry_label(for_id: "family-drawer-file-tags", class: label) { "Tags (comma separated)" } %>
+                <%= poetry_input(id: "family-drawer-file-tags", name: "tags", placeholder: "work, important, draft", class: "mt-2") %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :preview, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+            <%= drawer.secondary_button(to: :confirm, class: go) do %>Continue <%= poetry_icon(name: :"arrow-right") %><% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:confirm) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"circle-check", class: "size-12 text-primary"), title: "Confirm Upload",
+                              description: "Review your files before uploading") %>
+            <div class="<%= rule %>">
+              <div class="rounded-lg bg-muted/30 p-4">
+                <div class="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <%= poetry_icon(name: :"circle-check", class: "size-4 text-primary") %>
+                  <span>Files ready to upload</span>
+                </div>
+                <p class="mt-2 text-xs text-muted-foreground">Your files will be uploaded securely. You can access them anytime from your dashboard.</p>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between"><span class="text-muted-foreground">Files:</span><span class="font-medium text-foreground">3 files</span></div>
+                <div class="flex justify-between"><span class="text-muted-foreground">Total size:</span><span class="font-medium text-foreground">2.4 MB</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :edit, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+            <%= drawer.secondary_button(to: :complete, class: go) do %><%= poetry_icon(name: :upload, class: "size-4") %> Upload<% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:complete) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"circle-check", class: "size-12 text-primary"), title: "Upload Complete!",
+                              description: "Your files have been successfully uploaded") %>
+            <div class="<%= rule %>">
+              <div class="<%= row %>"><%= poetry_icon(name: :"circle-check", class: "size-5 text-primary") %><span>Files uploaded successfully</span></div>
+              <div class="<%= row %>"><%= poetry_icon(name: :"circle-check", class: "size-5 text-primary") %><span>Metadata saved</span></div>
+              <p class="mt-4 text-sm text-muted-foreground">You can now access your files from the dashboard or upload more files.</p>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: go) { "Upload More Files" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold">Confirmation Flow</h3>
+      <p class="text-sm text-muted-foreground">Multi-step destructive action confirmation with warnings</p>
+      <%= cult_ui_family_drawer(id: "family-drawer-confirmation") do |drawer| %>
+        <% drawer.with_trigger { "Open Confirmation Flow" } %>
+        <% drawer.with_view(:default) do %>
+          <header class="mb-4 flex h-[72px] items-center border-b pl-2">
+            <%= drawer.title(class: "text-[19px]") { "Account Settings" } %>
+          </header>
+          <div class="space-y-3">
+            <%= drawer.button(to: :warning) do %><%= poetry_icon(name: :trash, class: "size-4") %> Delete Account<% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:warning) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"triangle-alert", class: "size-12 text-destructive"), title: "Delete Account",
+                              description: "This action cannot be undone") %>
+            <div class="<%= rule %>">
+              <div class="rounded-lg bg-destructive/10 p-4">
+                <p class="text-sm font-medium <%= red %>">Warning: This is a destructive action</p>
+                <p class="mt-2 text-xs text-muted-foreground">Deleting your account will permanently remove all your data, including files, settings, and history. This action cannot be reversed.</p>
+              </div>
+              <div class="space-y-2 text-sm">
+                <% ["All your files will be deleted", "Your account history will be lost", "You won't be able to recover this account"].each do |loss| %>
+                  <div class="flex items-center gap-2 text-muted-foreground"><%= poetry_icon(name: :"circle-x", class: "size-4") %><span><%= loss %></span></div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) { "Cancel" } %>
+            <%= drawer.secondary_button(to: :confirm, class: danger) do %>Continue <%= poetry_icon(name: :"arrow-right") %><% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:confirm) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"triangle-alert", class: "size-12 text-destructive"), title: "Confirm Deletion",
+                              description: "Type DELETE to confirm this action") %>
+            <div class="<%= rule %>">
+              <div class="rounded-lg bg-destructive/10 p-4">
+                <p class="text-sm font-medium <%= red %>">This action is permanent</p>
+                <p class="mt-2 text-xs text-muted-foreground">To confirm, please type <strong>DELETE</strong> in the field below.</p>
+              </div>
+              <div>
+                <%= poetry_label(for_id: "family-drawer-confirm-delete", class: label) { "Type DELETE to confirm" } %>
+                <%= poetry_input(id: "family-drawer-confirm-delete", name: "confirmation", placeholder: "DELETE", class: "mt-2") %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :warning, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+            <%= drawer.secondary_button(to: "final-warning", class: danger) do %>Continue <%= poetry_icon(name: :"arrow-right") %><% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view("final-warning") do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :trash, class: "size-12 text-destructive"), title: "Last Chance",
+                              description: "Are you absolutely sure?") %>
+            <div class="<%= rule %>">
+              <div class="rounded-lg border-2 border-destructive bg-destructive/10 p-4">
+                <p class="text-sm font-bold <%= red %>">Final Warning</p>
+                <p class="mt-2 text-xs text-muted-foreground">This is your last opportunity to cancel. Once you proceed, your account and all associated data will be permanently deleted immediately.</p>
+              </div>
+              <div class="space-y-3 text-sm">
+                <% ["All your files, documents, and media will be permanently removed", "Your account history and activity will be erased",
+                    "You will need to create a new account if you want to use our service again"].each do |loss| %>
+                  <div class="flex items-start gap-2"><%= poetry_icon(name: :"triangle-alert", class: "mt-0.5 size-4 shrink-0 text-destructive") %><span class="text-muted-foreground"><%= loss %></span></div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :confirm, class: back) do %><%= poetry_icon(name: :"arrow-left") %> Back<% end %>
+            <%= drawer.secondary_button(to: :processing, class: danger) do %><%= poetry_icon(name: :trash, class: "size-4") %> Delete<% end %>
+          </div>
+        <% end %>
+        <% drawer.with_view(:processing, advance_to: :complete, after: 3) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"triangle-alert", class: "size-12 text-destructive"), title: "Processing...",
+                              description: "Your account is being deleted") %>
+            <div class="<%= rule %>">
+              <% ["Removing your account data...", "Deleting associated files...", "Clearing account history..."].each do |step| %>
+                <div class="<%= row %>"><span class="size-5 shrink-0 animate-spin rounded-full border-2 border-destructive border-t-transparent motion-reduce:animate-none" aria-hidden="true"></span><span><%= step %></span></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <% drawer.with_view(:complete) do %>
+          <div class="px-2">
+            <%= drawer.header(icon: poetry_icon(name: :"circle-check", class: "size-12 text-destructive"), title: "Account Deleted",
+                              description: "Your account has been permanently deleted") %>
+            <div class="<%= rule %>">
+              <div class="rounded-lg bg-destructive/10 p-4">
+                <p class="text-sm font-medium <%= red %>">Account deletion complete</p>
+                <p class="mt-2 text-xs text-muted-foreground">All your data has been permanently removed from our systems. You will need to create a new account if you wish to use our service again.</p>
+              </div>
+              <div class="space-y-2 text-sm">
+                <% ["Account data removed", "Files deleted", "History cleared"].each do |done| %>
+                  <div class="flex items-center gap-2 text-muted-foreground"><%= poetry_icon(name: :"circle-check", class: "size-4 text-destructive") %><span><%= done %></span></div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          <div class="mt-7 flex gap-4">
+            <%= drawer.secondary_button(to: :default, class: back) { "Close" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

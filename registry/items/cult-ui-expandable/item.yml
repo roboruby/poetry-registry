@@ -1,0 +1,157 @@
+name: cult-ui-expandable
+type: registry:component
+title: Expandable
+description: A card that springs open on a click to show more, its box growing between two sizes while regions inside open and their content enters with a preset.
+traits:
+  - animated
+docs: >-
+  cult_ui_expandable(expand_direction: :both, collapsed_size: { width: 320,
+  height: 240 }, expanded_size: { width: 420, height: 480 }, label: "Design
+  Sync") do |expandable| ... end renders a card that a click anywhere on it,
+  or Enter or Space on its toggle, flips between collapsed and expanded. The
+  block lays it out with expandable.card_header, expandable.card_content and
+  expandable.card_footer, and wraps what shows only while expanded in
+  expandable.region(preset:, stagger:, stagger_children:, keep_mounted:): the
+  region opens from no height to its content's on the card's spring and its
+  content enters with the preset (fade, slide_up, slide_down, slide_left,
+  slide_right, scale, rotate, blur_sm, blur_md, blur_lg) over 0.3 s, or
+  child after child with stagger:. The card's box springs between the two
+  sizes (px; a height left out follows the content); expand_direction:
+  :vertical (the default) keeps the collapsed width and :horizontal the
+  collapsed height. Anything else that changes with the state reads the
+  root's data-state through Tailwind's
+  group-data-[state=expanded]/cult-ui-expandable: variant. expanded: true
+  renders it open, hover_to_expand: opens it while the pointer or focus is
+  in it (expand_delay: and collapse_delay: in ms), label: names the toggle,
+  and each change dispatches community--cult-ui-expandable:expand or
+  :collapse. A click on a control inside the card is that control's and
+  never toggles it. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_expandable_controller.js;
+  reduced motion changes the card at once.
+css: |
+  /* Adapted from cult-ui's expandable (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The card's
+     box springs between its two sizes on stiffness 200 and damping 20
+     (724 ms), the custom properties the component writes from
+     collapsed_size: and expanded_size:. It never grows wider than the
+     space it is given. */
+  [data-slot="cult-ui-expandable-card"] {
+    width: var(--cult-ui-expandable-collapsed-width, auto);
+    height: var(--cult-ui-expandable-collapsed-height, auto);
+    max-width: 100%;
+    interpolate-size: allow-keywords;
+    transition-property: width, height;
+    transition-duration: 724ms;
+    transition-timing-function: linear(0, 0.074, 0.239, 0.432, 0.614, 0.765, 0.88, 0.959, 1.007, 1.033, 1.042, 1.042, 1.036, 1.028, 1.02, 1.013, 1.007, 1.003, 1, 0.999, 0.998, 0.998, 0.998, 0.999, 1);
+  }
+  [data-slot="cult-ui-expandable-card"][data-state="expanded"] {
+    width: var(--cult-ui-expandable-expanded-width, auto);
+    height: var(--cult-ui-expandable-expanded-height, auto);
+  }
+  /* A region opens from no height to its content's on the same spring,
+     and is hidden while collapsed once it has closed. A 4 px margin keeps
+     the focus ring of a control at its edge. */
+  [data-slot="cult-ui-expandable-region"] {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    visibility: hidden;
+    transition: grid-template-rows 724ms linear(0, 0.074, 0.239, 0.432, 0.614, 0.765, 0.88, 0.959, 1.007, 1.033, 1.042, 1.042, 1.036, 1.028, 1.02, 1.013, 1.007, 1.003, 1, 0.999, 0.998, 0.998, 0.998, 0.999, 1), visibility 724ms linear;
+  }
+  [data-slot="cult-ui-expandable-region"][data-state="expanded"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  /* The content enters and leaves with its preset over 0.3 s; with
+     keep_mounted: it stays as it is. */
+  [data-slot="cult-ui-expandable-region-content"] {
+    min-height: 0;
+    transition-property: opacity, translate, scale, rotate, filter;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-in-out;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    opacity: 0;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="slide-up"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    translate: 0 20px;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="slide-down"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    translate: 0 -20px;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="slide-left"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    translate: 20px 0;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="slide-right"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    translate: -20px 0;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="scale"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    scale: 0.8;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="rotate"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    rotate: -10deg;
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="blur-sm"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    filter: blur(4px);
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="blur-md"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    filter: blur(8px);
+  }
+  [data-slot="cult-ui-expandable-region"][data-preset="blur-lg"][data-state="collapsed"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] {
+    filter: blur(16px);
+  }
+  /* With stagger:, each top-level child fades in (0.3 s) and rises 20 px
+     on a spring (stiffness 500, damping 25: 562 ms), the next one
+     stagger_children: seconds later. It plays when a person opens the
+     card, never on load, and not with keep_mounted:. */
+  [data-slot="cult-ui-expandable-region"][data-stagger][data-cult-ui-expandable-toggled][data-state="expanded"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] > * {
+    animation: community-cult-ui-expandable-stagger-fade 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
+      community-cult-ui-expandable-stagger-rise 562ms linear(0, 0.111, 0.353, 0.619, 0.844, 1.001, 1.089, 1.119, 1.112, 1.086, 1.053, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1) backwards;
+    animation-delay: calc(var(--cult-ui-expandable-order, 0) * var(--cult-ui-expandable-stagger, 0.1s));
+  }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 2) { --cult-ui-expandable-order: 1; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 3) { --cult-ui-expandable-order: 2; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 4) { --cult-ui-expandable-order: 3; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 5) { --cult-ui-expandable-order: 4; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 6) { --cult-ui-expandable-order: 5; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 7) { --cult-ui-expandable-order: 6; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 8) { --cult-ui-expandable-order: 7; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 9) { --cult-ui-expandable-order: 8; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 10) { --cult-ui-expandable-order: 9; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 11) { --cult-ui-expandable-order: 10; }
+  [data-slot="cult-ui-expandable-region-content"] > :nth-child(n + 12) { --cult-ui-expandable-order: 11; }
+  @keyframes community-cult-ui-expandable-stagger-fade {
+    from { opacity: 0; }
+  }
+  @keyframes community-cult-ui-expandable-stagger-rise {
+    from { translate: 0 20px; }
+  }
+  /* Reduced motion: the card, its regions and their content change at
+     once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-expandable-card"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-expandable-region"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-expandable-region-content"] {
+      transition: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-expandable-region"][data-stagger][data-cult-ui-expandable-toggled][data-state="expanded"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] > * {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-expandable-card"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-expandable-region"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-expandable-region-content"] {
+    transition: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-expandable-region"][data-stagger][data-cult-ui-expandable-toggled][data-state="expanded"]:not([data-keep-mounted]) > [data-slot="cult-ui-expandable-region-content"] > * {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: expandable
+  url: https://cult-ui.com/r/expandable.json
+  sha256: d1b8e00f690f3beb315957e07b5dc491cbf4906487c282b0dbb295f99cb9c708
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

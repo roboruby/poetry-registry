@@ -1,0 +1,67 @@
+<%
+  still = ->(n) { "https://www.cult-ui.com/images/gibli/gibli-#{n}.jpg" }
+  alt = ->(n) { "Studio Ghibli-style still #{n}, dithered" }
+  chip = "rounded bg-muted px-1 py-0.5 font-mono text-[0.75rem]"
+  reveals = [
+    [ "r", 0, 65, "Clean left → dither right" ],
+    [ "l", 0, 65, "Clean right → dither left" ],
+    [ "t", 0, 65, "Clean top → dither bottom" ],
+    [ "b", 0, 65, "Clean bottom → dither top" ],
+    [ "tl-br", 0, 70, "Diagonal (clean top-left)" ],
+    [ "radial", 25, 75, "Center clean, edges dither" ]
+  ]
+%>
+<div class="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10 p-4 md:p-6">
+  <header class="flex flex-col gap-2">
+    <h2 class="text-balance text-2xl font-semibold tracking-tight text-foreground">Dither image</h2>
+    <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+      CSS-only Bayer dither. <code class="<%= chip %>">cult_ui_dither_image</code> renders a figure around a
+      dithered frame, with the block as a caption that stays outside the filter. <code class="<%= chip %>">size:</code>
+      sets the dot cell, and <code class="<%= chip %>">grayscale:</code>, <code class="<%= chip %>">contrast:</code>,
+      <code class="<%= chip %>">brightness:</code>, <code class="<%= chip %>">blur:</code> and
+      <code class="<%= chip %>">opacity:</code> tune it.
+    </p>
+  </header>
+
+  <section class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <% { xs: [ 1, "8px" ], sm: [ 2, "12px" ], md: [ 3, "16px" ], lg: [ 4, "20px" ] }.each do |size, (n, cell)| %>
+      <%= cult_ui_dither_image(src: still.(n), alt: alt.(n), size: size, aspect_ratio: :square, class: "w-full") do %>
+        <span class="font-medium text-foreground"><%= size %></span> · <%= cell %> cell, defaults
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <%= cult_ui_dither_image(src: still.(5), alt: alt.(5), size: :md, aspect_ratio: :square, grayscale: 0, contrast: 80, class: "w-full") do %>
+      <span class="font-medium text-foreground">Color + soft</span> · grayscale 0, contrast 80
+    <% end %>
+    <%= cult_ui_dither_image(src: still.(6), alt: alt.(6), size: :lg, aspect_ratio: :square, brightness: 1.15, opacity: 0.6, class: "w-full") do %>
+      <span class="font-medium text-foreground">Faded overlay</span> · opacity 0.6, brightness 1.15
+    <% end %>
+    <%= cult_ui_dither_image(src: still.(7), alt: alt.(7), size: :sm, aspect_ratio: :square, rounded: "rounded-full", invert_on_dark: true, class: "w-full") do %>
+      <span class="font-medium text-foreground">Circle · invert on dark</span> ·
+      <code class="font-mono text-[0.7rem]">rounded-full</code>, 12px cell, dots flip in dark mode
+    <% end %>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <header class="flex flex-col gap-2">
+      <h3 class="text-balance text-lg font-semibold tracking-tight text-foreground">Reveal</h3>
+      <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+        Partial dither: <code class="<%= chip %>">reveal:</code> stacks a masked clean copy of the image on the
+        dithered frame. <code class="<%= chip %>">direction</code> sets the gradient axis, and
+        <code class="<%= chip %>">from</code> / <code class="<%= chip %>">to</code> set the mask stops.
+      </p>
+    </header>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-8">
+      <% reveals.each_with_index do |(direction, from, to, hint), i| %>
+        <% n = (7 + i) % 9 + 1 %>
+        <%= cult_ui_dither_image(src: still.(n), alt: alt.(n), size: :md, aspect_ratio: :square, rounded: false, invert_on_dark: true,
+                                 class: "w-full",
+                                 reveal: { direction: direction, from: from, to: to, class: "mx-auto size-56 rounded-xl" }) do %>
+          <span class="font-medium text-foreground"><%= direction %></span> · <%= hint %><span class="tabular-nums"> — <%= from %>%→<%= to %>%</span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>

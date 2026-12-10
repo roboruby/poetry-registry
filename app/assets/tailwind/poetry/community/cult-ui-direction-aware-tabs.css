@@ -1,0 +1,146 @@
+/* cult-ui-direction-aware-tabs - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's direction-aware-tabs (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Poetry's Tabs
+   inside .cult-ui-direction-aware-tabs: a pill of small tabs over the
+   panels, the chosen tab under a bubble blended with the difference of
+   the two greys. The greys are the original's (neutral 600, 700, 200 and
+   300 as oklch) in both schemes; the custom properties change them. */
+
+/* Poetry's Tabs root draws no box. The pill and the panels lay out in
+   the item's grid: the pill on the first row, every panel on the second,
+   so a panel leaving and a panel entering share it. The Tabs root keeps
+   the pill's radius class for the pill to take. */
+.cult-ui-direction-aware-tabs > [data-slot="tabs"] {
+  display: contents;
+}
+.cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: center;
+  display: flex;
+  gap: 0.25rem;
+  height: auto;
+  padding: 3.2px 3px;
+  border: 0;
+  border-radius: inherit;
+  background-color: var(--cult-ui-direction-aware-tabs-list, oklch(43.9% 0 0));
+  cursor: pointer;
+}
+.cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+  @apply transition text-xs font-medium sm:text-sm;
+  flex: none;
+  height: auto;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+  color: var(--cult-ui-direction-aware-tabs-text, oklch(92.2% 0 0 / 0.8));
+  --tw-shadow: 0 0 #0000;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"]:not([data-active]):hover {
+    color: var(--cult-ui-direction-aware-tabs-text-hover, oklch(87% 0 0 / 0.6));
+  }
+}
+.cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active] {
+  color: var(--cult-ui-direction-aware-tabs-text-active, oklch(100% 0 0));
+}
+
+/* The bubble covers its tab above the words; the difference blend turns
+   it near black over the pill and the white words light grey. Only the
+   chosen tab's shows. */
+.cult-ui-direction-aware-tabs [data-slot="cult-ui-direction-aware-tabs-bubble"] {
+  border-color: oklch(100% 0 0 / 0.1);
+  background-color: var(--cult-ui-direction-aware-tabs-bubble, oklch(37.1% 0 0));
+  visibility: hidden;
+}
+.cult-ui-direction-aware-tabs [data-slot="tabs-trigger"][data-active] > [data-slot="cult-ui-direction-aware-tabs-bubble"] {
+  visibility: visible;
+}
+
+.cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-content"] {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: start;
+  min-width: 0;
+  padding: 0.25rem;
+}
+.cult-ui-direction-aware-tabs {
+  --cult-ui-direction-aware-tabs-sign: 1;
+}
+.cult-ui-direction-aware-tabs[data-direction="backward"] {
+  --cult-ui-direction-aware-tabs-sign: -1;
+}
+
+/* A tab change. The bubble springs from where it was drawn (stiffness
+   498, damping 36.2, the original's bounce 0.19 over 0.4 s: settled in
+   384 ms) ... */
+.cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-slide] {
+  animation: community-cult-ui-direction-aware-tabs-bubble 384ms linear(0, 0.052, 0.172, 0.319, 0.466, 0.6, 0.713, 0.804, 0.874, 0.925, 0.961, 0.985, 1, 1.008, 1.012, 1.013, 1.012, 1.011, 1.009, 1.007, 1.005, 1.004, 1.003, 1.002, 1) both;
+}
+/* ... and the panels pass on stiffness 506 and damping 36 (bounce 0.2
+   over 0.4 s: settled in 377 ms): the new one in from 300 px on the side
+   of the tab chosen, the old one out 300 px the other way, both from or
+   to a 4 px blur, while the box springs to the new panel's height. */
+.cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-enter] {
+  animation: community-cult-ui-direction-aware-tabs-enter 377ms linear(0, 0.052, 0.17, 0.316, 0.463, 0.598, 0.712, 0.804, 0.875, 0.927, 0.963, 0.988, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1) both;
+}
+.cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-leave] {
+  animation: community-cult-ui-direction-aware-tabs-leave 377ms linear(0, 0.052, 0.17, 0.316, 0.463, 0.598, 0.712, 0.804, 0.875, 0.927, 0.963, 0.988, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1) both;
+}
+.cult-ui-direction-aware-tabs[data-cult-ui-direction-aware-tabs-resize] {
+  animation: community-cult-ui-direction-aware-tabs-height 377ms linear(0, 0.052, 0.17, 0.316, 0.463, 0.598, 0.712, 0.804, 0.875, 0.927, 0.963, 0.988, 1.002, 1.011, 1.014, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1) both;
+}
+@keyframes community-cult-ui-direction-aware-tabs-bubble {
+  from {
+    left: var(--cult-ui-direction-aware-tabs-from-left, 0px);
+    right: var(--cult-ui-direction-aware-tabs-from-right, 0px);
+  }
+}
+@keyframes community-cult-ui-direction-aware-tabs-enter {
+  from {
+    translate: calc(300px * var(--cult-ui-direction-aware-tabs-sign)) 0;
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes community-cult-ui-direction-aware-tabs-leave {
+  to {
+    translate: calc(-300px * var(--cult-ui-direction-aware-tabs-sign)) 0;
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes community-cult-ui-direction-aware-tabs-height {
+  from {
+    height: var(--cult-ui-direction-aware-tabs-from-height);
+  }
+  to {
+    height: var(--cult-ui-direction-aware-tabs-to-height);
+  }
+}
+
+/* Reduced motion: the bubble and the panel change at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-slide],
+  :root:not([data-motion="full"]) .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-enter],
+  :root:not([data-motion="full"]) .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-leave],
+  :root:not([data-motion="full"]) .cult-ui-direction-aware-tabs[data-cult-ui-direction-aware-tabs-resize] {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) .cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-slide],
+:root[data-motion="reduce"] .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-enter],
+:root[data-motion="reduce"] .cult-ui-direction-aware-tabs [data-cult-ui-direction-aware-tabs-leave],
+:root[data-motion="reduce"] .cult-ui-direction-aware-tabs[data-cult-ui-direction-aware-tabs-resize] {
+  animation: none;
+}
+:root[data-motion="reduce"] .cult-ui-direction-aware-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+  transition: none;
+}
+

@@ -1,0 +1,106 @@
+name: cult-ui-dock
+type: registry:component
+title: Dock
+description: A macOS-style dock of image cards that widen toward the pointer and bounce while open, with dividers you can drag up and down.
+traits:
+  - animated
+docs: >-
+  Render cult_ui_dock inside a positioned container with a height (relative
+  h-64): the dock sits at its bottom centre, and cards grow and bounce into
+  the room above it. Call with_card once per card: src: is its image (shown
+  as a round chip over a blurred glow of itself), label: its accessible
+  name, class: goes on the card's column, and the block is its open icon (a
+  poetry_icon at size-8). with_divider adds a rule between groups, which
+  drags up 100px and down 50px. label: names the dock ("Dock"). Cards near
+  the pointer widen from 40px to 80px within 150px on Poetry's dock, pushing
+  their neighbours aside; a click, or Enter or Space, opens a card (it
+  bounces 24px every half second, its open icon replaces its image and a
+  dot shows under it) and another closes it, with aria-pressed telling
+  which. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_dock_controller.js. Touch and
+  reduced motion leave the cards at rest, and reduced motion keeps an open
+  card still.
+css: |
+  /* Adapted from cult-ui's dock (MIT, Copyright (c) 2023 Jordan-Gilliam),
+     https://github.com/nolly-studio/cult-ui.
+     Poetry's dock springs --dock-scale on each of its children, 1 to 2
+     within 150px of the pointer in a straight line. Here the card takes it
+     as its width, 40px to 80px, so cards push each other aside as the
+     original's do, and the column itself is not scaled. The card eases
+     every change over 200ms, as the original's does. */
+  [data-slot="cult-ui-dock"] > [data-slot="dock"] > * {
+    scale: 1;
+  }
+  [data-slot="cult-ui-dock-card"] {
+    width: calc(40px * var(--dock-scale, 1));
+    transition-property: width, scale, filter, background-color, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+
+  /* The bar's shadows, the original's own in each scheme. */
+  [data-slot="cult-ui-dock"] > [data-slot="dock"] {
+    box-shadow: rgba(17, 24, 28, 0.08) 0 0 0 1px, rgba(17, 24, 28, 0.08) 0 1px 2px -1px, rgba(17, 24, 28, 0.04) 0 2px 4px;
+  }
+  .dark [data-slot="cult-ui-dock"] > [data-slot="dock"] {
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 2px 0 rgba(0, 0, 0, 0.1), 0 4px 4px 0 rgba(0, 0, 0, 0.1), 0 8px 8px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  /* A divider drags from 100px up to 50px down. The drag writes its
+     offset inline, so the bound outranks it. */
+  [data-slot="cult-ui-dock"] [data-slot="draggable"] {
+    translate: 0 clamp(-100px, var(--motion-drag-y, 0px), 50px) !important;
+  }
+
+  /* Open. The card bounces 24px up and back, half a second each way, until
+     it is closed; its image gives way to the open icon, which springs in
+     from nothing after 200ms (stiffness 100, damping 10); the dot shows
+     under it and fades in on a spring (stiffness 300, damping 20). */
+  [data-slot="cult-ui-dock-open"],
+  [data-slot="cult-ui-dock-dot"] {
+    display: none;
+  }
+  [data-slot="cult-ui-dock-card"][aria-pressed="true"] {
+    animation: community-cult-ui-dock-bounce 500ms cubic-bezier(0, 0, 0.58, 1) infinite alternate;
+  }
+  [data-slot="cult-ui-dock-card"][aria-pressed="true"] [data-slot="cult-ui-dock-image"] {
+    display: none;
+  }
+  [data-slot="cult-ui-dock-card"][aria-pressed="true"] [data-slot="cult-ui-dock-open"] {
+    display: flex;
+    animation: community-cult-ui-dock-open 1271ms linear(0, 0.116, 0.372, 0.656, 0.897, 1.06, 1.144, 1.163, 1.139, 1.096, 1.05, 1.012, 0.987, 0.976, 0.974, 0.978, 0.986, 0.993, 0.999, 1.002, 1.004, 1.004, 1.003, 1.002, 1) 200ms both;
+  }
+  [data-slot="cult-ui-dock-card"][aria-pressed="true"] + [data-slot="cult-ui-dock-dot"] {
+    display: block;
+    animation: community-cult-ui-dock-dot 711ms linear(0, 0.107, 0.34, 0.597, 0.818, 0.975, 1.067, 1.105, 1.105, 1.085, 1.057, 1.031, 1.01, 0.997, 0.99, 0.988, 0.99, 0.992, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1) both;
+  }
+  @keyframes community-cult-ui-dock-bounce {
+    to { translate: 0 -24px; }
+  }
+  @keyframes community-cult-ui-dock-open {
+    from { scale: 0; opacity: 0; filter: blur(4px); }
+    to { scale: 1; opacity: 1; filter: blur(0); }
+  }
+  @keyframes community-cult-ui-dock-dot {
+    from { opacity: 0; }
+  }
+
+  /* Reduced motion (the visitor's setting, or data-motion="reduce" on the
+     html element, unless data-motion="full"): an open card stays still and
+     its icon and dot show at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-dock"] :is([data-slot="cult-ui-dock-card"], [data-slot="cult-ui-dock-open"], [data-slot="cult-ui-dock-dot"]) {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-dock"] :is([data-slot="cult-ui-dock-card"], [data-slot="cult-ui-dock-open"], [data-slot="cult-ui-dock-dot"]) {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: dock
+  url: https://cult-ui.com/r/dock.json
+  sha256: 60e7860c04139401587583612c175185a748d756ac23291d6cc2c9b888de81e1
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

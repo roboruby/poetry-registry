@@ -1,0 +1,197 @@
+<%# The original's demo: three cards a click opens. Design Sync's room, notes,
+    attendees and buttons come in out of a blur, the notes child after
+    child, its footer sliding up, and Open Chat shows only while it is open.
+    The headphones card grows its photo and its title and spells out its
+    reviews. The weather card keeps its details laid out while it is closed.
+    What changes with the state reads the root's data-state through the
+    group-data-[state=expanded]/cult-ui-expandable: variant. The colours
+    follow the theme: Join Meeting is the destructive button, In 15 mins the
+    destructive badge, the blue badges the info badge, Add to Cart the
+    primary button, and the stars and the sun are drawn in the warning role. %>
+<div class="flex w-full min-w-0 flex-col items-center gap-24 pt-8 pb-40">
+  <%= cult_ui_expandable(id: "expandable-design-sync", expand_direction: :both, label: "Design Sync",
+                         collapsed_size: { width: 320, height: 240 }, expanded_size: { width: 420, height: 480 }) do |expandable| %>
+    <%= expandable.card_header do %>
+      <div class="flex w-full items-start justify-between">
+        <div class="flex flex-col items-start">
+          <%= poetry_badge(variant: :destructive, class: "mb-2") { "In 15 mins" } %>
+          <h3 class="text-xl font-semibold">Design Sync</h3>
+        </div>
+        <%= poetry_tooltip do |tooltip| %>
+          <% tooltip.with_trigger(variant: :outline, size: :"icon-sm", label: "Add to calendar") do %>
+            <%= poetry_icon(name: :calendar) %>
+          <% end %>
+          Add to Calendar
+        <% end %>
+      </div>
+    <% end %>
+    <%= expandable.card_content do %>
+      <div class="mb-4 flex flex-col items-start justify-between">
+        <div class="text-muted-foreground flex items-center text-sm">
+          <%= poetry_icon(name: :clock, class: "mr-1 size-4") %>
+          <span>1:30PM → 2:30PM</span>
+        </div>
+        <%= expandable.region(preset: :blur_md) do %>
+          <div class="text-muted-foreground flex items-center text-sm">
+            <%= poetry_icon(name: :"map-pin", class: "mr-1 size-4") %>
+            <span>Conference Room A</span>
+          </div>
+        <% end %>
+      </div>
+      <%= expandable.region(preset: :blur_md, stagger: true, stagger_children: 0.2) do %>
+        <p class="text-foreground/80 mb-4 text-sm">
+          Weekly design sync to discuss ongoing projects, share updates, and address any design-related challenges.
+        </p>
+        <div class="mb-4">
+          <h4 class="mb-2 flex items-center text-sm font-medium">
+            <%= poetry_icon(name: :users, class: "mr-2 size-4") %>
+            Attendees:
+          </h4>
+          <%= poetry_tooltip_provider(class: "flex -space-x-2") do %>
+            <% %w[Alice Bob Charlie David].each do |name| %>
+              <%= poetry_tooltip do |tooltip| %>
+                <% tooltip.with_trigger(compose: true) do |wiring| %>
+                  <%= tag.span(tabindex: 0, class: "block rounded-full", **wiring) do %>
+                    <%= poetry_avatar(label: name, class: "border-card dark:border-muted border-2") { name[0] } %>
+                  <% end %>
+                <% end %>
+                <%= name %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+        <div class="space-y-2">
+          <%= poetry_button(variant: :destructive, class: "w-full") do %>
+            <%= poetry_icon(name: :video) %>
+            Join Meeting
+          <% end %>
+          <%= poetry_button(variant: :outline, class: "w-full group-data-[state=collapsed]/cult-ui-expandable:hidden") do %>
+            <%= poetry_icon(name: :"message-square") %>
+            Open Chat
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+    <%= expandable.region(preset: :slide_up) do %>
+      <%= expandable.card_footer do %>
+        <div class="text-muted-foreground flex w-full items-center justify-between text-sm">
+          <span>Weekly</span>
+          <span>Next: Mon, 10:00 AM</span>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= cult_ui_expandable(id: "expandable-product", expand_direction: :both, label: "Sony Headphones",
+                         collapsed_size: { width: 330, height: 220 }, expanded_size: { width: 500, height: 520 }) do |expandable| %>
+    <%= expandable.card_header do %>
+      <div class="flex items-center justify-between">
+        <%= poetry_badge(variant: :info) { "New Arrival" } %>
+        <%= poetry_badge(variant: :outline, class: "ml-2") { "$129.99" } %>
+      </div>
+    <% end %>
+    <%= expandable.card_content do %>
+      <div class="mb-4 flex items-start">
+        <img src="https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6505/6505727_rd.jpg;maxHeight=640;maxWidth=550;format=webp"
+             alt="Sony headphones" class="mr-4 size-20 rounded-md max-sm:min-w-0 object-cover transition-[width,height] duration-300 ease-[ease] motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:size-30">
+        <div class="flex-1">
+          <h3 class="text-lg font-normal tracking-tight transition-all duration-300 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:text-2xl group-data-[state=expanded]/cult-ui-expandable:font-bold">
+            Sony Headphones
+          </h3>
+          <div class="mt-1 flex items-center max-sm:flex-wrap">
+            <% 5.times do %>
+              <%= poetry_icon(name: :star, class: "fill-warning stroke-warning size-4") %>
+            <% end %>
+            <span class="text-muted-foreground relative ml-2 text-sm whitespace-nowrap">
+              <span class="transition-[opacity,visibility] delay-200 duration-200 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:invisible group-data-[state=expanded]/cult-ui-expandable:absolute group-data-[state=expanded]/cult-ui-expandable:left-0 group-data-[state=expanded]/cult-ui-expandable:opacity-0 group-data-[state=expanded]/cult-ui-expandable:delay-0">(128)</span>
+              <span class="invisible absolute left-0 opacity-0 transition-[opacity,visibility] duration-200 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:visible group-data-[state=expanded]/cult-ui-expandable:static group-data-[state=expanded]/cult-ui-expandable:opacity-100 group-data-[state=expanded]/cult-ui-expandable:delay-200">(128 reviews)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <%= expandable.region(preset: :fade) do %>
+        <p class="text-muted-foreground mb-4 max-w-xs text-sm">
+          Experience crystal-clear audio with our latest noise-cancelling technology. Perfect for work, travel, or relaxation.
+        </p>
+        <div class="space-y-4">
+          <% [ [ :battery, "30-hour battery life" ], [ :bluetooth, "Bluetooth 5.0" ],
+               [ :"fingerprint-pattern", "Touch controls" ], [ :mic, "Voice assistant compatible" ] ].each do |icon, words| %>
+            <div class="text-muted-foreground flex items-center text-sm">
+              <%= poetry_icon(name: icon, class: "mr-2 size-4") %>
+              <span><%= words %></span>
+            </div>
+          <% end %>
+          <%= poetry_button(class: "w-full") do %>
+            <%= poetry_icon(name: :"shopping-cart") %>
+            Add to Cart
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+    <%= expandable.region(preset: :slide_up) do %>
+      <%= expandable.card_footer do %>
+        <div class="text-muted-foreground flex w-full justify-between text-sm">
+          <span>Free shipping</span>
+          <span>30-day return policy</span>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= cult_ui_expandable(id: "expandable-weather", expand_direction: :both, label: "Today's weather",
+                         collapsed_size: { width: 300, height: 220 }, expanded_size: { width: 500, height: 420 }) do |expandable| %>
+    <%= expandable.card_header do %>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <%= poetry_icon(name: :sun, class: "stroke-warning mr-2 size-8") %>
+          <%= expandable.region(preset: :blur_sm, keep_mounted: true) do %>
+            <h3 class="text-lg font-medium">Today's Weather</h3>
+            <%= poetry_badge(variant: :info) { "72°F" } %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <%= expandable.card_content do %>
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <p class="text-2xl font-bold">72°F</p>
+          <p class="text-muted-foreground text-sm">Feels like 75°F</p>
+        </div>
+        <div class="text-right">
+          <p class="font-medium">Sunny</p>
+          <%= expandable.region(preset: :blur_sm, stagger: true, keep_mounted: true) do %>
+            <p class="text-muted-foreground text-sm">High 78° / Low 65°</p>
+          <% end %>
+        </div>
+      </div>
+      <%= expandable.region(preset: :blur_sm, stagger: true, keep_mounted: true) do %>
+        <div class="mb-4 space-y-2">
+          <% [ [ :cloud, "Humidity", "45%" ], [ :wind, "Wind", "8 mph" ], [ :droplets, "Precipitation", "0%" ] ].each do |icon, reading, measure| %>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center">
+                <%= poetry_icon(name: icon, class: "text-muted-foreground mr-2 size-5") %>
+                <span><%= reading %></span>
+              </div>
+              <span><%= measure %></span>
+            </div>
+          <% end %>
+        </div>
+        <div class="space-y-2">
+          <h4 class="font-medium">5-Day Forecast</h4>
+          <% %w[Mon Tue Wed Thu Fri].each_with_index do |day, index| %>
+            <div class="flex items-center justify-between">
+              <span><%= day %></span>
+              <div class="flex items-center">
+                <%= poetry_icon(name: :sun, class: "stroke-warning mr-2 size-4") %>
+                <span><%= 70 + index %>°F</span>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+    <%= expandable.card_footer do %>
+      <p class="text-muted-foreground text-xs">Last updated: 5 minutes ago</p>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,72 @@
+<%# The original's demo: on load the island plays compact, large, tall,
+    long and medium, each after its delay, and rests at medium; the button
+    (disabled while the queue plays) cycles compact, large, tall, long,
+    medium and round, and the badges show the size before and the size now.
+    The button commands the island (commandfor: its id, command:
+    "--cycle"), and the badges' outputs name it, so the controller keeps
+    them current; their words are the page's. The island sits in a
+    scroller that keeps it whole, so a phone scrolls to its 371px. The
+    cyan, yellow and neutral colours are the demo's content on the black
+    island. %>
+<% queue = [ [ :compact, 1000 ], [ :large, 1200 ], [ :tall, 1600 ], [ :long, 1800 ], [ :medium, 2200 ] ] %>
+<% readout = ->(show, size) { tag.output(size, data: { cult_ui_dynamic_island_for: "dynamic-blob", cult_ui_dynamic_island_show: show }) } %>
+<div class="relative mx-auto h-[460px] w-full max-w-[688px] min-w-0">
+  <div class="absolute top-12 left-12">
+    <%= poetry_button(command: "--cycle", commandfor: "dynamic-blob", class: "mt-4 max-w-[200px] rounded-md border p-2") do %>
+      <%= poetry_icon(name: :"mouse-pointer-click", class: "mr-1 h-4 w-4") %>
+      Click to cycle states
+    <% end %>
+  </div>
+  <div class="absolute top-1 right-2">
+    <div><%= poetry_badge(variant: :outline) { tag.span(safe_join([ t("community.cult_ui_dynamic_island.demo.previous", default: "prev -"), " ", readout.("previous", "long") ])) } %><%= poetry_badge(variant: :outline) { tag.span(safe_join([ t("community.cult_ui_dynamic_island.demo.current", default: "cur -"), readout.("size", "medium") ])) } %></div>
+  </div>
+  <div class="flex h-full w-full items-center overflow-x-auto" role="region" tabindex="0" aria-label="Dynamic island">
+    <%= cult_ui_dynamic_island(id: "dynamic-blob", queue: queue, class: "h-auto w-max min-w-full shrink-0 px-2") do |island| %>
+      <% island.with_state(size: :compact, class: "flex h-full w-full items-center justify-center") do %>
+        <div class="relative flex w-full items-center">
+          <%= island.dynamic_description(class: "absolute left-4 my-auto text-lg font-medium tracking-tighter text-white") do %>
+            <%= poetry_icon(name: :"message-circle", class: "h-5 w-5 fill-cyan-400 text-cyan-400") %>
+          <% end %>
+          <%= island.dynamic_description(class: "absolute right-4 my-auto text-lg font-bold tracking-tighter text-white") { "newcult.co" } %>
+        </div>
+      <% end %>
+      <% island.with_state(size: :large, class: "flex h-full w-full items-center justify-center") do %>
+        <div class="relative flex w-full items-center justify-between gap-6 px-4">
+          <%= poetry_icon(name: :loader, class: "h-12 w-12 animate-spin text-yellow-300") %>
+          <%= island.dynamic_title(class: "my-auto text-2xl font-black tracking-tighter text-white") { "loading" } %>
+        </div>
+      <% end %>
+      <% island.with_state(size: :tall, class: "mt-6 flex w-full flex-col items-start gap-1 px-8 font-semibold") do %>
+        <%= island.dynamic_description(class: "rounded-2xl bg-cyan-300 p-2 leading-5 tracking-tight") { "The Cult of Pythagoras" } %>
+        <%= island.dynamic_description(class: "rounded-2xl bg-cyan-300 p-2 text-left leading-5 tracking-tight") do %>
+          Music of the Spheres, an idea that celestial bodies produce a form of music through their movements
+        <% end %>
+        <%= island.dynamic_title(class: "text-4xl font-black tracking-tighter text-cyan-100") { "any cool cults?" } %>
+      <% end %>
+      <% island.with_state(size: :long, class: "flex h-full w-full items-center justify-center") do %>
+        <%= island.dynamic_div(class: "relative flex w-full items-center justify-between gap-6 px-4") do %>
+          <div><%= poetry_icon(name: :"waves-horizontal", class: "h-8 w-8 text-cyan-400") %></div>
+          <%= island.dynamic_title(class: "my-auto text-xl font-black tracking-tighter text-white") { "Supercalifragilisticexpialid" } %>
+        <% end %>
+      <% end %>
+      <% island.with_state(size: :medium, class: "flex h-full flex-col justify-between px-2 pt-4 text-left text-white") do %>
+        <%= island.dynamic_title(class: "pl-3 text-2xl font-black tracking-tighter") { "Reincarnation, welcome back" } %>
+        <%= island.dynamic_description(class: "pl-3 leading-5 text-neutral-500") { "Good for small tasks or call outs" } %>
+        <%= island.dynamic_div(class: "mt-auto mb-2 flex flex-col space-y-1 rounded-b-2xl bg-neutral-700 p-2") do %>
+          <%= poetry_button do %>
+            <%= poetry_icon(name: :mail, class: "mr-2 h-4 w-4 fill-cyan-400 text-neutral-900") %>
+            Login with email
+          <% end %>
+          <%= poetry_button(class: "mt-1") do %>
+            <%= poetry_icon(name: :user, class: "mr-2 h-4 w-4 fill-cyan-400 text-cyan-400") %>
+            Join the cult now
+          <% end %>
+        <% end %>
+      <% end %>
+      <% island.with_fallback(class: "flex h-full w-full items-center justify-center") do %>
+        <div><%= poetry_icon(name: :"square-arrow-up-left", class: "text-white") %></div>
+        <p class="text-white">cycle states</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>

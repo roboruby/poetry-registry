@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(bar) do %>
+    <% entries.each do |entry| %>
+      <% if entry[:divider] %>
+        <%= render(divider(entry)) do %>
+          <%= element_tag(:span, "", **element_attributes(:rule, { "aria-hidden" => "true" })) %>
+        <% end %>
+      <% else %>
+        <%= element_tag(:div, **item_attributes(entry)) do %>
+          <%= element_tag(:button, **card_attributes(entry)) do %>
+            <%= element_tag(:span, **element_attributes(:inner)) do %>
+              <%= element_tag(:img, **element_attributes(:glow, { "src" => entry[:src], "alt" => "" })) %>
+              <% if entry[:icon] %>
+                <%= element_tag(:span, capture(&entry[:icon]), **element_attributes(:open, { "aria-hidden" => "true" })) %>
+              <% end %>
+              <%= element_tag(:img, **element_attributes(:image, { "src" => entry[:src], "alt" => "" })) %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:span, "", **element_attributes(:dot, { "aria-hidden" => "true" })) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

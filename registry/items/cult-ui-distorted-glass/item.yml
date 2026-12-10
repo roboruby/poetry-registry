@@ -1,0 +1,77 @@
+name: cult-ui-distorted-glass
+type: registry:component
+title: Distorted glass
+description: A glass morphism effect component using SVG filters with fractal noise to create visual transitions between sections
+traits:
+  - own-colors
+docs: >-
+  Render cult_ui_distorted_glass(class: "absolute inset-x-0 top-0 block h-48 w-full")
+  over content that scrolls beneath it: a band of white dots under a
+  fractal-noise filter that displaces them, so it reads as rippled glass.
+  Like the original it is hidden below 1280 px (xl) and shows from there up,
+  at 50 px tall and the full width; add block to class: to show it at every
+  width, and pass a height and width to size it. It ignores the pointer. Each
+  band gets a filter id of its own (poetry_instance_id), and a small style
+  block carrying the page's Content Security Policy nonce points the glass at
+  it. The motion in the demo (words, squares, rings and lines) is CSS
+  keyframes from this item's stylesheet, held still for reduced motion; the
+  scroll-linked parallax needs a browser with scroll timelines.
+css: |
+  /* Adapted from cult-ui's distorted-glass (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The glass is
+     a repeating radial gradient of white dots, 6 px apart, that the
+     component's SVG filter displaces. */
+  [data-slot="cult-ui-distorted-glass-glass"] {
+    background: repeating-radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0), rgb(255 255 255 / 0.2) 10px, rgb(255 255 255) 31px);
+    background-size: 6px 6px;
+    backdrop-filter: blur(0px);
+  }
+
+  /* The demo's loops. */
+  @keyframes community-cult-ui-distorted-glass-drift {
+    0%, 100% { translate: 0 0; }
+    50% { translate: var(--drift, 50px) 0; }
+  }
+  @keyframes community-cult-ui-distorted-glass-pulse {
+    0%, 100% { scale: 1; opacity: 0.3; rotate: 0deg; }
+    50% { scale: 1.2; opacity: 0.8; rotate: 90deg; }
+  }
+  @keyframes community-cult-ui-distorted-glass-turn {
+    0% { rotate: 0deg; scale: 1; }
+    50% { rotate: 180deg; scale: 1.1; }
+    100% { rotate: 360deg; scale: 1; }
+  }
+  @keyframes community-cult-ui-distorted-glass-line {
+    0%, 100% { opacity: 0.2; scale: 1 1; }
+    50% { opacity: 0.8; scale: 1.5 1; }
+  }
+  @keyframes community-cult-ui-distorted-glass-rise {
+    to { translate: 0 var(--rise, -200px); }
+  }
+
+  /* The parallax follows the scroller where the browser has scroll timelines. */
+  @supports (animation-timeline: scroll()) {
+    [data-slot="cult-ui-distorted-glass-rise"] {
+      animation: community-cult-ui-distorted-glass-rise linear both;
+      animation-timeline: scroll(nearest block);
+    }
+  }
+
+  /* Reduced motion holds every loop and the parallax still. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-distorted-glass-rise"], [data-loop]) {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-distorted-glass-rise"], [data-loop]) {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: distorted-glass
+  url: https://cult-ui.com/r/distorted-glass.json
+  sha256: 73d67db5680c109cfb17fa2a739964f2e500ed3ac9ad91aa4724513f48324fa7
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

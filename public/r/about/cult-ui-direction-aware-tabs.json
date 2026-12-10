@@ -1,0 +1,99 @@
+{
+  "name": "cult-ui-direction-aware-tabs",
+  "type": "registry:component",
+  "title": "Direction aware tabs",
+  "description": "A dark pill of tabs whose bubble springs to the tab chosen while the new panel slides in from that side out of a blur and the old one slides out the other way.",
+  "registryDependencies": [
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bcde55bd86b4",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "direction-aware-tabs",
+      "url": "https://cult-ui.com/r/direction-aware-tabs.json",
+      "sha256": "869fa4dc2fc30813546def855d879abbecf4051ccb924de827edf96e5c17f875",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "demoDependencies": [
+      "cult-ui-bg-animate-button"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-direction-aware-tabs.webp",
+      "width": 1344,
+      "height": 521
+    },
+    "demo": "<%# The original's demo: four tabs named for a gradient, each holding three of its buttons turning fast, at the usual pace and slowly. %>\n<div class=\"flex w-full min-w-0 justify-center\">\n  <div class=\"w-fit max-w-full min-w-0\">\n    <%= cult_ui_direction_aware_tabs(label: \"Gradients\") do |tabs| %>\n      <% %i[ocean forest default sunset].each do |gradient| %>\n        <% tabs.with_tab(gradient.to_s) do %>\n          <%= tag.div(class: class_names(\"flex w-full flex-col items-center gap-3 border border-border/50 p-4\", \"rounded-lg\" => gradient != :default)) do %>\n            <%= cult_ui_bg_animate_button(gradient: gradient, animation: :\"spin-fast\") { \"Button\" } %>\n            <%= cult_ui_bg_animate_button(gradient: gradient, animation: :spin) { \"Button\" } %>\n            <%= cult_ui_bg_animate_button(gradient: gradient, animation: :\"spin-slow\") { \"Button\" } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_direction_aware_tabs",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The tab list's accessible name."
+        },
+        {
+          "name": "rounded",
+          "type": "string",
+          "description": "A radius class for the pill's corners; rounded-full when blank."
+        },
+        {
+          "name": "rounded_inner",
+          "type": "string",
+          "description": "A radius class for the bubble behind the chosen tab, used only when rounded: is given (the bubble is rounded-full otherwise)."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "tabs",
+          "many": true,
+          "description": "One tab: the label on its trigger, and its panel as the block.",
+          "setter_args": {
+            "tab": 1
+          },
+          "yieldless": [
+            "tab"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Declare each tab with with_tab(label) and its panel as the block; the first tab is shown at load.",
+        "rounded: is a radius class for the pill; rounded_inner: one for the bubble, used only beside rounded:.",
+        "The pill's colours are custom properties a class on the root sets: --cult-ui-direction-aware-tabs-list, -bubble, -text, -text-hover and -text-active."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_direction_aware_tabs/component.html.erb",
+      "target": "app/components/community/cult_ui_direction_aware_tabs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_direction_aware_tabs/component.rb",
+      "target": "app/components/community/cult_ui_direction_aware_tabs/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_direction_aware_tabs/preview.rb",
+      "target": "app/components/community/cult_ui_direction_aware_tabs/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_direction_aware_tabs/style.rb",
+      "target": "app/components/community/cult_ui_direction_aware_tabs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_direction_aware_tabs_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_direction_aware_tabs_controller.js"
+    }
+  ],
+  "docs": "cult_ui_direction_aware_tabs(label: \"Plans\") do |tabs| ... end, with one tabs.with_tab(\"Monthly\") do ... end per tab: the label is the trigger's words and the block is its panel. The first tab is shown at load, without JavaScript. The tabs are Poetry's Tabs: the arrow keys, Home and End move along them, and each change dispatches poetry:tabs:change with the tab's index as its value. On a change the bubble behind the chosen tab springs to the new one, the new panel slides in from that side out of a blur while the old one slides out the other way, and the box springs to the new panel's height; a click or an arrow key on the tabs while panels are passing is ignored, as in the original. rounded: takes a radius class for the pill (rounded-full when blank) and rounded_inner: one for the bubble, used only beside rounded: (rounded: \"rounded-[8px]\", rounded_inner: \"rounded-[5px]\"). The pill keeps the original's greys in both schemes, since its bubble is a difference blend over the pill; a class on the root sets your own through the custom properties --cult-ui-direction-aware-tabs-list (the pill), -bubble, -text (a tab at rest), -text-hover and -text-active (the chosen tab), for example class: \"[--cult-ui-direction-aware-tabs-list:oklch(37.1%_0_0)]\". Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_direction_aware_tabs_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). Reduced motion swaps the panel and the bubble at once."
+}

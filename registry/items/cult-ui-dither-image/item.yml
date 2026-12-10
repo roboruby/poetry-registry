@@ -1,0 +1,111 @@
+name: cult-ui-dither-image
+type: registry:component
+title: Dither image
+description: "A figure that draws its image as a Bayer dither, with six dot sizes, tuning options, an optional masked reveal of the clean picture and a caption."
+traits:
+- own-colors
+docs: >-
+  cult_ui_dither_image(src:, alt:, size: :md, aspect_ratio: :square) { "Caption"
+  } renders a figure whose image is drawn as a Bayer dither: greyscale pushed to
+  high contrast with a tiled dot matrix blended over it. The block is the
+  caption, outside the filter so its text stays crisp (leave it out for none).
+  size: is the dot cell: :xs 8px, :sm 12px, :md 16px, :lg 20px (the default),
+  :xl 28px, :"2xl" 40px. aspect_ratio: is :square, :video, :portrait, :wide, any
+  aspect-ratio string or a number; give one so the frame has a height.
+  grayscale: (0 keeps colour), contrast: (120 by default, lower softens),
+  brightness:, blur: (a number is pixels, a string any length) and opacity: (the
+  dots) tune the filter, each set only when given. rounded: is true for
+  rounded-xl, false for none or a class string. invert_on_dark: true inverts the
+  frame in the dark scheme so the dots flip, and the image back. reveal: {
+  direction:, from:, to:, class: } stacks a clean copy of the image over the
+  dither, masked from the first stop to the second along direction (r, l, t, b,
+  tl-br, tr-bl, bl-tr, br-tl or radial; from 0 and to 65 by default); class:
+  sizes and rounds the stage that holds both. The picture is not bundled: src:
+  is an address. It is all CSS from the item's stylesheet, with no JavaScript.
+  The frame keeps the dither's black ground, which the screen blend needs, so it
+  wears its own colours in any theme.
+css: |
+  /* Adapted from cult-ui's dither-image (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui, and the filter
+     and dot matrix from dither-plugin 1.1.1 (MIT, Copyright (c) 2025
+     Florian Kiem), https://github.com/flornkm/dither-plugin. The frame wears
+     a filter (greyscale, brightness, blur, contrast) read from custom
+     properties, over a black ground; its ::after tiles the plugin's 16 x 16
+     Bayer matrix at the cell size and blends it with screen, which is what
+     needs the black. The cell follows the frame's data-size. */
+  [data-slot="cult-ui-dither-image-frame"] {
+    --cult-ui-dither-image-cell: 20px;
+    --cult-ui-dither-image-matrix: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVQ4T6WSMQqFMBBEE2wDXiVgG8gtglilCuIpcoogVqlEPIVgK3gVIa2Qzw9YbIpttlqGgbcMM5wxlr33LMbI/nccx3I/PQwD0LXPj+OgAaSUBWCtLZ+2bSv308uyAF37/HkeGkAIASL0fQ8yT9MEdO3z67poAKUUiDDPM8i87zvQtc/f96UBmqZBazTG4Ds4z5MG6LoOrTGEgO8gpUQDtG2L1uicw3dw3zcNoLVGa1zXFd9BzpkE+AFp94/4eKx9+AAAAABJRU5ErkJggg==);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    z-index: 0;
+    background: #000;
+    filter: grayscale(var(--cult-ui-dither-image-gray, 1))
+      brightness(var(--cult-ui-dither-image-bright, 1))
+      blur(var(--cult-ui-dither-image-blur, 0px))
+      contrast(var(--cult-ui-dither-image-contrast, 120));
+  }
+  [data-slot="cult-ui-dither-image-frame"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: var(--cult-ui-dither-image-matrix);
+    background-repeat: repeat;
+    background-size: var(--cult-ui-dither-image-cell) var(--cult-ui-dither-image-cell);
+    background-position: 0 0;
+    image-rendering: pixelated;
+    opacity: var(--cult-ui-dither-image-opacity, 1);
+    mix-blend-mode: screen;
+  }
+  [data-slot="cult-ui-dither-image-frame"][data-size="xs"] { --cult-ui-dither-image-cell: 8px; }
+  [data-slot="cult-ui-dither-image-frame"][data-size="sm"] { --cult-ui-dither-image-cell: 12px; }
+  [data-slot="cult-ui-dither-image-frame"][data-size="md"] { --cult-ui-dither-image-cell: 16px; }
+  [data-slot="cult-ui-dither-image-frame"][data-size="lg"] { --cult-ui-dither-image-cell: 20px; }
+  [data-slot="cult-ui-dither-image-frame"][data-size="xl"] { --cult-ui-dither-image-cell: 28px; }
+  [data-slot="cult-ui-dither-image-frame"][data-size="2xl"] { --cult-ui-dither-image-cell: 40px; }
+
+  /* The clean copy: a mask from the first stop (opaque) to the second
+     (clear), along the direction. */
+  [data-slot="cult-ui-dither-image-overlay"] {
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    --cult-ui-dither-image-stops: black var(--cult-ui-dither-image-from, 0%), transparent var(--cult-ui-dither-image-to, 65%);
+  }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="r"] { -webkit-mask-image: linear-gradient(to right, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to right, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="l"] { -webkit-mask-image: linear-gradient(to left, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to left, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="t"] { -webkit-mask-image: linear-gradient(to bottom, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to bottom, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="b"] { -webkit-mask-image: linear-gradient(to top, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to top, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="tl-br"] { -webkit-mask-image: linear-gradient(to bottom right, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to bottom right, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="tr-bl"] { -webkit-mask-image: linear-gradient(to bottom left, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to bottom left, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="bl-tr"] { -webkit-mask-image: linear-gradient(to top right, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to top right, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="br-tl"] { -webkit-mask-image: linear-gradient(to top left, var(--cult-ui-dither-image-stops)); mask-image: linear-gradient(to top left, var(--cult-ui-dither-image-stops)); }
+  [data-slot="cult-ui-dither-image-overlay"][data-direction="radial"] { -webkit-mask-image: radial-gradient(circle at center, var(--cult-ui-dither-image-stops)); mask-image: radial-gradient(circle at center, var(--cult-ui-dither-image-stops)); }
+source:
+  registry: "@cult-ui"
+  item: dither-image
+  url: https://cult-ui.com/r/dither-image.json
+  sha256: c6136ffcae3374b3c13df23f5709c2f0cede1ae14eb4e300e4c606e8248d0785
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+- registry: "@cult-ui"
+  item: dither-image
+  url: https://cult-ui.com/r/dither-image.json
+  sha256: c6136ffcae3374b3c13df23f5709c2f0cede1ae14eb4e300e4c606e8248d0785
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+- registry: npm
+  item: dither-plugin
+  url: https://registry.npmjs.org/dither-plugin/1.1.1
+  repository: flornkm/dither-plugin
+  license: MIT
+  copyright: Copyright (c) 2025 Florian Kiem
+  notice: LICENSE-dither-plugin
+  sha256: 2123a1921aad17ec8a3748e59b39fe12a8e8a87730b1a63102bdb2ef94d88d25

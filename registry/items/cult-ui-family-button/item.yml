@@ -1,0 +1,157 @@
+name: cult-ui-family-button
+type: registry:component
+title: Family button
+description: A small dark square button with a plus that springs open into a panel holding your content, the plus turning to an X.
+traits:
+  - animated
+  - own-colors
+demoDependencies:
+  - cult-ui-direction-aware-tabs
+docs: >-
+  cult_ui_family_button(open_label: "Open player", close_label: "Close
+  player") do ... end renders a 4rem square button in four nested borders;
+  the block is what the open panel shows. A press on its one real button
+  (a plus while closed, an X while open, named by open_label: and
+  close_label:, "Open" and "Close" from the host's locale by default)
+  springs the box to 200 by 250 and fades the block in after 0.3 s, and a
+  second press closes it. expanded: true renders it open. Each press
+  dispatches community--cult-ui-family-button:expand or :collapse. The
+  button takes the place it is put in, and the panel grows from there:
+  position it in a relative frame (absolute right-4 bottom-4). The block
+  sits above the toggle, which covers the panel's last 60 px or so, so
+  keep the content within about 190 px of height. The colours are the
+  original's in both schemes. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_family_button_controller.js;
+  reduced motion changes it at once.
+source:
+  registry: "@cult-ui"
+  item: family-button
+  url: https://cult-ui.com/r/family-button.json
+  sha256: c6e80b299a177daa74f7f990afa70e27d7d3628b20bcc0c6b886f39543bcf3d9
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+css: |
+  /* Adapted from cult-ui's family-button (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The four
+     borders, the box and the toggle's two faces in the original's colours
+     (Tailwind's neutral, stone, cyan and yellow as oklch). The frame's
+     width and the box's height spring on stiffness 400 and damping 25
+     (515 ms) when it opens and run 0.3 s out when it closes. */
+  [data-slot="cult-ui-family-button-frame"] {
+    width: 72px;
+    border-color: oklch(0% 0 0 / 0.1);
+    background-image: linear-gradient(to bottom, oklch(20.5% 0 0), oklch(0% 0 0));
+    transition: width 300ms ease-out;
+  }
+  [data-slot="cult-ui-family-button-ring"] { border-color: oklch(0% 0 0 / 0.1); }
+  [data-slot="cult-ui-family-button-ring-inner"] { border-color: oklch(100% 0 0 / 0.5); }
+  [data-slot="cult-ui-family-button-inner"] { border-color: oklch(14.5% 0 0 / 0.2); }
+  [data-slot="cult-ui-family-button-box"] {
+    height: 4rem;
+    border-color: oklch(100% 0 0 / 0.1);
+    border-radius: 21px;
+    color: oklch(100% 0 0);
+    background-image: linear-gradient(to bottom, oklch(20.5% 0 0), oklch(21.6% 0.006 56.043));
+    transition: height 300ms ease-out, border-radius 300ms ease-out;
+  }
+  [data-slot="cult-ui-family-button-frame"][data-state="expanded"] {
+    width: 204px;
+    transition-duration: 515ms;
+    transition-timing-function: linear(0, 0.076, 0.25, 0.457, 0.655, 0.818, 0.94, 1.019, 1.063, 1.08, 1.078, 1.067, 1.05, 1.034, 1.019, 1.008, 1.001, 0.996, 0.994, 0.993, 0.994, 0.995, 0.997, 0.998, 1);
+  }
+  [data-slot="cult-ui-family-button-box"][data-state="expanded"] {
+    height: 250px;
+    border-radius: 20px;
+    background-image: none;
+    transition-duration: 515ms;
+    transition-timing-function: linear(0, 0.076, 0.25, 0.457, 0.655, 0.818, 0.94, 1.019, 1.063, 1.08, 1.078, 1.067, 1.05, 1.034, 1.019, 1.008, 1.001, 0.996, 0.994, 0.993, 0.994, 0.995, 0.997, 0.998, 1);
+  }
+  .dark [data-slot="cult-ui-family-button-frame"] {
+    border-color: oklch(85.2% 0.199 91.936 / 0.2);
+    background-image: linear-gradient(to bottom, oklch(20.5% 0 0), oklch(14.7% 0.004 49.25));
+  }
+  .dark [data-slot="cult-ui-family-button-frame"][data-state="expanded"] {
+    background-image: linear-gradient(to bottom, oklch(21.6% 0.006 56.043), oklch(20.5% 0 0 / 0.8));
+  }
+  .dark [data-slot="cult-ui-family-button-ring-inner"] { border-color: oklch(26.8% 0.007 34.298); }
+  .dark [data-slot="cult-ui-family-button-box"] {
+    background-image: linear-gradient(to bottom, oklch(37.4% 0.01 67.558), oklch(26.9% 0 0 / 0.8));
+  }
+  .dark [data-slot="cult-ui-family-button-box"][data-state="expanded"] { background-image: none; }
+
+  /* The block: gone while closed, fading in over 0.4 s after 0.3 s once a
+     press has opened it. */
+  [data-slot="cult-ui-family-button"][data-state="collapsed"] [data-slot="cult-ui-family-button-content"] {
+    display: none;
+  }
+  [data-slot="cult-ui-family-button"][data-toggled][data-state="expanded"] [data-slot="cult-ui-family-button-content"] {
+    animation: community-cult-ui-family-button-fade 400ms ease-out 300ms both;
+  }
+
+  /* The toggle: the plus in a light square, the X in a dark round chip. */
+  [data-slot="cult-ui-family-button-plus"] {
+    border-color: oklch(95.6% 0.045 203.388 / 0.1);
+    background-color: oklch(92.2% 0 0);
+    color: oklch(98.4% 0.019 200.873);
+    transition: background-color 200ms;
+  }
+  [data-slot="cult-ui-family-button-plus"] svg { color: oklch(0% 0 0); }
+  [data-slot="cult-ui-family-button-close"] {
+    border-color: oklch(95.6% 0.045 203.388 / 0.3);
+    background-color: oklch(26.9% 0 0 / 0.5);
+    color: oklch(98% 0.016 73.684);
+    transition: border-color 300ms;
+  }
+  [data-slot="cult-ui-family-button-close"] svg {
+    color: oklch(95.6% 0.045 203.388 / 0.3);
+    transition: color 200ms;
+  }
+  @media (hover: hover) {
+    [data-slot="cult-ui-family-button-toggle"]:hover [data-slot="cult-ui-family-button-close"] {
+      border-color: oklch(92.2% 0 0);
+    }
+    [data-slot="cult-ui-family-button-toggle"]:hover [data-slot="cult-ui-family-button-close"] svg {
+      color: oklch(55.6% 0 0);
+    }
+  }
+  .dark [data-slot="cult-ui-family-button-plus"] { background-color: oklch(71.5% 0.143 215.221 / 0.9); }
+  .dark [data-slot="cult-ui-family-button-plus"] svg { color: oklch(20.5% 0 0); }
+  .dark [data-slot="cult-ui-family-button-close"] { background-color: oklch(0% 0 0 / 0.5); }
+  .dark [data-slot="cult-ui-family-button-close"] svg { color: oklch(70.8% 0 0 / 0.8); }
+
+  /* After a press the toggle's new face turns for 0.4 s. */
+  [data-slot="cult-ui-family-button"][data-toggled] [data-slot="cult-ui-family-button-plus"] {
+    animation: community-cult-ui-family-button-plus 400ms ease-in-out both;
+  }
+  [data-slot="cult-ui-family-button"][data-toggled] [data-slot="cult-ui-family-button-close"] {
+    animation: community-cult-ui-family-button-close 400ms ease-in-out both;
+  }
+  @keyframes community-cult-ui-family-button-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes community-cult-ui-family-button-plus {
+    from { rotate: 180deg; }
+    to { rotate: -180deg; }
+  }
+  @keyframes community-cult-ui-family-button-close {
+    from { rotate: 0deg; }
+    to { rotate: -360deg; }
+  }
+
+  /* Reduced motion: the box, the content and the toggle change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-family-button-frame"], [data-slot="cult-ui-family-button-box"]) {
+      transition: none;
+    }
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-family-button-content"], [data-slot="cult-ui-family-button-plus"], [data-slot="cult-ui-family-button-close"]) {
+      animation: none !important;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-family-button-frame"], [data-slot="cult-ui-family-button-box"]) {
+    transition: none;
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-family-button-content"], [data-slot="cult-ui-family-button-plus"], [data-slot="cult-ui-family-button-close"]) {
+    animation: none !important;
+  }

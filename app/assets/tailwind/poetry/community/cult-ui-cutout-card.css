@@ -1,0 +1,73 @@
+/* cult-ui-cutout-card - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's cutout-card (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The card's shadow at rest and while hovered or focused within, from the
+   page's foreground colour, so it reads in light and dark. */
+[data-slot="cult-ui-cutout-card"] {
+  --cult-ui-cutout-card-shadow: 0px 1px 2px -1px color-mix(in oklab, var(--foreground) 8%, transparent),
+    0px 4px 8px -2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0px 8px 16px -4px color-mix(in oklab, var(--foreground) 5%, transparent);
+  --cult-ui-cutout-card-shadow-lit: 0px 2px 4px -1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    0px 8px 16px -4px color-mix(in oklab, var(--foreground) 8%, transparent),
+    0px 16px 32px -8px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+/* The entrance: the card fades in over 0.36s while the body's parts rise
+   12px out of a 5px blur, 0.055s apart after 0.06s, on the original's
+   spring (a duration of 0.48s and a bounce of 0.14: stiffness 323.9,
+   damping 31.0). Each keyframe starts from the hidden look and ends at
+   the element's own style. */
+@keyframes community-cult-ui-cutout-card-fade {
+  from { opacity: 0; }
+}
+@keyframes community-cult-ui-cutout-card-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(5px);
+  }
+}
+[data-slot="cult-ui-cutout-card"] {
+  animation: community-cult-ui-cutout-card-fade 0.36s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+[data-slot="cult-ui-cutout-card-content"] > * {
+  animation: community-cult-ui-cutout-card-rise 0.487s linear(0, 0.054, 0.176, 0.321, 0.465, 0.595, 0.703, 0.79, 0.857, 0.907, 0.943, 0.967, 0.984, 0.994, 1, 1.003, 1.005, 1.005, 1.005, 1.004, 1.003, 1.003, 1.002, 1.001, 1) 0.06s backwards;
+}
+[data-slot="cult-ui-cutout-card-content"] > :nth-child(2) { animation-delay: 0.115s; }
+[data-slot="cult-ui-cutout-card-content"] > :nth-child(3) { animation-delay: 0.17s; }
+[data-slot="cult-ui-cutout-card-content"] > :nth-child(4) { animation-delay: 0.225s; }
+
+/* The action waits 8px low and unseen, taking no pointer, until the card
+   is hovered or has focus inside; then it rises in over 0.24s. */
+[data-slot="cult-ui-cutout-card-action"] {
+  transition: opacity 0.24s cubic-bezier(0.23, 1, 0.32, 1), translate 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-slot="cult-ui-cutout-card"]:not(:hover, :focus-within) > [data-slot="cult-ui-cutout-card-action"][data-reveal="hover"] {
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+}
+
+/* Under reduced motion (the visitor's setting, or data-motion="reduce"
+   on the html element, unless data-motion="full"), as the original does:
+   the card fades in over 0.22s, the body's parts only fade in, over 0.2s
+   and 0.03s apart, and the action takes 0.15s. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card"] { animation-duration: 0.22s; }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card-content"] > * {
+    animation: community-cult-ui-cutout-card-fade 0.2s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card-content"] > :nth-child(2) { animation-delay: 0.03s; }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card-content"] > :nth-child(3) { animation-delay: 0.06s; }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card-content"] > :nth-child(4) { animation-delay: 0.09s; }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-cutout-card-action"] { transition-duration: 0.15s; }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card"] { animation-duration: 0.22s; }
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card-content"] > * {
+  animation: community-cult-ui-cutout-card-fade 0.2s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card-content"] > :nth-child(2) { animation-delay: 0.03s; }
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card-content"] > :nth-child(3) { animation-delay: 0.06s; }
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card-content"] > :nth-child(4) { animation-delay: 0.09s; }
+:root[data-motion="reduce"] [data-slot="cult-ui-cutout-card-action"] { transition-duration: 0.15s; }
+

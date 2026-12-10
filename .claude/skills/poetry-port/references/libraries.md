@@ -168,6 +168,27 @@ screenshot is kept unless the item's look changed.
 - **Photo avatars from a third-party avatar service** (collab-toolbar): use `<img>` with the name as alt, and initials when no URL is given. Never the service's URL as a default.
 - **traps.md, part states**: a Poetry part's `states:` keys must be `data-*`. A `role` there breaks the host load, so set it as an attribute instead.
 
+
+- **A cult-ui `-demo` that inlines another cult-ui item's code** (family-button's music player is direction-aware-tabs with its own radii and greys): the demo composes that port through `demoDependencies`, setting the inliner's values through the port's options and documented custom properties. Launch it after that port, in the same checkout.
+- **Poetry's Tabs under a layout of the port's own** (cult-ui-direction-aware-tabs):
+  - The Tabs root is drawn with `display: contents`, so the pill and every panel become items of the port's grid.
+  - The panels share one cell, so a leaving panel and an entering one overlap with no absolute positioning.
+  - The pill takes `rounded:` by `border-radius: inherit`.
+  - A bubble drawn with `mix-blend-mode: difference` keeps the original's greys as `own-colors`, with custom properties a root class can set: theme tokens turn it into a black blob in light.
+- **Poetry's drawer as a floating sheet with views** (cult-ui-family-drawer; the "Drawer restyles" rule already covers `content_class:`):
+  - The required `with_title` holds the default view's title and its header is hidden.
+  - The controller points `aria-labelledby` at the shown view's title.
+  - Views are server-rendered, and `data-<item>-to` switches them.
+- **A whole-card trigger that wraps controls** (expandable's div role=button around Poetry buttons): put a real `<button>` (aria-expanded, a name) behind the content and let the card delegate text clicks to it. Inner controls act alone. Axe then passes with no control inside a control.
+- **poetry-motion dock that grows widths, not scale** (cult-ui-dock; adds to the curve-or-lift rule): a scoped `scale: 1` on the children and `width: calc(<rest> * var(--dock-scale, 1))` on the card push neighbours apart as the original does. The widths matched the live page's.
+- **Presence read from the runtime** (dynamic-island): AnimatePresence around a child with no `key` plays no exit, and parts that remount on every change replay their entrance. Sample the running page before porting an exit or a remount.
+- **A duration/bounce spring**: `ruby scratch/port-work/n10-cult-ui-05-scratch/b3-dat/spring_from_duration.rb DURATION BOUNCE` prints the stiffness and damping as motion resolves them (0.34/0.22 is 722.4/41.93). Feed those to `script/spring_easing`.
+- **An SVG filter applied with `filter: url(#id)`** (distorted-glass):
+  - The id comes from `poetry_instance_id`, written into a nonce-carrying `<style>` block, with no `style=`.
+  - Keep the original's `backdrop-filter: blur(0px)`: without it the displacement distorts only the layer itself, not what lies behind it.
+- **cult-ui dither-image** (npm `dither-plugin` 1.1.1, MIT, Florian Kiem, unpacked at `scratch/port-work/n10-cult-ui-05-scratch/dither-plugin-1.1.1/package/`): credited as border-beam's is, under the item's prefix. The black ground the screen blend needs is `own-colors`.
+- **The page over the code when they differ** (dock): the live page compiles none of the original's arbitrary shadows, and a layoutId crossfade leaves its dot at opacity 0. Port what the page shows, or keep the code's intent and say so in the notes; this batch kept the code's.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

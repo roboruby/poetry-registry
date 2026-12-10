@@ -1,0 +1,156 @@
+{
+  "name": "cult-ui-dither-image",
+  "type": "registry:component",
+  "title": "Dither image",
+  "description": "A figure that draws its image as a Bayer dither, with six dot sizes, tuning options, an optional masked reveal of the clean picture and a caption.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "69bce49f981c",
+    "javascript": "none",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "dither-image",
+      "url": "https://cult-ui.com/r/dither-image.json",
+      "sha256": "c6136ffcae3374b3c13df23f5709c2f0cede1ae14eb4e300e4c606e8248d0785",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-dither-image.webp",
+      "width": 1344,
+      "height": 3488
+    },
+    "sources": [
+      {
+        "registry": "@cult-ui",
+        "item": "dither-image",
+        "url": "https://cult-ui.com/r/dither-image.json",
+        "sha256": "c6136ffcae3374b3c13df23f5709c2f0cede1ae14eb4e300e4c606e8248d0785",
+        "repository": "https://github.com/nolly-studio/cult-ui",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+      },
+      {
+        "registry": "npm",
+        "item": "dither-plugin",
+        "url": "https://registry.npmjs.org/dither-plugin/1.1.1",
+        "repository": "https://github.com/flornkm/dither-plugin",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2025 Florian Kiem",
+        "sha256": "2123a1921aad17ec8a3748e59b39fe12a8e8a87730b1a63102bdb2ef94d88d25"
+      }
+    ],
+    "demo": "<%\n  still = ->(n) { \"https://www.cult-ui.com/images/gibli/gibli-#{n}.jpg\" }\n  alt = ->(n) { \"Studio Ghibli-style still #{n}, dithered\" }\n  chip = \"rounded bg-muted px-1 py-0.5 font-mono text-[0.75rem]\"\n  reveals = [\n    [ \"r\", 0, 65, \"Clean left → dither right\" ],\n    [ \"l\", 0, 65, \"Clean right → dither left\" ],\n    [ \"t\", 0, 65, \"Clean top → dither bottom\" ],\n    [ \"b\", 0, 65, \"Clean bottom → dither top\" ],\n    [ \"tl-br\", 0, 70, \"Diagonal (clean top-left)\" ],\n    [ \"radial\", 25, 75, \"Center clean, edges dither\" ]\n  ]\n%>\n<div class=\"mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10 p-4 md:p-6\">\n  <header class=\"flex flex-col gap-2\">\n    <h2 class=\"text-balance text-2xl font-semibold tracking-tight text-foreground\">Dither image</h2>\n    <p class=\"max-w-prose text-sm leading-relaxed text-muted-foreground\">\n      CSS-only Bayer dither. <code class=\"<%= chip %>\">cult_ui_dither_image</code> renders a figure around a\n      dithered frame, with the block as a caption that stays outside the filter. <code class=\"<%= chip %>\">size:</code>\n      sets the dot cell, and <code class=\"<%= chip %>\">grayscale:</code>, <code class=\"<%= chip %>\">contrast:</code>,\n      <code class=\"<%= chip %>\">brightness:</code>, <code class=\"<%= chip %>\">blur:</code> and\n      <code class=\"<%= chip %>\">opacity:</code> tune it.\n    </p>\n  </header>\n\n  <section class=\"grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4\">\n    <% { xs: [ 1, \"8px\" ], sm: [ 2, \"12px\" ], md: [ 3, \"16px\" ], lg: [ 4, \"20px\" ] }.each do |size, (n, cell)| %>\n      <%= cult_ui_dither_image(src: still.(n), alt: alt.(n), size: size, aspect_ratio: :square, class: \"w-full\") do %>\n        <span class=\"font-medium text-foreground\"><%= size %></span> · <%= cell %> cell, defaults\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3\">\n    <%= cult_ui_dither_image(src: still.(5), alt: alt.(5), size: :md, aspect_ratio: :square, grayscale: 0, contrast: 80, class: \"w-full\") do %>\n      <span class=\"font-medium text-foreground\">Color + soft</span> · grayscale 0, contrast 80\n    <% end %>\n    <%= cult_ui_dither_image(src: still.(6), alt: alt.(6), size: :lg, aspect_ratio: :square, brightness: 1.15, opacity: 0.6, class: \"w-full\") do %>\n      <span class=\"font-medium text-foreground\">Faded overlay</span> · opacity 0.6, brightness 1.15\n    <% end %>\n    <%= cult_ui_dither_image(src: still.(7), alt: alt.(7), size: :sm, aspect_ratio: :square, rounded: \"rounded-full\", invert_on_dark: true, class: \"w-full\") do %>\n      <span class=\"font-medium text-foreground\">Circle · invert on dark</span> ·\n      <code class=\"font-mono text-[0.7rem]\">rounded-full</code>, 12px cell, dots flip in dark mode\n    <% end %>\n  </section>\n\n  <section class=\"flex flex-col gap-6\">\n    <header class=\"flex flex-col gap-2\">\n      <h3 class=\"text-balance text-lg font-semibold tracking-tight text-foreground\">Reveal</h3>\n      <p class=\"max-w-prose text-sm leading-relaxed text-muted-foreground\">\n        Partial dither: <code class=\"<%= chip %>\">reveal:</code> stacks a masked clean copy of the image on the\n        dithered frame. <code class=\"<%= chip %>\">direction</code> sets the gradient axis, and\n        <code class=\"<%= chip %>\">from</code> / <code class=\"<%= chip %>\">to</code> set the mask stops.\n      </p>\n    </header>\n    <div class=\"grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-8\">\n      <% reveals.each_with_index do |(direction, from, to, hint), i| %>\n        <% n = (7 + i) % 9 + 1 %>\n        <%= cult_ui_dither_image(src: still.(n), alt: alt.(n), size: :md, aspect_ratio: :square, rounded: false, invert_on_dark: true,\n                                 class: \"w-full\",\n                                 reveal: { direction: direction, from: from, to: to, class: \"mx-auto size-56 rounded-xl\" }) do %>\n          <span class=\"font-medium text-foreground\"><%= direction %></span> · <%= hint %><span class=\"tabular-nums\"> — <%= from %>%→<%= to %>%</span>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "cult_ui_dither_image",
+      "options": [
+        {
+          "name": "alt",
+          "type": "string",
+          "default": "",
+          "description": "The image's description; blank when it is decoration."
+        },
+        {
+          "name": "aspect_ratio",
+          "type": null,
+          "description": ":square, :video, :portrait, :wide, any aspect-ratio string (\"4 / 3\") or a number; none by default."
+        },
+        {
+          "name": "blur",
+          "type": null,
+          "description": "A number (pixels) or any CSS length; 0 when unset."
+        },
+        {
+          "name": "brightness",
+          "type": "float",
+          "description": "The filter's brightness, unitless; 1 when unset."
+        },
+        {
+          "name": "contrast",
+          "type": "float",
+          "description": "The filter's contrast, unitless; 120 when unset, which crushes the picture to dots."
+        },
+        {
+          "name": "grayscale",
+          "type": "float",
+          "description": "0 (colour) to 1 (greyscale); 1 when unset."
+        },
+        {
+          "name": "invert_on_dark",
+          "type": "boolean",
+          "default": false,
+          "description": "Inverts the frame in the dark scheme so the dots flip, and inverts the image back."
+        },
+        {
+          "name": "opacity",
+          "type": "float",
+          "description": "The dot matrix's opacity, 0 to 1; 1 when unset."
+        },
+        {
+          "name": "reveal",
+          "type": null,
+          "description": "A hash { direction:, from:, to:, class: } that stacks a masked clean copy over the dither; class: styles the stage that holds both."
+        },
+        {
+          "name": "rounded",
+          "type": null,
+          "default": true,
+          "description": "true is rounded-xl, false none, a string is the class to use."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl"
+          ],
+          "default": "lg",
+          "description": "The dot cell: :xs 8px, :sm 12px, :md 16px, :lg 20px, :xl 28px or :\"2xl\" 40px."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The image's address."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "src: is required; alt: describes the picture (blank for decoration). The block is the caption, outside the filter.",
+        "size: is the dot cell (:xs 8px, :sm 12px, :md 16px, :lg 20px by default, :xl 28px, :\"2xl\" 40px). Give aspect_ratio: (:square, :video, :portrait, :wide, or any ratio) so the frame has a height to fill.",
+        "grayscale: 0 keeps colour, contrast: below 120 softens the dots, opacity: fades them, blur: and brightness: tune the filter.",
+        "reveal: { direction:, from:, to:, class: } masks a clean copy over the dither; class: sizes and rounds the stage."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_dither_image/component.html.erb",
+      "target": "app/components/community/cult_ui_dither_image/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dither_image/component.rb",
+      "target": "app/components/community/cult_ui_dither_image/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dither_image/preview.rb",
+      "target": "app/components/community/cult_ui_dither_image/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dither_image/style.rb",
+      "target": "app/components/community/cult_ui_dither_image/style.rb"
+    }
+  ],
+  "docs": "cult_ui_dither_image(src:, alt:, size: :md, aspect_ratio: :square) { \"Caption\" } renders a figure whose image is drawn as a Bayer dither: greyscale pushed to high contrast with a tiled dot matrix blended over it. The block is the caption, outside the filter so its text stays crisp (leave it out for none). size: is the dot cell: :xs 8px, :sm 12px, :md 16px, :lg 20px (the default), :xl 28px, :\"2xl\" 40px. aspect_ratio: is :square, :video, :portrait, :wide, any aspect-ratio string or a number; give one so the frame has a height. grayscale: (0 keeps colour), contrast: (120 by default, lower softens), brightness:, blur: (a number is pixels, a string any length) and opacity: (the dots) tune the filter, each set only when given. rounded: is true for rounded-xl, false for none or a class string. invert_on_dark: true inverts the frame in the dark scheme so the dots flip, and the image back. reveal: { direction:, from:, to:, class: } stacks a clean copy of the image over the dither, masked from the first stop to the second along direction (r, l, t, b, tl-br, tr-bl, bl-tr, br-tl or radial; from 0 and to 65 by default); class: sizes and rounds the stage that holds both. The picture is not bundled: src: is an address. It is all CSS from the item's stylesheet, with no JavaScript. The frame keeps the dither's black ground, which the screen blend needs, so it wears its own colours in any theme."
+}

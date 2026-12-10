@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cult-ui-edge-blur",
+  "type": "registry:component",
+  "title": "Edge blur",
+  "description": "Stacked backdrop-blur layers with a gradient mask for soft top or bottom screen edges",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_edge_blur/component.html.erb",
+      "target": "app/components/community/cult_ui_edge_blur/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(\"style\" => root_style, \"aria-hidden\" => \"true\", \"data-position\" => edge)) do %>\n  <% BLURS.each do |blur| %>\n    <%= element_tag(:div, \"\", \"data-slot\": \"cult-ui-edge-blur-layer\", class: css(:layer), style: layer_style(blur)) %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_edge_blur/component.rb",
+      "target": "app/components/community/cult_ui_edge_blur/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiEdgeBlur\n    # A soft blur along the top or bottom edge: five stacked backdrop blurs\n    # (1, 2, 3, 6 and 12 px) that share one gradient mask, so what scrolls\n    # beneath it blurs more and more toward the edge. It takes no pointer\n    # events and is hidden from assistive technology.\n    #\n    # The root is `fixed`, so it pins to the screen's edge. A transformed\n    # ancestor (`transform-gpu`) holds it inside that ancestor instead, which\n    # is how a framed preview keeps the blur inside its box.\n    #\n    # Adapted from cult-ui's edge-blur (MIT, Copyright (c) 2023 Jordan-Gilliam),\n    # https://github.com/nolly-studio/cult-ui.\n    #\n    # @example A blur along the bottom of the screen\n    #   <%= cult_ui_edge_blur %>\n    #\n    # @example A taller blur along the top\n    #   <%= cult_ui_edge_blur(position: :top, height: 96) %>\n    class Component < Poetry::Core::Component\n      helper :cult_ui_edge_blur\n\n      POSITIONS = %w[top bottom].freeze\n      BLURS = [ 1, 2, 3, 6, 12 ].freeze\n\n      AGENT_RULES = [\n        \"The root is fixed to the screen's edge; put it in a transform-gpu (or otherwise transformed) box to keep it inside that box.\",\n        \"Place it after the content it blurs, and give that content room under the edge.\"\n      ].freeze\n\n      option :position, :string, default: \"bottom\", doc: \"Edge it sits on: bottom or top.\"\n      option :height, :integer, default: 75, doc: \"Height of the blurred band, in pixels.\"\n\n      part \"cult-ui-edge-blur\", \"The pointer-transparent overlay\"\n      part \"cult-ui-edge-blur-layer\", \"One masked backdrop-blur layer\"\n\n      private\n\n      def edge = POSITIONS.include?(position.to_s) ? position.to_s : \"bottom\"\n\n      def root_style = \"#{edge}: 0; height: #{height.to_i}px;\"\n\n      def mask = \"linear-gradient(to #{edge == \"top\" ? \"bottom\" : \"top\"}, black, transparent)\"\n\n      def layer_style(blur)\n        \"backdrop-filter: blur(#{blur}px); -webkit-backdrop-filter: blur(#{blur}px); \" \\\n          \"mask-image: #{mask}; -webkit-mask-image: #{mask};\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_edge_blur/preview.rb",
+      "target": "app/components/community/cult_ui_edge_blur/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiEdgeBlur\n    class Preview < Poetry::Core::Preview::Base\n      def bottom = render_component(position: \"bottom\")\n      def top = render_component(position: \"top\", height: 96)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_edge_blur/style.rb",
+      "target": "app/components/community/cult_ui_edge_blur/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiEdgeBlur\n    # Style dictionary: the overlay pinned to an edge, and each blur layer\n    # filling it.\n    class Style < Poetry::Core::Style\n      base \"pointer-events-none fixed inset-x-0 isolate z-40\"\n\n      element :layer, \"absolute inset-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Place it after the content it blurs. position: is bottom (default) or top; height: is the band's height in pixels (75 by default). The root is fixed, so it pins to the screen's edge; a transformed ancestor (transform-gpu) holds it inside that ancestor instead.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@cult-ui",
+      "item": "edge-blur",
+      "url": "https://cult-ui.com/r/edge-blur.json",
+      "sha256": "8b7055b607fbf1dc2960946f355d22b465c63748d57c94e8ebf00eea28de49c0",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam",
+      "notice": "MIT License\n\nCopyright (c) 2023 Jordan-Gilliam\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "07aa6c701fcd"
+  }
+}

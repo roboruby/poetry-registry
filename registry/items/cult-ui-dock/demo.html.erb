@@ -1,0 +1,30 @@
+<%# cult-ui's dock demo: six mesh-gradient cards, a divider and a seventh
+    card, resting at the bottom of the frame, each opening on its own shape.
+    In a frame narrower than 28rem the first three cards are left out, as
+    the original's demo does on a small phone. %>
+<% images = "https://products.ls.graphics/mesh-gradients/images" %>
+<% shape = "size-8 rounded-full fill-foreground stroke-foreground dark:fill-background dark:stroke-background" %>
+<% cards = [
+     [ "03.-Snowy-Mint_1", "Snowy Mint", :circle ],
+     [ "04.-Hopbush_1", "Hopbush", :triangle ],
+     [ "06.-Wisteria", "Wisteria", :square ],
+     [ "09.-Light-Sky-Blue", "Light Sky Blue", :pentagon ],
+     [ "12.-Tumbleweed", "Tumbleweed", :hexagon ],
+     [ "15.-Perfume_1", "Perfume", :octagon ],
+     nil,
+     [ "36.-Pale-Chestnut", "Pale Chestnut", :blocks ]
+   ] %>
+<div class="@container relative h-64 w-full min-w-0">
+  <%= cult_ui_dock(label: "Gradients") do |dock| %>
+    <% cards.each_with_index do |card, index| %>
+      <% if card %>
+        <% file, name, icon = card %>
+        <% dock.with_card(src: "#{images}/#{file}-p-130x130q80.jpeg", label: name, class: ("@max-md:hidden" if index < 3)) do %>
+          <%= poetry_icon(name: icon, class: shape) %>
+        <% end %>
+      <% else %>
+        <% dock.with_divider %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

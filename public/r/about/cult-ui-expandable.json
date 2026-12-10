@@ -1,0 +1,126 @@
+{
+  "name": "cult-ui-expandable",
+  "type": "registry:component",
+  "title": "Expandable",
+  "description": "A card that springs open on a click to show more, its box growing between two sizes while regions inside open and their content enters with a preset.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bcea69e32aa5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "expandable",
+      "url": "https://cult-ui.com/r/expandable.json",
+      "sha256": "d1b8e00f690f3beb315957e07b5dc491cbf4906487c282b0dbb295f99cb9c708",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-expandable.webp",
+      "width": 1344,
+      "height": 2224
+    },
+    "demo": "<%# The original's demo: three cards a click opens. Design Sync's room, notes,\n    attendees and buttons come in out of a blur, the notes child after\n    child, its footer sliding up, and Open Chat shows only while it is open.\n    The headphones card grows its photo and its title and spells out its\n    reviews. The weather card keeps its details laid out while it is closed.\n    What changes with the state reads the root's data-state through the\n    group-data-[state=expanded]/cult-ui-expandable: variant. The colours\n    follow the theme: Join Meeting is the destructive button, In 15 mins the\n    destructive badge, the blue badges the info badge, Add to Cart the\n    primary button, and the stars and the sun are drawn in the warning role. %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-24 pt-8 pb-40\">\n  <%= cult_ui_expandable(id: \"expandable-design-sync\", expand_direction: :both, label: \"Design Sync\",\n                         collapsed_size: { width: 320, height: 240 }, expanded_size: { width: 420, height: 480 }) do |expandable| %>\n    <%= expandable.card_header do %>\n      <div class=\"flex w-full items-start justify-between\">\n        <div class=\"flex flex-col items-start\">\n          <%= poetry_badge(variant: :destructive, class: \"mb-2\") { \"In 15 mins\" } %>\n          <h3 class=\"text-xl font-semibold\">Design Sync</h3>\n        </div>\n        <%= poetry_tooltip do |tooltip| %>\n          <% tooltip.with_trigger(variant: :outline, size: :\"icon-sm\", label: \"Add to calendar\") do %>\n            <%= poetry_icon(name: :calendar) %>\n          <% end %>\n          Add to Calendar\n        <% end %>\n      </div>\n    <% end %>\n    <%= expandable.card_content do %>\n      <div class=\"mb-4 flex flex-col items-start justify-between\">\n        <div class=\"text-muted-foreground flex items-center text-sm\">\n          <%= poetry_icon(name: :clock, class: \"mr-1 size-4\") %>\n          <span>1:30PM → 2:30PM</span>\n        </div>\n        <%= expandable.region(preset: :blur_md) do %>\n          <div class=\"text-muted-foreground flex items-center text-sm\">\n            <%= poetry_icon(name: :\"map-pin\", class: \"mr-1 size-4\") %>\n            <span>Conference Room A</span>\n          </div>\n        <% end %>\n      </div>\n      <%= expandable.region(preset: :blur_md, stagger: true, stagger_children: 0.2) do %>\n        <p class=\"text-foreground/80 mb-4 text-sm\">\n          Weekly design sync to discuss ongoing projects, share updates, and address any design-related challenges.\n        </p>\n        <div class=\"mb-4\">\n          <h4 class=\"mb-2 flex items-center text-sm font-medium\">\n            <%= poetry_icon(name: :users, class: \"mr-2 size-4\") %>\n            Attendees:\n          </h4>\n          <%= poetry_tooltip_provider(class: \"flex -space-x-2\") do %>\n            <% %w[Alice Bob Charlie David].each do |name| %>\n              <%= poetry_tooltip do |tooltip| %>\n                <% tooltip.with_trigger(compose: true) do |wiring| %>\n                  <%= tag.span(tabindex: 0, class: \"block rounded-full\", **wiring) do %>\n                    <%= poetry_avatar(label: name, class: \"border-card dark:border-muted border-2\") { name[0] } %>\n                  <% end %>\n                <% end %>\n                <%= name %>\n              <% end %>\n            <% end %>\n          <% end %>\n        </div>\n        <div class=\"space-y-2\">\n          <%= poetry_button(variant: :destructive, class: \"w-full\") do %>\n            <%= poetry_icon(name: :video) %>\n            Join Meeting\n          <% end %>\n          <%= poetry_button(variant: :outline, class: \"w-full group-data-[state=collapsed]/cult-ui-expandable:hidden\") do %>\n            <%= poetry_icon(name: :\"message-square\") %>\n            Open Chat\n          <% end %>\n        </div>\n      <% end %>\n    <% end %>\n    <%= expandable.region(preset: :slide_up) do %>\n      <%= expandable.card_footer do %>\n        <div class=\"text-muted-foreground flex w-full items-center justify-between text-sm\">\n          <span>Weekly</span>\n          <span>Next: Mon, 10:00 AM</span>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= cult_ui_expandable(id: \"expandable-product\", expand_direction: :both, label: \"Sony Headphones\",\n                         collapsed_size: { width: 330, height: 220 }, expanded_size: { width: 500, height: 520 }) do |expandable| %>\n    <%= expandable.card_header do %>\n      <div class=\"flex items-center justify-between\">\n        <%= poetry_badge(variant: :info) { \"New Arrival\" } %>\n        <%= poetry_badge(variant: :outline, class: \"ml-2\") { \"$129.99\" } %>\n      </div>\n    <% end %>\n    <%= expandable.card_content do %>\n      <div class=\"mb-4 flex items-start\">\n        <img src=\"https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6505/6505727_rd.jpg;maxHeight=640;maxWidth=550;format=webp\"\n             alt=\"Sony headphones\" class=\"mr-4 size-20 rounded-md max-sm:min-w-0 object-cover transition-[width,height] duration-300 ease-[ease] motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:size-30\">\n        <div class=\"flex-1\">\n          <h3 class=\"text-lg font-normal tracking-tight transition-all duration-300 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:text-2xl group-data-[state=expanded]/cult-ui-expandable:font-bold\">\n            Sony Headphones\n          </h3>\n          <div class=\"mt-1 flex items-center max-sm:flex-wrap\">\n            <% 5.times do %>\n              <%= poetry_icon(name: :star, class: \"fill-warning stroke-warning size-4\") %>\n            <% end %>\n            <span class=\"text-muted-foreground relative ml-2 text-sm whitespace-nowrap\">\n              <span class=\"transition-[opacity,visibility] delay-200 duration-200 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:invisible group-data-[state=expanded]/cult-ui-expandable:absolute group-data-[state=expanded]/cult-ui-expandable:left-0 group-data-[state=expanded]/cult-ui-expandable:opacity-0 group-data-[state=expanded]/cult-ui-expandable:delay-0\">(128)</span>\n              <span class=\"invisible absolute left-0 opacity-0 transition-[opacity,visibility] duration-200 motion-reduce:transition-none group-data-[state=expanded]/cult-ui-expandable:visible group-data-[state=expanded]/cult-ui-expandable:static group-data-[state=expanded]/cult-ui-expandable:opacity-100 group-data-[state=expanded]/cult-ui-expandable:delay-200\">(128 reviews)</span>\n            </span>\n          </div>\n        </div>\n      </div>\n      <%= expandable.region(preset: :fade) do %>\n        <p class=\"text-muted-foreground mb-4 max-w-xs text-sm\">\n          Experience crystal-clear audio with our latest noise-cancelling technology. Perfect for work, travel, or relaxation.\n        </p>\n        <div class=\"space-y-4\">\n          <% [ [ :battery, \"30-hour battery life\" ], [ :bluetooth, \"Bluetooth 5.0\" ],\n               [ :\"fingerprint-pattern\", \"Touch controls\" ], [ :mic, \"Voice assistant compatible\" ] ].each do |icon, words| %>\n            <div class=\"text-muted-foreground flex items-center text-sm\">\n              <%= poetry_icon(name: icon, class: \"mr-2 size-4\") %>\n              <span><%= words %></span>\n            </div>\n          <% end %>\n          <%= poetry_button(class: \"w-full\") do %>\n            <%= poetry_icon(name: :\"shopping-cart\") %>\n            Add to Cart\n          <% end %>\n        </div>\n      <% end %>\n    <% end %>\n    <%= expandable.region(preset: :slide_up) do %>\n      <%= expandable.card_footer do %>\n        <div class=\"text-muted-foreground flex w-full justify-between text-sm\">\n          <span>Free shipping</span>\n          <span>30-day return policy</span>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= cult_ui_expandable(id: \"expandable-weather\", expand_direction: :both, label: \"Today's weather\",\n                         collapsed_size: { width: 300, height: 220 }, expanded_size: { width: 500, height: 420 }) do |expandable| %>\n    <%= expandable.card_header do %>\n      <div class=\"flex items-center justify-between\">\n        <div class=\"flex items-center\">\n          <%= poetry_icon(name: :sun, class: \"stroke-warning mr-2 size-8\") %>\n          <%= expandable.region(preset: :blur_sm, keep_mounted: true) do %>\n            <h3 class=\"text-lg font-medium\">Today's Weather</h3>\n            <%= poetry_badge(variant: :info) { \"72°F\" } %>\n          <% end %>\n        </div>\n      </div>\n    <% end %>\n    <%= expandable.card_content do %>\n      <div class=\"mb-4 flex items-center justify-between\">\n        <div>\n          <p class=\"text-2xl font-bold\">72°F</p>\n          <p class=\"text-muted-foreground text-sm\">Feels like 75°F</p>\n        </div>\n        <div class=\"text-right\">\n          <p class=\"font-medium\">Sunny</p>\n          <%= expandable.region(preset: :blur_sm, stagger: true, keep_mounted: true) do %>\n            <p class=\"text-muted-foreground text-sm\">High 78° / Low 65°</p>\n          <% end %>\n        </div>\n      </div>\n      <%= expandable.region(preset: :blur_sm, stagger: true, keep_mounted: true) do %>\n        <div class=\"mb-4 space-y-2\">\n          <% [ [ :cloud, \"Humidity\", \"45%\" ], [ :wind, \"Wind\", \"8 mph\" ], [ :droplets, \"Precipitation\", \"0%\" ] ].each do |icon, reading, measure| %>\n            <div class=\"flex items-center justify-between\">\n              <div class=\"flex items-center\">\n                <%= poetry_icon(name: icon, class: \"text-muted-foreground mr-2 size-5\") %>\n                <span><%= reading %></span>\n              </div>\n              <span><%= measure %></span>\n            </div>\n          <% end %>\n        </div>\n        <div class=\"space-y-2\">\n          <h4 class=\"font-medium\">5-Day Forecast</h4>\n          <% %w[Mon Tue Wed Thu Fri].each_with_index do |day, index| %>\n            <div class=\"flex items-center justify-between\">\n              <span><%= day %></span>\n              <div class=\"flex items-center\">\n                <%= poetry_icon(name: :sun, class: \"stroke-warning mr-2 size-4\") %>\n                <span><%= 70 + index %>°F</span>\n              </div>\n            </div>\n          <% end %>\n        </div>\n      <% end %>\n    <% end %>\n    <%= expandable.card_footer do %>\n      <p class=\"text-muted-foreground text-xs\">Last updated: 5 minutes ago</p>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_expandable",
+      "options": [
+        {
+          "name": "collapse_delay",
+          "type": "integer",
+          "default": 0,
+          "description": "With hover_to_expand:, milliseconds before it collapses."
+        },
+        {
+          "name": "collapsed_size",
+          "type": null,
+          "default": {
+            "width": 320,
+            "height": 211
+          },
+          "description": "The box while collapsed, { width:, height: } in px; a height left out follows the content."
+        },
+        {
+          "name": "expand_delay",
+          "type": "integer",
+          "default": 0,
+          "description": "With hover_to_expand:, milliseconds before it expands."
+        },
+        {
+          "name": "expand_direction",
+          "type": "symbol",
+          "variants": [
+            "vertical",
+            "horizontal",
+            "both"
+          ],
+          "default": "vertical",
+          "description": "Which way the box springs: vertical keeps the collapsed width, horizontal the collapsed height, both springs both."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the card expanded."
+        },
+        {
+          "name": "expanded_size",
+          "type": null,
+          "default": {
+            "width": 480,
+            "height": null
+          },
+          "description": "The box while expanded, { width:, height: } in px; a height left out follows the content."
+        },
+        {
+          "name": "hover_to_expand",
+          "type": "boolean",
+          "default": false,
+          "description": "Expands while the pointer or focus is in the card and collapses when it leaves; a click still toggles."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The toggle's accessible name; \"Toggle expand\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Lay the card out in the block with expandable.card_header, expandable.card_content and expandable.card_footer (each takes class: and a block).",
+        "expandable.region(preset:, stagger:, stagger_children:, keep_mounted:) wraps what shows only while expanded; presets are fade, slide_up, slide_down, slide_left, slide_right, scale, rotate, blur_sm, blur_md, blur_lg. A footer that shows only expanded sits inside a region.",
+        "Anything else that changes with the state reads the root's data-state with a Tailwind group-data-[state=expanded]/cult-ui-expandable: (or =collapsed) class; never a script of its own.",
+        "collapsed_size: and expanded_size: are { width:, height: } in px; a height left out follows the content. expand_direction: :vertical keeps the collapsed width, :horizontal the collapsed height.",
+        "label: names the toggle; give each card on a page its own. Controls inside the card act alone and never toggle it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_expandable/component.html.erb",
+      "target": "app/components/community/cult_ui_expandable/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable/component.rb",
+      "target": "app/components/community/cult_ui_expandable/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable/preview.rb",
+      "target": "app/components/community/cult_ui_expandable/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_expandable/style.rb",
+      "target": "app/components/community/cult_ui_expandable/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_expandable_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_expandable_controller.js"
+    }
+  ],
+  "docs": "cult_ui_expandable(expand_direction: :both, collapsed_size: { width: 320, height: 240 }, expanded_size: { width: 420, height: 480 }, label: \"Design Sync\") do |expandable| ... end renders a card that a click anywhere on it, or Enter or Space on its toggle, flips between collapsed and expanded. The block lays it out with expandable.card_header, expandable.card_content and expandable.card_footer, and wraps what shows only while expanded in expandable.region(preset:, stagger:, stagger_children:, keep_mounted:): the region opens from no height to its content's on the card's spring and its content enters with the preset (fade, slide_up, slide_down, slide_left, slide_right, scale, rotate, blur_sm, blur_md, blur_lg) over 0.3 s, or child after child with stagger:. The card's box springs between the two sizes (px; a height left out follows the content); expand_direction: :vertical (the default) keeps the collapsed width and :horizontal the collapsed height. Anything else that changes with the state reads the root's data-state through Tailwind's group-data-[state=expanded]/cult-ui-expandable: variant. expanded: true renders it open, hover_to_expand: opens it while the pointer or focus is in it (expand_delay: and collapse_delay: in ms), label: names the toggle, and each change dispatches community--cult-ui-expandable:expand or :collapse. A click on a control inside the card is that control's and never toggles it. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_expandable_controller.js; reduced motion changes the card at once."
+}

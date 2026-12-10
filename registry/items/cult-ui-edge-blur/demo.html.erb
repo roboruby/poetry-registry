@@ -1,0 +1,54 @@
+<%# The original's demo: a heading and a note, a large frame whose column of
+    twelve paragraphs scrolls under a top blur (72) and a bottom blur (96),
+    and two small panels with a bottom and a top blur (56) over eight rows.
+    The frames are transformed, which holds the fixed blurs inside them. %>
+<div class="flex w-full min-w-0 flex-col items-center gap-10 rounded-md px-4 py-6 md:px-0">
+  <div class="max-w-xl space-y-2 text-center">
+    <h2 class="text-2xl font-bold tracking-tight text-foreground">Edge blur</h2>
+    <p class="text-sm text-muted-foreground">
+      <code class="rounded bg-muted px-1 py-0.5 text-xs">cult_ui_edge_blur</code> stacks backdrop-blur layers under one
+      gradient mask, on the <code class="rounded bg-muted px-1 py-0.5 text-xs">position:</code> and
+      <code class="rounded bg-muted px-1 py-0.5 text-xs">height:</code> you give it. The blurs sit <em>outside</em> the
+      scroll layer so they stay pinned to the frame; only the inner panel scrolls.
+      <code class="rounded bg-muted px-1 py-0.5 text-xs">transform-gpu</code> on the frame keeps the
+      <code class="rounded bg-muted px-1 py-0.5 text-xs">fixed</code> blurs inside this preview instead of the viewport.
+    </p>
+  </div>
+
+  <div class="relative isolate h-[420px] w-full max-w-lg transform-gpu overflow-hidden rounded-xl border bg-muted/30 shadow-sm">
+    <div class="absolute inset-0 z-0 overflow-y-auto" tabindex="0" role="region" aria-label="Scrolling text under the top and bottom edge blurs">
+      <div class="min-h-[700px] space-y-3 bg-linear-to-b from-background via-muted/40 to-background p-6 pt-8 pb-28">
+        <% 12.times do |i| %>
+          <p class="text-sm leading-relaxed text-foreground/90">
+            Paragraph <%= i + 1 %>. Layers use
+            <code class="rounded bg-background/80 px-1 py-0.5 text-xs">pointer-events-none</code>
+            so the scroll container still receives wheel and touch events.
+          </p>
+        <% end %>
+      </div>
+    </div>
+    <%= cult_ui_edge_blur(position: :top, height: 72) %>
+    <%= cult_ui_edge_blur(position: :bottom, height: 96) %>
+  </div>
+
+  <div class="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="relative isolate h-44 transform-gpu overflow-hidden rounded-lg border bg-card">
+      <section aria-label="Demo panel with bottom edge blur" tabindex="0" role="region"
+               class="absolute inset-0 z-0 overflow-y-auto p-4 text-xs text-muted-foreground">
+        <% 8.times do |i| %>
+          <p class="mb-2">Bottom blur row <%= i + 1 %></p>
+        <% end %>
+      </section>
+      <%= cult_ui_edge_blur(position: :bottom, height: 56) %>
+    </div>
+    <div class="relative isolate h-44 transform-gpu overflow-hidden rounded-lg border bg-card">
+      <section aria-label="Demo panel with top edge blur" tabindex="0" role="region"
+               class="absolute inset-0 z-0 overflow-y-auto p-4 pt-8 text-xs text-muted-foreground">
+        <% 8.times do |i| %>
+          <p class="mb-2">Top blur row <%= i + 1 %></p>
+        <% end %>
+      </section>
+      <%= cult_ui_edge_blur(position: :top, height: 56) %>
+    </div>
+  </div>
+</div>

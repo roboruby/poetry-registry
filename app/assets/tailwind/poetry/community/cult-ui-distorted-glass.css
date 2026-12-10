@@ -1,0 +1,52 @@
+/* cult-ui-distorted-glass - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's distorted-glass (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The glass is
+   a repeating radial gradient of white dots, 6 px apart, that the
+   component's SVG filter displaces. */
+[data-slot="cult-ui-distorted-glass-glass"] {
+  background: repeating-radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0), rgb(255 255 255 / 0.2) 10px, rgb(255 255 255) 31px);
+  background-size: 6px 6px;
+  backdrop-filter: blur(0px);
+}
+
+/* The demo's loops. */
+@keyframes community-cult-ui-distorted-glass-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: var(--drift, 50px) 0; }
+}
+@keyframes community-cult-ui-distorted-glass-pulse {
+  0%, 100% { scale: 1; opacity: 0.3; rotate: 0deg; }
+  50% { scale: 1.2; opacity: 0.8; rotate: 90deg; }
+}
+@keyframes community-cult-ui-distorted-glass-turn {
+  0% { rotate: 0deg; scale: 1; }
+  50% { rotate: 180deg; scale: 1.1; }
+  100% { rotate: 360deg; scale: 1; }
+}
+@keyframes community-cult-ui-distorted-glass-line {
+  0%, 100% { opacity: 0.2; scale: 1 1; }
+  50% { opacity: 0.8; scale: 1.5 1; }
+}
+@keyframes community-cult-ui-distorted-glass-rise {
+  to { translate: 0 var(--rise, -200px); }
+}
+
+/* The parallax follows the scroller where the browser has scroll timelines. */
+@supports (animation-timeline: scroll()) {
+  [data-slot="cult-ui-distorted-glass-rise"] {
+    animation: community-cult-ui-distorted-glass-rise linear both;
+    animation-timeline: scroll(nearest block);
+  }
+}
+
+/* Reduced motion holds every loop and the parallax still. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-distorted-glass-rise"], [data-loop]) {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] :is([data-slot="cult-ui-distorted-glass-rise"], [data-loop]) {
+  animation: none;
+}
+

@@ -1,0 +1,106 @@
+{
+  "name": "cult-ui-dynamic-island",
+  "type": "registry:component",
+  "title": "Dynamic island",
+  "description": "An iOS-style dynamic island that springs between size presets and shows the content given for each size, with a queue of sizes played on load.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4ffc70b6d952",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "dynamic-island",
+      "url": "https://cult-ui.com/r/dynamic-island.json",
+      "sha256": "2d7ec6157d7f0d9a90ed4b9059a378426480a30851ce4651b64f4e21a51163ff",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-dynamic-island.webp",
+      "width": 1344,
+      "height": 1016
+    },
+    "demo": "<%# The original's demo: on load the island plays compact, large, tall,\n    long and medium, each after its delay, and rests at medium; the button\n    (disabled while the queue plays) cycles compact, large, tall, long,\n    medium and round, and the badges show the size before and the size now.\n    The button commands the island (commandfor: its id, command:\n    \"--cycle\"), and the badges' outputs name it, so the controller keeps\n    them current; their words are the page's. The island sits in a\n    scroller that keeps it whole, so a phone scrolls to its 371px. The\n    cyan, yellow and neutral colours are the demo's content on the black\n    island. %>\n<% queue = [ [ :compact, 1000 ], [ :large, 1200 ], [ :tall, 1600 ], [ :long, 1800 ], [ :medium, 2200 ] ] %>\n<% readout = ->(show, size) { tag.output(size, data: { cult_ui_dynamic_island_for: \"dynamic-blob\", cult_ui_dynamic_island_show: show }) } %>\n<div class=\"relative mx-auto h-[460px] w-full max-w-[688px] min-w-0\">\n  <div class=\"absolute top-12 left-12\">\n    <%= poetry_button(command: \"--cycle\", commandfor: \"dynamic-blob\", class: \"mt-4 max-w-[200px] rounded-md border p-2\") do %>\n      <%= poetry_icon(name: :\"mouse-pointer-click\", class: \"mr-1 h-4 w-4\") %>\n      Click to cycle states\n    <% end %>\n  </div>\n  <div class=\"absolute top-1 right-2\">\n    <div><%= poetry_badge(variant: :outline) { tag.span(safe_join([ t(\"community.cult_ui_dynamic_island.demo.previous\", default: \"prev -\"), \" \", readout.(\"previous\", \"long\") ])) } %><%= poetry_badge(variant: :outline) { tag.span(safe_join([ t(\"community.cult_ui_dynamic_island.demo.current\", default: \"cur -\"), readout.(\"size\", \"medium\") ])) } %></div>\n  </div>\n  <div class=\"flex h-full w-full items-center overflow-x-auto\" role=\"region\" tabindex=\"0\" aria-label=\"Dynamic island\">\n    <%= cult_ui_dynamic_island(id: \"dynamic-blob\", queue: queue, class: \"h-auto w-max min-w-full shrink-0 px-2\") do |island| %>\n      <% island.with_state(size: :compact, class: \"flex h-full w-full items-center justify-center\") do %>\n        <div class=\"relative flex w-full items-center\">\n          <%= island.dynamic_description(class: \"absolute left-4 my-auto text-lg font-medium tracking-tighter text-white\") do %>\n            <%= poetry_icon(name: :\"message-circle\", class: \"h-5 w-5 fill-cyan-400 text-cyan-400\") %>\n          <% end %>\n          <%= island.dynamic_description(class: \"absolute right-4 my-auto text-lg font-bold tracking-tighter text-white\") { \"newcult.co\" } %>\n        </div>\n      <% end %>\n      <% island.with_state(size: :large, class: \"flex h-full w-full items-center justify-center\") do %>\n        <div class=\"relative flex w-full items-center justify-between gap-6 px-4\">\n          <%= poetry_icon(name: :loader, class: \"h-12 w-12 animate-spin text-yellow-300\") %>\n          <%= island.dynamic_title(class: \"my-auto text-2xl font-black tracking-tighter text-white\") { \"loading\" } %>\n        </div>\n      <% end %>\n      <% island.with_state(size: :tall, class: \"mt-6 flex w-full flex-col items-start gap-1 px-8 font-semibold\") do %>\n        <%= island.dynamic_description(class: \"rounded-2xl bg-cyan-300 p-2 leading-5 tracking-tight\") { \"The Cult of Pythagoras\" } %>\n        <%= island.dynamic_description(class: \"rounded-2xl bg-cyan-300 p-2 text-left leading-5 tracking-tight\") do %>\n          Music of the Spheres, an idea that celestial bodies produce a form of music through their movements\n        <% end %>\n        <%= island.dynamic_title(class: \"text-4xl font-black tracking-tighter text-cyan-100\") { \"any cool cults?\" } %>\n      <% end %>\n      <% island.with_state(size: :long, class: \"flex h-full w-full items-center justify-center\") do %>\n        <%= island.dynamic_div(class: \"relative flex w-full items-center justify-between gap-6 px-4\") do %>\n          <div><%= poetry_icon(name: :\"waves-horizontal\", class: \"h-8 w-8 text-cyan-400\") %></div>\n          <%= island.dynamic_title(class: \"my-auto text-xl font-black tracking-tighter text-white\") { \"Supercalifragilisticexpialid\" } %>\n        <% end %>\n      <% end %>\n      <% island.with_state(size: :medium, class: \"flex h-full flex-col justify-between px-2 pt-4 text-left text-white\") do %>\n        <%= island.dynamic_title(class: \"pl-3 text-2xl font-black tracking-tighter\") { \"Reincarnation, welcome back\" } %>\n        <%= island.dynamic_description(class: \"pl-3 leading-5 text-neutral-500\") { \"Good for small tasks or call outs\" } %>\n        <%= island.dynamic_div(class: \"mt-auto mb-2 flex flex-col space-y-1 rounded-b-2xl bg-neutral-700 p-2\") do %>\n          <%= poetry_button do %>\n            <%= poetry_icon(name: :mail, class: \"mr-2 h-4 w-4 fill-cyan-400 text-neutral-900\") %>\n            Login with email\n          <% end %>\n          <%= poetry_button(class: \"mt-1\") do %>\n            <%= poetry_icon(name: :user, class: \"mr-2 h-4 w-4 fill-cyan-400 text-cyan-400\") %>\n            Join the cult now\n          <% end %>\n        <% end %>\n      <% end %>\n      <% island.with_fallback(class: \"flex h-full w-full items-center justify-center\") do %>\n        <div><%= poetry_icon(name: :\"square-arrow-up-left\", class: \"text-white\") %></div>\n        <p class=\"text-white\">cycle states</p>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_dynamic_island",
+      "options": [
+        {
+          "name": "cycle",
+          "type": null,
+          "description": "The sizes a --cycle command steps through, in order; the states' sizes when blank."
+        },
+        {
+          "name": "queue",
+          "type": null,
+          "default": [],
+          "description": "Steps played on load: [size, delay in ms] pairs or { size:, delay: } hashes, each delay after the step before."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "default": "default",
+          "description": "The island's size at first; with queue:, the size the queue starts from."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "states",
+          "many": true,
+          "description": "The content for one size (size:), the block its markup; class: and other attributes go on its box, which fills the island.",
+          "setter_args": {
+            "state": 0
+          },
+          "yieldless": [
+            "state"
+          ]
+        },
+        {
+          "name": "fallback",
+          "many": false,
+          "description": "The content for every size without a state; class: and other attributes go on its box.",
+          "setter_args": {
+            "fallback": 0
+          },
+          "yieldless": [
+            "fallback"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "size: and every size in queue:, cycle: and with_state(size:) is one of the original's presets: reset, empty, default, compact, compactLong (or :compact_long), large, long, minimalLeading, minimalTrailing, compactMedium, medium, tall, ultra, massive.",
+        "The island is black in every scheme and its content renders as on a dark surface: give text white or light colours (text-white), and theme tokens inside resolve to their dark values.",
+        "queue: is [[size, delay_ms], ...] or [{ size:, delay: }, ...]; the server renders its last step, and the page plays it from size: on load with motion on.",
+        "Wrap content that should enter on a change in island.dynamic_title, island.dynamic_description or island.dynamic_div inside a with_state block; anything else appears at once."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_dynamic_island/component.rb",
+      "target": "app/components/community/cult_ui_dynamic_island/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dynamic_island/preview.rb",
+      "target": "app/components/community/cult_ui_dynamic_island/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_dynamic_island/style.rb",
+      "target": "app/components/community/cult_ui_dynamic_island/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_dynamic_island_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_dynamic_island_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_dynamic_island with a block and give each size its content with island.with_state(size: :compact, class: \"flex h-full items-center justify-center\") { ... }; island.with_fallback { ... } is shown at sizes without a state. The sizes are the original's presets: reset, empty, default, compact, compactLong (or :compact_long), large, long, minimalLeading, minimalTrailing, compactMedium, medium, tall, ultra and massive, each a width (at most 691px), a height and a corner; on a window at most 640px wide ultra is 350 by 400 and massive 350 by 700. size: is the size at first (default). queue: takes steps of a size and a delay in ms ([[:compact, 1000], [:large, 1200]] or { size:, delay: } hashes), each delay counted after the step before: the server renders where the queue ends, and with motion on the island grows from nothing to size: on load and plays the queue. Inside a state, island.dynamic_title, island.dynamic_description and island.dynamic_div wrap what enters when the size changes (a title or description grows from nothing, a div from 0.9, both fading in on the spring). The island is black in every scheme, so its text takes white or light colours and theme tokens inside resolve dark. With an id:, a button with commandfor: the id and command: \"--cycle\" steps to the next size of cycle: (the states' sizes in order by default), and \"--size\" sets its value; both stay disabled while the queue plays, and a size equal to the current or the previous one is ignored. An element with data-cult-ui-dynamic-island-for: the id and data-cult-ui-dynamic-island-show: \"size\" or \"previous\" shows that size, and each change dispatches community--cult-ui-dynamic-island:change with the size and the one before. A morph that renders another size: moves the island there. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_dynamic_island_controller.js; the springs and entrances are this item's stylesheet, and reduced motion shows each size at once."
+}

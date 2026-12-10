@@ -1,0 +1,72 @@
+name: cult-ui-family-drawer
+type: registry:component
+title: Family drawer
+description: A bottom sheet floating off the window's edges that moves between views, each fading into the next as the sheet's height follows it.
+traits:
+  - animated
+docs: >-
+  cult_ui_family_drawer do |drawer| ... end. drawer.with_trigger { "Open" }
+  is the pill that opens it (its keywords are Button props). Each
+  drawer.with_view(:name) block is one view; the drawer opens on
+  default_view: ("default" unless given) and every view renders a title,
+  drawer.title { "Menu" } or drawer.header(icon:, title:, description:),
+  which names the dialog while the view shows; drawer.description adds its
+  description. drawer.button(to: :settings) is a full-width row and
+  drawer.secondary_button(to: :default, class: "bg-primary
+  text-primary-foreground") a round action, bg-secondary when class: gives
+  no colours; close: true on either closes the drawer instead. Any other
+  control in a view switches views with data: { cult_ui_family_drawer_to:
+  "settings" }. A switch fades the old view out as the new one grows in
+  and the sheet's height follows, then focuses the new view's title;
+  closing the drawer by its X, Escape, the backdrop or a swipe returns it
+  to the default view. with_view(:processing, advance_to: :done, after: 3)
+  moves on by itself after 3 seconds. Each switch dispatches
+  community--cult-ui-family-drawer:change with { view, previous }.
+  close_button: false drops the X; open: true opens it when the page
+  arrives. Builds on Poetry's drawer (its slide, swipe, focus trap and
+  Escape), and includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_family_drawer_controller.js;
+  poetry:add adds it to config/controllers_manifest.json, and a running
+  server restarts. Reduced motion switches views at once.
+css: |
+  /* Adapted from cult-ui's family-drawer (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     original's floating sheet laid over Poetry's drawer: the panel the
+     drawer opens stays inside this item's root in the page, so these rules
+     reach it in the top layer. Unlayered, so they win over the theme's
+     cn-drawer-* rules and the drawer's own utilities; the slide, the swipe,
+     focus and Escape stay Poetry's. */
+  [data-slot="cult-ui-family-drawer"] > [data-slot="drawer"] > [data-slot="drawer-content"] {
+    /* 16px off the window's bottom and sides, at most 361px wide and
+       centred; the slide travels the extra 16px. */
+    --drawer-inset: 1rem;
+    inset-inline: 1rem;
+    margin-inline: auto;
+    max-width: 361px;
+    @apply overflow-hidden rounded-[36px] border-0 bg-background text-foreground shadow-none;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  /* The backdrop: 30 percent black and unblurred; its fade still follows a
+     swipe. */
+  [data-slot="cult-ui-family-drawer"] > [data-slot="drawer"] > [data-slot="drawer-content"]::backdrop {
+    @apply bg-black/30;
+    backdrop-filter: blur(0px);
+  }
+  /* The title Poetry's drawer requires holds the default view's title and is
+     never drawn: each view draws its own, and the controller points the
+     dialog's name at the shown one. */
+  [data-slot="cult-ui-family-drawer"] > [data-slot="drawer"] > [data-slot="drawer-content"] > [data-slot="drawer-header"] {
+    display: none;
+  }
+  [data-slot="cult-ui-family-drawer"] > [data-slot="drawer"] > [data-slot="drawer-content"] > [data-slot="drawer-body"] {
+    @apply p-0;
+  }
+source:
+  registry: "@cult-ui"
+  item: family-drawer
+  url: https://cult-ui.com/r/family-drawer.json
+  sha256: 424e49d20f6ecf8a768bb35b183af6aa58fad38beca88d6e04723fdef73711e0
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
