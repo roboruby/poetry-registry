@@ -1,0 +1,103 @@
+<%# poetry:block title="Account basic info" description="A personal-information form in one card: a heading over a rule, then basic details, professional information, contact information and additional information, each a grid of fields whose labels carry a muted icon, and Cancel and Save Changes under a rule." keywords="account, profile, personal information, user details, settings, form, edit profile" %>
+<%# Adapted from Creative Tim's account-basic-info-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your account route and the values at your record. %>
+<% profile = {
+  first_name: "Emma", last_name: "Roberts", gender: "female", birth_date: nil,
+  profession: "ui-ux", education: "university", email: "emma@mail.com",
+  email_confirmation: "emma@mail.com", phone: "+1 (555) 123-4567",
+  location: "Florida, USA", language: "english", timezone: "est"
+} %>
+<% genders = [["Male", "male"], ["Female", "female"], ["Other", "other"], ["Prefer not to say", "prefer-not-to-say"]] %>
+<% professions = [
+  ["UI/UX Designer", "ui-ux"], ["Frontend Developer", "frontend"], ["Backend Developer", "backend"],
+  ["Fullstack Developer", "fullstack"], ["Product Manager", "product-manager"], ["Data Scientist", "data-scientist"]
+] %>
+<% education_levels = [
+  ["High School", "high-school"], ["College", "college"], ["University", "university"],
+  ["Master's Degree", "masters"], ["Ph.D.", "phd"]
+] %>
+<% languages = [["English", "english"], ["Spanish", "spanish"], ["French", "french"], ["German", "german"], ["Chinese", "chinese"]] %>
+<% timezones = [
+  ["Eastern Time (ET)", "est"], ["Central Time (CT)", "cst"], ["Mountain Time (MT)", "mst"],
+  ["Pacific Time (PT)", "pst"], ["UTC", "utc"]
+] %>
+<%# A label is its muted icon, then its text. %>
+<% icon_label = ->(icon, text) { safe_join([poetry_icon(name: icon, class: "size-4 text-muted-foreground"), text]) } %>
+<%# The original's selects keep 8 px under them, so a row of selects stands
+    taller than a row of inputs; the row that also holds the date picker
+    sets its fields at the top, so the picker's field keeps its own height. %>
+<% select_class = "mb-2" %>
+<%# The picker's trigger fills its column and keeps the original's look:
+    foreground text, 12 px in from the edge, 16 px from its icon to its text. %>
+<% picker_class = "[&_[data-slot=popover-trigger]]:w-full [&_[data-slot=popover-trigger]]:px-3 " \
+                  "[&_[data-slot=popover-trigger]]:text-foreground [&_[data-slot=popover-trigger]_svg]:mr-2" %>
+<div class="mx-auto w-full min-w-0 max-w-5xl p-6">
+  <%= poetry_card(class: "p-8", content_class: "flex flex-col gap-6 px-0") do %>
+    <div class="border-b pb-6">
+      <h2 class="text-2xl font-semibold tracking-tight">Personal Information</h2>
+      <p class="mt-2 text-sm text-muted-foreground">
+        Manage your personal details and profile information. This
+        information will be visible to other users on the platform.
+      </p>
+    </div>
+    <%= form_with url: "/account", method: :patch, scope: :account, builder: Poetry::Ui::FormBuilder, class: "space-y-8" do |form| %>
+      <div class="space-y-6">
+        <div>
+          <h3 class="mb-4 text-sm font-medium">Basic Details</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <%= form.field :first_name, label: icon_label.(:user, "First Name"), value: profile[:first_name],
+                                        placeholder: "Emma", autocomplete: "given-name" %>
+            <%= form.field :last_name, label: icon_label.(:user, "Last Name"), value: profile[:last_name],
+                                       placeholder: "Roberts", autocomplete: "family-name" %>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-medium">Professional Information</h3>
+          <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <%= form.poetry_select :gender, genders, label: icon_label.(:user, "Gender"), value: profile[:gender],
+                                                     placeholder: "Select Gender", class: select_class %>
+            <%= form.date_picker :birth_date, label: icon_label.(:calendar, "Birth Date"), value: profile[:birth_date],
+                                              placeholder: "Select a date", class: picker_class %>
+            <%= form.poetry_select :profession, professions, label: icon_label.(:briefcase, "Profession"),
+                                                             value: profile[:profession], placeholder: "Select Profession",
+                                                             class: select_class %>
+            <%= form.poetry_select :education, education_levels, label: icon_label.(:"graduation-cap", "Education"),
+                                                                 value: profile[:education], placeholder: "Select Level",
+                                                                 class: select_class %>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-medium">Contact Information</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <%= form.field :email, type: :email, label: icon_label.(:mail, "Email Address"), value: profile[:email],
+                                   placeholder: "emma@mail.com", autocomplete: "email" %>
+            <%= form.field :email_confirmation, type: :email, label: icon_label.(:mail, "Confirm Email"),
+                                                value: profile[:email_confirmation], placeholder: "emma@mail.com",
+                                                autocomplete: "email" %>
+            <%= form.field :phone, label: icon_label.(:phone, "Phone Number"), value: profile[:phone],
+                                   placeholder: "+1 (555) 123-4567", autocomplete: "tel" %>
+            <%= form.field :location, label: icon_label.(:"map-pin", "Location"), value: profile[:location],
+                                      placeholder: "City, Country" %>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-medium">Additional Information</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <%= form.poetry_select :language, languages, label: icon_label.(:globe, "Preferred Language"),
+                                                         value: profile[:language], placeholder: "Select Language",
+                                                         class: select_class %>
+            <%= form.poetry_select :timezone, timezones, label: icon_label.(:globe, "Timezone"),
+                                                         value: profile[:timezone], placeholder: "Select Timezone",
+                                                         class: select_class %>
+          </div>
+        </div>
+      </div>
+      <%# The buttons wrap where the card is too narrow to hold both on a line. %>
+      <div class="flex flex-wrap justify-end gap-3 border-t pt-6">
+        <%= poetry_button(variant: :outline) { "Cancel" } %>
+        <%= form.submit "Save Changes" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,54 @@
+<%# poetry:block title="Billing information" description="A heading row with an Add New Billing button above a stack of billing cards: a company icon tile, name and kind, Edit and Delete actions, and the contact, email address and VAT number." keywords="billing, billing information, invoice, company, vat, account settings, payment, section" %>
+<%# Adapted from Creative Tim's billing-information-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the Add, Edit and Delete links at your own routes and replace the
+    sample billing details. %>
+<% billings = [
+  { id: 1, company: "Burrito Vikings", contact: "Emma Roberts", email: "emma@mail.com", vat: "FRB1235476" },
+  { id: 2, company: "Stone Tech Zone", contact: "Marcel Glock", email: "marcel@mail.com", vat: "FRB1235476" },
+  { id: 3, company: "Fiber Notion", contact: "Misha Stam", email: "misha@mail.com", vat: "FRB1235476" }
+] %>
+<div class="mx-auto w-full min-w-0 max-w-3xl p-6">
+  <div class="flex flex-col items-start justify-between gap-4 sm:flex-row">
+    <div>
+      <h2 class="font-semibold">Billing Information</h2>
+      <p class="text-sm text-muted-foreground">View and update your billing details quickly and easily.</p>
+    </div>
+    <%= poetry_button(href: "/billing/new", variant: :outline, class: "w-full sm:w-auto") do %>
+      <%= poetry_icon(name: :plus, class: "mr-2 size-4") %> Add New Billing
+    <% end %>
+  </div>
+  <div class="mt-6 flex flex-col gap-4">
+    <% billings.each do |billing| %>
+      <%= poetry_card(class: "shrink-0 border",
+                  header_class: "@max-xs/card-header:grid-cols-1! @max-xs/card-header:gap-3 @max-xs/card-header:[&>[data-slot=card-action]]:col-start-1 @max-xs/card-header:[&>[data-slot=card-action]]:row-span-1 @max-xs/card-header:[&>[data-slot=card-action]]:row-start-2 @max-xs/card-header:[&>[data-slot=card-action]]:justify-self-start") do |card| %>
+        <% card.with_description do %>
+          <div class="flex items-center gap-3 text-foreground">
+            <div class="grid size-12 shrink-0 place-items-center rounded border bg-background">
+              <%= poetry_icon(name: :"building-complex", class: "size-6") %>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm leading-none font-semibold"><%= billing[:company] %></h3>
+              <p class="text-sm text-muted-foreground">Company</p>
+            </div>
+          </div>
+        <% end %>
+        <% card.with_action do %>
+          <div class="flex items-center gap-2">
+            <%= poetry_button(href: "/billing/#{billing[:id]}/edit", size: :sm, variant: :ghost) do %>
+              <%= poetry_icon(name: :pencil, class: "mr-2 size-4") %> Edit
+            <% end %>
+            <%= poetry_button(href: "/billing/#{billing[:id]}", data: { turbo_method: :delete }, size: :sm, variant: :ghost, class: "text-destructive hover:text-destructive") do %>
+              <%= poetry_icon(name: :trash, class: "mr-2 size-4") %> Delete
+            <% end %>
+          </div>
+        <% end %>
+        <div class="space-y-2">
+          <% [["Contact", :contact], ["Email Address", :email], ["VAT Number", :vat]].each do |label, key| %>
+            <div class="text-sm"><span class="font-semibold text-muted-foreground"><%= label %>: </span><span class="font-medium"><%= billing[key] %></span></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

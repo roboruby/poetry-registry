@@ -1,0 +1,142 @@
+<%# poetry:block title="AI image generator" description="A card to generate an image from a prompt and edit it: a provider, an API key and a size above two tabs, Generate (the prompt, a Generate button that posts the form and the result with Download and Regenerate) and Edit & Upload (an image chosen from disk or the result, previewed with brightness, contrast and saturation sliders, Reset and Download)." keywords="ai, image, generator, prompt, api key, provider, upload, editor, filters, brightness, contrast, saturation, download" %>
+<%# Adapted from Creative Tim's ai-image-generator-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+
+    Generation is the host's: the form posts generation[provider],
+    generation[api_key], generation[size] and generation[prompt] to
+    generate_url, and the host renders the block again with image_url: (the
+    result), prompt:, provider:, size: and, to keep the key typed,
+    api_key:. With image_url: the Generate tab shows the result with
+    Download and Regenerate, and the editor opens on it. The editor's
+    sliders sit inside the form and post editor[brightness],
+    editor[contrast] and editor[saturation] with it; a host may ignore them.
+    The controller enables the prompt once a key is typed and Generate once
+    there is a prompt, shows Generating Image... while the form is sent,
+    previews an image chosen from disk, and drives the preview's filter. %>
+<%
+  ai_providers = [
+    { value: "openai", label: "OpenAI DALL-E" },
+    { value: "stability", label: "Stability AI" },
+    { value: "midjourney", label: "Midjourney" },
+    { value: "google", label: "Google Imagen" },
+    { value: "anthropic", label: "Anthropic" }
+  ]
+  image_sizes = [
+    { value: "1024x1024", label: "Square (1024x1024)" },
+    { value: "1024x1792", label: "Portrait (1024x1792)" },
+    { value: "1792x1024", label: "Landscape (1792x1024)" }
+  ]
+  editor_levels = [
+    { name: "brightness", label: "Brightness" },
+    { name: "contrast", label: "Contrast" },
+    { name: "saturation", label: "Saturation" }
+  ]
+  generate_url = "/images/generate" # POST generation[provider], [api_key], [size], [prompt]
+
+  block_id = local_assigns.fetch(:id, "ai-image-generator")
+  image_url = local_assigns[:image_url].presence
+  prompt = local_assigns.fetch(:prompt, "").to_s
+  api_key = local_assigns[:api_key].to_s
+  provider = local_assigns.fetch(:provider, "openai")
+  size = local_assigns.fetch(:size, "1024x1024")
+
+  ctl = "community--creative-tim-ai-image-generator-01"
+  slot = "creative-tim-ai-image-generator01"
+  target = ->(name) { { "#{ctl}-target": name } }
+  ready = api_key.present? && prompt.strip.present?
+%>
+<%= tag.div(id: block_id, class: "mx-auto w-full min-w-0 max-w-350 px-4 py-8 lg:px-8",
+            data: { slot: slot, controller: ctl, action: "turbo:morph-element->#{ctl}#restore" }) do %>
+  <%= poetry_card(title_tag: :h2, class: "mx-auto w-full max-w-6xl") do |card| %>
+    <% card.with_title do %>
+      <span class="flex items-center gap-2"><%= poetry_icon(name: :image, class: "size-6 shrink-0") %>AI Image Generator with Editor</span>
+    <% end %>
+    <%= form_with url: generate_url, scope: :generation, namespace: block_id, builder: Poetry::Ui::FormBuilder,
+                  class: "flex flex-col gap-6",
+                  data: { "#{ctl}-target": "form",
+                          action: "input->#{ctl}#sync change->#{ctl}#upload submit->#{ctl}#submit turbo:submit-end->#{ctl}#settle" } do |form| %>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <%= form.poetry_select :provider, ai_providers.map { [ _1[:label], _1[:value] ] }, label: "AI Provider", value: provider %>
+        <%= form.field :api_key, type: "password", label: "API Key", placeholder: "Enter your API key",
+                       value: api_key.presence, autocomplete: "off", data: target.("key") %>
+        <%= form.poetry_select :size, image_sizes.map { [ _1[:label], _1[:value] ] }, label: "Image Size", value: size %>
+      </div>
+      <%= poetry_tabs(default: "generate", label: "Image generator", class: "creative-tim-tabs w-full [&_[data-slot=tabs-list]]:w-full") do |tabs| %>
+        <% tabs.with_tab("Generate", value: "generate") do %>
+          <div class="flex flex-col gap-4">
+            <%= form.text_area :prompt, label: "Image Prompt", rows: 4, value: prompt.presence, disabled: api_key.blank?,
+                               placeholder: "Describe the image you want to generate... (e.g., 'A serene landscape with mountains at sunset')",
+                               data: target.("prompt") %>
+            <%= poetry_button(type: :submit, class: "w-full", disabled: !ready, data: target.("generate")) do %>
+              <%= tag.span(class: "contents", data: target.("idle")) do %><%= poetry_icon(name: :"wand-sparkles", class: "mr-2 size-4") %>Generate Image<% end %>
+              <%= tag.span(class: "contents", hidden: true, data: target.("busy")) do %><%= poetry_icon(name: :"loader-circle", class: "mr-2 size-4 animate-spin") %>Generating Image...<% end %>
+            <% end %>
+            <% if image_url %>
+              <%= tag.div(class: "flex flex-col gap-4", data: { slot: "#{slot}-result" }) do %>
+                <div class="relative aspect-square w-full overflow-hidden rounded-lg border bg-muted">
+                  <%= image_tag image_url, alt: "Generated", class: "h-full w-full object-contain" %>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <%= poetry_button(href: image_url, download: "ai-generated-image.png", class: "flex-1") do %>
+                    <%= poetry_icon(name: :download, class: "mr-2 size-4") %>Download
+                  <% end %>
+                  <%= poetry_button(type: :submit, variant: :outline, data: target.("regenerate")) do %>
+                    <%= poetry_icon(name: :"rotate-cw", class: "mr-2 size-4") %>Regenerate
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+            <%= tag.p("Please enter your API key to start generating images", class: "text-center text-sm text-muted-foreground",
+                      hidden: api_key.present?, data: { slot: "#{slot}-notice", **target.("notice") }) %>
+          </div>
+        <% end %>
+        <% tabs.with_tab("Edit & Upload", value: "edit") do %>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <%= poetry_label(for_id: "#{block_id}-upload") { "Upload Image" } %>
+              <div class="flex gap-2">
+                <%= poetry_file_input(variant: :input, id: "#{block_id}-upload", accept: "image/*", class: "flex-1", data: target.("file")) %>
+                <%= poetry_button(variant: :outline, data: { action: "#{ctl}#browse" }) do %>
+                  <%= poetry_icon(name: :upload, class: "mr-2 size-4") %>Browse
+                <% end %>
+              </div>
+            </div>
+            <%= tag.div(class: "flex flex-col gap-4", hidden: image_url.nil?, data: { slot: "#{slot}-editor", **target.("editor") }) do %>
+              <%= tag.div(class: "relative aspect-square w-full overflow-hidden rounded-lg border bg-muted", data: target.("well")) do %>
+                <% if image_url %>
+                  <%= image_tag image_url, alt: "Editing", class: "h-full w-full object-contain", data: { slot: "#{slot}-preview", **target.("preview") } %>
+                <% else %>
+                  <%= tag.template(data: target.("template")) do %><%= tag.img(alt: "Editing", class: "h-full w-full object-contain", data: { slot: "#{slot}-preview", **target.("preview") }) %><% end %>
+                <% end %>
+              <% end %>
+              <%= poetry_card(title_tag: :h3, class: "creative-tim-slider", content_class: "flex flex-col gap-6") do |editor| %>
+                <% editor.with_title do %><span class="text-sm">Image Editor</span><% end %>
+                <% editor_levels.each do |level| %>
+                  <%= tag.div(class: "flex flex-col gap-2", data: { level: level[:name], action: "poetry:slider:change->#{ctl}#level", **target.("slider") }) do %>
+                    <div class="flex items-center justify-between">
+                      <%= poetry_label(id: "#{block_id}-#{level[:name]}-label") { level[:label] } %>
+                      <%= tag.span("100%", class: "text-sm text-muted-foreground", data: { level: level[:name], **target.("level") }) %>
+                    </div>
+                    <%= poetry_slider(id: "#{block_id}-#{level[:name]}", name: "editor[#{level[:name]}]", value: 100, min: 0, max: 200, step: 1,
+                                      labelled_by: "#{block_id}-#{level[:name]}-label", value_text: "%{value}%") %>
+                  <% end %>
+                <% end %>
+                <div class="flex gap-2">
+                  <%= poetry_button(variant: :outline, class: "flex-1", data: { action: "#{ctl}#reset" }) { "Reset" } %>
+                  <%= poetry_button(tag: :a, href: image_url, download: "ai-generated-image.png", class: "flex-1", data: target.("download")) do %>
+                    <%= poetry_icon(name: :download, class: "mr-2 size-4") %>Download
+                  <% end %>
+                </div>
+              <% end %>
+            <% end %>
+            <%= tag.div(class: "flex h-64 flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50",
+                        hidden: image_url.present?, data: { slot: "#{slot}-empty", **target.("empty") }) do %>
+              <%= poetry_icon(name: :image, class: "mb-4 size-12 text-muted-foreground") %>
+              <p class="text-sm text-muted-foreground">Upload an image or generate one to start editing</p>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

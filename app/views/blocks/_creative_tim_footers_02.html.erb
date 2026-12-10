@@ -1,0 +1,71 @@
+<%# poetry:block title="Footer with subscription" description="A footer with three columns of links, a subscribe column with an email field, a Subscribe button and a terms checkbox, and a centred copyright line." keywords="footer, links, subscribe, newsletter, email, copyright, section" %>
+<%# Adapted from Creative Tim's footers-02 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the links at your routes and the form at your subscribe route.
+    Pass year: to fix the copyright year; it defaults to the current one. %>
+<% year = local_assigns.fetch(:year) { Date.current.year }
+   link_groups = [
+     { title: "Company", items: [
+       { title: "About Us", href: "/about" },
+       { title: "Careers", href: "/careers" },
+       { title: "Premium Tools", href: "/tools" },
+       { title: "Blogs", href: "/blog" }
+     ] },
+     { title: "Pages", items: [
+       { title: "Login", href: "/login" },
+       { title: "Register", href: "/register" },
+       { title: "Add List", href: "/lists/new" },
+       { title: "Contact", href: "/contact" }
+     ] },
+     { title: "Legal", items: [
+       { title: "Terms", href: "/terms" },
+       { title: "Privacy", href: "/privacy" },
+       { title: "Teams", href: "/teams" },
+       { title: "About Us", href: "/about" }
+     ] }
+   ] %>
+<footer class="w-full min-w-0 pt-16 pb-8">
+  <div class="mx-auto w-full max-w-350 px-4 lg:px-8">
+    <div class="grid grid-cols-1 justify-between gap-10 md:grid-cols-2">
+      <div class="grid grid-cols-3 justify-between gap-x-6 gap-y-4">
+        <% link_groups.each do |group| %>
+          <div>
+            <h3 class="mb-2 font-semibold"><%= group[:title] %></h3>
+            <ul>
+              <% group[:items].each do |item| %>
+                <li class="mb-1">
+                  <a href="<%= item[:href] %>" class="text-foreground hover:text-primary"><%= item[:title] %></a>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+      <div class="lg:ml-auto">
+        <h3 class="mb-2 font-semibold">Subscribe</h3>
+        <p class="max-w-sm text-foreground [text-wrap:balance]">
+          Get access to subscriber exclusive deals and be the first who gets
+          informed about fresh sales.
+        </p>
+        <%= form_with url: "/subscribe", scope: :subscription, builder: Poetry::Ui::FormBuilder, class: "mt-4 w-full max-w-sm" do |form| %>
+          <div class="flex w-full items-end gap-2">
+            <div class="w-full [&_[data-slot=field-label]]:text-sm [&_[data-slot=field-label]]:font-semibold">
+              <%= form.field :email, type: :email, label: "Your Email", placeholder: "someone@example.com", autocomplete: "email" %>
+            </div>
+            <%= poetry_button(type: :submit, class: "shrink-0") { "Subscribe" } %>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <%= poetry_checkbox(id: form.field_id(:terms), name: form.field_name(:terms)) %>
+            <%= poetry_label(for_id: form.field_id(:terms), class: "flex cursor-pointer gap-1 leading-5 text-foreground select-none") do %>
+              I agree with the
+              <a href="/terms" class="text-primary">terms and conditions</a>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <p class="mt-10 text-center text-foreground">
+      &copy; <%= year %> Creative Tim. All Rights Reserved.
+    </p>
+  </div>
+</footer>

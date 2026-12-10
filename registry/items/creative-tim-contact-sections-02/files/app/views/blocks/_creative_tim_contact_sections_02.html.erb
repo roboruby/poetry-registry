@@ -1,0 +1,35 @@
+<%# poetry:block title="Contact section with a photo" description="A full-window contact section: a heading and lead, then a form (first and last name, email, phone, message, a privacy-policy checkbox and a full-width send button) through Poetry's form builder, beside a photo that fills the right column from md." keywords="contact, contact us, get in touch, form, message, photo, image, section" %>
+<%# Adapted from Creative Tim's contact-sections-02 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your contact route, the link at your privacy policy
+    and the image at your own photo. %>
+<% photo_url = "https://images.unsplash.com/photo-1658246944389-9e9ac0a85dda?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1064" %>
+<section class="grid min-h-svh w-full min-w-0 grid-cols-1 items-center md:grid-cols-2">
+  <div class="min-w-0 p-6 sm:p-12 lg:p-16">
+    <div class="mb-10">
+      <h2 class="my-4 text-3xl font-bold">Contact us</h2>
+      <p class="max-w-lg text-lg text-muted-foreground">
+        Whether you have questions or you would just like to say hello,
+        contact us.
+      </p>
+    </div>
+    <%= form_with url: "/contact", scope: :contact, builder: Poetry::Ui::FormBuilder, class: "flex flex-col gap-6" do |form| %>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
+        <%= form.field :first_name, label: "First Name", placeholder: "John", autocomplete: "given-name" %>
+        <%= form.field :last_name, label: "Last Name", placeholder: "Doe", autocomplete: "family-name" %>
+      </div>
+      <%= form.field :email, type: :email, label: "Email Address", placeholder: "someone@example.com", autocomplete: "email" %>
+      <%= form.field :phone, type: :tel, label: "Phone Number", placeholder: "e.g., +1 123-456-7890", autocomplete: "tel", maxlength: 16, pattern: '^\+\d{1,3}\s\d{1,4}-\d{1,4}-\d{4}$' %>
+      <%= form.text_area :message, label: "Message", placeholder: "Something about your request." %>
+      <div class="flex items-center gap-2">
+        <%= poetry_checkbox(id: form.field_id(:privacy_policy), name: form.field_name(:privacy_policy)) %>
+        <%= poetry_label(for_id: form.field_id(:privacy_policy), class: "cursor-pointer font-normal leading-5") do %>
+          You agree to your friendly
+          <%= poetry_link(href: "/privacy") { "Privacy Policy" } %>
+        <% end %>
+      </div>
+      <%= poetry_button(type: :submit, class: "w-full") { "Send Message" } %>
+    <% end %>
+  </div>
+  <img src="<%= photo_url %>" alt="contact" class="hidden h-full w-full object-cover object-center md:block">
+</section>

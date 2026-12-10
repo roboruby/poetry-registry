@@ -1,0 +1,180 @@
+<%# poetry:block title="AI video generator" description="An AI video generation screen in one card: provider, API key, duration and style pickers through Poetry's form builder, a prompt with a Generate button, a processing panel, a preview with play, download and generate again, a list of generated videos and tips." keywords="ai, video, generator, generation, prompt, preview, media, form" %>
+<%# Adapted from Creative Tim's ai-video-generator-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point url: at your generation route and the options below at your own.
+    The host generates: render the block with videos: (newest first), the
+    selected: id and, while a run is going, its progress: percent. %>
+<%
+  providers = [
+    { value: "runway", label: "Runway Gen-3" },
+    { value: "pika", label: "Pika Labs" },
+    { value: "stability", label: "Stability AI Video" },
+    { value: "google", label: "Google Veo" },
+    { value: "openai", label: "OpenAI Sora" }
+  ]
+  durations = [
+    { value: "3", label: "3 seconds" },
+    { value: "5", label: "5 seconds" },
+    { value: "10", label: "10 seconds" },
+    { value: "15", label: "15 seconds" }
+  ]
+  styles = [
+    { value: "realistic", label: "Realistic" },
+    { value: "cinematic", label: "Cinematic" },
+    { value: "animated", label: "Animated" },
+    { value: "artistic", label: "Artistic" },
+    { value: "abstract", label: "Abstract" }
+  ]
+  tips = [
+    "Be specific and descriptive in your prompts",
+    "Describe camera movements and angles",
+    "Mention lighting and atmosphere",
+    "Specify the mood and style you want",
+    "Keep prompts under 500 characters"
+  ]
+
+  # What the host passes. Each video is { id:, prompt:, url:, thumbnail:,
+  # duration:, style: }; values: fills the fields (api_key only when the
+  # host keeps one); id: namespaces the field ids.
+  id = local_assigns.fetch(:id, "ai-video-generator")
+  url = local_assigns.fetch(:url, "/videos")
+  videos = local_assigns.fetch(:videos, [])
+  selected = local_assigns.fetch(:selected, videos.first&.dig(:id)).to_s
+  progress = local_assigns[:progress]
+  values = { provider: "runway", duration: "5", style: "realistic" }.merge(local_assigns.fetch(:values, {}).to_h.symbolize_keys)
+
+  generating = !progress.nil?
+  keyed = values[:api_key].present?
+  ready = keyed && values[:prompt].to_s.strip.present?
+  controller = "community--creative-tim-ai-video-generator-01"
+  target = ->(name) { { "#{controller}-target": name } }
+  options = ->(list) { list.map { |option| [option[:label], option[:value]] } }
+%>
+<%= tag.section(id: id, class: "w-full min-w-0 py-8",
+                data: { slot: "creative-tim-ai-video-generator-01", controller: controller, busy: (generating ? "" : nil),
+                        action: "turbo:morph-element->#{controller}#morphed" }) do %>
+  <div class="mx-auto w-full max-w-350 px-4 lg:px-8">
+    <%= poetry_card(class: "mx-auto max-w-7xl", title_tag: :h2) do |card| %>
+      <% card.with_title do %>
+        <span class="flex items-center gap-2"><%= poetry_icon(name: :video, class: "size-6") %>AI Video Generation Agent</span>
+      <% end %>
+      <%= form_with url: url, scope: :video, namespace: id, builder: Poetry::Ui::FormBuilder, class: "flex flex-col gap-6",
+                    data: { action: "input->#{controller}#sync submit->#{controller}#submit turbo:submit-end->#{controller}#settle" } do |form| %>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <%= form.poetry_select :provider, options.(providers), label: "AI Provider", value: values[:provider] %>
+          <%= form.field :api_key, type: :password, label: "API Key", placeholder: "Enter your API key", value: values[:api_key],
+                                   autocomplete: "off", data: target.("key") %>
+          <%= form.poetry_select :duration, options.(durations), label: "Duration", value: values[:duration] %>
+          <%= form.poetry_select :style, options.(styles), label: "Style", value: values[:style] %>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+          <div class="flex min-w-0 flex-col gap-4 lg:col-span-2">
+            <%= form.text_area :prompt, label: "Video Prompt", rows: 4, value: values[:prompt], disabled: !keyed || generating,
+                                        placeholder: "Describe the video you want to generate... (e.g., 'A drone shot flying over a futuristic city at sunset')",
+                                        class: "read-only:cursor-not-allowed read-only:opacity-50", data: target.("prompt") %>
+            <%= poetry_button(type: :submit, size: :lg, class: "w-full", disabled: generating || !ready, data: target.("generate")) do %>
+              <%= tag.span(class: "contents", hidden: generating, data: target.("idle")) do %>
+                <%= poetry_icon(name: :sparkles, class: "mr-2 size-4") %>Generate Video
+              <% end %>
+              <%= tag.span(class: "contents", hidden: !generating, data: target.("busy")) do %>
+                <%= poetry_icon(name: :"loader-circle", class: "mr-2 size-4 animate-spin") %>Generating Video...
+              <% end %>
+            <% end %>
+            <%= poetry_card(class: "bg-muted/50", content_class: "pt-6", hidden: !generating, data: target.("panel")) do %>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-muted-foreground">Processing video generation...</span>
+                  <% if generating %><span class="font-medium"><%= progress %>%</span><% end %>
+                </div>
+                <div class="creative-tim-progress">
+                  <% if generating %>
+                    <%= poetry_progress(value: progress, label: "Processing video generation", show_label: false, show_value: false) %>
+                  <% else %>
+                    <%= poetry_progress(indeterminate: true, label: "Processing video generation", show_label: false) %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            <% videos.each do |video| %>
+              <%# Below sm the badges go under the prompt, which keeps the header's width. %>
+              <%= poetry_card(hidden: video[:id].to_s != selected, data: { video_id: video[:id], **target.("preview") },
+                              header_class: "max-sm:has-data-[slot=card-action]:grid-cols-1 max-sm:*:data-[slot=card-action]:col-start-1 " \
+                                            "max-sm:*:data-[slot=card-action]:row-span-1 max-sm:*:data-[slot=card-action]:row-start-3 " \
+                                            "max-sm:*:data-[slot=card-action]:mt-1 max-sm:*:data-[slot=card-action]:justify-self-start") do |preview| %>
+                <% preview.with_title do %><span class="text-lg leading-7">Preview</span><% end %>
+                <% preview.with_description { video[:prompt] } %>
+                <% preview.with_action do %>
+                  <div class="flex gap-2">
+                    <%= poetry_badge(variant: :secondary) do %><%= poetry_icon(name: :clock, class: "mr-1 size-3") %><%= video[:duration] %>s<% end %>
+                    <%= poetry_badge(variant: :secondary, class: "capitalize") { video[:style].to_s } %>
+                  </div>
+                <% end %>
+                <div class="flex flex-col gap-4">
+                  <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
+                    <%= tag.video(class: "size-full", poster: video[:thumbnail],
+                                  data: { src: video[:url], action: "play->#{controller}#played pause->#{controller}#paused" }) %>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <%= poetry_button(variant: :secondary, size: :"icon-lg", label: "Play video", class: "size-16 rounded-full",
+                                        data: { video_toggle: "", action: "#{controller}#toggle" }) do %>
+                        <%= poetry_icon(name: :play, class: "size-6", data: { video_icon: "play" }) %>
+                        <%= poetry_icon(name: :pause, class: "size-6", hidden: true, data: { video_icon: "pause" }) %>
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <%= poetry_button(href: video[:url], download: "ai-video-#{video[:id]}.mp4", class: "flex-1") do %>
+                      <%= poetry_icon(name: :download, class: "mr-2 size-4") %>Download Video
+                    <% end %>
+                    <%= poetry_button(type: :submit, variant: :outline, class: "flex-1", disabled: generating, data: target.("again")) do %>
+                      <%= poetry_icon(name: :sparkles, class: "mr-2 size-4") %>Generate New
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+            <%= poetry_card(class: "bg-muted/50", content_class: "flex flex-col items-center justify-center py-12", hidden: keyed,
+                            data: target.("keyPanel")) do %>
+              <%= poetry_icon(name: :"file-play", class: "mb-4 size-12 text-muted-foreground") %>
+              <p class="text-center text-sm text-muted-foreground">Please enter your API key to start generating videos</p>
+            <% end %>
+          </div>
+          <div class="flex min-w-0 flex-col gap-4">
+            <%= poetry_card(content_class: "flex flex-col gap-3") do |list| %>
+              <% list.with_title do %><span class="text-base">Generated Videos</span><% end %>
+              <% if videos.empty? %>
+                <div class="py-8 text-center text-sm text-muted-foreground">No videos generated yet</div>
+              <% end %>
+              <% videos.each do |video| %>
+                <%= poetry_card(class: "relative shrink-0 cursor-pointer transition-colors hover:border-primary/50 has-aria-pressed:border-primary " \
+                                       "hover:has-aria-pressed:border-primary",
+                                content_class: "p-3") do %>
+                  <div class="relative mb-2 aspect-video overflow-hidden rounded">
+                    <%= tag.img(src: video[:thumbnail], alt: "", class: "size-full object-cover") %>
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                      <%= poetry_icon(name: :play, class: "size-8 text-white") %>
+                    </div>
+                  </div>
+                  <p class="line-clamp-2 text-xs"><%= video[:prompt] %></p>
+                  <div class="mt-2 flex items-center gap-2">
+                    <%= poetry_badge(variant: :secondary) do %><%= poetry_icon(name: :clock, class: "mr-1 size-3") %><%= video[:duration] %>s<% end %>
+                  </div>
+                  <%= tag.button(type: "button", class: "absolute inset-0 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                                 aria: { pressed: video[:id].to_s == selected, label: "Preview: #{video[:prompt]}" },
+                                 data: { video_id: video[:id], action: "#{controller}#choose", **target.("entry") }) %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= poetry_card(class: "bg-muted/50", content_class: "text-xs text-muted-foreground") do |card_tips| %>
+              <% card_tips.with_title do %><span class="text-sm">Tips</span><% end %>
+              <ul class="flex flex-col gap-2">
+                <% tips.each do |tip| %>
+                  <li><span aria-hidden="true">•</span> <%= tip %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

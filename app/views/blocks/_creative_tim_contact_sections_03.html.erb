@@ -1,0 +1,66 @@
+<%# poetry:block title="Contact section with a dark panel" description="A centred heading over one large card: a contact form (name pair, email, message, send) beside a dark contact-information panel with three contact lines and four social links." keywords="contact, contact us, get in touch, form, message, support, social, section" %>
+<%# Adapted from Creative Tim's contact-sections-03 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your contact route, the contact lines at your own
+    details and the social links at your profiles. %>
+<% contact_options = [
+  { icon: :phone, info: "+1(424) 535 3523" },
+  { icon: :mail, info: "hello@mail.com" },
+  { icon: :ticket, info: "Open Support Ticket" }
+] %>
+<% social_links = [
+  { label: "Twitter", href: "https://x.com",
+    body: '<path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>' },
+  { label: "LinkedIn", href: "https://www.linkedin.com",
+    body: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>' },
+  { label: "Dribbble", href: "https://dribbble.com",
+    body: '<circle cx="12" cy="12" r="10"/><path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94"/><path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32"/><path d="M8.56 2.75c4.37 6 6 9.42 8 17.72"/>' },
+  { label: "Facebook", href: "https://www.facebook.com",
+    body: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' }
+] %>
+<section class="w-full min-w-0 py-16">
+  <div class="mx-auto w-full max-w-350 px-4 lg:px-8">
+    <div class="mb-16 text-center">
+      <h2 class="text-4xl font-bold">Contact Us</h2>
+      <p class="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">
+        Any questions or remarks? Just write us a message!
+      </p>
+    </div>
+    <%= poetry_card(class: "grid grid-cols-1 gap-10 rounded-2xl p-8 shadow-xl lg:grid-cols-2 lg:p-10", content_class: "contents") do %>
+      <%= form_with url: "/contact", scope: :contact, builder: Poetry::Ui::FormBuilder, class: "flex flex-col gap-6 [&_label]:text-base [&_input]:h-11 [&_textarea]:resize-none" do |form| %>
+        <div class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <%= form.field :first_name, label: "First Name", placeholder: "John", autocomplete: "given-name" %>
+          <%= form.field :last_name, label: "Last Name", placeholder: "Doe", autocomplete: "family-name" %>
+        </div>
+        <%= form.field :email, type: :email, label: "Email Address", placeholder: "someone@example.com", autocomplete: "email" %>
+        <%= form.field :message, as: :textarea, label: "Message", placeholder: "Something about your request.", rows: 5 %>
+        <%= poetry_button(type: :submit, size: :lg, class: "w-full sm:w-auto sm:min-w-[150px] sm:self-start") { "Send Message" } %>
+      <% end %>
+      <div class="dark flex flex-col justify-between rounded-xl bg-linear-to-br from-card to-background p-8 text-foreground lg:p-12">
+        <div>
+          <h3 class="mb-4 text-2xl font-bold">Contact Information</h3>
+          <p class="mb-12 max-w-lg text-muted-foreground">
+            Fill up the form and our Team will get back to you within 24 hours.
+          </p>
+          <div class="space-y-6">
+            <% contact_options.each do |option| %>
+              <div class="flex items-center gap-4">
+                <div class="flex size-10 items-center justify-center rounded-full bg-foreground/10">
+                  <%= poetry_icon(name: option[:icon], class: "size-5") %>
+                </div>
+                <span class="text-foreground/90"><%= option[:info] %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="mt-12 flex items-center gap-6">
+          <% social_links.each do |link| %>
+            <a href="<%= link[:href] %>" aria-label="<%= link[:label] %>" class="flex size-10 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground transition-all hover:bg-foreground/20 hover:text-foreground">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%= raw link[:body] %></svg>
+            </a>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

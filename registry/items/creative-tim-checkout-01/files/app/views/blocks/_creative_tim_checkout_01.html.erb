@@ -1,0 +1,153 @@
+<%# poetry:block title="Checkout" description="A checkout page: a bordered panel with contact, shipping address and payment fields through Poetry's form builder and a Place Order button, beside a sticky order summary with the products, price lines, total and a free-shipping note." keywords="checkout, payment, order, cart, shipping, address, card, summary, ecommerce" %>
+<%# Adapted from Creative Tim's checkout-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your orders route, the two links at your terms and
+    privacy pages, and the arrays at your cart. %>
+<% order_items = [
+  { image: "https://v3.material-tailwind.com/coat-1.png", title: "Classic Suit", description: "Silk", size: "M", price: "$1,300", quantity: 1 },
+  { image: "https://v3.material-tailwind.com/coat-2.png", title: "Premium Suit", description: "Linen", size: "M", price: "$790", quantity: 1 }
+] %>
+<% price_lines = [
+  { label: "Subtotal", price: "$2,090" },
+  { label: "Shipping estimate", price: "$0" },
+  { label: "Tax estimate", price: "$5" }
+] %>
+<% total = "$2,095" %>
+<% tile = "flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10" %>
+<section class="w-full min-w-0 py-12">
+  <div class="mx-auto w-full max-w-350 px-4 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold">Checkout</h1>
+        <p class="mt-2 text-muted-foreground">Complete your order by providing your payment details</p>
+      </div>
+
+      <div class="rounded-2xl border bg-card p-6 shadow-lg md:p-8 lg:p-12">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
+          <%= form_with url: "/orders", scope: :order, builder: Poetry::Ui::FormBuilder, class: "space-y-8" do |form| %>
+            <div class="space-y-6">
+              <div class="flex items-center gap-3">
+                <div class="<%= tile %>"><%= poetry_icon(name: :mail, class: "size-5 text-primary") %></div>
+                <div>
+                  <h2 class="text-lg font-semibold">Contact</h2>
+                  <p class="text-sm text-muted-foreground">We'll send order updates here</p>
+                </div>
+              </div>
+              <%= form.field :email, type: :email, label: "Email Address", placeholder: "you@example.com", autocomplete: "email", class: "h-11" %>
+              <div class="flex items-start gap-2">
+                <%= poetry_checkbox(id: form.field_id(:terms), name: form.field_name(:terms), class: "mt-1") %>
+                <%= poetry_label(for_id: form.field_id(:terms), class: "cursor-pointer text-sm font-normal leading-relaxed text-muted-foreground") do %>
+                  <span>
+                  I agree to the
+                  <%= poetry_link(href: "/terms", class: "text-primary hover:underline") { "Terms & Conditions" } %>
+                  and
+                  <%= poetry_link(href: "/privacy", class: "text-primary hover:underline") { "Privacy Policy" } %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+
+            <%= poetry_separator %>
+
+            <div class="space-y-6">
+              <div class="flex items-center gap-3">
+                <div class="<%= tile %>"><%= poetry_icon(name: "map-pin", class: "size-5 text-primary") %></div>
+                <div>
+                  <h2 class="text-lg font-semibold">Shipping Address</h2>
+                  <p class="text-sm text-muted-foreground">Where should we deliver your order?</p>
+                </div>
+              </div>
+              <div class="space-y-4">
+                <%= form.field :address, label: "Street Address", placeholder: "123 Main Street", autocomplete: "street-address", class: "h-11" %>
+                <div class="grid gap-4 sm:grid-cols-3">
+                  <%= form.field :city, label: "City", placeholder: "New York", autocomplete: "address-level2", class: "h-11" %>
+                  <%= form.field :postal, label: "Postal Code", placeholder: "10001", autocomplete: "postal-code", class: "h-11" %>
+                  <%= form.field :country, label: "Country", placeholder: "USA", autocomplete: "country-name", class: "h-11" %>
+                </div>
+              </div>
+            </div>
+
+            <%= poetry_separator %>
+
+            <div class="space-y-6">
+              <div class="flex items-center gap-3">
+                <div class="<%= tile %>"><%= poetry_icon(name: "credit-card", class: "size-5 text-primary") %></div>
+                <div class="flex-1">
+                  <h2 class="text-lg font-semibold">Payment Details</h2>
+                  <p class="text-sm text-muted-foreground">Your payment information is secure</p>
+                </div>
+                <%= poetry_badge(variant: :outline, class: "gap-1 border-success/30 bg-success/10 text-success") do %>
+                  <%= poetry_icon(name: :lock, class: "size-3") %>
+                  Secure
+                <% end %>
+              </div>
+              <div class="space-y-4">
+                <%= form.field :card, label: "Card Number", placeholder: "1234 5678 9012 3456", autocomplete: "cc-number", class: "h-11" %>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <%= form.field :expiry, label: "Expiration Date", placeholder: "MM/YY", autocomplete: "cc-exp", class: "h-11" %>
+                  <%= form.field :cvv, label: "CVV", placeholder: "123", autocomplete: "cc-csc", class: "h-11" %>
+                </div>
+              </div>
+            </div>
+
+            <%= poetry_button(type: :submit, size: :lg, class: "mt-4 h-12 w-full text-base") do %>
+              <%= poetry_icon(name: :lock, class: "mr-2 size-4") %>
+              Place Order - <%= total %>
+            <% end %>
+          <% end %>
+
+          <div class="lg:sticky lg:top-8 lg:h-fit">
+            <div class="rounded-xl border bg-muted/30 p-6">
+              <div class="mb-6 flex items-center gap-3">
+                <div class="<%= tile %>"><%= poetry_icon(name: "shopping-bag", class: "size-5 text-primary") %></div>
+                <h2 class="text-xl font-bold">Order Summary</h2>
+              </div>
+
+              <div class="space-y-4">
+                <% order_items.each do |item| %>
+                  <div class="flex items-start gap-4 rounded-lg border bg-background p-3 transition-colors hover:bg-muted/50">
+                    <div class="relative size-20 shrink-0 overflow-hidden rounded-md border">
+                      <img src="<%= item[:image] %>" alt="<%= item[:title] %>" class="size-full object-cover p-1">
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <p class="font-semibold leading-tight"><%= item[:title] %></p>
+                      <p class="text-sm text-muted-foreground"><%= item[:description] %> · Size <%= item[:size] %></p>
+                      <p class="text-xs text-muted-foreground">Qty: <%= item[:quantity] %></p>
+                    </div>
+                    <p class="font-semibold"><%= item[:price] %></p>
+                  </div>
+                <% end %>
+              </div>
+
+              <%= poetry_separator(class: "my-6") %>
+
+              <div class="space-y-3">
+                <% price_lines.each do |line| %>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-muted-foreground"><%= line[:label] %></span>
+                    <span class="font-medium"><%= line[:price] %></span>
+                  </div>
+                <% end %>
+              </div>
+
+              <%= poetry_separator(class: "my-4") %>
+
+              <div class="flex items-center justify-between">
+                <span class="text-lg font-bold">Total</span>
+                <span class="text-2xl font-bold"><%= total %></span>
+              </div>
+
+              <div class="mt-6 flex items-start gap-2 rounded-lg bg-muted/50 p-4">
+                <%= poetry_icon(name: :package, class: "mt-0.5 size-5 shrink-0 text-primary") %>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium">Free Shipping</p>
+                  <p class="text-xs text-muted-foreground">Your order qualifies for free standard shipping</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

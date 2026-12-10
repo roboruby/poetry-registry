@@ -187,6 +187,12 @@ docs pages default to dark under a sticky header).
     narrower or wider with the host's font: compare offsets, not widths.
   - At 390 the pilot host's demo frame adds 24 px a side; the original's
     view page has 16 px.
+- A block's item.yml takes `type: registry:block`, a real title (the partial's `poetry:block` title, never the registry's "Checkout 01") and a description and docs naming the posted field names and what the host points where.
+- Poetry's card `with_title` and `with_description` (and the dialog's title) drop a `class:` silently: a title's own size or clamp goes on a span inside the slot.
+- Brand marks (Twitter, YouTube, Instagram, GitHub, LinkedIn) are not in Poetry's lucide set: draw them as inline SVGs from lucide-static 0.469 exactly as lucide does, never a stand-in icon. A link the original leaves `#` points at the profile creative-tim.com itself links, or a route.
+- A delete action is the record's URL with `data: { turbo_method: :delete }`, never a GET link to `/delete`.
+- The form builder's `label:` accepts HTML, so a label holding a link needs no hand-built label; click it in a probe through `js("...click()")`, since a pointer click can land on the link.
+- The view pages render dark under the headless shooter: compare structure and spacing there, colours against the port's own dark screenshot.
 - **Copy:** a block with a form: `creative-tim-contact-sections-01`. A
   card example: `creative-tim-card-ecommerce`.
 
