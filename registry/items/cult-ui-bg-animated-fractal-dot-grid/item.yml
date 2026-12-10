@@ -1,0 +1,81 @@
+name: cult-ui-bg-animated-fractal-dot-grid
+type: registry:component
+title: Background animated fractal dot grid
+description: A background grid of dots on a canvas that ripples in a wave round the pointer, with a grain and a glow that follows it.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_bg_animated_fractal_dot_grid(class: "h-svh") and the grid
+  fills that box, on the theme's muted surface, with the block's content
+  above it. The original's options are here: dot_size: (4), dot_spacing:
+  (20), dot_opacity: (0.3), wave_intensity: (30) and wave_radius: (200) in
+  pixels, dot_color: and glow_color: (the original's periwinkle; any CSS
+  colour, theme tokens such as var(--chart-1) included), noise: and
+  noise_opacity: (0.03) for the grain, mouse_glow: for the glow that
+  follows the pointer, and performance: (high, medium or low; the frame
+  rate measured each second moves it while the grid runs). A window under
+  1024 px draws smaller, sparser dots, as the original does. With an id:,
+  controls on the page tune the grid at once: a poetry_slider, poetry_switch,
+  poetry_select or input with data-cult-ui-bg-animated-fractal-dot-grid-for:
+  the id and data-cult-ui-bg-animated-fractal-dot-grid-option: the option's
+  name; a button with command: "--copy" and commandfor: the id copies the
+  helper call for the grid as it is, wears data-copied for two seconds, and
+  the grid dispatches community--cult-ui-bg-animated-fractal-dot-grid:copy.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_bg_animated_fractal_dot_grid_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The grid runs
+  while it is on screen and the tab is visible; reduced motion draws one
+  still frame (the wave still follows the pointer) and skips the fade-in.
+css: |
+  /* Adapted from cult-ui's bg-animated-fractal-dot-grid (MIT, Copyright
+     (c) 2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The original fades the grid in over 1.5 s, easing out, when it
+     mounts, and centres two radial glows on the pointer: a wide blurred
+     one at a fifth of the glow colour and a small one at two fifths, each
+     fading out at 70%. The controller sets the pointer's place and the
+     glow colour as custom properties on the root. */
+  @keyframes community-cult-ui-bg-animated-fractal-dot-grid-fade-in {
+    from { opacity: 0; }
+  }
+
+  [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+    animation: community-cult-ui-bg-animated-fractal-dot-grid-fade-in 1.5s cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  [data-slot="cult-ui-bg-animated-fractal-dot-grid-halo"],
+  [data-slot="cult-ui-bg-animated-fractal-dot-grid-spot"] {
+    left: var(--community-cult-ui-bg-animated-fractal-dot-grid-x, 0%);
+    top: var(--community-cult-ui-bg-animated-fractal-dot-grid-y, 0%);
+  }
+
+  [data-slot="cult-ui-bg-animated-fractal-dot-grid-halo"] {
+    background-image: radial-gradient(circle,
+      color-mix(in srgb, var(--community-cult-ui-bg-animated-fractal-dot-grid-glow, #6464ff) 20%, transparent) 0%,
+      transparent 70%);
+  }
+
+  [data-slot="cult-ui-bg-animated-fractal-dot-grid-spot"] {
+    background-image: radial-gradient(circle,
+      color-mix(in srgb, var(--community-cult-ui-bg-animated-fractal-dot-grid-glow, #6464ff) 40%, transparent) 0%,
+      transparent 70%);
+  }
+
+  /* Reduced motion shows the grid at once, as Poetry's own motion does. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: bg-animated-fractal-dot-grid
+  url: https://cult-ui.com/r/bg-animated-fractal-dot-grid.json
+  sha256: aa9400275c85aa5fd62b7cd487291a37b454f239818c4c3bfbfa8b31f05d5308
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

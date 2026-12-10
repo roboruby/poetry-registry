@@ -1,0 +1,133 @@
+{
+  "name": "cult-ui-bg-animated-fractal-dot-grid",
+  "type": "registry:component",
+  "title": "Background animated fractal dot grid",
+  "description": "A background grid of dots on a canvas that ripples in a wave round the pointer, with a grain and a glow that follows it.",
+  "registryDependencies": [
+    "select",
+    "slider",
+    "switch"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e3465cb7b8fe",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "bg-animated-fractal-dot-grid",
+      "url": "https://cult-ui.com/r/bg-animated-fractal-dot-grid.json",
+      "sha256": "aa9400275c85aa5fd62b7cd487291a37b454f239818c4c3bfbfa8b31f05d5308",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-bg-animated-fractal-dot-grid.webp",
+      "width": 1344,
+      "height": 2002
+    },
+    "demo": "<%# The original's configurator: Copy Config above the 500 px frame, then a\n    Configuration card whose accordion holds the controls. Each control\n    names the grid (data-cult-ui-bg-animated-fractal-dot-grid-for: its id)\n    and an option, and the grid's controller takes the setting at once.\n    Copy Config is a toast trigger whose command copies the helper call;\n    the controller marks it data-copied for two seconds, which swaps its\n    label to Copied!, and the toast says so. The values are the original\n    demo's, but for performance: its demo asks for medium, which its frame\n    rate measure replaces with high before the first frame. Noise Opacity\n    shows while Enable Noise is on, as in the original. %>\n<% grid = \"fractal-dot-grid\" %>\n<% config = { dot_size: 5.5, dot_spacing: 13, dot_opacity: 0.7, wave_intensity: 99, wave_radius: 200,\n              dot_color: \"#6464ff\", glow_color: \"#6464ff\", noise: false, noise_opacity: 0.03, mouse_glow: false,\n              performance: :high } %>\n<% names = ->(option) { { \"data-cult-ui-bg-animated-fractal-dot-grid-for\": grid, \"data-cult-ui-bg-animated-fractal-dot-grid-option\": option.to_s } } %>\n<% slider = lambda do |option, label, min, max, step|\n     tag.div(class: \"grid gap-3\") do\n       safe_join([ poetry_label(id: \"fractal-#{option}-label\") { label },\n                   poetry_slider(name: option.to_s, value: config[option], min: min, max: max, step: step,\n                                 labelled_by: \"fractal-#{option}-label\", **names.(option)) ])\n     end\n   end %>\n<% color = lambda do |option, label|\n     tag.div(class: \"grid gap-2\") do\n       safe_join([ poetry_label(for_id: \"fractal-#{option}\") { label },\n                   poetry_input(type: \"color\", id: \"fractal-#{option}\", value: config[option], class: \"h-10 px-3 py-2\",\n                                **names.(option)) ])\n     end\n   end %>\n<% switch = lambda do |option, label|\n     tag.div(class: \"flex items-center gap-2\") do\n       safe_join([ poetry_switch(id: \"fractal-#{option}\", checked: config[option], **names.(option)),\n                   poetry_label(for_id: \"fractal-#{option}\") { label } ])\n     end\n   end %>\n<div class=\"mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-8 py-8\">\n  <div class=\"min-w-0\">\n    <%= poetry_toast_trigger(template: \"fractal-dot-grid-copied\", size: :sm, command: \"--copy\", commandfor: grid,\n                             class: \"group/copy mb-4\") do %>\n      <span class=\"inline-flex items-center gap-2 group-data-copied/copy:hidden\"><%= poetry_icon(name: :copy) %>Copy Config</span>\n      <span class=\"hidden items-center gap-2 group-data-copied/copy:inline-flex\"><%= poetry_icon(name: :check) %>Copied!</span>\n    <% end %>\n    <%= cult_ui_bg_animated_fractal_dot_grid(id: grid, class: \"h-[500px] w-full rounded-lg bg-background\", **config) %>\n  </div>\n  <%= poetry_card(title_tag: :h2, class: \"overflow-hidden bg-linear-to-b from-primary/5 to-primary/5\") do |card| %>\n    <% card.with_title { \"Configuration\" } %>\n    <%= poetry_accordion(type: :single, collapsible: true, class: \"w-full\") do |accordion| %>\n      <% accordion.with_item(value: \"dots\", title: \"Dots\") do %>\n        <div class=\"space-y-4\">\n          <%= slider.(:dot_size, \"Dot Size\", 1, 10, 0.5) %>\n          <%= slider.(:dot_spacing, \"Dot Spacing\", 10, 50, 1) %>\n          <%= slider.(:dot_opacity, \"Dot Opacity\", 0, 1, 0.1) %>\n          <%= color.(:dot_color, \"Dot Color\") %>\n        </div>\n      <% end %>\n      <% accordion.with_item(value: \"waves\", title: \"Waves\") do %>\n        <div class=\"space-y-4\">\n          <%= slider.(:wave_intensity, \"Wave Intensity\", 0, 100, 1) %>\n          <%= slider.(:wave_radius, \"Wave Radius\", 50, 500, 10) %>\n        </div>\n      <% end %>\n      <% accordion.with_item(value: \"effects\", title: \"Effects\") do %>\n        <div class=\"group/effects space-y-4\">\n          <%= color.(:glow_color, \"Glow Color\") %>\n          <%= switch.(:noise, \"Enable Noise\") %>\n          <div class=\"hidden group-has-[#fractal-noise[aria-checked=true]]/effects:block\">\n            <%= slider.(:noise_opacity, \"Noise Opacity\", 0, 0.1, 0.01) %>\n          </div>\n          <%= switch.(:mouse_glow, \"Enable Mouse Glow\") %>\n        </div>\n      <% end %>\n      <% accordion.with_item(value: \"performance\", title: \"Performance\") do %>\n        <div class=\"grid gap-2\">\n          <%= poetry_label(for_id: \"fractal-performance\") { \"Initial Performance\" } %>\n          <%= poetry_select(id: \"fractal-performance\", value: config[:performance].to_s, trigger_class: \"w-full\",\n                            **names.(:performance)) do |select| %>\n            <% select.with_item(value: \"low\") { \"Low\" } %>\n            <% select.with_item(value: \"medium\") { \"Medium\" } %>\n            <% select.with_item(value: \"high\") { \"High\" } %>\n          <% end %>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n  <template id=\"fractal-dot-grid-copied\">\n    <%= poetry_toast(duration: 4000) do |toast| %>\n      <% toast.with_title { \"Configuration Copied\" } %>\n      <% toast.with_description { \"The current configuration has been copied to your clipboard.\" } %>\n    <% end %>\n  </template>\n  <%= poetry_toaster %>\n</div>",
+    "component": {
+      "helper": "cult_ui_bg_animated_fractal_dot_grid",
+      "options": [
+        {
+          "name": "dot_color",
+          "type": "string",
+          "default": "#6464ff",
+          "description": "The dots' colour: any CSS colour, a theme token included."
+        },
+        {
+          "name": "dot_opacity",
+          "type": "float",
+          "default": 0.3,
+          "description": "The dots' opacity, 0 to 1; a dot in the wave glows up to twice as strong."
+        },
+        {
+          "name": "dot_size",
+          "type": "float",
+          "default": 4.0,
+          "description": "Each dot's diameter in pixels; three quarters of it in a window under 768 px, nine tenths under 1024."
+        },
+        {
+          "name": "dot_spacing",
+          "type": "float",
+          "default": 20.0,
+          "description": "Pixels from one dot to the next; half as much again in a window under 768 px, a quarter more under 1024."
+        },
+        {
+          "name": "glow_color",
+          "type": "string",
+          "default": "#6464ff",
+          "description": "The colour of the dots in the wave and of the pointer's glow."
+        },
+        {
+          "name": "mouse_glow",
+          "type": "boolean",
+          "default": true,
+          "description": "A soft glow in the glow colour that follows the pointer."
+        },
+        {
+          "name": "noise",
+          "type": "boolean",
+          "default": true,
+          "description": "Lays a grain of turbulence over the dots."
+        },
+        {
+          "name": "noise_opacity",
+          "type": "float",
+          "default": 0.03,
+          "description": "The grain's opacity, 0 to 1."
+        },
+        {
+          "name": "performance",
+          "type": "symbol",
+          "default": "high",
+          "description": "The level the grid starts at: high draws every dot, medium every second, low every third. While it runs, the frame rate it measures each second sets the level (under 30 low, under 50 medium)."
+        },
+        {
+          "name": "wave_intensity",
+          "type": "float",
+          "default": 30.0,
+          "description": "How far, in pixels, the wave pushes a dot."
+        },
+        {
+          "name": "wave_radius",
+          "type": "float",
+          "default": 200.0,
+          "description": "The wave's reach round the pointer, in pixels."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A decorative background that fills its own box: give it a height with class: (h-svh, h-[500px]) and put the page's content in its block, which sits above the dots.",
+        "dot_color: and glow_color: take any CSS colour, theme tokens such as var(--chart-1) included; the dots' opacity comes from dot_opacity:, not from the colour.",
+        "With an id:, a control on the page tunes it at once: data-cult-ui-bg-animated-fractal-dot-grid-for: the id and data-cult-ui-bg-animated-fractal-dot-grid-option: an option's name, on a poetry_slider, a poetry_switch, a poetry_select or an input. A button with command: \"--copy\" and commandfor: the id copies the helper call that draws the grid as it is."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/component.rb",
+      "target": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/preview.rb",
+      "target": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/style.rb",
+      "target": "app/components/community/cult_ui_bg_animated_fractal_dot_grid/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_bg_animated_fractal_dot_grid_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_bg_animated_fractal_dot_grid_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_bg_animated_fractal_dot_grid(class: \"h-svh\") and the grid fills that box, on the theme's muted surface, with the block's content above it. The original's options are here: dot_size: (4), dot_spacing: (20), dot_opacity: (0.3), wave_intensity: (30) and wave_radius: (200) in pixels, dot_color: and glow_color: (the original's periwinkle; any CSS colour, theme tokens such as var(--chart-1) included), noise: and noise_opacity: (0.03) for the grain, mouse_glow: for the glow that follows the pointer, and performance: (high, medium or low; the frame rate measured each second moves it while the grid runs). A window under 1024 px draws smaller, sparser dots, as the original does. With an id:, controls on the page tune the grid at once: a poetry_slider, poetry_switch, poetry_select or input with data-cult-ui-bg-animated-fractal-dot-grid-for: the id and data-cult-ui-bg-animated-fractal-dot-grid-option: the option's name; a button with command: \"--copy\" and commandfor: the id copies the helper call for the grid as it is, wears data-copied for two seconds, and the grid dispatches community--cult-ui-bg-animated-fractal-dot-grid:copy. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_bg_animated_fractal_dot_grid_controller.js; poetry:add adds it to config/controllers_manifest.json. The grid runs while it is on screen and the tab is visible; reduced motion draws one still frame (the wave still follows the pointer) and skips the fade-in."
+}

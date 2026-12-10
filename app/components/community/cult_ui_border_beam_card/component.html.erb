@@ -1,0 +1,12 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% body = content.presence %>
+  <% heading, summary, corner = [title, description, action].map { |slot| slot.to_s.presence } %>
+  <%= render(Poetry::Ui::Card::Component.new(**card_options(body))) do |card| %>
+    <% card.with_title { heading } if heading %>
+    <% card.with_description { summary } if summary %>
+    <% card.with_action { corner } if corner %>
+    <% card.with_footer(**footer_options) { capture(&footer_block) if footer_block } if footer? %>
+    <%= body %>
+    <%= beam %>
+  <% end %>
+<% end %>

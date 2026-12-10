@@ -1,0 +1,121 @@
+{
+  "name": "cult-ui-bg-animated-gradient",
+  "type": "registry:component",
+  "title": "Background animated gradient",
+  "description": "A background that moves through a list of radial gradients and back, mixing their colours and centres as it goes.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f003147cccbc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "bg-animated-gradient",
+      "url": "https://cult-ui.com/r/bg-animated-gradient.json",
+      "sha256": "134eaaed304ca67e5393bfb319b4bb10d0092b1b31d15421f39f85f08b5d35d2",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-bg-animated-gradient.webp",
+      "width": 1344,
+      "height": 1912
+    },
+    "demo": "<%# The original's configurator: a heading, Copy Config, the 500 px frame\n    on the page's background (white in the light scheme, as the\n    original's; the theme's dark surface in the dark one), then a\n    Configuration card whose tabs hold the duration (General) and a card\n    per gradient (Gradients). Each control names the background\n    (data-cult-ui-bg-animated-gradient-for: its id) and what it sets, and\n    each card and row stands for its gradient and stop by its place, so\n    the background's controller takes every change at once. Add Gradient\n    and Add Stop clone a card or a row from the templates below; Copy\n    Config copies the helper call with the current values. %>\n<% bg = \"animated-gradient\" %>\n<% duration = 5 %>\n<% gradients = [\n     { center_x: 30, center_y: 70,\n       stops: [ { color: \"#3498DB\", position: 0 }, { color: \"#2980B9\", position: 25 },\n                { color: \"#1ABC9C\", position: 50 }, { color: \"transparent\", position: 75 } ] },\n     { center_x: 70, center_y: 30,\n       stops: [ { color: \"#16A085\", position: 0 }, { color: \"#2980B9\", position: 25 },\n                { color: \"#3498DB\", position: 50 }, { color: \"transparent\", position: 75 } ] }\n   ] %>\n<% fresh = { center_x: 50, center_y: 50, stops: [ { color: \"#000000\", position: 0 }, { color: \"#FFFFFF\", position: 100 } ] } %>\n<% names = ->(option) { { \"data-cult-ui-bg-animated-gradient-for\": bg, \"data-cult-ui-bg-animated-gradient-option\": option } } %>\n<% center = lambda do |gradient, key, option, label|\n     tag.div(class: \"grid gap-2\") do\n       safe_join([ poetry_label(id: \"#{key}-#{option}-label\") { label },\n                   poetry_slider(name: \"#{key}-#{option}\", value: gradient[option], min: 0, max: 100, step: 1,\n                                 thumb_alignment: :edge, labelled_by: \"#{key}-#{option}-label\", **names.(option.to_s)) ])\n     end\n   end %>\n<% stop_row = lambda do |stop, key, number|\n     tag.div(class: \"flex items-center gap-2\", role: \"group\", \"aria-labelledby\": \"#{key}-name\",\n             \"data-cult-ui-bg-animated-gradient-stop\": \"\") do\n       safe_join([\n         tag.span(class: \"sr-only\", id: \"#{key}-name\") do\n           safe_join([ \"Stop \", tag.span(number, \"data-cult-ui-bg-animated-gradient-stop-number\": \"\") ])\n         end,\n         poetry_input(type: \"color\", value: stop[:color], \"aria-label\": \"Colour\", class: \"h-10 w-16 shrink-0\",\n                      **names.(\"color\")),\n         poetry_slider(name: \"#{key}-position\", value: stop[:position], min: 0, max: 100, step: 1,\n                       thumb_alignment: :edge, label: \"Position\", class: \"min-w-0 flex-1\", **names.(\"position\")),\n         poetry_button(variant: :outline, size: :icon, label: \"Remove stop\", command: \"--remove-stop\", commandfor: bg) do\n           poetry_icon(name: :minus)\n         end\n       ])\n     end\n   end %>\n<% gradient_card = lambda do |gradient, key, number|\n     poetry_card(title_tag: :h4, class: \"bg-linear-to-b from-primary/5 to-primary/10\", role: \"group\",\n                 \"aria-labelledby\": \"#{key}-title\", \"data-cult-ui-bg-animated-gradient-gradient\": bg) do |card|\n       card.with_title do\n         tag.span(id: \"#{key}-title\", class: \"text-lg\") do\n           safe_join([ \"Gradient \", tag.span(number, \"data-cult-ui-bg-animated-gradient-number\": \"\") ])\n         end\n       end\n       tag.div(class: \"space-y-4\") do\n         safe_join([\n           tag.div(class: \"grid grid-cols-2 gap-4\") do\n             safe_join([ center.(gradient, key, :center_x, \"Center X\"), center.(gradient, key, :center_y, \"Center Y\") ])\n           end,\n           tag.div(class: \"space-y-4\", \"data-cult-ui-bg-animated-gradient-stops\": \"\") do\n             safe_join(gradient[:stops].each_with_index.map { |stop, at| stop_row.(stop, \"#{key}-stop-#{at + 1}\", at + 1) })\n           end,\n           tag.div(class: \"flex flex-wrap justify-between gap-2\") do\n             safe_join([\n               poetry_button(variant: :outline, command: \"--add-stop\", commandfor: bg) do\n                 safe_join([ poetry_icon(name: :plus), \"Add Stop\" ])\n               end,\n               poetry_button(variant: :destructive, command: \"--remove-gradient\", commandfor: bg) do\n                 safe_join([ poetry_icon(name: :trash), \"Remove Gradient\" ])\n               end\n             ])\n           end\n         ])\n       end\n     end\n   end %>\n<div class=\"mx-auto w-full min-w-0 max-w-4xl py-8\">\n  <h2 class=\"mb-6 text-center text-3xl font-bold\">Configurable gradient animation</h2>\n  <div class=\"grid grid-cols-1 gap-8\">\n    <%= poetry_toast_trigger(template: \"animated-gradient-copied\", size: :sm, command: \"--copy\", commandfor: bg,\n                             class: \"group/copy ml-2\") do %>\n      <span class=\"inline-flex items-center gap-2 group-data-copied/copy:hidden\"><%= poetry_icon(name: :copy) %>Copy Config</span>\n      <span class=\"hidden items-center gap-2 group-data-copied/copy:inline-flex\"><%= poetry_icon(name: :check) %>Copied!</span>\n    <% end %>\n    <%= cult_ui_bg_animated_gradient(id: bg, animation_duration: duration, gradients: gradients,\n                                     class: \"h-[500px] w-full overflow-hidden rounded-lg bg-background\") %>\n    <%= poetry_card(title_tag: :h3, class: \"min-w-0 overflow-hidden bg-linear-to-b from-primary/5 to-primary/5\") do |card| %>\n      <% card.with_title { \"Configuration\" } %>\n      <%= poetry_tabs(default: \"general\", label: \"Configuration\",\n                      class: \"w-full min-w-0 [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:grid-cols-2\") do |tabs| %>\n        <% tabs.with_tab(\"General\", value: \"general\") do %>\n          <%= poetry_accordion(type: :single, collapsible: true, class: \"w-full\") do |accordion| %>\n            <% accordion.with_item(value: \"animation\", title: \"Animation\") do %>\n              <div class=\"space-y-4\">\n                <div class=\"grid gap-2\">\n                  <%= poetry_label(id: \"animated-gradient-duration-label\") { \"Animation Duration\" } %>\n                  <%= poetry_slider(name: \"animation_duration\", value: duration, min: 1, max: 30, step: 1, thumb_alignment: :edge,\n                                    labelled_by: \"animated-gradient-duration-label\", **names.(\"animation_duration\")) %>\n                </div>\n              </div>\n            <% end %>\n          <% end %>\n        <% end %>\n        <% tabs.with_tab(\"Gradients\", value: \"gradients\") do %>\n          <div class=\"space-y-4\">\n            <% gradients.each_with_index do |gradient, index| %>\n              <%= gradient_card.(gradient, \"#{bg}-#{index + 1}\", index + 1) %>\n            <% end %>\n            <template data-cult-ui-bg-animated-gradient-template=\"gradient\" data-cult-ui-bg-animated-gradient-for=\"animated-gradient\">\n              <%= gradient_card.(fresh, \"#{bg}-new\", gradients.size + 1) %>\n            </template>\n            <template data-cult-ui-bg-animated-gradient-template=\"stop\" data-cult-ui-bg-animated-gradient-for=\"animated-gradient\">\n              <%= stop_row.({ color: \"#000000\", position: 100 }, \"#{bg}-new-stop\", 1) %>\n            </template>\n            <%= poetry_button(class: \"w-full\", command: \"--add-gradient\", commandfor: bg) do %>\n              <%= poetry_icon(name: :plus) %>Add Gradient\n            <% end %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <template id=\"animated-gradient-copied\">\n    <%= poetry_toast(duration: 4000) do |toast| %>\n      <% toast.with_title { \"Configuration Copied\" } %>\n      <% toast.with_description { \"The current configuration has been copied to your clipboard.\" } %>\n    <% end %>\n  </template>\n  <%= poetry_toaster %>\n</div>",
+    "component": {
+      "helper": "cult_ui_bg_animated_gradient",
+      "options": [
+        {
+          "name": "animation_duration",
+          "type": "float",
+          "default": 5.0,
+          "description": "Seconds to pass from the first gradient to the last; the way back takes as long."
+        },
+        {
+          "name": "gradients",
+          "type": null,
+          "default": [
+            {
+              "center_x": 30,
+              "center_y": 70,
+              "stops": [
+                {
+                  "color": "#3498DB",
+                  "position": 0
+                },
+                {
+                  "color": "#2980B9",
+                  "position": 25
+                },
+                {
+                  "color": "#1ABC9C",
+                  "position": 50
+                },
+                {
+                  "color": "transparent",
+                  "position": 75
+                }
+              ]
+            },
+            {
+              "center_x": 70,
+              "center_y": 30,
+              "stops": [
+                {
+                  "color": "#16A085",
+                  "position": 0
+                },
+                {
+                  "color": "#2980B9",
+                  "position": 25
+                },
+                {
+                  "color": "#3498DB",
+                  "position": 50
+                },
+                {
+                  "color": "transparent",
+                  "position": 75
+                }
+              ]
+            }
+          ],
+          "description": "The gradients the background moves through, in order: each { center_x:, center_y:, stops: [{ color:, position: }] }, numbers in percent of the box. The original demo's two blue and teal gradients by default."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A decorative background that fills its own box: give it a height with class: (h-svh, h-[500px]) and a surface under its transparent stops (bg-background), and put the page's content in its block.",
+        "gradients: is a list of { center_x:, center_y:, stops: [{ color:, position: }] } in percent; colours take any CSS colour, theme tokens such as var(--chart-1) included. Gradients with as many colours mix as the background moves between them; a different count switches at once.",
+        "With an id:, controls on the page edit it at once (data-cult-ui-bg-animated-gradient-for: the id and -option: animation_duration, center_x, center_y, color or position), and buttons with commandfor: the id run --add-gradient, --remove-gradient, --add-stop, --remove-stop and --copy."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_bg_animated_gradient/component.rb",
+      "target": "app/components/community/cult_ui_bg_animated_gradient/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_bg_animated_gradient/preview.rb",
+      "target": "app/components/community/cult_ui_bg_animated_gradient/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_bg_animated_gradient/style.rb",
+      "target": "app/components/community/cult_ui_bg_animated_gradient/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_bg_animated_gradient_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_bg_animated_gradient_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_bg_animated_gradient(class: \"h-svh bg-background\") and the gradient fills that box, with the block's content above it; the surface class: gives shows through the gradients' transparent stops. gradients: is the list the background moves through, each { center_x:, center_y:, stops: [{ color:, position: }] } in percent of the box (the original demo's two blue and teal gradients by default; colours take any CSS colour, theme tokens such as var(--chart-1) included), and animation_duration: (5) the seconds from the first to the last; the way back takes as long. Gradients with as many colours mix as the background moves between them; one with more or fewer is taken at once, as in the original. With an id:, controls on the page edit it at once: a poetry_slider or input with data-cult-ui-bg-animated-gradient-for: the id and data-cult-ui-bg-animated-gradient-option: animation_duration, or center_x and center_y inside an element marked data-cult-ui-bg-animated-gradient-gradient: the id (the nth on the page is the nth gradient), or color and position inside a row marked data-cult-ui-bg-animated-gradient-stop. Buttons with commandfor: the id and command: \"--add-gradient\", \"--remove-gradient\", \"--add-stop\" or \"--remove-stop\" (the last three from inside the card or row they act on) change the list, cloning a new card or row from the page's <template data-cult-ui-bg-animated-gradient-template=\"gradient\"> or \"stop\" with the same -for; \"--copy\" copies the helper call for the background as it is, marks the button data-copied for two seconds, and the background dispatches community--cult-ui-bg-animated-gradient:copy. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_bg_animated_gradient_controller.js; poetry:add adds it to config/controllers_manifest.json. The motion runs while the box is on screen and the tab is visible; reduced motion shows the first gradient, still."
+}

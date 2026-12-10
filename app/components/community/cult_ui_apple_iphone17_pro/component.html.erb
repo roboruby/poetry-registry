@@ -1,0 +1,112 @@
+<%= element_tag(:div, **root_attributes("data-frame-color" => frame_color_name)) do %>
+  <%= element_tag(:div, "", **element_attributes(:shadow)) %>
+  <%= element_tag(:div, **element_attributes(:frame)) do %>
+    <%= element_tag(:div, **element_attributes(:bezel)) do %>
+      <%= element_tag(:div, **element_attributes(:screen)) do %>
+        <% if show_status_bar %>
+          <%= element_tag(:div, **element_attributes(:status_bar)) do %>
+            <span class="<%= css(:clock) %>"><%= element_tag(:span, time, **element_attributes(:time)) %></span>
+            <span class="<%= css(:indicators) %>">
+              <span class="<%= css(:signal) %>"><% %w[h-1.25 h-1.75 h-2.25 h-2.75].each_with_index do |height, index| %><%= element_tag(:span, "", **element_attributes(:signal_bar, { "class" => "#{css(:signal_bar)} #{height}", "data-on" => (true if index < signal) })) %><% end %></span>
+              <%= render Poetry::Ui::Icon::Component.new(name: :wifi, class: css(:wifi), "stroke-width": "2") %>
+              <%= element_tag(:span, **element_attributes(:battery)) do %>
+                <%= element_tag(:span, **element_attributes(:battery_case)) do %>
+                  <%= tag.svg(width: battery_width, height: "7.8", viewBox: "0 0 #{battery_width} 7.8", class: css(:battery_level), "data-slot": "cult-ui-apple-iphone17-pro-battery-level", "aria-hidden": "true", focusable: "false") do %><rect width="100%" height="100%" rx="2.5" fill="currentColor"/><% end %>
+                <% end %>
+                <%= element_tag(:span, "", **element_attributes(:battery_cap)) %>
+              <% end %>
+            </span>
+          <% end %>
+        <% end %>
+
+        <%= element_tag(:button, **island_attributes) do %>
+          <%= element_tag(:span, **element_attributes(:camera)) do %><%= element_tag(:span, "", **element_attributes(:lens)) %><% end %>
+          <%= element_tag(:span, **element_attributes(:content)) do %>
+            <% if island_content? %>
+              <%= element_tag(:span, island_content, **element_attributes(:panel)) %>
+            <% else %>
+              <%= element_tag(:span, **element_attributes(:expanded)) do %>
+                <span class="<%= css(:song) %>">
+                  <%= element_tag(:span, **element_attributes(:app_icon)) do %><%= render Poetry::Ui::Icon::Component.new(name: :"audio-lines", class: css(:app_icon_glyph), "stroke-width": "2.75") %><% end %>
+                  <span class="<%= css(:titles) %>">
+                    <span class="<%= css(:artist) %>">RY X</span>
+                    <span class="<%= css(:title) %>">Let You Go</span>
+                  </span>
+                </span>
+                <span class="<%= css(:actions) %>">
+                  <span class="<%= css(:ring) %>">
+                    <svg viewBox="0 0 44 44" class="<%= css(:ring_svg) %>" aria-hidden="true" focusable="false">
+                      <circle cx="22" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="2.5" class="<%= css(:ring_track) %>"/>
+                      <circle cx="22" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="28" data-slot="cult-ui-apple-iphone17-pro-ring-progress"/>
+                    </svg>
+                    <span class="<%= css(:ring_button) %>"><%= render Poetry::Ui::Icon::Component.new(name: :pause, class: css(:pause_glyph), "stroke-width": "2.5") %></span>
+                  </span>
+                  <span class="<%= css(:skip) %>"><%= render Poetry::Ui::Icon::Component.new(name: :"skip-forward", class: css(:skip_glyph), "stroke-width": "2.25") %></span>
+                </span>
+              <% end %>
+
+              <%= element_tag(:span, **element_attributes(:large)) do %>
+                <span class="<%= css(:large_row) %>">
+                  <%= element_tag(:span, "", **element_attributes(:large_art)) %>
+                  <span class="<%= css(:large_titles) %>">
+                    <span class="<%= css(:large_title) %>">The Move</span>
+                    <span class="<%= css(:large_artist) %>">Space Rangers</span>
+                  </span>
+                  <%= element_tag(:span, **element_attributes(:waveform)) do %><% %w[h-2 h-4.5 h-3 h-3 h-4.25 h-6 h-3.75 h-5 h-4 h-5.25 h-3.5 h-4.5].each do |height| %><span class="<%= css(:waveform_bar) %> <%= height %>"></span><% end %><% end %>
+                </span>
+                <span class="<%= css(:large_progress) %>">
+                  <span class="<%= css(:large_times) %>"><span>1:20</span><span>-1:48</span></span>
+                  <span class="<%= css(:large_track) %>"><span class="<%= css(:large_fill) %>"></span></span>
+                </span>
+              <% end %>
+
+              <%= element_tag(:span, **element_attributes(:ultra)) do %>
+                <span class="<%= css(:ultra_top) %>">
+                  <span class="<%= css(:ultra_elapsed) %>">0:42</span>
+                  <svg viewBox="0 0 24 24" class="<%= css(:spotify_mark) %>" data-slot="cult-ui-apple-iphone17-pro-spotify-mark" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                </span>
+                <span class="<%= css(:ultra_row) %>">
+                  <%= element_tag(:span, "", **element_attributes(:ultra_art)) %>
+                  <span class="<%= css(:ultra_titles) %>">
+                    <span class="<%= css(:ultra_artist) %>">RY X</span>
+                    <span class="<%= css(:ultra_title) %>">Let You Go</span>
+                  </span>
+                  <span class="<%= css(:ultra_buttons) %>">
+                    <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :mic, class: css(:control_glyph), "stroke-width": "2.5") %><% end %>
+                    <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :music, class: css(:control_glyph), "stroke-width": "2.5") %><% end %>
+                  </span>
+                </span>
+                <span class="<%= css(:scrubber) %>">
+                  <span>1:40</span>
+                  <span class="<%= css(:scrubber_track) %>">
+                    <span class="<%= css(:scrubber_rail) %>"></span>
+                    <span class="<%= css(:scrubber_fill) %>"></span>
+                    <span class="<%= css(:scrubber_knob) %>"></span>
+                  </span>
+                  <span>3:20</span>
+                </span>
+                <span class="<%= css(:transport) %>">
+                  <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :heart, class: css(:transport_small), "stroke-width": "2") %><% end %>
+                  <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :"skip-back", class: css(:transport_large), "stroke-width": "2") %><% end %>
+                  <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :play, class: css(:play_glyph), "stroke-width": "0") %><% end %>
+                  <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :"skip-forward", class: css(:transport_large), "stroke-width": "2") %><% end %>
+                  <%= element_tag(:span, **element_attributes(:control)) do %><%= render Poetry::Ui::Icon::Component.new(name: :"text-align-justify", class: css(:transport_small), "stroke-width": "2") %><% end %>
+                </span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= element_tag(:div, content, **element_attributes(:body)) %>
+        <% if show_home_indicator %>
+          <%= element_tag(:div, **element_attributes(:home_indicator)) do %><span class="<%= css(:home_bar) %>"></span><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, "", **element_attributes(:power_button, { "aria-hidden" => "true" })) %>
+  <% [ "top-[20%] h-[22px]", "top-[27%] h-[40px]", "top-[36%] h-[40px]" ].each do |place| %>
+    <%= element_tag(:div, "", **element_attributes(:rail_button, { "class" => "#{css(:rail_button)} #{place}", "aria-hidden" => "true" })) %>
+  <% end %>
+  <%= element_tag(:div, "", **element_attributes(:highlight)) %>
+<% end %>

@@ -1,0 +1,130 @@
+<%# The original's configurator: a heading, Copy Config, the 500 px frame
+    on the page's background (white in the light scheme, as the
+    original's; the theme's dark surface in the dark one), then a
+    Configuration card whose tabs hold the duration (General) and a card
+    per gradient (Gradients). Each control names the background
+    (data-cult-ui-bg-animated-gradient-for: its id) and what it sets, and
+    each card and row stands for its gradient and stop by its place, so
+    the background's controller takes every change at once. Add Gradient
+    and Add Stop clone a card or a row from the templates below; Copy
+    Config copies the helper call with the current values. %>
+<% bg = "animated-gradient" %>
+<% duration = 5 %>
+<% gradients = [
+     { center_x: 30, center_y: 70,
+       stops: [ { color: "#3498DB", position: 0 }, { color: "#2980B9", position: 25 },
+                { color: "#1ABC9C", position: 50 }, { color: "transparent", position: 75 } ] },
+     { center_x: 70, center_y: 30,
+       stops: [ { color: "#16A085", position: 0 }, { color: "#2980B9", position: 25 },
+                { color: "#3498DB", position: 50 }, { color: "transparent", position: 75 } ] }
+   ] %>
+<% fresh = { center_x: 50, center_y: 50, stops: [ { color: "#000000", position: 0 }, { color: "#FFFFFF", position: 100 } ] } %>
+<% names = ->(option) { { "data-cult-ui-bg-animated-gradient-for": bg, "data-cult-ui-bg-animated-gradient-option": option } } %>
+<% center = lambda do |gradient, key, option, label|
+     tag.div(class: "grid gap-2") do
+       safe_join([ poetry_label(id: "#{key}-#{option}-label") { label },
+                   poetry_slider(name: "#{key}-#{option}", value: gradient[option], min: 0, max: 100, step: 1,
+                                 thumb_alignment: :edge, labelled_by: "#{key}-#{option}-label", **names.(option.to_s)) ])
+     end
+   end %>
+<% stop_row = lambda do |stop, key, number|
+     tag.div(class: "flex items-center gap-2", role: "group", "aria-labelledby": "#{key}-name",
+             "data-cult-ui-bg-animated-gradient-stop": "") do
+       safe_join([
+         tag.span(class: "sr-only", id: "#{key}-name") do
+           safe_join([ "Stop ", tag.span(number, "data-cult-ui-bg-animated-gradient-stop-number": "") ])
+         end,
+         poetry_input(type: "color", value: stop[:color], "aria-label": "Colour", class: "h-10 w-16 shrink-0",
+                      **names.("color")),
+         poetry_slider(name: "#{key}-position", value: stop[:position], min: 0, max: 100, step: 1,
+                       thumb_alignment: :edge, label: "Position", class: "min-w-0 flex-1", **names.("position")),
+         poetry_button(variant: :outline, size: :icon, label: "Remove stop", command: "--remove-stop", commandfor: bg) do
+           poetry_icon(name: :minus)
+         end
+       ])
+     end
+   end %>
+<% gradient_card = lambda do |gradient, key, number|
+     poetry_card(title_tag: :h4, class: "bg-linear-to-b from-primary/5 to-primary/10", role: "group",
+                 "aria-labelledby": "#{key}-title", "data-cult-ui-bg-animated-gradient-gradient": bg) do |card|
+       card.with_title do
+         tag.span(id: "#{key}-title", class: "text-lg") do
+           safe_join([ "Gradient ", tag.span(number, "data-cult-ui-bg-animated-gradient-number": "") ])
+         end
+       end
+       tag.div(class: "space-y-4") do
+         safe_join([
+           tag.div(class: "grid grid-cols-2 gap-4") do
+             safe_join([ center.(gradient, key, :center_x, "Center X"), center.(gradient, key, :center_y, "Center Y") ])
+           end,
+           tag.div(class: "space-y-4", "data-cult-ui-bg-animated-gradient-stops": "") do
+             safe_join(gradient[:stops].each_with_index.map { |stop, at| stop_row.(stop, "#{key}-stop-#{at + 1}", at + 1) })
+           end,
+           tag.div(class: "flex flex-wrap justify-between gap-2") do
+             safe_join([
+               poetry_button(variant: :outline, command: "--add-stop", commandfor: bg) do
+                 safe_join([ poetry_icon(name: :plus), "Add Stop" ])
+               end,
+               poetry_button(variant: :destructive, command: "--remove-gradient", commandfor: bg) do
+                 safe_join([ poetry_icon(name: :trash), "Remove Gradient" ])
+               end
+             ])
+           end
+         ])
+       end
+     end
+   end %>
+<div class="mx-auto w-full min-w-0 max-w-4xl py-8">
+  <h2 class="mb-6 text-center text-3xl font-bold">Configurable gradient animation</h2>
+  <div class="grid grid-cols-1 gap-8">
+    <%= poetry_toast_trigger(template: "animated-gradient-copied", size: :sm, command: "--copy", commandfor: bg,
+                             class: "group/copy ml-2") do %>
+      <span class="inline-flex items-center gap-2 group-data-copied/copy:hidden"><%= poetry_icon(name: :copy) %>Copy Config</span>
+      <span class="hidden items-center gap-2 group-data-copied/copy:inline-flex"><%= poetry_icon(name: :check) %>Copied!</span>
+    <% end %>
+    <%= cult_ui_bg_animated_gradient(id: bg, animation_duration: duration, gradients: gradients,
+                                     class: "h-[500px] w-full overflow-hidden rounded-lg bg-background") %>
+    <%= poetry_card(title_tag: :h3, class: "min-w-0 overflow-hidden bg-linear-to-b from-primary/5 to-primary/5") do |card| %>
+      <% card.with_title { "Configuration" } %>
+      <%= poetry_tabs(default: "general", label: "Configuration",
+                      class: "w-full min-w-0 [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:grid-cols-2") do |tabs| %>
+        <% tabs.with_tab("General", value: "general") do %>
+          <%= poetry_accordion(type: :single, collapsible: true, class: "w-full") do |accordion| %>
+            <% accordion.with_item(value: "animation", title: "Animation") do %>
+              <div class="space-y-4">
+                <div class="grid gap-2">
+                  <%= poetry_label(id: "animated-gradient-duration-label") { "Animation Duration" } %>
+                  <%= poetry_slider(name: "animation_duration", value: duration, min: 1, max: 30, step: 1, thumb_alignment: :edge,
+                                    labelled_by: "animated-gradient-duration-label", **names.("animation_duration")) %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% tabs.with_tab("Gradients", value: "gradients") do %>
+          <div class="space-y-4">
+            <% gradients.each_with_index do |gradient, index| %>
+              <%= gradient_card.(gradient, "#{bg}-#{index + 1}", index + 1) %>
+            <% end %>
+            <template data-cult-ui-bg-animated-gradient-template="gradient" data-cult-ui-bg-animated-gradient-for="animated-gradient">
+              <%= gradient_card.(fresh, "#{bg}-new", gradients.size + 1) %>
+            </template>
+            <template data-cult-ui-bg-animated-gradient-template="stop" data-cult-ui-bg-animated-gradient-for="animated-gradient">
+              <%= stop_row.({ color: "#000000", position: 100 }, "#{bg}-new-stop", 1) %>
+            </template>
+            <%= poetry_button(class: "w-full", command: "--add-gradient", commandfor: bg) do %>
+              <%= poetry_icon(name: :plus) %>Add Gradient
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <template id="animated-gradient-copied">
+    <%= poetry_toast(duration: 4000) do |toast| %>
+      <% toast.with_title { "Configuration Copied" } %>
+      <% toast.with_description { "The current configuration has been copied to your clipboard." } %>
+    <% end %>
+  </template>
+  <%= poetry_toaster %>
+</div>

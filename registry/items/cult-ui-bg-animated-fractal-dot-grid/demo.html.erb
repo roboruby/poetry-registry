@@ -1,0 +1,92 @@
+<%# The original's configurator: Copy Config above the 500 px frame, then a
+    Configuration card whose accordion holds the controls. Each control
+    names the grid (data-cult-ui-bg-animated-fractal-dot-grid-for: its id)
+    and an option, and the grid's controller takes the setting at once.
+    Copy Config is a toast trigger whose command copies the helper call;
+    the controller marks it data-copied for two seconds, which swaps its
+    label to Copied!, and the toast says so. The values are the original
+    demo's, but for performance: its demo asks for medium, which its frame
+    rate measure replaces with high before the first frame. Noise Opacity
+    shows while Enable Noise is on, as in the original. %>
+<% grid = "fractal-dot-grid" %>
+<% config = { dot_size: 5.5, dot_spacing: 13, dot_opacity: 0.7, wave_intensity: 99, wave_radius: 200,
+              dot_color: "#6464ff", glow_color: "#6464ff", noise: false, noise_opacity: 0.03, mouse_glow: false,
+              performance: :high } %>
+<% names = ->(option) { { "data-cult-ui-bg-animated-fractal-dot-grid-for": grid, "data-cult-ui-bg-animated-fractal-dot-grid-option": option.to_s } } %>
+<% slider = lambda do |option, label, min, max, step|
+     tag.div(class: "grid gap-3") do
+       safe_join([ poetry_label(id: "fractal-#{option}-label") { label },
+                   poetry_slider(name: option.to_s, value: config[option], min: min, max: max, step: step,
+                                 labelled_by: "fractal-#{option}-label", **names.(option)) ])
+     end
+   end %>
+<% color = lambda do |option, label|
+     tag.div(class: "grid gap-2") do
+       safe_join([ poetry_label(for_id: "fractal-#{option}") { label },
+                   poetry_input(type: "color", id: "fractal-#{option}", value: config[option], class: "h-10 px-3 py-2",
+                                **names.(option)) ])
+     end
+   end %>
+<% switch = lambda do |option, label|
+     tag.div(class: "flex items-center gap-2") do
+       safe_join([ poetry_switch(id: "fractal-#{option}", checked: config[option], **names.(option)),
+                   poetry_label(for_id: "fractal-#{option}") { label } ])
+     end
+   end %>
+<div class="mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-8 py-8">
+  <div class="min-w-0">
+    <%= poetry_toast_trigger(template: "fractal-dot-grid-copied", size: :sm, command: "--copy", commandfor: grid,
+                             class: "group/copy mb-4") do %>
+      <span class="inline-flex items-center gap-2 group-data-copied/copy:hidden"><%= poetry_icon(name: :copy) %>Copy Config</span>
+      <span class="hidden items-center gap-2 group-data-copied/copy:inline-flex"><%= poetry_icon(name: :check) %>Copied!</span>
+    <% end %>
+    <%= cult_ui_bg_animated_fractal_dot_grid(id: grid, class: "h-[500px] w-full rounded-lg bg-background", **config) %>
+  </div>
+  <%= poetry_card(title_tag: :h2, class: "overflow-hidden bg-linear-to-b from-primary/5 to-primary/5") do |card| %>
+    <% card.with_title { "Configuration" } %>
+    <%= poetry_accordion(type: :single, collapsible: true, class: "w-full") do |accordion| %>
+      <% accordion.with_item(value: "dots", title: "Dots") do %>
+        <div class="space-y-4">
+          <%= slider.(:dot_size, "Dot Size", 1, 10, 0.5) %>
+          <%= slider.(:dot_spacing, "Dot Spacing", 10, 50, 1) %>
+          <%= slider.(:dot_opacity, "Dot Opacity", 0, 1, 0.1) %>
+          <%= color.(:dot_color, "Dot Color") %>
+        </div>
+      <% end %>
+      <% accordion.with_item(value: "waves", title: "Waves") do %>
+        <div class="space-y-4">
+          <%= slider.(:wave_intensity, "Wave Intensity", 0, 100, 1) %>
+          <%= slider.(:wave_radius, "Wave Radius", 50, 500, 10) %>
+        </div>
+      <% end %>
+      <% accordion.with_item(value: "effects", title: "Effects") do %>
+        <div class="group/effects space-y-4">
+          <%= color.(:glow_color, "Glow Color") %>
+          <%= switch.(:noise, "Enable Noise") %>
+          <div class="hidden group-has-[#fractal-noise[aria-checked=true]]/effects:block">
+            <%= slider.(:noise_opacity, "Noise Opacity", 0, 0.1, 0.01) %>
+          </div>
+          <%= switch.(:mouse_glow, "Enable Mouse Glow") %>
+        </div>
+      <% end %>
+      <% accordion.with_item(value: "performance", title: "Performance") do %>
+        <div class="grid gap-2">
+          <%= poetry_label(for_id: "fractal-performance") { "Initial Performance" } %>
+          <%= poetry_select(id: "fractal-performance", value: config[:performance].to_s, trigger_class: "w-full",
+                            **names.(:performance)) do |select| %>
+            <% select.with_item(value: "low") { "Low" } %>
+            <% select.with_item(value: "medium") { "Medium" } %>
+            <% select.with_item(value: "high") { "High" } %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+  <template id="fractal-dot-grid-copied">
+    <%= poetry_toast(duration: 4000) do |toast| %>
+      <% toast.with_title { "Configuration Copied" } %>
+      <% toast.with_description { "The current configuration has been copied to your clipboard." } %>
+    <% end %>
+  </template>
+  <%= poetry_toaster %>
+</div>

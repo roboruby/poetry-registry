@@ -1,0 +1,28 @@
+<%# The original's demo: a tap on the screen steps the island through
+    default, expanded, large and ultra, the pill shows the current size,
+    and three swatches set the frame's finish (the pressed one larger, with
+    a black ring). The swatches are buttons that command the phone
+    (commandfor: its id, command: "--frame-color", the finish as value),
+    and the pill's output names the phone, so the controller keeps both
+    current. The screen is white in every scheme, so its text keeps the
+    original's greys as black at an opacity. The phone takes its full
+    700 px height wherever the frame is wide enough, instead of the
+    original's 85vh, so a framed demo's height does not follow its frame. %>
+<div class="flex w-full min-w-0 justify-center p-4">
+  <%= cult_ui_apple_iphone_17_pro(id: "apple-iphone-17-pro-demo", island_steps: %i[default expanded large ultra],
+                                  battery_level: 94, signal_strength: 2, time: "9:41", class: "w-full max-w-[334.5px]") do %>
+    <div class="flex flex-1 flex-col items-center justify-center gap-6 px-6">
+      <h2 class="text-center text-xl font-bold">iPhone 17 Pro Max</h2>
+      <p class="text-center text-sm text-black/55">Tap the Screen to cycle <br> through dynamic island sizes</p>
+      <div class="rounded-full bg-black/4 px-3 py-1.5 text-xs text-black/36">Current: <output data-cult-ui-apple-iphone-17-pro-for="apple-iphone-17-pro-demo">default</output></div>
+      <div class="mt-4 flex gap-3">
+        <% [ [ "graphite", "Graphite", "bg-[#363839]" ], [ "gold", "Gold", "bg-[#E96A45]" ], [ "blue", "Blue", "bg-[#0066F7]" ] ].each do |finish, name, swatch| %>
+          <%= tag.button("", type: "button", "aria-label": name, "aria-pressed": (finish == "graphite").to_s,
+                         command: "--frame-color", commandfor: "apple-iphone-17-pro-demo", value: finish,
+                         class: "size-8 rounded-full border-2 border-transparent #{swatch} transition-all aria-pressed:scale-110 aria-pressed:border-black motion-reduce:transition-none") %>
+        <% end %>
+      </div>
+      <p class="text-xs text-black/36">Select frame color</p>
+    </div>
+  <% end %>
+</div>

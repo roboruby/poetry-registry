@@ -1,0 +1,87 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <%= element_tag(:div, **element_attributes(:band_top, { "aria-hidden" => "true" })) do %>
+      <%= element_tag(:div, **element_attributes(:strap_top)) do %>
+        <%= element_tag(:div, "", **element_attributes(:stitches_top_outer, { "data-slot" => "cult-ui-apple-watch-ultra-stitches" })) %>
+        <%= element_tag(:div, "", **element_attributes(:core)) %>
+        <%= element_tag(:div, "", **element_attributes(:stitches_top_inner, { "data-slot" => "cult-ui-apple-watch-ultra-stitches" })) %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:band_bottom, { "aria-hidden" => "true" })) do %>
+      <%= element_tag(:div, **element_attributes(:strap_bottom)) do %>
+        <%= element_tag(:div, "", **element_attributes(:stitches_bottom_outer, { "data-slot" => "cult-ui-apple-watch-ultra-stitches" })) %>
+        <%= element_tag(:div, "", **element_attributes(:core)) %>
+        <%= element_tag(:div, "", **element_attributes(:stitches_bottom_inner, { "data-slot" => "cult-ui-apple-watch-ultra-stitches" })) %>
+      <% end %>
+    <% end %>
+
+    <%= element_tag(:div, "", **element_attributes(:shadow)) %>
+    <%= element_tag(:div, **element_attributes(:case)) do %>
+      <%= element_tag(:div, "", **element_attributes(:case_edge)) %>
+      <%= element_tag(:div, "", **element_attributes(:crown_guard, { "aria-hidden" => "true" })) %>
+      <%= element_tag(:button, **element_attributes(:crown, { "type" => "button", "title" => "Click to rotate compass" })) do %>
+        <%= element_tag(:span, **element_attributes(:grooves)) do %><% 10.times do %><%= element_tag(:span, "", **element_attributes(:groove)) %><% end %><% end %>
+        <%= element_tag(:span, **element_attributes(:dots)) do %><% 5.times do %><%= element_tag(:span, "", **element_attributes(:dot)) %><% end %><% end %>
+      <% end %>
+      <%= element_tag(:div, "", **element_attributes(:side_button, { "aria-hidden" => "true" })) %>
+      <%= element_tag(:button, **element_attributes(:action, { "type" => "button", "title" => "Action Button" })) do %>
+        <%= element_tag(:span, "", **element_attributes(:action_mark)) %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:lug_top, { "aria-hidden" => "true" })) do %><%= element_tag(:span, "", **element_attributes(:lug_slot_top)) %><% end %>
+      <%= element_tag(:div, **element_attributes(:lug_bottom, { "aria-hidden" => "true" })) do %><%= element_tag(:span, "", **element_attributes(:lug_slot_bottom)) %><% end %>
+
+      <%= element_tag(:div, **element_attributes(:bezel)) do %>
+        <%= element_tag(:div, **element_attributes(:screen)) do %>
+          <%= element_tag(:div, **element_attributes(:face)) do %>
+            <%= element_tag(:div, **element_attributes(:sensor, { "aria-hidden" => "true" })) do %><%= element_tag(:span, "", **element_attributes(:sensor_dot)) %><% end %>
+
+            <%# The ring's 36 arms and the 12 numerals' own turn back upright,
+                written out so the host's stylesheet build finds each class. %>
+            <% turns = %w[rotate-0 rotate-10 rotate-20 rotate-30 rotate-40 rotate-50 rotate-60 rotate-70 rotate-80 rotate-90 rotate-100 rotate-110 rotate-120 rotate-130 rotate-140 rotate-150 rotate-160 rotate-170 rotate-180 rotate-190 rotate-200 rotate-210 rotate-220 rotate-230 rotate-240 rotate-250 rotate-260 rotate-270 rotate-280 rotate-290 rotate-300 rotate-310 rotate-320 rotate-330 rotate-340 rotate-350] %>
+            <% upright = %w[rotate-0 -rotate-30 -rotate-60 -rotate-90 -rotate-120 -rotate-150 -rotate-180 -rotate-210 -rotate-240 -rotate-270 -rotate-300 -rotate-330] %>
+            <%= element_tag(:div, **element_attributes(:ring, { "aria-hidden" => "true" })) do %>
+              <% arms.each_with_index do |degree, index| %>
+                <%= element_tag(:div, **element_attributes(:arm, { "class" => "#{css(:arm)} #{turns[index]}" })) do %>
+                  <%= element_tag(:span, "", **element_attributes(:tick, { "data-major" => (true if major?(degree)), "data-cardinal" => (true if cardinal?(degree)) })) %>
+                  <% if major?(degree) %>
+                    <%= element_tag(:span, **element_attributes(:numeral, { "class" => "#{css(:numeral)} #{upright[degree / 30]}", "data-cardinal" => (true if cardinal?(degree)) })) do %><%= element_tag(:span, numeral(degree), **element_attributes(:numeral_text)) %><% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <%= element_tag(:div, **element_attributes(:center)) do %>
+              <%= element_tag(:div, **element_attributes(:time)) do %>
+                <%= element_tag(:div, "10:09", **element_attributes(:clock)) %>
+                <%= element_tag(:div, "TUESDAY, APR 1", **element_attributes(:date)) %>
+              <% end %>
+              <%= element_tag(:div, **element_attributes(:detail)) do %>
+                <% COMPLICATIONS.each do |item| %>
+                  <%= element_tag(:div, **element_attributes(:reading, { "data-complication" => item.key })) do %>
+                    <%= element_tag(:div, item.reading.label, **element_attributes(:reading_label)) %>
+                    <%= element_tag(:div, item.reading.value, **element_attributes(:value)) %>
+                    <%= element_tag(:div, item.reading.sublabel, **element_attributes(:reading_sublabel)) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+
+            <% COMPLICATIONS.each do |item| %>
+              <%= element_tag(:button, **element_attributes(:complication, { "type" => "button", "aria-label" => item.name, "data-complication" => item.key, "class" => "#{css(:complication)} #{css(:"corner_#{item.corner}")}" })) do %>
+                <%= element_tag(:span, **element_attributes(:glyph_box)) do %><%= render Poetry::Ui::Icon::Component.new(name: item.icon, class: css(:glyph), "stroke-width": "1.5") %><% end %>
+                <%= element_tag(:span, item.value, **element_attributes(:complication_value)) %>
+                <% if item.caption %><%= element_tag(:span, item.caption, **element_attributes(:complication_caption)) %><% end %>
+              <% end %>
+            <% end %>
+
+            <%= element_tag(:div, **element_attributes(:crosshair, { "aria-hidden" => "true" })) do %>
+              <%= element_tag(:span, "", **element_attributes(:crosshair_across)) %>
+              <%= element_tag(:span, "", **element_attributes(:crosshair_down)) %>
+            <% end %>
+            <%= element_tag(:div, "", **element_attributes(:glare)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,147 @@
+{
+  "name": "cult-ui-apple-iphone-17-pro",
+  "type": "registry:component",
+  "title": "iPhone 17 Pro",
+  "description": "An iPhone 17 Pro in one of four titanium finishes, with a status bar and a Dynamic Island that a tap springs through its sizes.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "17516037c4ab",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "apple-iphone-17-pro",
+      "url": "https://cult-ui.com/r/apple-iphone-17-pro.json",
+      "sha256": "600c22b05daeba58e79fd22866e1d44f2b357cb29af3c47c1b42cf71a071e583",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "device-frame",
+      "own-colors",
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-apple-iphone-17-pro.webp",
+      "width": 1344,
+      "height": 1560
+    },
+    "demo": "<%# The original's demo: a tap on the screen steps the island through\n    default, expanded, large and ultra, the pill shows the current size,\n    and three swatches set the frame's finish (the pressed one larger, with\n    a black ring). The swatches are buttons that command the phone\n    (commandfor: its id, command: \"--frame-color\", the finish as value),\n    and the pill's output names the phone, so the controller keeps both\n    current. The screen is white in every scheme, so its text keeps the\n    original's greys as black at an opacity. The phone takes its full\n    700 px height wherever the frame is wide enough, instead of the\n    original's 85vh, so a framed demo's height does not follow its frame. %>\n<div class=\"flex w-full min-w-0 justify-center p-4\">\n  <%= cult_ui_apple_iphone_17_pro(id: \"apple-iphone-17-pro-demo\", island_steps: %i[default expanded large ultra],\n                                  battery_level: 94, signal_strength: 2, time: \"9:41\", class: \"w-full max-w-[334.5px]\") do %>\n    <div class=\"flex flex-1 flex-col items-center justify-center gap-6 px-6\">\n      <h2 class=\"text-center text-xl font-bold\">iPhone 17 Pro Max</h2>\n      <p class=\"text-center text-sm text-black/55\">Tap the Screen to cycle <br> through dynamic island sizes</p>\n      <div class=\"rounded-full bg-black/4 px-3 py-1.5 text-xs text-black/36\">Current: <output data-cult-ui-apple-iphone-17-pro-for=\"apple-iphone-17-pro-demo\">default</output></div>\n      <div class=\"mt-4 flex gap-3\">\n        <% [ [ \"graphite\", \"Graphite\", \"bg-[#363839]\" ], [ \"gold\", \"Gold\", \"bg-[#E96A45]\" ], [ \"blue\", \"Blue\", \"bg-[#0066F7]\" ] ].each do |finish, name, swatch| %>\n          <%= tag.button(\"\", type: \"button\", \"aria-label\": name, \"aria-pressed\": (finish == \"graphite\").to_s,\n                         command: \"--frame-color\", commandfor: \"apple-iphone-17-pro-demo\", value: finish,\n                         class: \"size-8 rounded-full border-2 border-transparent #{swatch} transition-all aria-pressed:scale-110 aria-pressed:border-black motion-reduce:transition-none\") %>\n        <% end %>\n      </div>\n      <p class=\"text-xs text-black/36\">Select frame color</p>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_apple_iphone_17_pro",
+      "options": [
+        {
+          "name": "battery_level",
+          "type": "integer",
+          "default": 94,
+          "description": "The battery's charge, 0 to 100."
+        },
+        {
+          "name": "frame_color",
+          "type": "symbol",
+          "variants": [
+            "graphite",
+            "silver",
+            "gold",
+            "blue"
+          ],
+          "default": "graphite",
+          "description": "The frame's finish: graphite, silver, gold or blue."
+        },
+        {
+          "name": "island_label",
+          "type": "string",
+          "default": "Dynamic Island",
+          "description": "The island button's accessible name."
+        },
+        {
+          "name": "island_size",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "compact",
+            "expanded",
+            "large",
+            "ultra"
+          ],
+          "default": "default",
+          "description": "The island's size at first: default, compact, expanded, large or ultra."
+        },
+        {
+          "name": "island_steps",
+          "type": null,
+          "default": [
+            "default",
+            "expanded"
+          ],
+          "description": "The sizes a click steps through, in order; a size not listed steps to the first."
+        },
+        {
+          "name": "show_home_indicator",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the bar at the bottom of the screen."
+        },
+        {
+          "name": "show_status_bar",
+          "type": "boolean",
+          "default": true,
+          "description": "Draws the time, signal, Wi-Fi and battery."
+        },
+        {
+          "name": "signal_strength",
+          "type": "integer",
+          "default": 2,
+          "description": "The signal bars drawn solid, 0 to 4."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "default": "9:41",
+          "description": "The time in the status bar."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "island_content",
+          "many": false,
+          "description": "What the island shows at expanded, large and ultra in place of the music player; decoration inside the island's button, so no controls."
+        }
+      ],
+      "agent_rules": [
+        "The content block is the screen below the status bar: it sits on white with black text in every scheme, so give its text fixed dark colours (text-black/55), not theme tokens.",
+        "island_steps: lists the sizes a click on the screen or the island steps through (default, compact, expanded, large, ultra). An element with data-cult-ui-apple-iphone-17-pro-for: the phone's id shows the size.",
+        "Buttons with commandfor: the phone's id and command: \"--frame-color\" (value graphite, silver, gold, blue) or \"--island-size\" set it and carry aria-pressed for the current one.",
+        "with_island_content replaces the music player the larger sizes show; it sits inside the island's button, so it holds no links or controls."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_apple_iphone17_pro/component.html.erb",
+      "target": "app/components/community/cult_ui_apple_iphone17_pro/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_apple_iphone17_pro/component.rb",
+      "target": "app/components/community/cult_ui_apple_iphone17_pro/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_apple_iphone17_pro/preview.rb",
+      "target": "app/components/community/cult_ui_apple_iphone17_pro/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_apple_iphone17_pro/style.rb",
+      "target": "app/components/community/cult_ui_apple_iphone17_pro/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_apple_iphone_17_pro_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_apple_iphone_17_pro_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_apple_iphone_17_pro with a block: the block fills the white screen below the status bar, with black text in every scheme, so give its text fixed dark colours (text-black/55) rather than theme tokens. frame_color: takes graphite (the default), silver, gold or blue; island_size: the island's first size (default, compact, expanded, large, ultra); island_steps: the sizes a click on the screen or the island steps through, default and expanded by default. time:, battery_level: (0 to 100) and signal_strength: (0 to 4) draw the status bar; show_status_bar: and show_home_indicator: take false to leave them out. The island is a button named island_label: (\"Dynamic Island\"), so Enter and Space step it too; with_island_content replaces the music player it shows at the larger sizes, as decoration with no controls. Each step dispatches community--cult-ui-apple-iphone-17-pro:change with the size and the one before; with an id:, an element with data-cult-ui-apple-iphone-17-pro-for: the id shows the size, and a button with commandfor: the id and command: \"--frame-color\" or \"--island-size\" sets the finish or the size from its value and carries aria-pressed for the current one. The phone is min(700px, 85vh) tall and never wider than its container; a width class (w-72) sizes it. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_apple_iphone_17_pro_controller.js; the springs and fades are this item's stylesheet, and reduced motion shows each size at once."
+}

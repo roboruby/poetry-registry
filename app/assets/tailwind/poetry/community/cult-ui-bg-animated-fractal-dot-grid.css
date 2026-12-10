@@ -1,0 +1,45 @@
+/* cult-ui-bg-animated-fractal-dot-grid - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's bg-animated-fractal-dot-grid (MIT, Copyright
+   (c) 2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The original fades the grid in over 1.5 s, easing out, when it
+   mounts, and centres two radial glows on the pointer: a wide blurred
+   one at a fifth of the glow colour and a small one at two fifths, each
+   fading out at 70%. The controller sets the pointer's place and the
+   glow colour as custom properties on the root. */
+@keyframes community-cult-ui-bg-animated-fractal-dot-grid-fade-in {
+  from { opacity: 0; }
+}
+
+[data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+  animation: community-cult-ui-bg-animated-fractal-dot-grid-fade-in 1.5s cubic-bezier(0, 0, 0.58, 1);
+}
+
+[data-slot="cult-ui-bg-animated-fractal-dot-grid-halo"],
+[data-slot="cult-ui-bg-animated-fractal-dot-grid-spot"] {
+  left: var(--community-cult-ui-bg-animated-fractal-dot-grid-x, 0%);
+  top: var(--community-cult-ui-bg-animated-fractal-dot-grid-y, 0%);
+}
+
+[data-slot="cult-ui-bg-animated-fractal-dot-grid-halo"] {
+  background-image: radial-gradient(circle,
+    color-mix(in srgb, var(--community-cult-ui-bg-animated-fractal-dot-grid-glow, #6464ff) 20%, transparent) 0%,
+    transparent 70%);
+}
+
+[data-slot="cult-ui-bg-animated-fractal-dot-grid-spot"] {
+  background-image: radial-gradient(circle,
+    color-mix(in srgb, var(--community-cult-ui-bg-animated-fractal-dot-grid-glow, #6464ff) 40%, transparent) 0%,
+    transparent 70%);
+}
+
+/* Reduced motion shows the grid at once, as Poetry's own motion does. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+  animation: none;
+}
+
