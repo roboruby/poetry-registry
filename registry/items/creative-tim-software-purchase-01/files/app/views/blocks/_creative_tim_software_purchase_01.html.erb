@@ -1,0 +1,65 @@
+<%# poetry:block title="Software purchase request" description="A purchase request page with its details, billing and additional information as labelled rows, beside a sticky card with Approve and Discard buttons." keywords="purchase, request, approval, software, license, billing, procurement, approve, discard" %>
+<%# Adapted from Creative Tim's software-purchase-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Replace the three arrays with your request and point the card's approve
+    and discard URLs at your routes. %>
+<% sections = [
+  { title: "Purchase Details", rows: [
+    { label: "Software Name", value: "Enterprise Cloud Suite" },
+    { label: "Vendor", value: "CloudTech Solutions Inc." },
+    { label: "License Type", value: "Commercial License" },
+    { label: "Contract Duration", value: "12 months" }
+  ] },
+  { title: "Billing Information", rows: [
+    { label: "Billing Cycle", value: "Monthly" },
+    { label: "Payment Method", value: "Corporate Credit Card" },
+    { label: "Cost Center", value: "Engineering Department" },
+    { label: "Annual Total", value: "$30,000", strong: true }
+  ] },
+  { title: "Additional Information", rows: [
+    { label: "Requested By", value: "John Smith (Engineering Manager)" },
+    { label: "Request Date", value: "December 28, 2024" },
+    { label: "Status", value: "Pending Approval", badge: true },
+    { label: "Justification", paragraph: "This software is critical for our cloud infrastructure management and will enable the engineering team to scale operations more efficiently. The per-seat pricing model aligns with our team growth projections for Q1 2025." }
+  ] }
+] %>
+<section class="flex w-full min-w-0 items-center justify-center p-6">
+  <div class="flex w-full max-w-6xl flex-col gap-8 lg:flex-row">
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h1 class="text-3xl font-bold">Software Purchase Request</h1>
+        <p class="text-muted-foreground">Review and approve the software purchase details below</p>
+      </div>
+      <%= poetry_separator %>
+      <div class="flex flex-col gap-6">
+        <% sections.each_with_index do |section, index| %>
+          <% if index.positive? %>
+            <%= poetry_separator %>
+          <% end %>
+          <div>
+            <h2 class="mb-4 text-xl font-semibold"><%= section[:title] %></h2>
+            <dl class="grid gap-4">
+              <% section[:rows].each do |row| %>
+                <div class="flex flex-col gap-1.5">
+                  <dt class="text-sm font-medium"><%= row[:label] %></dt>
+                  <% if row[:paragraph] %>
+                    <dd><p class="text-sm leading-relaxed text-muted-foreground"><%= row[:paragraph] %></p></dd>
+                  <% elsif row[:badge] %>
+                    <dd><%= poetry_badge(variant: :secondary, class: "w-fit") { row[:value] } %></dd>
+                  <% else %>
+                    <dd class="<%= row[:strong] ? "font-semibold text-muted-foreground" : "text-muted-foreground" %>"><%= row[:value] %></dd>
+                  <% end %>
+                </div>
+              <% end %>
+            </dl>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex items-start justify-center lg:sticky lg:top-6 lg:h-fit lg:w-100">
+      <%= creative_tim_software_purchase_card(software_name: "Enterprise Cloud Suite", start_date: "2025-01-15", seats: 50,
+            pricing_type: "per-seat", price: "$2,500", approve_url: "/purchases/42/approve",
+            discard_url: "/purchases/42", discard_method: :delete) %>
+    </div>
+  </div>
+</section>

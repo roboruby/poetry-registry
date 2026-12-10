@@ -208,6 +208,10 @@ docs pages default to dark under a sticky header).
 - Colour swatches that are product data (`bg-black`, `bg-white`, `bg-gray-200`) give the item the `own-colors` trait.
 - The card's media slot adds `mb-2`, so an avatar or picture there that sits tight on the title takes `-mb-2`. When cards are nested, the outer card's title is `title_tag: :h2` so the inner h3 titles do not skip a level.
 - An icon inside the original's Badge renders at 12 px whatever its own `h-4 w-4`, because the badge's `[&>svg]:size-3` wins. Give `poetry_icon` `size-3` there.
+- Under "A ui primitive is a twin ... Met so far", add: toggle-group: always joined (the original has no `spacing`; docs and demo pass `spacing: 0`), each segment at the toggle's own padding per size (Poetry pads `px-3` at `spacing: 0`), equal `flex-1 shrink-0 min-w-0` segments (the item's `min-w-0` drops the toggle's `min-w-9` in the original's class merge, so a default icon segment is 33 px, not 36), and the outline group's `shadow-xs`.
+- Under "Too faint to port", add: the sidebar trigger `size-7` (28 px) for Poetry's icon-sm (32 px), a sub-button icon tinted sidebar-accent-foreground, and the floating panel's border drawn as a ring. The original's outline menu button wraps its oklch tokens in `hsl()`, an invalid value, so it draws no ring: the original's own defect, not a line to port.
+- A block whose content is taller than the saved step's windows drops the original's `min-h-screen`, because a window-tall root inside the padded frame grows every report until it hits the cap. Its docs must not say the block fills the window.
+- toggle and toggle-group have no page (docs 404, view 500): judge them on their lines.
 - **Copy:** a block with a form: `creative-tim-contact-sections-01`. A
   card example: `creative-tim-card-ecommerce`.
 
