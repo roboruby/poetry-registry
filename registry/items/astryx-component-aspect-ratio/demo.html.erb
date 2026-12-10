@@ -1,0 +1,80 @@
+<%
+  # The original's own placeholder: a soft grey 4:3 picture with a frame mark, drawn inline so nothing loads.
+  placeholder = "data:image/svg+xml," + ERB::Util.url_encode(%(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#808080" fill-opacity="0.12"/><g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="-44" y="-44" width="88" height="88" rx="16"/><circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/><path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>))
+  cell = "flex min-w-0 flex-col items-center gap-2"
+  label = "text-xs text-muted-foreground"
+%>
+<div class="astryx-component-aspect-ratio w-full min-w-0 flex flex-col gap-8 items-start">
+  <%# The showcase: three ratios at one height, each taking its width from the ratio. %>
+  <div class="flex flex-col gap-3">
+    <p class="<%= label %>">Ratios</p>
+    <div class="flex flex-wrap items-start gap-4">
+      <% [["1", "1 : 1"], ["4/3", "4 : 3"], ["16/9", "16 : 9"]].each do |ratio, name| %>
+        <div class="<%= cell %>">
+          <%= poetry_aspect_ratio(ratio: ratio, class: "astryx-component-aspect-ratio-cover h-24 w-auto rounded-xl") do %>
+            <img src="<%= placeholder %>" alt="<%= name %> picture">
+          <% end %>
+          <span class="<%= label %>"><%= name %></span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex w-full max-w-xl flex-col gap-3">
+    <p class="<%= label %>">16:9 widescreen, cover</p>
+    <%= poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-cover rounded-xl", id: "astryx-component-aspect-ratio-demo-wide") do %>
+      <img src="<%= placeholder %>" alt="Widescreen picture">
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <p class="<%= label %>">Square and circle, 1:1</p>
+    <div class="flex flex-wrap items-start gap-4">
+      <div class="w-40">
+        <%= poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-cover", id: "astryx-component-aspect-ratio-demo-square") do %>
+          <img src="<%= placeholder %>" alt="Square picture">
+        <% end %>
+      </div>
+      <div class="w-40">
+        <%= poetry_aspect_ratio(ratio: "1", class: "astryx-component-aspect-ratio-ellipse astryx-component-aspect-ratio-cover", id: "astryx-component-aspect-ratio-demo-circle") do %>
+          <img src="<%= placeholder %>" alt="Circular picture">
+        <% end %>
+      </div>
+      <div class="w-40">
+        <%= poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-ellipse astryx-component-aspect-ratio-cover", id: "astryx-component-aspect-ratio-demo-oval") do %>
+          <img src="<%= placeholder %>" alt="Oval picture">
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex w-full max-w-xl flex-col gap-3">
+    <p class="<%= label %>">Contain and center, 16:9</p>
+    <div class="grid grid-cols-2 items-start gap-4">
+      <%= poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-contain rounded-xl border", id: "astryx-component-aspect-ratio-demo-contain") do %>
+        <img src="<%= placeholder %>" alt="Picture kept whole">
+      <% end %>
+      <%= poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-center rounded-xl border", id: "astryx-component-aspect-ratio-demo-center") do %>
+        <span class="text-sm text-muted-foreground">Centered</span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex w-full max-w-xl flex-col gap-3">
+    <p class="<%= label %>">Image gallery, 4:3</p>
+    <div class="grid grid-cols-3 items-start gap-4">
+      <% %w[Mountain\ landscape Ocean\ sunset Forest\ trail City\ skyline Desert\ dunes Snowy\ peaks].each do |alt| %>
+        <%= poetry_aspect_ratio(ratio: "4/3", class: "astryx-component-aspect-ratio-cover rounded-lg") do %>
+          <img src="<%= placeholder %>" alt="<%= alt %>">
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex w-full max-w-xl flex-col gap-3">
+    <p class="<%= label %>">Loading placeholder, 16:9</p>
+    <%= poetry_aspect_ratio(ratio: "16/9", id: "astryx-component-aspect-ratio-demo-loading") do %>
+      <%= poetry_skeleton(class: "size-full") %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+/* astryx-component-aspect-ratio - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's AspectRatio (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/AspectRatio/AspectRatio.tsx
+   at v0.7.22. A restyle of poetry_aspect_ratio through its
+   data-slot="aspect-ratio" box, scoped to .astryx-component-aspect-ratio.
+   Poetry's box already carries the ratio; this adds the original's full
+   width, clip and shrink rules, and the shape and fit options as classes. */
+@layer base {
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"] {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    flex-shrink: 0;
+    overflow: clip;
+  }
+
+  /* shape: ellipse. 50% on both axes follows the box, so a 1:1 box is a
+     circle and any other ratio an oval. */
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"].astryx-component-aspect-ratio-ellipse {
+    border-radius: 50%;
+  }
+
+  /* fit: cover and contain. The one child fills the box, and a direct img
+     or video is cropped or letterboxed to it. */
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"]:is(.astryx-component-aspect-ratio-cover, .astryx-component-aspect-ratio-contain) > * {
+    width: 100%;
+    height: 100%;
+  }
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"].astryx-component-aspect-ratio-cover > :is(img, video) {
+    object-fit: cover;
+  }
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"].astryx-component-aspect-ratio-contain > :is(img, video) {
+    object-fit: contain;
+  }
+
+  /* fit: center. The child keeps its natural size in the middle. */
+  .astryx-component-aspect-ratio [data-slot="aspect-ratio"].astryx-component-aspect-ratio-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+

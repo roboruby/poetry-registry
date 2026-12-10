@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-blockquote",
+  "type": "registry:component",
+  "title": "Blockquote",
+  "description": "A quotation block with a rule on its inline-start edge and secondary text color. Use to highlight quoted content, testimonials, or excerpts. The rule and padding are logical, so they move to the right edge in right-to-left locales.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_blockquote/component.rb",
+      "target": "app/components/community/astryx_component_blockquote/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentBlockquote\n    # A quotation: one blockquote with a rule on its inline-start edge,\n    # padding after it and secondary text colour. cite: adds the source in a\n    # bare cite element after the quoted content, never inside a footer (a\n    # footer in a blockquote is read as a page-level contentinfo landmark).\n    # The rule and padding are logical properties, so they move to the right\n    # edge in right-to-left text.\n    #\n    # Adapted from Astryx's Blockquote (MIT, Copyright (c) 2026 Meta\n    # Platforms, Inc.), https://github.com/meta/astryx,\n    # packages/core/src/Blockquote/Blockquote.tsx at v0.7.22.\n    #\n    # @example A quotation with its source\n    #   <%= astryx_component_blockquote(cite: \"Steve Jobs\") { \"Stay hungry.\" } %>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_blockquote\n\n      requires_content \"the quoted text\"\n\n      AGENT_RULES = [\n        \"Use it for quoted text, testimonials and excerpts from a source; a callout or note is a banner or alert instead.\",\n        \"Pass the source as cite:, a string, not as your own footer inside the content.\",\n        \"The look is in the base layer: a class: on it (a margin, a width) wins.\"\n      ].freeze\n\n      option :cite, :string, doc: \"The source of the quotation, shown after it in a cite element. Blank shows none.\"\n\n      part \"astryx-component-blockquote\", \"The blockquote element: the rule, the padding and the secondary text colour\"\n\n      # Enforces the content.\n      # @api private\n      def before_render\n        ensure_content!\n      end\n\n      # The blockquote, holding the content and the cite.\n      # @api private\n      def call\n        element_tag(:blockquote, safe_join([ content, cite_tag ]), **root_attributes)\n      end\n\n      private\n\n      def cite_tag\n        return if cite.blank?\n\n        content_tag(:cite, cite, class: Style::CITE)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_blockquote/preview.rb",
+      "target": "app/components/community/astryx_component_blockquote/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentBlockquote\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Design is not just what it looks like and feels like. Design is how it works.\" }\n\n      def with_cite = render_component(cite: \"Steve Jobs\") { \"The people who are crazy enough to think they can change the world are the ones who do.\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_blockquote/style.rb",
+      "target": "app/components/community/astryx_component_blockquote/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentBlockquote\n    # The root's look is the item's stylesheet, in the base layer; the cite is\n    # a block 8px under the quotation in 12/20 type, upright.\n    class Style < Poetry::Core::Style\n      CITE = \"block mt-2 text-xs/5 not-italic\"\n\n      base \"astryx-component-blockquote\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "astryx_component_blockquote(cite: \"Steve Jobs\") { \"The quoted text.\" } renders one blockquote: a 2px rule on the inline-start edge in a strong line colour, 16px of padding after it, the muted text colour and no margins. cite: (a string) adds the source in a bare cite element after the quotation, a block 8px below it in 12/20 type, upright; it is never wrapped in a footer, which would read as a page-level contentinfo landmark. The rule and padding are logical, so they move to the right edge in right-to-left text. The look is in the base layer, so a class: on the element (a margin, a width) wins. From the original's packages/core/src/Blockquote/Blockquote.tsx at v0.7.22.",
+  "css": "/* Adapted from Astryx's Blockquote (MIT, Copyright (c) 2026 Meta\n   Platforms, Inc.), meta/astryx: packages/core/src/Blockquote/Blockquote.tsx\n   at v0.7.22. The rule is the original's emphasized border: the\n   foreground at 20%, a strong line in Poetry's theme. The look sits in\n   the base layer, so a host's classes on the element win. */\n@layer base {\n  [data-slot=\"astryx-component-blockquote\"] {\n    margin: 0;\n    border-inline-start: 2px solid color-mix(in oklab, var(--foreground) 20%, transparent);\n    padding-inline-start: calc(var(--spacing) * 4);\n    color: var(--muted-foreground);\n    overflow-wrap: break-word;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-blockquote",
+      "url": "https://astryx.atmeta.com/shadcn/component-blockquote.json",
+      "sha256": "4161cd5d2440d7ac3bfb9832ddb75f845d4e25c6293aa17c924e66a1b45d693a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "903c000f622d"
+  }
+}

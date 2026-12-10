@@ -1,0 +1,216 @@
+{
+  "name": "astryx-component-text",
+  "type": "registry:component",
+  "title": "Text",
+  "description": "Text in the theme's type scale, by semantic type, with a colour role, weight, alignment, wrapping, decoration, and a line clamp that shows the full text in a tooltip only when it is cut.",
+  "registryDependencies": [
+    "astryx-component-tooltip",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9af2d7953788",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-text",
+      "url": "https://astryx.atmeta.com/shadcn/component-text.json",
+      "sha256": "219862916c6536b7b79ff6bb0270a70143d4eb4597d5bd4700ab4c4bb12c5273",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-text.webp",
+      "width": 1344,
+      "height": 4524
+    },
+    "demo": "<%# The original's Text examples at v0.7.22: its page's showcase of the five types, the display sizes, decoration, colours, weights, inline code, the clamp with its full-text tooltip, word breaking and wrapping. %>\n<% long = \"The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it.\" %>\n<div class=\"w-full min-w-0 flex flex-col gap-10\">\n  <div class=\"flex flex-col gap-2\">\n    <%= astryx_component_text(type: :body) { \"Body: The bulk of content\" } %>\n    <%= astryx_component_text(type: :large) { \"Large: Emphasized content\" } %>\n    <%= astryx_component_text(type: :label) { \"Label: Form and chart labels\" } %>\n    <%= astryx_component_text(type: :supporting) { \"Supporting: Helper text\" } %>\n    <%= astryx_component_text(type: :code) { \"Code: const x = 42;\" } %>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Display sizes\" } %>\n    <%= astryx_component_text(type: :display_1, display: :block) { \"Hero title\" } %>\n    <%= astryx_component_text(type: :display_2, display: :block) { \"$1.2M Revenue\" } %>\n    <%= astryx_component_text(type: :display_3, display: :block) { \"48,210 users\" } %>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Decoration\" } %>\n    <div class=\"flex flex-col\">\n      <%= astryx_component_text(type: :supporting, color: :secondary) { \"Strikethrough\" } %>\n      <%= astryx_component_text(display: :block, strikethrough: true) { \"Body text with strikethrough decoration\" } %>\n    </div>\n    <div class=\"flex flex-col\">\n      <%= astryx_component_text(type: :supporting, color: :secondary) { \"Tabular numbers\" } %>\n      <%= astryx_component_text(display: :block, tabular_numbers: true) { \"1,234.56  78.90  100,000.00\" } %>\n    </div>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Colors\" } %>\n    <% { primary: \"Primary — Default for headings and body text\",\n         secondary: \"Secondary — Supporting details and metadata\",\n         accent: \"Accent — Links, emphasis, and accent-colored text\",\n         disabled: \"Disabled — Unavailable or inactive content\",\n         placeholder: \"Placeholder — Empty field hints\" }.each do |color, description| %>\n      <%= astryx_component_text(color: color) { description } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Weights\" } %>\n    <% { normal: \"Normal\", medium: \"Medium\", semibold: \"Semibold\", bold: \"Bold\" }.each do |weight, label| %>\n      <%= astryx_component_text(weight: weight, display: :block) { label } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Inline\" } %>\n    <%= astryx_component_text(display: :block, as: :p) do %>Design tokens are <%= astryx_component_text(type: :code) { \"themeable\" } %> and shared across every surface.<% end %>\n  </div>\n\n  <div id=\"astryx-component-text-truncation\" class=\"flex max-w-75 flex-col gap-4\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Truncation\" } %>\n    <% [ [ 1, \"1 line\" ], [ 2, \"2 lines\" ], [ 3, \"3 lines\" ] ].each do |lines, label| %>\n      <%= tag.div(id: \"astryx-component-text-lines-#{lines}\") do %>\n        <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { label } %>\n        <div class=\"border p-2\">\n          <%= astryx_component_text(max_lines: lines) { long } %>\n        </div>\n      <% end %>\n    <% end %>\n    <div id=\"astryx-component-text-fits\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { \"1 line that fits\" } %>\n      <div class=\"border p-2\">\n        <%= astryx_component_text(max_lines: 1) { \"Typography tokens\" } %>\n      </div>\n    </div>\n    <div id=\"astryx-component-text-link\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { \"1 line with a link\" } %>\n      <div class=\"border p-2\">\n        <%= astryx_component_text(max_lines: 1) do %><a href=\"#astryx-component-text-truncation\" class=\"underline underline-offset-2\">Ana Ruiz</a> updated the typography tokens, spacing scales and color palettes<% end %>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"astryx-component-card flex max-w-100 flex-col gap-4\">\n    <div class=\"flex flex-col gap-2\">\n      <%= astryx_component_text(as: :h3, type: :label) { \"Break-word (default for all truncation)\" } %>\n      <%= poetry_card(class: \"w-50 max-w-full\") do %>\n        <%= astryx_component_text(max_lines: 2, word_break: :break_word) { \"This is a verylongunbreakableword for a break-word example\" } %>\n      <% end %>\n    </div>\n    <div class=\"flex flex-col gap-2\">\n      <%= astryx_component_text(as: :h3, type: :label) { \"Break-all (explicit opt-in)\" } %>\n      <%= poetry_card(class: \"w-50 max-w-full\") do %>\n        <%= astryx_component_text(max_lines: 2, word_break: :break_all) { \"Breaks anywhere: abcdefghijklmnopqrstuvwxyz0123456789\" } %>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"flex max-w-100 flex-col gap-4\">\n    <% [ [ :wrap, \"Wrap (default)\", \"This text wraps normally at word boundaries when it reaches the edge.\" ],\n         [ :nowrap, \"Nowrap\", \"This text does not wrap and will overflow its container.\" ],\n         [ :balance, \"Balance\", \"This text is balanced for better visual appearance across lines.\" ],\n         [ :pretty, \"Pretty\", \"This text uses pretty wrap to avoid orphans at the end of paragraphs.\" ] ].each do |wrap, label, sample| %>\n      <div>\n        <%= astryx_component_text(as: :h3, type: :label, display: :block) { label } %>\n        <%= tag.div(class: [ \"w-50 max-w-full border p-2\", (\"overflow-hidden\" if wrap == :nowrap) ]) do %>\n          <%= astryx_component_text(text_wrap: wrap, display: :block) { sample } %>\n        <% end %>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_text",
+      "options": [
+        {
+          "name": "as",
+          "type": "symbol",
+          "variants": [
+            "span",
+            "p",
+            "div",
+            "label",
+            "h1",
+            "h2",
+            "h3"
+          ],
+          "default": "span",
+          "description": "The element: span, p, div, label, h1, h2 or h3."
+        },
+        {
+          "name": "capsize",
+          "type": "boolean",
+          "default": false,
+          "description": "Trims the box to the cap height and baseline (text-box-trim); renders a block."
+        },
+        {
+          "name": "color",
+          "type": "symbol",
+          "variants": [
+            "primary",
+            "secondary",
+            "disabled",
+            "placeholder",
+            "accent",
+            "inherit"
+          ],
+          "description": "The colour role (primary, secondary, disabled, placeholder, accent, inherit); secondary for supporting, primary otherwise."
+        },
+        {
+          "name": "display",
+          "type": "symbol",
+          "variants": [
+            "inline",
+            "block"
+          ],
+          "default": "inline",
+          "description": "inline or block; block whenever max_lines or capsize is set."
+        },
+        {
+          "name": "justify",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start",
+          "description": "Alignment: start, center or end."
+        },
+        {
+          "name": "max_lines",
+          "type": "integer",
+          "default": 0,
+          "description": "Clamps to this many lines (1 to 10) with an ellipsis; 0 never clamps."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "4xs",
+            "3xs",
+            "2xs",
+            "xsm",
+            "sm",
+            "base",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "4xl"
+          ],
+          "description": "A size of the scale over the type's (4xs, 3xs, 2xs, xsm, sm, base, lg, xl, 2xl, 3xl, 4xl); leading and weight stay the type's."
+        },
+        {
+          "name": "strikethrough",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws a line through the text."
+        },
+        {
+          "name": "tabular_numbers",
+          "type": "boolean",
+          "default": false,
+          "description": "Equal-width digits, for columns of numbers."
+        },
+        {
+          "name": "text_wrap",
+          "type": "symbol",
+          "variants": [
+            "wrap",
+            "nowrap",
+            "balance",
+            "pretty"
+          ],
+          "description": "text-wrap: wrap, nowrap, balance or pretty."
+        },
+        {
+          "name": "truncate_tooltip",
+          "type": null,
+          "variants": [
+            true,
+            false,
+            "above",
+            "below",
+            "start",
+            "end"
+          ],
+          "default": true,
+          "description": "The full-text tooltip of a clamped text: true (above), false (none), or :above, :below, :start, :end."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "body",
+            "large",
+            "label",
+            "supporting",
+            "code",
+            "display_1",
+            "display_2",
+            "display_3",
+            "inherit"
+          ],
+          "default": "body",
+          "description": "The semantic type: size, leading and weight from the type scale."
+        },
+        {
+          "name": "weight",
+          "type": "symbol",
+          "variants": [
+            "normal",
+            "medium",
+            "semibold",
+            "bold"
+          ],
+          "description": "A weight over the type's: normal, medium, semibold, bold."
+        },
+        {
+          "name": "word_break",
+          "type": "symbol",
+          "variants": [
+            "break_word",
+            "break_all"
+          ],
+          "description": "How a clamped text breaks a long word: break_word (the default) or break_all."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Pick a semantic type: (body, large, label, supporting, code, display_1-3) before size: or weight:; the type sets size, leading and weight.",
+        "color: defaults to secondary for supporting and primary otherwise; accent is the theme's primary.",
+        "max_lines: clamps with an ellipsis and shows the full text in a tooltip only when it is cut; give a clamped text in a flex row min-w-0.",
+        "as: picks the element (span, p, div, label, h1-h3); a clamped text with its tooltip sits in a display: contents div, so never inside a <p>."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_text/component.rb",
+      "target": "app/components/community/astryx_component_text/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_text/preview.rb",
+      "target": "app/components/community/astryx_component_text/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_text/style.rb",
+      "target": "app/components/community/astryx_component_text/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_text_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_text_controller.js"
+    }
+  ],
+  "docs": "astryx_component_text(type: :supporting) { \"Helper text\" } renders a span in the original's type scale: type: is body (14/20, the default), large (17/24 semibold), label (14/20 medium), supporting (12/20), code (14/20 in the theme's mono font), display_1, display_2 and display_3 (42, 35 and 29px), or inherit (size, leading and weight from the surrounding text). size: sets a step of the scale over the type's (4xs, 3xs, 2xs, xsm, sm, base, lg, xl, 2xl, 3xl, 4xl) and weight: one of normal, medium, semibold, bold. color: is primary (the foreground), secondary and placeholder (the muted foreground), accent (the primary), disabled (the muted foreground at half strength) or inherit; supporting defaults to secondary. display: :block makes it a block (it is inline by default, as the original is), as: picks span, p, div, label, h1, h2 or h3, justify: :center or :end aligns it, text_wrap: takes wrap, nowrap, balance or pretty, capsize: true trims the box to the cap height and baseline (a block; Firefox shows the full line height), strikethrough: true and tabular_numbers: true decorate it. max_lines: 1 to 10 clamps it with an ellipsis (a block); word_break: :break_all lets a clamped text split inside words. While the box really cuts the text, hovering it (after 200ms) or keyboard focus on a link inside it shows the whole text in Poetry's tooltip, above it; truncate_tooltip: :below, :start or :end moves it, false turns it off and then nothing is measured. In a flex row give a clamped text min-w-0. A clamped text with its tooltip renders inside the tooltip's display: contents div, takes the tooltip's id and slot, and must not sit inside a <p>. The look is the item's stylesheet on the astryx-component-text class and the data attributes beside it (data-type, data-size, data-color, data-weight, data-display, data-max-lines, data-word-break, data-text-wrap, data-justify, data-capsize, data-strikethrough, data-tabular-numbers), in the base layer, so a host's utilities on the element win. From the original's packages/core/src/Text/Text.tsx, text.stylex.ts, useTruncation.ts and TruncationTooltip.tsx at v0.7.22. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_text_controller.js."
+}

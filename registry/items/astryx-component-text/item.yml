@@ -1,0 +1,200 @@
+name: astryx-component-text
+type: registry:component
+title: Text
+description: Text in the theme's type scale, by semantic type, with a colour role, weight, alignment, wrapping, decoration, and a line clamp that shows the full text in a tooltip only when it is cut.
+registryDependencies:
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_text(type: :supporting) { "Helper text" } renders a span
+  in the original's type scale: type: is body (14/20, the default), large
+  (17/24 semibold), label (14/20 medium), supporting (12/20), code (14/20 in
+  the theme's mono font), display_1, display_2 and display_3 (42, 35 and
+  29px), or inherit (size, leading and weight from the surrounding text).
+  size: sets a step of the scale over the type's (4xs, 3xs, 2xs, xsm, sm,
+  base, lg, xl, 2xl, 3xl, 4xl) and weight: one of normal, medium, semibold,
+  bold. color: is primary (the foreground), secondary and placeholder (the
+  muted foreground), accent (the primary), disabled (the muted foreground at
+  half strength) or inherit; supporting defaults to secondary. display:
+  :block makes it a block (it is inline by default, as the original is),
+  as: picks span, p, div, label, h1, h2 or h3, justify: :center or :end
+  aligns it, text_wrap: takes wrap, nowrap, balance or pretty, capsize: true
+  trims the box to the cap height and baseline (a block; Firefox shows the
+  full line height), strikethrough: true and tabular_numbers: true decorate
+  it. max_lines: 1 to 10 clamps it with an ellipsis (a block); word_break:
+  :break_all lets a clamped text split inside words. While the box really
+  cuts the text, hovering it (after 200ms) or keyboard focus on a link
+  inside it shows the whole text in Poetry's tooltip, above it;
+  truncate_tooltip: :below, :start or :end moves it, false turns it off and
+  then nothing is measured. In a flex row give a clamped text min-w-0. A
+  clamped text with its tooltip renders inside the tooltip's display:
+  contents div, takes the tooltip's id and slot, and must not sit inside a
+  <p>. The look is the item's stylesheet on the astryx-component-text class
+  and the data attributes beside it (data-type, data-size, data-color,
+  data-weight, data-display, data-max-lines, data-word-break,
+  data-text-wrap, data-justify, data-capsize, data-strikethrough,
+  data-tabular-numbers), in the base layer, so a host's utilities on the
+  element win. From the original's packages/core/src/Text/Text.tsx,
+  text.stylex.ts, useTruncation.ts and TruncationTooltip.tsx at v0.7.22.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_text_controller.js.
+css: |
+  /* Adapted from Astryx's Text (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Text/Text.tsx and text.stylex.ts
+     at v0.7.22, the type scale from packages/core/src/theme/tokens.stylex.ts.
+     Every rule reads the astryx-component-text class and a data attribute
+     beside it, so any element carrying both takes the look. Colours are
+     Poetry tokens: text-primary -> foreground, text-secondary and
+     placeholder -> muted-foreground, text-accent -> primary, text-disabled
+     -> muted-foreground at half strength. Sizes the theme has a step for
+     read it (14px is --text-sm, 12px --text-xs, 20px --text-xl, 24px
+     --text-2xl); the others keep the original's rem. The look sits in the
+     base layer, so a host's utilities on the element win. */
+  @layer base {
+    /* The type scale: size, leading and weight for each type. */
+    .astryx-component-text[data-type="body"] {
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="large"] {
+      font-size: 1.0625rem;
+      line-height: 1.4118;
+      font-weight: var(--font-weight-semibold);
+    }
+    .astryx-component-text[data-type="label"] {
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-medium);
+    }
+    .astryx-component-text[data-type="supporting"] {
+      font-size: var(--text-xs);
+      line-height: 1.6667;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="code"] {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="display-1"] {
+      font-size: 2.625rem;
+      line-height: 1.2381;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="display-2"] {
+      font-size: 2.1875rem;
+      line-height: 1.2571;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="display-3"] {
+      font-size: 1.8125rem;
+      line-height: 1.2414;
+      font-weight: var(--font-weight-normal);
+    }
+    .astryx-component-text[data-type="inherit"] {
+      font-size: inherit;
+      line-height: inherit;
+      font-weight: inherit;
+    }
+
+    /* A size over the type's; the leading stays the type's ratio. */
+    .astryx-component-text[data-size="4xs"] { font-size: 0.375rem; }
+    .astryx-component-text[data-size="3xs"] { font-size: 0.4375rem; }
+    .astryx-component-text[data-size="2xs"] { font-size: 0.5rem; }
+    .astryx-component-text[data-size="xsm"] { font-size: 0.625rem; }
+    .astryx-component-text[data-size="sm"] { font-size: var(--text-xs); }
+    .astryx-component-text[data-size="base"] { font-size: var(--text-sm); }
+    .astryx-component-text[data-size="lg"] { font-size: 1.0625rem; }
+    .astryx-component-text[data-size="xl"] { font-size: var(--text-xl); }
+    .astryx-component-text[data-size="2xl"] { font-size: var(--text-2xl); }
+    .astryx-component-text[data-size="3xl"] { font-size: 1.8125rem; }
+    .astryx-component-text[data-size="4xl"] { font-size: 2.1875rem; }
+
+    /* A weight over the type's. */
+    .astryx-component-text[data-weight="normal"] { font-weight: var(--font-weight-normal); }
+    .astryx-component-text[data-weight="medium"] { font-weight: var(--font-weight-medium); }
+    .astryx-component-text[data-weight="semibold"] { font-weight: var(--font-weight-semibold); }
+    .astryx-component-text[data-weight="bold"] { font-weight: var(--font-weight-bold); }
+
+    /* The colour roles. */
+    .astryx-component-text[data-color="primary"] { color: var(--foreground); }
+    .astryx-component-text:is([data-color="secondary"], [data-color="placeholder"]) { color: var(--muted-foreground); }
+    .astryx-component-text[data-color="disabled"] { color: color-mix(in oklab, var(--muted-foreground) 50%, transparent); }
+    .astryx-component-text[data-color="accent"] { color: var(--primary); }
+    .astryx-component-text[data-color="inherit"] { color: inherit; }
+
+    /* Text that does not clamp: a token longer than its line (a URL, an
+       id) wraps instead of pushing the page wide. */
+    .astryx-component-text[data-display="inline"] {
+      display: inline;
+      overflow-wrap: break-word;
+    }
+    .astryx-component-text[data-display="block"] {
+      display: block;
+      overflow-wrap: break-word;
+    }
+
+    /* The clamp: one line ends in an ellipsis; more lines clamp the box. */
+    .astryx-component-text[data-max-lines="1"] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .astryx-component-text[data-max-lines]:not([data-max-lines="1"]) {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .astryx-component-text[data-max-lines="2"] { -webkit-line-clamp: 2; }
+    .astryx-component-text[data-max-lines="3"] { -webkit-line-clamp: 3; }
+    .astryx-component-text[data-max-lines="4"] { -webkit-line-clamp: 4; }
+    .astryx-component-text[data-max-lines="5"] { -webkit-line-clamp: 5; }
+    .astryx-component-text[data-max-lines="6"] { -webkit-line-clamp: 6; }
+    .astryx-component-text[data-max-lines="7"] { -webkit-line-clamp: 7; }
+    .astryx-component-text[data-max-lines="8"] { -webkit-line-clamp: 8; }
+    .astryx-component-text[data-max-lines="9"] { -webkit-line-clamp: 9; }
+    .astryx-component-text[data-max-lines="10"] { -webkit-line-clamp: 10; }
+
+    /* How a clamped text breaks a word longer than its line. */
+    .astryx-component-text[data-word-break="break-word"] {
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .astryx-component-text[data-word-break="break-all"] {
+      word-break: break-all;
+    }
+
+    /* Wrapping; after the clamp, so a caller can let one line wrap. */
+    .astryx-component-text[data-text-wrap="wrap"] { text-wrap: wrap; }
+    .astryx-component-text[data-text-wrap="nowrap"] { text-wrap: nowrap; }
+    .astryx-component-text[data-text-wrap="balance"] { text-wrap: balance; }
+    .astryx-component-text[data-text-wrap="pretty"] { text-wrap: pretty; }
+
+    .astryx-component-text[data-justify="center"] { text-align: center; }
+    .astryx-component-text[data-justify="end"] { text-align: end; }
+
+    /* Capsize: the box trimmed to the cap height and the baseline. A block,
+       which also lifts a clamp of more than one line, as the original's
+       does. */
+    .astryx-component-text[data-capsize] {
+      display: block;
+      text-box-trim: trim-both;
+      text-box-edge: cap alphabetic;
+    }
+    .astryx-component-text[data-capsize][data-max-lines] {
+      display: block;
+    }
+
+    .astryx-component-text[data-strikethrough] { text-decoration-line: line-through; }
+    .astryx-component-text[data-tabular-numbers] { font-variant-numeric: tabular-nums; }
+  }
+source:
+  registry: "@astryx"
+  item: component-text
+  url: https://astryx.atmeta.com/shadcn/component-text.json
+  sha256: 219862916c6536b7b79ff6bb0270a70143d4eb4597d5bd4700ab4c4bb12c5273
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

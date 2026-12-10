@@ -1,0 +1,158 @@
+{
+  "name": "astryx-component-banner",
+  "type": "registry:component",
+  "title": "Banner",
+  "description": "Banner shows a persistent message at the top of a page or section. Use it for form errors, system updates, maintenance notices, or success confirmations that the user needs to see until they act on it.",
+  "registryDependencies": [
+    "astryx-component-icon",
+    "astryx-component-tooltip",
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "03e628039d38",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-banner",
+      "url": "https://astryx.atmeta.com/shadcn/component-banner.json",
+      "sha256": "7a5daac7c6d685168617260d1c07273c09b5a5fd8b7b5c81aff39a6175cb34ba",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-banner.webp",
+      "width": 1344,
+      "height": 3372
+    },
+    "demo": "<div class=\"astryx-component-button flex w-full min-w-0 flex-col items-center gap-8\">\n  <%# The four statuses, a title alone and with a line of detail. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Statuses</p>\n    <div class=\"flex flex-col gap-3\">\n      <%= astryx_component_banner(status: :info, title: \"A new software update is available.\") %>\n      <%= astryx_component_banner(status: :success, title: \"Your changes have been saved.\") %>\n      <%= astryx_component_banner(status: :warning, title: \"Your trial expires in 3 days.\",\n                                  description: \"Upgrade to keep access to all features.\") %>\n      <%= astryx_component_banner(status: :error, title: \"Payment failed.\",\n                                  description: \"Update your billing information to continue.\") %>\n    </div>\n  </div>\n\n  <%# An action at the end of the header, in the host's secondary small button. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Action</p>\n    <div class=\"flex flex-col gap-3\">\n      <%= astryx_component_banner(status: :info, title: \"Your trial expires in 3 days\",\n                                  description: \"Upgrade now to keep access to all features.\") do |banner| %>\n        <% banner.with_end_content { poetry_button(variant: :secondary, size: :sm) { \"Upgrade\" } } %>\n      <% end %>\n      <%= astryx_component_banner(status: :warning, title: \"API key expires soon\",\n                                  description: \"Generate a new key before December 1 to avoid service interruption.\") do |banner| %>\n        <% banner.with_end_content { poetry_button(variant: :secondary, size: :sm) { \"Renew key\" } } %>\n      <% end %>\n      <%= astryx_component_banner(status: :error, title: \"Payment failed\",\n                                  description: \"We could not process your last payment.\") do |banner| %>\n        <% banner.with_end_content { poetry_button(variant: :secondary, size: :sm, id: \"astryx-component-banner-demo-retry\") { \"Retry\" } } %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Details under the header: shown and behind the chevron, closed behind it (the default), and pinned open. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Collapsible</p>\n    <div class=\"flex flex-col gap-3\">\n      <%= astryx_component_banner(status: :warning, title: \"Configuration changes detected\",\n                                  description: \"Review the changes before they take effect.\",\n                                  dismissible: true, open: true, id: \"astryx-component-banner-demo-changes\") do |banner| %>\n        <% banner.with_end_content { poetry_button(variant: :secondary, size: :sm) { \"Review\" } } %>\n        <div class=\"flex flex-col gap-2\">\n          <p class=\"text-xs/5 text-muted-foreground\">Changed settings:</p>\n          <ul class=\"flex flex-col gap-1 text-sm\">\n            <li class=\"px-2 py-1\">Authentication method updated</li>\n            <li class=\"px-2 py-1\">Rate limits modified</li>\n          </ul>\n        </div>\n      <% end %>\n      <%= astryx_component_banner(status: :info, title: \"Deployment summary\",\n                                  description: \"Build 4,182 shipped to production.\", id: \"astryx-component-banner-demo-summary\") do %>\n        <p class=\"text-sm\">847 modules compiled with no warnings, and the bundle came in at 142 KB, 3 KB under the budget.</p>\n      <% end %>\n      <%= astryx_component_banner(status: :error, title: \"3 fields need attention\", collapsible: false) do %>\n        <ul class=\"list-disc ps-5 text-sm\">\n          <li>Email address is invalid</li>\n          <li>Password must be at least 8 characters</li>\n          <li>Accept the terms to continue</li>\n        </ul>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Dismissable: each closes on its own and hands focus back. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Dismiss</p>\n    <div class=\"flex flex-col gap-3\">\n      <%= astryx_component_banner(status: :success, title: \"Deployment complete\",\n                                  description: \"Version 3.2.0 is now live in production.\", dismissible: true,\n                                  id: \"astryx-component-banner-demo-deployed\") %>\n      <%= astryx_component_banner(status: :warning, title: \"Scheduled maintenance tonight\",\n                                  description: \"The system will be briefly unavailable from 2:00 to 3:00 AM.\", dismissible: true,\n                                  id: \"astryx-component-banner-demo-maintenance\") %>\n      <%= astryx_component_banner(status: :info, title: \"New feature available\",\n                                  description: \"Try the new dashboard layout in Settings.\", dismissible: true) %>\n    </div>\n  </div>\n\n  <%# Floating: a raised banner over the page. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Floating</p>\n    <div class=\"flex justify-center rounded-xl bg-muted px-4 py-8\">\n      <%= astryx_component_banner(status: :info, title: \"You have unsaved changes\",\n                                  description: \"A raised banner reads as an overlay floating above the page.\", elevation: :med) %>\n    </div>\n  </div>\n\n  <%# Full width: the section container's square corners. %>\n  <div class=\"flex w-full max-w-xl flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Full width</p>\n    <div class=\"flex flex-col gap-3\">\n      <%= astryx_component_banner(status: :warning, title: \"Scheduled downtime\",\n                                  description: \"All services will be unavailable on Sunday from 2:00 to 4:00 AM.\",\n                                  container: :section, dismissible: true) %>\n      <%= astryx_component_banner(status: :info, title: \"Welcome to the new dashboard\",\n                                  description: \"We have redesigned the layout based on your feedback.\", container: :section) do |banner| %>\n        <% banner.with_end_content { poetry_button(variant: :secondary, size: :sm) { \"Take a tour\" } } %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_banner",
+      "options": [
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": true,
+          "description": "Puts the content behind a chevron in the header; false keeps it shown."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A line of detail under the title."
+        },
+        {
+          "name": "dismiss_label",
+          "type": "string",
+          "description": "The dismiss button's name and tooltip; by default its tooltip is Dismiss and its name Dismiss and the title."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": false,
+          "description": "Adds a dismiss button that removes the banner."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the collapsible content open."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The message."
+        },
+        {
+          "name": "urgent",
+          "type": "boolean",
+          "default": false,
+          "description": "Makes the title and description an alert (role=alert), announced at once."
+        }
+      ],
+      "styles": [
+        {
+          "name": "container",
+          "type": "symbol",
+          "variants": [
+            "card",
+            "section"
+          ],
+          "default": "card",
+          "description": "card is rounded; section is square, for a banner across a page."
+        },
+        {
+          "name": "elevation",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "low",
+            "med",
+            "high"
+          ],
+          "default": "none",
+          "description": "The resting shadow: none, low, med or high, for a banner floating over content."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ],
+          "default": "info",
+          "required": true,
+          "description": "The tint and glyph: info, success, warning or error."
+        }
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "many": false,
+          "description": "Replaces the status glyph (decorative: hidden from assistive tech)."
+        },
+        {
+          "name": "end_content",
+          "many": false,
+          "description": "The host's actions, at the end of the header; wraps below the text when narrow."
+        }
+      ],
+      "agent_rules": [
+        "status: (info, success, warning, error) sets the colour and glyph only; say the status in the title too.",
+        "Content in the block sits behind a chevron, closed until open: true; collapsible: false keeps it shown.",
+        "with_end_content holds the host's actions (a poetry_button with variant: :secondary, size: :sm).",
+        "dismissible: true adds a dismiss button that removes the banner and dispatches community--astryx-component-banner:dismiss; record it on the server if it must stay gone.",
+        "urgent: true makes the title and description an alert (role=alert) for a message to act on now."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_banner/component.html.erb",
+      "target": "app/components/community/astryx_component_banner/component.html.erb"
+    },
+    {
+      "path": "app/components/community/astryx_component_banner/component.rb",
+      "target": "app/components/community/astryx_component_banner/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_banner/preview.rb",
+      "target": "app/components/community/astryx_component_banner/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_banner/style.rb",
+      "target": "app/components/community/astryx_component_banner/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_banner_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_banner_controller.js"
+    }
+  ],
+  "docs": "astryx_component_banner(status: :warning, title: \"Storage almost full\", description: \"You have used 90% of your storage.\") shows a header tinted for its status, :info (the default), :success, :warning or :error, with the status glyph; the colour and glyph do not say the status to a screen reader, so the title does. with_end_content holds the host's actions (poetry_button(variant: :secondary, size: :sm) { \"Retry\" }), end-aligned, wrapping below the text when the header is narrow; put the astryx-component-button class on body (or an ancestor) for them to wear the original's button. with_icon replaces the glyph. Content in the block sits in a card-coloured area under the header, behind a chevron that shows and hides it: closed by default, as the original's is, open: true renders it open, and collapsible: false keeps it shown with no chevron. When the chevron opens or closes it, the banner dispatches community--astryx-component-banner:toggle with { open }, the original's onOpenChange. dismissible: true adds a dismiss button whose tooltip is Dismiss and whose name is Dismiss and the title (dismiss_label: replaces both); it dispatches community--astryx-component-banner:dismiss, the original's onDismiss, then removes the banner and returns focus to where it was before it entered the banner. The banner is gone until the page renders it again, so a host that wants it gone for good records the dismissal. container: :section squares the corners for a banner across a page; elevation: :low, :med or :high raises it with the original's shadows. urgent: true puts role=alert on the title and description, the original's role=\"alert\"; a banner is otherwise no live region. The tints are the theme's --info, --success, --warning and --destructive at 20% (25% in dark) over the card colour, with the theme's status text colours on them. The chevron and dismiss buttons draw the original's ghost small icon-only button themselves, with Poetry's tooltip restyled by astryx-component-tooltip; the glyphs take astryx-component-icon. The original is packages/core/src/Banner/Banner.tsx in meta/astryx at v0.7.22, which the registry item re-exports."
+}

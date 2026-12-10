@@ -1,0 +1,81 @@
+{
+  "name": "astryx-component-info-tip",
+  "type": "registry:component",
+  "title": "Info Tip",
+  "description": "A small round info button beside a label or a metric whose help shows on hover and keyboard focus and stays pinned open after a click, a tap, Enter or Space.",
+  "registryDependencies": [
+    "astryx-component-tooltip",
+    "astryx-component-icon",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "54e603988721",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-info-tip",
+      "url": "https://astryx.atmeta.com/shadcn/component-info-tip.json",
+      "sha256": "9e502ae7169b31f14549b2a27470914d389850de4eda157d8b5a39cab6afd5dd",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-info-tip.webp",
+      "width": 1344,
+      "height": 808
+    },
+    "demo": "<%# The original's showcase, its metric definitions and its permission notes: each info tip follows the label it explains. Hover or focus shows the help; a click, Enter or Space pins it. %>\n<% metrics = [\n     [ \"Active users\", \"48,210\", \"People who opened the app at least once in the last 28 days.\" ],\n     [ \"Retention\", \"62%\", \"Share of last month’s active users who returned this month.\" ],\n     [ \"Median session\", \"6m 40s\", \"Half of all sessions this week were shorter than this.\" ]\n   ] %>\n<% fields = [\n     [ \"Owner\", \"Design Systems\", \"Only admins can change the owner.\" ],\n     [ \"Visibility\", \"Everyone in the workspace\", \"Editors can change this field; viewers cannot.\" ]\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-10 px-2 pt-12 pb-4\" id=\"astryx-component-info-tip-demo\">\n  <div class=\"flex flex-col gap-1\">\n    <div class=\"flex items-center gap-1\">\n      <span class=\"text-sm font-medium text-muted-foreground\">Rolling average</span>\n      <%= astryx_component_info_tip(label: \"About this metric\", id: \"astryx-component-info-tip-demo-average\") { \"30-day rolling average, recomputed nightly.\" } %>\n    </div>\n    <span class=\"text-3xl\">1,284</span>\n  </div>\n\n  <div class=\"flex flex-wrap gap-6\">\n    <% metrics.each_with_index do |(name, figure, definition), index| %>\n      <div class=\"flex flex-col gap-1\">\n        <div class=\"flex items-center gap-1\">\n          <span class=\"text-sm font-medium text-muted-foreground\"><%= name %></span>\n          <%= astryx_component_info_tip(label: \"About #{name.downcase}\", id: \"astryx-component-info-tip-demo-metric-#{index}\") { definition } %>\n        </div>\n        <span class=\"text-[1.0625rem]/6 font-semibold\"><%= figure %></span>\n      </div>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-4\">\n    <% fields.each_with_index do |(name, setting, note), index| %>\n      <div class=\"flex flex-col gap-1\">\n        <div class=\"flex items-center gap-1\">\n          <span class=\"text-sm font-medium\"><%= name %></span>\n          <%= astryx_component_info_tip(label: \"Who can change #{name.downcase}\", id: \"astryx-component-info-tip-demo-field-#{index}\") { note } %>\n        </div>\n        <span class=\"text-sm text-muted-foreground\"><%= setting %></span>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_info_tip",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The button's accessible name; the translated \"More information\" when blank."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "xsm",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "sm",
+          "description": "The icon's size: xsm, sm, md or lg (12, 16, 20 or 24px)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the help: short, plain text, never a link or a button (use a popover for those).",
+        "label: names the button; give each info tip on a page its own (\"About retention\"), the default is \"More information\".",
+        "Place it right after the label or value it explains, in a row with gap-1 and items-center."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_info_tip/component.rb",
+      "target": "app/components/community/astryx_component_info_tip/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_info_tip/preview.rb",
+      "target": "app/components/community/astryx_component_info_tip/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_info_tip/style.rb",
+      "target": "app/components/community/astryx_component_info_tip/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_info_tip_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_info_tip_controller.js"
+    }
+  ],
+  "docs": "astryx_component_info_tip(label: \"About this metric\") { \"30-day rolling average, recomputed nightly.\" } renders a bare round button (2px of padding, no fill) holding the info icon in the muted foreground, the foreground on hover. The block is the help: short plain text, never a link or a button. label: is the button's accessible name, \"More information\" (translated through community.astryx_component_info_tip.label) when blank; give each info tip its own. size: is the icon's size, xsm, sm (the default), md or lg (12, 16, 20 or 24px). Hovering the button shows the help after 200ms and keyboard focus at once, as a preview; a click, a tap, Enter or Space pins it, the button's aria-expanded turns \"true\" and a screen reader hears the help once, and it stays when the pointer leaves. A second press, Escape, a press outside or focus moving to another element closes it, and the click goes no further than the button, so a clickable row round it does nothing. The help is poetry_tooltip in the astryx-component-tooltip restyle, above the button with a 4px gap, and the icon is poetry_icon in the astryx-component-icon restyle, so both items install with it. The root is an inline box: host classes and attributes land there. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_info_tip_controller.js that pins Poetry's tooltip. From the original's packages/core/src/InfoTip/InfoTip.tsx at v0.7.22."
+}

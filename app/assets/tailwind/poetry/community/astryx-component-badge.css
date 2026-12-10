@@ -1,0 +1,105 @@
+/* astryx-component-badge - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Badge (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Badge/Badge.tsx at v0.7.22, its
+   palette hues from theme/tokens.stylex.ts. A restyle of poetry_badge
+   through its data-slot seam, scoped to .astryx-component-badge. Colours
+   are Poetry tokens: neutral -> secondary and its text, the statuses ->
+   the theme's status tokens with the page's background on them, error ->
+   destructive. The nine palette hues keep the original's own values,
+   light first and then dark. */
+
+/* Poetry's badge carries shrink-0 as a utility on the element, which a
+   base-layer rule cannot beat: the original's badge shrinks inside a flex
+   row, so the label can be cut. */
+.astryx-component-badge [data-slot="badge"] {
+  flex-shrink: 1;
+}
+
+@layer base {
+  /* The geometry: 20px tall, a pill, 8px of inline padding, a 4px gap, the
+     supporting type step (12/20 medium), one line, never wider than its
+     container. Applied to all of Poetry's variants. */
+  .astryx-component-badge [data-slot="badge"] {
+    gap: calc(var(--spacing) * 1);
+    height: calc(var(--spacing) * 5);
+    padding-block: 0;
+    padding-inline: calc(var(--spacing) * 2);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+  /* A leading icon is the original's sm icon: 16px, at the 1.5 stroke. */
+  .astryx-component-badge [data-slot="badge"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  /* The label cuts its own text with an ellipsis. */
+  .astryx-component-badge .astryx-component-badge-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: isolate;
+  }
+
+  .astryx-component-badge [data-slot="badge"]:is([data-variant="ghost"], [data-variant="link"]) {
+    border-color: transparent;
+  }
+
+  /* The semantic variants: flat fills, no border. Neutral is Poetry's
+     secondary; info, success and warning are solid fills of the status
+     tokens (the strong step in light, so the page's background reads on
+     it) and error is the destructive fill. The page's background is the
+     text on the fills: white in light, near-black in dark. */
+  .astryx-component-badge [data-slot="badge"]:is([data-variant="secondary"], [data-variant="info"], [data-variant="success"], [data-variant="warning"], [data-variant="destructive"]) {
+    border-width: 0;
+    box-shadow: none;
+  }
+  .astryx-component-badge [data-slot="badge"][data-variant="secondary"] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .astryx-component-badge [data-slot="badge"][data-variant="info"] {
+    background-color: var(--info-strong, var(--info));
+    color: var(--background);
+  }
+  .astryx-component-badge [data-slot="badge"][data-variant="success"] {
+    background-color: var(--success-strong, var(--success));
+    color: var(--background);
+  }
+  .astryx-component-badge [data-slot="badge"][data-variant="warning"] {
+    background-color: var(--warning-strong, var(--warning));
+    color: var(--background);
+  }
+  .astryx-component-badge [data-slot="badge"][data-variant="destructive"] {
+    background-color: var(--destructive);
+    color: var(--background);
+  }
+
+  /* The palette hues: a 20% tint with text of the same hue, the same tint
+     in both schemes and a lighter text in dark. They are classes on the
+     badge and override any variant's colours. */
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-blue { background-color: #0171E333; color: #042F97; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-cyan { background-color: #03A7D733; color: #014975; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-green { background-color: #24BB5E33; color: #09441F; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-orange { background-color: #F2790233; color: #6B2203; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-pink { background-color: #E638B333; color: #650053; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-purple { background-color: #7952FF33; color: #3E0697; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-red { background-color: #E3193B33; color: #7B0210; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-teal { background-color: #0DB7AF33; color: #083943; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-yellow { background-color: #E2A40033; color: #753F07; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-blue:where(.dark *) { color: #AFD7FF; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-cyan:where(.dark *) { color: #A1EEF9; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-green:where(.dark *) { color: #A5F690; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-orange:where(.dark *) { color: #FDB876; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-pink:where(.dark *) { color: #FEADE3; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-purple:where(.dark *) { color: #B3B0FE; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-red:where(.dark *) { color: #FFB2B8; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-teal:where(.dark *) { color: #40DCCD; }
+    .astryx-component-badge [data-slot="badge"].astryx-component-badge-yellow:where(.dark *) { color: #FBCE03; }
+}
+

@@ -1,0 +1,65 @@
+/* astryx-component-form-layout - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's FormLayout (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/FormLayout/FormLayout.tsx at
+   v0.7.22, and the field's part in horizontal-labels from
+   packages/core/src/Field/Field.tsx. The rules sit in the base layer, so a
+   host's utilities on the root (a gap, a width) win over them. */
+@layer base {
+  /* Every direction starts as a column, 16px between the fields. */
+  [data-slot="astryx-component-form-layout"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+  }
+
+  /* A field may shrink below its control's own width, so a row of
+     fields fits a narrow form, as the original's field does. */
+  [data-slot="astryx-component-form-layout"] > [data-slot="field"] {
+    min-width: 0;
+  }
+
+  /* Horizontal: one equal column per child, in inline order. */
+  [data-slot="astryx-component-form-layout"][data-direction="horizontal"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  /* Horizontal labels, wider than 480px: the labels in a column as wide
+     as the longest, the controls in the rest. At 480px and below the
+     layout stays the column above. */
+  @media (width > 480px) {
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      align-items: start;
+    }
+
+    /* A field takes a row across both columns as a subgrid, so its label
+       shares the label column with every other field's. Its rows keep
+       the field's own gap. */
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > [data-slot="field"][data-orientation="vertical"] {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: calc(var(--spacing) * 4);
+    }
+
+    /* The label in the first column; the hint, the control and the
+       error in the second, in the field's own order. */
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > [data-slot="field"][data-orientation="vertical"] > * {
+      grid-column: 2;
+    }
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > [data-slot="field"][data-orientation="vertical"] > [data-slot="field-label"] {
+      grid-column: 1;
+    }
+
+    /* The label's text sits on the baseline of the part beside it: the
+       control's text, or the hint's first line when the hint is above. */
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > [data-slot="field"][data-orientation="vertical"] > [data-slot="field-label"],
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > [data-slot="field"][data-orientation="vertical"] > [data-slot="field-label"] + * {
+      align-self: baseline;
+    }
+  }
+}
+

@@ -1,0 +1,103 @@
+<%# The original's showcases and examples, its Cards as Poetry cards in the Astryx card restyle (the astryx-component-card class on the root). Text stands in for its Text: label is text-sm font-medium, supporting text-xs/5 muted. %>
+<% label = "text-sm font-medium" %>
+<% supporting = "text-xs/5 text-muted-foreground" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="astryx-component-card w-full min-w-0 flex flex-col gap-8">
+  <%# The original's showcase: three columns at every width, twelve items. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">A count: three columns at every width</p>
+    <div class="w-full min-w-0 flex justify-center rounded-xl bg-muted p-3 sm:p-12">
+      <%= astryx_component_grid(columns: 3, gap: 2, id: "astryx-component-grid-count", class: "w-[400px] max-w-full") do %>
+        <% 12.times do |index| %>
+          <%= poetry_card { "Item #{index + 1}" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# The original's span showcase: spans of three, two and full columns and one of two rows, among plain items, in the order written. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Spans among items, in the order written</p>
+    <%= astryx_component_grid(columns: 4, gap: 3, id: "astryx-component-grid-spans", class: "w-full max-w-[400px]") do |grid| %>
+      <%= grid.span(columns: 3) do %>
+        <%= poetry_card(class: "h-20") do %><p class="text-sm text-muted-foreground">Spans 3 columns</p><% end %>
+      <% end %>
+      <%= poetry_card(class: "h-20") do %><p class="text-sm text-muted-foreground">1 col</p><% end %>
+      <%= grid.span(rows: 2, id: "astryx-component-grid-tall") do %>
+        <%= poetry_card do %><p class="text-sm text-muted-foreground">1 col</p><% end %>
+      <% end %>
+      <%= grid.span(columns: 3) do %>
+        <%= poetry_card(class: "h-20") do %><p class="text-sm text-muted-foreground">Spans 3 columns</p><% end %>
+      <% end %>
+      <%= poetry_card(class: "h-20") do %><p class="text-sm text-muted-foreground">1 col</p><% end %>
+      <%= grid.span(columns: 2) do %>
+        <%= poetry_card(class: "h-20") do %><p class="text-sm text-muted-foreground">Spans 2 columns</p><% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's card gallery: tracks of at least 180px, two in 400px and one on a phone. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Responsive: as many 180px columns as fit</p>
+    <%= astryx_component_grid(columns: { min_width: 180 }, gap: 5, id: "astryx-component-grid-gallery", class: "w-full max-w-[400px]") do %>
+      <% [
+        ["Getting Started", "Learn the basics of the platform."],
+        ["Components", "Browse the full component library."],
+        ["Design Tokens", "Colors, spacing, and typography."],
+        ["Theming", "Customize the look and feel."],
+        ["Accessibility", "Build inclusive experiences."],
+        ["Patterns", "Common UI composition patterns."]
+      ].each do |title, description| %>
+        <%= poetry_card do %>
+          <div class="flex flex-col gap-1">
+            <p class="<%= label %>"><%= title %></p>
+            <p class="<%= supporting %>"><%= description %></p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's dashboard, capped: four columns of at least 110px in 500px, two on a phone, the chart tile two by two and the activity row full width. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Capped: at most four columns of at least 110px</p>
+    <%= astryx_component_grid(columns: { min_width: 110, max: 4 }, gap: 4, id: "astryx-component-grid-dashboard", class: "w-full max-w-[500px]") do |grid| %>
+      <%= grid.span(columns: 2, rows: 2) do %>
+        <%= poetry_card do %>
+          <div class="flex flex-col">
+            <p class="<%= label %>">Weekly Traffic</p>
+            <p class="<%= supporting %>">Page views and unique visitors over the last 7 days</p>
+          </div>
+        <% end %>
+      <% end %>
+      <% [["Revenue", "$48,290"], ["Active Users", "12,841"], ["Conversion", "3.2%"], ["Avg Response", "245ms"]].each do |name, value| %>
+        <%= poetry_card do %>
+          <div class="flex flex-col">
+            <p class="<%= supporting %>"><%= name %></p>
+            <p class="<%= label %>"><%= value %></p>
+          </div>
+        <% end %>
+      <% end %>
+      <%= grid.span(columns: :full) do %>
+        <%= poetry_card do %>
+          <div class="flex flex-col">
+            <p class="<%= label %>">Recent Activity</p>
+            <p class="<%= supporting %>">Latest events across all projects</p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Row height: rows of 40px, and tiles that span three or two of them. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="<%= caption %>">Row height: 40px rows, tiles spanning two or three</p>
+    <%= astryx_component_grid(columns: 3, row_height: 40, gap: 3, id: "astryx-component-grid-tiles", class: "w-full max-w-[400px]") do |grid| %>
+      <% [3, 2, 2, 3, 3, 2].each_with_index do |rows, index| %>
+        <%= grid.span(rows: rows) do %>
+          <%= poetry_card do %><p class="text-sm text-muted-foreground"><%= rows == 3 ? "Tall" : "Short" %> <%= index + 1 %></p><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

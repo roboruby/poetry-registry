@@ -1,0 +1,46 @@
+<%# The original's showcase: a vertical form with two horizontal rows nested in it. Then its settings form, labels beside their controls (stacked at 480px and below), its bio's hint set above the control where the original's field puts a description, and its mixed controls. Each form is built with Poetry's form builder; the selects fill their fields, as the original's do. %>
+<%
+  record = lambda do |name, attributes|
+    Class.new do
+      include ActiveModel::Model
+      attr_accessor(*attributes.keys)
+      define_singleton_method(:name) { name }
+    end.new(**attributes)
+  end
+  address = record.call("Address", first_name: "Priya", last_name: "Sharma", email: "priya.sharma@example.com", city: "San Francisco", state: "CA", zip: "94105")
+  settings = record.call("Settings", display_name: "Jane Doe", email: "jane@example.com", timezone: "America/Los_Angeles", bio: "")
+  member = record.call("Member", full_name: "Maya Torres", role: "editor", notifications: %w[email push])
+%>
+<div class="flex w-full min-w-0 max-w-xl flex-col gap-6">
+  <%= form_with(model: address, as: :address, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "rounded-xl border p-4 sm:p-6") do |f| %>
+    <%= astryx_component_form_layout do %>
+      <%= astryx_component_form_layout(direction: :horizontal) do %>
+        <%= f.input :first_name, label: "First Name" %>
+        <%= f.input :last_name, label: "Last Name" %>
+      <% end %>
+      <%= f.input :email, as: :email, label: "Email" %>
+      <%= astryx_component_form_layout(direction: :horizontal) do %>
+        <%= f.input :city, label: "City" %>
+        <%= f.input :state, label: "State" %>
+        <%= f.input :zip, label: "ZIP" %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= form_with(model: settings, as: :settings, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "rounded-xl border p-4 sm:p-6") do |f| %>
+    <%= astryx_component_form_layout(direction: :horizontal_labels) do %>
+      <%= f.input :display_name, label: "Display Name" %>
+      <%= f.input :email, as: :email, label: "Email" %>
+      <%= f.select :timezone, [ [ "Pacific Time", "America/Los_Angeles" ], [ "Eastern Time", "America/New_York" ], [ "UTC", "UTC" ] ], {}, label: "Timezone", trigger_class: "w-full" %>
+      <%= f.text_area :bio, label: "Bio", rows: 3, hint: "Shown on your public profile.", hint_position: :above %>
+    <% end %>
+  <% end %>
+
+  <%= form_with(model: member, as: :member, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "rounded-xl border p-4 sm:p-6") do |f| %>
+    <%= astryx_component_form_layout do %>
+      <%= f.input :full_name, label: "Full Name" %>
+      <%= f.select :role, [ [ "Viewer", "viewer" ], [ "Editor", "editor" ], [ "Admin", "admin" ] ], {}, label: "Role", trigger_class: "w-full" %>
+      <%= f.checkbox_group :notifications, [ [ "email", "Email" ], [ "sms", "SMS" ], [ "push", "Push" ] ], label: "Notifications" %>
+    <% end %>
+  <% end %>
+</div>

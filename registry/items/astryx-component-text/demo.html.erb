@@ -1,0 +1,106 @@
+<%# The original's Text examples at v0.7.22: its page's showcase of the five types, the display sizes, decoration, colours, weights, inline code, the clamp with its full-text tooltip, word breaking and wrapping. %>
+<% long = "The design system provides a consistent set of typography tokens, spacing scales, and color palettes that ensure every surface in the product feels cohesive regardless of which team built it." %>
+<div class="w-full min-w-0 flex flex-col gap-10">
+  <div class="flex flex-col gap-2">
+    <%= astryx_component_text(type: :body) { "Body: The bulk of content" } %>
+    <%= astryx_component_text(type: :large) { "Large: Emphasized content" } %>
+    <%= astryx_component_text(type: :label) { "Label: Form and chart labels" } %>
+    <%= astryx_component_text(type: :supporting) { "Supporting: Helper text" } %>
+    <%= astryx_component_text(type: :code) { "Code: const x = 42;" } %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Display sizes" } %>
+    <%= astryx_component_text(type: :display_1, display: :block) { "Hero title" } %>
+    <%= astryx_component_text(type: :display_2, display: :block) { "$1.2M Revenue" } %>
+    <%= astryx_component_text(type: :display_3, display: :block) { "48,210 users" } %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Decoration" } %>
+    <div class="flex flex-col">
+      <%= astryx_component_text(type: :supporting, color: :secondary) { "Strikethrough" } %>
+      <%= astryx_component_text(display: :block, strikethrough: true) { "Body text with strikethrough decoration" } %>
+    </div>
+    <div class="flex flex-col">
+      <%= astryx_component_text(type: :supporting, color: :secondary) { "Tabular numbers" } %>
+      <%= astryx_component_text(display: :block, tabular_numbers: true) { "1,234.56  78.90  100,000.00" } %>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Colors" } %>
+    <% { primary: "Primary — Default for headings and body text",
+         secondary: "Secondary — Supporting details and metadata",
+         accent: "Accent — Links, emphasis, and accent-colored text",
+         disabled: "Disabled — Unavailable or inactive content",
+         placeholder: "Placeholder — Empty field hints" }.each do |color, description| %>
+      <%= astryx_component_text(color: color) { description } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Weights" } %>
+    <% { normal: "Normal", medium: "Medium", semibold: "Semibold", bold: "Bold" }.each do |weight, label| %>
+      <%= astryx_component_text(weight: weight, display: :block) { label } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Inline" } %>
+    <%= astryx_component_text(display: :block, as: :p) do %>Design tokens are <%= astryx_component_text(type: :code) { "themeable" } %> and shared across every surface.<% end %>
+  </div>
+
+  <div id="astryx-component-text-truncation" class="flex max-w-75 flex-col gap-4">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Truncation" } %>
+    <% [ [ 1, "1 line" ], [ 2, "2 lines" ], [ 3, "3 lines" ] ].each do |lines, label| %>
+      <%= tag.div(id: "astryx-component-text-lines-#{lines}") do %>
+        <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { label } %>
+        <div class="border p-2">
+          <%= astryx_component_text(max_lines: lines) { long } %>
+        </div>
+      <% end %>
+    <% end %>
+    <div id="astryx-component-text-fits">
+      <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { "1 line that fits" } %>
+      <div class="border p-2">
+        <%= astryx_component_text(max_lines: 1) { "Typography tokens" } %>
+      </div>
+    </div>
+    <div id="astryx-component-text-link">
+      <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { "1 line with a link" } %>
+      <div class="border p-2">
+        <%= astryx_component_text(max_lines: 1) do %><a href="#astryx-component-text-truncation" class="underline underline-offset-2">Ana Ruiz</a> updated the typography tokens, spacing scales and color palettes<% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="astryx-component-card flex max-w-100 flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <%= astryx_component_text(as: :h3, type: :label) { "Break-word (default for all truncation)" } %>
+      <%= poetry_card(class: "w-50 max-w-full") do %>
+        <%= astryx_component_text(max_lines: 2, word_break: :break_word) { "This is a verylongunbreakableword for a break-word example" } %>
+      <% end %>
+    </div>
+    <div class="flex flex-col gap-2">
+      <%= astryx_component_text(as: :h3, type: :label) { "Break-all (explicit opt-in)" } %>
+      <%= poetry_card(class: "w-50 max-w-full") do %>
+        <%= astryx_component_text(max_lines: 2, word_break: :break_all) { "Breaks anywhere: abcdefghijklmnopqrstuvwxyz0123456789" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex max-w-100 flex-col gap-4">
+    <% [ [ :wrap, "Wrap (default)", "This text wraps normally at word boundaries when it reaches the edge." ],
+         [ :nowrap, "Nowrap", "This text does not wrap and will overflow its container." ],
+         [ :balance, "Balance", "This text is balanced for better visual appearance across lines." ],
+         [ :pretty, "Pretty", "This text uses pretty wrap to avoid orphans at the end of paragraphs." ] ].each do |wrap, label, sample| %>
+      <div>
+        <%= astryx_component_text(as: :h3, type: :label, display: :block) { label } %>
+        <%= tag.div(class: [ "w-50 max-w-full border p-2", ("overflow-hidden" if wrap == :nowrap) ]) do %>
+          <%= astryx_component_text(text_wrap: wrap, display: :block) { sample } %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

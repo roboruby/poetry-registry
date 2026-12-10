@@ -1,0 +1,71 @@
+name: astryx-component-kbd
+type: registry:component
+title: Kbd
+description: "Renders a keyboard shortcut as styled key badges. Use Kbd in menus and help text to show key combinations; in a Tooltip, write the shortcut as text."
+docs: >-
+  astryx_component_kbd(keys: "mod+k") renders the shortcut as one Poetry kbd
+  per key in an inline row, each badge hidden from assistive technology,
+  inside a span with role="img" named by the keys as words ("Control + K").
+  keys: is one string joined by "+", read without case or the spaces round
+  each key; the component takes no block. mod and ctrl show Ctrl, alt Alt,
+  shift Shift, meta Win, escape (or esc) Esc, enter (or return) ↵, and
+  backspace, tab, up, down, left and right their symbols; plus is a literal
+  "+" key, and any other key shows in capitals. That is the server's render.
+  On an Apple platform its controller shows ⌘ for mod and meta and ⌃ ⌥ ⇧ for
+  ctrl, alt and shift, and speaks mod as Command; write mod rather than ctrl
+  or meta so the shortcut follows the platform. The role and the spoken name
+  are the component's own, so a caller's role: and aria-label: give way;
+  aria-labelledby: names it from visible text. Every name is looked up under
+  community.astryx_component_kbd (key.control_short, key.command, shortcut
+  with %{shortcut} and %{key}, ...) with the original's English as the
+  default. Each badge is 20px tall and at least 20px wide, 4px of padding
+  inline, the inner corner, the secondary fill with a 2px strong bottom line,
+  the foreground in 12/20 medium; it only shows the keys, so listen for the
+  shortcut in your own code. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_kbd_controller.js,
+  wired only when a key is a modifier. From the original's
+  packages/core/src/Kbd/Kbd.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's Kbd (MIT, Copyright (c) 2026 Meta Platforms, Inc.),
+     meta/astryx: packages/core/src/Kbd/Kbd.tsx at v0.7.22. The shortcut is
+     an inline row with 4px between its keys. Each key is Poetry's kbd: 20px
+     tall and at least 20px wide (taller when a line of its text is), 4px of
+     padding inline, the inner corner, the secondary fill over a 2px bottom
+     line in the strong line colour, the foreground in 12/20 medium, and no
+     selection. The rules sit in the base layer, where they beat the theme's
+     kbd rule on specificity (its muted fill and text, its height, corner and
+     type, its inverted look in a tooltip) and a host's utilities still win. */
+  @layer base {
+    .astryx-component-kbd {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing);
+      flex-shrink: 0;
+    }
+    .astryx-component-kbd > kbd[data-slot="kbd"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      min-height: 1lh;
+      padding-inline: var(--spacing);
+      border-radius: var(--radius-sm);
+      background-color: var(--secondary);
+      border-bottom: 2px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+      color: var(--foreground);
+      font-size: var(--text-xs);
+      font-weight: var(--font-weight-medium);
+      line-height: 1.6667;
+      user-select: none;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-kbd
+  url: https://astryx.atmeta.com/shadcn/component-kbd.json
+  sha256: 176b9259bd78c5786308b6a2dbde93a864e8e3d2f91d5b94809622493804057f
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,144 @@
+{
+  "name": "astryx-component-grid",
+  "type": "registry:component",
+  "title": "Grid",
+  "description": "A CSS grid container whose columns are a fixed count or reflow from a minimum width up to a cap, with gaps from the spacing scale, a row height, and spans for items that take more than one column or row.",
+  "registryDependencies": [
+    "card"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f7f6763cd490",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-grid",
+      "url": "https://astryx.atmeta.com/shadcn/component-grid.json",
+      "sha256": "7b30254a6b8ff6e13577c72f2727b21d16144ddabefec3d3602189d45abe0298",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-grid.webp",
+      "width": 1344,
+      "height": 3436
+    },
+    "demo": "<%# The original's showcases and examples, its Cards as Poetry cards in the Astryx card restyle (the astryx-component-card class on the root). Text stands in for its Text: label is text-sm font-medium, supporting text-xs/5 muted. %>\n<% label = \"text-sm font-medium\" %>\n<% supporting = \"text-xs/5 text-muted-foreground\" %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<div class=\"astryx-component-card w-full min-w-0 flex flex-col gap-8\">\n  <%# The original's showcase: three columns at every width, twelve items. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">A count: three columns at every width</p>\n    <div class=\"w-full min-w-0 flex justify-center rounded-xl bg-muted p-3 sm:p-12\">\n      <%= astryx_component_grid(columns: 3, gap: 2, id: \"astryx-component-grid-count\", class: \"w-[400px] max-w-full\") do %>\n        <% 12.times do |index| %>\n          <%= poetry_card { \"Item #{index + 1}\" } %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# The original's span showcase: spans of three, two and full columns and one of two rows, among plain items, in the order written. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Spans among items, in the order written</p>\n    <%= astryx_component_grid(columns: 4, gap: 3, id: \"astryx-component-grid-spans\", class: \"w-full max-w-[400px]\") do |grid| %>\n      <%= grid.span(columns: 3) do %>\n        <%= poetry_card(class: \"h-20\") do %><p class=\"text-sm text-muted-foreground\">Spans 3 columns</p><% end %>\n      <% end %>\n      <%= poetry_card(class: \"h-20\") do %><p class=\"text-sm text-muted-foreground\">1 col</p><% end %>\n      <%= grid.span(rows: 2, id: \"astryx-component-grid-tall\") do %>\n        <%= poetry_card do %><p class=\"text-sm text-muted-foreground\">1 col</p><% end %>\n      <% end %>\n      <%= grid.span(columns: 3) do %>\n        <%= poetry_card(class: \"h-20\") do %><p class=\"text-sm text-muted-foreground\">Spans 3 columns</p><% end %>\n      <% end %>\n      <%= poetry_card(class: \"h-20\") do %><p class=\"text-sm text-muted-foreground\">1 col</p><% end %>\n      <%= grid.span(columns: 2) do %>\n        <%= poetry_card(class: \"h-20\") do %><p class=\"text-sm text-muted-foreground\">Spans 2 columns</p><% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's card gallery: tracks of at least 180px, two in 400px and one on a phone. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Responsive: as many 180px columns as fit</p>\n    <%= astryx_component_grid(columns: { min_width: 180 }, gap: 5, id: \"astryx-component-grid-gallery\", class: \"w-full max-w-[400px]\") do %>\n      <% [\n        [\"Getting Started\", \"Learn the basics of the platform.\"],\n        [\"Components\", \"Browse the full component library.\"],\n        [\"Design Tokens\", \"Colors, spacing, and typography.\"],\n        [\"Theming\", \"Customize the look and feel.\"],\n        [\"Accessibility\", \"Build inclusive experiences.\"],\n        [\"Patterns\", \"Common UI composition patterns.\"]\n      ].each do |title, description| %>\n        <%= poetry_card do %>\n          <div class=\"flex flex-col gap-1\">\n            <p class=\"<%= label %>\"><%= title %></p>\n            <p class=\"<%= supporting %>\"><%= description %></p>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's dashboard, capped: four columns of at least 110px in 500px, two on a phone, the chart tile two by two and the activity row full width. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Capped: at most four columns of at least 110px</p>\n    <%= astryx_component_grid(columns: { min_width: 110, max: 4 }, gap: 4, id: \"astryx-component-grid-dashboard\", class: \"w-full max-w-[500px]\") do |grid| %>\n      <%= grid.span(columns: 2, rows: 2) do %>\n        <%= poetry_card do %>\n          <div class=\"flex flex-col\">\n            <p class=\"<%= label %>\">Weekly Traffic</p>\n            <p class=\"<%= supporting %>\">Page views and unique visitors over the last 7 days</p>\n          </div>\n        <% end %>\n      <% end %>\n      <% [[\"Revenue\", \"$48,290\"], [\"Active Users\", \"12,841\"], [\"Conversion\", \"3.2%\"], [\"Avg Response\", \"245ms\"]].each do |name, value| %>\n        <%= poetry_card do %>\n          <div class=\"flex flex-col\">\n            <p class=\"<%= supporting %>\"><%= name %></p>\n            <p class=\"<%= label %>\"><%= value %></p>\n          </div>\n        <% end %>\n      <% end %>\n      <%= grid.span(columns: :full) do %>\n        <%= poetry_card do %>\n          <div class=\"flex flex-col\">\n            <p class=\"<%= label %>\">Recent Activity</p>\n            <p class=\"<%= supporting %>\">Latest events across all projects</p>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# Row height: rows of 40px, and tiles that span three or two of them. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Row height: 40px rows, tiles spanning two or three</p>\n    <%= astryx_component_grid(columns: 3, row_height: 40, gap: 3, id: \"astryx-component-grid-tiles\", class: \"w-full max-w-[400px]\") do |grid| %>\n      <% [3, 2, 2, 3, 3, 2].each_with_index do |rows, index| %>\n        <%= grid.span(rows: rows) do %>\n          <%= poetry_card do %><p class=\"text-sm text-muted-foreground\"><%= rows == 3 ? \"Tall\" : \"Short\" %> <%= index + 1 %></p><% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_grid",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "description": "How items sit in their cells vertically (align-items). Unset, an item with no size of its own stretches."
+        },
+        {
+          "name": "column_gap",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The space between columns, over gap; a capped columns: subtracts it."
+        },
+        {
+          "name": "columns",
+          "type": null,
+          "description": "A count of equal tracks (3), which never reflows, or { min_width: 240, max: 4, repeat: :fill }: tracks of at least min_width pixels, at most max of them, repeat :fill keeping empty tracks or :fit collapsing them. Unset, one column."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The space between rows and columns: a step of the spacing scale."
+        },
+        {
+          "name": "justify",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "description": "How items sit in their cells horizontally (justify-items). Unset, an item with no size of its own stretches."
+        },
+        {
+          "name": "row_gap",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The space between rows, over gap."
+        },
+        {
+          "name": "row_height",
+          "type": null,
+          "description": "The height of each implicit row, in pixels; pair it with grid.span(rows: N) for tiles of different heights."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "For columns that must survive a phone, pass columns: { min_width: 240, max: 4 }: at most four columns of at least 240px, one full-width column when narrow. A count (columns: 4) never reflows; keep it for rows that must stay fixed, such as a week.",
+        "Space items with gap:, row_gap: and column_gap:, never margins: each takes a step of the scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10).",
+        "An item that spans tracks is grid.span(columns: 2, rows: 2) { ... } inside the grid's block, written where it falls among the other items; columns: :full spans every column.",
+        "Size the grid with classes (w-full, max-w-md, min-h-64): it takes no width or height option."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_grid/component.rb",
+      "target": "app/components/community/astryx_component_grid/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_grid/preview.rb",
+      "target": "app/components/community/astryx_component_grid/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_grid/style.rb",
+      "target": "app/components/community/astryx_component_grid/style.rb"
+    }
+  ],
+  "docs": "astryx_component_grid(columns: 3, gap: 4) do |grid| ... end lays its children out in a grid. columns: takes a count, exactly that many equal tracks at every width (it never reflows, so keep it for rows that must stay fixed, such as a week), or a hash: { min_width: 240 } fits as many tracks of at least 240px as the row holds, max: 4 caps them at four (the columns present still fill the row, and one takes the whole row on a phone), and repeat: :fit collapses empty tracks so the items stretch (:fill, the default, keeps them). A track never overflows a container narrower than min_width. Unset, the grid is one column. gap:, row_gap: and column_gap: take a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, times the theme's --spacing); row_height: sizes the implicit rows in pixels. align: and justify: (start, center, end, stretch) place the items in their cells. An item that spans tracks is grid.span(columns: 2, rows: 2) { ... } inside the block, written where it falls among the other items so the order holds; columns: :full spans every column, counts run from 1 to 12, and the span is a one-column grid that its content fills. The original's width:, height:, maxWidth: and minHeight: are the host's classes here (w-full, max-w-md, min-h-64). The computed track template and row height are custom properties written in a <style> block beside the grid, carrying the page's Content Security Policy nonce and built from numbers alone; the grid reads them through its classes, so a class the host passes (md:grid-cols-2) still wins. No JavaScript. From the original's packages/core/src/Grid/Grid.tsx and GridSpan.tsx at v0.7.22."
+}

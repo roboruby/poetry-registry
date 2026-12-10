@@ -1,0 +1,43 @@
+<%# The original's showcase, its metric definitions and its permission notes: each info tip follows the label it explains. Hover or focus shows the help; a click, Enter or Space pins it. %>
+<% metrics = [
+     [ "Active users", "48,210", "People who opened the app at least once in the last 28 days." ],
+     [ "Retention", "62%", "Share of last month’s active users who returned this month." ],
+     [ "Median session", "6m 40s", "Half of all sessions this week were shorter than this." ]
+   ] %>
+<% fields = [
+     [ "Owner", "Design Systems", "Only admins can change the owner." ],
+     [ "Visibility", "Everyone in the workspace", "Editors can change this field; viewers cannot." ]
+   ] %>
+<div class="flex w-full min-w-0 flex-col gap-10 px-2 pt-12 pb-4" id="astryx-component-info-tip-demo">
+  <div class="flex flex-col gap-1">
+    <div class="flex items-center gap-1">
+      <span class="text-sm font-medium text-muted-foreground">Rolling average</span>
+      <%= astryx_component_info_tip(label: "About this metric", id: "astryx-component-info-tip-demo-average") { "30-day rolling average, recomputed nightly." } %>
+    </div>
+    <span class="text-3xl">1,284</span>
+  </div>
+
+  <div class="flex flex-wrap gap-6">
+    <% metrics.each_with_index do |(name, figure, definition), index| %>
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-1">
+          <span class="text-sm font-medium text-muted-foreground"><%= name %></span>
+          <%= astryx_component_info_tip(label: "About #{name.downcase}", id: "astryx-component-info-tip-demo-metric-#{index}") { definition } %>
+        </div>
+        <span class="text-[1.0625rem]/6 font-semibold"><%= figure %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <% fields.each_with_index do |(name, setting, note), index| %>
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-1">
+          <span class="text-sm font-medium"><%= name %></span>
+          <%= astryx_component_info_tip(label: "Who can change #{name.downcase}", id: "astryx-component-info-tip-demo-field-#{index}") { note } %>
+        </div>
+        <span class="text-sm text-muted-foreground"><%= setting %></span>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,198 @@
+name: astryx-component-banner
+type: registry:component
+title: Banner
+description: "Banner shows a persistent message at the top of a page or section. Use it for form errors, system updates, maintenance notices, or success confirmations that the user needs to see until they act on it."
+registryDependencies:
+  - astryx-component-icon
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_banner(status: :warning, title: "Storage almost full",
+  description: "You have used 90% of your storage.") shows a header tinted
+  for its status, :info (the default), :success, :warning or :error, with the
+  status glyph; the colour and glyph do not say the status to a screen
+  reader, so the title does. with_end_content holds the host's actions
+  (poetry_button(variant: :secondary, size: :sm) { "Retry" }), end-aligned,
+  wrapping below the text when the header is narrow; put the
+  astryx-component-button class on body (or an ancestor) for them to wear
+  the original's button. with_icon replaces the glyph. Content in the block
+  sits in a card-coloured area under the header, behind a chevron that
+  shows and hides it: closed by default, as the original's is, open: true
+  renders it open, and collapsible: false keeps it shown with no chevron.
+  When the chevron opens or closes it, the banner dispatches
+  community--astryx-component-banner:toggle with { open }, the original's
+  onOpenChange. dismissible: true adds a dismiss button whose tooltip is
+  Dismiss and whose name is Dismiss and the title (dismiss_label: replaces
+  both); it dispatches community--astryx-component-banner:dismiss, the
+  original's onDismiss, then removes the banner and returns focus to where
+  it was before it entered the banner. The banner is gone until the page
+  renders it again, so a host that wants it gone for good records the
+  dismissal. container: :section squares the corners for a banner across a
+  page; elevation: :low, :med or :high raises it with the original's
+  shadows. urgent: true puts role=alert on the title and description, the
+  original's role="alert"; a banner is otherwise no live region. The tints
+  are the theme's --info, --success, --warning and --destructive at 20%
+  (25% in dark) over the card colour, with the theme's status text colours
+  on them. The chevron and dismiss buttons draw the original's ghost small
+  icon-only button themselves, with Poetry's tooltip restyled by
+  astryx-component-tooltip; the glyphs take astryx-component-icon. The original
+  is packages/core/src/Banner/Banner.tsx in meta/astryx at v0.7.22, which
+  the registry item re-exports.
+css: |
+  /* Adapted from Astryx's Banner (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Banner/Banner.tsx at v0.7.22,
+     its colours, radius and shadows from theme/tokens.stylex.ts and the
+     end area's edge from Layout/edgeCompensation.stylex.ts. The status
+     fills are the original's pale -muted fills: the theme's status colour
+     at 20% (25% in the dark scheme). The words on them are the theme's
+     status text colours (--info-strong and the like); error has none, so
+     it is the destructive red a step darker in light, as the others are. */
+  @layer base {
+    [data-slot="astryx-component-banner"] {
+      --astryx-component-banner-tone: var(--info);
+      --astryx-component-banner-ink: var(--info-strong, var(--info));
+      --astryx-component-banner-fill: color-mix(in oklab, var(--astryx-component-banner-tone) 20%, transparent);
+      --astryx-component-banner-shade: rgb(0 0 0 / 0.1);
+      --astryx-component-banner-shade-far: rgb(0 0 0 / 0.1);
+    }
+    [data-slot="astryx-component-banner"][data-status="success"] {
+      --astryx-component-banner-tone: var(--success);
+      --astryx-component-banner-ink: var(--success-strong, var(--success));
+    }
+    [data-slot="astryx-component-banner"][data-status="warning"] {
+      --astryx-component-banner-tone: var(--warning);
+      --astryx-component-banner-ink: var(--warning-strong, var(--warning));
+    }
+    [data-slot="astryx-component-banner"][data-status="error"] {
+      --astryx-component-banner-tone: var(--destructive);
+      --astryx-component-banner-ink: oklch(from var(--destructive) calc(l * 0.85) c h);
+    }
+    /* The dark scheme, wherever its class sits above the banner: a deeper
+       tint, the red itself on it, and deeper shadows. */
+    [data-slot="astryx-component-banner"]:where(.dark, .dark *) {
+      --astryx-component-banner-fill: color-mix(in oklab, var(--astryx-component-banner-tone) 25%, transparent);
+      --astryx-component-banner-shade: rgb(0 0 0 / 0.2);
+      --astryx-component-banner-shade-far: rgb(0 0 0 / 0.3);
+    }
+    [data-slot="astryx-component-banner"][data-status="error"]:where(.dark, .dark *) {
+      --astryx-component-banner-ink: var(--destructive);
+    }
+
+    /* The tint lies over the card colour, so a banner floating over the
+       page does not let it show through. */
+    [data-slot="astryx-component-banner-header"] {
+      background-image: linear-gradient(var(--astryx-component-banner-fill), var(--astryx-component-banner-fill));
+    }
+
+    /* A card's corners: the header's all round, or its top two while the
+       content shows under it, which takes the bottom two. */
+    [data-slot="astryx-component-banner"][data-container="card"] > [data-slot="astryx-component-banner-header"] {
+      border-radius: var(--radius-xl);
+    }
+    [data-slot="astryx-component-banner"][data-container="card"][data-open] > [data-slot="astryx-component-banner-header"] {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    [data-slot="astryx-component-banner"][data-container="card"] > [data-slot="astryx-component-banner-content"] {
+      border-end-start-radius: var(--radius-xl);
+      border-end-end-radius: var(--radius-xl);
+    }
+
+    /* The resting shadows, on the whole banner; a raised card rounds its
+       frame so the shadow follows its corners. A host's shadow class wins. */
+    [data-slot="astryx-component-banner"][data-elevation="low"] {
+      box-shadow: 0 1px 1px var(--astryx-component-banner-shade), 0 2px 8px var(--astryx-component-banner-shade);
+    }
+    [data-slot="astryx-component-banner"][data-elevation="med"] {
+      box-shadow: 0 1px 2px var(--astryx-component-banner-shade), 0 2px 12px var(--astryx-component-banner-shade);
+    }
+    [data-slot="astryx-component-banner"][data-elevation="high"] {
+      box-shadow: 0 2px 2px var(--astryx-component-banner-shade), 0 8px 24px var(--astryx-component-banner-shade-far);
+    }
+    [data-slot="astryx-component-banner"][data-container="card"]:not([data-elevation="none"]) {
+      border-radius: var(--radius-xl);
+    }
+  }
+
+  /* Forced colours paint the fill as the canvas: a line keeps its shape. */
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-banner-header"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
+  /* Outside the layers, over the end area's own margin classes: a ghost
+     button at its start or end edge reaches 8px into the padding, as the
+     original's edge rule has it. */
+  [data-slot="astryx-component-banner-end"]:has(> [data-variant="ghost"]:first-child, > :first-child > [data-slot="tooltip-trigger"][data-variant="ghost"]) {
+    margin-inline-start: calc(var(--spacing) * -2);
+  }
+  [data-slot="astryx-component-banner-end"]:has(> [data-variant="ghost"]:last-child) {
+    margin-inline-end: calc(var(--spacing) * -2);
+  }
+
+  /* The chevron and the dismiss: the original's ghost small icon-only
+     button, 28px square, in the status words' colour, with the hover and
+     press tint, the press scale and the focus outline set 3px off. They
+     are outside the layers to answer the button's own utilities and
+     theme rules (transition-all, outline-none, a theme's expanded fill or
+     pressed nudge or uppercase). */
+  [data-slot="astryx-component-banner-end"] .astryx-component-banner-control {
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--astryx-component-banner-ink);
+    text-transform: none;
+    cursor: pointer;
+    transition-property: background-color, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    [data-slot="astryx-component-banner-end"] .astryx-component-banner-control:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--astryx-component-banner-ink);
+    }
+  }
+  [data-slot="astryx-component-banner-end"] .astryx-component-banner-control:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    translate: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="astryx-component-banner-end"] .astryx-component-banner-control:active {
+      transform: scale(0.98);
+    }
+  }
+  [data-slot="astryx-component-banner-end"] .astryx-component-banner-control:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  [data-slot="astryx-component-banner-end"] .astryx-component-banner-control svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* The chevron turns a half turn while the content is open. */
+  [data-slot="astryx-component-banner-end"] .astryx-component-banner-control[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-banner-end"] .astryx-component-banner-control,
+    [data-slot="astryx-component-banner-end"] .astryx-component-banner-control svg {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-banner
+  url: https://astryx.atmeta.com/shadcn/component-banner.json
+  sha256: 7a5daac7c6d685168617260d1c07273c09b5a5fd8b7b5c81aff39a6175cb34ba
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
