@@ -1,0 +1,126 @@
+name: astryx-component-collapsible
+type: registry:style
+title: Collapsible
+description: A restyle of Poetry's collapsible after Astryx's Collapsible, a flat full-width row with a semibold label, a chevron that turns when the panel opens, a pressed overlay and no hover fill.
+traits:
+restyles: collapsible
+docs: >-
+  A restyle of poetry_collapsible, applied inside any element carrying the
+  astryx-component-collapsible class. Give the trigger variant: :ghost and put
+  the label in a span with a poetry_icon after it: chevron-down at the end
+  turns a half turn while the panel is open; chevron-right before the label
+  turns a quarter turn, the original's chevronPosition start. The original
+  opens by default, so pass open: true where its defaultIsOpen was left alone.
+  The label is the original's large type, 17/24 semibold; for its body
+  semibold row type (14/20), as in a card of several rows, give the label span
+  the text-sm class. disabled: true dims the row to half opacity. The panel
+  shows and hides at once, without the original's opt-in height animation.
+  Markup, slots and options stay Poetry's. The original is
+  packages/core/src/Collapsible/Collapsible.tsx in meta/astryx at v0.7.22,
+  which the registry item re-exports.
+css: |
+  /* Adapted from Astryx's Collapsible (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx, packages/core/src/Collapsible at v0.7.22.
+     A restyle of poetry_collapsible through its data-slot seam, scoped to
+     .astryx-component-collapsible. The trigger keeps none of its composed
+     Button's fill, border, shadow, radius, height or padding: it is a flat
+     row with the label at the start and the chevron at the end. */
+  .astryx-component-collapsible [data-slot="collapsible"] {
+    width: 100%;
+  }
+  .astryx-component-collapsible [data-slot="collapsible-header"] {
+    margin: 0;
+  }
+  .astryx-component-collapsible [data-slot="collapsible-trigger"] {
+    display: flex;
+    width: 100%;
+    height: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+    transition: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* No hover surface: a press paints the foreground at 10% over the row. */
+  .astryx-component-collapsible [data-slot="collapsible-trigger"]:active:not(:disabled) {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    translate: 0 0;
+  }
+  .astryx-component-collapsible [data-slot="collapsible-trigger"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  .astryx-component-collapsible [data-slot="collapsible-trigger"]:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  /* The label fills the row, its leading trimmed to the cap height and the
+     baseline, so the row is as tall as the chevron. */
+  .astryx-component-collapsible [data-slot="collapsible-trigger"] > [data-slot="label"] > :not(svg) {
+    flex-grow: 1;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+  .astryx-component-collapsible [data-slot="collapsible-trigger"] > [data-slot="label"] > svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    stroke-width: 1.5px;
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* A chevron after the label turns a half turn while open. */
+  .astryx-component-collapsible [data-slot="collapsible-trigger"][aria-expanded="true"] > [data-slot="label"] > svg:last-child {
+    transform: rotate(180deg);
+  }
+  /* A chevron before the label points into the row and turns a quarter
+     turn while open, mirrored right to left. */
+  .astryx-component-collapsible [data-slot="collapsible-trigger"] > [data-slot="label"] > svg:first-child:not(:last-child) {
+    margin-inline-end: calc(var(--spacing) * 2);
+  }
+  .astryx-component-collapsible [data-slot="collapsible-trigger"][aria-expanded="true"] > [data-slot="label"] > svg:first-child:not(:last-child) {
+    transform: rotate(90deg);
+  }
+  .astryx-component-collapsible [dir="rtl"] [data-slot="collapsible-trigger"] > [data-slot="label"] > svg:first-child:not(:last-child),
+  [dir="rtl"] .astryx-component-collapsible [data-slot="collapsible-trigger"] > [data-slot="label"] > svg:first-child:not(:last-child) {
+    transform: scaleX(-1);
+  }
+  .astryx-component-collapsible [dir="rtl"] [data-slot="collapsible-trigger"][aria-expanded="true"] > [data-slot="label"] > svg:first-child:not(:last-child),
+  [dir="rtl"] .astryx-component-collapsible [data-slot="collapsible-trigger"][aria-expanded="true"] > [data-slot="label"] > svg:first-child:not(:last-child) {
+    transform: scaleX(-1) rotate(90deg);
+  }
+  .astryx-component-collapsible [data-slot="collapsible-content"] {
+    padding-top: calc(var(--spacing) * 1);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-collapsible [data-slot="collapsible-trigger"] > [data-slot="label"] > svg {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-collapsible
+  url: https://astryx.atmeta.com/shadcn/component-collapsible.json
+  sha256: 5093d6a501903016b04eb7c3b44b3ab91ad6eb666275d704d270189b3d10a743
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

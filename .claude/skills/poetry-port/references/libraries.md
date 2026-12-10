@@ -198,3 +198,57 @@ docs pages default to dark under a sticky header).
     view page has 16 px.
 - **Copy:** a block with a form: `creative-tim-contact-sections-01`. A
   card example: `creative-tim-card-ecommerce`.
+
+## A design system ported from its package (@astryx)
+
+- **The original is the package, not the registry item.** Each registry item re-exports one line. Read the code in `meta/astryx` at v0.7.22: `packages/core/src/<Component>/` and the item's `package_source`. Shared state styles are in `utils/interactionOverlay.stylex.ts` and `utils/focusOutline.stylex.ts`; tokens are in `theme/tokens.stylex.ts`. Styles are StyleX beside the markup. Name the package path at v0.7.22 in the item's docs or its CSS comment, and list the files read in the notes.
+- **Shapes:**
+  - Where Poetry ships the component, the item is a restyle: `type: registry:style`, no `files/`, `restyles: <component>`, its `css` scoped to `.astryx-<item>`.
+  - Where Poetry has none, the item is a component.
+  - `astryx-component-theme` is the one wrapper: an example or template that wraps `<Theme theme={...}>` composes `astryx_component_theme(tokens: {...})`.
+  - `example-*` and `showcase-*` items are demo material, never ports.
+  - `template-*` items become blocks over the landed ports.
+  - A hook is carried inside the port that needs it.
+- **Token map.** It lives in code as `TOKEN_MAP` in astryx-component-theme.
+
+  | In the original | In the port |
+  |---|---|
+  | `--color-accent` | `--primary` (fills) and `--ring` (focus ring); `--color-on-accent` is `--primary-foreground` |
+  | `--color-neutral` (secondary fill) | `--secondary`; its text is `--secondary-foreground` |
+  | `--color-text-primary`, `-icon-primary` | `--foreground` (and `--card-`, `--popover-`, `--secondary-foreground` in a theme) |
+  | `--color-text-secondary`, `-icon-secondary` | `--muted-foreground` |
+  | `--color-background-body` and `-surface`; `-card`; `-popover`; `-muted` | `--background`; `--card`; `--popover`; `--muted` |
+  | `--color-border`; `--color-border-control` | `--border`; `--input` |
+  | `--color-error` with `--color-on-error` | `--destructive` with `var(--background)` on it: white in light, near-black on the light red in dark (6.8:1), as the original's pair |
+  | `--color-success`, `-warning`, `-info` | `--success`, `--warning`, `--info` (a theme also writes their `-strong` text companions) |
+  | `--color-overlay-hover`, `-pressed` | A `background-image` gradient layer of `color-mix(in oklab, var(--foreground) 5%/10%, transparent)` over the fill |
+  | `--radius-element`, `-container`, `-inner` (8, 12, 4 px) | `var(--radius-md)`, `var(--radius-xl)`, `var(--radius-sm)`; `--radius-full` stays 9999px |
+  | `--spacing-N`; `--size-element-sm/md/lg` | `calc(var(--spacing) * N)`; `calc(var(--spacing) * 7/8/9)` |
+  | label 14/20 medium; body 14/20; large 17/24 semibold; supporting 12/20 | `text-sm font-medium`; `text-sm`; `1.0625rem/1.5rem` 600 (kept, Poetry has no step); `text-xs/5` |
+  | focus ring 2px accent at 3px | `outline: 2px solid var(--ring); outline-offset: 3px` on `:focus-visible`, replacing Poetry's ring shadow; a destructive control's ring is `var(--destructive)` |
+
+  The font is the host's.
+- **The cascade.** Put a restyle's look in `@layer base`, as `astryx-component-button` does. It beats Poetry's `cn-*` theme rules on specificity, and a host's utilities on the element (`w-full`, `shadow-md` for the original's elevation, a height) still win.
+  - Rules that must beat the composed component's own utility classes (`transition-all`, `outline-none`, `disabled:opacity-50`) go outside the layer.
+  - A composed Button used as another component's trigger is reset wholesale outside the layer, naming every property it replaces (`astryx-component-collapsible`). That list includes three themes' traps: eight themes paint `aria-expanded:bg-muted` on a ghost button and nudge a pressed one `translate-y-px`, and sera uppercases buttons.
+- **Motion.** CSS transitions only: `--duration-fast` 175ms on `cubic-bezier(0.24, 1, 0.4, 1)`, and 0s under reduced motion.
+  - A press is `:active` with the 10% overlay, and a `scale(0.98)` on buttons (none under reduced motion).
+  - Hover paints only under `(hover: hover)` and never on a disabled control. A disclosure row has no hover, only the press.
+  - The original's touch-press controller (`data-astryx-press`, a release fade) and its opt-in `animatedLayout` are left out and said in the notes.
+- **States and icons.**
+  - Disabled is `opacity: 0.5` with the default cursor. Loading hides the label (`color: transparent`, so the width holds) and centres the spinner in the variant's text colour, undimmed.
+  - Icons are `poetry_icon` (Lucide) in the content. The original's glyphs share Lucide's paths but draw at stroke 1.5, so set `stroke-width: 1.5px` where the glyph shows at size.
+  - A chevron box pinned to the large type is 17px. Where the chevron sits picks its turn: last turns 180deg, first turns 90deg and is mirrored right to left.
+  - A trigger label takes `text-box-trim: trim-both; text-box-edge: cap alphabetic`, the original's Capsize trim. Firefox lacks it and shows taller rows.
+- **Defaults that differ.** Where the original's default differs from Poetry's option default, the docs tell the host what to pass. Collapsible opens by default, so pass `open: true`.
+- **Traps met:**
+  - The docs site wears its own monochrome theme and defaults to dark in a headless browser. Shoot the original with the light scheme emulated (`scratch/port-batch/next10/bin/shoot-scheme.rb URL OUT.png WIDTH light`, from a checkout's bundle) and compare geometry, states and which token does each job, not the palette.
+  - Poetry's `loading:` sets native `disabled`, so a busy button leaves the tab order. Gap.
+  - `with_trailing` is `aria-hidden`, so a count or badge that names the button goes in the content block.
+  - Poetry's radius is one knob, so a theme's container radius moves control corners. Gap.
+  - Poetry's tokens have only a `.dark` scope. Gap.
+  - Runtime token values go in a `<style>` block with the page's CSP nonce, never a `style` attribute. Values are allowlisted: no `;`, braces, quotes, angle brackets or `url(`.
+- **Copy:**
+  - A restyle of a control: `astryx-component-button`.
+  - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.
+  - A component with no Poetry equivalent: `astryx-component-theme` for options and safety. Its `<template>` refusal fixture is for the theme alone.

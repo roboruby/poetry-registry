@@ -158,6 +158,11 @@ probe find them.
   pseudo-class (`[data-disabled]`): read which element carries it.
 - A disabled look keys on the component's own disabled flag, not on any
   disabled child (a number field at its maximum has a disabled stepper).
+- A restyle of an element a host dresses with utilities (a button's
+  `w-full`, a shadow) puts its look in `@layer base`: there it beats
+  Poetry's `cn-*` theme rules on specificity and loses to the host's
+  utilities. Only what must beat the composed component's own utility
+  classes (`transition-all`, `outline-none`) stays outside the layer.
 
 ## Motion read from the original
 

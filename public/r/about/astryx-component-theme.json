@@ -1,0 +1,76 @@
+{
+  "name": "astryx-component-theme",
+  "type": "registry:component",
+  "title": "Theme",
+  "description": "A wrapper that applies a theme to the subtree inside it, so the Poetry components there take its colors and radius.",
+  "registryDependencies": [
+    "button",
+    "card"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "43d3586529bc",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-theme",
+      "url": "https://astryx.atmeta.com/shadcn/component-theme.json",
+      "sha256": "7f8d86f7995d456bdc8e2d31037647117b0546dc17d268be3f318e2efb632483",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-theme.webp",
+      "width": 1344,
+      "height": 848
+    },
+    "demo": "<%# Two cards, each in its own theme, then one theme nested in another: the original's Warm and Forest examples, their colours passed in. %>\n<% warm = {\n     \"--color-accent\" => [ \"#D97706\", \"#FBBF24\" ],\n     \"--color-background-surface\" => [ \"#FFF7ED\", \"#1F1300\" ],\n     \"--color-background-card\" => [ \"#FFFBEB\", \"#2A1A05\" ],\n     \"--color-text-primary\" => [ \"#3B2F15\", \"#FEF3C7\" ],\n     \"--color-text-secondary\" => [ \"#92400E\", \"#FCD34D\" ],\n     \"--color-border\" => [ \"#FED7AA\", \"#92400E66\" ],\n     \"--radius-container\" => \"20px\"\n   }.freeze %>\n<% forest = {\n     \"--color-accent\" => [ \"#15803D\", \"#86EFAC\" ],\n     \"--color-background-surface\" => [ \"#F0FDF4\", \"#052E16\" ],\n     \"--color-background-card\" => [ \"#FFFFFF\", \"#0F3D24\" ],\n     \"--color-text-primary\" => [ \"#052E16\", \"#DCFCE7\" ],\n     \"--color-text-secondary\" => [ \"#166534\", \"#BBF7D0\" ],\n     \"--color-border\" => [ \"#BBF7D0\", \"#15803D66\" ],\n     \"--radius-container\" => \"8px\"\n   }.freeze %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-[640px] flex-col gap-3 rounded-xl bg-muted p-4\">\n  <div class=\"grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-3\">\n    <% { \"Warm\" => warm, \"Forest\" => forest }.each do |label, theme| %>\n      <%= astryx_component_theme(tokens: theme) do %>\n        <%= poetry_card(class: \"gap-0 py-4\", content_class: \"flex flex-col gap-3 px-4\") do %>\n          <div class=\"flex items-center gap-2\">\n            <h3 class=\"font-semibold leading-none\"><%= label %></h3>\n            <%= poetry_badge(variant: :success) { \"Active\" } %>\n          </div>\n          <p class=\"text-sm text-muted-foreground\">The same content takes this theme's colors and radius.</p>\n          <div class=\"flex flex-wrap gap-2\">\n            <%= poetry_button(size: :sm) { \"Primary\" } %>\n            <%= poetry_button(size: :sm, variant: :secondary) { \"Secondary\" } %>\n            <%= poetry_button(size: :sm, variant: :ghost) { \"Ghost\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <%= astryx_component_theme(tokens: warm) do %>\n    <%= poetry_card(class: \"gap-0 py-4\", content_class: \"flex flex-col gap-4 px-4\") do %>\n      <div class=\"flex flex-col gap-2\">\n        <h3 class=\"font-semibold leading-none\">Outer Warm theme</h3>\n        <p class=\"text-sm text-muted-foreground\">The parent section uses Warm.</p>\n      </div>\n      <%= astryx_component_theme(tokens: forest) do %>\n        <%= poetry_card(class: \"gap-0 py-3\", content_class: \"flex flex-col items-start gap-2 px-3\") do %>\n          <p class=\"text-sm font-bold\">Nested Forest section</p>\n          <%= poetry_button(size: :sm, variant: :secondary) { \"Nested action\" } %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>\n<%# Never shown, read by the probe: a value that carries a semicolon is refused, and mode: :dark makes the subtree dark. %>\n<template id=\"astryx-component-theme-refused\">\n  <%= astryx_component_theme(mode: :dark, tokens: { \"--color-accent\" => \"#0F766E\", \"--color-border\" => \"#E5E7EB; background-image: url(/refused.png)\" }) do %>\n    <p>Refused</p>\n  <% end %>\n</template>",
+    "component": {
+      "helper": "astryx_component_theme",
+      "options": [
+        {
+          "name": "tokens",
+          "type": null,
+          "default": {},
+          "description": "The theme: the original's token names to a value or a [light, dark] pair."
+        }
+      ],
+      "styles": [
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "system",
+            "light",
+            "dark"
+          ],
+          "default": "system",
+          "description": "system follows the page; dark makes the subtree dark; light gives it a light color-scheme."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "tokens: is keyed by the original's token names (\"--color-accent\"); a value is one CSS value or a [light, dark] pair of colours.",
+        "Compose Poetry's components inside: they read the theme's tokens. Keep a theme as a frozen hash constant and pass it wherever it applies.",
+        "mode: :dark makes the subtree dark whatever the page is; :system (the default) follows the page."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_theme/component.rb",
+      "target": "app/components/community/astryx_component_theme/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_theme/preview.rb",
+      "target": "app/components/community/astryx_component_theme/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_theme/style.rb",
+      "target": "app/components/community/astryx_component_theme/style.rb"
+    }
+  ],
+  "docs": "Wrap a subtree: astryx_component_theme(tokens: { \"--color-accent\" => [\"#0077B6\", \"#48CAE4\"], \"--radius-container\" => \"16px\" }) do ... end, and the Poetry components inside take the theme. tokens: is keyed by the original's names; a value is one CSS value or a [light, dark] pair of colors, written as light-dark() so it follows the page's light and dark. --color-accent writes --primary and --ring, --color-on-accent --primary-foreground, --color-neutral --secondary, --color-text-primary (or -icon-primary) --foreground, --card-foreground, --popover-foreground and --secondary-foreground, --color-text-secondary (or -icon-secondary) --muted-foreground, --color-background-body and -surface --background (the surface wins), -card --card, -popover --popover, -muted --muted, --color-border --border, --color-border-control --input, --color-error --destructive, and --color-success, -warning and -info their Poetry namesakes with their text companions. Poetry's radius is one scale: --radius-container (or -element, -inner) sets --radius so rounded-xl (or -md, -sm) equals it, and the other steps move with it. Any other custom property name is written as given, so a theme can set --chart-1 or the app's own token. A value holding anything but a color, a length or a function of them (a semicolon, a brace, an angle bracket, a quote, a backslash, url()) is refused and logged. mode: :dark gives the subtree Poetry's dark tokens on any page; :light gives it a light color-scheme, but on a dark page Poetry's own tokens there stay dark. The wrapper has display: contents and paints its text in the theme's foreground; the font stays the app's. The theme is a <style> block scoped to the wrapper with the page's Content Security Policy nonce, which a policy with a nonce in style-src allows. From the original's packages/core/src/theme/Theme.tsx at v0.7.22."
+}
