@@ -1,0 +1,102 @@
+/* astryx-component-chat-message - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatMessage (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatMessage.tsx
+   and chatMessage.vars.stylex.ts at v0.7.22. The article publishes the
+   sender's alignment, the density's gaps and the avatar's offset as
+   custom properties, so a message nested in another reads its own. Poetry's
+   message row inside it takes the original's layout: the avatar at the
+   top, the column aligned to the sender's side, the name in 12/20
+   semibold, the metadata line as given. Colours are Poetry tokens:
+   text-secondary -> muted-foreground. */
+@layer base {
+  .astryx-component-chat-message {
+    --astryx-component-chat-message-align: flex-start;
+    --astryx-component-chat-message-gap: calc(var(--spacing) * 2);
+    --astryx-component-chat-message-body-gap: calc(var(--spacing) * 1);
+    --astryx-component-chat-message-avatar-offset: 0px;
+    max-width: 100%;
+  }
+  .astryx-component-chat-message[data-sender="user"] { --astryx-component-chat-message-align: flex-end; }
+  .astryx-component-chat-message[data-sender="system"] { --astryx-component-chat-message-align: center; }
+  .astryx-component-chat-message[data-density="compact"] {
+    --astryx-component-chat-message-gap: calc(var(--spacing) * 1.5);
+    --astryx-component-chat-message-body-gap: calc(var(--spacing) * 0.5);
+  }
+  .astryx-component-chat-message[data-density="spacious"] {
+    --astryx-component-chat-message-gap: calc(var(--spacing) * 3);
+    --astryx-component-chat-message-body-gap: calc(var(--spacing) * 1.5);
+  }
+  /* A bubble's name row in the body: the avatar lines up with it. */
+  .astryx-component-chat-message:has([data-chat-name]) {
+    --astryx-component-chat-message-avatar-offset: calc(var(--spacing) * 5);
+  }
+
+  /* Poetry's message row: the avatar and the column at the top, centred
+     for a system message. */
+  .astryx-component-chat-message > .astryx-component-chat-message-row {
+    align-items: flex-start;
+    gap: var(--astryx-component-chat-message-gap);
+  }
+  .astryx-component-chat-message[data-sender="system"] > .astryx-component-chat-message-row {
+    justify-content: center;
+  }
+  .astryx-component-chat-message-row > [data-slot="message-content"] {
+    gap: 0px;
+    align-items: var(--astryx-component-chat-message-align);
+  }
+  .astryx-component-chat-message[data-sender="system"] > .astryx-component-chat-message-row > [data-slot="message-content"] {
+    max-width: 90%;
+  }
+
+  /* The name, 4px above the body. */
+  .astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-header"] {
+    padding-inline: 0px;
+  }
+  .astryx-component-chat-message-name {
+    margin-block-end: calc(var(--spacing) * 1);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: 600;
+    color: var(--muted-foreground);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  /* The metadata line shows what it is given. */
+  .astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-footer"] {
+    padding-inline: 0px;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* The body: a column on the sender's side. */
+  .astryx-component-chat-message-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    align-items: var(--astryx-component-chat-message-align);
+    gap: var(--astryx-component-chat-message-body-gap);
+  }
+}
+
+/* Outside the layer, over Poetry's message utilities: the avatar sits at
+   the top as it is, never lifted by the footer or clipped to a circle,
+   and the metadata line keeps its own flow. */
+.astryx-component-chat-message-row > [data-slot="message-avatar"] {
+  --tw-translate-y: 0px;
+  align-self: flex-start;
+  min-width: 0px;
+  margin-block-start: var(--astryx-component-chat-message-avatar-offset);
+  overflow: visible;
+  border-radius: 0px;
+  background-color: transparent;
+}
+.astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-footer"] {
+  display: block;
+}
+

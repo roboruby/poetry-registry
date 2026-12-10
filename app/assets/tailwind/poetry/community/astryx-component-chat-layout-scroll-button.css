@@ -1,0 +1,89 @@
+/* astryx-component-chat-layout-scroll-button - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatLayoutScrollButton (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/Chat/ChatLayoutScrollButton.tsx at v0.7.22, its
+   fill, shadow, sizes and timing from theme/tokens.stylex.ts. Colours are
+   Poetry tokens: background-popover -> popover. The state is on the
+   root: data-active shows the pill, data-expanded its label. */
+@layer base {
+  [data-slot="astryx-component-chat-layout-scroll-button"] {
+    --astryx-component-chat-layout-scroll-button-shade: rgb(0 0 0 / 0.1);
+    display: flex;
+    justify-content: center;
+    padding-block-end: calc(var(--spacing) * 3);
+  }
+  /* The dark scheme deepens the shadow, as the original's does. */
+  [data-slot="astryx-component-chat-layout-scroll-button"]:where(.dark, .dark *) {
+    --astryx-component-chat-layout-scroll-button-shade: rgb(0 0 0 / 0.2);
+  }
+
+  /* The pill clips the button it holds and is the md element's height.
+     Collapsed it is that wide, a circle; with its label up to 200px.
+     Visibility rides the transition, so the fade still plays on the way
+     out. */
+  [data-slot="astryx-component-chat-layout-scroll-button-pill"] {
+    pointer-events: auto;
+    contain: layout style;
+    overflow: hidden;
+    height: calc(var(--spacing) * 8);
+    max-width: calc(var(--spacing) * 8);
+    border-radius: 9999px;
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 1px 2px var(--astryx-component-chat-layout-scroll-button-shade), 0 2px 12px var(--astryx-component-chat-layout-scroll-button-shade);
+    opacity: 1;
+    visibility: visible;
+    transition-property: opacity, transform, max-width, visibility;
+    transition-duration: 230ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  [data-slot="astryx-component-chat-layout-scroll-button"][data-expanded="true"] > [data-slot="astryx-component-chat-layout-scroll-button-pill"] {
+    max-width: 200px;
+  }
+  /* Hidden: transparent, collapsed, no pointer (the root is inert too). */
+  [data-slot="astryx-component-chat-layout-scroll-button"][data-active="false"] > [data-slot="astryx-component-chat-layout-scroll-button-pill"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    max-width: calc(var(--spacing) * 8);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-chat-layout-scroll-button-pill"] {
+      transition-duration: 0s;
+    }
+  }
+}
+
+/* Outside the layer, over the button's own utilities and the button
+   restyle: the button is round, does not wrap and keeps 8px each side
+   of the md button's 16px icon box, which the 20px chevron overflows
+   from its middle; so collapsed it is the 32px circle, and with its
+   label it keeps 12px after the words. */
+[data-slot="astryx-component-chat-layout-scroll-button-pill"] > [data-slot="button"] {
+  border-radius: 9999px;
+  white-space: nowrap;
+  padding-inline: calc(var(--spacing) * 2);
+}
+[data-slot="astryx-component-chat-layout-scroll-button-pill"] > [data-slot="button"] > [data-slot="icon"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+[data-slot="astryx-component-chat-layout-scroll-button"][data-expanded="true"] > [data-slot="astryx-component-chat-layout-scroll-button-pill"] > [data-slot="button"] {
+  padding-inline-end: calc(var(--spacing) * 3);
+}
+/* The pill clips the button's own focus ring, so keyboard focus rings
+   the pill instead, with the same 2px ring set 3px off. */
+[data-slot="astryx-component-chat-layout-scroll-button-pill"]:has(> [data-slot="button"]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+/* One of the two names shows: the label while expanded, Scroll to
+   bottom (to assistive tech only) while collapsed. */
+[data-slot="astryx-component-chat-layout-scroll-button"][data-expanded="false"] [data-slot="astryx-component-chat-layout-scroll-button-label"],
+[data-slot="astryx-component-chat-layout-scroll-button"][data-expanded="true"] [data-slot="astryx-component-chat-layout-scroll-button-name"] {
+  display: none;
+}
+

@@ -1,0 +1,103 @@
+{
+  "name": "astryx-component-chat-message",
+  "type": "registry:component",
+  "title": "Chat Message",
+  "description": "Sender context wrapper: handles avatar, name, metadata, and alignment based on sender role.",
+  "registryDependencies": [
+    "avatar",
+    "bubble",
+    "message"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1231bac63319",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-message",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-message.json",
+      "sha256": "711eba9b5d458c0a4eb4c55203290018954004b290939f54e30ae898f53f3740",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-avatar",
+      "astryx-component-text"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-message.webp",
+      "width": 1344,
+      "height": 3019
+    },
+    "demo": "<%# The original's ChatMessage examples at v0.7.22 (its showcase, avatar and name, several bubbles, unbubbled content, a system line and the three densities). The bodies are Poetry's bubble, the names and metadata the message's own name: and metadata slot; the third message's name row stands in for a bubble's (data-chat-name), which moves the avatar down to the bubble. %>\n<% time = ->(text) { astryx_component_text(type: :supporting) { text } } %>\n<div class=\"w-full max-w-xl min-w-0 flex flex-col gap-10\">\n  <section id=\"astryx-component-chat-message-showcase\" class=\"flex flex-col gap-4\">\n    <%= astryx_component_chat_message(sender: :user) do |message| %>\n      <% message.with_metadata { time.(\"Read · 2:30 PM\") } %>\n      <%= poetry_bubble(variant: :secondary) { \"I just pushed the refactored auth module.\" } %>\n      <%= poetry_bubble(variant: :secondary) { \"Can you review the token validation changes?\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :assistant) do |message| %>\n      <% message.with_metadata { time.(\"2:31 PM · Claude Opus 4.6\") } %>\n      <%= poetry_bubble(variant: :ghost) { \"Looks good, the refresh token rotation is solid and the error handling covers all the edge cases. Ship it.\" } %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-avatar-name\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Avatar and name</h3>\n    <%= astryx_component_chat_message(sender: :assistant, name: \"Agent\", id: \"astryx-component-chat-message-agent\") do |message| %>\n      <% message.with_avatar { astryx_component_avatar(name: \"Agent\", size: :md) } %>\n      <% message.with_metadata { time.(\"10:15 AM\") } %>\n      <%= poetry_bubble(variant: :secondary) { \"I reviewed the pull request. The changes look solid, clean code and good test coverage.\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :user, id: \"astryx-component-chat-message-reply\") do |message| %>\n      <% message.with_metadata { time.(\"Read · 10:16 AM\") } %>\n      <%= poetry_bubble(variant: :secondary) { \"Thanks! Merging it now.\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :assistant, id: \"astryx-component-chat-message-bubble-name\") do |message| %>\n      <% message.with_avatar { astryx_component_avatar(name: \"Agent\", size: :md) } %>\n      <div data-chat-name class=\"px-3 text-xs/5 font-semibold text-muted-foreground\">Agent</div>\n      <%= poetry_bubble(variant: :secondary) { \"Great questions! For pagination, use cursor-based with a limit parameter.\" } %>\n      <%= poetry_bubble(variant: :secondary) { \"Rate limit is 100 requests per minute per API key.\" } %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-unbubbled\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Unbubbled content and a system line</h3>\n    <%= astryx_component_chat_message(sender: :assistant, name: \"Astra\") do |message| %>\n      <% message.with_avatar { astryx_component_avatar(name: \"Astra\", size: :md) } %>\n      <% message.with_metadata { time.(\"Updated just now\") } %>\n      <%= astryx_component_text { \"Here is the summary you asked for, with the sender identity and message metadata attached to the message wrapper.\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :system, id: \"astryx-component-chat-message-system\") do %>\n      <%= astryx_component_text(type: :supporting) { \"Conversation archived\" } %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-density\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Density</h3>\n    <% { compact: :sm, balanced: :md, spacious: :md }.each do |density, size| %>\n      <div class=\"flex flex-col gap-2\">\n        <%= time.(density.to_s.capitalize) %>\n        <%= astryx_component_chat_message(sender: :user, density:) do %>\n          <%= poetry_bubble(variant: :secondary) { \"How does density work?\" } %>\n        <% end %>\n        <%= astryx_component_chat_message(sender: :assistant, density:, id: \"astryx-component-chat-message-#{density}\") do |message| %>\n          <% message.with_avatar { astryx_component_avatar(name: \"Agent\", size:) } %>\n          <%= poetry_bubble(variant: :secondary) { \"Density sets the gap beside the avatar and between the bubbles.\" } %>\n          <%= poetry_bubble(variant: :secondary) { \"Bubble padding comes with the bubble.\" } %>\n        <% end %>\n      </div>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_message",
+      "options": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The sender's name above the body, which labels the message. Not shown for a system message."
+        }
+      ],
+      "styles": [
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "The avatar's gap (6, 8 or 12px, with an avatar) and the gap between the body's children (2, 4 or 6px)."
+        },
+        {
+          "name": "sender",
+          "type": "symbol",
+          "variants": [
+            "assistant",
+            "user",
+            "system"
+          ],
+          "required": true,
+          "description": "Who sent it: assistant (start side), user (end side) or system (centred, no avatar, name or metadata)."
+        }
+      ],
+      "slots": [
+        {
+          "name": "avatar",
+          "many": false,
+          "description": "The sender's avatar beside the column, at the top of the row. Not shown for a system message."
+        },
+        {
+          "name": "metadata",
+          "many": false,
+          "description": "Below the body: a time, a status or the model that answered. Not shown for a system message."
+        }
+      ],
+      "agent_rules": [
+        "sender: is required: :assistant sits at the start, :user at the end, :system centred with no avatar, name or metadata.",
+        "The block is the body: bubbles, tool calls, images or text. Raw content sits flush with the column's edge.",
+        "name: labels the message for assistive tech; without one it is \"Message from <sender>\".",
+        "with_avatar takes the sender's avatar; with_metadata takes the time or status line, shown as given."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_message/component.rb",
+      "target": "app/components/community/astryx_component_chat_message/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message/preview.rb",
+      "target": "app/components/community/astryx_component_chat_message/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message/style.rb",
+      "target": "app/components/community/astryx_component_chat_message/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_message(sender: :assistant, name: \"Astra\") { |message| ... } renders one message of a chat as an <article> holding Poetry's message row; the block is the body (poetry_bubble, tool calls, images, any content) in a column on the sender's side, and raw content sits flush with that column's edge. sender: is required: :assistant sits at the start, :user at the end with its avatar on the end side, and :system is centred at 90% of the width with no avatar, name or metadata. message.with_avatar { astryx_component_avatar(name: \"Astra\", size: :md) } puts the avatar beside the column at the top of the row; message.with_metadata { ... } adds a line below the body (a time, a status, the model), shown as given, so pass astryx_component_text(type: :supporting) for the original's small grey line. name: shows the sender's name above the body in 12px semibold muted type and names the article through aria-labelledby; without a name the article's name is \"Message from assistant\" (translate community.astryx_component_chat_message.message_from). An empty avatar or metadata slot and a blank name render nothing. density: :compact, :balanced (the default) or :spacious sets the gap beside the avatar (6, 8 or 12px) and between the body's children (2, 4 or 6px); where the original inherits a message list's density, pass it to each message. Anything in the body that carries data-chat-name (a bubble's name row) moves the avatar 20px down to line up with it. The root publishes data-sender and data-density, and the custom properties --astryx-component-chat-message-align, -gap, -body-gap and -avatar-offset, for the bubble, metadata and list items to read. From the original's packages/core/src/Chat/ChatMessage.tsx, ChatContext.tsx and chatMessage.vars.stylex.ts at v0.7.22."
+}

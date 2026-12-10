@@ -1,0 +1,63 @@
+<%# The original's ChatMessage examples at v0.7.22 (its showcase, avatar and name, several bubbles, unbubbled content, a system line and the three densities). The bodies are Poetry's bubble, the names and metadata the message's own name: and metadata slot; the third message's name row stands in for a bubble's (data-chat-name), which moves the avatar down to the bubble. %>
+<% time = ->(text) { astryx_component_text(type: :supporting) { text } } %>
+<div class="w-full max-w-xl min-w-0 flex flex-col gap-10">
+  <section id="astryx-component-chat-message-showcase" class="flex flex-col gap-4">
+    <%= astryx_component_chat_message(sender: :user) do |message| %>
+      <% message.with_metadata { time.("Read · 2:30 PM") } %>
+      <%= poetry_bubble(variant: :secondary) { "I just pushed the refactored auth module." } %>
+      <%= poetry_bubble(variant: :secondary) { "Can you review the token validation changes?" } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :assistant) do |message| %>
+      <% message.with_metadata { time.("2:31 PM · Claude Opus 4.6") } %>
+      <%= poetry_bubble(variant: :ghost) { "Looks good, the refresh token rotation is solid and the error handling covers all the edge cases. Ship it." } %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-avatar-name" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Avatar and name</h3>
+    <%= astryx_component_chat_message(sender: :assistant, name: "Agent", id: "astryx-component-chat-message-agent") do |message| %>
+      <% message.with_avatar { astryx_component_avatar(name: "Agent", size: :md) } %>
+      <% message.with_metadata { time.("10:15 AM") } %>
+      <%= poetry_bubble(variant: :secondary) { "I reviewed the pull request. The changes look solid, clean code and good test coverage." } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :user, id: "astryx-component-chat-message-reply") do |message| %>
+      <% message.with_metadata { time.("Read · 10:16 AM") } %>
+      <%= poetry_bubble(variant: :secondary) { "Thanks! Merging it now." } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-bubble-name") do |message| %>
+      <% message.with_avatar { astryx_component_avatar(name: "Agent", size: :md) } %>
+      <div data-chat-name class="px-3 text-xs/5 font-semibold text-muted-foreground">Agent</div>
+      <%= poetry_bubble(variant: :secondary) { "Great questions! For pagination, use cursor-based with a limit parameter." } %>
+      <%= poetry_bubble(variant: :secondary) { "Rate limit is 100 requests per minute per API key." } %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-unbubbled" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Unbubbled content and a system line</h3>
+    <%= astryx_component_chat_message(sender: :assistant, name: "Astra") do |message| %>
+      <% message.with_avatar { astryx_component_avatar(name: "Astra", size: :md) } %>
+      <% message.with_metadata { time.("Updated just now") } %>
+      <%= astryx_component_text { "Here is the summary you asked for, with the sender identity and message metadata attached to the message wrapper." } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :system, id: "astryx-component-chat-message-system") do %>
+      <%= astryx_component_text(type: :supporting) { "Conversation archived" } %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-density" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Density</h3>
+    <% { compact: :sm, balanced: :md, spacious: :md }.each do |density, size| %>
+      <div class="flex flex-col gap-2">
+        <%= time.(density.to_s.capitalize) %>
+        <%= astryx_component_chat_message(sender: :user, density:) do %>
+          <%= poetry_bubble(variant: :secondary) { "How does density work?" } %>
+        <% end %>
+        <%= astryx_component_chat_message(sender: :assistant, density:, id: "astryx-component-chat-message-#{density}") do |message| %>
+          <% message.with_avatar { astryx_component_avatar(name: "Agent", size:) } %>
+          <%= poetry_bubble(variant: :secondary) { "Density sets the gap beside the avatar and between the bubbles." } %>
+          <%= poetry_bubble(variant: :secondary) { "Bubble padding comes with the bubble." } %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,199 @@
+/* astryx-component-chat-dictation-button - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatDictationButton (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatDictationButton.tsx
+   at v0.7.22, with useChatDictation.ts and useSpeechRecognition.ts; its
+   ghost button from Button/Button.tsx, the hover and press from
+   utils/interactionOverlay.stylex.ts, the ring from
+   utils/focusOutline.stylex.ts and the colours from theme/tokens.stylex.ts.
+   A restyle of poetry_composer's microphone (dictation: true) through its
+   data-slot="composer-dictate", scoped to
+   .astryx-component-chat-dictation-button. Colours are Poetry tokens:
+   accent -> primary (the bars) and ring, text-primary -> foreground; the
+   hover and press overlays are the foreground at 5% and 10%. */
+
+/* Each bar's height as a share of the tallest. At rest they are the
+   original's listening example (bands 0.08 to 0.01, boosted); the loop
+   carries them to its speaking example (bands 0.15 to 0.02). */
+@property --astryx-component-chat-dictation-button-level-1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.662;
+}
+@property --astryx-component-chat-dictation-button-level-2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.584;
+}
+@property --astryx-component-chat-dictation-button-level-3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.491;
+}
+@property --astryx-component-chat-dictation-button-level-4 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.371;
+}
+@property --astryx-component-chat-dictation-button-level-5 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.286;
+}
+
+@layer base {
+  /* The ghost button at md: 32px square, the 8px corner, no fill, the
+     primary text colour; its glyph 20px. Bars 2.5px wide, 2px apart, 18px
+     at the tallest. */
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"] {
+    --astryx-component-chat-dictation-button-box: calc(var(--spacing) * 8);
+    --astryx-component-chat-dictation-button-glyph: calc(var(--spacing) * 5);
+    --astryx-component-chat-dictation-button-bar: 2.5px;
+    --astryx-component-chat-dictation-button-gap: 2px;
+    --astryx-component-chat-dictation-button-tallest: 18px;
+    --astryx-component-chat-dictation-button-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --astryx-component-chat-dictation-button-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
+    position: relative;
+    flex-shrink: 0;
+    width: var(--astryx-component-chat-dictation-button-box);
+    height: var(--astryx-component-chat-dictation-button-box);
+    padding: 0;
+    border-width: 0;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    background-color: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  /* sm: 28px square, a 16px glyph; bars 2px wide, 1.5px apart, 14px. */
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"]:is(.astryx-component-chat-dictation-button-sm *) {
+    --astryx-component-chat-dictation-button-box: calc(var(--spacing) * 7);
+    --astryx-component-chat-dictation-button-glyph: calc(var(--spacing) * 4);
+    --astryx-component-chat-dictation-button-bar: 2px;
+    --astryx-component-chat-dictation-button-gap: 1.5px;
+    --astryx-component-chat-dictation-button-tallest: 14px;
+  }
+
+  /* Hover paints the 5% tint over the clear fill where the pointer can
+     hover; the press paints 10% and scales the button unless motion is
+     reduced. A disabled microphone takes neither. */
+  @media (hover: hover) {
+    .astryx-component-chat-dictation-button [data-slot="composer-dictate"]:hover:not(:disabled) {
+      background-image: linear-gradient(var(--astryx-component-chat-dictation-button-hover), var(--astryx-component-chat-dictation-button-hover));
+    }
+  }
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"]:active:not(:disabled) {
+    background-image: linear-gradient(var(--astryx-component-chat-dictation-button-pressed), var(--astryx-component-chat-dictation-button-pressed));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-component-chat-dictation-button [data-slot="composer-dictate"]:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  }
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"]:disabled {
+    cursor: default;
+  }
+}
+
+/* Outside the layers: what Poetry's button and the composer set on the
+   microphone with their own utility classes (the red listening tint,
+   transition-all, the focus ring's shadow), and the theme's 16px glyph,
+   are answered here, where they are outranked. */
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"] svg[data-slot="icon"] {
+  width: var(--astryx-component-chat-dictation-button-glyph);
+  height: var(--astryx-component-chat-dictation-button-glyph);
+  stroke-width: 1.5px;
+}
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"][aria-pressed="true"] {
+  background-color: transparent;
+  color: var(--foreground);
+}
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"] {
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Listening: the glyph gives way to five bars centred over the button,
+   each the tallest height scaled down to its level, as the original
+   draws them, in the accent colour. Each bar is a layer as wide as the
+   button, painted only in its own column, so the columns fall exactly
+   where the original's do. The original's rounded ends, squeezed by its
+   scale, stand under a pixel at these levels, so the bars end square. */
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"][aria-pressed="true"] svg[data-slot="icon"] {
+  visibility: hidden;
+}
+.astryx-component-chat-dictation-button [data-slot="composer-dictate"][aria-pressed="true"]::before {
+  --astryx-component-chat-dictation-button-step: calc(var(--astryx-component-chat-dictation-button-bar) + var(--astryx-component-chat-dictation-button-gap));
+  --astryx-component-chat-dictation-button-start: calc(50% - (5 * var(--astryx-component-chat-dictation-button-bar) + 4 * var(--astryx-component-chat-dictation-button-gap)) / 2);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image:
+    linear-gradient(to right, transparent var(--astryx-component-chat-dictation-button-start), var(--primary) 0 calc(var(--astryx-component-chat-dictation-button-start) + var(--astryx-component-chat-dictation-button-bar)), transparent 0),
+    linear-gradient(to right, transparent calc(var(--astryx-component-chat-dictation-button-start) + var(--astryx-component-chat-dictation-button-step)), var(--primary) 0 calc(var(--astryx-component-chat-dictation-button-start) + var(--astryx-component-chat-dictation-button-step) + var(--astryx-component-chat-dictation-button-bar)), transparent 0),
+    linear-gradient(to right, transparent calc(var(--astryx-component-chat-dictation-button-start) + 2 * var(--astryx-component-chat-dictation-button-step)), var(--primary) 0 calc(var(--astryx-component-chat-dictation-button-start) + 2 * var(--astryx-component-chat-dictation-button-step) + var(--astryx-component-chat-dictation-button-bar)), transparent 0),
+    linear-gradient(to right, transparent calc(var(--astryx-component-chat-dictation-button-start) + 3 * var(--astryx-component-chat-dictation-button-step)), var(--primary) 0 calc(var(--astryx-component-chat-dictation-button-start) + 3 * var(--astryx-component-chat-dictation-button-step) + var(--astryx-component-chat-dictation-button-bar)), transparent 0),
+    linear-gradient(to right, transparent calc(var(--astryx-component-chat-dictation-button-start) + 4 * var(--astryx-component-chat-dictation-button-step)), var(--primary) 0 calc(var(--astryx-component-chat-dictation-button-start) + 4 * var(--astryx-component-chat-dictation-button-step) + var(--astryx-component-chat-dictation-button-bar)), transparent 0);
+  background-size:
+    100% calc(var(--astryx-component-chat-dictation-button-tallest) * var(--astryx-component-chat-dictation-button-level-1, 0.662)),
+    100% calc(var(--astryx-component-chat-dictation-button-tallest) * var(--astryx-component-chat-dictation-button-level-2, 0.584)),
+    100% calc(var(--astryx-component-chat-dictation-button-tallest) * var(--astryx-component-chat-dictation-button-level-3, 0.491)),
+    100% calc(var(--astryx-component-chat-dictation-button-tallest) * var(--astryx-component-chat-dictation-button-level-4, 0.371)),
+    100% calc(var(--astryx-component-chat-dictation-button-tallest) * var(--astryx-component-chat-dictation-button-level-5, 0.286));
+}
+
+/* A stylesheet cannot hear the microphone, so the bars rise and fall on a
+   loop between the quiet and the speaking levels, each at its own pace;
+   with motion reduced they hold still at the quiet ones. */
+@media (prefers-reduced-motion: no-preference) {
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"][aria-pressed="true"]::before {
+    animation:
+      community-astryx-component-chat-dictation-button-level-1 520ms ease-in-out infinite alternate,
+      community-astryx-component-chat-dictation-button-level-2 430ms ease-in-out 120ms infinite alternate,
+      community-astryx-component-chat-dictation-button-level-3 610ms ease-in-out 60ms infinite alternate,
+      community-astryx-component-chat-dictation-button-level-4 470ms ease-in-out 200ms infinite alternate,
+      community-astryx-component-chat-dictation-button-level-5 560ms ease-in-out 90ms infinite alternate;
+  }
+}
+@keyframes community-astryx-component-chat-dictation-button-level-1 {
+  to { --astryx-component-chat-dictation-button-level-1: 0.877; }
+}
+@keyframes community-astryx-component-chat-dictation-button-level-2 {
+  to { --astryx-component-chat-dictation-button-level-2: 0.793; }
+}
+@keyframes community-astryx-component-chat-dictation-button-level-3 {
+  to { --astryx-component-chat-dictation-button-level-3: 0.662; }
+}
+@keyframes community-astryx-component-chat-dictation-button-level-4 {
+  to { --astryx-component-chat-dictation-button-level-4: 0.54; }
+}
+@keyframes community-astryx-component-chat-dictation-button-level-5 {
+  to { --astryx-component-chat-dictation-button-level-5: 0.371; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-chat-dictation-button [data-slot="composer-dictate"] {
+    transition-duration: 0s;
+  }
+}
+
+/* In a footer where nothing sits between the microphone and Send, the
+   microphone is pushed to the end beside Send, where the original's
+   sendActions slot puts it, and Send gives up its own push while the
+   microphone shows. With tools between them the microphone stays where
+   the composer renders it, so the order it is drawn in is the order Tab
+   reaches it. */
+.astryx-component-chat-dictation-button [data-slot="composer"] [data-slot="composer-dictate"]:has(+ [data-slot="composer-action"]) {
+  margin-inline-start: auto;
+}
+.astryx-component-chat-dictation-button [data-slot="composer"] [data-slot="composer-dictate"]:not([hidden]) + [data-slot="composer-action"] {
+  margin-inline-start: 0;
+}
+

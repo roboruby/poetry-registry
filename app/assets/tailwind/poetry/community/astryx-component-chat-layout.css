@@ -1,0 +1,79 @@
+/* astryx-component-chat-layout - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatLayout and ChatMessageList (MIT, Copyright
+   (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/Chat/ChatLayout.tsx and ChatMessageList.tsx at
+   v0.7.22. The sizes that follow density: the rows' gap and padding
+   (the list's), the dock's padding, the frosted layer's height and fade,
+   and spacious's 800px column. */
+@layer base {
+  [data-slot="astryx-component-chat-layout"] {
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-inline: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 3);
+    --astryx-component-chat-layout-dock-end: calc(var(--spacing) * 3);
+    --astryx-component-chat-layout-blur-height: 100px;
+    --astryx-component-chat-layout-blur-fade: 36px;
+    --astryx-component-chat-layout-column: 100%;
+  }
+  [data-slot="astryx-component-chat-layout"][data-density="compact"] {
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 2);
+    --astryx-component-chat-layout-inline: calc(var(--spacing) * 3);
+    --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 2);
+    --astryx-component-chat-layout-dock-end: calc(var(--spacing) * 2);
+    --astryx-component-chat-layout-blur-height: 80px;
+    --astryx-component-chat-layout-blur-fade: 24px;
+  }
+  /* Spacious: the message area's 16px inline padding and the list's 24px. */
+  [data-slot="astryx-component-chat-layout"][data-density="spacious"] {
+    --astryx-component-chat-layout-gap: calc(var(--spacing) * 6);
+    --astryx-component-chat-layout-inline: calc(var(--spacing) * 10);
+    --astryx-component-chat-layout-dock-inline: calc(var(--spacing) * 4);
+    --astryx-component-chat-layout-blur-height: 120px;
+    --astryx-component-chat-layout-blur-fade: 48px;
+    --astryx-component-chat-layout-column: 800px;
+  }
+  /* The dock stops short of the transcript's scrollbar; the empty state
+     fills what the dock leaves. Before the controller measures the dock,
+     144px stands for it. */
+  [data-slot="astryx-component-chat-layout-dock"] {
+    inset-inline-end: var(--astryx-component-chat-layout-gutter, 0px);
+  }
+  [data-slot="astryx-component-chat-layout-empty"] {
+    bottom: var(--astryx-component-chat-layout-dock, calc(var(--spacing) * 36));
+  }
+  [data-slot="astryx-component-chat-layout-blur"] {
+    height: var(--astryx-component-chat-layout-blur-height);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--astryx-component-chat-layout-blur-fade));
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--astryx-component-chat-layout-blur-fade));
+  }
+  [data-slot="astryx-component-chat-layout-composer"] {
+    padding-inline: var(--astryx-component-chat-layout-dock-inline);
+    padding-block-end: var(--astryx-component-chat-layout-dock-end);
+  }
+  [data-slot="astryx-component-chat-layout-composer-inner"] {
+    max-width: var(--astryx-component-chat-layout-column);
+  }
+}
+/* Outside the layer, over the message scroller's own utilities and its
+   theme's gap. Its rows are the list: spaced by density, padded, resting
+   at the bottom when short, and ending 24px above the dock. The frosted
+   dock is the transcript's lower edge, so its fade is off. */
+[data-slot="astryx-component-chat-layout"] > [data-slot="message-scroller"] > [data-slot="message-scroller-viewport"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+[data-slot="astryx-component-chat-layout"] > [data-slot="message-scroller"] > [data-slot="message-scroller-viewport"] > [data-slot="message-scroller-content"] {
+  justify-content: flex-end;
+  gap: var(--astryx-component-chat-layout-gap);
+  width: 100%;
+  max-width: var(--astryx-component-chat-layout-column);
+  margin-inline: auto;
+  padding-block-start: var(--astryx-component-chat-layout-gap);
+  padding-inline: var(--astryx-component-chat-layout-inline);
+  padding-block-end: calc(var(--astryx-component-chat-layout-gap) + var(--spacing) * 6 + var(--astryx-component-chat-layout-dock, calc(var(--spacing) * 36)));
+}
+/* The empty state gives way once the transcript has a row. */
+[data-slot="astryx-component-chat-layout"]:has(> [data-slot="message-scroller"] [data-slot="message-scroller-content"] > :not([data-slot="message-scroller-spacer"])) > [data-slot="astryx-component-chat-layout-empty"] {
+  display: none;
+}
+

@@ -1,0 +1,173 @@
+/* astryx-component-popover - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Popover (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Popover/Popover.tsx and
+   usePopover.tsx at v0.7.22, the entrance from Layer/layerAnimations.stylex.ts
+   and the tokens from theme/tokens.stylex.ts. A restyle of poetry_popover
+   through its data-slot seam, scoped to .astryx-component-popover.
+   Colours are Poetry tokens: background-popover -> popover, text-primary ->
+   popover-foreground. The shadow is the original's own, deeper in the dark
+   scheme. */
+
+/* The panel's own utilities (its width, padding, border and shadow come
+   from Poetry's theme and its w-72) are answered outside the layer. */
+.astryx-component-popover[data-slot="popover-content"] {
+  --astryx-component-popover-step: calc(var(--spacing) * 3);
+  --astryx-component-popover-ink: rgb(0 0 0 / 0.1);
+  --tw-ring-shadow: 0 0 #0000;
+  box-sizing: border-box;
+  width: var(--astryx-component-popover-width, max-content);
+  min-width: var(--anchor-width, 0px);
+  max-width: calc(100dvw - calc(var(--spacing) * 4));
+  display: block;
+  padding: var(--astryx-component-popover-step);
+  border-width: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 1px 1px var(--astryx-component-popover-ink), 0 2px 8px var(--astryx-component-popover-ink);
+  font-size: var(--text-sm);
+  line-height: 1.4286;
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  animation: none;
+}
+.astryx-component-popover[data-slot="popover-content"]:where(.dark *) {
+  --astryx-component-popover-ink: rgb(0 0 0 / 0.2);
+}
+.astryx-component-popover[data-slot="popover-content"][hidden] {
+  display: none;
+}
+/* The surface takes the ring when it holds focus from the keyboard. */
+.astryx-component-popover[data-slot="popover-content"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* The entrance: from 8px toward the trigger and 95% size, faded out, to
+   rest, over 175ms on the standard ease, scaling about the trigger's
+   edge. Closing is immediate. */
+.astryx-component-popover[data-slot="popover-content"][data-open] {
+  --astryx-component-popover-from: 0 -8px;
+  animation: community-astryx-component-popover-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+  transform-origin: 50% 0;
+}
+.astryx-component-popover[data-slot="popover-content"][data-open][data-side="top"] {
+  --astryx-component-popover-from: 0 8px;
+  transform-origin: 50% 100%;
+}
+.astryx-component-popover[data-slot="popover-content"][data-open][data-side="left"] {
+  --astryx-component-popover-from: 8px 0;
+  transform-origin: 100% 50%;
+}
+.astryx-component-popover[data-slot="popover-content"][data-open][data-side="right"] {
+  --astryx-component-popover-from: -8px 0;
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-popover[data-slot="popover-content"][data-open] {
+    animation: none;
+  }
+}
+
+/* The title and description Poetry's popover can carry. */
+.astryx-component-popover[data-slot="popover-content"] > [data-slot="popover-header"] {
+  gap: 0;
+  margin-block-end: var(--astryx-component-popover-step);
+}
+.astryx-component-popover [data-slot="popover-title"] {
+  color: var(--popover-foreground);
+  font-size: var(--text-sm);
+  line-height: 1.4286;
+  font-weight: var(--font-weight-semibold);
+}
+.astryx-component-popover [data-slot="popover-description"] {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: 1.4286;
+}
+
+/* Padding steps and widths, as classes on the panel. */
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-0 { --astryx-component-popover-step: calc(var(--spacing) * 0); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-1 { --astryx-component-popover-step: calc(var(--spacing) * 1); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-2 { --astryx-component-popover-step: calc(var(--spacing) * 2); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-3 { --astryx-component-popover-step: calc(var(--spacing) * 3); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-4 { --astryx-component-popover-step: calc(var(--spacing) * 4); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-5 { --astryx-component-popover-step: calc(var(--spacing) * 5); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-padding-6 { --astryx-component-popover-step: calc(var(--spacing) * 6); }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-width-60 { --astryx-component-popover-width: 15rem; }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-width-70 { --astryx-component-popover-width: 17.5rem; }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-width-75 { --astryx-component-popover-width: 18.75rem; }
+.astryx-component-popover[data-slot="popover-content"].astryx-component-popover-width-80 { --astryx-component-popover-width: 20rem; }
+
+/* The trigger is a composed Button whose slot is popover-trigger, so the
+   button restyle does not reach it: it takes the same four variants here. */
+.astryx-component-popover [data-slot="popover-trigger"][data-variant] {
+  --astryx-component-popover-fill: var(--secondary);
+  --astryx-component-popover-ink-text: var(--secondary-foreground);
+  --astryx-component-popover-ring: var(--ring);
+  --tw-ring-shadow: 0 0 #0000;
+  position: relative;
+  height: max(calc(var(--spacing) * 8), 1lh);
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-width: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background-color: var(--astryx-component-popover-fill);
+  color: var(--astryx-component-popover-ink-text);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-medium);
+  text-transform: none;
+  cursor: pointer;
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-popover [data-slot="popover-trigger"][data-variant="default"] {
+  --astryx-component-popover-fill: var(--primary);
+  --astryx-component-popover-ink-text: var(--primary-foreground);
+}
+.astryx-component-popover [data-slot="popover-trigger"][data-variant="ghost"] {
+  --astryx-component-popover-fill: transparent;
+  --astryx-component-popover-ink-text: var(--foreground);
+}
+.astryx-component-popover [data-slot="popover-trigger"][data-variant="destructive"] {
+  --astryx-component-popover-fill: var(--destructive);
+  --astryx-component-popover-ink-text: var(--background);
+  --astryx-component-popover-ring: var(--destructive);
+}
+@media (hover: hover) {
+  .astryx-component-popover [data-slot="popover-trigger"][data-variant]:hover:not(:disabled) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+  }
+}
+.astryx-component-popover [data-slot="popover-trigger"][data-variant]:active:not(:disabled) {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .astryx-component-popover [data-slot="popover-trigger"][data-variant]:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+.astryx-component-popover [data-slot="popover-trigger"][data-variant]:focus-visible {
+  outline: 2px solid var(--astryx-component-popover-ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-popover [data-slot="popover-trigger"][data-variant] {
+    transition-duration: 0s;
+  }
+}
+
+@keyframes community-astryx-component-popover-enter {
+  from {
+    opacity: 0;
+    translate: var(--astryx-component-popover-from);
+    scale: 0.95;
+  }
+}
+

@@ -1,0 +1,82 @@
+{
+  "name": "astryx-component-chat-layout-scroll-button",
+  "type": "registry:component",
+  "title": "Chat Layout Scroll Button",
+  "description": "Floating scroll-to-bottom button that appears when the user scrolls away from the latest messages. It fades in as a compact icon button and expands to show a label when new messages arrive.",
+  "registryDependencies": [
+    "astryx-component-button",
+    "astryx-component-icon",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "572bc3077e6e",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-layout-scroll-button",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-layout-scroll-button.json",
+      "sha256": "eafd0ab0854213b7bb8355036b7bbcd876c73900bf9dd6206ec042da31be367a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-layout-scroll-button.webp",
+      "width": 1344,
+      "height": 832
+    },
+    "demo": "<%# The original's States and Labels examples at v0.7.22, on a muted panel standing for the transcript the pill floats over. Hidden, the pill keeps its row and shows nothing. %>\n<div class=\"flex w-full min-w-0 max-w-md flex-col gap-4 rounded-xl bg-muted p-6\">\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-xs/5 text-muted-foreground\">Hidden (the reader is at the newest message)</p>\n    <%= astryx_component_chat_layout_scroll_button(id: \"astryx-component-chat-layout-scroll-button-hidden\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-xs/5 text-muted-foreground\">Visible (the reader scrolled up)</p>\n    <%= astryx_component_chat_layout_scroll_button(visible: true, id: \"astryx-component-chat-layout-scroll-button-visible\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-xs/5 text-muted-foreground\">Expanded with a label (new messages arrived)</p>\n    <%= astryx_component_chat_layout_scroll_button(visible: true, label: \"New messages\", id: \"astryx-component-chat-layout-scroll-button-expanded\") %>\n  </div>\n  <div class=\"flex flex-col gap-1\">\n    <p class=\"text-xs/5 text-muted-foreground\">A longer label</p>\n    <%= astryx_component_chat_layout_scroll_button(visible: true, label: \"3 unread replies\", id: \"astryx-component-chat-layout-scroll-button-replies\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_layout_scroll_button",
+      "options": [
+        {
+          "name": "button_attributes",
+          "type": null,
+          "description": "HTML attributes for the button itself, such as its Stimulus action, merged under its own."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": "dynamic",
+          "description": "Whether the label shows; true when a label is given. Render false to expand it later by flipping data-expanded."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Words beside the chevron that expand the pill (\"New messages\"); also its name."
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the pill. Hidden, it is transparent, inert and collapsed."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "visible: shows the pill; hidden it is transparent and inert. A controller flips data-active (\"true\"/\"false\") and inert on the root.",
+        "label: expands the pill to show the words (\"New messages\"); without it the name is \"Scroll to bottom\". expanded: false renders the label hidden, for a controller to show later through data-expanded.",
+        "The click is the button's: pass its wiring in button_attributes: (data: { action: ... })."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_layout_scroll_button/component.rb",
+      "target": "app/components/community/astryx_component_chat_layout_scroll_button/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_layout_scroll_button/preview.rb",
+      "target": "app/components/community/astryx_component_chat_layout_scroll_button/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_layout_scroll_button/style.rb",
+      "target": "app/components/community/astryx_component_chat_layout_scroll_button/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_layout_scroll_button(visible: true) renders the floating scroll-to-bottom button of a chat: a round 32px pill on the popover fill with the medium shadow, holding a ghost button with a chevron, centred in a row that keeps 12px below it. visible: false (the default) fades it out, collapses it and makes it inert, so it takes no click and no Tab stop. label: \"New messages\" expands the pill to show the words beside the chevron, up to 200px wide, and names the button; without a label it is named Scroll to bottom (translate community.astryx_component_chat_layout_scroll_button.scroll_to_bottom). The click is the button's own: pass its wiring in button_attributes: (button_attributes: { data: { action: \"chat#scrollToEnd\" } }). The state lives on the root for a controller to flip: data-active \"true\" or \"false\" with inert while hidden (the vocabulary Poetry's message scroller writes on its jump button), and data-expanded \"true\" or \"false\"; render label: with expanded: false to hold the label back until a controller expands it. Opacity, visibility and the width move at 230ms on the original's ease, at once with motion reduced. astryx_component_chat_layout renders it in its dock and drives it. From the original's packages/core/src/Chat/ChatLayoutScrollButton.tsx at v0.7.22."
+}

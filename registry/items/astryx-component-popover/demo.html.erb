@@ -1,0 +1,63 @@
+<%# The original's showcase (a Settings trigger over a heading, a rule and a line of text), its settings panel (three switches, open as the page arrives), its filter panel (checkboxes with Apply and Reset) and its delete confirmation. The triggers are the original's secondary buttons; Apply is primary. %>
+<div class="astryx-component-popover astryx-component-button flex min-h-100 w-full min-w-0 flex-col items-start gap-6 p-4">
+  <div class="flex flex-wrap items-start gap-3">
+    <%= poetry_popover(align: :start, label: "Settings", content_class: "astryx-component-popover astryx-component-button astryx-component-popover-width-70") do |popover| %>
+      <% popover.with_trigger(variant: :secondary) { "Settings" } %>
+      <div class="flex flex-col gap-3">
+        <h4 class="text-sm font-semibold" tabindex="0">Settings</h4>
+        <%= poetry_separator %>
+        <p>Notifications, dark mode, and sound preferences.</p>
+      </div>
+    <% end %>
+
+    <%= poetry_popover(align: :start, label: "Filter", content_class: "astryx-component-popover astryx-component-button astryx-component-popover-width-60") do |popover| %>
+      <% popover.with_trigger(variant: :secondary) { "Filter" } %>
+      <div class="flex flex-col gap-3">
+        <h4 class="text-sm font-semibold">Filter by status</h4>
+        <%= poetry_separator %>
+        <% [ [ "active", "Active", true ], [ "archived", "Archived", false ], [ "drafts", "Drafts", true ], [ "shared", "Shared with me", false ] ].each do |key, text, on| %>
+          <label class="flex items-center gap-2">
+            <%= poetry_checkbox(name: "filter_#{key}", checked: on, label: text) %>
+            <span><%= text %></span>
+          </label>
+        <% end %>
+        <%= poetry_separator %>
+        <div class="flex justify-end gap-2">
+          <%= poetry_button(variant: :default) { "Apply" } %>
+          <%= poetry_button(variant: :ghost) { "Reset" } %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= poetry_popover(align: :start, label: "Confirm deletion", content_class: "astryx-component-popover astryx-component-button astryx-component-popover-width-75") do |popover| %>
+      <% popover.with_trigger(variant: :destructive) { "Delete project" } %>
+      <div class="flex flex-col gap-3">
+        <h4 class="text-sm font-semibold">Delete project?</h4>
+        <p>This will permanently delete the project and all its data. This action cannot be undone.</p>
+        <div class="flex justify-end gap-2">
+          <%= poetry_button(variant: :destructive) { "Delete" } %>
+          <%= poetry_button(variant: :ghost) { "Cancel" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex w-full flex-col gap-6">
+    <%= poetry_popover(open: true, align: :start, label: "Settings panel", content_class: "astryx-component-popover astryx-component-button astryx-component-popover-width-70") do |popover| %>
+      <% popover.with_trigger(variant: :secondary) { "Preferences" } %>
+      <div class="flex flex-col gap-3">
+        <h4 class="text-sm font-semibold">Settings</h4>
+        <%= poetry_separator %>
+        <% [ [ "notifications", "Notifications", "Receive push notifications", true ], [ "dark_mode", "Dark mode", "Use dark color theme", false ], [ "sounds", "Sounds", "Play sounds for actions", true ] ].each do |key, text, hint, on| %>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 flex-col">
+              <span class="text-sm"><%= text %></span>
+              <span class="text-xs/5 text-muted-foreground"><%= hint %></span>
+            </div>
+            <%= poetry_switch(name: key, checked: on, label: text) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

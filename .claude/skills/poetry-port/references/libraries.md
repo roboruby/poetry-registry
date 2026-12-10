@@ -369,6 +369,29 @@ docs pages default to dark under a sticky header).
   - `astryx_component_item` puts start, label, description and end on Poetry's item media, title, description and actions parts. The marker borrows the header part.
   - It publishes `--astryx-item-label-color`, `--astryx-item-description-color` and `--astryx-item-inset-inline` for the list ports.
   - A link row's anchor covers the label and description column only, as the original's does; `button:` covers the whole row.
+- **Twins of this batch.** `component-list-item` re-exports the List module: skip it as a twin of `astryx-component-list`, whose rows are `list.item(...)` over the item port.
+- **Probes poll.**
+  - `script/probe`'s `expect` runs its block once. A state that arrives after a delay (a tooltip, a scroll, a pill) is polled with a deadline: copy `soon` from `astryx-component-list`'s probe.
+  - A state that must not happen keeps a short fixed hold (`stays` in the same file), since polling for "shut" proves nothing.
+- **Popover.**
+  - Poetry moves the open panel to the end of body, so the panel takes `content_class: "astryx-component-popover astryx-component-button"`.
+  - A `poetry--core--popover#close` action on a control inside the panel never binds, so a demo puts none there.
+  - Pass `align: :start` for the original's placement.
+  - The trigger carries `data-slot="popover-trigger"`, which the button restyle does not match yet. The popover restyle draws the trigger's four variants itself.
+- **Chat message.**
+  - `astryx_component_chat_message(sender:, name:, density:)` has avatar and metadata slots.
+  - It is an `<article>` round Poetry's message, named by its sender, with `data-sender` and `data-density` for the bubble, metadata and message-list ports.
+  - A visible name moves the avatar down to the bubble through `[data-chat-name]`.
+- **Chat layout.**
+  - `astryx_component_chat_layout` composes Poetry's message scroller with `jump_button: false`. It lays the dock (pill, frosted layer, composer) over the scroller's bottom.
+  - Its controller measures the dock and the scrollbar into CSS variables, reads the distance for the 100px threshold, and calls the scroller's `scrollToEnd`.
+  - The pill is `astryx_component_chat_layout_scroll_button(visible:, label:, expanded:, button_attributes:)`. Its state is `data-active`, `data-expanded` and `inert` on the root, flipped by a controller with no new markup.
+- **List.**
+  - `astryx_component_list(density:, dividers:, edge:, header:, list_style:, start:)` with `list.item(task:, ...)` and `with_heading`.
+  - Rows are the item port as `<li>`, with the marker in the item's marker part. A port that lists rows composes it.
+- **Dictation.**
+  - Poetry's composer has `dictation: true`, `dictation_lang:` and `dictate_label:`. `astryx-component-chat-dictation-button` restyles its microphone (`composer-dictate`), with the ghost look written in, because the button restyle does not match that slot.
+  - Poetry renders the microphone before the host's footer content. Push it beside Send only when it sits right before Send (`:has(+ [data-slot="composer-action"])`). Never use `order`, which splits drawn order from Tab order.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

@@ -1,0 +1,124 @@
+{
+  "name": "astryx-component-list",
+  "type": "registry:component",
+  "title": "List",
+  "description": "A vertical list of item rows in a native ul or ol, with three densities, dividers, a header that names it, bullet, number, letter and roman markers with a start number, task checkboxes, and four edges against the container around it.",
+  "registryDependencies": [
+    "astryx-component-item",
+    "astryx-component-checkbox-input",
+    "badge",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "33ef65f266c5",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-list.json",
+      "sha256": "a23c662927cf6493a8afd7c1e1acb1dc7af572e26180f8a045e214fe350c3c20",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-avatar"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-list.webp",
+      "width": 1344,
+      "height": 3394
+    },
+    "demo": "<%# The original's List and ListItem examples at v0.7.22: its showcase, the settings rows under a header (button rows with an icon and a badge), the team (avatars), the inbox (compact, selected and disabled rows), the message list, then the markers (bullets, numbered steps, a count from 4 in letters, roman numerals, tasks) and the four edges inside cards. Badges wear astryx-component-badge, icons astryx-component-icon and cards astryx-component-card. %>\n<div class=\"astryx-component-badge astryx-component-icon astryx-component-card w-full max-w-4xl min-w-0 grid gap-x-10 gap-y-8 sm:grid-cols-2 items-start\">\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Basic\" } %>\n    <%= astryx_component_list(aria: { label: \"Account\" }, id: \"astryx-component-list-basic\") do |list| %>\n      <%= list.item(label: \"Notifications\", description: \"Manage your alerts\") %>\n      <%= list.item(label: \"Privacy\", description: \"Control your data\") %>\n      <%= list.item(label: \"Security\", description: \"Password and 2FA\") %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Header and dividers\" } %>\n    <%= astryx_component_list(header: \"Settings\", dividers: true, id: \"astryx-component-list-settings\") do |list| %>\n      <%= list.item(label: \"Notifications\", description: \"Push, email, and SMS alerts\", button: { data: { setting: \"notifications\" } },\n                    id: \"astryx-component-list-notifications\") do |item| %>\n        <% item.with_start_content { poetry_icon(name: :info, class: \"astryx-component-icon-md\") } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-blue\") { tag.span(\"3 new\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= list.item(label: \"Privacy\", description: \"Manage data sharing preferences\", button: { data: { setting: \"privacy\" } }) do |item| %>\n        <% item.with_start_content { poetry_icon(name: :\"eye-off\", class: \"astryx-component-icon-md\") } %>\n      <% end %>\n      <%= list.item(label: \"Appearance\", description: \"Theme, font size, and display\", button: { data: { setting: \"appearance\" } }) do |item| %>\n        <% item.with_start_content { poetry_icon(name: :wrench, class: \"astryx-component-icon-md\") } %>\n      <% end %>\n      <%= list.item(label: \"Billing\", description: \"Plans and payment methods\", button: { data: { setting: \"billing\" } }) do |item| %>\n        <% item.with_start_content { poetry_icon(name: :copy, class: \"astryx-component-icon-md\") } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-purple\") { tag.span(\"Pro\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Start content\" } %>\n    <%= astryx_component_list(header: \"Team\", dividers: true) do |list| %>\n      <%= list.item(label: \"Ada Lovelace\", description: \"Design systems engineer\", button: true) do |item| %>\n        <% item.with_start_content { astryx_component_avatar(name: \"Ada Lovelace\", size: :sm) } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-purple\") { tag.span(\"Owner\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= list.item(label: \"Grace Hopper\", description: \"Platform infrastructure\", button: true) do |item| %>\n        <% item.with_start_content { astryx_component_avatar(name: \"Grace Hopper\", size: :sm) } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-blue\") { tag.span(\"On call\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= list.item(label: \"Invite teammate\", description: \"Send an invitation to collaborate\", button: true) do |item| %>\n        <% item.with_start_content { poetry_icon(name: :info, class: \"astryx-component-icon-sm astryx-component-icon-secondary\") } %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Compact, selected and disabled\" } %>\n    <%= astryx_component_list(header: \"Inbox\", density: :compact, dividers: true, id: \"astryx-component-list-inbox\") do |list| %>\n      <%= list.item(label: \"Launch checklist\", description: \"3 tasks still need an owner\", selected: true, button: true,\n                    id: \"astryx-component-list-selected\") do |item| %>\n        <% item.with_start_content { poetry_icon(name: :check, class: \"astryx-component-icon-sm astryx-component-icon-success\") } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-blue\") { tag.span(\"3\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= list.item(label: \"Security review\", description: \"Waiting on approval\", button: true) do |item| %>\n        <% item.with_start_content { poetry_icon(name: :\"triangle-alert\", class: \"astryx-component-icon-sm astryx-component-icon-warning\") } %>\n        <% item.with_end_content { astryx_component_text(color: :secondary) { \"Yesterday\" } } %>\n      <% end %>\n      <%= list.item(label: \"Old incident report\", description: \"Archived and read-only\", disabled: true, button: { data: { setting: \"archived\" } },\n                    id: \"astryx-component-list-disabled\") do |item| %>\n        <% item.with_start_content { poetry_icon(name: :copy, class: \"astryx-component-icon-sm astryx-component-icon-secondary\") } %>\n        <% item.with_end_content { astryx_component_text(color: :secondary) { \"Apr 12\" } } %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Message list\" } %>\n    <%= astryx_component_list(dividers: true, aria: { label: \"Messages\" }) do |list| %>\n      <%= list.item(label: \"Alex Johnson\", description: \"Hey, are we still on for lunch tomorrow?\", button: true) do |item| %>\n        <% item.with_start_content { astryx_component_avatar(name: \"Alex Johnson\", size: 40) } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary) { tag.span(\"2\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= list.item(label: \"Sam Rivera\", description: \"I pushed the latest changes to the repo\", button: true) do |item| %>\n        <% item.with_start_content { astryx_component_avatar(name: \"Sam Rivera\", size: 40) } %>\n      <% end %>\n      <%= list.item(label: \"Jordan Lee\", description: \"Can you review the design spec when you get a chance?\", button: true) do |item| %>\n        <% item.with_start_content { astryx_component_avatar(name: \"Jordan Lee\", size: 40) } %>\n        <% item.with_end_content { poetry_badge(variant: :secondary) { tag.span(\"5\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Bullets and steps\" } %>\n    <%= astryx_component_list(list_style: :disc, aria: { label: \"Features\" }, id: \"astryx-component-list-disc\") do |list| %>\n      <%= list.item(label: \"Accessible by default\") %>\n      <%= list.item(label: \"Themeable with tokens\") %>\n      <%= list.item(label: \"Composable and extensible\") %>\n    <% end %>\n    <%= astryx_component_list(list_style: :decimal, aria: { label: \"Getting started\" }, id: \"astryx-component-list-steps\") do |list| %>\n      <%= list.item(label: \"Install the package\", description: \"bundle add poetry\") %>\n      <%= list.item(label: \"Import components\", description: \"bin/rails poetry:add astryx-component-list\") %>\n      <%= list.item(label: \"Start building\", description: \"Use components in your app\") %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"More markers\" } %>\n    <div class=\"grid grid-cols-2 gap-x-4 gap-y-2\">\n      <%= astryx_component_list(list_style: :circle, density: :compact, aria: { label: \"Fruit\" }) do |list| %>\n        <%= list.item(label: \"Apples\") %>\n        <%= list.item(label: \"Pears\") %>\n      <% end %>\n      <%= astryx_component_list(list_style: :square, density: :compact, aria: { label: \"Vegetables\" }) do |list| %>\n        <%= list.item(label: \"Carrots\") %>\n        <%= list.item(label: \"Leeks\") %>\n      <% end %>\n      <%= astryx_component_list(list_style: :lower_alpha, start: 4, density: :compact, aria: { label: \"Appendices\" },\n                                id: \"astryx-component-list-letters\") do |list| %>\n        <%= list.item(label: \"Glossary\") %>\n        <%= list.item(label: \"Index\") %>\n      <% end %>\n      <%= astryx_component_list(list_style: :lower_roman, start: 7, density: :compact, aria: { label: \"Chapters\" }) do |list| %>\n        <%= list.item(label: \"Rows\") %>\n        <%= list.item(label: \"Markers\") %>\n      <% end %>\n    </div>\n    <%= astryx_component_list(list_style: :disc, id: \"astryx-component-list-tasks\") do |list| %>\n      <% list.with_heading { astryx_component_text(type: :label) { \"Release checklist\" } } %>\n      <%= list.item(label: \"Write the release notes\", task: :checked) %>\n      <%= list.item(label: \"Tag the release\", task: :unchecked) %>\n      <%= list.item(label: \"Announce it on the forum\") %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2 sm:col-span-2\">\n    <%= astryx_component_text(as: :h3, type: :label, display: :block) { \"Edges in a card\" } %>\n    <div class=\"grid gap-4 sm:grid-cols-2 items-start\">\n      <% [[:padded, \"Padded\"], [:flush, \"Flush\"], [:outset, \"Outset\"], [:bleed, \"Bleed\"]].each do |edge, name| %>\n        <%= poetry_card(class: \"min-w-0\", id: \"astryx-component-list-card-#{edge}\") do %>\n          <%= astryx_component_list(edge: edge, dividers: edge == :bleed, header: name, id: \"astryx-component-list-edge-#{edge}\") do |list| %>\n            <%= list.item(label: \"Quarterly planning\", description: \"Agenda, notes, and action items\", href: \"#astryx-component-list-card-#{edge}\",\n                          selected: true, id: \"astryx-component-list-#{edge}-first\") do |item| %>\n              <% item.with_start_content { poetry_icon(name: :\"file-text\", class: \"astryx-component-icon-sm\") } %>\n            <% end %>\n            <%= list.item(label: \"Customer research\", description: \"Interview notes from the latest study\", href: \"#astryx-component-list-card-#{edge}\") do |item| %>\n              <% item.with_start_content { poetry_icon(name: :\"file-text\", class: \"astryx-component-icon-sm\") } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_list",
+      "options": [
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "The rows' block padding: compact 4px, balanced 8px, spacious 12px (and 12px inline)."
+        },
+        {
+          "name": "dividers",
+          "type": "boolean",
+          "default": false,
+          "description": "Rules a 1px border-colour line under every row but the last, with square rows."
+        },
+        {
+          "name": "edge",
+          "type": "symbol",
+          "variants": [
+            "padded",
+            "flush",
+            "outset",
+            "bleed"
+          ],
+          "default": "padded",
+          "description": "padded, flush, outset or bleed: where the rows' text and backgrounds sit against the container."
+        },
+        {
+          "name": "header",
+          "type": "string",
+          "description": "Body text above the rows, which names the list."
+        },
+        {
+          "name": "list_style",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "disc",
+            "circle",
+            "square",
+            "decimal",
+            "lower_alpha",
+            "lower_roman"
+          ],
+          "default": "none",
+          "description": "none, disc, circle, square, decimal, lower_alpha or lower_roman; the last three render an <ol>."
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "description": "The first counter's number (1 by default)."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "heading",
+          "many": false,
+          "description": "Rich content above the rows in place of header: (a heading, a label with an icon); it names the list."
+        }
+      ],
+      "agent_rules": [
+        "Render the rows in the block with list.item(label:, ...); never put another element straight inside the list.",
+        "A row's action is list.item's href: or button:; controls in its start and end content stay their own.",
+        "header: names the list for assistive technology; give a list without one an aria-label.",
+        "edge: :outset or :bleed reaches into an Astryx card's or section's padding; elsewhere it looks padded."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_list/component.rb",
+      "target": "app/components/community/astryx_component_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_list/preview.rb",
+      "target": "app/components/community/astryx_component_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_list/style.rb",
+      "target": "app/components/community/astryx_component_list/style.rb"
+    }
+  ],
+  "docs": "astryx_component_list(header: \"Settings\", dividers: true) { |list| list.item(label: \"Notifications\", description: \"Push, email, and SMS alerts\", href: notifications_path) } renders a <ul role=\"list\"> whose rows are list.item: each an <li> that is astryx_component_item, so it takes the item's label:, description:, align:, href: (target:, rel:), button: (true, or a Hash of the button's attributes), selected: and disabled:, and its with_start_content and with_end_content slots in a block (list.item(...) do |item| item.with_start_content { poetry_icon(name: :info) } end). The list sets the rows' density: (compact, balanced, the default, or spacious: 4, 8 or 12px of block padding) and lays them 2px apart. dividers: true rules a 1px border-colour line under every row but the last, with no gap and square rows. header: puts body text above the rows and names the list with aria-labelledby; with_heading takes rich content in its place. Give a list without a header an aria-label. list_style: :disc, :circle or :square draws a 6px bullet before each row's content, centred on its first line; :decimal, :lower_alpha and :lower_roman render an <ol> and draw a counter ending in a period, right-aligned in tabular figures in a 16px column, hanging into the row's inline inset before it pushes the text. start: 4 starts the counter there (and sets the <ol>'s start), through a <style> block carrying the page's CSP nonce. list.item(task: :checked) or task: :unchecked draws a small read-only astryx_component_checkbox_input, named by the row's label, in the marker's place. edge: says where the rows' text, dividers and hover and selected fills sit: :padded (the default) keeps the text inside each row's 8px (spacious 12px) padding; :flush drops the rows' inline padding, so text starts on the header's line; :outset puts the text on the header's line and reaches the row a row's inset past it into the container's padding; :bleed reaches the rows to the container's edges, square, like table rows in a card. :outset and :bleed read the padding an Astryx card or section publishes as --astryx-container-padding-inline-start and -inline-end; put the list straight in that container, and elsewhere they look padded. The list carries data-density, data-edge, data-list-style and data-dividers; each row carries data-astryx-component-list-marker with its marker. No JavaScript of its own. From the original's packages/core/src/List/List.tsx, ListItem.tsx and ListContext.tsx at v0.7.22; its reorderable rows, swipe actions, animated layout and interactiveRef are not ported."
+}

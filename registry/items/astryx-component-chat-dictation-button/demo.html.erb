@@ -1,0 +1,40 @@
+<div class="astryx-component-chat-dictation-button flex w-full min-w-0 flex-col items-center gap-8">
+  <%# The microphone in the composer, just before Send. It shows only where the browser can recognise speech. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Dictation button beside Send</p>
+    <%= poetry_composer(id: "chat-dictation-demo", url: "#", dictation: true,
+                        placeholder: "Type or tap the mic to dictate...") %>
+  </div>
+
+  <%# The small size, by its class on the composer. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Small</p>
+    <%= poetry_composer(id: "chat-dictation-demo-small", url: "#", dictation: true,
+                        class: "astryx-component-chat-dictation-button-sm",
+                        placeholder: "Type or tap the mic to dictate...") %>
+  </div>
+
+  <%# A still picture of the two looks at both sizes: at rest, and listening, when the bars take the glyph's place. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Idle and listening</p>
+    <div inert class="grid grid-cols-[auto_auto_auto] items-center justify-start gap-x-6 gap-y-2">
+      <span></span>
+      <span class="text-xs/5 text-muted-foreground">Idle</span>
+      <span class="text-xs/5 text-muted-foreground">Listening</span>
+      <span class="text-xs/5 text-muted-foreground">Small</span>
+      <% [false, true].each do |listening| %>
+        <span class="astryx-component-chat-dictation-button-sm">
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Dictate", data: { slot: "composer-dictate" },
+                            aria: { pressed: listening.to_s }, id: "chat-dictation-demo-sm-#{listening ? "listening" : "idle"}") { poetry_icon(name: :mic) } %>
+        </span>
+      <% end %>
+      <span class="text-xs/5 text-muted-foreground">Medium</span>
+      <% [false, true].each do |listening| %>
+        <span>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Dictate", data: { slot: "composer-dictate" },
+                            aria: { pressed: listening.to_s }, id: "chat-dictation-demo-md-#{listening ? "listening" : "idle"}") { poetry_icon(name: :mic) } %>
+        </span>
+      <% end %>
+    </div>
+  </div>
+</div>

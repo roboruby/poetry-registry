@@ -1,0 +1,149 @@
+/* astryx-component-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's List and ListItem (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/List/List.tsx,
+   ListItem.tsx and ListContext.tsx at v0.7.22. The rows are
+   astryx-component-item's <li> rows; every rule reads the list's class,
+   its data attributes and the marker each row carries. Colours are
+   Poetry tokens: border -> border, text-primary -> foreground. A row's
+   inset is the item's --astryx-item-inset-inline; a container's padding
+   is the contract's --astryx-container-padding-inline-start and -end. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities on the list still win. */
+@layer base {
+  /* A column of rows 2px apart, with no native markers. */
+  .astryx-component-list[data-slot="astryx-component-list"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    counter-reset: astryx-component-list;
+  }
+
+  /* The header above the rows: body text, 8px over the first row. */
+  [data-slot="astryx-component-list-wrapper"] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-slot="astryx-component-list-header"] {
+    margin-bottom: calc(var(--spacing) * 2);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* Dividers: no gap, a rule under every row but the last, square rows. */
+  .astryx-component-list[data-slot="astryx-component-list"][data-dividers] {
+    row-gap: 0;
+  }
+  .astryx-component-list[data-slot="astryx-component-list"][data-dividers] > .astryx-component-item[data-slot="astryx-component-item"] {
+    border-style: solid;
+    border-color: var(--border);
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  .astryx-component-list[data-slot="astryx-component-list"][data-dividers] > .astryx-component-item[data-slot="astryx-component-item"]:last-child {
+    border-bottom-width: 0;
+  }
+
+  /* flush: no inline inset, so text meets the rows' edges. */
+  .astryx-component-list[data-slot="astryx-component-list"][data-edge="flush"] > .astryx-component-item[data-slot="astryx-component-item"] {
+    --astryx-item-inset-inline: 0px;
+  }
+  /* outset and bleed: the list reaches the container's padding edge on
+     each side; a missing padding reads 0px, so they look padded. */
+  .astryx-component-list[data-slot="astryx-component-list"]:is([data-edge="outset"], [data-edge="bleed"]) {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start, 0px)) calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    width: calc(100% + var(--astryx-container-padding-inline-start, 0px) + var(--astryx-container-padding-inline-end, 0px));
+  }
+  /* outset: each row steps back in by the padding its inset does not
+     fill, so its text lands on the container's content line. */
+  .astryx-component-list[data-slot="astryx-component-list"][data-edge="outset"] > .astryx-component-item[data-slot="astryx-component-item"] {
+    margin-inline: max(var(--astryx-container-padding-inline-start, 0px) - var(--astryx-item-inset-inline), 0px) max(var(--astryx-container-padding-inline-end, 0px) - var(--astryx-item-inset-inline), 0px);
+  }
+  /* bleed: each row fills the list, its text on the container's padding
+     line and never nearer its edge than its own inset; square rows. */
+  .astryx-component-list[data-slot="astryx-component-list"][data-edge="bleed"] > .astryx-component-item[data-slot="astryx-component-item"] {
+    padding-inline: max(var(--astryx-container-padding-inline-start, 0px), var(--astryx-item-inset-inline)) max(var(--astryx-container-padding-inline-end, 0px), var(--astryx-item-inset-inline));
+    border-radius: 0;
+  }
+
+  /* Markers. Each row of a list with a marker style counts; the marker
+     is the item's marker part, the row's first flex item, in body type. */
+  .astryx-component-list[data-slot="astryx-component-list"]:not([data-list-style="none"]) > li {
+    counter-increment: astryx-component-list;
+  }
+  [data-astryx-component-list-marker] > [data-slot="item-header"] > [data-slot="astryx-component-item-marker"] {
+    display: flex;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* A bullet: a 6px shape centred in a 16px column on the first line. */
+  :is([data-astryx-component-list-marker="disc"], [data-astryx-component-list-marker="circle"], [data-astryx-component-list-marker="square"]) > [data-slot="item-header"] > [data-slot="astryx-component-item-marker"] {
+    align-self: baseline;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 4);
+    margin-top: calc((1lh - 6px) / 2);
+  }
+  [data-slot="astryx-component-list-marker"]:is([data-marker="disc"], [data-marker="circle"], [data-marker="square"]) {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="disc"] {
+    border-radius: 50%;
+    background-color: var(--foreground);
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="circle"] {
+    border: 1px solid var(--foreground);
+    border-radius: 50%;
+    background-color: transparent;
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="square"] {
+    background-color: var(--foreground);
+  }
+
+  /* A counter: on one line, ending where its 16px column ends, in
+     tabular figures. It hangs into the row's inline inset before it
+     widens the column and moves the row's text. */
+  :is([data-astryx-component-list-marker="decimal"], [data-astryx-component-list-marker="lower-alpha"], [data-astryx-component-list-marker="lower-roman"]) > [data-slot="item-header"] > [data-slot="astryx-component-item-marker"] {
+    align-self: baseline;
+    justify-content: flex-end;
+    min-width: calc(var(--spacing) * 4);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="astryx-component-list-marker"]:is([data-marker="decimal"], [data-marker="lower-alpha"], [data-marker="lower-roman"]) {
+    margin-inline-start: calc(-1 * var(--astryx-item-inset-inline));
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="decimal"]::before {
+    content: counter(astryx-component-list) ".";
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="lower-alpha"]::before {
+    content: counter(astryx-component-list, lower-alpha) ".";
+  }
+  [data-slot="astryx-component-list-marker"][data-marker="lower-roman"]::before {
+    content: counter(astryx-component-list, lower-roman) ".";
+  }
+
+  /* A task: its checkbox centred on the row's first line. */
+  [data-astryx-component-list-marker="task"] > [data-slot="item-header"] > [data-slot="astryx-component-item-marker"] {
+    align-self: flex-start;
+    align-items: center;
+    height: 1lh;
+  }
+}
+
+/* Outside the layer, over the w-full utility on Poetry's item: a row
+   stretches across the list less its outset margins. */
+.astryx-component-list[data-slot="astryx-component-list"] > .astryx-component-item[data-slot="astryx-component-item"] {
+  width: auto;
+}
+

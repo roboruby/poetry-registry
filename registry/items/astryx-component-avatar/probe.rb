@@ -8,6 +8,15 @@
 # tier's size. A first photo that fails shows the second. A link avatar
 # is an <a> named for the person, a button avatar a button whose command
 # runs, and both take the focus ring.
+# Polls until the block holds or about five seconds pass: a tooltip opens
+# and closes after a delay, which a loaded machine stretches.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
 style = ->(target, property, nth = 0) { js(%(getComputedStyle(document.querySelectorAll(#{target.to_json})[#{nth}])[#{property.to_json}])) }
 box = lambda do |target, nth = 0|
   js(%((() => { const b = document.querySelectorAll(#{target.to_json})[#{nth}].getBoundingClientRect();
@@ -32,39 +41,36 @@ end
 
 tips = "#astryx-component-avatar-tooltips .astryx-component-avatar-face"
 hover tips
-wait 0.7
-expect("hovering an avatar shows its name above it") { bubble.(tips) == "Ana Thomas" }
+expect("hovering an avatar shows its name above it") { soon.call { bubble.(tips) == "Ana Thomas" } }
 expect("in the tooltip restyle, above the avatar") do
   js(%((() => { const tip = document.querySelector('[role="tooltip"][data-open]'); const face = document.querySelectorAll(#{tips.to_json})[0];
     return tip.classList.contains("astryx-component-tooltip") && tip.getBoundingClientRect().bottom <= face.getBoundingClientRect().top })()))
 end
 hover "#astryx-component-avatar-tooltips span"
-wait 0.6
-expect("leaving it closes the tooltip") { bubble.(tips).nil? }
+expect("leaving it closes the tooltip") { soon.call { bubble.(tips).nil? } }
 
 js(%(void (() => { const before = document.createElement("button"); before.id = "astryx-component-avatar-probe-before"; before.textContent = "Before";
   const row = document.querySelectorAll(#{tips.to_json})[1].closest(".astryx-component-avatar"); row.parentElement.insertBefore(before, row); before.focus(); })()))
 press "Tab"
-wait 0.3
-expect("Tab reaches an avatar that has a tooltip") { active.start_with?("span tooltip-trigger Drew Young") }
-expect("and keyboard focus shows its name at once") { bubble.(tips, 1) == "Drew Young" }
+expect("Tab reaches an avatar that has a tooltip") { soon.call { active.start_with?("span tooltip-trigger Drew Young") } }
+expect("and keyboard focus shows its name at once") { soon.call { bubble.(tips, 1) == "Drew Young" } }
 expect("with the 2px ring 3px out") do
   %w[outlineStyle outlineWidth outlineOffset].map { style.(tips, _1, 1) } == %w[solid 2px 3px]
 end
 press "Escape"
+# Hold a moment after the tooltip closes: a hover straight after it does not open the next one.
 wait 0.3
-expect("Escape closes it") { bubble.(tips, 1).nil? }
+expect("Escape closes it") { soon.call { bubble.(tips, 1).nil? } }
 js(%(void document.getElementById("astryx-component-avatar-probe-before").remove()))
 
 custom = "#astryx-component-avatar-tooltips .astryx-component-avatar-face"
 hover custom, nth: 3
-wait 0.7
-expect("a tooltip string shows that text in place of the name") { bubble.(custom, 3) == "Itai Jordaan · Engineering Lead" }
+expect("a tooltip string shows that text in place of the name") { soon.call { bubble.(custom, 3) == "Itai Jordaan · Engineering Lead" } }
 expect("while the avatar keeps the name") { attr(custom, "aria-label", nth: 3) == "Itai Jordaan" }
 
 untipped = "#astryx-component-avatar-untipped"
 hover "#{untipped} .astryx-component-avatar-face"
-wait 0.7
+wait 1
 expect("tooltip: false shows no tooltip") { open_tips.().zero? && js(%(document.querySelector('#{untipped} [data-slot="tooltip"]') === null)) }
 expect("and takes no tab stop") { attr("#{untipped} .astryx-component-avatar-face", "tabindex").nil? }
 expect("but is still named") { attr("#{untipped} .astryx-component-avatar-face", "aria-label") == "Margot Schroder" }
@@ -143,12 +149,16 @@ link = "#astryx-component-avatar-interactive a.astryx-component-avatar"
 expect("a link avatar is an <a> named for the person") { attr(link, "aria-label") == "Itai Jordaan" && attr(link, "href") == "https://example.com/people/itai-jordaan" }
 expect("its picture inside is hidden, the link carrying the name") { attr("#{link} .astryx-component-avatar-face", "aria-hidden") == "true" }
 expect("it carries the hook a group finds") { !attr(link, "data-astryx-component-avatar-item").nil? }
+# A tooltip closes on any scroll, so the link is scrolled into place and the
+# scroll has settled before Tab reaches it: Tab's own scroll would race the
+# focus-open.
+js(%(void document.querySelector(#{link.to_json}).scrollIntoView({ block: "center" })))
+wait 0.4
 js(%(void (() => { const before = document.createElement("button"); before.id = "astryx-component-avatar-probe-link"; before.textContent = "Before";
   const link = document.querySelector(#{link.to_json}); link.closest(".flex-col").prepend(before); before.focus(); })()))
 press "Tab"
-wait 0.3
-expect("Tab reaches the link") { js("document.activeElement.matches(#{link.to_json})") }
-expect("and shows the name above it") { bubble.(link) == "Itai Jordaan" }
+expect("Tab reaches the link") { soon.call { js("document.activeElement.matches(#{link.to_json})") } }
+expect("and shows the name above it") { soon.call { bubble.(link) == "Itai Jordaan" } }
 expect("with the 2px ring 3px out") { %w[outlineStyle outlineWidth outlineOffset].map { style.(link, _1) } == %w[solid 2px 3px] }
 press "Escape"
 js(%(void document.getElementById("astryx-component-avatar-probe-link").remove()))

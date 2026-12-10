@@ -1,0 +1,148 @@
+<%# The original's List and ListItem examples at v0.7.22: its showcase, the settings rows under a header (button rows with an icon and a badge), the team (avatars), the inbox (compact, selected and disabled rows), the message list, then the markers (bullets, numbered steps, a count from 4 in letters, roman numerals, tasks) and the four edges inside cards. Badges wear astryx-component-badge, icons astryx-component-icon and cards astryx-component-card. %>
+<div class="astryx-component-badge astryx-component-icon astryx-component-card w-full max-w-4xl min-w-0 grid gap-x-10 gap-y-8 sm:grid-cols-2 items-start">
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Basic" } %>
+    <%= astryx_component_list(aria: { label: "Account" }, id: "astryx-component-list-basic") do |list| %>
+      <%= list.item(label: "Notifications", description: "Manage your alerts") %>
+      <%= list.item(label: "Privacy", description: "Control your data") %>
+      <%= list.item(label: "Security", description: "Password and 2FA") %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Header and dividers" } %>
+    <%= astryx_component_list(header: "Settings", dividers: true, id: "astryx-component-list-settings") do |list| %>
+      <%= list.item(label: "Notifications", description: "Push, email, and SMS alerts", button: { data: { setting: "notifications" } },
+                    id: "astryx-component-list-notifications") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :info, class: "astryx-component-icon-md") } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-blue") { tag.span("3 new", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= list.item(label: "Privacy", description: "Manage data sharing preferences", button: { data: { setting: "privacy" } }) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"eye-off", class: "astryx-component-icon-md") } %>
+      <% end %>
+      <%= list.item(label: "Appearance", description: "Theme, font size, and display", button: { data: { setting: "appearance" } }) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :wrench, class: "astryx-component-icon-md") } %>
+      <% end %>
+      <%= list.item(label: "Billing", description: "Plans and payment methods", button: { data: { setting: "billing" } }) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :copy, class: "astryx-component-icon-md") } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-purple") { tag.span("Pro", class: "astryx-component-badge-label") } } %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Start content" } %>
+    <%= astryx_component_list(header: "Team", dividers: true) do |list| %>
+      <%= list.item(label: "Ada Lovelace", description: "Design systems engineer", button: true) do |item| %>
+        <% item.with_start_content { astryx_component_avatar(name: "Ada Lovelace", size: :sm) } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-purple") { tag.span("Owner", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= list.item(label: "Grace Hopper", description: "Platform infrastructure", button: true) do |item| %>
+        <% item.with_start_content { astryx_component_avatar(name: "Grace Hopper", size: :sm) } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-blue") { tag.span("On call", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= list.item(label: "Invite teammate", description: "Send an invitation to collaborate", button: true) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :info, class: "astryx-component-icon-sm astryx-component-icon-secondary") } %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Compact, selected and disabled" } %>
+    <%= astryx_component_list(header: "Inbox", density: :compact, dividers: true, id: "astryx-component-list-inbox") do |list| %>
+      <%= list.item(label: "Launch checklist", description: "3 tasks still need an owner", selected: true, button: true,
+                    id: "astryx-component-list-selected") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :check, class: "astryx-component-icon-sm astryx-component-icon-success") } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-blue") { tag.span("3", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= list.item(label: "Security review", description: "Waiting on approval", button: true) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"triangle-alert", class: "astryx-component-icon-sm astryx-component-icon-warning") } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "Yesterday" } } %>
+      <% end %>
+      <%= list.item(label: "Old incident report", description: "Archived and read-only", disabled: true, button: { data: { setting: "archived" } },
+                    id: "astryx-component-list-disabled") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :copy, class: "astryx-component-icon-sm astryx-component-icon-secondary") } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "Apr 12" } } %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Message list" } %>
+    <%= astryx_component_list(dividers: true, aria: { label: "Messages" }) do |list| %>
+      <%= list.item(label: "Alex Johnson", description: "Hey, are we still on for lunch tomorrow?", button: true) do |item| %>
+        <% item.with_start_content { astryx_component_avatar(name: "Alex Johnson", size: 40) } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary) { tag.span("2", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= list.item(label: "Sam Rivera", description: "I pushed the latest changes to the repo", button: true) do |item| %>
+        <% item.with_start_content { astryx_component_avatar(name: "Sam Rivera", size: 40) } %>
+      <% end %>
+      <%= list.item(label: "Jordan Lee", description: "Can you review the design spec when you get a chance?", button: true) do |item| %>
+        <% item.with_start_content { astryx_component_avatar(name: "Jordan Lee", size: 40) } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary) { tag.span("5", class: "astryx-component-badge-label") } } %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Bullets and steps" } %>
+    <%= astryx_component_list(list_style: :disc, aria: { label: "Features" }, id: "astryx-component-list-disc") do |list| %>
+      <%= list.item(label: "Accessible by default") %>
+      <%= list.item(label: "Themeable with tokens") %>
+      <%= list.item(label: "Composable and extensible") %>
+    <% end %>
+    <%= astryx_component_list(list_style: :decimal, aria: { label: "Getting started" }, id: "astryx-component-list-steps") do |list| %>
+      <%= list.item(label: "Install the package", description: "bundle add poetry") %>
+      <%= list.item(label: "Import components", description: "bin/rails poetry:add astryx-component-list") %>
+      <%= list.item(label: "Start building", description: "Use components in your app") %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "More markers" } %>
+    <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+      <%= astryx_component_list(list_style: :circle, density: :compact, aria: { label: "Fruit" }) do |list| %>
+        <%= list.item(label: "Apples") %>
+        <%= list.item(label: "Pears") %>
+      <% end %>
+      <%= astryx_component_list(list_style: :square, density: :compact, aria: { label: "Vegetables" }) do |list| %>
+        <%= list.item(label: "Carrots") %>
+        <%= list.item(label: "Leeks") %>
+      <% end %>
+      <%= astryx_component_list(list_style: :lower_alpha, start: 4, density: :compact, aria: { label: "Appendices" },
+                                id: "astryx-component-list-letters") do |list| %>
+        <%= list.item(label: "Glossary") %>
+        <%= list.item(label: "Index") %>
+      <% end %>
+      <%= astryx_component_list(list_style: :lower_roman, start: 7, density: :compact, aria: { label: "Chapters" }) do |list| %>
+        <%= list.item(label: "Rows") %>
+        <%= list.item(label: "Markers") %>
+      <% end %>
+    </div>
+    <%= astryx_component_list(list_style: :disc, id: "astryx-component-list-tasks") do |list| %>
+      <% list.with_heading { astryx_component_text(type: :label) { "Release checklist" } } %>
+      <%= list.item(label: "Write the release notes", task: :checked) %>
+      <%= list.item(label: "Tag the release", task: :unchecked) %>
+      <%= list.item(label: "Announce it on the forum") %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2 sm:col-span-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Edges in a card" } %>
+    <div class="grid gap-4 sm:grid-cols-2 items-start">
+      <% [[:padded, "Padded"], [:flush, "Flush"], [:outset, "Outset"], [:bleed, "Bleed"]].each do |edge, name| %>
+        <%= poetry_card(class: "min-w-0", id: "astryx-component-list-card-#{edge}") do %>
+          <%= astryx_component_list(edge: edge, dividers: edge == :bleed, header: name, id: "astryx-component-list-edge-#{edge}") do |list| %>
+            <%= list.item(label: "Quarterly planning", description: "Agenda, notes, and action items", href: "#astryx-component-list-card-#{edge}",
+                          selected: true, id: "astryx-component-list-#{edge}-first") do |item| %>
+              <% item.with_start_content { poetry_icon(name: :"file-text", class: "astryx-component-icon-sm") } %>
+            <% end %>
+            <%= list.item(label: "Customer research", description: "Interview notes from the latest study", href: "#astryx-component-list-card-#{edge}") do |item| %>
+              <% item.with_start_content { poetry_icon(name: :"file-text", class: "astryx-component-icon-sm") } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>

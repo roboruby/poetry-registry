@@ -1,0 +1,58 @@
+<%# The original's ChatLayout examples at v0.7.22: its panel view, a review conversation long enough to scroll, opening at the newest message with the composer docked over the frosted layer; and a new conversation, compact, showing its empty state. Rows are Poetry's message scroller items holding the chat message port, with Poetry's bubble for the user and the plain body for the assistant. %>
+<% turns = [
+  [:user, "Can you review the Button component and fix the focus ring?"],
+  [:assistant, "I'll check the Button component now."],
+  [:assistant, "Found the issue: the border radius was hardcoded. Replaced it with the theme token."],
+  [:user, "Nice, can you also check the Card component?"],
+  [:assistant, "Checking the component now."],
+  [:assistant, "Same thing in Card: its padding ignored the density scale. It now reads the spacing tokens."],
+  [:user, "And the Dialog? Its close button looked off on mobile."],
+  [:assistant, "The close button sat outside the safe area on small screens. It now keeps 12px from the edge."],
+  [:user, "Great. Can you summarise everything you changed?"],
+  [:assistant, "Three fixes: Button's radius, Card's padding and Dialog's close button. Each one reads the theme now."]
+] %>
+<div class="w-full min-w-0 max-w-xl flex flex-col gap-8">
+  <section class="flex flex-col gap-2">
+    <h3 class="text-sm font-medium">A conversation, opening at the newest message</h3>
+    <div class="h-[32rem] overflow-hidden rounded-lg border">
+      <%= astryx_component_chat_layout(id: "astryx-component-chat-layout-demo") do |layout| %>
+        <% layout.with_composer do %>
+          <%= astryx_component_chat_composer(id: "astryx-component-chat-layout-demo-composer", url: "#", placeholder: "Ask something...") %>
+        <% end %>
+        <%= poetry_message_scroller_item(id: "today") do %>
+          <%= astryx_component_chat_message(sender: :system) do %>
+            <span class="text-xs/5 text-muted-foreground">Today</span>
+          <% end %>
+        <% end %>
+        <% turns.each_with_index do |(sender, text), index| %>
+          <%= poetry_message_scroller_item(id: "turn-#{index + 1}") do %>
+            <%= astryx_component_chat_message(sender: sender) do %>
+              <% if sender == :user %>
+                <%= poetry_bubble(variant: :secondary) { text } %>
+              <% else %>
+                <p class="text-sm/6"><%= text %></p>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h3 class="text-sm font-medium">A new conversation, compact</h3>
+    <div class="h-80 max-w-sm overflow-hidden rounded-lg border">
+      <%= astryx_component_chat_layout(id: "astryx-component-chat-layout-demo-empty", density: :compact) do |layout| %>
+        <% layout.with_composer do %>
+          <%= astryx_component_chat_composer(id: "astryx-component-chat-layout-demo-empty-composer", url: "#", density: :compact, placeholder: "Ask something...") %>
+        <% end %>
+        <% layout.with_empty_state do %>
+          <div class="flex flex-col items-center gap-1 px-6 text-center">
+            <p class="text-sm font-medium">No messages yet</p>
+            <p class="text-sm text-muted-foreground">Ask about a component to start a review.</p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>

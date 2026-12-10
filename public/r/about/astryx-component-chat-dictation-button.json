@@ -1,0 +1,36 @@
+{
+  "name": "astryx-component-chat-dictation-button",
+  "type": "registry:style",
+  "title": "Chat Dictation Button",
+  "description": "A restyle of the composer's microphone after Astryx's ChatDictationButton, a ghost icon button set just before Send that swaps its glyph for five equalizer bars in the accent colour while it listens.",
+  "registryDependencies": [
+    "composer"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b52cd552c046",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-dictation-button",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-dictation-button.json",
+      "sha256": "e46a11f9a6cbf159cd1d2c1532b8410cfc3f444b6d147aa7c39b0c2791463a1b",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "animated"
+    ],
+    "restyles": "composer",
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-dictation-button.webp",
+      "width": 2304,
+      "height": 936
+    },
+    "demo": "<div class=\"astryx-component-chat-dictation-button flex w-full min-w-0 flex-col items-center gap-8\">\n  <%# The microphone in the composer, just before Send. It shows only where the browser can recognise speech. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Dictation button beside Send</p>\n    <%= poetry_composer(id: \"chat-dictation-demo\", url: \"#\", dictation: true,\n                        placeholder: \"Type or tap the mic to dictate...\") %>\n  </div>\n\n  <%# The small size, by its class on the composer. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Small</p>\n    <%= poetry_composer(id: \"chat-dictation-demo-small\", url: \"#\", dictation: true,\n                        class: \"astryx-component-chat-dictation-button-sm\",\n                        placeholder: \"Type or tap the mic to dictate...\") %>\n  </div>\n\n  <%# A still picture of the two looks at both sizes: at rest, and listening, when the bars take the glyph's place. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Idle and listening</p>\n    <div inert class=\"grid grid-cols-[auto_auto_auto] items-center justify-start gap-x-6 gap-y-2\">\n      <span></span>\n      <span class=\"text-xs/5 text-muted-foreground\">Idle</span>\n      <span class=\"text-xs/5 text-muted-foreground\">Listening</span>\n      <span class=\"text-xs/5 text-muted-foreground\">Small</span>\n      <% [false, true].each do |listening| %>\n        <span class=\"astryx-component-chat-dictation-button-sm\">\n          <%= poetry_button(variant: :ghost, size: :\"icon-sm\", label: \"Dictate\", data: { slot: \"composer-dictate\" },\n                            aria: { pressed: listening.to_s }, id: \"chat-dictation-demo-sm-#{listening ? \"listening\" : \"idle\"}\") { poetry_icon(name: :mic) } %>\n        </span>\n      <% end %>\n      <span class=\"text-xs/5 text-muted-foreground\">Medium</span>\n      <% [false, true].each do |listening| %>\n        <span>\n          <%= poetry_button(variant: :ghost, size: :\"icon-sm\", label: \"Dictate\", data: { slot: \"composer-dictate\" },\n                            aria: { pressed: listening.to_s }, id: \"chat-dictation-demo-md-#{listening ? \"listening\" : \"idle\"}\") { poetry_icon(name: :mic) } %>\n        </span>\n      <% end %>\n    </div>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of the microphone poetry_composer draws with dictation: true, applied inside any element carrying the astryx-component-chat-dictation-button class. Adapted from Astryx's ChatDictationButton (MIT, Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx, packages/core/src/Chat/ChatDictationButton.tsx at v0.7.22. Write poetry_composer(id: \"composer\", url: messages_path, dictation: true) inside the class; dictation_lang: (\"en-US\") picks the language to listen for and dictate_label: the button's name, Dictate by default. The microphone becomes the original's 32px ghost button with a 20px glyph at a 1.5 stroke, set just before Send as the original's sendActions slot sets it; astryx-component-chat-dictation-button-sm, on the scope's element or on one inside it that holds the composer, makes it the 28px button with a 16px glyph. While it listens (aria-pressed=\"true\") the glyph gives way to five bars in the theme's primary colour, 2.5px wide and 2px apart, up to 18px tall (2px, 1.5px and 14px small); they rise and fall on a loop, and hold still at a quiet level with motion reduced. Poetry's controller does the listening: it writes what is heard where the caret was, keeps the button hidden where the browser cannot recognise speech (as the original's default does), ends on typing or on a message sent, and dispatches poetry:dictation:start, poetry:dictation:end and poetry:dictation:error. The browser decides where the sound is turned into words (Chrome sends it to Google's service). Options and markup stay Poetry's."
+}

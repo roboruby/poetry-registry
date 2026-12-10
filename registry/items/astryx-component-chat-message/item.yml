@@ -1,0 +1,143 @@
+name: astryx-component-chat-message
+type: registry:component
+title: Chat Message
+description: "Sender context wrapper: handles avatar, name, metadata, and alignment based on sender role."
+demoDependencies:
+  - astryx-component-avatar
+  - astryx-component-text
+docs: >-
+  astryx_component_chat_message(sender: :assistant, name: "Astra") { |message|
+  ... } renders one message of a chat as an <article> holding Poetry's message
+  row; the block is the body (poetry_bubble, tool calls, images, any content)
+  in a column on the sender's side, and raw content sits flush with that
+  column's edge. sender: is required: :assistant sits at the start, :user at
+  the end with its avatar on the end side, and :system is centred at 90% of
+  the width with no avatar, name or metadata. message.with_avatar {
+  astryx_component_avatar(name: "Astra", size: :md) } puts the avatar beside
+  the column at the top of the row; message.with_metadata { ... } adds a line
+  below the body (a time, a status, the model), shown as given, so pass
+  astryx_component_text(type: :supporting) for the original's small grey
+  line. name: shows the sender's name above the body in 12px semibold muted
+  type and names the article through aria-labelledby; without a name the
+  article's name is "Message from assistant" (translate
+  community.astryx_component_chat_message.message_from). An empty avatar or
+  metadata slot and a blank name render nothing. density: :compact,
+  :balanced (the default) or :spacious sets the gap beside the avatar (6, 8
+  or 12px) and between the body's children (2, 4 or 6px); where the original
+  inherits a message list's density, pass it to each message. Anything in
+  the body that carries
+  data-chat-name (a bubble's name row) moves the avatar 20px down to line up
+  with it. The root publishes data-sender and data-density, and the custom
+  properties --astryx-component-chat-message-align, -gap, -body-gap and
+  -avatar-offset, for the bubble, metadata and list items to read. From the
+  original's packages/core/src/Chat/ChatMessage.tsx, ChatContext.tsx and
+  chatMessage.vars.stylex.ts at v0.7.22.
+css: |
+  /* Adapted from Astryx's ChatMessage (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatMessage.tsx
+     and chatMessage.vars.stylex.ts at v0.7.22. The article publishes the
+     sender's alignment, the density's gaps and the avatar's offset as
+     custom properties, so a message nested in another reads its own. Poetry's
+     message row inside it takes the original's layout: the avatar at the
+     top, the column aligned to the sender's side, the name in 12/20
+     semibold, the metadata line as given. Colours are Poetry tokens:
+     text-secondary -> muted-foreground. */
+  @layer base {
+    .astryx-component-chat-message {
+      --astryx-component-chat-message-align: flex-start;
+      --astryx-component-chat-message-gap: calc(var(--spacing) * 2);
+      --astryx-component-chat-message-body-gap: calc(var(--spacing) * 1);
+      --astryx-component-chat-message-avatar-offset: 0px;
+      max-width: 100%;
+    }
+    .astryx-component-chat-message[data-sender="user"] { --astryx-component-chat-message-align: flex-end; }
+    .astryx-component-chat-message[data-sender="system"] { --astryx-component-chat-message-align: center; }
+    .astryx-component-chat-message[data-density="compact"] {
+      --astryx-component-chat-message-gap: calc(var(--spacing) * 1.5);
+      --astryx-component-chat-message-body-gap: calc(var(--spacing) * 0.5);
+    }
+    .astryx-component-chat-message[data-density="spacious"] {
+      --astryx-component-chat-message-gap: calc(var(--spacing) * 3);
+      --astryx-component-chat-message-body-gap: calc(var(--spacing) * 1.5);
+    }
+    /* A bubble's name row in the body: the avatar lines up with it. */
+    .astryx-component-chat-message:has([data-chat-name]) {
+      --astryx-component-chat-message-avatar-offset: calc(var(--spacing) * 5);
+    }
+
+    /* Poetry's message row: the avatar and the column at the top, centred
+       for a system message. */
+    .astryx-component-chat-message > .astryx-component-chat-message-row {
+      align-items: flex-start;
+      gap: var(--astryx-component-chat-message-gap);
+    }
+    .astryx-component-chat-message[data-sender="system"] > .astryx-component-chat-message-row {
+      justify-content: center;
+    }
+    .astryx-component-chat-message-row > [data-slot="message-content"] {
+      gap: 0px;
+      align-items: var(--astryx-component-chat-message-align);
+    }
+    .astryx-component-chat-message[data-sender="system"] > .astryx-component-chat-message-row > [data-slot="message-content"] {
+      max-width: 90%;
+    }
+
+    /* The name, 4px above the body. */
+    .astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-header"] {
+      padding-inline: 0px;
+    }
+    .astryx-component-chat-message-name {
+      margin-block-end: calc(var(--spacing) * 1);
+      font-size: var(--text-xs);
+      line-height: calc(var(--spacing) * 5);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* The metadata line shows what it is given. */
+    .astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-footer"] {
+      padding-inline: 0px;
+      font-size: inherit;
+      line-height: inherit;
+      font-weight: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+    }
+
+    /* The body: a column on the sender's side. */
+    .astryx-component-chat-message-body {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      align-items: var(--astryx-component-chat-message-align);
+      gap: var(--astryx-component-chat-message-body-gap);
+    }
+  }
+
+  /* Outside the layer, over Poetry's message utilities: the avatar sits at
+     the top as it is, never lifted by the footer or clipped to a circle,
+     and the metadata line keeps its own flow. */
+  .astryx-component-chat-message-row > [data-slot="message-avatar"] {
+    --tw-translate-y: 0px;
+    align-self: flex-start;
+    min-width: 0px;
+    margin-block-start: var(--astryx-component-chat-message-avatar-offset);
+    overflow: visible;
+    border-radius: 0px;
+    background-color: transparent;
+  }
+  .astryx-component-chat-message-row > [data-slot="message-content"] > [data-slot="message-footer"] {
+    display: block;
+  }
+source:
+  registry: "@astryx"
+  item: component-chat-message
+  url: https://astryx.atmeta.com/shadcn/component-chat-message.json
+  sha256: 711eba9b5d458c0a4eb4c55203290018954004b290939f54e30ae898f53f3740
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
