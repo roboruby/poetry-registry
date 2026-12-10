@@ -1,0 +1,66 @@
+/* creative-tim-drawer - installed by bin/rails g poetry:add */
+/* Adapted from Creative Tim's drawer (MIT, Copyright (c) 2025 Creative Tim),
+   https://github.com/creativetimofficial/ui. A restyle of poetry_drawer
+   through its data-slot seam, scoped to .creative-tim-drawer on the drawer
+   or on any ancestor. The open panel stays inside the drawer in the page,
+   so the scope reaches it in the top layer. Unlayered, so it wins over the
+   theme's cn-drawer-* rules; the panel's place, slide and swipe stay
+   Poetry's. */
+.creative-tim-drawer [data-slot="drawer-content"] {
+  @apply bg-background text-foreground shadow-none;
+  font-size: inherit;
+  line-height: inherit;
+}
+/* The backdrop: half black and unblurred; its fade still follows a swipe. */
+.creative-tim-drawer [data-slot="drawer-content"]::backdrop {
+  @apply bg-black/50;
+  backdrop-filter: blur(0px);
+}
+/* A bottom or top panel rounds its open edge and stands at most 80
+   percent of the window tall; a sheet with snap points keeps its own
+   height. A side panel has square corners. */
+.creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="down"] {
+  @apply rounded-t-lg;
+}
+.creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="up"] {
+  @apply rounded-b-lg;
+}
+.creative-tim-drawer [data-slot="drawer-content"]:is([data-swipe-direction="down"], [data-swipe-direction="up"]):not([data-snap-points]) {
+  @apply max-h-[80vh];
+}
+.creative-tim-drawer [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+  @apply rounded-none;
+}
+/* The handle: a 100 by 8px pill 16px below a bottom panel's edge. The
+   panel draws it when the drawer renders no handle of its own. */
+.creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="down"]:not(:has(> [data-slot="drawer-swipe-handle"]))::before {
+  content: "";
+  @apply mx-auto mt-4 block h-2 w-[100px] shrink-0 rounded-full bg-muted;
+}
+.creative-tim-drawer [data-slot="drawer-swipe-handle"] {
+  @apply mt-4 h-2 after:h-2;
+}
+/* Header and footer pad 16px all round; the header is centred on a
+   bottom or top panel at every width and starts at the edge on a side
+   panel. The body adds no padding, as the original's content area adds
+   none. */
+.creative-tim-drawer [data-slot="drawer-header"],
+.creative-tim-drawer [data-slot="drawer-footer"] {
+  @apply p-4;
+}
+.creative-tim-drawer :is([data-swipe-direction="down"], [data-swipe-direction="up"]) [data-slot="drawer-header"] {
+  @apply text-center;
+}
+.creative-tim-drawer :is([data-swipe-direction="left"], [data-swipe-direction="right"]) [data-slot="drawer-header"] {
+  @apply text-start md:text-left;
+}
+.creative-tim-drawer [data-slot="drawer-body"] {
+  @apply p-0;
+}
+.creative-tim-drawer [data-slot="drawer-title"] {
+  @apply font-semibold;
+}
+.creative-tim-drawer [data-slot="drawer-description"] {
+  @apply text-wrap;
+}
+

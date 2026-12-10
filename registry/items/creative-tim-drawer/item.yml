@@ -1,0 +1,91 @@
+name: creative-tim-drawer
+type: registry:style
+title: Creative Tim Drawer
+description: A restyle of Poetry's drawer after Creative Tim's, a flat panel on the page's background over a half-black backdrop, rounded only on a bottom or top panel's open edge, with an 8px handle on every bottom panel and a semibold title.
+restyles: drawer
+docs: >-
+  A restyle of poetry_drawer. Pass class: "creative-tim-drawer" to the drawer
+  (poetry_drawer(direction: :right, class: "creative-tim-drawer")), or put the
+  class on an ancestor (body for the whole app). The panel takes the page's
+  background with no shadow and text at the page's size, over a 50 percent
+  black backdrop with no blur. A bottom or top panel rounds its open edge and
+  stands at most 80 percent of the window tall; a side panel keeps square
+  corners. Every bottom panel shows the 8px handle, whether or not
+  show_swipe_handle: is set. The header is centred on bottom and top panels at
+  every width, the header and footer pad 16px all round, and the body adds no
+  padding of its own, so pad what goes in it (px-4). The title is semibold.
+  Directions, the slide, the swipe, snap points, focus and Escape stay
+  Poetry's.
+css: |
+  /* Adapted from Creative Tim's drawer (MIT, Copyright (c) 2025 Creative Tim),
+     https://github.com/creativetimofficial/ui. A restyle of poetry_drawer
+     through its data-slot seam, scoped to .creative-tim-drawer on the drawer
+     or on any ancestor. The open panel stays inside the drawer in the page,
+     so the scope reaches it in the top layer. Unlayered, so it wins over the
+     theme's cn-drawer-* rules; the panel's place, slide and swipe stay
+     Poetry's. */
+  .creative-tim-drawer [data-slot="drawer-content"] {
+    @apply bg-background text-foreground shadow-none;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  /* The backdrop: half black and unblurred; its fade still follows a swipe. */
+  .creative-tim-drawer [data-slot="drawer-content"]::backdrop {
+    @apply bg-black/50;
+    backdrop-filter: blur(0px);
+  }
+  /* A bottom or top panel rounds its open edge and stands at most 80
+     percent of the window tall; a sheet with snap points keeps its own
+     height. A side panel has square corners. */
+  .creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="down"] {
+    @apply rounded-t-lg;
+  }
+  .creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="up"] {
+    @apply rounded-b-lg;
+  }
+  .creative-tim-drawer [data-slot="drawer-content"]:is([data-swipe-direction="down"], [data-swipe-direction="up"]):not([data-snap-points]) {
+    @apply max-h-[80vh];
+  }
+  .creative-tim-drawer [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+    @apply rounded-none;
+  }
+  /* The handle: a 100 by 8px pill 16px below a bottom panel's edge. The
+     panel draws it when the drawer renders no handle of its own. */
+  .creative-tim-drawer [data-slot="drawer-content"][data-swipe-direction="down"]:not(:has(> [data-slot="drawer-swipe-handle"]))::before {
+    content: "";
+    @apply mx-auto mt-4 block h-2 w-[100px] shrink-0 rounded-full bg-muted;
+  }
+  .creative-tim-drawer [data-slot="drawer-swipe-handle"] {
+    @apply mt-4 h-2 after:h-2;
+  }
+  /* Header and footer pad 16px all round; the header is centred on a
+     bottom or top panel at every width and starts at the edge on a side
+     panel. The body adds no padding, as the original's content area adds
+     none. */
+  .creative-tim-drawer [data-slot="drawer-header"],
+  .creative-tim-drawer [data-slot="drawer-footer"] {
+    @apply p-4;
+  }
+  .creative-tim-drawer :is([data-swipe-direction="down"], [data-swipe-direction="up"]) [data-slot="drawer-header"] {
+    @apply text-center;
+  }
+  .creative-tim-drawer :is([data-swipe-direction="left"], [data-swipe-direction="right"]) [data-slot="drawer-header"] {
+    @apply text-start md:text-left;
+  }
+  .creative-tim-drawer [data-slot="drawer-body"] {
+    @apply p-0;
+  }
+  .creative-tim-drawer [data-slot="drawer-title"] {
+    @apply font-semibold;
+  }
+  .creative-tim-drawer [data-slot="drawer-description"] {
+    @apply text-wrap;
+  }
+source:
+  registry: "@creative-tim"
+  item: drawer
+  url: https://www.creative-tim.com/ui/r/drawer.json
+  sha256: fe9329c797b64a0e565e70e470b38d54730eb5c271383eb78e3f93467b0f5471
+  repository: creativetimofficial/ui
+  license: MIT
+  copyright: "Copyright (c) 2025 [Creative Tim](https://www.creative-tim.com/)"

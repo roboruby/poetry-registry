@@ -141,23 +141,14 @@ docs pages default to dark under a sticky header).
   library's pages are Poetry's (stock neutral, `--radius: .625rem`). No
   token map is needed: every colour class is already a token. `bg-surface`
   belongs to the docs frame (`meta.container`), never to an item.
-- **A ui primitive is a twin unless a line is its own.** Compare it with
-  the stock item, class tokens sorted and imports dropped
-  (`scratch/port-batch/next10/bin/twin-diff.rb SOURCES CACHE`;
-  its output for all 47 is `next10/orch/n10-creative-tim-00/shots/twin-diff.txt`
-  beside it). 20 are the same line
-  for line (accordion, alert, aspect-ratio, card, carousel, collapsible,
-  drawer, hover-card, input, input-otp, label, navigation-menu,
-  pagination, progress, radio-group, scroll-area, separator, skeleton,
-  textarea, toggle); of the rest, the ones read (button, badge, checkbox,
-  avatar, switch, tabs, tooltip) differ only by what stock added since
-  (sizes, a tabs line variant, the Slot API). Skip each "same UI as
-  Poetry's <Component>", quoting the line that shows it. A restyle
-  (`registry:style`, scoped `.creative-tim-<item>`) only for a line of
-  its own: the one met so far is sonner's coloured status icons
-  (`text-green-500`, `text-blue-500`). Check against Poetry's
-  `themes/default.css` too: its filled buttons carry a 5% `shadow-xs` the
-  library's lack, too faint to count.
+- **A ui primitive is a twin of Poetry's component only when Poetry's look is the original's.** Compare with stock (twin diff) AND with Poetry's own Style dictionary and `themes/default.css` rules: Poetry's default theme departs from new-york-v4 in places, so a primitive that is stock line for line can still differ. Met so far, each ported as a one-rule (or, for the drawer, one-stylesheet) restyle scoped `.creative-tim-<item>` and titled "Creative Tim <Component>":
+  - progress: track `h-2 bg-primary/20` (Poetry `h-1.5 bg-muted`);
+  - badge: destructive solid `bg-destructive text-white dark:bg-destructive/60` (Poetry a 10% tint);
+  - drawer: backdrop `bg-black/50` unblurred, `bg-background`, `rounded-t-lg` bottom panels, square side panels, an 8 px handle on every bottom panel, `p-4` header and footer, semibold title (Poetry: black/10 with blur, xl corners, 6 px handle on request, medium title);
+  - and two older-stock lines: slider thumb `bg-background` (dark-filled in dark; Poetry `bg-white`), tabs trigger `text-foreground` in light (Poetry `text-foreground/60`).
+- **Too faint to port** (name the line, skip): card and alert-dialog header gap 2 for Poetry's 1.5, alert destructive description 90%, dialog close a bare X at 70% for Poetry's ghost icon-sm, breadcrumb ellipsis box size-9 for 5 (no ellipsis on the original's page), context-menu sub-trigger chevron foreground for muted, avatar fallback colour and Poetry's hairline `after:border`.
+  Tools: `scratch/port-batch/next10/bin/twin-diff.rb` (against stock) and
+  `bin/poetry-diff.rb` beside it (against Poetry's theme).
 - **Shapes.**
   - `components/examples/*` (card-ecommerce, card-blog, card-plain, ...):
     fixed content with no props, so a block with its sample data in a

@@ -1,0 +1,57 @@
+<% description = "Open-source components, blocks and AI agents by Creative Tim, ready to drop into your application." %>
+<div class="w-full min-w-0 flex flex-col items-center gap-6">
+  <%# The original's first example: a panel from the right with a close button in its corner and two actions. %>
+  <%= poetry_drawer(direction: :right, class: "creative-tim-drawer") do |drawer| %>
+    <% drawer.with_trigger { "Open Drawer" } %>
+    <% drawer.with_title { "Creative Tim UI" } %>
+    <% drawer.with_description { description } %>
+    <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Close", class: "absolute top-4 right-4 rounded-full", data: { action: "poetry--core--drawer#close" }) do %>
+      <%= poetry_icon(name: :x, class: "size-5") %>
+    <% end %>
+    <% drawer.with_footer do %>
+      <%= poetry_button { "Get Started" } %>
+      <%= poetry_button(variant: :secondary) { "Documentation" } %>
+    <% end %>
+  <% end %>
+
+  <%# The four placements, the same panel on each side. %>
+  <div class="flex flex-wrap justify-center gap-2">
+    <% { up: "Top", right: "Right", down: "Bottom", left: "Left" }.each do |direction, side| %>
+      <%= poetry_drawer(direction: direction, class: "creative-tim-drawer") do |drawer| %>
+        <% drawer.with_trigger(variant: :outline) { "Open Drawer #{side}" } %>
+        <% drawer.with_title { "Creative Tim UI" } %>
+        <% drawer.with_description { description } %>
+        <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Close", class: "absolute top-4 right-4 rounded-full", data: { action: "poetry--core--drawer#close" }) do %>
+          <%= poetry_icon(name: :x, class: "size-5") %>
+        <% end %>
+        <% drawer.with_footer do %>
+          <div class="flex flex-wrap gap-2">
+            <%= poetry_button { "Get Started" } %>
+            <%= poetry_button(variant: :secondary) { "Documentation" } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A native modal opens only from script, so this shows a bottom drawer open in place, in the drawer's own markup: the backdrop, the open edge, the handle, the centred header and the footer. %>
+  <div class="creative-tim-drawer w-full min-w-0 h-80 overflow-hidden rounded-lg border bg-black/50 flex flex-col justify-end" inert>
+    <div data-slot="drawer-content" data-swipe-direction="down" class="cn-drawer-content cn-drawer-direction-down relative flex min-h-0 flex-col">
+      <div data-slot="drawer-header" class="cn-drawer-header flex shrink-0 flex-col">
+        <h2 data-slot="drawer-title" class="cn-drawer-title">Creative Tim UI</h2>
+        <p data-slot="drawer-description" class="cn-drawer-description text-balance"><%= description %></p>
+      </div>
+      <div data-slot="drawer-body" class="cn-drawer-body flex min-h-0 flex-1 flex-col">
+        <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Close", class: "absolute top-4 right-4 rounded-full") do %>
+          <%= poetry_icon(name: :x, class: "size-5") %>
+        <% end %>
+      </div>
+      <div data-slot="drawer-footer" class="cn-drawer-footer mt-auto flex shrink-0 flex-col">
+        <div class="flex flex-wrap gap-2">
+          <%= poetry_button { "Get Started" } %>
+          <%= poetry_button(variant: :secondary) { "Documentation" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
