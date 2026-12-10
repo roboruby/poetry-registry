@@ -1,0 +1,181 @@
+/* astryx-component-field - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Field and FieldLabel (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Field/Field.tsx and
+   FieldLabel.tsx at v0.7.22, the marks from hooks/useResolvedRequired.ts.
+   The field is Poetry's field root wearing the class
+   astryx-component-field; the rules sit in the base layer, so a host's
+   utilities on the root or the control (a width, a background) win. */
+@layer base {
+  /* The field: one column, 4px between the label and the control, its
+     own stacking boundary, free to shrink in a row. An error marks the
+     control, not the field's text. */
+  .astryx-component-field[data-slot="field"][data-orientation] {
+    row-gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    isolation: isolate;
+  }
+  .astryx-component-field[data-slot="field"][data-orientation][data-invalid="true"] {
+    color: inherit;
+  }
+  .astryx-component-field[data-slot="field"][data-orientation][data-label-hidden] {
+    row-gap: 0;
+  }
+
+  /* The label: 14/20 medium in the foreground, its icon, text and mark
+     4px apart. Disabled, it dims; a group's label is not a click
+     target. */
+  .astryx-component-field .astryx-component-field-label[data-slot="field-label"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .astryx-component-field span.astryx-component-field-label[data-slot="field-label"],
+  .astryx-component-field .astryx-component-field-label[data-slot="field-label"][data-disabled] {
+    cursor: default;
+  }
+  .astryx-component-field .astryx-component-field-label[data-slot="field-label"][data-disabled] {
+    color: color-mix(in oklab, var(--foreground) 40%, transparent);
+  }
+  .astryx-component-field .astryx-component-field-label[data-slot="field-label"] > [data-slot="icon"] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    stroke-width: 1.5px;
+  }
+
+  /* The mark and the description: 12/20 in the muted foreground. The
+     description sits right under the label. */
+  [data-slot="astryx-component-field-mark"] {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-field-description"] {
+    display: block;
+    margin-top: calc(var(--spacing) * -1);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  /* The label and its info tip in one row. */
+  [data-slot="astryx-component-field-label-row"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  /* Attached: the control over the status, which tucks under it by half
+     the control's height and is painted below it. The part of the
+     status under the control is covered in the page's background, shaped
+     like the control's rounded bottom, so a control with a translucent
+     fill keeps its own look and the tint shows only round its corners
+     and below it. */
+  [data-slot="astryx-component-field-control"] {
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    --astryx-component-field-status-overlap: calc(var(--spacing) * 8 / 2);
+  }
+  [data-slot="astryx-component-field-control"]:has(> [data-size="sm"]) {
+    --astryx-component-field-status-overlap: calc(var(--spacing) * 7 / 2);
+  }
+  [data-slot="astryx-component-field-control"]:has(> [data-size="lg"]) {
+    --astryx-component-field-status-overlap: calc(var(--spacing) * 9 / 2);
+  }
+  [data-slot="astryx-component-field-control"] > [data-slot="astryx-component-field-status"] {
+    position: relative;
+    z-index: -1;
+  }
+  [data-slot="astryx-component-field-control"] > [data-slot="astryx-component-field-status"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--astryx-component-field-status-overlap);
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+    background-color: var(--background);
+    pointer-events: none;
+  }
+
+  /* A hidden label and description stay for assistive technology and
+     take no space; the info tip shows, in the flow, while it has
+     keyboard focus. */
+  .astryx-component-field[data-label-hidden] > [data-slot="astryx-component-field-label-row"] {
+    display: contents;
+  }
+  .astryx-component-field[data-label-hidden] .astryx-component-field-label[data-slot="field-label"],
+  .astryx-component-field[data-label-hidden] > [data-slot="astryx-component-field-description"],
+  [data-slot="astryx-component-field-message"] {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-style: none;
+    pointer-events: none;
+    user-select: none;
+  }
+  .astryx-component-field[data-label-hidden] > [data-slot="astryx-component-field-label-row"] > [data-slot="astryx-component-info-tip"] {
+    position: absolute;
+    align-self: flex-start;
+    justify-self: start;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .astryx-component-field[data-label-hidden] > [data-slot="astryx-component-field-label-row"] > [data-slot="astryx-component-info-tip"]:has(:focus-visible) {
+    position: relative;
+    overflow: visible;
+    clip: auto;
+  }
+
+  /* Only the exception is marked: inside a form layout whose default is
+     required the Required mark hides, inside one whose default is
+     optional the Optional mark does. A nested layout without a default
+     starts again. */
+  @scope ([data-slot="astryx-component-form-layout"][data-default-optionality="required"]) to ([data-slot="astryx-component-form-layout"]) {
+    [data-slot="astryx-component-field-mark"][data-mark="required"] {
+      display: none;
+    }
+  }
+  @scope ([data-slot="astryx-component-form-layout"][data-default-optionality="optional"]) to ([data-slot="astryx-component-form-layout"]) {
+    [data-slot="astryx-component-field-mark"][data-mark="optional"] {
+      display: none;
+    }
+  }
+
+  /* In a form layout's label column (wider than 480px, the layout's own
+     breakpoint): the label row takes the label column, and the
+     description, the control and the status stack in the other with no
+     gap, the description right above the control. */
+  @media (width > 480px) {
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > .astryx-component-field[data-slot="field"][data-orientation="vertical"] {
+      row-gap: 0;
+    }
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > .astryx-component-field[data-slot="field"][data-orientation="vertical"] > [data-slot="astryx-component-field-description"] {
+      margin-top: 0;
+    }
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > .astryx-component-field[data-slot="field"][data-orientation="vertical"] > [data-slot="astryx-component-field-label-row"] {
+      grid-column: 1;
+      align-self: baseline;
+    }
+    [data-slot="astryx-component-form-layout"][data-direction="horizontal-labels"] > .astryx-component-field[data-slot="field"][data-orientation="vertical"] > [data-slot="astryx-component-field-label-row"] + * {
+      align-self: baseline;
+    }
+  }
+}
+

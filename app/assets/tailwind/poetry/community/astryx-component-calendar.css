@@ -1,0 +1,245 @@
+/* astryx-component-calendar - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Calendar (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx, packages/core/src/Calendar at v0.7.22: Calendar.tsx,
+   styles.ts, and dayCellUtils.ts for where the range band ends; its hover
+   and press from utils/interactionOverlay.stylex.ts and its ring from
+   utils/focusOutline.stylex.ts. A restyle of poetry_calendar through its
+   data-slot seam, scoped to .astryx-component-calendar. Colours are Poetry
+   tokens: accent -> primary (fill) and ring (focus), on-accent ->
+   primary-foreground, accent-muted -> primary at 20% (25% in dark),
+   text-primary -> foreground, text-secondary -> muted-foreground,
+   border-emphasized -> the foreground at 20%; the hover and press overlays
+   are the foreground at 5% and 10%. */
+
+/* The look sits in the base layer with Poetry's theme rules: the day's
+   selector names four parts, so it outranks every state the theme writes
+   on the day button. */
+@layer base {
+  .astryx-component-calendar [data-slot="calendar"] {
+    --astryx-component-calendar-band: color-mix(in oklab, var(--primary) 20%, transparent);
+    min-width: 220px;
+    padding: calc(var(--spacing) * 3);
+  }
+  .astryx-component-calendar [data-slot="calendar"]:where(.dark, .dark *) {
+    --astryx-component-calendar-band: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+  /* The month: 14/20 semibold in the text colour, centred. */
+  .astryx-component-calendar [data-slot="calendar-caption"] {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The weekday row and the week numbers: 12/20 in the secondary text. */
+  .astryx-component-calendar :is([data-slot="calendar-weekday"], [data-slot="calendar-week-number"]) {
+    border-radius: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.25rem;
+    font-weight: var(--font-weight-normal);
+  }
+
+  /* A day: a 28px circle in its 32px cell, 14/20 in the text colour. Each
+     state below sets only the custom properties this one rule paints. */
+  .astryx-component-calendar [data-slot="calendar-grid"] > [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"] {
+    border-radius: 9999px;
+    background-color: var(--astryx-component-calendar-fill, transparent);
+    background-image: linear-gradient(var(--astryx-component-calendar-overlay, transparent), var(--astryx-component-calendar-overlay, transparent));
+    box-shadow: inset 0 0 0 1px var(--astryx-component-calendar-marker, transparent);
+    color: var(--astryx-component-calendar-ink, var(--foreground));
+    opacity: var(--astryx-component-calendar-opacity, 1);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    font-weight: var(--font-weight-normal);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* A neighbouring month's day is the secondary text at half strength;
+     disabled (outside_days: :disabled, min:, max:) it is at 30%. */
+  .astryx-component-calendar [data-slot="calendar-day"][data-outside] {
+    --astryx-component-calendar-ink: var(--muted-foreground);
+    --astryx-component-calendar-opacity: 0.5;
+  }
+  .astryx-component-calendar [data-slot="calendar-day"]:disabled {
+    --astryx-component-calendar-opacity: 0.3;
+    cursor: default;
+  }
+  /* Today: a 1px ring in a strong line; inside a range, in the text
+     colour. A single pick on today shows its fill alone. */
+  .astryx-component-calendar [data-slot="calendar-day"][data-today]:not([data-outside], [data-selected], [data-range-start], [data-range-middle], [data-range-end]) {
+    --astryx-component-calendar-marker: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .astryx-component-calendar [data-slot="calendar-day"][data-today]:is([data-range-start], [data-range-middle], [data-range-end]):not([data-outside]) {
+    --astryx-component-calendar-marker: var(--foreground);
+  }
+  /* The chosen day and a range's two ends: the accent circle. A
+     neighbouring month's copy of the day is never drawn chosen. */
+  .astryx-component-calendar [data-slot="calendar-day"]:is([data-selected], [data-range-start], [data-range-end]):not([data-outside]) {
+    --astryx-component-calendar-fill: var(--primary);
+    --astryx-component-calendar-ink: var(--primary-foreground);
+  }
+  /* Hover and press paint a tint over the fill, never on a disabled day;
+     hover only where the pointer can hover. */
+  @media (hover: hover) {
+    .astryx-component-calendar [data-slot="calendar-day"]:hover:not(:disabled, [aria-disabled="true"]) {
+      --astryx-component-calendar-overlay: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-calendar [data-slot="calendar-day"]:active:not(:disabled, [aria-disabled="true"]) {
+    --astryx-component-calendar-overlay: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  /* The range band: behind each day of a complete range, 2px in from the
+     cell's top and bottom, so the rows' bands never touch. Days of the
+     neighbouring months are never in it. */
+  .astryx-component-calendar [data-slot="calendar-day-cell"]:where(:has(> [data-slot="calendar-day"]:is([data-range-start], [data-range-middle], [data-range-end]):not([data-outside])))::before {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    inset-inline: 0;
+    background-color: var(--astryx-component-calendar-band);
+  }
+  /* The test above weighs nothing (:where), so these outrank its inset.
+     It ends round, 2px in, where the span starts, where a week row
+     starts, and after a day that breaks the run (disabled, or a
+     neighbouring month's). */
+  .astryx-component-calendar [data-slot="calendar-day-cell"]:has(> [data-range-start])::before,
+  .astryx-component-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"]:nth-child(1 of [data-slot="calendar-day-cell"])::before,
+  .astryx-component-calendar [data-slot="calendar-day-cell"]:has(> :is(:disabled, [data-outside])) + [data-slot="calendar-day-cell"]::before {
+    inset-inline-start: 2px;
+    border-start-start-radius: 9999px;
+    border-end-start-radius: 9999px;
+  }
+  /* And where it ends, where a week row ends, and before a day that
+     breaks the run. */
+  .astryx-component-calendar [data-slot="calendar-day-cell"]:has(> [data-range-end])::before,
+  .astryx-component-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"]:last-child::before,
+  .astryx-component-calendar [data-slot="calendar-day-cell"]:has(+ [data-slot="calendar-day-cell"] > :is(:disabled, [data-outside]))::before {
+    inset-inline-end: 2px;
+    border-start-end-radius: 9999px;
+    border-end-end-radius: 9999px;
+  }
+}
+
+/* Outside the layers: the geometry Poetry's calendar sets with its own
+   utility classes (the square cells, the full-width day, the 8px between
+   rows, the 32px weekday row, outline-none) is answered here, where it is
+   outranked. */
+.astryx-component-calendar [data-slot="calendar-nav"] {
+  gap: calc(var(--spacing) * 2);
+}
+.astryx-component-calendar [data-slot="calendar-weekdays"] > :is([data-slot="calendar-weekday"], [data-slot="calendar-week-number"]) {
+  box-sizing: border-box;
+  min-width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 9);
+  padding-bottom: calc(var(--spacing) * 1);
+}
+.astryx-component-calendar [data-slot="calendar-week-number"] {
+  flex: 0 0 calc(var(--spacing) * 8);
+}
+.astryx-component-calendar [data-slot="calendar-week"] {
+  margin-top: 0;
+}
+.astryx-component-calendar [data-slot="calendar-day-cell"] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(var(--spacing) * 8);
+  min-height: calc(var(--spacing) * 8);
+  height: auto;
+  aspect-ratio: auto;
+  padding: 2px;
+}
+.astryx-component-calendar [data-slot="calendar-day-cell"] > [data-slot="calendar-day"] {
+  width: auto;
+  height: auto;
+  min-width: calc(var(--spacing) * 7);
+  min-height: calc(var(--spacing) * 7);
+  aspect-ratio: auto;
+  padding: 0;
+}
+.astryx-component-calendar [data-slot="calendar-day-cell"] > [data-slot="calendar-day"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* The month arrows are the original's ghost icon buttons: Poetry's Button
+   is reset wholesale here, naming every property a theme gives it (a
+   border, a pill or square corner, the uppercase label, the 1px nudge on
+   press), to a 32px square with 8px corners and a 16px chevron at a
+   stroke of 1.5. Hover and press tint it; the press scales it a little. */
+.astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--foreground);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+@media (hover: hover) {
+  .astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: transparent;
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    color: var(--foreground);
+  }
+}
+.astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"]:active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"]:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.98);
+  }
+}
+.astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"][aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Right to left the arrows swap sides, and their chevrons turn to face
+   the way they go. */
+[dir="rtl"] .astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"] svg,
+.astryx-component-calendar [dir="rtl"] [data-slot="calendar-nav"] > [data-slot="button"] svg {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-calendar [data-slot="calendar-grid"] > [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"],
+  .astryx-component-calendar [data-slot="calendar-nav"] > [data-slot="button"] {
+    transition-duration: 0s;
+  }
+}
+

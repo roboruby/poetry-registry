@@ -1,0 +1,75 @@
+{
+  "name": "astryx-component-field-status",
+  "type": "registry:component",
+  "title": "Field Status",
+  "description": "FieldStatus renders validation feedback for fields and field-like controls. Use it directly for custom controls that need the same error, warning, or success presentation as Field.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "07dd6118a6dc",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-field-status",
+      "url": "https://astryx.atmeta.com/shadcn/component-field-status.json",
+      "sha256": "afbdc1f27c83711de4efcf894761906813885d977b4c6f0cb59e57fc58545319",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-field-status.webp",
+      "width": 1344,
+      "height": 984
+    },
+    "demo": "<%# The original's showcase (three detached statuses) and its attached statuses under a control, which sets the overlap to half its height. %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-sm flex-col gap-6 p-4 text-sm\">\n  <div class=\"flex flex-col gap-4\">\n    <%= astryx_component_field_status(type: :error, message: \"This field is required\", variant: :detached, id: \"astryx-field-status-detached-error\") %>\n    <%= astryx_component_field_status(type: :warning, message: \"This username is already taken by another team\", variant: :detached, id: \"astryx-field-status-detached-warning\") %>\n    <%= astryx_component_field_status(type: :success, message: \"Your changes have been saved\", variant: :detached, id: \"astryx-field-status-detached-success\") %>\n  </div>\n\n  <div class=\"flex flex-col gap-4\">\n    <% { error: \"Enter a valid email address\", warning: \"This will be visible to others\", success: \"This address is available\" }.each do |type, message| %>\n      <div class=\"isolate flex flex-col [--astryx-component-field-status-overlap:16px]\">\n        <%= poetry_input(name: \"email-#{type}\", value: \"ada@example\", \"aria-label\": \"Email (#{type})\", \"aria-describedby\": \"astryx-field-status-attached-#{type}\", class: \"relative z-10 h-8 bg-background\") %>\n        <%= astryx_component_field_status(type: type, message: message, id: \"astryx-field-status-attached-#{type}\") %>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_field_status",
+      "options": [
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "description": "The message."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "The status: error, warning or success."
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "default": "attached",
+          "description": "attached tucks under the control above; detached floats with a glyph."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "type: (error, warning, success) sets the tint and the glyph; the message says the status in words.",
+        "attached (the default) sits under the control above it, which must be painted over it; detached floats on its own with a glyph.",
+        "It is not a live region: a status rendered after an action is not announced, so tie it to its control with aria-describedby (id:)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_field_status/component.rb",
+      "target": "app/components/community/astryx_component_field_status/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_field_status/preview.rb",
+      "target": "app/components/community/astryx_component_field_status/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_field_status/style.rb",
+      "target": "app/components/community/astryx_component_field_status/style.rb"
+    }
+  ],
+  "docs": "astryx_component_field_status(type: :error, message: \"This field is required\") renders one div, a tinted message box in 12/20 type that wraps even an unbroken value. type: is :error, :warning or :success, the muted tint of the theme's status colour with its status text colour on it. variant: :detached floats 4px under whatever is above with a 16px status glyph before the message; variant: :attached (the default) has no glyph and tucks under the control above it, square on top and round at the bottom, with pointer events off. Attached reads --astryx-component-field-status-overlap (6px if unset): set it on the status or an ancestor to half the control's height, and paint the control above the status (position: relative with a z-index, or isolation on the wrapper with the status layered below). The status is not a live region: a status rendered after load is not announced, so name it in the control's aria-describedby with id:. Forced colours draw a 1px outline. From the original's packages/core/src/FieldStatus/FieldStatus.tsx at v0.7.22."
+}

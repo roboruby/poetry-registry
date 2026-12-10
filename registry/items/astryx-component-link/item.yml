@@ -1,0 +1,160 @@
+name: astryx-component-link
+type: registry:component
+title: Link
+description: A link in the type scale with a colour role, an underline on hover, an external-link icon for a new tab, a disabled state that keeps its tab stop, a button when it has no destination, and an optional tooltip.
+registryDependencies:
+  - astryx-component-text
+  - astryx-component-tooltip
+  - astryx-component-visually-hidden
+docs: >-
+  astryx_component_link(href: docs_path) { "Documentation" } renders Poetry's
+  link with no underline at rest; hovering underlines it and deepens its
+  colour 15% toward the foreground (on a device that hovers), keyboard focus
+  draws a 2px ring in the ring colour 3px out, and a press lays a faint fill
+  under it. color: is accent (the theme's primary, the default), primary,
+  secondary, placeholder, disabled or inherit; set --link-hover-color on the
+  link or an ancestor to choose an accent link's hover colour. underline:
+  true underlines it at rest. The text is astryx_component_text's span:
+  type: (body by default, 14/20), size:, weight: and display: are its
+  options, and max_lines: clamps it with an ellipsis and shows the full text
+  in a tooltip while it is cut (unless the link has its own tooltip:).
+  Inside other text pass type: :inherit so the
+  link takes that text's size; standalone: true sets the body size on the
+  link itself. external: true opens a new tab with rel="noopener
+  noreferrer", draws the 12px external-link icon after the text and adds a
+  visually hidden "(opens in new tab)" (new_tab_label:, or translate
+  community.astryx_component_link.new_tab); target: "_blank" without it
+  adds the same rel tokens to rel:, without the icon. disabled: true drops
+  the href, target and rel, renders an <a> with role="link",
+  aria-disabled="true" and a tab stop at half strength, and cancels clicks,
+  Enter and Space. With no href: it renders a <button type="button"> that
+  looks the same: wire its click (data: { action: "click->invite#copy" })
+  or a command (commandfor:, command:); disabled, it keeps its tab stop and
+  its click is cancelled before your action runs. label: names a link whose
+  content does not (an icon). tooltip: "..." puts the link inside
+  poetry_tooltip in the astryx-component-tooltip restyle, above it with a
+  4px gap after 200ms, and on keyboard focus at once; the tooltip's root is
+  a display: contents div, so a link with a tooltip flows in a line of text
+  but cannot sit inside a <p>, and with a tooltip the link's data-slot is
+  tooltip-trigger and its id the tooltip's. Host classes and attributes
+  land on the link. The
+  original's router link component (LinkProvider) and useLinkify are not
+  ported. From the original's packages/core/src/Link/Link.tsx and
+  computeTargetAndRel.ts at v0.7.22. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_link_controller.js
+  for a disabled link.
+css: |
+  /* Adapted from Astryx's Link (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Link/Link.tsx at v0.7.22, the
+     ring from utils/focusOutline.stylex.ts and the press from
+     utils/interactionOverlay.stylex.ts. Every rule reads the
+     astryx-component-link class and the data attributes beside it, so
+     Poetry's link, the disabled anchor and the button look alike. Colours
+     are Poetry tokens: text-accent -> primary, text-primary -> foreground,
+     text-secondary and placeholder -> muted-foreground, text-disabled ->
+     muted-foreground at half strength, the hover tint (black in light,
+     white in dark) -> foreground, so a primary link keeps its colour on
+     hover. The look sits in the base layer, where a host's utilities on the
+     link win; the easing, the ring and the box inside clamped text are
+     outside it, over Poetry's link utilities. */
+  @layer base {
+    :is(a, button).astryx-component-link {
+      display: inline-flex;
+      max-width: 100%;
+      align-items: center;
+      gap: calc(var(--spacing) * 0.5);
+      border-radius: 0;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      font-weight: inherit;
+      text-decoration-line: none;
+      text-underline-offset: auto;
+      cursor: pointer;
+    }
+    /* The button keeps no chrome of its own, and a wrapped label lines up
+       as an anchor's does. */
+    button.astryx-component-link {
+      position: relative;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      text-align: inherit;
+    }
+
+    /* The colour roles. */
+    .astryx-component-link[data-color="accent"] { color: var(--primary); }
+    .astryx-component-link[data-color="primary"] { color: var(--foreground); }
+    .astryx-component-link:is([data-color="secondary"], [data-color="placeholder"]) { color: var(--muted-foreground); }
+    .astryx-component-link[data-color="disabled"] { color: color-mix(in oklab, var(--muted-foreground) 50%, transparent); }
+    .astryx-component-link[data-color="inherit"] { color: inherit; }
+
+    .astryx-component-link[data-underline] { text-decoration-line: underline; }
+
+    /* A link outside running text takes the body size. */
+    .astryx-component-link[data-standalone] {
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+    }
+
+    /* A clamped label may shrink the link below its text's length. */
+    .astryx-component-link[data-truncating] { min-width: 0; }
+
+    /* Hover underlines it and moves the colour 15% toward the hover tint,
+       only on a device that hovers and never while disabled. */
+    @media (hover: hover) {
+      .astryx-component-link:hover:not([aria-disabled="true"]) { text-decoration-line: underline; }
+      .astryx-component-link[data-color="accent"]:hover:not([aria-disabled="true"]) {
+        color: var(--link-hover-color, color-mix(in srgb, var(--primary), var(--foreground) 15%));
+      }
+      .astryx-component-link[data-color="secondary"]:hover:not([aria-disabled="true"]) {
+        color: color-mix(in srgb, var(--muted-foreground), var(--foreground) 15%);
+      }
+    }
+
+    /* The press: the pressed overlay behind the text. */
+    .astryx-component-link:active:not([aria-disabled="true"]) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+
+    /* Disabled: half strength, the default cursor, and no pointer. */
+    .astryx-component-link[aria-disabled="true"] {
+      cursor: default;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  /* Outside the layer, over Poetry's link utilities (transition-colors,
+     outline-none) and its theme's ring. */
+  .astryx-component-link {
+    transition-property: color, text-decoration;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  /* Inside a clamped text the link joins the text's lines, so the clamp
+     can cut through it, and the ring sits inside each line box. */
+  .astryx-component-text[data-max-lines] .astryx-component-link:not([data-truncating]) {
+    display: inline;
+    outline-offset: -2px;
+  }
+  .astryx-component-text[data-max-lines] .astryx-component-link:not([data-truncating]) > [data-slot="icon"] {
+    margin-inline-start: calc(var(--spacing) * 0.5);
+    vertical-align: middle;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-link { transition-duration: 0s; }
+  }
+source:
+  registry: "@astryx"
+  item: component-link
+  url: https://astryx.atmeta.com/shadcn/component-link.json
+  sha256: a50654eaaa31975aaba035db1de940664add5a33a14a90dae51dfad50cfaddcc
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

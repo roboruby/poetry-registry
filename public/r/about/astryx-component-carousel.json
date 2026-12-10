@@ -1,0 +1,144 @@
+{
+  "name": "astryx-component-carousel",
+  "type": "registry:component",
+  "title": "Carousel",
+  "description": "A row of items that scrolls sideways when it overflows, after Astryx's Carousel: a 4px fade on an edge the row can scroll past, and a round pill with a ghost button inside each such edge that scrolls about a view, with optional snap and wrap-around.",
+  "registryDependencies": [
+    "astryx-component-button",
+    "button",
+    "card",
+    "carousel",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "460f8bf986ee",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-carousel",
+      "url": "https://astryx.atmeta.com/shadcn/component-carousel.json",
+      "sha256": "c1e7ff6058ebec608b4bc5437630ecd5d80eb0f56082745ea5fd708013417c73",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-carousel.webp",
+      "width": 1344,
+      "height": 1496
+    },
+    "demo": "<%# The original's showcase (workflow steps, snapping, no pills), its cards and team examples with the pills, and a gallery that wraps round. %>\n<% steps = [ [ \"Design\", \"Create wireframes and prototypes.\" ], [ \"Develop\", \"Build components and pages.\" ], [ \"Test\", \"Write tests and fix bugs.\" ], [ \"Deploy\", \"Ship to production.\" ], [ \"Monitor\", \"Track performance and errors.\" ] ] %>\n<% features = [ [ \"Design System\", \"Tokens, components, and patterns\" ], [ \"Documentation\", \"API reference and usage guides\" ], [ \"Sandbox\", \"Visual testing and previews\" ], [ \"Library\", \"Component and hook information\" ], [ \"Contributing\", \"Open source development\" ] ] %>\n<% team = [ [ \"Alice Chen\", \"AC\", \"Engineering Lead\", \"blue\" ], [ \"Bob Smith\", \"BS\", \"Product Designer\", \"purple\" ], [ \"Carol Davis\", \"CD\", \"Product Manager\", \"green\" ], [ \"Andrew Thomas\", \"AT\", \"Design Manager\", \"red\" ], [ \"Gina Wilson\", \"GW\", \"Software Engineer\", \"orange\" ] ] %>\n<div class=\"astryx-component-button astryx-component-card astryx-component-badge flex w-full min-w-0 flex-col items-center gap-10\">\n  <%= astryx_component_carousel(label: \"Workflow steps\", gap: 2, snap: true, buttons: false, class: \"w-full max-w-[500px]\", id: \"astryx-component-carousel-demo-steps\") do |carousel| %>\n    <% steps.each do |title, body| %>\n      <% carousel.with_item do %>\n        <%= poetry_card(class: \"astryx-component-card-padding-3 min-w-50\") do %>\n          <div class=\"flex flex-col gap-1\">\n            <h3 class=\"text-xs/5 font-semibold\"><%= title %></h3>\n            <p class=\"text-xs/5 text-muted-foreground\"><%= body %></p>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <div class=\"flex w-full max-w-[520px] flex-col gap-3 p-2\">\n    <p class=\"text-sm font-bold\">Browse features</p>\n    <%= astryx_component_carousel(label: \"Feature cards\", gap: 2, snap: true, id: \"astryx-component-carousel-demo-features\") do |carousel| %>\n      <% features.each do |title, body| %>\n        <% carousel.with_item do %>\n          <%= poetry_card(class: \"w-50 min-h-25\") do %>\n            <div class=\"flex flex-col gap-1\">\n              <p class=\"text-sm font-bold\"><%= title %></p>\n              <p class=\"text-xs/5 text-muted-foreground\"><%= body %></p>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full max-w-[520px] flex-col gap-3 p-2\">\n    <p class=\"text-sm font-bold\">Team members</p>\n    <%= astryx_component_carousel(label: \"Team members\", gap: 2, snap: true, id: \"astryx-component-carousel-demo-team\") do |carousel| %>\n      <% team.each do |name, initials, role, hue| %>\n        <% carousel.with_item do %>\n          <%= poetry_card(class: \"w-45 min-h-35\") do %>\n            <div class=\"flex flex-col items-center gap-3\">\n              <%= poetry_avatar(size: :lg) { initials } %>\n              <div class=\"flex flex-col items-center gap-1\">\n                <p class=\"text-sm font-bold\"><%= name %></p>\n                <%= poetry_badge(variant: :secondary, class: \"astryx-component-badge-#{hue}\") { tag.span(role, class: \"astryx-component-badge-label\") } %>\n              </div>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full max-w-[520px] flex-col gap-3 p-2\">\n    <p class=\"text-sm font-bold\">Gallery that wraps round</p>\n    <%= astryx_component_carousel(label: \"Gallery\", gap: 2, padding: 2, looping: true, id: \"astryx-component-carousel-demo-gallery\") do |carousel| %>\n      <% (1..8).each do |n| %>\n        <% carousel.with_item do %>\n          <div class=\"flex size-32 items-center justify-center rounded-xl bg-muted text-2xl font-semibold\"><%= n %></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_carousel",
+      "options": [
+        {
+          "name": "buttons",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the previous and next pills where the row can scroll."
+        },
+        {
+          "name": "edge_fade",
+          "type": "boolean",
+          "default": true,
+          "description": "Fades an edge the row can scroll past."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4
+          ],
+          "default": 1,
+          "description": "The space between items: a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3 or 4)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the region for assistive technology; \"Carousel\" when left out."
+        },
+        {
+          "name": "looping",
+          "type": "boolean",
+          "default": false,
+          "description": "A press past an edge goes to the other end, and both pills stay while the row overflows."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "A gutter inside both ends of the row, which the snap stops honour: a step of the spacing scale (0 to 6, 8 or 10)."
+        },
+        {
+          "name": "snap",
+          "type": "boolean",
+          "default": false,
+          "description": "Snaps each item to the start edge; a press lands on a stop."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One item of the row, as the block; it keeps its own width.",
+          "setter_args": {
+            "item": 0
+          },
+          "yieldless": [
+            "item"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Declare each item with with_item { ... }: an item keeps its own width, so size what is in it (w-50, min-w-50).",
+        "label: names the region (\"Feature cards\"); it is \"Carousel\" when left out.",
+        "gap: (1 when left out) and padding: take steps of the spacing scale.",
+        "buttons: false drops the pills, edge_fade: false the fades; snap: true snaps items to the start edge; looping: true wraps a press past an edge to the other end."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_carousel/component.html.erb",
+      "target": "app/components/community/astryx_component_carousel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/astryx_component_carousel/component.rb",
+      "target": "app/components/community/astryx_component_carousel/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_carousel/preview.rb",
+      "target": "app/components/community/astryx_component_carousel/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_carousel/style.rb",
+      "target": "app/components/community/astryx_component_carousel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_carousel_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_carousel_controller.js"
+    }
+  ],
+  "docs": "astryx_component_carousel(label: \"Feature cards\") do |carousel| ... end renders Poetry's carousel as the original's row: carousel.with_item { ... } adds an item, which keeps its own width (size what is in it, as w-50 or min-w-50), and the items sit in one row centred on its height. label: names the region (\"Carousel\" when left out). gap: is the space between items, a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3 or 4; 1 when left out); padding: adds a gutter inside both ends (0 to 6, 8 or 10) that the snap stops honour. An edge the row can scroll past fades over 4px (edge_fade: false drops it), and a round pill holding a ghost icon Button sits 5px inside that edge (buttons: false drops them); a press scrolls about a view, the view less half the first item and never less than one item. snap: true snaps each item to the start edge, and a press lands on the stop nearest that step, at least one stop on. looping: true keeps both pills while the row overflows, and a press past an edge goes to the other end. The viewport is a tab stop only while the row overflows, and the arrow keys page it one item at a time (Poetry's carousel); Shift with a mouse wheel scrolls it. The pills wear astryx-component-button, which installs with this item. The names are looked up under community.astryx_component_carousel (label, scroll_left, scroll_right) with the original's English as the default. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_carousel_controller.js. From the original's packages/core/src/Carousel/Carousel.tsx at v0.7.22."
+}

@@ -1,0 +1,113 @@
+name: astryx-component-spinner
+type: registry:component
+title: Spinner
+description: "An animated loading indicator for processes with unknown duration, such as data fetching or form submission. Supports visible labels, multiple sizes, and a dark background variant. For content with known dimensions, use Skeleton instead."
+source:
+  registry: "@astryx"
+  item: component-spinner
+  url: https://astryx.atmeta.com/shadcn/component-spinner.json
+  sha256: fe666315711093fb6994a5b42cf7a4709308f3a89c39df6faf8a79a53f450e0a
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+docs: >-
+  astryx_component_spinner(size: :lg, shade: :default, label: "Loading
+  results") renders a busy indicator: a track ring with an arc over three
+  eighths of it, starting at the top, round caps, turning once every 730ms.
+  size: is :sm, :md (the default), :lg or :xl, a ring of 10, 14, 18 or 28 px
+  with a stroke of 2, 3, 3 or 4 px, in a box of the diameter plus a stroke
+  on each side. shade: is :default (the arc in the theme's primary), :subtle
+  (muted text), :on_media (a white arc and track, for images and dark
+  fills: the white is what this shade is, so it stays white in both
+  schemes) or :inherit (the surrounding text colour, with a track at 30%).
+  The track is the foreground at 20% in the first two. It is one progressbar
+  named "Loading"; label: puts that text under it in bold body type, names
+  the progressbar by it, and stacks the two with an 8px gap. It keeps
+  turning when motion is reduced, at one turn in 3s, as a busy indicator
+  does. Left out of the original: the announcement after the first render,
+  the theme's own indicator and the shared phase of all spinners on a page.
+  From the original's packages/core/src/Spinner/Spinner.tsx and
+  spinnerRotor.ts at v0.7.22.
+registryDependencies:
+  - astryx-component-text
+css: |
+  /* Adapted from Astryx's Spinner (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Spinner/Spinner.tsx and
+     spinnerRotor.ts at v0.7.22. The original's track colour is the
+     foreground at 20% here. The on-media shade is white, which is what
+     that shade is. The rotor turns once every 730ms and, under reduced
+     motion, once every 3s: it is a busy indicator, so it never stops. */
+  @layer base {
+    [data-slot="astryx-component-spinner"] {
+      --astryx-spinner-diameter: 14px;
+      --astryx-spinner-stroke: 3px;
+      --astryx-spinner-color: var(--primary);
+      --astryx-spinner-track: color-mix(in oklab, var(--foreground) 20%, transparent);
+      --astryx-spinner-track-opacity: 1;
+      --astryx-spinner-box: calc(var(--astryx-spinner-diameter) + var(--astryx-spinner-stroke) * 2);
+    }
+    [data-slot="astryx-component-spinner"][data-size="sm"] { --astryx-spinner-diameter: 10px; --astryx-spinner-stroke: 2px; }
+    [data-slot="astryx-component-spinner"][data-size="lg"] { --astryx-spinner-diameter: 18px; }
+    [data-slot="astryx-component-spinner"][data-size="xl"] { --astryx-spinner-diameter: 28px; --astryx-spinner-stroke: 4px; }
+    [data-slot="astryx-component-spinner"][data-shade="subtle"] { --astryx-spinner-color: var(--muted-foreground); }
+    [data-slot="astryx-component-spinner"][data-shade="on-media"] {
+      --astryx-spinner-color: white;
+      --astryx-spinner-track: white;
+      --astryx-spinner-track-opacity: 0.302;
+    }
+    [data-slot="astryx-component-spinner"][data-shade="inherit"] {
+      --astryx-spinner-color: currentColor;
+      --astryx-spinner-track: currentColor;
+      --astryx-spinner-track-opacity: 0.3;
+    }
+    [data-slot="astryx-component-spinner"]:not([role="progressbar"]) {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+    }
+    [data-slot="astryx-component-spinner"][role="progressbar"],
+    [data-slot="astryx-component-spinner-ring"] {
+      display: inline-grid;
+      place-items: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+      width: var(--astryx-spinner-box);
+      height: var(--astryx-spinner-box);
+    }
+    [data-slot="astryx-component-spinner-track"],
+    [data-slot="astryx-component-spinner-rotor"],
+    [data-slot="astryx-component-spinner-rotor"] > svg {
+      display: block;
+      grid-area: 1 / 1;
+      width: var(--astryx-spinner-box);
+      height: var(--astryx-spinner-box);
+      overflow: visible;
+    }
+    [data-slot="astryx-component-spinner-track"] circle,
+    [data-slot="astryx-component-spinner-arc"] {
+      fill: none;
+      stroke-linecap: round;
+    }
+    [data-slot="astryx-component-spinner-track"] circle {
+      stroke: var(--astryx-spinner-track);
+      stroke-opacity: var(--astryx-spinner-track-opacity);
+    }
+    [data-slot="astryx-component-spinner-arc"] {
+      stroke: var(--astryx-spinner-color);
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: rotate(-90deg);
+    }
+    [data-slot="astryx-component-spinner-rotor"] {
+      will-change: transform;
+      animation: community-astryx-component-spinner-turn 730ms linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-spinner-rotor"] { animation-duration: 3s; }
+    }
+  }
+  @keyframes community-astryx-component-spinner-turn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }

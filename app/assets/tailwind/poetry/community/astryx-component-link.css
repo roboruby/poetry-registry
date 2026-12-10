@@ -1,0 +1,108 @@
+/* astryx-component-link - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Link (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Link/Link.tsx at v0.7.22, the
+   ring from utils/focusOutline.stylex.ts and the press from
+   utils/interactionOverlay.stylex.ts. Every rule reads the
+   astryx-component-link class and the data attributes beside it, so
+   Poetry's link, the disabled anchor and the button look alike. Colours
+   are Poetry tokens: text-accent -> primary, text-primary -> foreground,
+   text-secondary and placeholder -> muted-foreground, text-disabled ->
+   muted-foreground at half strength, the hover tint (black in light,
+   white in dark) -> foreground, so a primary link keeps its colour on
+   hover. The look sits in the base layer, where a host's utilities on the
+   link win; the easing, the ring and the box inside clamped text are
+   outside it, over Poetry's link utilities. */
+@layer base {
+  :is(a, button).astryx-component-link {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.5);
+    border-radius: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    text-decoration-line: none;
+    text-underline-offset: auto;
+    cursor: pointer;
+  }
+  /* The button keeps no chrome of its own, and a wrapped label lines up
+     as an anchor's does. */
+  button.astryx-component-link {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: inherit;
+  }
+
+  /* The colour roles. */
+  .astryx-component-link[data-color="accent"] { color: var(--primary); }
+  .astryx-component-link[data-color="primary"] { color: var(--foreground); }
+  .astryx-component-link:is([data-color="secondary"], [data-color="placeholder"]) { color: var(--muted-foreground); }
+  .astryx-component-link[data-color="disabled"] { color: color-mix(in oklab, var(--muted-foreground) 50%, transparent); }
+  .astryx-component-link[data-color="inherit"] { color: inherit; }
+
+  .astryx-component-link[data-underline] { text-decoration-line: underline; }
+
+  /* A link outside running text takes the body size. */
+  .astryx-component-link[data-standalone] {
+    font-size: var(--text-sm);
+    line-height: 1.4286;
+  }
+
+  /* A clamped label may shrink the link below its text's length. */
+  .astryx-component-link[data-truncating] { min-width: 0; }
+
+  /* Hover underlines it and moves the colour 15% toward the hover tint,
+     only on a device that hovers and never while disabled. */
+  @media (hover: hover) {
+    .astryx-component-link:hover:not([aria-disabled="true"]) { text-decoration-line: underline; }
+    .astryx-component-link[data-color="accent"]:hover:not([aria-disabled="true"]) {
+      color: var(--link-hover-color, color-mix(in srgb, var(--primary), var(--foreground) 15%));
+    }
+    .astryx-component-link[data-color="secondary"]:hover:not([aria-disabled="true"]) {
+      color: color-mix(in srgb, var(--muted-foreground), var(--foreground) 15%);
+    }
+  }
+
+  /* The press: the pressed overlay behind the text. */
+  .astryx-component-link:active:not([aria-disabled="true"]) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* Disabled: half strength, the default cursor, and no pointer. */
+  .astryx-component-link[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+/* Outside the layer, over Poetry's link utilities (transition-colors,
+   outline-none) and its theme's ring. */
+.astryx-component-link {
+  transition-property: color, text-decoration;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+/* Inside a clamped text the link joins the text's lines, so the clamp
+   can cut through it, and the ring sits inside each line box. */
+.astryx-component-text[data-max-lines] .astryx-component-link:not([data-truncating]) {
+  display: inline;
+  outline-offset: -2px;
+}
+.astryx-component-text[data-max-lines] .astryx-component-link:not([data-truncating]) > [data-slot="icon"] {
+  margin-inline-start: calc(var(--spacing) * 0.5);
+  vertical-align: middle;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-link { transition-duration: 0s; }
+}
+

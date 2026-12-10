@@ -127,3 +127,35 @@ expect("in dark the destructive's words are the page's background") do
   look.call("astryx-component-button-destructive")["color"] == token.call("color", "var(--background)")
 end
 js(%(document.documentElement.classList.remove("dark"), true))
+
+# A button that is a tooltip's trigger wears the same look as a plain one of
+# its variant and size, outline included, and its tooltip still opens.
+tipped_look = lambda do |id|
+  js(<<~JS)
+    (() => {
+      const style = getComputedStyle(document.getElementById(#{id.to_json}));
+      return {
+        height: style.height, radius: style.borderTopLeftRadius, background: style.backgroundColor,
+        weight: style.fontWeight, outline: [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor]
+      };
+    })()
+  JS
+end
+tipped_text = tipped_look.call("astryx-component-button-tip-text")
+plain_text = tipped_look.call("astryx-component-button-secondary")
+expect("a secondary button with a tooltip has the plain secondary's height, corners, fill and weight") do
+  tipped_text.slice("height", "radius", "background", "weight") == plain_text.slice("height", "radius", "background", "weight")
+end
+expect("a ghost icon button with a tooltip is 32px tall with the 8px corners, a clear fill and a medium weight") do
+  tipped_icon = tipped_look.call("astryx-component-button-tip-icon")
+  tipped_icon["height"] == "32px" && tipped_icon["radius"] == "8px" && tipped_icon["background"] == "rgba(0, 0, 0, 0)" && tipped_icon["weight"] == "500"
+end
+js(%(document.getElementById("astryx-component-button-tip-text").focus(), true))
+expect("keyboard focus on a tooltip's button draws the plain button's outline") do
+  attr(":focus", "id") == "astryx-component-button-tip-text" &&
+    tipped_look.call("astryx-component-button-tip-text")["outline"] == ["solid", "2px", "3px", token.call("color", "var(--ring)")]
+end
+hover "#astryx-component-button-tip-icon"
+expect("hovering a tooltip's button still opens its tooltip") do
+  js(%(document.getElementById("astryx-component-button-tip-icon").hasAttribute("data-popup-open")))
+end

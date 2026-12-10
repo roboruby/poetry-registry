@@ -1,0 +1,64 @@
+<%# The original's showcase (workflow steps, snapping, no pills), its cards and team examples with the pills, and a gallery that wraps round. %>
+<% steps = [ [ "Design", "Create wireframes and prototypes." ], [ "Develop", "Build components and pages." ], [ "Test", "Write tests and fix bugs." ], [ "Deploy", "Ship to production." ], [ "Monitor", "Track performance and errors." ] ] %>
+<% features = [ [ "Design System", "Tokens, components, and patterns" ], [ "Documentation", "API reference and usage guides" ], [ "Sandbox", "Visual testing and previews" ], [ "Library", "Component and hook information" ], [ "Contributing", "Open source development" ] ] %>
+<% team = [ [ "Alice Chen", "AC", "Engineering Lead", "blue" ], [ "Bob Smith", "BS", "Product Designer", "purple" ], [ "Carol Davis", "CD", "Product Manager", "green" ], [ "Andrew Thomas", "AT", "Design Manager", "red" ], [ "Gina Wilson", "GW", "Software Engineer", "orange" ] ] %>
+<div class="astryx-component-button astryx-component-card astryx-component-badge flex w-full min-w-0 flex-col items-center gap-10">
+  <%= astryx_component_carousel(label: "Workflow steps", gap: 2, snap: true, buttons: false, class: "w-full max-w-[500px]", id: "astryx-component-carousel-demo-steps") do |carousel| %>
+    <% steps.each do |title, body| %>
+      <% carousel.with_item do %>
+        <%= poetry_card(class: "astryx-component-card-padding-3 min-w-50") do %>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-xs/5 font-semibold"><%= title %></h3>
+            <p class="text-xs/5 text-muted-foreground"><%= body %></p>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="flex w-full max-w-[520px] flex-col gap-3 p-2">
+    <p class="text-sm font-bold">Browse features</p>
+    <%= astryx_component_carousel(label: "Feature cards", gap: 2, snap: true, id: "astryx-component-carousel-demo-features") do |carousel| %>
+      <% features.each do |title, body| %>
+        <% carousel.with_item do %>
+          <%= poetry_card(class: "w-50 min-h-25") do %>
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-bold"><%= title %></p>
+              <p class="text-xs/5 text-muted-foreground"><%= body %></p>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full max-w-[520px] flex-col gap-3 p-2">
+    <p class="text-sm font-bold">Team members</p>
+    <%= astryx_component_carousel(label: "Team members", gap: 2, snap: true, id: "astryx-component-carousel-demo-team") do |carousel| %>
+      <% team.each do |name, initials, role, hue| %>
+        <% carousel.with_item do %>
+          <%= poetry_card(class: "w-45 min-h-35") do %>
+            <div class="flex flex-col items-center gap-3">
+              <%= poetry_avatar(size: :lg) { initials } %>
+              <div class="flex flex-col items-center gap-1">
+                <p class="text-sm font-bold"><%= name %></p>
+                <%= poetry_badge(variant: :secondary, class: "astryx-component-badge-#{hue}") { tag.span(role, class: "astryx-component-badge-label") } %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full max-w-[520px] flex-col gap-3 p-2">
+    <p class="text-sm font-bold">Gallery that wraps round</p>
+    <%= astryx_component_carousel(label: "Gallery", gap: 2, padding: 2, looping: true, id: "astryx-component-carousel-demo-gallery") do |carousel| %>
+      <% (1..8).each do |n| %>
+        <% carousel.with_item do %>
+          <div class="flex size-32 items-center justify-center rounded-xl bg-muted text-2xl font-semibold"><%= n %></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

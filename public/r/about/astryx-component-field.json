@@ -1,0 +1,150 @@
+{
+  "name": "astryx-component-field",
+  "type": "registry:component",
+  "title": "Field",
+  "description": "Low-level form field wrapper for custom controls that need a label, description, and optional/required indicators.",
+  "registryDependencies": [
+    "astryx-component-field-status",
+    "astryx-component-info-tip",
+    "field",
+    "icon",
+    "input",
+    "label",
+    "textarea"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "fe015abc8a73",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-field",
+      "url": "https://astryx.atmeta.com/shadcn/component-field.json",
+      "sha256": "2241fba45ab63088313bcec73d7ffaf1904dd21ebabcdb427ff35ba0ecbfcb5b",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-form-layout"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-field.webp",
+      "width": 1344,
+      "height": 2314
+    },
+    "demo": "<%# The original's showcase (an email field with its description, required) and its field-label showcase (an optional phone number, an API key with a lock icon and help, a disabled field), a search field whose label is hidden (its info tip shows while it has keyboard focus), each status attached under its control and one detached under a textarea, and two fields sharing a form layout's label column, where the layout's required default leaves only the optional field marked. %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-md flex-col gap-6 p-4\" id=\"astryx-field-demo\">\n  <%= astryx_component_field(id: \"astryx-field-demo-email\", label: \"Email\", description: \"We will never share your email.\", required: true) do |field| %>\n    <%= poetry_input(type: \"email\", name: \"email\", placeholder: \"you@example.com\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-phone\", label: \"Phone number\", description: \"Include country code for international numbers\", optional: true) do |field| %>\n    <%= poetry_input(type: \"tel\", name: \"phone\", placeholder: \"+1 555 010 0199\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-api-key\", label: \"API key\", label_icon: :lock, label_tooltip: \"Your API key can be found in the developer settings\") do |field| %>\n    <%= poetry_input(name: \"api_key\", value: \"sk_live_51H8xQ2\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-search\", label: \"Search components\", label_hidden: true, label_tooltip: \"Searches names, descriptions and keywords\") do |field| %>\n    <%= poetry_input(type: \"search\", name: \"q\", placeholder: \"Search components\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-workspace\", label: \"Workspace\", disabled: true) do |field| %>\n    <%= poetry_input(name: \"workspace\", value: \"design-systems\", disabled: true, **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-username\", label: \"Username\", description: \"Letters, numbers and dashes.\", required: true, status: :error, status_message: \"This username is already taken\") do |field| %>\n    <%= poetry_input(name: \"username\", value: \"ada\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-handle\", label: \"Public handle\", status: :warning, status_message: \"This will be visible to others\") do |field| %>\n    <%= poetry_input(name: \"handle\", value: \"@ada.lovelace\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-recovery\", label: \"Recovery email\", status: :success, status_message: \"This address is available\") do |field| %>\n    <%= poetry_input(type: \"email\", name: \"recovery\", value: \"ada@example.com\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_field(id: \"astryx-field-demo-bio\", label: \"Bio\", optional: true, status: :warning, status_variant: :detached, status_message: \"Links in your bio are not shown on your public profile\") do |field| %>\n    <%= poetry_textarea(name: \"bio\", rows: 3, value: \"Designer and engineer. More at ada.example.com\", **field.control_attributes) %>\n  <% end %>\n\n  <%= astryx_component_form_layout(direction: :horizontal_labels, default_optionality: :required, id: \"astryx-field-demo-layout\") do %>\n    <%= astryx_component_field(id: \"astryx-field-demo-display-name\", label: \"Display name\", required: true) do |field| %>\n      <%= poetry_input(name: \"display_name\", value: \"Jane Doe\", **field.control_attributes) %>\n    <% end %>\n    <%= astryx_component_field(id: \"astryx-field-demo-website\", label: \"Website\", description: \"Shown on your profile.\", optional: true) do |field| %>\n      <%= poetry_input(type: \"url\", name: \"website\", placeholder: \"https://example.com\", **field.control_attributes) %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "astryx_component_field",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the control."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the label; disable the control itself too (poetry_input's disabled:)."
+        },
+        {
+          "name": "group",
+          "type": "boolean",
+          "default": false,
+          "description": "The control is a group (a radio group, a list of checkboxes): the label is a span and the control names itself with aria-labelledby."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The control's DOM id: the label's for, and the start of the description's, status's and label's ids."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The label's text, always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon before the label's text, by its Lucide name."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label, named \"About <label>\"."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required on the control."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "The status: error, warning or success; error sets aria-invalid on the control."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message, shown in a tinted box."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the control; detached floats it with a glyph; tooltip shows no box and keeps the message for assistive technology."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Spread field.control_attributes on the control in the block: never hand-write its id, aria-describedby or aria-invalid.",
+        "An attached status (the default) suits a bordered control of fixed height; use status_variant: :detached under checkboxes, switches and sliders.",
+        "Pass required: true on every required field: inside a form layout whose default_optionality: is :required its mark hides, and aria-required stays."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_field/component.rb",
+      "target": "app/components/community/astryx_component_field/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_field/preview.rb",
+      "target": "app/components/community/astryx_component_field/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_field/style.rb",
+      "target": "app/components/community/astryx_component_field/style.rb"
+    }
+  ],
+  "docs": "astryx_component_field(id: \"email\", label: \"Email\", description: \"We will never share your email.\", required: true) do |field| ... end renders the label, the description under it, the control the block renders and its status in one column, 4px between the label and the control. Spread field.control_attributes on the control: its id (id:, the label's for), aria-describedby naming the description (\"email-desc\") and the status (\"email-status\"), aria-invalid when status: is :error and aria-required when required: is set. The label is 14/20 medium in the foreground; required: adds a \"∙ Required\" mark and optional: (which wins) a \"∙ Optional\" mark in 12/20 muted type; label_icon: (a Lucide name) puts an icon before the text; label_tooltip: puts astryx_component_info_tip after it, named \"About <label>\"; label_hidden: keeps the label and the description for assistive technology only; disabled: dims the label (disable the control too). group: true is for a control that is a group (a radio group, a list of checkboxes): the label is a span with the id \"<id>-label\" and control_attributes carries aria-labelledby instead of a for. status: (:error, :warning, :success) with status_message: shows astryx_component_field_status. status_variant: :attached (the default) tucks it under the control by half the control's height (16px, 14px for a control with data-size=\"sm\", 18px for \"lg\") and paints it below the control, covering the part under the control in the page's background shaped like a rounded control's bottom, so a control with a translucent fill keeps its look; on another surface (a card in the dark scheme) give the control an opaque fill such as bg-background. :detached puts it under the control with its status glyph, for checkboxes, switches and sliders; :tooltip shows no box and keeps the message for assistive technology only, where the original lets the control's own status icon show it. The root is Poetry's field (data-slot \"field\", data-orientation \"vertical\", the class astryx-component-field) and the label its field-label part, so the field is one of astryx_component_form_layout's own fields in every direction; in horizontal_labels the label takes the label column and the description, the control and the status the other. Inside a form layout whose default_optionality: is :required the Required mark hides, and inside one whose default is :optional the Optional mark does, as the original marks only the exception: still pass required: true on each required field, so its control keeps aria-required. Width is a class on the root (w-64). The marks and the info tip's name are looked up under community.astryx_component_field (required, optional, label_tooltip with %{label}) with the original's English as the default. No JavaScript of its own. From the original's packages/core/src/Field/Field.tsx and FieldLabel.tsx at v0.7.22, the marks from hooks/useResolvedRequired.ts."
+}

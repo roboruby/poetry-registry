@@ -1,0 +1,274 @@
+/* astryx-component-dialog - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Dialog and DialogHeader (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: packages/core/src/Dialog/Dialog.tsx
+   and DialogHeader.tsx at v0.7.22, the paddings from Layout/LayoutHeader.tsx,
+   LayoutContent.tsx, LayoutFooter.tsx, container.stylex.ts and
+   padding.stylex.ts, the tokens from theme/tokens.stylex.ts. A restyle of
+   poetry_dialog through its data-slot seam, scoped to
+   .astryx-component-dialog. Colours are Poetry tokens: background-surface
+   -> background, text-primary -> foreground, text-secondary ->
+   muted-foreground, border -> border. The shadow and the overlay are the
+   original's own, deeper in the dark scheme. The panel reads its padding
+   from the theme's dialog tokens down to 16px and publishes it as
+   --astryx-container-padding-*; the header, the content and the footer sit
+   at that padding one padding apart, as the original's Layout regions do
+   inside it. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a caller's own utilities on the panel (a width,
+   a max height, a shadow) still win. */
+@layer base {
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] {
+    --astryx-component-dialog-step: initial;
+    --astryx-component-dialog-entrance: community-astryx-component-dialog-enter;
+    --astryx-component-dialog-close: 0px;
+    --astryx-component-dialog-ink: rgb(0 0 0 / 0.1);
+    --astryx-component-dialog-ink-far: rgb(0 0 0 / 0.1);
+    --astryx-container-padding-inline-start: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-start, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, calc(var(--spacing) * 4)))));
+    --astryx-container-padding-inline-end: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-end, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, calc(var(--spacing) * 4)))));
+    --astryx-container-padding-block-start: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-block-start, var(--astryx-dialog-padding, calc(var(--spacing) * 4))));
+    --astryx-container-padding-block-end: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-block-end, var(--astryx-dialog-padding, calc(var(--spacing) * 4))));
+    --tw-ring-shadow: 0 0 #0000;
+    box-sizing: border-box;
+    width: 400px;
+    max-width: min(100%, calc(100dvw - calc(var(--spacing) * 8)));
+    max-height: 75dvh;
+    gap: var(--astryx-container-padding-block-start);
+    padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);
+    padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+    border-width: 0;
+    border-radius: var(--radius-xl);
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 2px 2px var(--astryx-component-dialog-ink), 0 8px 24px var(--astryx-component-dialog-ink-far);
+    font-size: var(--text-sm);
+    line-height: 1.4286;
+    font-weight: var(--font-weight-normal);
+    text-align: start;
+    overscroll-behavior: contain;
+    animation: none;
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"]:where(.dark *) {
+    --astryx-component-dialog-ink: rgb(0 0 0 / 0.2);
+    --astryx-component-dialog-ink-far: rgb(0 0 0 / 0.3);
+  }
+  /* The overlay does not blur the page. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"]::backdrop {
+    background-color: rgb(1 18 40 / 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"]:where(.dark *)::backdrop {
+    background-color: rgb(17 17 18 / 0.6);
+  }
+
+  /* The entrance: from 16px below and 95% size, faded out, to rest, over
+     550ms on the standard ease. Closing is immediate. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"][data-open] {
+    animation: var(--astryx-component-dialog-entrance) 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"][data-open] {
+      animation: none;
+    }
+  }
+
+  /* The header: the title's line is centred on the 32px close button,
+     whose top edge sits 8px into the padding, so the title block reaches
+     6px into it above and below. Beside the close button the header
+     keeps 36px clear: the button less its 8px bleed, and a 12px gap. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+    --astryx-component-dialog-title-offset: calc(var(--spacing) * 8 / 2 - var(--spacing) * 2 - var(--text-xl) * 1.4 / 2);
+    gap: 0;
+    margin-block: var(--astryx-component-dialog-title-offset);
+    padding-inline-end: var(--astryx-component-dialog-close);
+    text-align: start;
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"]:has(> [data-slot="dialog-close"]) {
+    --astryx-component-dialog-close: calc(var(--spacing) * 9);
+  }
+  /* The title is a level-2 heading: 20px on a 28px line, semibold. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-header"] > [data-slot="dialog-title"] {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The subtitle is small body text, 12px at the body's leading, in the
+     secondary colour. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-header"] > [data-slot="dialog-description"] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.4286;
+    font-weight: var(--font-weight-normal);
+  }
+  /* The footer is a bare row; its buttons sit 8px apart. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-footer"] {
+    gap: calc(var(--spacing) * 2);
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  /* Dividers: a rule across the full width, one padding from what it
+     separates on either side. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-header-divider > [data-slot="dialog-header"] {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start)) calc(-1 * var(--astryx-container-padding-inline-end));
+    margin-block-end: 0;
+    padding-inline: var(--astryx-container-padding-inline-start) calc(var(--astryx-container-padding-inline-end) + var(--astryx-component-dialog-close));
+    padding-block-end: calc(var(--astryx-container-padding-block-start) + var(--astryx-component-dialog-title-offset));
+    border-block-end: 1px solid var(--border);
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-footer-divider > [data-slot="dialog-footer"] {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start)) calc(-1 * var(--astryx-container-padding-inline-end));
+    padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+    padding-block-start: var(--astryx-container-padding-block-start);
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* Fullscreen: the whole window, square and edgeless, its padding kept
+     clear of the safe area; it fades in without the rise. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-fullscreen {
+    --astryx-component-dialog-entrance: community-astryx-component-dialog-fade;
+    --astryx-container-padding-inline-start: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-start, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-left, 0px))))));
+    --astryx-container-padding-inline-end: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-end, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-right, 0px))))));
+    --astryx-container-padding-block-start: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-block-start, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-top, 0px)))));
+    --astryx-container-padding-block-end: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-block-end, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-bottom, 0px)))));
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-width: 100dvw;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-fullscreen:dir(rtl) {
+    --astryx-container-padding-inline-start: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-start, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-right, 0px))))));
+    --astryx-container-padding-inline-end: var(--astryx-component-dialog-step, var(--astryx-dialog-padding-inline-end, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, max(calc(var(--spacing) * 4), env(safe-area-inset-left, 0px))))));
+  }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-fullscreen > [data-slot="dialog-footer"] {
+    margin-block-start: auto;
+  }
+
+  /* Padding steps: one value on all four sides, over the theme's. */
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-0 { --astryx-component-dialog-step: calc(var(--spacing) * 0); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-0-5 { --astryx-component-dialog-step: calc(var(--spacing) * 0.5); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-1 { --astryx-component-dialog-step: calc(var(--spacing) * 1); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-1-5 { --astryx-component-dialog-step: calc(var(--spacing) * 1.5); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-2 { --astryx-component-dialog-step: calc(var(--spacing) * 2); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-3 { --astryx-component-dialog-step: calc(var(--spacing) * 3); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-4 { --astryx-component-dialog-step: calc(var(--spacing) * 4); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-5 { --astryx-component-dialog-step: calc(var(--spacing) * 5); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-6 { --astryx-component-dialog-step: calc(var(--spacing) * 6); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-8 { --astryx-component-dialog-step: calc(var(--spacing) * 8); }
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-padding-10 { --astryx-component-dialog-step: calc(var(--spacing) * 10); }
+
+  /* Forced colours drop the shadow: a 1px border keeps the panel apart
+     from the page. */
+  @media (forced-colors: active) {
+    .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] {
+      border: 1px solid CanvasText;
+    }
+    .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-dialog-fullscreen {
+      border-width: 0;
+    }
+  }
+}
+
+/* Outside the layers: what Poetry's dialog and its close button set with
+   their own utility classes is answered here, where it is outranked. */
+
+/* The open panel is a column (Poetry's is a grid), so a fullscreen
+   footer rests at the bottom and a content block can shrink and scroll. */
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"][open] {
+  display: flex;
+  flex-direction: column;
+}
+/* The footer is one end-aligned row at every width. */
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-footer"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* The close button is the original's ghost icon button: 32px square,
+   no fill at rest, a 16px glyph at stroke 1.5 in the text colour, its
+   corner 8px in from the panel's. It keeps none of the composed
+   Button's own fill, border, shadow, radius, size or padding. */
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"] {
+  position: absolute;
+  inset: auto;
+  inset-block-start: calc(var(--astryx-container-padding-block-start) - var(--spacing) * 2);
+  inset-inline-end: calc(var(--astryx-container-padding-inline-end) - var(--spacing) * 2);
+  display: inline-flex;
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--foreground);
+  opacity: 1;
+  text-transform: none;
+  cursor: pointer;
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+/* Hover paints the foreground at 5% where the pointer can hover; a
+   press paints it at 10% and scales the button to 98%. */
+@media (hover: hover) {
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"]:hover {
+    background-color: transparent;
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    color: var(--foreground);
+  }
+}
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"]:active {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"]:active {
+    transform: scale(0.98);
+  }
+}
+.astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-dialog [data-slot="dialog"] > [data-slot="dialog-content"] > [data-slot="dialog-close"] {
+    transition-duration: 0s;
+  }
+}
+
+@keyframes community-astryx-component-dialog-enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.95;
+  }
+}
+@keyframes community-astryx-component-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+

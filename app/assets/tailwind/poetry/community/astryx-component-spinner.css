@@ -1,0 +1,82 @@
+/* astryx-component-spinner - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Spinner (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Spinner/Spinner.tsx and
+   spinnerRotor.ts at v0.7.22. The original's track colour is the
+   foreground at 20% here. The on-media shade is white, which is what
+   that shade is. The rotor turns once every 730ms and, under reduced
+   motion, once every 3s: it is a busy indicator, so it never stops. */
+@layer base {
+  [data-slot="astryx-component-spinner"] {
+    --astryx-spinner-diameter: 14px;
+    --astryx-spinner-stroke: 3px;
+    --astryx-spinner-color: var(--primary);
+    --astryx-spinner-track: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --astryx-spinner-track-opacity: 1;
+    --astryx-spinner-box: calc(var(--astryx-spinner-diameter) + var(--astryx-spinner-stroke) * 2);
+  }
+  [data-slot="astryx-component-spinner"][data-size="sm"] { --astryx-spinner-diameter: 10px; --astryx-spinner-stroke: 2px; }
+  [data-slot="astryx-component-spinner"][data-size="lg"] { --astryx-spinner-diameter: 18px; }
+  [data-slot="astryx-component-spinner"][data-size="xl"] { --astryx-spinner-diameter: 28px; --astryx-spinner-stroke: 4px; }
+  [data-slot="astryx-component-spinner"][data-shade="subtle"] { --astryx-spinner-color: var(--muted-foreground); }
+  [data-slot="astryx-component-spinner"][data-shade="on-media"] {
+    --astryx-spinner-color: white;
+    --astryx-spinner-track: white;
+    --astryx-spinner-track-opacity: 0.302;
+  }
+  [data-slot="astryx-component-spinner"][data-shade="inherit"] {
+    --astryx-spinner-color: currentColor;
+    --astryx-spinner-track: currentColor;
+    --astryx-spinner-track-opacity: 0.3;
+  }
+  [data-slot="astryx-component-spinner"]:not([role="progressbar"]) {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  [data-slot="astryx-component-spinner"][role="progressbar"],
+  [data-slot="astryx-component-spinner-ring"] {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    flex-shrink: 0;
+    width: var(--astryx-spinner-box);
+    height: var(--astryx-spinner-box);
+  }
+  [data-slot="astryx-component-spinner-track"],
+  [data-slot="astryx-component-spinner-rotor"],
+  [data-slot="astryx-component-spinner-rotor"] > svg {
+    display: block;
+    grid-area: 1 / 1;
+    width: var(--astryx-spinner-box);
+    height: var(--astryx-spinner-box);
+    overflow: visible;
+  }
+  [data-slot="astryx-component-spinner-track"] circle,
+  [data-slot="astryx-component-spinner-arc"] {
+    fill: none;
+    stroke-linecap: round;
+  }
+  [data-slot="astryx-component-spinner-track"] circle {
+    stroke: var(--astryx-spinner-track);
+    stroke-opacity: var(--astryx-spinner-track-opacity);
+  }
+  [data-slot="astryx-component-spinner-arc"] {
+    stroke: var(--astryx-spinner-color);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: rotate(-90deg);
+  }
+  [data-slot="astryx-component-spinner-rotor"] {
+    will-change: transform;
+    animation: community-astryx-component-spinner-turn 730ms linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-spinner-rotor"] { animation-duration: 3s; }
+  }
+}
+@keyframes community-astryx-component-spinner-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+

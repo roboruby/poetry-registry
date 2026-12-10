@@ -1,0 +1,154 @@
+/* astryx-component-button-group - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ButtonGroup (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/ButtonGroup/ButtonGroup.tsx
+   at v0.7.22, with the grouped button's corners, dividers and
+   forced-colours edges from Button/Button.tsx and
+   privateAttributes/tooltipDescription.stylex.ts, and the shadows from
+   theme/tokens.stylex.ts. A member is a button the group holds, or a
+   button that is the trigger of a tooltip the group holds. The rules sit
+   in the base layer beside Poetry's theme, so a host's utilities on the
+   group (a shadow class) still win. */
+@layer base {
+  [data-slot="astryx-component-button-group"] {
+    --astryx-component-button-group-shade: rgb(0 0 0 / 0.1);
+    --astryx-component-button-group-shade-far: rgb(0 0 0 / 0.1);
+  }
+  /* The dark scheme deepens the shadows, as the original's do. */
+  [data-slot="astryx-component-button-group"]:where(.dark, .dark *) {
+    --astryx-component-button-group-shade: rgb(0 0 0 / 0.2);
+    --astryx-component-button-group-shade-far: rgb(0 0 0 / 0.3);
+  }
+
+  /* A tooltip round a member lays its trigger out as the group's own
+     item, stretched across a column; a focused trigger rises over its
+     neighbours, as a focused button does. */
+  [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"]:focus-visible {
+    z-index: 10;
+  }
+
+  /* The corners: square inside, the inner radius at the group's ends.
+     They are !important because Poetry's theme rounds a group's last
+     member with an !important corner of its own. */
+  [data-slot="astryx-component-button-group"][data-orientation] > [data-slot="button"],
+  [data-slot="astryx-component-button-group"][data-orientation] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"][data-variant] {
+    border-radius: 0 !important;
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:first-child,
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"]:first-child > [data-slot="tooltip-trigger"][data-variant] {
+    border-start-start-radius: var(--radius-md) !important;
+    border-end-start-radius: var(--radius-md) !important;
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:last-child,
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"]:last-child > [data-slot="tooltip-trigger"][data-variant] {
+    border-start-end-radius: var(--radius-md) !important;
+    border-end-end-radius: var(--radius-md) !important;
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:first-child,
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"]:first-child > [data-slot="tooltip-trigger"][data-variant] {
+    border-start-start-radius: var(--radius-md) !important;
+    border-start-end-radius: var(--radius-md) !important;
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:last-child,
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"]:last-child > [data-slot="tooltip-trigger"][data-variant] {
+    border-end-start-radius: var(--radius-md) !important;
+    border-end-end-radius: var(--radius-md) !important;
+  }
+
+  /* The divider: a 1px line on the leading edge of every member after
+     the first, in the border colour, or in the primary's text colour on
+     a primary or destructive fill. Only the original's four variants
+     draw it; an outline button keeps Poetry's own join. */
+  [data-slot="astryx-component-button-group"] > [data-slot="button"],
+  [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"] {
+    --astryx-component-button-group-line: var(--border);
+  }
+  [data-slot="astryx-component-button-group"] > [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]),
+  [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="destructive"]) {
+    --astryx-component-button-group-line: var(--primary-foreground);
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:not(:first-child):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]),
+  [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"]:not(:first-child) > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    border-inline-start: 1px solid var(--astryx-component-button-group-line);
+  }
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:not(:first-child):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]),
+  [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"]:not(:first-child) > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    border-block-start: 1px solid var(--astryx-component-button-group-line);
+  }
+
+  /* The resting shadows lift the whole group as one surface; a raised
+     group takes the inner radius so the shadow follows its corners. */
+  [data-slot="astryx-component-button-group"]:is([data-elevation="low"], [data-elevation="med"], [data-elevation="high"]) {
+    border-radius: var(--radius-md);
+  }
+  [data-slot="astryx-component-button-group"][data-elevation="low"] {
+    box-shadow: 0 1px 1px var(--astryx-component-button-group-shade), 0 2px 8px var(--astryx-component-button-group-shade);
+  }
+  [data-slot="astryx-component-button-group"][data-elevation="med"] {
+    box-shadow: 0 1px 2px var(--astryx-component-button-group-shade), 0 2px 12px var(--astryx-component-button-group-shade);
+  }
+  [data-slot="astryx-component-button-group"][data-elevation="high"] {
+    box-shadow: 0 2px 2px var(--astryx-component-button-group-shade), 0 8px 24px var(--astryx-component-button-group-shade-far);
+  }
+
+  /* A disabled group dims its members to half, takes no pointer on them
+     and shows the default cursor; the controller marks each one
+     aria-disabled and holds back its clicks. */
+  [data-slot="astryx-component-button-group"][aria-disabled="true"] > [data-slot="button"],
+  [data-slot="astryx-component-button-group"][aria-disabled="true"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"] {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Forced colours drop the fills: a primary, secondary or destructive
+     member keeps an edge on its two long sides, and the group's ends
+     close it, in the button text colour (the canvas text on a
+     destructive one). */
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-button-group"] > [data-slot="button"],
+    [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"] {
+      --astryx-component-button-group-edge: ButtonText;
+    }
+    [data-slot="astryx-component-button-group"] > [data-slot="button"][data-variant="destructive"],
+    [data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"][data-variant="destructive"] {
+      --astryx-component-button-group-edge: CanvasText;
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-block: 1px solid var(--astryx-component-button-group-edge);
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:first-child:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"]:first-child > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-inline-start: 1px solid var(--astryx-component-button-group-edge);
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="button"]:last-child:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="horizontal"] > [data-slot="tooltip"]:last-child > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-inline-end: 1px solid var(--astryx-component-button-group-edge);
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-inline: 1px solid var(--astryx-component-button-group-edge);
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:first-child:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"]:first-child > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-block-start: 1px solid var(--astryx-component-button-group-edge);
+    }
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="button"]:last-child:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]),
+    [data-slot="astryx-component-button-group"][data-orientation="vertical"] > [data-slot="tooltip"]:last-child > [data-slot="tooltip-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="destructive"]) {
+      border-block-end: 1px solid var(--astryx-component-button-group-edge);
+    }
+  }
+}
+
+/* A grouped button does not shrink when pressed: the group is one
+   surface. Outside the layers, where it outranks the button restyle's
+   press. */
+[data-slot="astryx-component-button-group"] > [data-slot="button"]:active,
+[data-slot="astryx-component-button-group"] > [data-slot="tooltip"] > [data-slot="tooltip-trigger"]:active {
+  transform: scale(1);
+}
+

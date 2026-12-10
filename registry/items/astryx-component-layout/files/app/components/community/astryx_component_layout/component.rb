@@ -215,9 +215,12 @@ module Community
 
       # The nonce of the page's Content Security Policy for the <style>
       # block: nil where the app sets no policy, and where the render has
-      # no session to keep one in (a broadcast rendered in a job).
+      # no request or session to keep one in (a broadcast rendered in a
+      # job).
       def style_nonce
-        helpers.content_security_policy_nonce if helpers.respond_to?(:content_security_policy_nonce)
+        return unless helpers.respond_to?(:content_security_policy_nonce) && helpers.try(:request)
+
+        helpers.content_security_policy_nonce
       rescue ActionDispatch::Request::Session::DisabledSessionError
         nil
       end

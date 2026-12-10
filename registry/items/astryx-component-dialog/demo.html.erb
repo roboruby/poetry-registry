@@ -1,0 +1,104 @@
+<%# The original's examples, each behind its trigger: the showcase, the profile form (open as the page arrives), a confirmation, a required transfer with no close button, and the fullscreen documentation with its header and footer ruled off. The buttons wear the button restyle. %>
+<%
+  sections = [
+    { title: "Getting started", body: "Create your first project by clicking New Project in the sidebar. Choose a template or start from scratch." },
+    { title: "Team members", body: "Invite collaborators from Settings > Team. Each member can have Admin, Editor, or Viewer permissions." },
+    { title: "Billing", body: "Free plans include up to 3 projects. Upgrade to Pro for unlimited projects and priority support." },
+    { title: "API access", body: "Generate API keys from Settings > Developer. Rate limits are 1,000 requests per minute on free plans." },
+    { title: "Data export", body: "Export your data anytime from Settings > Data. Exports are available as CSV or JSON within 24 hours." }
+  ]
+  close = { action: "poetry--core--dialog#close" }
+%>
+<div class="astryx-component-button astryx-component-dialog flex w-full min-w-0 flex-col gap-3">
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Information</p>
+      <p class="text-xs/5 text-muted-foreground">Esc, the close button or a click outside closes it.</p>
+    </div>
+    <%= poetry_dialog do |dialog| %>
+      <% dialog.with_trigger(variant: :secondary) { "Open dialog" } %>
+      <% dialog.with_title { "Modal Title" } %>
+      <p>Dialog content goes here.</p>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Form</p>
+      <p class="text-xs/5 text-muted-foreground">Esc and the close button close it; a click outside does not.</p>
+    </div>
+    <%= poetry_dialog(open: true, dismissible: false, content_class: "w-120") do |dialog| %>
+      <% dialog.with_trigger(variant: :secondary) { "Edit profile" } %>
+      <% dialog.with_title { "Edit profile" } %>
+      <% dialog.with_description { "Update your display name and bio" } %>
+      <div class="flex flex-col gap-4">
+        <%= poetry_field(id: "astryx-dialog-display-name", label_text: "Display name") do |field| %>
+          <%= poetry_input(name: "display_name", value: "Ruby Cheung", placeholder: "Enter your name", **field.control_attributes) %>
+        <% end %>
+        <%= poetry_field(id: "astryx-dialog-bio", label_text: "Bio") do |field| %>
+          <%= poetry_textarea(name: "bio", value: "Design systems engineer", placeholder: "Tell us about yourself", **field.control_attributes) %>
+        <% end %>
+      </div>
+      <% dialog.with_footer do %>
+        <%= poetry_button(variant: :secondary, data: close) { "Cancel" } %>
+        <%= poetry_button(data: close) { "Save" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Confirmation</p>
+      <p class="text-xs/5 text-muted-foreground">A form dialog that asks before it deletes.</p>
+    </div>
+    <%= poetry_dialog(dismissible: false) do |dialog| %>
+      <% dialog.with_trigger(variant: :secondary) { "Delete project" } %>
+      <% dialog.with_title { "Delete project?" } %>
+      <p>This will permanently delete “Marketing Dashboard” and all of its data. This action cannot be undone.</p>
+      <% dialog.with_footer do %>
+        <%= poetry_button(variant: :secondary, data: close) { "Cancel" } %>
+        <%= poetry_button(variant: :destructive, data: close) { "Delete" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Required</p>
+      <p class="text-xs/5 text-muted-foreground">No close button, and a click outside does not close it.</p>
+    </div>
+    <%= poetry_dialog(dismissible: false, show_close_button: false) do |dialog| %>
+      <% dialog.with_trigger(variant: :secondary) { "Transfer ownership" } %>
+      <% dialog.with_title { "Transfer project ownership" } %>
+      <% dialog.with_description { "This action requires confirmation from the new owner" } %>
+      <p>You are about to transfer “Marketing Dashboard” to Sarah Chen. Once accepted, you will lose admin access.</p>
+      <% dialog.with_footer do %>
+        <%= poetry_button(variant: :secondary, data: close) { "Cancel" } %>
+        <%= poetry_button(data: close) { "Transfer" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Fullscreen</p>
+      <p class="text-xs/5 text-muted-foreground">The whole window, its header and footer ruled off.</p>
+    </div>
+    <%= poetry_dialog(content_class: "astryx-component-dialog-fullscreen astryx-component-dialog-header-divider astryx-component-dialog-footer-divider") do |dialog| %>
+      <% dialog.with_trigger(variant: :secondary) { "Open documentation" } %>
+      <% dialog.with_title { "Documentation" } %>
+      <% dialog.with_description { "Everything you need to get started" } %>
+      <div class="flex flex-col gap-4">
+        <% sections.each do |section| %>
+          <div class="flex flex-col gap-1">
+            <p class="font-bold"><%= section[:title] %></p>
+            <p><%= section[:body] %></p>
+          </div>
+        <% end %>
+      </div>
+      <% dialog.with_footer do %>
+        <%= poetry_button(data: close) { "Close" } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

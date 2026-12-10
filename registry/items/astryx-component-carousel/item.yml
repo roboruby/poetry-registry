@@ -1,0 +1,143 @@
+name: astryx-component-carousel
+type: registry:component
+title: Carousel
+description: "A row of items that scrolls sideways when it overflows, after Astryx's Carousel: a 4px fade on an edge the row can scroll past, and a round pill with a ghost button inside each such edge that scrolls about a view, with optional snap and wrap-around."
+registryDependencies:
+  - astryx-component-button
+docs: >-
+  astryx_component_carousel(label: "Feature cards") do |carousel| ... end
+  renders Poetry's carousel as the original's row: carousel.with_item { ... }
+  adds an item, which keeps its own width (size what is in it, as w-50 or
+  min-w-50), and the items sit in one row centred on its height. label: names
+  the region ("Carousel" when left out). gap: is the space between items, a
+  step of the spacing scale (0, 0.5, 1, 1.5, 2, 3 or 4; 1 when left out);
+  padding: adds a gutter inside both ends (0 to 6, 8 or 10) that the snap
+  stops honour. An edge the row can scroll past fades over 4px (edge_fade:
+  false drops it), and a round pill holding a ghost icon Button sits 5px
+  inside that edge (buttons: false drops them); a press scrolls about a view,
+  the view less half the first item and never less than one item. snap: true
+  snaps each item to the start edge, and a press lands on the stop nearest
+  that step, at least one stop on. looping: true keeps both pills while the
+  row overflows, and a press past an edge goes to the other end. The viewport
+  is a tab stop only while the row overflows, and the arrow keys page it one
+  item at a time (Poetry's carousel); Shift with a mouse wheel scrolls it.
+  The pills wear astryx-component-button, which installs with this item.
+  The names are looked up under community.astryx_component_carousel (label,
+  scroll_left, scroll_right) with the original's English as the default.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_carousel_controller.js.
+  From the original's packages/core/src/Carousel/Carousel.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's Carousel (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Carousel/Carousel.tsx at v0.7.22.
+     The rules reach Poetry's carousel through its data-slot seam, only the
+     one this item wraps. */
+  @layer base {
+    /* The region clips what runs past it, with 1px to spare below for an
+       item's selection mark: the viewport bleeds 1px into it. */
+    .astryx-component-carousel > [data-slot="carousel"] {
+      overflow: clip;
+      overflow-clip-margin: 1px;
+    }
+    .astryx-component-carousel > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      padding-bottom: 1px;
+      margin-bottom: -1px;
+      overscroll-behavior-x: contain;
+      scroll-behavior: smooth;
+    }
+    /* The viewport's focus ring is drawn over the row by the region, inside
+       its box: a fade's mask would cut one drawn on the viewport. */
+    .astryx-component-carousel > [data-slot="carousel"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .astryx-component-carousel > [data-slot="carousel"]:has(> [data-slot="carousel-content"]:focus-visible)::after {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+    .astryx-component-carousel > [data-slot="carousel"] > [data-slot="carousel-content"]:focus-visible {
+      outline: none;
+    }
+
+    /* An edge the row can scroll past fades out over 4px. */
+    .astryx-component-carousel[data-edge-fade][data-fade="start"] > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.3) 2px, black var(--spacing));
+    }
+    .astryx-component-carousel[data-edge-fade][data-fade="end"] > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 0.3) 2px, black var(--spacing));
+    }
+    .astryx-component-carousel[data-edge-fade][data-fade="both"] > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.3) 2px, black var(--spacing), black calc(100% - var(--spacing)), rgb(0 0 0 / 0.3) calc(100% - 2px), transparent 100%);
+    }
+    [dir="rtl"] .astryx-component-carousel[data-edge-fade][data-fade="start"] > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 0.3) 2px, black var(--spacing));
+    }
+    [dir="rtl"] .astryx-component-carousel[data-edge-fade][data-fade="end"] > [data-slot="carousel"] > [data-slot="carousel-content"] {
+      mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.3) 2px, black var(--spacing));
+    }
+
+    /* Each pill is the popover's surface, round, at the original's medium
+       shadow, set inside the edge by the focus ring's width and offset. A
+       hidden one is transparent; the pills fade only once the first
+       measure has painted. */
+    .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) {
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 12px rgb(0 0 0 / 0.1);
+      opacity: 1;
+    }
+    .dark .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) {
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 12px rgb(0 0 0 / 0.2);
+    }
+    .astryx-component-carousel [data-slot="astryx-component-carousel-previous"] {
+      margin-inline-start: 5px;
+    }
+    .astryx-component-carousel [data-slot="astryx-component-carousel-next"] {
+      margin-inline-end: 5px;
+    }
+    .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"])[inert] {
+      opacity: 0;
+    }
+    .astryx-component-carousel[data-settled] :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) {
+      transition: opacity 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    /* Its button is round, and its chevron 12px at the original's 1.5
+       stroke, mirrored right to left. */
+    .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) > [data-slot="button"][data-variant] {
+      border-radius: 9999px;
+    }
+    .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) svg {
+      stroke-width: 1.5px;
+    }
+    [dir="rtl"] .astryx-component-carousel :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) svg {
+      transform: scaleX(-1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-carousel > [data-slot="carousel"] > [data-slot="carousel-content"] {
+        scroll-behavior: auto;
+      }
+      .astryx-component-carousel[data-settled] :is([data-slot="astryx-component-carousel-previous"], [data-slot="astryx-component-carousel-next"]) {
+        transition-duration: 0s;
+      }
+    }
+  }
+
+  /* Outside the layers: what Poetry's carousel sets with utility classes.
+     The row scrolls only sideways, and snaps only with snap: true. */
+  .astryx-component-carousel > [data-slot="carousel"] > [data-slot="carousel-content"] {
+    overflow-y: hidden;
+  }
+  .astryx-component-carousel:not([data-snap]) > [data-slot="carousel"] > [data-slot="carousel-content"] {
+    scroll-snap-type: none;
+  }
+source:
+  registry: "@astryx"
+  item: component-carousel
+  url: https://astryx.atmeta.com/shadcn/component-carousel.json
+  sha256: c1e7ff6058ebec608b4bc5437630ecd5d80eb0f56082745ea5fd708013417c73
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

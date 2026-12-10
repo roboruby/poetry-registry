@@ -1,0 +1,98 @@
+{
+  "name": "astryx-component-button-group",
+  "type": "registry:component",
+  "title": "Button Group",
+  "description": "Related buttons joined into one named control in a row or a column, square inside and rounded outside with a hairline between them, reached with one Tab stop and moved through with the arrow keys, with an optional shadow under the whole group and a disabled state that keeps it reachable.",
+  "registryDependencies": [
+    "button",
+    "button-group",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3cc889ea7ae1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-button-group",
+      "url": "https://astryx.atmeta.com/shadcn/component-button-group.json",
+      "sha256": "89b4214ee338c1ea521eedab19f00f5ecd6df8b9aa422bbdb5760ba53f70b05a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-button-group.webp",
+      "width": 1344,
+      "height": 1012
+    },
+    "demo": "<%# The original's showcase (secondary clipboard actions beside a primary split button whose chevron carries a tooltip), a column, its floating example, a small group and a disabled one. The buttons wear the astryx-component-button restyle, their icons astryx-component-icon and the tooltip astryx-component-tooltip. %>\n<div class=\"astryx-component-button astryx-component-icon flex w-full min-w-0 flex-col items-start gap-8\" id=\"astryx-component-button-group-demo\">\n  <div class=\"flex flex-wrap items-center gap-6\">\n    <%= astryx_component_button_group(label: \"Clipboard actions\", id: \"astryx-component-button-group-demo-clipboard\") do %>\n      <%= poetry_button(variant: :secondary) do |button| %>\n        <% button.with_leading { poetry_icon(name: :copy) } %>\n        Copy\n      <% end %>\n      <%= poetry_button(variant: :secondary) do |button| %>\n        <% button.with_leading { poetry_icon(name: :scissors) } %>\n        Cut\n      <% end %>\n      <%= poetry_button(variant: :secondary) do |button| %>\n        <% button.with_leading { poetry_icon(name: :clipboard) } %>\n        Paste\n      <% end %>\n    <% end %>\n    <%= astryx_component_button_group(label: \"Save options\", id: \"astryx-component-button-group-demo-save\") do %>\n      <%= poetry_button { \"Save\" } %>\n      <%= poetry_tooltip(content_class: \"astryx-component-tooltip\") do |tooltip| %>\n        <% tooltip.with_trigger(size: :icon, label: \"Save options\") { poetry_icon(name: :\"chevron-down\") } %>\n        More ways to save\n      <% end %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-start gap-1.5\">\n    <p class=\"text-xs/5 text-muted-foreground\">A column, as wide as its widest button</p>\n    <%= astryx_component_button_group(label: \"Layer order\", orientation: :vertical, id: \"astryx-component-button-group-demo-layers\") do %>\n      <%= poetry_button(variant: :secondary) { \"Bring to front\" } %>\n      <%= poetry_button(variant: :secondary) { \"Bring forward\" } %>\n      <%= poetry_button(variant: :secondary) { \"Send backward\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-start gap-3\">\n    <p class=\"text-xs/5 text-muted-foreground\">The whole group shares one raised surface, a floating action bar</p>\n    <%= astryx_component_button_group(label: \"Zoom controls\", elevation: :med, id: \"astryx-component-button-group-demo-zoom\") do %>\n      <%= poetry_button(variant: :secondary) { \"Zoom out\" } %>\n      <%= poetry_button(variant: :secondary) { \"Reset\" } %>\n      <%= poetry_button(variant: :secondary) { \"Zoom in\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-start gap-1.5\">\n    <p class=\"text-xs/5 text-muted-foreground\">Small: each button takes size: :sm</p>\n    <%= astryx_component_button_group(label: \"History\", id: \"astryx-component-button-group-demo-history\") do %>\n      <%= poetry_button(variant: :secondary, size: :sm) { \"Undo\" } %>\n      <%= poetry_button(variant: :secondary, size: :sm) { \"Redo\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-start gap-1.5\">\n    <p class=\"text-xs/5 text-muted-foreground\">Disabled, still one Tab stop</p>\n    <%= astryx_component_button_group(label: \"Text editing actions\", disabled: true, id: \"astryx-component-button-group-demo-disabled\") do %>\n      <%= poetry_button(variant: :secondary) { \"Copy\" } %>\n      <%= poetry_button(variant: :secondary) { \"Cut\" } %>\n      <%= poetry_button(variant: :secondary) { \"Paste\" } %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_button_group",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims every member and stops it acting; the group keeps its one Tab stop."
+        },
+        {
+          "name": "elevation",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "low",
+            "med",
+            "high"
+          ],
+          "default": "none",
+          "description": "A shadow under the whole group: :none, :low, :med or :high."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's accessible name: what its buttons act on."
+        },
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": "A row (:horizontal) or a column (:vertical)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Members go in the block: poetry_button, or poetry_tooltip with a button as its trigger; never nest a group.",
+        "label: names the group for what its buttons act on (\"Clipboard actions\"); it is required.",
+        "Give every member the same variant (:secondary for the original's default look) and the same size: the group cannot set a size on its buttons."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_button_group/component.rb",
+      "target": "app/components/community/astryx_component_button_group/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_button_group/preview.rb",
+      "target": "app/components/community/astryx_component_button_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_button_group/style.rb",
+      "target": "app/components/community/astryx_component_button_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_button_group_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_button_group_controller.js"
+    }
+  ],
+  "docs": "astryx_component_button_group(label: \"Clipboard actions\") { ... } renders Poetry's button group (role=\"group\", named by label:, which is required) round the buttons in the block: poetry_button, or poetry_tooltip with a button as its trigger. It squares the members' inner corners, keeps the group's outer corners at the inner radius (8px), and draws a 1px line on each member's leading edge after the first: the border colour, or the primary's text colour on a primary or destructive fill. orientation: :vertical stacks them, as wide as the widest. The group is one Tab stop: Tab lands on its first enabled member, ArrowRight and ArrowLeft (ArrowDown and ArrowUp in a column) move focus and the stop and wrap, Home and End go to the ends, a disabled member is skipped, and Left and Right swap under dir=\"rtl\". elevation: :low, :med or :high puts the original's shadow under the whole group; a host's shadow class wins. disabled: true dims every member and stops it acting (aria-disabled on each, so the group keeps its Tab stop), where a member's own disabled: true takes it out of the order. The group sets no size on its buttons: the original's size: is each button's, so pass size: :sm or :lg (and :\"icon-sm\" or :\"icon-lg\" for an icon-only one) on every member, and give them one variant, :secondary for the original's default look. The members' look is the astryx-component-button restyle: put its class on body or an element round the group. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_button_group_controller.js. From the original's packages/core/src/ButtonGroup/ButtonGroup.tsx at v0.7.22, with the grouped button's styles from Button/Button.tsx."
+}

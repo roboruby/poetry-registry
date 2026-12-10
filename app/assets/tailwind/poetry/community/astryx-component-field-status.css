@@ -1,0 +1,67 @@
+/* astryx-component-field-status - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's FieldStatus (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/FieldStatus/FieldStatus.tsx
+   at v0.7.22. The tints are the original's muted fills: the theme's status
+   colour at 20% (25% in the dark scheme) over the card colour, with its
+   status text colour; error's text is the destructive red a step darker
+   in light. */
+@layer base {
+  [data-slot="astryx-component-field-status"] {
+    --astryx-component-field-status-tone: var(--destructive);
+    --astryx-component-field-status-ink: oklch(from var(--destructive) calc(l * 0.85) c h);
+    --astryx-component-field-status-fill: color-mix(in oklab, var(--astryx-component-field-status-tone) 20%, transparent);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+    color: var(--astryx-component-field-status-ink);
+    background-color: var(--card);
+    background-image: linear-gradient(var(--astryx-component-field-status-fill), var(--astryx-component-field-status-fill));
+  }
+  [data-slot="astryx-component-field-status"][data-type="warning"] {
+    --astryx-component-field-status-tone: var(--warning);
+    --astryx-component-field-status-ink: var(--warning-strong, var(--warning));
+  }
+  [data-slot="astryx-component-field-status"][data-type="success"] {
+    --astryx-component-field-status-tone: var(--success);
+    --astryx-component-field-status-ink: var(--success-strong, var(--success));
+  }
+  [data-slot="astryx-component-field-status"]:where(.dark, .dark *) {
+    --astryx-component-field-status-fill: color-mix(in oklab, var(--astryx-component-field-status-tone) 25%, transparent);
+  }
+  [data-slot="astryx-component-field-status"][data-type="error"]:where(.dark, .dark *) {
+    --astryx-component-field-status-ink: var(--destructive);
+  }
+
+  /* Detached: floats under whatever is above it. */
+  [data-slot="astryx-component-field-status"][data-variant="detached"] {
+    margin-top: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+  }
+  /* Attached: tucks under the control above by the overlap, which the field
+     sets to half the control's height; the control is painted over it. */
+  [data-slot="astryx-component-field-status"][data-variant="attached"] {
+    margin-top: calc(-1 * var(--astryx-component-field-status-overlap, 6px));
+    padding-block-start: calc(var(--astryx-component-field-status-overlap, 6px) + calc(var(--spacing) * 2));
+    padding-block-end: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 2);
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+    pointer-events: none;
+  }
+  /* The glyph: 16px at the original's stroke weight. */
+  [data-slot="astryx-component-field-status-icon"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+}
+
+/* Forced colours paint the fill as the canvas: a line keeps its shape. */
+@media (forced-colors: active) {
+  [data-slot="astryx-component-field-status"] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
