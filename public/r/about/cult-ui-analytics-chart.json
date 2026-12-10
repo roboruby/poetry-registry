@@ -1,0 +1,161 @@
+{
+  "name": "cult-ui-analytics-chart",
+  "type": "registry:component",
+  "title": "Analytics chart",
+  "description": "A line chart over dates, its line stroked with a gradient, with tooltip cards that pin open or show as the pointer or focus reaches a point.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "02847bdd98b6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "analytics-chart",
+      "url": "https://cult-ui.com/r/analytics-chart.json",
+      "sha256": "46cdd4887e9a10567f28c7a90ee2953d999fed7080e654a33945cd7ae7b0403c",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-analytics-chart.webp",
+      "width": 1344,
+      "height": 1130
+    },
+    "demo": "<%# The original's demo: three datasets switched by tabs, each in a card\n    with its title, its count of points and the chart, the Revenue chart\n    in its own violet gradient; showing a tab draws its chart again. The\n    panel below lists the options. %>\n<% sets = [\n     { value: \"clicks\", title: \"Clicks\", sub: \"Conversion analytics\", unit: \"clicks\",\n       data: [ [ \"2023-09-10\", 8420 ], [ \"2023-10-15\", 12_891 ], [ \"2023-12-10\", 21_291 ], [ \"2024-01-20\", 28_530 ],\n               [ \"2024-02-15\", 30_102 ], [ \"2024-03-10\", 33_847 ], [ \"2024-04-10\", 40_171 ] ], label: \"buy-it-now\" },\n     { value: \"signups\", title: \"Signups\", sub: \"Organic acquisition\", unit: \"signups\",\n       data: [ [ \"2024-01-07\", 340 ], [ \"2024-01-14\", 520 ], [ \"2024-01-21\", 480 ], [ \"2024-01-28\", 710 ],\n               [ \"2024-02-04\", 890 ], [ \"2024-02-11\", 1250 ] ], label: \"organic\" },\n     { value: \"revenue\", title: \"Revenue\", sub: \"SaaS MRR growth\", unit: \"USD\",\n       data: [ [ \"2023-07-01\", 14_200 ], [ \"2023-08-01\", 16_800 ], [ \"2023-09-01\", 15_900 ], [ \"2023-10-01\", 21_300 ],\n               [ \"2023-11-01\", 24_700 ], [ \"2023-12-01\", 28_100 ], [ \"2024-01-01\", 31_500 ], [ \"2024-02-01\", 35_800 ] ], label: \"saas-mrr\",\n       gradient: [ { offset: \"0%\", color: \"#c084fc\" }, { offset: \"50%\", color: \"#818cf8\" }, { offset: \"100%\", color: \"#6366f1\" } ] }\n   ] %>\n<% api = [ [ \"data\", \"chart data points\" ], [ \"gradient_stops\", \"line color stops\" ], [ \"dot_colors\", \"per-dot overrides\" ],\n           [ \"grid_lines\", \"grid line count\" ], [ \"pinned_indices\", \"pinned tooltips\" ], [ \"value_label\", \"unit label\" ] ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-[400px] flex-col gap-2.5 py-8\">\n  <%= poetry_tabs(default: \"clicks\", label: \"Dataset\", class: \"w-full min-w-0 gap-4 [&_[data-slot=tabs-list]]:w-full\") do |tabs| %>\n    <% sets.each do |set| %>\n      <% tabs.with_tab(set[:title], value: set[:value]) do %>\n        <div class=\"rounded-2xl border bg-card px-6 pt-5 pb-3.5 shadow-sm\">\n          <div class=\"mb-0.5 flex items-baseline justify-between px-0.5\">\n            <div>\n              <h2 class=\"text-sm leading-tight font-semibold text-foreground\"><%= set[:title] %></h2>\n              <p class=\"mt-px text-[11px] font-medium text-muted-foreground\"><%= set[:sub] %></p>\n            </div>\n            <span class=\"text-[11px] font-medium text-muted-foreground tabular-nums\"><%= set[:data].size %> points</span>\n          </div>\n          <%= cult_ui_analytics_chart(id: \"analytics-chart-#{set[:value]}\",\n                                      data: set[:data].map { |date, value| { date:, label: set[:label], value: } },\n                                      value_label: set[:unit],\n                                      **(set[:gradient] ? { gradient_stops: set[:gradient] } : {})) %>\n          <p class=\"mt-1 text-center text-[11px] font-medium text-muted-foreground\">Hover points for details</p>\n        </div>\n      <% end %>\n    <% end %>\n  <% end %>\n  <div class=\"rounded-xl border bg-card px-4 py-3\">\n    <p class=\"mb-1.5 text-[11px] font-semibold text-muted-foreground\">Component API</p>\n    <div class=\"grid grid-cols-2 gap-x-[18px] gap-y-0.5 text-[11px] text-muted-foreground\">\n      <% api.each do |name, what| %>\n        <span><code class=\"font-mono text-[10.5px] text-foreground\"><%= name %></code> — <%= what %></span>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_analytics_chart",
+      "options": [
+        {
+          "name": "data",
+          "type": null,
+          "default": [
+            {
+              "date": "2023-09-10",
+              "label": "buy-it-now",
+              "value": 8420
+            },
+            {
+              "date": "2023-10-15",
+              "label": "buy-it-now",
+              "value": 12891
+            },
+            {
+              "date": "2023-12-10",
+              "label": "buy-it-now",
+              "value": 21291
+            },
+            {
+              "date": "2024-01-20",
+              "label": "buy-it-now",
+              "value": 28530
+            },
+            {
+              "date": "2024-02-15",
+              "label": "buy-it-now",
+              "value": 30102
+            },
+            {
+              "date": "2024-03-10",
+              "label": "buy-it-now",
+              "value": 33847
+            },
+            {
+              "date": "2024-04-10",
+              "label": "buy-it-now",
+              "value": 40171
+            }
+          ],
+          "description": "The points, oldest first: an array of { date:, label:, value: } hashes."
+        },
+        {
+          "name": "dot_colors",
+          "type": null,
+          "description": "Colours for the dots and cards by index; a point without one takes the palette's colour for its place."
+        },
+        {
+          "name": "gradient_stops",
+          "type": null,
+          "default": [
+            {
+              "offset": "0%",
+              "color": "#FF975C"
+            },
+            {
+              "offset": "33%",
+              "color": "#E9EB4E"
+            },
+            {
+              "offset": "66%",
+              "color": "#9AE13E"
+            },
+            {
+              "offset": "100%",
+              "color": "#35C442"
+            }
+          ],
+          "description": "The line's colours: an array of { offset:, color: } hashes, offset a percentage across the line."
+        },
+        {
+          "name": "grid_lines",
+          "type": "integer",
+          "default": 5,
+          "description": "The number of grid lines, from the top of the plot to its bottom."
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "default": 280,
+          "description": "The drawing's height in view box units, beside its width of 600."
+        },
+        {
+          "name": "pinned_indices",
+          "type": null,
+          "description": "The indices of the points whose cards show from the start; the third and the last when omitted."
+        },
+        {
+          "name": "value_label",
+          "type": "string",
+          "default": "clicks",
+          "description": "The unit written after each value in the cards."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "data: is one { date:, label:, value: } per point, oldest first; date: is a Date or YYYY-MM-DD, value: a number.",
+        "pinned_indices: are the points whose cards show from the start: the third and the last by default (both of two, the one of one).",
+        "The line's gradient and the dots' palette are the item's own colours; pass gradient_stops: and dot_colors: (any CSS colour, var(--chart-1) included) to wear the theme's."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_analytics_chart/component.html.erb",
+      "target": "app/components/community/cult_ui_analytics_chart/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_analytics_chart/component.rb",
+      "target": "app/components/community/cult_ui_analytics_chart/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_analytics_chart/preview.rb",
+      "target": "app/components/community/cult_ui_analytics_chart/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_analytics_chart/style.rb",
+      "target": "app/components/community/cult_ui_analytics_chart/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_analytics_chart_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_analytics_chart_controller.js"
+    }
+  ],
+  "docs": "cult_ui_analytics_chart(data: [{ date: \"2024-01-07\", label: \"organic\", value: 340 }, ...], value_label: \"signups\") draws the chart on the server: each value scaled between the lowest and the highest, the line stroked with gradient_stops: ({ offset:, color: } hashes, orange to green by default), each dot coloured from a seven-step palette by its place or from dot_colors:, grid_lines: lines (5) and a drawing height: of 280 beside its width of 600. Each point has a card with its date (Sun, Dec 10, 2023), its label on a chip tinted with its colour and its value with thousands separators and value_label:. The cards of pinned_indices: show from the start (the third and the last point by default). Moving the pointer over the chart shows the nearest point's card; Tab reaches the points, the arrow keys move between them and focus shows a card the same way; Escape hides it. The grid lines fade in one after another while the line draws, and the dots and pinned cards fade in at once, as on the original's page; reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") shows the drawn chart. The cards are placed by a <style> block carrying the page's Content Security Policy nonce. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_analytics_chart_controller.js and the item's stylesheet (the entrance and the card's shadow)."
+}

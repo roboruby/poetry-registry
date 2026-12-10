@@ -1,0 +1,48 @@
+<%# The original's page: Add Feedback and Choose Color in one column, Quick Actions in the other. Its fourth popover, Preview Image, shows an image from the original site's own placeholder address, which no other page serves, and is left out. %>
+<div class="mx-auto grid w-full min-w-0 max-w-[520px] gap-y-24 py-24 md:grid-cols-2">
+  <div class="flex flex-col items-center gap-24">
+    <%= cult_ui_popover(id: "cult-ui-popover-feedback") do |popover| %>
+      <% popover.with_trigger { "Add Feedback" } %>
+      <%= popover.form do %>
+        <%= popover.label { "Add Feedback" } %>
+        <%= popover.textarea %>
+        <%= popover.footer do %>
+          <%= popover.close_button %>
+          <%= popover.submit_button %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= cult_ui_popover(id: "cult-ui-popover-color", content_class: "h-48 w-48") do |popover| %>
+      <% popover.with_trigger { "Choose Color" } %>
+      <%= popover.header { "Pick a Color" } %>
+      <%= popover.body(class: "flex flex-col items-center justify-center") do %>
+        <div class="grid grid-cols-3 gap-2">
+          <% [["Red orange", "bg-[#FF5733]"], ["Green", "bg-[#33FF57]"], ["Blue", "bg-[#3357FF]"],
+              ["Magenta", "bg-[#FF33F1]"], ["Cyan", "bg-[#33FFF1]"], ["Yellow", "bg-[#F1FF33]"]].each do |name, swatch| %>
+            <%= tag.button("", type: "button", "aria-label": name,
+                           class: "size-8 rounded-full #{swatch} ring-offset-2 ring-offset-popover outline-none focus-visible:ring-2 focus-visible:ring-ring") %>
+          <% end %>
+        </div>
+      <% end %>
+      <%= popover.footer do %>
+        <%= popover.close_button %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-center gap-24">
+    <%= cult_ui_popover(id: "cult-ui-popover-actions", content_class: "h-48 w-48") do |popover| %>
+      <% popover.with_trigger { "Quick Actions" } %>
+      <%= popover.header { "Quick Actions" } %>
+      <%= popover.body do %>
+        <% [[:plus, "New File"], [:image, "Upload Image"], [:paintbrush, "Edit Colors"]].each do |icon, words| %>
+          <%= popover.button do %>
+            <%= poetry_icon(name: icon, class: "size-4") %>
+            <span><%= words %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

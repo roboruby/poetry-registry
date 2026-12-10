@@ -1,0 +1,129 @@
+/* cult-ui-halo-badge - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-badge (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The badge's root is the state root: at rest, or lit while the pointer
+   is over it, it sets the custom properties its layers read. */
+@keyframes community-cult-ui-halo-badge-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-badge-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-badge-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-badge-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+[data-slot="cult-ui-halo-badge"] {
+  --cult-ui-halo-badge-glow: 0.72;
+  --cult-ui-halo-badge-calm: 1;
+  --cult-ui-halo-badge-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+  --cult-ui-halo-badge-border: color-mix(in oklch, var(--border) 72%, oklch(0.88 0.06 300));
+  --cult-ui-halo-badge-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 18px rgba(0, 0, 0, 0.04);
+  --cult-ui-halo-badge-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 22px rgba(0, 0, 0, 0.06);
+}
+[data-slot="cult-ui-halo-badge"]:where(.dark, .dark *) {
+  --cult-ui-halo-badge-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 22px rgba(0, 0, 0, 0.32);
+  --cult-ui-halo-badge-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 4px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+[data-slot="cult-ui-halo-badge"][data-variant="destructive"] {
+  --cult-ui-halo-badge-border: color-mix(in oklch, var(--border) 65%, oklch(0.86 0.09 22));
+}
+[data-slot="cult-ui-halo-badge"][data-interactive="true"]:hover {
+  --cult-ui-halo-badge-glow: 0.92;
+  --cult-ui-halo-badge-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+}
+[data-slot="cult-ui-halo-badge"][data-translucent="false"] {
+  --cult-ui-halo-badge-glow: 0.5;
+  --cult-ui-halo-badge-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+}
+[data-slot="cult-ui-halo-badge"][data-translucent="false"][data-interactive="true"]:hover {
+  --cult-ui-halo-badge-glow: 0.78;
+  --cult-ui-halo-badge-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+}
+
+/* The surface takes the fill. */
+[data-slot="cult-ui-halo-badge-surface"] {
+  background: var(--cult-ui-halo-badge-fill);
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients (red ones for the destructive variant), each
+   travelling on its own loop. */
+[data-slot="cult-ui-halo-badge-glow"] {
+  opacity: calc(var(--cult-ui-halo-badge-glow) * var(--cult-ui-halo-badge-calm));
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-badge-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-badge-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-badge-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-badge-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-badge-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-badge-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-badge"][data-variant="destructive"] [data-slot="cult-ui-halo-badge-blob-primary"] {
+  background: linear-gradient(90deg, #991b1b, #dc2626, #e11d48, #f43f5e, #be123c);
+}
+[data-slot="cult-ui-halo-badge"][data-variant="destructive"] [data-slot="cult-ui-halo-badge-blob-secondary"] {
+  background: linear-gradient(90deg, #fb7185, #fda4af, #f87171, #fecdd3);
+}
+[data-slot="cult-ui-halo-badge"][data-variant="destructive"] [data-slot="cult-ui-halo-badge-blob-tertiary"] {
+  background: linear-gradient(90deg, #7f1d1d, #b91c1c, #dc2626);
+}
+
+/* The underglow's two radial ramps. */
+[data-slot="cult-ui-halo-badge-underglow-warm"] {
+  background: radial-gradient(90% 70% at 50% 100%, rgba(255, 0, 128, 0.28), rgba(121, 40, 202, 0.12) 48%, transparent 62%);
+}
+[data-slot="cult-ui-halo-badge-underglow-cool"] {
+  background: radial-gradient(70% 55% at 30% 0%, rgba(0, 212, 255, 0.22), rgba(0, 112, 243, 0.08) 45%, transparent 58%);
+}
+
+/* The live dot pulses between 0.35 and 1. */
+[data-slot="cult-ui-halo-badge-dot"] {
+  animation: community-cult-ui-halo-badge-pulse 1.15s ease-in-out infinite;
+}
+
+/* Reduced motion: the blobs hold at their first place, the rim is
+   dimmed to 0.82 of itself, the underglow to 0.38, and the dot stays lit. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-badge"] {
+    --cult-ui-halo-badge-calm: 0.82;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-badge-blob-primary"], [data-slot="cult-ui-halo-badge-blob-secondary"], [data-slot="cult-ui-halo-badge-blob-tertiary"], [data-slot="cult-ui-halo-badge-dot"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-badge-dot"] {
+    opacity: 1;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-badge-underglow-layers"] {
+    opacity: 0.38;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-badge"] {
+  --cult-ui-halo-badge-calm: 0.82;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-badge-blob-primary"], [data-slot="cult-ui-halo-badge-blob-secondary"], [data-slot="cult-ui-halo-badge-blob-tertiary"], [data-slot="cult-ui-halo-badge-dot"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-badge-dot"] {
+  opacity: 1;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-badge-underglow-layers"] {
+  opacity: 0.38;
+}
+

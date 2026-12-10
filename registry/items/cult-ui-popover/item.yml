@@ -1,0 +1,44 @@
+name: cult-ui-popover
+type: registry:component
+title: Popover
+description: A button that grows into a panel over itself, its words travelling to the panel's placeholder, with a feedback form, a header, a body and menu rows to fill it.
+traits:
+  - animated
+registryDependencies:
+  - motion-primitives-morphing-popover
+docs: >-
+  cult_ui_popover(content_class: "h-48 w-48") do |popover| ... end.
+  popover.with_trigger { "Add Feedback" } is the button that opens it (its
+  keywords are Button props); the rest of the block is the panel, 364 by 200
+  and centred over the trigger unless content_class: sizes it. For a note:
+  popover.form(url: feedback_path) holding popover.label { "Add Feedback" }
+  (the placeholder the trigger's words travel to, hidden once the note has
+  text), popover.textarea(name: "feedback[note]") (focused when the panel
+  opens) and popover.footer with popover.close_button and
+  popover.submit_button. A submit posts the form to url:, dispatches
+  community--cult-ui-popover:submit with { note } in its detail, closes the
+  panel and clears the note; without url: the post is held back and the
+  event is all it sends. Other panels take popover.header, popover.body and
+  popover.button (a menu row: an icon and its words; wire it with data: {
+  action: }). Escape, a press outside and the close button close it, every
+  close clears the note, and a close from inside the panel puts focus back
+  on the trigger. Builds on motion-primitives-morphing-popover
+  for the morph and its open and close events, and includes a Stimulus
+  controller at app/javascript/controllers/community/cult_ui_popover_controller.js
+  for the form; poetry:add adds both to config/controllers_manifest.json,
+  and a running server restarts. Reduced motion opens and closes at once.
+css: |
+  /* Adapted from cult-ui's popover (MIT, Copyright (c) 2023 Jordan-Gilliam),
+     https://github.com/nolly-studio/cult-ui. The placeholder over the note
+     hides once the note has text. */
+  [data-slot="cult-ui-popover-form"]:has([data-slot="cult-ui-popover-textarea"]:not(:placeholder-shown)) [data-slot="motion-primitives-morphing-popover-label"] {
+    opacity: 0;
+  }
+source:
+  registry: "@cult-ui"
+  item: popover
+  url: https://cult-ui.com/r/popover.json
+  sha256: 22dba2faf1888c82cbd3f704e07f1ddd472475eaf5f4f0c9e163a69f1575c2af
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

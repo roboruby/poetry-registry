@@ -1,0 +1,109 @@
+/* cult-ui-halo-button - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-button (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The state rides on the wrapper: at rest, or lit while its button is
+   hovered or focused. It sets the custom properties the layers read. */
+@keyframes community-cult-ui-halo-button-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-button-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-button-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-button-letter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes community-cult-ui-halo-button-trailing {
+  from { opacity: 0; scale: 0.88; }
+  to { opacity: 1; scale: 1; }
+}
+
+[data-slot="cult-ui-halo-button"] {
+  --cult-ui-halo-button-glow: 0.72;
+  --cult-ui-halo-button-calm: 1;
+  --cult-ui-halo-button-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+  --cult-ui-halo-button-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --cult-ui-halo-button-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+[data-slot="cult-ui-halo-button"]:where(.dark, .dark *) {
+  --cult-ui-halo-button-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-button-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+[data-slot="cult-ui-halo-button"]:has([data-slot="button"]:is(:hover, :focus)) {
+  --cult-ui-halo-button-glow: 0.92;
+  --cult-ui-halo-button-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+}
+[data-slot="cult-ui-halo-button"][data-translucent="false"] {
+  --cult-ui-halo-button-glow: 0.5;
+  --cult-ui-halo-button-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+}
+[data-slot="cult-ui-halo-button"][data-translucent="false"]:has([data-slot="button"]:is(:hover, :focus)) {
+  --cult-ui-halo-button-glow: 0.78;
+  --cult-ui-halo-button-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+}
+
+/* The face takes the fill. */
+[data-slot="cult-ui-halo-button"] > [data-slot="cult-ui-halo-button-frame"] > [data-slot="button"] {
+  background: var(--cult-ui-halo-button-fill);
+}
+
+/* Poetry's own leading spinner is not drawn: the round one after the
+   label is this button's. */
+[data-slot="cult-ui-halo-button"] [data-slot="button"] > [data-slot="spinner"] {
+  display: none;
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients, each travelling on its own loop. */
+[data-slot="cult-ui-halo-button-glow"] {
+  opacity: calc(var(--cult-ui-halo-button-glow) * var(--cult-ui-halo-button-calm));
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-button-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-button-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-button-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-button-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-button-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-button-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* A line spelled in: each letter fades in after its own delay. */
+[data-slot="cult-ui-halo-button-letter"] {
+  animation: community-cult-ui-halo-button-letter var(--cult-ui-halo-button-letter-duration, 0.16s) cubic-bezier(0, 0, 0.58, 1) both;
+}
+[data-slot="cult-ui-halo-button-spinner"] {
+  animation: community-cult-ui-halo-button-trailing 0.2s cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+/* Reduced motion: the blobs hold at their first place, the rim is
+   dimmed to 0.82 of itself, the letters are there at once and the
+   spinner does not turn. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-button"] {
+    --cult-ui-halo-button-calm: 0.82;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-button-blob-primary"], [data-slot="cult-ui-halo-button-blob-secondary"], [data-slot="cult-ui-halo-button-blob-tertiary"], [data-slot="cult-ui-halo-button-letter"], [data-slot="cult-ui-halo-button-spinner"], [data-slot="cult-ui-halo-button-spinner-icon"]) {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-button"] {
+  --cult-ui-halo-button-calm: 0.82;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-button-blob-primary"], [data-slot="cult-ui-halo-button-blob-secondary"], [data-slot="cult-ui-halo-button-blob-tertiary"], [data-slot="cult-ui-halo-button-letter"], [data-slot="cult-ui-halo-button-spinner"], [data-slot="cult-ui-halo-button-spinner-icon"]) {
+  animation: none;
+}
+

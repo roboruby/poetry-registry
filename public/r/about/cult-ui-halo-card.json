@@ -1,0 +1,126 @@
+{
+  "name": "cult-ui-halo-card",
+  "type": "registry:component",
+  "title": "Halo card",
+  "description": "A card on an animated gradient rim with a frosted surface and a layered shadow that brightens on hover and focus, with its own rimmed buttons.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8ebd3a13179c",
+    "javascript": "none",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-card",
+      "url": "https://cult-ui.com/r/halo-card.json",
+      "sha256": "f03d2bb066822febb71a98fcc8d3521086e44059dc757d13869ae38434790fb9",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-card.webp",
+      "width": 1344,
+      "height": 1212
+    },
+    "demo": "<div class=\"mx-auto flex w-full min-w-0 max-w-lg flex-col gap-10\">\n  <%= cult_ui_halo_card(label: \"Composable animated card example\") do |card| %>\n    <% card.with_title { \"Composable card\" } %>\n    <% card.with_description do %>\n      Header, content, and footer slots share the same gradient rim and frosted surface as the polished search field.\n      Footer actions use <code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.8rem]\">card.button</code>\n      so labels stay high-contrast in dark mode.\n    <% end %>\n    <% card.with_action do %>\n      <%= card.button(variant: :secondary, size: :icon, label: \"More options\") { poetry_icon(name: :ellipsis, class: \"size-4\") } %>\n    <% end %>\n    <p class=\"text-foreground/90 text-sm leading-relaxed\">\n      Use the <code class=\"rounded bg-muted px-1 py-0.5 font-mono text-[0.8rem]\">block</code> for the main body between\n      the header and footer. Tab through the header action or footer buttons to see focus-within on the rim.\n    </p>\n    <ul class=\"list-inside list-disc space-y-1.5 text-muted-foreground text-sm\">\n      <li><span class=\"text-foreground/90\">Header</span> — title, description, optional action</li>\n      <li><span class=\"text-foreground/90\">Footer</span> — primary actions aligned to the end</li>\n    </ul>\n    <% card.with_footer(class: \"justify-between gap-3\") do %>\n      <%= card.button(variant: :secondary) { \"Cancel\" } %>\n      <%= card.button { \"Continue\" } %>\n    <% end %>\n  <% end %>\n\n  <%= cult_ui_halo_card(label: \"Minimal animated card\", class: \"max-w-md self-center\") do |card| %>\n    <% card.with_title { \"Minimal layout\" } %>\n    <% card.with_description { \"Title and description only — no content slot or footer. Same rim and hover behavior.\" } %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_halo_card",
+      "options": [
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "default": true,
+          "description": "Hover and focus inside light the rim, firm the fill, deepen the border and run the light along the rim; false keeps the card at rest."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The card's accessible name; \"Card\" when blank."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": true,
+          "description": "A frosted surface the rim shows through; false paints it solid in the card colour."
+        }
+      ],
+      "styles": [
+        {
+          "name": "padding",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "required": true,
+          "description": "The space inside the surface: none, sm (16px), md (24px) or lg (32px)."
+        }
+      ],
+      "slots": [
+        {
+          "name": "title",
+          "many": false,
+          "description": "The heading, an h3."
+        },
+        {
+          "name": "description",
+          "many": false,
+          "description": "The muted paragraph under the title."
+        },
+        {
+          "name": "action",
+          "many": false,
+          "description": "The header's corner control, beside the title and description (a card.button)."
+        },
+        {
+          "name": "footer",
+          "many": false,
+          "description": "The bottom row of actions, aligned to the end. class: merges into the row (justify-between spreads two buttons); other options ride onto it.",
+          "setter_args": {
+            "footer": 0
+          },
+          "yieldless": [
+            "footer"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Compose with the slots: with_title, with_description and with_action fill the header, the block is the body, with_footer(class:) holds the actions.",
+        "Buttons inside the card are card.button(variant: :primary or :secondary, size: :default or :icon) with poetry_button's options (type:, href:, disabled:, label:); an icon-only button needs label:.",
+        "label: names the card for screen readers (role group); give each card on a page its own."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_card/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_card/component.rb",
+      "target": "app/components/community/cult_ui_halo_card/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_card/preview.rb",
+      "target": "app/components/community/cult_ui_halo_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_card/style.rb",
+      "target": "app/components/community/cult_ui_halo_card/style.rb"
+    }
+  ],
+  "docs": "Render cult_ui_halo_card(label:) with a block: with_title, with_description and with_action fill the header, the block is the body, and with_footer(class:) holds the actions, aligned to the end (class: \"justify-between\" spreads them). label: names the card for screen readers, a group called \"Card\" when blank. Buttons come from the card it yields: card.button { \"Continue\" } sits on a pill rim of the card's blobs over a frosted fill, card.button(variant: :secondary) { \"Cancel\" } is a muted pill on a gradient ring, and size: :icon makes either a 44px circle that needs label:. Every other keyword goes to the Poetry button underneath (type:, href:, disabled:, loading:, data:). translucent: false paints the surface solid in the card colour; padding: takes none, sm, md (the default) or lg; interactive: false keeps the card at rest. The rim's gradients are the original's fixed colours in every theme; the surface, borders and text follow the theme. Hover and focus inside are CSS from this item's stylesheet, with no JavaScript. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the blobs hold still, the rim is a little dimmer and the light along the rim is not drawn."
+}

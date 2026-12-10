@@ -1,0 +1,41 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= layout_style %>
+  <%= element_tag(:svg, **element_attributes(:svg, { "viewBox" => "0 0 #{VIEW_WIDTH} #{height}", "aria-hidden" => "true", "focusable" => "false" })) do %>
+    <defs>
+      <linearGradient id="<%= gradient_id %>" x1="0%" x2="100%" y1="0%" y2="0%">
+        <% stops.each do |stop| %>
+          <stop offset="<%= stop[:offset] %>" stop-color="<%= stop[:color] %>"/>
+        <% end %>
+      </linearGradient>
+    </defs>
+    <% grid_ys.each_with_index do |y, index| %>
+      <line data-slot="cult-ui-analytics-chart-grid-line" data-index="<%= index %>" class="<%= css(:grid_line) %>" stroke-width="1" x1="<%= PADDING[:left] %>" x2="<%= VIEW_WIDTH - PADDING[:right] %>" y1="<%= number(y) %>" y2="<%= number(y) %>"/>
+    <% end %>
+    <% if points.any? %>
+      <path data-slot="cult-ui-analytics-chart-line" d="<%= path_data %>" fill="none" stroke="url(#<%= gradient_id %>)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" stroke-dasharray="<%= path_length %>"/>
+    <% end %>
+    <% points.each do |point| %>
+      <g>
+        <%= element_tag(:circle, "", **dot_attributes(point)) %>
+        <circle class="<%= css(:hit) %>" cx="<%= number(point.x) %>" cy="<%= number(point.y) %>" r="22"/>
+      </g>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:points)) do %>
+    <% points.each do |point| %>
+      <%= element_tag(:div, **point_attributes(point)) do %>
+        <svg class="<%= css(:ring) %>" width="22" height="22" aria-hidden="true" focusable="false">
+          <circle class="<%= css(:ring_circle) %>" cx="11" cy="11" r="10.5" stroke-width="1"/>
+          <circle cx="11" cy="11" r="4.5" fill="<%= point.color %>"/>
+        </svg>
+        <div data-slot="cult-ui-analytics-chart-card" data-side="<%= point.side %>" class="<%= css(:card) %>">
+          <div data-slot="cult-ui-analytics-chart-date" class="<%= css(:date) %>"><%= point.date_text %></div>
+          <div class="<%= css(:value) %>">
+            <span data-slot="cult-ui-analytics-chart-chip" class="<%= css(:chip) %>"><svg class="<%= css(:tint) %>" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="4" fill="<%= point.color %>" fill-opacity="0.14"/></svg><span class="<%= css(:label) %>"><%= point.label %></span></span>
+            <span data-slot="cult-ui-analytics-chart-amount" class="<%= css(:amount) %>"><%= point.value_text %> <%= value_label %></span>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

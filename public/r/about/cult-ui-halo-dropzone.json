@@ -1,0 +1,150 @@
+{
+  "name": "cult-ui-halo-dropzone",
+  "type": "registry:component",
+  "title": "Halo dropzone",
+  "description": "A file dropzone on an animated gradient rim with a frosted surface, a light that runs along the rim while it is hovered, focused or dragged over, a success state with file-type glyphs, and rows for a host's uploads.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "progress"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dadd87de429b",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-dropzone",
+      "url": "https://cult-ui.com/r/halo-dropzone.json",
+      "sha256": "7ee7573acdf5094515fa45676476a6dfe1b32ed0d1f4faea213c54641a81f85b",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-dropzone.webp",
+      "width": 1344,
+      "height": 1876
+    },
+    "demo": "<div class=\"mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6\">\n  <div class=\"text-center\">\n    <h2 class=\"text-balance font-semibold text-2xl text-foreground\">Animated dropzone</h2>\n    <p class=\"mt-2 text-pretty text-muted-foreground text-sm\">\n      Drag in files or use the file picker: images can preview inside the zone, and queued files show as rows with progress below.\n    </p>\n  </div>\n\n  <%= cult_ui_halo_dropzone(id: \"halo-dropzone-uploads\", name: \"attachments[]\", multiple: true,\n                            accept: \"image/*,application/pdf,text/plain,application/json,text/markdown,.doc,.docx,.xlsx,.ppt,.pptx,.csv\",\n                            format_hint: \"Try images plus PDF, Office, JSON, MD…\", success_reset_ms: 4000,\n                            show_success_thumbnails: false) do |dropzone| %>\n    <% dropzone.with_upload(name: \"launch-plan.pdf\", size: 1_887_437, content_type: \"application/pdf\", progress: 100, done: true) %>\n    <% dropzone.with_upload(name: \"q3-forecast.xlsx\", size: 88_064, progress: 64) %>\n    <% dropzone.with_upload(name: \"pitch-deck.pptx\", size: 4_404_019, progress: 28) %>\n  <% end %>\n\n  <div class=\"grid w-full min-w-0 items-start gap-6 sm:grid-cols-2\">\n    <%= cult_ui_halo_dropzone(id: \"halo-dropzone-previews\", name: \"previews[]\", multiple: true,\n                              accept: \"image/*,application/pdf,.docx,.xlsx,.pptx,.md,.json\",\n                              empty_label: \"Drop files to preview them\", format_hint: \"Thumbnails show for a moment\",\n                              success_reset_ms: 1500) %>\n    <%= cult_ui_halo_dropzone(id: \"halo-dropzone-closed\", name: \"archive\", disabled: true,\n                              empty_label: \"Uploads are closed\", format_hint: \"This folder is read-only\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_halo_dropzone",
+      "options": [
+        {
+          "name": "accept",
+          "type": "string",
+          "description": "The file input's accept list (\"image/*,application/pdf,.docx\"), for the picker."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the zone and ignores clicks, keys and drops; the input is disabled too."
+        },
+        {
+          "name": "empty_label",
+          "type": "string",
+          "default": "Drop files here or browse",
+          "description": "The line at rest, and the zone's name."
+        },
+        {
+          "name": "format_hint",
+          "type": "string",
+          "default": "PNG, JPG, PDF up to 10MB",
+          "description": "The muted line under the line at rest; a blank string hides it."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": false,
+          "description": "Takes several files at once; else a drop keeps its first file."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The file input's name, as the form sends it (a name ending in [] with multiple: true)."
+        },
+        {
+          "name": "show_success_thumbnails",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows a thumbnail per file in the success state; false when rows below show the files."
+        },
+        {
+          "name": "success_label",
+          "type": "string",
+          "default": "Upload complete",
+          "description": "The line after a drop or a pick."
+        },
+        {
+          "name": "success_reset_ms",
+          "type": "integer",
+          "default": 2400,
+          "description": "How long the success state shows before the zone returns to rest, in milliseconds; 0 keeps it until the next drop or pick."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": true,
+          "description": "A frosted surface the rim shows through; false paints it solid in the card colour."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "idle_icon",
+          "many": false,
+          "description": "The mark in the round badge at rest; Poetry's upload icon when not given."
+        },
+        {
+          "name": "uploads",
+          "many": true,
+          "description": "One row of a host's upload: name:, size: in bytes, progress: from 0 to 100, done: true when finished, content_type: and image_url: for its preview, removable: false to hide the remove button; id: and data: ride onto the row.",
+          "setter_args": {
+            "upload": 0
+          }
+        }
+      ],
+      "agent_rules": [
+        "The dropzone is a hidden native file input with a label over it: give it name: (a name ending in [] with multiple: true), accept: and multiple: as you would file_field, inside the form that sends the files.",
+        "Dropped and picked files land in the input, so the form posts them; community--cult-ui-halo-dropzone:files carries them (detail.files) for a script that uploads at once.",
+        "Rows of uploads are with_upload(name:, size:, progress:, done:) from your own records; the remove button takes the row away and dispatches community--cult-ui-halo-dropzone:remove on it (cancel it to keep the row).",
+        "show_success_thumbnails: false when rows below already show the files; success_reset_ms: 0 keeps the success state until the next drop."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_dropzone/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_dropzone/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_dropzone/component.rb",
+      "target": "app/components/community/cult_ui_halo_dropzone/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_dropzone/glyphs.rb",
+      "target": "app/components/community/cult_ui_halo_dropzone/glyphs.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_dropzone/preview.rb",
+      "target": "app/components/community/cult_ui_halo_dropzone/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_dropzone/style.rb",
+      "target": "app/components/community/cult_ui_halo_dropzone/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_halo_dropzone_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_halo_dropzone_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_halo_dropzone(name:, accept:, multiple:) inside the form that sends the files: the zone is the label of a visually hidden file input with that name, so a click, or Enter or Space while the zone has focus, opens the picker, and dropped files are put into the input. A drop or a pick dispatches community--cult-ui-halo-dropzone:files (detail.files, for a script that uploads at once) and shows success_label: (\"Upload complete\") with a thumbnail per file, an image's own preview or its file type's glyph (Excel, Word, PowerPoint, PDF, Markdown, JSON, CSS and HTML in their own colours); show_success_thumbnails: false leaves the thumbnails out. After success_reset_ms: (2400; 0 keeps it) the zone returns to rest and the files stay in the input until the form is sent. Without multiple: a drop keeps its first file. empty_label: and format_hint: (blank hides it) are the lines at rest, with_idle_icon replaces the upload mark, translucent: false paints the surface solid and disabled: dims the zone and ignores clicks, keys and drops. Rows of a host's own uploads come from the block: dropzone.with_upload(name:, size: in bytes, progress: 0 to 100, done:, content_type:, image_url:) shows the name, the size, a progress bar on the rim's gradient (the theme's success colour when done) and a remove button that dispatches community--cult-ui-halo-dropzone:remove on the row and takes it away unless the event is cancelled (removable: false hides it; id: and data: ride onto the row). The rim's gradients are the original's fixed colours in every theme; the surface, borders and text follow the theme. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_halo_dropzone_controller.js. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the blobs and the upload mark hold still, the rim is a little dimmer and the light along the rim is not drawn."
+}

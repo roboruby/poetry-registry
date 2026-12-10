@@ -1,0 +1,26 @@
+<div class="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6">
+  <div class="text-center">
+    <h2 class="text-balance font-semibold text-2xl text-foreground">Animated dropzone</h2>
+    <p class="mt-2 text-pretty text-muted-foreground text-sm">
+      Drag in files or use the file picker: images can preview inside the zone, and queued files show as rows with progress below.
+    </p>
+  </div>
+
+  <%= cult_ui_halo_dropzone(id: "halo-dropzone-uploads", name: "attachments[]", multiple: true,
+                            accept: "image/*,application/pdf,text/plain,application/json,text/markdown,.doc,.docx,.xlsx,.ppt,.pptx,.csv",
+                            format_hint: "Try images plus PDF, Office, JSON, MD…", success_reset_ms: 4000,
+                            show_success_thumbnails: false) do |dropzone| %>
+    <% dropzone.with_upload(name: "launch-plan.pdf", size: 1_887_437, content_type: "application/pdf", progress: 100, done: true) %>
+    <% dropzone.with_upload(name: "q3-forecast.xlsx", size: 88_064, progress: 64) %>
+    <% dropzone.with_upload(name: "pitch-deck.pptx", size: 4_404_019, progress: 28) %>
+  <% end %>
+
+  <div class="grid w-full min-w-0 items-start gap-6 sm:grid-cols-2">
+    <%= cult_ui_halo_dropzone(id: "halo-dropzone-previews", name: "previews[]", multiple: true,
+                              accept: "image/*,application/pdf,.docx,.xlsx,.pptx,.md,.json",
+                              empty_label: "Drop files to preview them", format_hint: "Thumbnails show for a moment",
+                              success_reset_ms: 1500) %>
+    <%= cult_ui_halo_dropzone(id: "halo-dropzone-closed", name: "archive", disabled: true,
+                              empty_label: "Uploads are closed", format_hint: "This folder is read-only") %>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<%# The original's demo: three datasets switched by tabs, each in a card
+    with its title, its count of points and the chart, the Revenue chart
+    in its own violet gradient; showing a tab draws its chart again. The
+    panel below lists the options. %>
+<% sets = [
+     { value: "clicks", title: "Clicks", sub: "Conversion analytics", unit: "clicks",
+       data: [ [ "2023-09-10", 8420 ], [ "2023-10-15", 12_891 ], [ "2023-12-10", 21_291 ], [ "2024-01-20", 28_530 ],
+               [ "2024-02-15", 30_102 ], [ "2024-03-10", 33_847 ], [ "2024-04-10", 40_171 ] ], label: "buy-it-now" },
+     { value: "signups", title: "Signups", sub: "Organic acquisition", unit: "signups",
+       data: [ [ "2024-01-07", 340 ], [ "2024-01-14", 520 ], [ "2024-01-21", 480 ], [ "2024-01-28", 710 ],
+               [ "2024-02-04", 890 ], [ "2024-02-11", 1250 ] ], label: "organic" },
+     { value: "revenue", title: "Revenue", sub: "SaaS MRR growth", unit: "USD",
+       data: [ [ "2023-07-01", 14_200 ], [ "2023-08-01", 16_800 ], [ "2023-09-01", 15_900 ], [ "2023-10-01", 21_300 ],
+               [ "2023-11-01", 24_700 ], [ "2023-12-01", 28_100 ], [ "2024-01-01", 31_500 ], [ "2024-02-01", 35_800 ] ], label: "saas-mrr",
+       gradient: [ { offset: "0%", color: "#c084fc" }, { offset: "50%", color: "#818cf8" }, { offset: "100%", color: "#6366f1" } ] }
+   ] %>
+<% api = [ [ "data", "chart data points" ], [ "gradient_stops", "line color stops" ], [ "dot_colors", "per-dot overrides" ],
+           [ "grid_lines", "grid line count" ], [ "pinned_indices", "pinned tooltips" ], [ "value_label", "unit label" ] ] %>
+<div class="mx-auto flex w-full min-w-0 max-w-[400px] flex-col gap-2.5 py-8">
+  <%= poetry_tabs(default: "clicks", label: "Dataset", class: "w-full min-w-0 gap-4 [&_[data-slot=tabs-list]]:w-full") do |tabs| %>
+    <% sets.each do |set| %>
+      <% tabs.with_tab(set[:title], value: set[:value]) do %>
+        <div class="rounded-2xl border bg-card px-6 pt-5 pb-3.5 shadow-sm">
+          <div class="mb-0.5 flex items-baseline justify-between px-0.5">
+            <div>
+              <h2 class="text-sm leading-tight font-semibold text-foreground"><%= set[:title] %></h2>
+              <p class="mt-px text-[11px] font-medium text-muted-foreground"><%= set[:sub] %></p>
+            </div>
+            <span class="text-[11px] font-medium text-muted-foreground tabular-nums"><%= set[:data].size %> points</span>
+          </div>
+          <%= cult_ui_analytics_chart(id: "analytics-chart-#{set[:value]}",
+                                      data: set[:data].map { |date, value| { date:, label: set[:label], value: } },
+                                      value_label: set[:unit],
+                                      **(set[:gradient] ? { gradient_stops: set[:gradient] } : {})) %>
+          <p class="mt-1 text-center text-[11px] font-medium text-muted-foreground">Hover points for details</p>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+  <div class="rounded-xl border bg-card px-4 py-3">
+    <p class="mb-1.5 text-[11px] font-semibold text-muted-foreground">Component API</p>
+    <div class="grid grid-cols-2 gap-x-[18px] gap-y-0.5 text-[11px] text-muted-foreground">
+      <% api.each do |name, what| %>
+        <span><code class="font-mono text-[10.5px] text-foreground"><%= name %></code> — <%= what %></span>
+      <% end %>
+    </div>
+  </div>
+</div>

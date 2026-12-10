@@ -130,6 +130,15 @@ screenshot is kept unless the item's look changed.
 - A demo that shows a brand's logo carries the logo as the original has
   it.
 
+
+- **cult-ui halo-* family**: copy `cult-ui-halo-card` and the "Halo family shape" recipe in its notes. Each halo port carries its own copy of the rim under its own prefix, with no registryDependencies between halo items (the originals inline it). The rim is CSS only: a state root sets custom properties (glow 0.72 at rest and 0.92 lit, 0.5 and 0.78 solid, x0.82 under reduced motion; the color-mix fill over `--card` and `--muted`), three blobs travel on keyframes over `left` (6, 5 and 4 s), and the card's trail runs on `offset-path` and pauses rather than resets. Pill items (buttons, badges) put Poetry's button (ghost) or badge inside the item's own pill frame, wearing face classes. `fine-hover:` is plain `hover:`; zinc borders become `ring`; the gradients are the item's own colours (`own-colors`). The state root sits on the element the original listens on: the zone label for the dropzone, the field's focus for the composer. A rim palette that no variant selects is left out.
+- **cult-ui shader items (@paper-design/shaders)**: copy `cult-ui-ai-blob-warp` and the "Shader pattern" in its notes. The frame and a canvas, plus a Stimulus controller written from the package's dist (`shaders/<name>.js`, `shader-mount.js`; v0.0.81 is on disk under `scratch/island-spike/node_modules/@paper-design/shaders`). The package is credited as an npm `sources:` entry with a `LICENSE-paper-design-shaders` notice. Speed is a runtime Stimulus value. The loop pauses off screen, in a hidden tab and under reduced motion (one still frame), and a CSS gradient of the palette sits under the canvas. The probe reads pixels from the controller's own WebGL2 context.
+- **cult-ui items that inline another cult-ui item** (prompt-composer's avatar is ai-blob-warp's): compose the port through `registryDependencies` with the inliner's own values, in the checkout that holds it.
+- **cult-ui re-exports of shadcn parts** (halo-field over Field): skip as the same UI as Poetry's component when their one change is a geometry the theme owns. The halo look in their demos belongs to another item.
+- **Entrances read from the runtime**: a stagger written as `mounted ? 0 : delay` in the same render that flips `mounted` does not stagger. Check the original's page before porting a delay.
+- **Every keyframe honours data-motion**: the `prefers-reduced-motion` rule guarded by `:root:not([data-motion="full"])`, plus `:root[data-motion="reduce"]`, also for entrances (analytics-chart had only `no-preference`).
+- **traps.md, probes**: `press("Control+Enter")` in `script/probe` does not hold Control on the bundled Ferrum 0.20.1 (it types "C"); hold the modifier through the page's keyboard (as cult-ui-prompt-composer's probe does) until the harness is fixed.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

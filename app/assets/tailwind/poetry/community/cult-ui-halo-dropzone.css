@@ -1,0 +1,204 @@
+/* cult-ui-halo-dropzone - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-dropzone (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The zone is the state root: at rest, or lit while the pointer is over
+   it, it has focus or files are dragged over it. The success state
+   brightens the rim and firms the fill without the light along the rim.
+   A disabled zone stays at rest. */
+@keyframes community-cult-ui-halo-dropzone-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-dropzone-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-dropzone-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-dropzone-trail {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes community-cult-ui-halo-dropzone-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+@keyframes community-cult-ui-halo-dropzone-enter {
+  from { opacity: 0; scale: 0.96; translate: 0 -2px; }
+}
+@keyframes community-cult-ui-halo-dropzone-thumbnail {
+  from { opacity: 0; scale: 0.94; translate: 0 6px; filter: blur(4px); }
+}
+
+[data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-glow: 0.72;
+  --cult-ui-halo-dropzone-calm: 1;
+  --cult-ui-halo-dropzone-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+  --cult-ui-halo-dropzone-trail-play: paused;
+  --cult-ui-halo-dropzone-trail-shown: hidden;
+}
+[data-slot="cult-ui-halo-dropzone"]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"]:is(:hover, :focus),
+[data-slot="cult-ui-halo-dropzone"][data-dragging]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-glow: 0.92;
+  --cult-ui-halo-dropzone-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+  --cult-ui-halo-dropzone-trail-play: running;
+  --cult-ui-halo-dropzone-trail-shown: visible;
+}
+[data-slot="cult-ui-halo-dropzone"][data-state="success"]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-glow: 0.92;
+  --cult-ui-halo-dropzone-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+}
+[data-slot="cult-ui-halo-dropzone"][data-translucent="false"] > [data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-glow: 0.5;
+  --cult-ui-halo-dropzone-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+}
+[data-slot="cult-ui-halo-dropzone"][data-translucent="false"]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"]:is(:hover, :focus),
+[data-slot="cult-ui-halo-dropzone"][data-translucent="false"][data-dragging]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"],
+[data-slot="cult-ui-halo-dropzone"][data-translucent="false"][data-state="success"]:not([data-disabled]) > [data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-glow: 0.78;
+  --cult-ui-halo-dropzone-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+}
+
+/* The shadows the classes name: the surface at rest and lit, a
+   thumbnail's tile, an upload row and its tile. While files are dragged
+   over it the light surface takes a plain medium shadow; the dark one
+   keeps its own. */
+[data-slot="cult-ui-halo-dropzone"] {
+  --cult-ui-halo-dropzone-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --cult-ui-halo-dropzone-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 2px rgba(0, 0, 0, 0.09), 0 4px 14px rgba(0, 0, 0, 0.11);
+  --cult-ui-halo-dropzone-tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 4px 14px rgba(0, 0, 0, 0.12);
+  --cult-ui-halo-dropzone-row-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.06);
+  --cult-ui-halo-dropzone-row-tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+[data-slot="cult-ui-halo-dropzone"][data-dragging]:not(:where(.dark, .dark *)) {
+  --cult-ui-halo-dropzone-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+[data-slot="cult-ui-halo-dropzone"]:where(.dark, .dark *) {
+  --cult-ui-halo-dropzone-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-dropzone-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 20px rgba(0, 0, 0, 0.48);
+  --cult-ui-halo-dropzone-tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 16px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-dropzone-row-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-dropzone-row-tile-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+[data-slot="cult-ui-halo-dropzone-surface"] {
+  background: var(--cult-ui-halo-dropzone-fill);
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients, each travelling on its own loop. */
+[data-slot="cult-ui-halo-dropzone-glow"] {
+  opacity: calc(var(--cult-ui-halo-dropzone-glow) * var(--cult-ui-halo-dropzone-calm));
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-dropzone-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-dropzone-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-dropzone-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-dropzone-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-dropzone-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-dropzone-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* The light along the rim: shown and running while the zone is lit,
+   hidden and paused where it is when it is left. */
+[data-slot="cult-ui-halo-dropzone-trail-band"] {
+  visibility: var(--cult-ui-halo-dropzone-trail-shown);
+}
+[data-slot="cult-ui-halo-dropzone-trail-bloom"],
+[data-slot="cult-ui-halo-dropzone-trail-core"] {
+  width: 184px;
+  height: 32px;
+  offset-path: rect(0 auto auto 0 round 16px);
+  animation: community-cult-ui-halo-dropzone-trail 5.25s linear infinite;
+  animation-play-state: var(--cult-ui-halo-dropzone-trail-play);
+}
+[data-slot="cult-ui-halo-dropzone-trail-bloom"] {
+  filter: blur(12px);
+}
+[data-slot="cult-ui-halo-dropzone-trail-core"] {
+  filter: blur(4px);
+}
+[data-slot="cult-ui-halo-dropzone-trail-bloom-fill"] {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0) 6%, rgba(255, 0, 128, 0.38) 24%, rgba(121, 40, 202, 0.5) 50%, rgba(0, 212, 255, 0.42) 76%, rgba(0, 212, 255, 0) 94%, transparent 100%);
+  box-shadow: 0 0 22px rgba(121, 40, 202, 0.28), 0 0 44px rgba(0, 212, 255, 0.18), 0 0 2px rgba(255, 255, 255, 0.12);
+}
+[data-slot="cult-ui-halo-dropzone-trail-core-fill"] {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.72) 20%, rgba(200, 140, 255, 0.92) 50%, rgba(0, 212, 255, 0.78) 80%, transparent 100%);
+  box-shadow: 0 0 14px rgba(255, 0, 128, 0.35), 0 0 28px rgba(0, 212, 255, 0.32), inset 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* At rest the upload mark bobs; the state at rest and the success state
+   take turns, each easing in as it appears after the first drop. */
+[data-slot="cult-ui-halo-dropzone"]:not([data-disabled]) [data-slot="cult-ui-halo-dropzone-idle-icon"] {
+  animation: community-cult-ui-halo-dropzone-bob 4.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-dropzone"][data-state="success"] [data-slot="cult-ui-halo-dropzone-idle"],
+[data-slot="cult-ui-halo-dropzone"]:not([data-state="success"]) [data-slot="cult-ui-halo-dropzone-success"] {
+  display: none;
+}
+[data-slot="cult-ui-halo-dropzone"][data-state="idle"] [data-slot="cult-ui-halo-dropzone-idle"],
+[data-slot="cult-ui-halo-dropzone"][data-state="success"] [data-slot="cult-ui-halo-dropzone-success"] {
+  animation: community-cult-ui-halo-dropzone-enter 0.2s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-dropzone-thumbnail"] {
+  animation: community-cult-ui-halo-dropzone-thumbnail 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A glyph's soft shadow; the Markdown mark turns white in the dark. */
+:is([data-slot="cult-ui-halo-dropzone-glyph-well"], [data-slot="cult-ui-halo-dropzone-upload-tile"]) > svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14));
+}
+:is([data-slot="cult-ui-halo-dropzone-glyph-well"], [data-slot="cult-ui-halo-dropzone-upload-tile"]):where(.dark, .dark *) > svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+:is([data-slot="cult-ui-halo-dropzone-glyph-well"], [data-slot="cult-ui-halo-dropzone-upload-tile"])[data-kind="md"]:where(.dark, .dark *) > svg {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  opacity: 0.95;
+}
+
+/* An upload row's bar sits before its percent, on the rim's gradient
+   until it is done. */
+[data-slot="cult-ui-halo-dropzone-upload"] [data-slot="progress-track"] {
+  order: -1;
+}
+[data-slot="cult-ui-halo-dropzone-upload"] [data-slot="progress"][data-variant="default"] [data-slot="progress-indicator"] {
+  background-image: linear-gradient(to right in oklab, #ff0080, #7928ca, #0070f3);
+}
+[data-slot="cult-ui-halo-dropzone-upload"]:where(.dark, .dark *) [data-slot="progress"][data-variant="default"] [data-slot="progress-indicator"] {
+  opacity: 0.95;
+}
+
+/* Reduced motion: the blobs hold at their first place, the upload mark
+   and the states hold still, the rim is dimmed to 0.82 of itself, and the
+   light is not drawn. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-dropzone-zone"] {
+    --cult-ui-halo-dropzone-calm: 0.82;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-dropzone-blob-primary"], [data-slot="cult-ui-halo-dropzone-blob-secondary"], [data-slot="cult-ui-halo-dropzone-blob-tertiary"], [data-slot="cult-ui-halo-dropzone-idle-icon"], [data-slot="cult-ui-halo-dropzone-idle"], [data-slot="cult-ui-halo-dropzone-success"], [data-slot="cult-ui-halo-dropzone-thumbnail"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-dropzone-trail"] {
+    display: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-dropzone-zone"] {
+  --cult-ui-halo-dropzone-calm: 0.82;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-dropzone-blob-primary"], [data-slot="cult-ui-halo-dropzone-blob-secondary"], [data-slot="cult-ui-halo-dropzone-blob-tertiary"], [data-slot="cult-ui-halo-dropzone-idle-icon"], [data-slot="cult-ui-halo-dropzone-idle"], [data-slot="cult-ui-halo-dropzone-success"], [data-slot="cult-ui-halo-dropzone-thumbnail"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-dropzone-trail"] {
+  display: none;
+}
+

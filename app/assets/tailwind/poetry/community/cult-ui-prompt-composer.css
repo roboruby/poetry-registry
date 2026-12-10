@@ -1,0 +1,203 @@
+/* cult-ui-prompt-composer - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's prompt-composer (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The root carries the state: data-translucent, data-loading (frosted
+   whenever either is true), data-empty, data-typing, and focus in the
+   field. It sets the custom properties the layers read. */
+@keyframes community-cult-ui-prompt-composer-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-prompt-composer-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-prompt-composer-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-prompt-composer-drift-a {
+  0%, 100% { translate: -4% -2%; }
+  50% { translate: 5% 3%; }
+}
+@keyframes community-cult-ui-prompt-composer-drift-b {
+  0%, 100% { translate: 5% 2%; }
+  50% { translate: -4% -2%; }
+}
+/* The orbs' opacity is eased in and out over the whole loop, not each
+   half: the two halves of that curve, one per half of the loop. */
+@keyframes community-cult-ui-prompt-composer-fade-a {
+  0% { opacity: 0.05; animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5); }
+  50% { opacity: 0.1; animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1); }
+  100% { opacity: 0.05; }
+}
+@keyframes community-cult-ui-prompt-composer-fade-a-lit {
+  0% { opacity: 0.08; animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5); }
+  50% { opacity: 0.14; animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1); }
+  100% { opacity: 0.08; }
+}
+@keyframes community-cult-ui-prompt-composer-fade-b {
+  0% { opacity: 0.04; animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5); }
+  50% { opacity: 0.09; animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1); }
+  100% { opacity: 0.04; }
+}
+@keyframes community-cult-ui-prompt-composer-fade-b-lit {
+  0% { opacity: 0.07; animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5); }
+  50% { opacity: 0.12; animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1); }
+  100% { opacity: 0.07; }
+}
+@keyframes community-cult-ui-prompt-composer-letter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+[data-slot="cult-ui-prompt-composer"] {
+  --cult-ui-prompt-composer-glow: 0.5;
+  --cult-ui-prompt-composer-calm: 1;
+  --cult-ui-prompt-composer-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+  --cult-ui-prompt-composer-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+[data-slot="cult-ui-prompt-composer"]:where(.dark, .dark *) {
+  --cult-ui-prompt-composer-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+[data-slot="cult-ui-prompt-composer"]:has([data-slot="cult-ui-prompt-composer-field"]:focus) {
+  --cult-ui-prompt-composer-glow: 0.78;
+}
+[data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"]) {
+  --cult-ui-prompt-composer-glow: 0.72;
+  --cult-ui-prompt-composer-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+}
+[data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"]):has([data-slot="cult-ui-prompt-composer-field"]:focus) {
+  --cult-ui-prompt-composer-glow: 0.92;
+}
+
+[data-slot="cult-ui-prompt-composer-surface"] {
+  background: var(--cult-ui-prompt-composer-fill);
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients, each travelling on its own loop. */
+[data-slot="cult-ui-prompt-composer-glow"] {
+  opacity: calc(var(--cult-ui-prompt-composer-glow) * var(--cult-ui-prompt-composer-calm));
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-prompt-composer-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-prompt-composer-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-prompt-composer-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-prompt-composer-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-prompt-composer-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-prompt-composer-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* The backdrop: two soft orbs drifting behind the surface, brighter
+   while the field has focus or the fill is frosted, under a veil of the
+   page's background. */
+[data-slot="cult-ui-prompt-composer-orb-a"] {
+  opacity: 0.05;
+  background: radial-gradient(ellipse 80% 70% at 35% 35%, rgba(255, 0, 128, 0.28) 0%, rgba(121, 40, 202, 0.14) 45%, transparent 72%);
+  animation: community-cult-ui-prompt-composer-drift-a 18s cubic-bezier(0.42, 0, 0.58, 1) infinite,
+    community-cult-ui-prompt-composer-fade-a 18s linear infinite;
+}
+[data-slot="cult-ui-prompt-composer-orb-b"] {
+  opacity: 0.04;
+  background: radial-gradient(ellipse 75% 68% at 65% 40%, rgba(0, 212, 255, 0.22) 0%, rgba(0, 112, 243, 0.12) 48%, transparent 70%);
+  animation: community-cult-ui-prompt-composer-drift-b 22s cubic-bezier(0.42, 0, 0.58, 1) infinite,
+    community-cult-ui-prompt-composer-fade-b 22s linear infinite;
+}
+[data-slot="cult-ui-prompt-composer"]:where([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-a"] {
+  animation-name: community-cult-ui-prompt-composer-drift-a, community-cult-ui-prompt-composer-fade-a-lit;
+}
+[data-slot="cult-ui-prompt-composer"]:where([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-b"] {
+  animation-name: community-cult-ui-prompt-composer-drift-b, community-cult-ui-prompt-composer-fade-b-lit;
+}
+[data-slot="cult-ui-prompt-composer-veil"] {
+  background: radial-gradient(ellipse 120% 80% at 50% 100%, transparent 0%, color-mix(in oklch, var(--background) 88%, transparent) 55%, transparent 100%);
+}
+
+/* A line spelled in: each letter fades in after its own delay, and the
+   whole line again whenever it is shown again. */
+[data-slot="cult-ui-prompt-composer-letter"] {
+  animation: community-cult-ui-prompt-composer-letter var(--cult-ui-prompt-composer-letter-duration, 0.16s) cubic-bezier(0, 0, 0.58, 1) both;
+}
+[data-slot="cult-ui-prompt-composer-loading-line"] {
+  --cult-ui-prompt-composer-letter-duration: 0.36s;
+}
+
+/* Send and the spinner share the round slot and cross-fade. */
+[data-slot="cult-ui-prompt-composer-send-slot"],
+[data-slot="cult-ui-prompt-composer-spinner"] {
+  transition: opacity 0.2s cubic-bezier(0, 0, 0.58, 1), scale 0.2s cubic-bezier(0, 0, 0.58, 1), visibility 0.2s;
+}
+[data-slot="cult-ui-prompt-composer"][data-loading="true"] [data-slot="cult-ui-prompt-composer-send-slot"],
+[data-slot="cult-ui-prompt-composer"][data-loading="false"] [data-slot="cult-ui-prompt-composer-spinner"] {
+  opacity: 0;
+  scale: 0.88;
+  visibility: hidden;
+}
+
+/* The avatar breathes faster for a moment after a keystroke, and
+   faster still while loading. */
+[data-slot="cult-ui-prompt-composer"][data-typing="true"] [data-slot="cult-ui-ai-blob-warp"] {
+  --community-cult-ui-ai-blob-warp-pulse: 2.65s;
+}
+[data-slot="cult-ui-prompt-composer"][data-loading="true"] [data-slot="cult-ui-ai-blob-warp"] {
+  --community-cult-ui-ai-blob-warp-pulse: 1.65s;
+}
+
+/* Reduced motion: the blobs and the orbs hold still (the orbs at their
+   resting brightness), the rim is dimmed to 0.82 of itself, the letters
+   show at once, the spinner holds and Send and the spinner swap at
+   once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-prompt-composer"] {
+    --cult-ui-prompt-composer-calm: 0.82;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-prompt-composer-blob-primary"], [data-slot="cult-ui-prompt-composer-blob-secondary"], [data-slot="cult-ui-prompt-composer-blob-tertiary"], [data-slot="cult-ui-prompt-composer-orb-a"], [data-slot="cult-ui-prompt-composer-orb-b"], [data-slot="cult-ui-prompt-composer-letter"], [data-slot="cult-ui-prompt-composer-spinner-icon"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-prompt-composer-send-slot"], [data-slot="cult-ui-prompt-composer-spinner"]) {
+    transition: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-prompt-composer-orb-a"] {
+    opacity: 0.07;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-prompt-composer-orb-b"] {
+    opacity: 0.06;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-a"] {
+    opacity: 0.11;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-b"] {
+    opacity: 0.1;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-prompt-composer"] {
+  --cult-ui-prompt-composer-calm: 0.82;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-prompt-composer-blob-primary"], [data-slot="cult-ui-prompt-composer-blob-secondary"], [data-slot="cult-ui-prompt-composer-blob-tertiary"], [data-slot="cult-ui-prompt-composer-orb-a"], [data-slot="cult-ui-prompt-composer-orb-b"], [data-slot="cult-ui-prompt-composer-letter"], [data-slot="cult-ui-prompt-composer-spinner-icon"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-prompt-composer-send-slot"], [data-slot="cult-ui-prompt-composer-spinner"]) {
+  transition: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-prompt-composer-orb-a"] {
+  opacity: 0.07;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-prompt-composer-orb-b"] {
+  opacity: 0.06;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-a"] {
+  opacity: 0.11;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-prompt-composer"]:is([data-translucent="true"], [data-loading="true"], :has([data-slot="cult-ui-prompt-composer-field"]:focus)) [data-slot="cult-ui-prompt-composer-orb-b"] {
+  opacity: 0.1;
+}
+

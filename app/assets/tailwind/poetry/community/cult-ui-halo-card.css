@@ -1,0 +1,161 @@
+/* cult-ui-halo-card - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-card (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The state rides on the card's root and on each button's wrapper: at
+   rest, or lit while the pointer is over it or focus is inside it. Each
+   sets the custom properties its own layers read, so a card inside a
+   card, or a button inside the card, keeps its own. */
+@keyframes community-cult-ui-halo-card-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-card-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-card-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-card-trail {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+[data-slot="cult-ui-halo-card"],
+[data-slot="cult-ui-halo-card-button"] {
+  --cult-ui-halo-card-glow: 0.72;
+  --cult-ui-halo-card-calm: 1;
+  --cult-ui-halo-card-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+  --cult-ui-halo-card-trail-play: paused;
+  --cult-ui-halo-card-trail-shown: hidden;
+}
+[data-slot="cult-ui-halo-card"][data-interactive="true"]:is(:hover, :focus-within),
+[data-slot="cult-ui-halo-card-button"]:has([data-slot="button"]:is(:hover, :focus)) {
+  --cult-ui-halo-card-glow: 0.92;
+  --cult-ui-halo-card-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+  --cult-ui-halo-card-trail-play: running;
+  --cult-ui-halo-card-trail-shown: visible;
+}
+[data-slot="cult-ui-halo-card"][data-translucent="false"] {
+  --cult-ui-halo-card-glow: 0.5;
+  --cult-ui-halo-card-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+}
+[data-slot="cult-ui-halo-card"][data-translucent="false"][data-interactive="true"]:is(:hover, :focus-within) {
+  --cult-ui-halo-card-glow: 0.78;
+  --cult-ui-halo-card-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+}
+
+/* The shadows the surface and the buttons' faces name in their classes. */
+[data-slot="cult-ui-halo-card"] {
+  --cult-ui-halo-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --cult-ui-halo-card-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 2px rgba(0, 0, 0, 0.09), 0 4px 14px rgba(0, 0, 0, 0.11);
+}
+[data-slot="cult-ui-halo-card"]:where(.dark, .dark *) {
+  --cult-ui-halo-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-card-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 20px rgba(0, 0, 0, 0.48);
+}
+[data-slot="cult-ui-halo-card-button"] {
+  --cult-ui-halo-card-button-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --cult-ui-halo-card-button-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+[data-slot="cult-ui-halo-card-button"]:where(.dark, .dark *) {
+  --cult-ui-halo-card-button-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-card-button-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 4px 12px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+[data-slot="cult-ui-halo-card-button"][data-variant="secondary"] {
+  --cult-ui-halo-card-button-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* The surface and a primary button's face take the fill. */
+[data-slot="cult-ui-halo-card-surface"],
+[data-slot="cult-ui-halo-card-button"][data-variant="primary"] > [data-slot="cult-ui-halo-card-button-frame"] > [data-slot="button"] {
+  background: var(--cult-ui-halo-card-fill);
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients, each travelling on its own loop. */
+[data-slot="cult-ui-halo-card-glow"],
+[data-slot="cult-ui-halo-card-button-glow"] {
+  opacity: calc(var(--cult-ui-halo-card-glow) * var(--cult-ui-halo-card-calm));
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-card-blob-primary"],
+[data-slot="cult-ui-halo-card-button-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-card-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-card-blob-secondary"],
+[data-slot="cult-ui-halo-card-button-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-card-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-card-blob-tertiary"],
+[data-slot="cult-ui-halo-card-button-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-card-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* A secondary button's ring. */
+[data-slot="cult-ui-halo-card-button-ring"] {
+  background: linear-gradient(135deg, rgba(255, 0, 128, 0.42), rgba(121, 40, 202, 0.32), rgba(0, 212, 255, 0.38));
+}
+[data-slot="cult-ui-halo-card-button-ring"]:where(.dark, .dark *) {
+  background: linear-gradient(135deg, rgba(232, 121, 249, 0.32), rgba(167, 139, 250, 0.28), rgba(34, 211, 238, 0.35));
+}
+
+/* The light along the rim: shown and running while the card is lit,
+   hidden and paused where it is when it is left. Both parts ride one
+   path round the frame, so they stay together. */
+[data-slot="cult-ui-halo-card-trail-band"] {
+  visibility: var(--cult-ui-halo-card-trail-shown);
+}
+[data-slot="cult-ui-halo-card-trail-bloom"],
+[data-slot="cult-ui-halo-card-trail-core"] {
+  width: 184px;
+  height: 32px;
+  offset-path: rect(0 auto auto 0 round 16px);
+  animation: community-cult-ui-halo-card-trail 5.25s linear infinite;
+  animation-play-state: var(--cult-ui-halo-card-trail-play);
+}
+[data-slot="cult-ui-halo-card-trail-bloom"] {
+  filter: blur(12px);
+}
+[data-slot="cult-ui-halo-card-trail-core"] {
+  filter: blur(4px);
+}
+[data-slot="cult-ui-halo-card-trail-bloom-fill"] {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0) 6%, rgba(255, 0, 128, 0.38) 24%, rgba(121, 40, 202, 0.5) 50%, rgba(0, 212, 255, 0.42) 76%, rgba(0, 212, 255, 0) 94%, transparent 100%);
+  box-shadow: 0 0 22px rgba(121, 40, 202, 0.28), 0 0 44px rgba(0, 212, 255, 0.18), 0 0 2px rgba(255, 255, 255, 0.12);
+}
+[data-slot="cult-ui-halo-card-trail-core-fill"] {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.72) 20%, rgba(200, 140, 255, 0.92) 50%, rgba(0, 212, 255, 0.78) 80%, transparent 100%);
+  box-shadow: 0 0 14px rgba(255, 0, 128, 0.35), 0 0 28px rgba(0, 212, 255, 0.32), inset 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Reduced motion: the blobs hold at their first place, the rim is
+   dimmed to 0.82 of itself, and the light is not drawn. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-card"], [data-slot="cult-ui-halo-card-button"]) {
+    --cult-ui-halo-card-calm: 0.82;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-card-blob-primary"], [data-slot="cult-ui-halo-card-blob-secondary"], [data-slot="cult-ui-halo-card-blob-tertiary"], [data-slot="cult-ui-halo-card-button-blob-primary"], [data-slot="cult-ui-halo-card-button-blob-secondary"], [data-slot="cult-ui-halo-card-button-blob-tertiary"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-card-trail"] {
+    display: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-card"], [data-slot="cult-ui-halo-card-button"]) {
+  --cult-ui-halo-card-calm: 0.82;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-card-blob-primary"], [data-slot="cult-ui-halo-card-blob-secondary"], [data-slot="cult-ui-halo-card-blob-tertiary"], [data-slot="cult-ui-halo-card-button-blob-primary"], [data-slot="cult-ui-halo-card-button-blob-secondary"], [data-slot="cult-ui-halo-card-button-blob-tertiary"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-card-trail"] {
+  display: none;
+}
+

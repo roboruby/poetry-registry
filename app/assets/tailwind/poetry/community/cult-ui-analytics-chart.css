@@ -1,0 +1,41 @@
+/* cult-ui-analytics-chart - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's analytics-chart (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Each grid
+   line's delay, each card's place and the line's length are in the
+   chart's own <style> block. The dots and the pinned cards fade in at
+   mount, as on the original's page, while the line draws. */
+[data-slot="cult-ui-analytics-chart-card"] {
+  box-shadow: 0 1px 2px -1px rgb(0 0 0 / 0.07), 0 3px 8px 0 rgb(0 0 0 / 0.04), 0 8px 20px -4px rgb(0 0 0 / 0.06);
+}
+@keyframes community-cult-ui-analytics-chart-fade {
+  from { opacity: 0; }
+}
+@keyframes community-cult-ui-analytics-chart-draw {
+  from { stroke-dashoffset: var(--cult-ui-analytics-chart-length); }
+}
+@keyframes community-cult-ui-analytics-chart-show {
+  from { opacity: 0; filter: blur(4px); }
+}
+[data-slot="cult-ui-analytics-chart-grid-line"] {
+  animation: community-cult-ui-analytics-chart-fade 600ms ease backwards;
+}
+[data-slot="cult-ui-analytics-chart-line"] {
+  animation: community-cult-ui-analytics-chart-draw 1000ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+[data-slot="cult-ui-analytics-chart-dot"] {
+  animation: community-cult-ui-analytics-chart-fade 350ms ease backwards;
+}
+[data-slot="cult-ui-analytics-chart-point"] {
+  animation: community-cult-ui-analytics-chart-show 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+/* Reduced motion shows the drawn chart, as Poetry's own entrances do. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-analytics-chart-grid-line"], [data-slot="cult-ui-analytics-chart-line"], [data-slot="cult-ui-analytics-chart-dot"], [data-slot="cult-ui-analytics-chart-point"]) {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-analytics-chart-grid-line"], [data-slot="cult-ui-analytics-chart-line"], [data-slot="cult-ui-analytics-chart-dot"], [data-slot="cult-ui-analytics-chart-point"]) {
+  animation: none;
+}
+

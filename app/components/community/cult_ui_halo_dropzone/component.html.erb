@@ -1,0 +1,53 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:input, **input_attributes) %>
+  <%= element_tag(:label, **zone_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:frame)) do %>
+      <%= rim %>
+      <%= element_tag(:div, **surface_attributes) do %>
+        <%= element_tag(:div, **element_attributes(:idle)) do %>
+          <%= element_tag(:span, idle_mark, **element_attributes(:idle_icon, { "aria-hidden" => "true" })) %>
+          <%= element_tag(:span, empty_label, **element_attributes(:empty_label)) %>
+          <% if format_hint.present? %><%= element_tag(:span, format_hint, **element_attributes(:format_hint)) %><% end %>
+        <% end %>
+        <%= element_tag(:div, **success_attributes) do %>
+          <%= element_tag(:div, **element_attributes(:success_badge)) do %>
+            <%= element_tag(:span, render(Poetry::Ui::Icon::Component.new(name: :check, class: css(:success_check))), **element_attributes(:success_mark)) %>
+            <%= element_tag(:span, success_label, **element_attributes(:success_label)) %>
+          <% end %>
+          <% if show_success_thumbnails %><%= element_tag(:ul, "", **element_attributes(:thumbnails)) %><% end %>
+        <% end %>
+      <% end %>
+      <% unless disabled %><%= trail %><% end %>
+    <% end %>
+  <% end %>
+  <% if show_success_thumbnails %>
+    <%= element_tag(:template, **element_attributes(:thumbnail_template)) do %>
+      <%= element_tag(:li, **element_attributes(:thumbnail)) do %>
+        <%= element_tag(:div, "", **element_attributes(:thumbnail_tile)) %>
+        <%= element_tag(:span, "", **element_attributes(:thumbnail_caption)) %>
+      <% end %>
+    <% end %>
+    <%= glyph_templates %>
+  <% end %>
+  <% if upload_list.any? %>
+    <%= element_tag(:ul, **element_attributes(:uploads)) do %>
+      <% upload_list.each_with_index do |upload, index| %>
+        <%= element_tag(:li, **upload_attributes(upload)) do %>
+          <%= element_tag(:div, class: css(:upload_head)) do %>
+            <%= element_tag(:div, upload_preview(upload, index), **element_attributes(:upload_tile, { "data-kind" => upload_kind(upload) })) %>
+            <%= element_tag(:div, class: css(:upload_text)) do %>
+              <%= element_tag(:div, class: css(:upload_line)) do %>
+                <%= element_tag(:div, class: css(:upload_name_box)) do %>
+                  <%= element_tag(:p, upload[:name], **element_attributes(:upload_name)) %>
+                  <%= element_tag(:p, file_size(upload[:size]), **element_attributes(:upload_size)) %>
+                <% end %>
+                <% if upload[:removable] %><%= upload_remove(upload) %><% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= upload_progress(upload) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

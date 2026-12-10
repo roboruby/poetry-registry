@@ -1,0 +1,45 @@
+<%# The orbs and the rim sit behind the surface. Both lines spelled over the
+    field are rendered whatever the state, and the root's data-empty and
+    data-loading show one of them; a line that is shown again spells
+    itself in again. Send and the spinner share one round slot. %>
+<%- surface = capture do -%>
+  <%= element_tag(:div, **element_attributes(:row)) do %>
+    <%= render avatar %>
+    <%= element_tag(:div, **element_attributes(:field_box)) do %>
+      <%= text_area_tag(name, value, field_attributes) %>
+      <%= loading_letters %>
+      <%= element_tag(:span, loading_text, **element_attributes(:loading_label)) %>
+      <%= placeholder_letters %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:footer)) do %>
+    <% if attach %><%= attach_button %><% end %>
+    <%= element_tag(:div, **element_attributes(:trailing)) do %>
+      <%= element_tag(:div, **element_attributes(:spinner, { "aria-hidden" => "true" })) do %>
+        <%= element_tag(:span, spinner_svg, **element_attributes(:spinner_icon)) %>
+      <% end %>
+      <%= element_tag(:div, send_button, **element_attributes(:send_slot)) %>
+    <% end %>
+  <% end %>
+<%- end -%>
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:frame)) do %>
+    <%= element_tag(:div, **element_attributes(:backdrop, { "aria-hidden" => "true" })) do %>
+      <%= element_tag(:div, "", **element_attributes(:orb_a)) %>
+      <%= element_tag(:div, "", **element_attributes(:orb_b)) %>
+      <%= element_tag(:div, "", **element_attributes(:veil)) %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:rim, { "aria-hidden" => "true" })) do %>
+      <%= element_tag(:div, **element_attributes(:glow)) do %>
+        <%= element_tag(:div, "", **element_attributes(:blob_primary)) %>
+        <%= element_tag(:div, "", **element_attributes(:blob_secondary)) %>
+        <%= element_tag(:div, "", **element_attributes(:blob_tertiary)) %>
+      <% end %>
+    <% end %>
+    <% if url.present? %>
+      <%= form_with(url: url, method: :post, html: surface_attributes) do %><%= surface %><% end %>
+    <% else %>
+      <%= element_tag(:div, surface, **surface_attributes) %>
+    <% end %>
+  <% end %>
+<% end %>

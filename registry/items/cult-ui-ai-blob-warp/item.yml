@@ -1,0 +1,88 @@
+name: cult-ui-ai-blob-warp
+type: registry:component
+title: AI blob warp
+description: A round AI avatar in which Paper's Warp shader swirls a palette while the frame breathes, paused off screen and still under reduced motion.
+traits:
+  - animated
+  - gradient
+  - own-colors
+docs: >-
+  Render cult_ui_ai_blob_warp(label: "Assistant") for a 32 px round avatar
+  (size-8; class: sets another size, as size-14 does in the original's demo)
+  in which Paper's Warp shader swirls the original's four colours. Leave
+  label: out where a name is already written beside it, and the avatar is
+  decoration. colors: takes one to ten CSS colours, theme tokens such as
+  var(--chart-1) included; speed: is 1, 0 holds the shader still and below 0
+  runs it back; distortion:, swirl:, swirl_iterations:, shape: (checks,
+  stripes or edge), shape_scale:, softness:, proportion: and scale: are the
+  shader's own parameters, with the original's values by default. The frame
+  breathes, a little larger and turned, once every pulse_duration: seconds
+  (5.2); a class sets it too, [--community-cult-ui-ai-blob-warp-pulse:1.65s],
+  on the avatar or anything round it. A script or a parent controller
+  changes the speed at any time by writing the root's
+  data-community--cult-ui-ai-blob-warp-speed-value. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_ai_blob_warp_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The shader runs
+  while a fifth of the avatar is on screen and the tab is visible; reduced
+  motion draws one still frame and stops the breathing. Under the canvas,
+  and wherever WebGL2 is missing, a linear gradient of the same colours fills
+  the frame. Each avatar holds a WebGL context of its own, and a browser
+  keeps about sixteen at once.
+css: |
+  /* Adapted from cult-ui's ai-blob-warp (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     original breathes on its motion library: scale and rotate through
+     three steps over 5.2 s, each eased in and out, while the avatar is on
+     screen. This runs the same steps on the scale and rotate properties,
+     so it never fights a transform utility. The gradient is the
+     original's palette left to right, under the shader's canvas; the
+     component sets both custom properties when they are not the
+     original's. */
+  @keyframes community-cult-ui-ai-blob-warp-pulse {
+    0%, 100% { scale: 1; rotate: 0deg; }
+    33.333% { scale: 1.055; rotate: 2deg; }
+    66.667% { scale: 0.99; rotate: -1.5deg; }
+  }
+
+  [data-slot="cult-ui-ai-blob-warp-pulse"] {
+    background-image: linear-gradient(90deg,
+      var(--community-cult-ui-ai-blob-warp-colors, #ff0080, #7928ca, #00d4ff, #0070f3));
+    animation: community-cult-ui-ai-blob-warp-pulse var(--community-cult-ui-ai-blob-warp-pulse, 5.2s)
+      cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  /* Reduced motion holds the frame still, as Poetry's own loops do. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-ai-blob-warp-pulse"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-ai-blob-warp-pulse"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: ai-blob-warp
+  url: https://cult-ui.com/r/ai-blob-warp.json
+  sha256: 7a0a057e77600fa3745befeca15908005f94d7b096df344256470c75d17745c6
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: ai-blob-warp
+    url: https://cult-ui.com/r/ai-blob-warp.json
+    sha256: 7a0a057e77600fa3745befeca15908005f94d7b096df344256470c75d17745c6
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

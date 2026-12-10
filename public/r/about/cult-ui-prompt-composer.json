@@ -1,0 +1,161 @@
+{
+  "name": "cult-ui-prompt-composer",
+  "type": "registry:component",
+  "title": "Prompt composer",
+  "description": "A message field for writing to an AI, with a swirling avatar beside it on an animated gradient rim, a placeholder and a sending line that fade in letter by letter, and attach and send buttons.",
+  "registryDependencies": [
+    "cult-ui-ai-blob-warp",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4f503b20bf84",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "prompt-composer",
+      "url": "https://cult-ui.com/r/prompt-composer.json",
+      "sha256": "6c2585940982d9a3abc836c1745c406f014377357564f36a12d8ed014c1f44c2",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-prompt-composer.webp",
+      "width": 1344,
+      "height": 1172
+    },
+    "demo": "<%# The original's demo: its heading and line, then the composer with the\n    paperclip and the demo's slower loading line. The second composer is\n    the state a send leads to, rendered from the server: read-only, the\n    loading line spelled over the draft, a spinner in Send's place. %>\n<div class=\"relative flex w-full min-w-0 flex-col items-center justify-center\">\n  <div class=\"relative z-10 w-full max-w-2xl space-y-6\">\n    <div class=\"text-center\">\n      <h2 class=\"text-balance text-2xl font-semibold text-foreground\">Animated composer</h2>\n      <p class=\"mt-2 text-pretty text-sm text-muted-foreground\">\n        Multi-line message field with send on ⌘ or Ctrl+Enter, loading line animation while sending, and an\n        optional attachment affordance.\n      </p>\n    </div>\n    <%= cult_ui_prompt_composer(id: \"prompt-composer\", url: \"/chat/messages\", attach: true,\n                                loading_stagger: 0.044, loading_char_duration: 0.42) %>\n    <%= cult_ui_prompt_composer(id: \"prompt-composer-sending\", url: \"/chat/messages\", attach: true, loading: true,\n                                value: \"Draft a short changelog entry for the new export button.\",\n                                loading_stagger: 0.044, loading_char_duration: 0.42) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_prompt_composer",
+      "options": [
+        {
+          "name": "attach",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the paperclip, which dispatches the attach event."
+        },
+        {
+          "name": "auto_grow",
+          "type": "boolean",
+          "default": true,
+          "description": "The field grows with its text up to max_height:, then scrolls."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the field, Send and the paperclip."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The field's accessible name; \"Message\" when blank."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "A reply is on its way: the field is read-only with its text hidden, the loading line fades in over it, a spinner takes Send's place and the avatar quickens."
+        },
+        {
+          "name": "loading_char_duration",
+          "type": "float",
+          "default": 0.36,
+          "description": "Seconds each letter of the loading line takes to fade in."
+        },
+        {
+          "name": "loading_stagger",
+          "type": "float",
+          "default": 0.038,
+          "description": "Seconds between the loading line's letters."
+        },
+        {
+          "name": "loading_text",
+          "type": "string",
+          "default": "Sending…",
+          "description": "The line spelled in while loading."
+        },
+        {
+          "name": "max_height",
+          "type": "integer",
+          "default": 280,
+          "description": "The tallest the field grows, in pixels."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "message",
+          "description": "The field's param key."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": "Write a prompt…",
+          "description": "The hint spelled in, letter by letter, while the field is blank."
+        },
+        {
+          "name": "rows",
+          "type": "integer",
+          "default": 4,
+          "description": "The field's height in lines before it grows."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": false,
+          "description": "A frosted fill the rim's blobs show through (always so while loading)."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the form posts the field; without it there is no form and the send event is the send."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "A draft to open with."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "url: is where the form posts the field, named name: (\"message\"); without url: there is no form and the community--cult-ui-prompt-composer:send event (detail.value) is the whole of a send.",
+        "Render loading: true from your own record while the reply is written. After a post the composer shows Sending… at once and keeps it until the server renders the composer again, so answer the post by rendering it (a Turbo Stream replace or a morph) and render it without loading: when the reply is done.",
+        "attach: true shows the paperclip, which only dispatches community--cult-ui-prompt-composer:attach for the host's own picker.",
+        "Cmd/Ctrl+Enter sends and Enter alone breaks the line; Send is disabled while the field is blank."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_prompt_composer/component.html.erb",
+      "target": "app/components/community/cult_ui_prompt_composer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_composer/component.rb",
+      "target": "app/components/community/cult_ui_prompt_composer/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_composer/preview.rb",
+      "target": "app/components/community/cult_ui_prompt_composer/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_composer/style.rb",
+      "target": "app/components/community/cult_ui_prompt_composer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_prompt_composer_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_prompt_composer_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_prompt_composer(url: chat_messages_path(chat)) for a form that posts its four-line field as \"message\" (name: sets another key) beside the cult-ui-ai-blob-warp avatar. The field grows with its text up to max_height: (280 px; auto_grow: false keeps it at rows:). Send is disabled while the field is blank; Cmd/Ctrl+Enter sends and Enter alone breaks the line. Every send first dispatches community--cult-ui-prompt-composer:send (detail.value, the text): cancel it to keep the post back, or leave url: out and the event is the whole send. attach: true shows a paperclip that dispatches community--cult-ui-prompt-composer:attach for the host's own picker. loading: true is the state while a reply is written: the field is read-only with its text hidden, loading_text: (\"Sending…\") fades in letter by letter over it (loading_stagger: 0.038 and loading_char_duration: 0.36, in seconds), a spinner takes Send's place and the avatar swirls and breathes faster. After a post the composer shows that state at once and keeps it until the server renders the composer again or the post fails, so answer the post by rendering it (a Turbo Stream replace or a morph) with loading: true while the reply is written and without it when the reply is done. placeholder: (\"Write a prompt…\") fades in the same way and again whenever the field is emptied; label: names the field (\"Message\"). translucent: true frosts the fill so the rim shows through (always so while loading); disabled: true disables the field and both buttons. Focus in the field brightens the rim. The rim's and the orbs' gradients are the original's fixed colours in every theme; the surface, borders and text follow the theme. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_prompt_composer_controller.js; poetry:add adds it to config/controllers_manifest.json. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the rim and the orbs hold still, the letters show at once and the avatar does not quicken."
+}
