@@ -1,0 +1,22 @@
+<%# The original's showcase (three alignments in a 400px column, the columns drawn by the stack), then its basic example (a centred row). Each badge is the original's: a pill 20px high, 8px in, the small type on the secondary fill. %>
+<% badge = "inline-flex h-5 items-center rounded-full bg-secondary px-2 text-xs/4 font-medium text-secondary-foreground" %>
+<%= astryx_component_stack(gap: 6, class: "w-full min-w-0 max-w-[400px]") do %>
+  <% [ [ "HAlign: start", { gap: 2 }, %w[React TypeScript Node.js] ],
+       [ "HAlign: center", { gap: 4, h_align: :center }, %w[Design Engineering Product] ],
+       [ "HAlign: between", { gap: 2, h_align: :between }, %w[Start Middle End] ] ].each do |label, options, names| %>
+    <%= astryx_component_stack(gap: 2) do %>
+      <p class="text-xs/5 text-muted-foreground"><%= label %></p>
+      <%= astryx_component_h_stack(**options) do %>
+        <% names.each do |name| %><%= tag.span(name, class: badge) %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_stack(gap: 2) do %>
+    <p class="text-xs/5 text-muted-foreground">v_align: center, wrapping in a narrow row</p>
+    <%= astryx_component_h_stack(gap: 2, v_align: :center, wrap: :wrap, class: "rounded-xl border p-3") do %>
+      <% %w[React TypeScript Node.js Rails Ruby].each do |name| %><%= tag.span(name, class: badge) %><% end %>
+      <%= poetry_button(size: :sm, variant: :secondary) { "Add" } %>
+    <% end %>
+  <% end %>
+<% end %>

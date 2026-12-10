@@ -1,0 +1,94 @@
+<div class="w-full min-w-0 flex flex-col gap-8">
+  <%# The header, panel, content and footer parts are ported later. Plain markup stands in for them here: padded with the inset the layout publishes (padding: 4 sets --astryx-layout-padding-own-outer-x and -y) and ruled off with border-b, border-e and border-t where the parts draw their dividers. %>
+
+  <%# The original's showcase: a layout inside a section with padding 4. Its regions meet the section's edges, the panel is 140px wide. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Inside a section</p>
+    <div class="w-full min-w-0 flex justify-center rounded-xl bg-muted p-3 sm:p-8">
+      <%= astryx_component_section(padding: 4, class: "w-fit max-w-full", id: "astryx-component-layout-section") do %>
+        <%= astryx_component_layout(padding: 4, id: "astryx-component-layout-showcase") do |layout| %>
+          <% layout.with_header do %>
+            <div class="flex items-center gap-2 border-b px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+              <h4 class="text-sm font-semibold">Projects</h4>
+              <%= poetry_badge(variant: :info) { "3 active" } %>
+            </div>
+          <% end %>
+          <% layout.with_start do %>
+            <nav aria-label="Projects" class="w-35 shrink-0 border-e px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+              <ul class="flex flex-col gap-0.5 text-sm">
+                <li aria-current="page" class="rounded-md bg-muted px-2 py-2 font-medium">Dashboard</li>
+                <li class="px-2 py-2">Analytics</li>
+                <li class="px-2 py-2">Settings</li>
+              </ul>
+            </nav>
+          <% end %>
+          <div class="flex flex-col gap-2 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+            <h5 class="text-xs/5 font-semibold">Welcome back</h5>
+            <p class="text-sm text-muted-foreground">You have 3 active projects and 2 pending reviews.</p>
+          </div>
+          <% layout.with_footer do %>
+            <div class="flex justify-end gap-2 border-t px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+              <%= poetry_button { "New Project" } %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Inside an Astryx card held to 300px: the layout fills the card, the header and footer hold their place, and the content row takes the rest and scrolls. default_has_dividers: true is what the header and footer parts will read; the stand-ins draw their own rules. %>
+  <div class="astryx-component-card w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Filling a card, the content scrolls</p>
+    <%= poetry_card(class: "h-75 w-full max-w-100", content_class: "flex-1 min-h-0", id: "astryx-component-layout-card") do %>
+      <%= astryx_component_layout(padding: 4, default_has_dividers: true, id: "astryx-component-layout-card-layout") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+            <h4 class="text-sm font-semibold">Card Title</h4>
+          </div>
+        <% end %>
+        <div tabindex="0" role="region" aria-label="Card details" class="flex h-full flex-col gap-3 overflow-auto px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y) text-sm">
+          <p>This is a basic card layout with a header, scrollable content area, and footer. The layout automatically handles padding and spacing between sections.</p>
+          <p>When content exceeds the available height, the content area scrolls independently while the header and footer stay fixed in place.</p>
+          <p>This pattern works well for modal dialogs, detail panels, and any card where the amount of content is unpredictable.</p>
+          <p>The dividers between header, content, and footer provide clear visual boundaries between the fixed and scrollable regions.</p>
+        </div>
+        <% layout.with_footer do %>
+          <div class="flex justify-end gap-2 border-t px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+            <%= poetry_button(variant: :secondary) { "Cancel" } %>
+            <%= poetry_button { "Save" } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# content_width: 360 holds the content to 360px and centres it, while the header's and footer's rules stay full width. The stand-ins hold their own content to --astryx-layout-content-width, as the parts will. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Content held to 360px</p>
+    <div class="w-full min-w-0 rounded-xl bg-muted p-3 sm:p-8">
+      <%= astryx_component_section(padding: 4, id: "astryx-component-layout-width-section") do %>
+        <%= astryx_component_layout(padding: 4, content_width: 360, id: "astryx-component-layout-width") do |layout| %>
+          <% layout.with_header do %>
+            <div class="border-b">
+              <div class="mx-auto max-w-(--astryx-layout-content-width) px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+                <h4 class="text-sm font-semibold">Centered Form</h4>
+              </div>
+            </div>
+          <% end %>
+          <div class="flex flex-col gap-3 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y) text-sm">
+            <p>The content width constrains content to a maximum width and centers it within the layout. Dividers remain full-bleed while content stays narrow and readable.</p>
+            <p class="text-muted-foreground">Common widths: 640 for forms, 960 for content pages.</p>
+          </div>
+          <% layout.with_footer do %>
+            <div class="border-t">
+              <div class="mx-auto flex max-w-(--astryx-layout-content-width) justify-end gap-2 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)">
+                <%= poetry_button(variant: :secondary) { "Cancel" } %>
+                <%= poetry_button { "Submit" } %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

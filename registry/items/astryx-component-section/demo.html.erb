@@ -1,0 +1,99 @@
+<div class="w-full min-w-0 flex flex-col gap-8">
+  <%# The three fills on a muted page, as the original's page shows them: the section's background stands out, the wash and the transparent one show the page. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Variants, on a muted page</p>
+    <div class="w-full min-w-0 rounded-xl bg-muted p-6">
+      <div class="flex flex-col gap-6">
+        <% [
+          [:section, "Section", "The theme's background."],
+          [:muted, "Wash", "The muted background."],
+          [:transparent, "Transparent", "No background, shows the color behind it."]
+        ].each do |variant, title, note| %>
+          <%= astryx_component_section(variant: variant, padding: 5, id: "astryx-component-section-#{variant}") do %>
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-bold"><%= title %></p>
+              <p class="text-xs/5 text-muted-foreground"><%= note %></p>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# The default section over a wash: a plan and its price. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">The default with a wash</p>
+    <div class="w-full max-w-md flex flex-col gap-2">
+      <%= astryx_component_section(padding: 4, id: "astryx-component-section-plan") do %>
+        <div class="flex flex-col items-center gap-3">
+          <div class="flex flex-col items-center gap-1 text-center">
+            <p class="text-3xl">Pro Plan</p>
+            <p class="text-sm text-muted-foreground">Everything you need to scale your team.</p>
+          </div>
+          <ul class="flex flex-col gap-2">
+            <% [ "10 team members", "Unlimited projects", "Priority support", "Advanced analytics" ].each do |feature| %>
+              <li class="flex items-center gap-2 text-sm"><%= poetry_icon(name: :check, class: "size-4") %><%= feature %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      <%= astryx_component_section(variant: :muted, padding: 6, id: "astryx-component-section-price") do %>
+        <div class="flex flex-col items-center gap-2">
+          <div class="flex items-center gap-2">
+            <p class="text-3xl">$49</p>
+            <p class="text-xs/5 text-muted-foreground">/ month</p>
+          </div>
+          <%= poetry_button { "Upgrade" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Same-background sections ruled off with a bottom divider. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">With dividers</p>
+    <div class="w-full min-w-0 flex flex-col">
+      <% [
+        [ "Account", "Manage your profile, email, and password.", [ :bottom ] ],
+        [ "Notifications", "Choose what updates you receive and how.", [ :bottom ] ],
+        [ "Privacy", "Control who can see your activity and data.", [] ]
+      ].each do |title, text, dividers| %>
+        <%= astryx_component_section(padding: 5, dividers: dividers, id: "astryx-component-section-#{title.downcase}") do %>
+          <div class="flex flex-col gap-1">
+            <h4 class="text-sm font-semibold"><%= title %></h4>
+            <p class="text-sm text-muted-foreground"><%= text %></p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Inside an Astryx card, the first and last sections reach the card's edges. %>
+  <div class="astryx-component-card w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Inside an Astryx card</p>
+    <%= poetry_card(class: "w-96 max-w-full", content_class: "flex flex-col gap-4", id: "astryx-component-section-card") do %>
+      <%= astryx_component_section(variant: :muted, dividers: [ :bottom ], id: "astryx-component-section-card-head") do %>
+        <div class="flex flex-col gap-1">
+          <p class="text-sm font-bold">Team plan</p>
+          <p class="text-xs/5 text-muted-foreground">Billed yearly for five seats.</p>
+        </div>
+      <% end %>
+      <p class="text-sm">Shared projects, priority support and advanced analytics for everyone on the team.</p>
+      <%= astryx_component_section(dividers: [ :top ], id: "astryx-component-section-card-foot") do %>
+        <p class="text-xs/5 text-muted-foreground">Renews on March 1.</p>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A section inside a section reaches its edges and takes its padding; the outer one fills a minimum height. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Nested, held to a minimum height</p>
+    <%= astryx_component_section(padding: 5, dividers: %i[top bottom start end], fills_min_height: true, class: "min-h-64", id: "astryx-component-section-outer") do %>
+      <%= astryx_component_section(variant: :muted, id: "astryx-component-section-inner") do %>
+        <p class="text-sm font-bold">A section inside a section</p>
+        <p class="text-xs/5 text-muted-foreground">It reaches the outer section's edges and takes its padding.</p>
+      <% end %>
+      <p class="mt-5 text-sm text-muted-foreground">The outer section is held to a minimum height, and its painted box grows to fill it.</p>
+    <% end %>
+  </div>
+</div>

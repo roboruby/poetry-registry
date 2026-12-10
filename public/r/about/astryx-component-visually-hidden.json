@@ -1,0 +1,64 @@
+{
+  "name": "astryx-component-visually-hidden",
+  "type": "registry:component",
+  "title": "VisuallyHidden",
+  "description": "Text that stays in the accessibility tree and is not seen: an accessible name for an icon-only control, a heading to navigate by, context after a figure.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "cc4a2fd7d1fc",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-visually-hidden",
+      "url": "https://astryx.atmeta.com/shadcn/component-visually-hidden.json",
+      "sha256": "9c9d6e1e9ace1630d4b024f6e43f3afe654d9be82d4fa7a1f9338d9ec3880042",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-visually-hidden.webp",
+      "width": 1344,
+      "height": 1244
+    },
+    "demo": "<%# The original's showcase (icon-only buttons named by hidden text, a hidden summary) and its structural heading, supplementary context and hidden count examples. %>\n<% actions = [ [ \"Download\", :download ], [ \"Share\", :\"share-2\" ], [ \"Delete\", :\"trash-2\" ] ] %>\n<% stats = [ [ \"Revenue\", \"$48.2k\", \"+12%\", :\"arrow-up\", \" increase\" ], [ \"Churn\", \"2.1%\", \"-4%\", :\"arrow-down\", \" decrease\" ] ] %>\n<% builds = [ [ \"astryx-core\", \"Passing\", :success ], [ \"astryx-charts\", \"Failing\", :destructive ], [ \"astryx-cli\", \"Passing\", :success ] ] %>\n<div class=\"mx-auto flex w-full min-w-0 max-w-[640px] flex-col items-center gap-6 p-4\">\n  <div class=\"flex flex-wrap items-stretch justify-center gap-4\">\n    <div class=\"flex flex-col items-center gap-4 rounded-xl bg-muted p-4\">\n      <p class=\"text-xs text-muted-foreground\">What you see</p>\n      <div class=\"flex gap-2\">\n        <% actions.each do |label, icon| %>\n          <%= poetry_button(variant: :ghost, class: \"size-9 px-0\", id: \"visually-hidden-#{label.downcase}\") do %>\n            <%= poetry_icon(name: icon) %>\n            <%= astryx_component_visually_hidden { label } %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"flex flex-col items-start gap-4 rounded-xl bg-muted p-4\">\n      <div class=\"flex items-center gap-2 text-muted-foreground\">\n        <%= poetry_icon(name: :\"volume-2\", class: \"size-4\") %>\n        <p class=\"text-xs\">What a screen reader hears</p>\n      </div>\n      <ul class=\"flex flex-col gap-2 text-sm\">\n        <% actions.each do |label, _| %>\n          <li><%= label %>, button</li>\n        <% end %>\n      </ul>\n    </div>\n  </div>\n  <%= astryx_component_visually_hidden(as: :div, id: \"visually-hidden-summary\") { \"Actions available: Download, Share, Delete.\" } %>\n\n  <div class=\"flex w-full flex-col items-start gap-3\">\n    <p class=\"text-xs text-muted-foreground\">The layout makes this group obvious to sighted people. A hidden heading gives screen-reader users the same landmark to jump to.</p>\n    <%= astryx_component_visually_hidden(as: :h2, id: \"visually-hidden-heading\") { \"Build status\" } %>\n    <div class=\"flex flex-col gap-2\">\n      <% builds.each do |name, status, variant| %>\n        <div class=\"flex items-center gap-3 rounded-xl bg-muted p-3\">\n          <span class=\"text-sm\"><%= name %></span>\n          <%= poetry_badge(variant: variant) { status } %>\n        </div>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"flex w-full flex-wrap gap-4\">\n    <% stats.each do |label, value, delta, icon, word| %>\n      <div class=\"flex flex-col gap-1 rounded-xl bg-muted p-4\">\n        <p class=\"text-xs text-muted-foreground\"><%= label %></p>\n        <p class=\"text-3xl font-semibold\"><%= value %></p>\n        <div class=\"flex items-center gap-1 text-sm\">\n          <%= poetry_icon(name: icon, class: \"size-4\", \"aria-hidden\": true) %>\n          <span><%= delta %><%= astryx_component_visually_hidden { \"#{word} from last month\" } %></span>\n        </div>\n      </div>\n    <% end %>\n  </div>\n\n  <p class=\"w-full text-sm\">Task is in <strong>In progress</strong><%= astryx_component_visually_hidden { \", of 3 columns\" } %></p>\n</div>",
+    "component": {
+      "helper": "astryx_component_visually_hidden",
+      "options": [
+        {
+          "name": "as",
+          "type": "symbol",
+          "default": "span",
+          "description": "The element it renders as: span (inline) by default; div, h2, ... for block content."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Use it for text a screen reader needs and a sighted person does not: an icon-only control's name, a heading to navigate by, context for a figure.",
+        "It takes no class: or style: (they are dropped, so nothing can show it). Pass as: :div for block content, and id: so an aria-describedby can name it.",
+        "It is not a live region: to announce a change, put role=\"status\" on a visible region."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/component.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/preview.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/style.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/style.rb"
+    }
+  ],
+  "docs": "astryx_component_visually_hidden { \"Delete incident\" } renders its content in a span clipped to a 1px box at the top inline-start corner, with no pointer and no selection: inside an icon-only poetry_button it is the button's accessible name. as: picks the element (:span by default; :div for block content, :h2 for a heading to navigate by) and must be a tag name. id:, role:, aria-* and data-* pass through, so the hidden text can carry an id that a control's aria-describedby points to. A class: or style: is dropped, not merged: the element exists to stay invisible, and a caller's class could show it, so only the clip block's classes (Tailwind's sr-only with the original's clip rect, top-0 start-0 pointer-events-none select-none) are ever on it. It is not a live region. From the original's packages/core/src/VisuallyHidden/VisuallyHidden.tsx at v0.7.22; the original's announce hook is left out."
+}

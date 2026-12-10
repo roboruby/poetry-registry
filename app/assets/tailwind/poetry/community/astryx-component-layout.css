@@ -1,0 +1,102 @@
+/* astryx-component-layout - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Layout (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Layout/Layout.tsx at v0.7.22, its
+   padding variables from Layout/padding.stylex.ts. The rules sit in the
+   base layer, so a host's utilities on the outer box (a height, mx-auto)
+   and the padding step classes the component puts on the column win over
+   them. The content width's own <style> block is unlayered and wins too. */
+@layer base {
+  /* The outer box reaches out over its container's padding on all four
+     sides, so the regions meet the container's edges. */
+  [data-slot="astryx-component-layout"] {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start, 0px)) calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    margin-block: calc(-1 * var(--astryx-container-padding-block-start, 0px)) calc(-1 * var(--astryx-container-padding-block-end, 0px));
+  }
+  /* Fill: the container's height and the padding reached over, held to
+     a maximum a container publishes. Auto: at least the container's. */
+  [data-slot="astryx-component-layout"][data-height="fill"] {
+    height: calc(100% + var(--astryx-container-padding-block-start, 0px) + var(--astryx-container-padding-block-end, 0px));
+    max-height: var(--astryx-container-max-height, none);
+  }
+  [data-slot="astryx-component-layout"][data-height="auto"] {
+    min-height: 100%;
+  }
+
+  /* The column sets the container padding to zero for what it holds,
+     and clears what a layout around it published, so a layout inside
+     takes its own container's padding and no content width. The
+     alignment width is read inside the row's query container, where
+     100cqi is the row's own width. */
+  [data-slot="astryx-component-layout-inner"] {
+    --astryx-container-padding-inline-start: 0px;
+    --astryx-container-padding-inline-end: 0px;
+    --astryx-container-padding-block-start: 0px;
+    --astryx-container-padding-block-end: 0px;
+    --astryx-layout-content-width: initial;
+    --astryx-layout-alignment-width: 100cqi;
+    --astryx-layout-padding-own-outer-x: initial;
+    --astryx-layout-padding-own-outer-y: initial;
+    --astryx-layout-flush-block-start: initial;
+    --astryx-layout-flush-block-end: initial;
+  }
+  [data-slot="astryx-component-layout"][data-height="fill"] > [data-slot="astryx-component-layout-inner"] {
+    height: 100%;
+    max-height: var(--astryx-container-max-height, none);
+  }
+  [data-slot="astryx-component-layout"][data-height="auto"] > [data-slot="astryx-component-layout-inner"] {
+    min-height: 100%;
+  }
+
+  /* A header part with no rule above the row, or a footer part with
+     none below it, lets the content part drop its inner padding on that
+     side: it reads these first. */
+  [data-slot="astryx-component-layout-area"][data-area="header"]:has(> [data-slot="astryx-component-layout-header"]:not([data-divider])) ~ [data-slot="astryx-component-layout-middle"] {
+    --astryx-layout-flush-block-start: 0px;
+  }
+  [data-slot="astryx-component-layout-middle"]:has(~ [data-slot="astryx-component-layout-area"][data-area="footer"] > [data-slot="astryx-component-layout-footer"]:not([data-divider])) {
+    --astryx-layout-flush-block-end: 0px;
+  }
+
+  /* A content width the row cannot subtract from, or one with both
+     panels: the whole row is held to it and centred. */
+  [data-slot="astryx-component-layout-middle"][data-content-width="constrained"] {
+    width: 100%;
+    max-width: var(--astryx-layout-content-width);
+    margin-inline: auto;
+  }
+  /* With one panel or none, a content part inside spans to the open
+     edges and aligns what it holds to the width itself, reading 100cqi
+     against the row. */
+  [data-slot="astryx-component-layout-middle"]:is([data-content-width="start"], [data-content-width="end"], [data-content-width="column"]):has(> [data-area="content"] > [data-slot="astryx-component-layout-content"]) {
+    container-type: inline-size;
+  }
+  /* One panel: the row is held to the width, the panel at its edge;
+     with a content part, the row spans and pads the panel's side in. */
+  [data-slot="astryx-component-layout-middle"]:is([data-content-width="start"], [data-content-width="end"]) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--astryx-layout-content-width, none);
+    margin-inline: auto;
+  }
+  [data-slot="astryx-component-layout-middle"]:is([data-content-width="start"], [data-content-width="end"]):has(> [data-area="content"] > [data-slot="astryx-component-layout-content"]) {
+    max-width: none;
+    margin-inline: 0;
+  }
+  [data-slot="astryx-component-layout-middle"][data-content-width="start"]:has(> [data-area="content"] > [data-slot="astryx-component-layout-content"]) {
+    padding-inline-start: max(0px, calc((100% - var(--astryx-layout-content-width)) / 2));
+  }
+  [data-slot="astryx-component-layout-middle"][data-content-width="end"]:has(> [data-area="content"] > [data-slot="astryx-component-layout-content"]) {
+    padding-inline-end: max(0px, calc((100% - var(--astryx-layout-content-width)) / 2));
+  }
+  /* No panel: the content region is held to the width and centred,
+     unless a content part inside aligns itself. */
+  [data-slot="astryx-component-layout-middle"][data-content-width="column"] > [data-area="content"] {
+    width: 100%;
+    max-width: var(--astryx-layout-content-width, none);
+    margin-inline: auto;
+  }
+  [data-slot="astryx-component-layout-middle"][data-content-width="column"] > [data-area="content"]:has(> [data-slot="astryx-component-layout-content"]) {
+    max-width: none;
+  }
+}
+

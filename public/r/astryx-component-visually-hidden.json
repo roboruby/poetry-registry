@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-visually-hidden",
+  "type": "registry:component",
+  "title": "VisuallyHidden",
+  "description": "Text that stays in the accessibility tree and is not seen: an accessible name for an icon-only control, a heading to navigate by, context after a figure.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/component.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentVisuallyHidden\n    # Content that stays in the accessibility tree and is not seen: an\n    # accessible name for an icon-only control, a hidden heading to navigate\n    # by, supplementary context after a figure. It renders one element (a\n    # span unless as: names another) holding its content, clipped to a 1px\n    # box. It has no styling options, and it drops a caller's class: and\n    # style: so that nothing can make it visible. id:, role:, aria-* and\n    # data-* pass through, so the hidden text can carry an id that a\n    # control's aria-describedby points to. It is not a live region.\n    #\n    # Adapted from Astryx's VisuallyHidden (MIT, Copyright (c) 2026 Meta\n    # Platforms, Inc.), https://github.com/meta/astryx,\n    # packages/core/src/VisuallyHidden/VisuallyHidden.tsx at v0.7.22.\n    #\n    # @example An icon-only button's name\n    #   <%= poetry_button(variant: :ghost, class: \"size-9 px-0\") do %>\n    #     <%= poetry_icon(name: :trash) %>\n    #     <%= astryx_component_visually_hidden { \"Delete incident\" } %>\n    #   <% end %>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_visually_hidden\n\n      requires_content \"the text to expose to assistive technology\"\n\n      # A tag name: letters, digits and dashes, starting with a letter.\n      TAG_NAME = /\\A[a-z][a-z0-9-]*\\z/i\n\n      AGENT_RULES = [\n        \"Use it for text a screen reader needs and a sighted person does not: an icon-only control's name, a heading to navigate by, context for a figure.\",\n        \"It takes no class: or style: (they are dropped, so nothing can show it). Pass as: :div for block content, and id: so an aria-describedby can name it.\",\n        \"It is not a live region: to announce a change, put role=\\\"status\\\" on a visible region.\"\n      ].freeze\n\n      option :as, :symbol, default: :span, doc: \"The element it renders as: span (inline) by default; div, h2, ... for block content.\"\n\n      part \"astryx-component-visually-hidden\", \"The one element, clipped to a 1px box at the top inline-start corner\"\n\n      # Enforces the content and refuses a tag name that is not one.\n      # @api private\n      def before_render\n        ensure_content!\n        return if as.to_s.match?(TAG_NAME)\n\n        raise ArgumentError, \"astryx_component_visually_hidden as: #{as.inspect} is not a tag name\"\n      end\n\n      # The element, holding the content.\n      # @api private\n      def call\n        element_tag(as, content, **root_attributes)\n      end\n\n      # The root's attributes, with the clip block's classes alone: a\n      # caller's class and style are dropped, as the original drops them.\n      def root_attributes\n        super.reject { |name, _| %w[class style].include?(name.to_s) }.merge(\"class\" => Style::CLASSES)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/preview.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentVisuallyHidden\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"Delete incident\" }\n      def block = render_component(as: :div) { \"Actions available: Download, Share, Delete.\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_visually_hidden/style.rb",
+      "target": "app/components/community/astryx_component_visually_hidden/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentVisuallyHidden\n    # The clip block: a 1px box clipped to nothing and pinned to the top\n    # inline-start corner, that takes no pointer and no selection. It is the\n    # one class list the element wears, and a caller's classes never join it.\n    class Style < Poetry::Core::Style\n      CLASSES = \"sr-only [clip:rect(0,0,0,0)] top-0 start-0 pointer-events-none select-none\"\n\n      base CLASSES\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "astryx_component_visually_hidden { \"Delete incident\" } renders its content in a span clipped to a 1px box at the top inline-start corner, with no pointer and no selection: inside an icon-only poetry_button it is the button's accessible name. as: picks the element (:span by default; :div for block content, :h2 for a heading to navigate by) and must be a tag name. id:, role:, aria-* and data-* pass through, so the hidden text can carry an id that a control's aria-describedby points to. A class: or style: is dropped, not merged: the element exists to stay invisible, and a caller's class could show it, so only the clip block's classes (Tailwind's sr-only with the original's clip rect, top-0 start-0 pointer-events-none select-none) are ever on it. It is not a live region. From the original's packages/core/src/VisuallyHidden/VisuallyHidden.tsx at v0.7.22; the original's announce hook is left out.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-visually-hidden",
+      "url": "https://astryx.atmeta.com/shadcn/component-visually-hidden.json",
+      "sha256": "9c9d6e1e9ace1630d4b024f6e43f3afe654d9be82d4fa7a1f9338d9ec3880042",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "cc4a2fd7d1fc"
+  }
+}

@@ -1,0 +1,74 @@
+name: astryx-component-section
+type: registry:component
+title: Section
+description: A page region painted on the theme's background, the muted wash or nothing, with dividers on any side and padding on the spacing scale, that bleeds to the edges of the card or section it sits in.
+docs: >-
+  astryx_component_section do ... end groups part of a page: settings
+  groups, form sections, sidebar areas, or a band inside a card. Use it
+  for page regions and a card for discrete items. variant: :section (the
+  default) paints the theme's background, :muted its muted wash,
+  :transparent nothing. dividers: [:top, :bottom, :start, :end] draws a
+  1px border-colour rule on any of those sides (start and end follow the
+  writing direction). padding: takes a step of the spacing scale (0, 0.5,
+  1, 1.5, 2, 3, 4, 5, 6, 8, 10, times the theme's --spacing), and
+  padding_inline, padding_block and their _start and _end forms override
+  it per edge. Without one, each edge takes the theme's
+  --astryx-section-padding-inline-start, -inline-end, -inline or
+  -block-start, -block-end, then the padding: of the nearest section
+  around it, then --astryx-section-padding, then step 4 (16px). The section
+  is an outer box with the painted box inside it. The outer box takes the
+  host's classes (w-80, h-64, max-w-screen-xl mx-auto to centre it,
+  min-h-64) and reaches out over the padding of the container it sits in:
+  an Astryx card, or another section, reach it on the inline sides, at the
+  top as its parent's first child and at the bottom as its last, so a band
+  meets the card's edges. A container publishes its padding as
+  --astryx-container-padding-inline-start, -inline-end, -block-start and
+  -block-end, and the section publishes its own the same way for what it
+  holds. With a min-h-* class, pass fills_min_height: true and the painted
+  box grows to the height. No JavaScript. From the original's
+  packages/core/src/Section/Section.tsx at v0.7.22, its padding from
+  packages/core/src/Layout/padding.stylex.ts and container.stylex.ts.
+css: |
+  /* Adapted from Astryx's Section (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Section/Section.tsx at v0.7.22,
+     its padding chain from Layout/container.stylex.ts and its propagation
+     from Layout/padding.stylex.ts. The rules sit in the base layer, so a
+     host's utilities on the outer box (mx-auto, a margin) and the step
+     classes the component puts on the painted box win over them. */
+  @layer base {
+    /* The outer box reaches out over its container's padding: on the
+       inline sides always, at the top only as its parent's first child,
+       at the bottom only as its last. */
+    [data-slot="astryx-component-section"] {
+      margin-inline: calc(-1 * var(--astryx-container-padding-inline-start, 0px)) calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    }
+    [data-slot="astryx-component-section"]:first-child {
+      margin-top: calc(-1 * var(--astryx-container-padding-block-start, 0px));
+    }
+    [data-slot="astryx-component-section"]:last-child {
+      margin-bottom: calc(-1 * var(--astryx-container-padding-block-end, 0px));
+    }
+
+    /* The painted box resolves its padding per edge from the theme's
+       section tokens, then the padding of the nearest section around it
+       that set one, then the theme's shorthand, then 16px. It publishes
+       the result for what it holds and pads itself with it. A step class
+       on the box sets the published value directly and wins. */
+    [data-slot="astryx-component-section-container"] {
+      --astryx-container-padding-inline-start: var(--astryx-section-padding-inline-start, var(--astryx-section-padding-inline, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4)))));
+      --astryx-container-padding-inline-end: var(--astryx-section-padding-inline-end, var(--astryx-section-padding-inline, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4)))));
+      --astryx-container-padding-block-start: var(--astryx-section-padding-block-start, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4))));
+      --astryx-container-padding-block-end: var(--astryx-section-padding-block-end, var(--astryx-component-section-propagated, var(--astryx-section-padding, calc(var(--spacing) * 4))));
+      box-sizing: border-box;
+      padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+      padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-section
+  url: https://astryx.atmeta.com/shadcn/component-section.json
+  sha256: ef22f039a602022a419722947ecd4ba84abf5efea890e0ad8dc6e3d41630256a
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

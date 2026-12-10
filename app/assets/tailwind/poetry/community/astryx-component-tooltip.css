@@ -1,0 +1,83 @@
+/* astryx-component-tooltip - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Tooltip (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Tooltip/useTooltip.tsx and
+   Tooltip.tsx at v0.7.22, its entry from Layer/layerAnimations.stylex.ts.
+   A restyle of poetry_tooltip through its data-slot seam, scoped to
+   .astryx-component-tooltip (on the bubble through content_class, or on an
+   ancestor of body). Colours are Poetry tokens: background-inverted ->
+   foreground, background-surface -> background, container radius -> xl,
+   border-emphasized -> input. */
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip) {
+  --astryx-component-tooltip-step: calc(var(--spacing) * 2);
+  --astryx-component-tooltip-x: 0px;
+  --astryx-component-tooltip-y: 0px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 300px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+  outline: none;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  animation: community-astryx-component-tooltip-in 230ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+  transition: opacity 175ms cubic-bezier(0.3, 0, 0.6, 0.6);
+}
+/* The entry slides one step in from the trigger's side and grows from
+   95%; the step is an 8px travel toward the trigger. */
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip)[data-side="top"] {
+  --astryx-component-tooltip-y: var(--astryx-component-tooltip-step);
+}
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip)[data-side="bottom"] {
+  --astryx-component-tooltip-y: calc(var(--astryx-component-tooltip-step) * -1);
+}
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip)[data-side="left"] {
+  --astryx-component-tooltip-x: var(--astryx-component-tooltip-step);
+}
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip)[data-side="right"] {
+  --astryx-component-tooltip-x: calc(var(--astryx-component-tooltip-step) * -1);
+}
+/* The exit is a fade. */
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip)[data-closed] {
+  opacity: 0;
+  animation: none;
+}
+/* The original has no arrow. */
+:is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip) [data-slot="tooltip-arrow"] {
+  display: none;
+}
+/* A text trigger composed with with_trigger(compose: true) takes this
+   class: it is focusable and wears the original's dashed underline. */
+.astryx-component-tooltip-text {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--input);
+  text-underline-offset: 2px;
+  cursor: default;
+  border-radius: var(--radius-sm);
+}
+.astryx-component-tooltip-text:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@keyframes community-astryx-component-tooltip-in {
+  from {
+    opacity: 0;
+    translate: var(--astryx-component-tooltip-x) var(--astryx-component-tooltip-y);
+    scale: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.astryx-component-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].astryx-component-tooltip) {
+    animation: none;
+    transition: none;
+  }
+}
+

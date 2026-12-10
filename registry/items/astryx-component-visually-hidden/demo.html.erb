@@ -1,0 +1,59 @@
+<%# The original's showcase (icon-only buttons named by hidden text, a hidden summary) and its structural heading, supplementary context and hidden count examples. %>
+<% actions = [ [ "Download", :download ], [ "Share", :"share-2" ], [ "Delete", :"trash-2" ] ] %>
+<% stats = [ [ "Revenue", "$48.2k", "+12%", :"arrow-up", " increase" ], [ "Churn", "2.1%", "-4%", :"arrow-down", " decrease" ] ] %>
+<% builds = [ [ "astryx-core", "Passing", :success ], [ "astryx-charts", "Failing", :destructive ], [ "astryx-cli", "Passing", :success ] ] %>
+<div class="mx-auto flex w-full min-w-0 max-w-[640px] flex-col items-center gap-6 p-4">
+  <div class="flex flex-wrap items-stretch justify-center gap-4">
+    <div class="flex flex-col items-center gap-4 rounded-xl bg-muted p-4">
+      <p class="text-xs text-muted-foreground">What you see</p>
+      <div class="flex gap-2">
+        <% actions.each do |label, icon| %>
+          <%= poetry_button(variant: :ghost, class: "size-9 px-0", id: "visually-hidden-#{label.downcase}") do %>
+            <%= poetry_icon(name: icon) %>
+            <%= astryx_component_visually_hidden { label } %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex flex-col items-start gap-4 rounded-xl bg-muted p-4">
+      <div class="flex items-center gap-2 text-muted-foreground">
+        <%= poetry_icon(name: :"volume-2", class: "size-4") %>
+        <p class="text-xs">What a screen reader hears</p>
+      </div>
+      <ul class="flex flex-col gap-2 text-sm">
+        <% actions.each do |label, _| %>
+          <li><%= label %>, button</li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+  <%= astryx_component_visually_hidden(as: :div, id: "visually-hidden-summary") { "Actions available: Download, Share, Delete." } %>
+
+  <div class="flex w-full flex-col items-start gap-3">
+    <p class="text-xs text-muted-foreground">The layout makes this group obvious to sighted people. A hidden heading gives screen-reader users the same landmark to jump to.</p>
+    <%= astryx_component_visually_hidden(as: :h2, id: "visually-hidden-heading") { "Build status" } %>
+    <div class="flex flex-col gap-2">
+      <% builds.each do |name, status, variant| %>
+        <div class="flex items-center gap-3 rounded-xl bg-muted p-3">
+          <span class="text-sm"><%= name %></span>
+          <%= poetry_badge(variant: variant) { status } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex w-full flex-wrap gap-4">
+    <% stats.each do |label, value, delta, icon, word| %>
+      <div class="flex flex-col gap-1 rounded-xl bg-muted p-4">
+        <p class="text-xs text-muted-foreground"><%= label %></p>
+        <p class="text-3xl font-semibold"><%= value %></p>
+        <div class="flex items-center gap-1 text-sm">
+          <%= poetry_icon(name: icon, class: "size-4", "aria-hidden": true) %>
+          <span><%= delta %><%= astryx_component_visually_hidden { "#{word} from last month" } %></span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="w-full text-sm">Task is in <strong>In progress</strong><%= astryx_component_visually_hidden { ", of 3 columns" } %></p>
+</div>

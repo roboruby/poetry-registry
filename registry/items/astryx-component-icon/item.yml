@@ -1,0 +1,143 @@
+name: astryx-component-icon
+type: registry:style
+title: Astryx icon
+description: A restyle of Poetry's icon after Astryx's Icon, drawn at a 1.5 stroke and 20px by default, with the original's four sizes, its semantic colour roles on the theme's tokens and its ten palette hues in light and dark.
+traits:
+  - own-colors
+restyles: icon
+docs: >-
+  A restyle of poetry_icon, applied inside any element carrying the
+  astryx-component-icon class (on body for the whole app). Adapted from
+  Astryx's Icon (MIT, Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx,
+  packages/core/src/Icon/Icon.tsx and IconSize.stylex.ts at v0.7.22. Every
+  icon in the scope draws at a 1.5 stroke, as the original's glyphs do, and
+  one that no component sizes is the original's md, 20px; an icon inside a
+  button, a menu item or another component keeps the size that component
+  gives it. The original's size and color props are classes on the icon:
+  astryx-component-icon-xsm, -sm, -md and -lg are 12, 16, 20 and 24px
+  (poetry_icon(name: :search, class: "astryx-component-icon-sm")), and an
+  explicit size wins inside a component too. Colour is inherited unless a
+  class names a role: astryx-component-icon-primary (the foreground),
+  -secondary and -tertiary (the muted foreground), -accent (the primary),
+  -info, -success and -warning (the theme's status text colours), -error (the
+  destructive) and -disabled (the muted foreground at half strength). The
+  palette hues astryx-component-icon-blue, -red, -green, -gray, -cyan, -teal,
+  -yellow, -orange, -pink and -purple wear the original's own colours, a
+  lighter step in dark. The look sits in the base layer, so a host's own
+  size-* or text-* utility on the icon still wins. label: makes the icon an
+  image with that name, as the original's label does; without it the icon is
+  hidden from assistive tech. The original's semantic names are Lucide names
+  here: close is x, chevronDown chevron-down, chevronLeft chevron-left,
+  chevronRight chevron-right, chevronsLeft chevrons-left, chevronsRight
+  chevrons-right, check check, success circle-check, error circle-x, warning
+  triangle-alert, info info, calendar calendar, clock clock, externalLink
+  external-link, menu menu, moreHorizontal ellipsis, search search, upload
+  upload, arrowUp arrow-up, arrowDown arrow-down, arrowsUpDown arrow-up-down,
+  funnel funnel, eyeSlash eye-off, viewColumns columns-3, copy copy,
+  checkDouble check-check, wrench wrench, stop square, microphone mic and drag
+  grip-vertical. Options and markup stay Poetry's.
+css: |
+  /* Adapted from Astryx's Icon (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Icon/Icon.tsx, IconSize.stylex.ts
+     and defaultIcons.tsx at v0.7.22, its colours from
+     theme/tokens.stylex.ts. A restyle of poetry_icon through its
+     data-slot="icon" svg, scoped to .astryx-component-icon. The roles are
+     Poetry tokens: icon-primary -> foreground, icon-secondary ->
+     muted-foreground, accent -> primary, the status icons -> the status text
+     colours, error -> destructive. The palette hues keep the original's
+     values, light and then dark. */
+  @layer base {
+    /* The resting look has no weight at all: any rule a theme writes for an
+       icon inside its component (a button's 16px, a menu item's colour) wins
+       over it, and it still beats the svg's own width and stroke attributes.
+       The glyph draws at 1.5, the original's stroke, and at the original's
+       md size where nothing else sizes it. */
+    :where(.astryx-component-icon svg[data-slot="icon"]) {
+      flex-shrink: 0;
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+
+    /* The size axis: 12, 16, 20 and 24px. A size the host names wins over
+       the size a component gives its icons, as the original's explicit size
+       does. */
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-xsm {
+      width: calc(var(--spacing) * 3);
+      height: calc(var(--spacing) * 3);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-sm {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-md {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-lg {
+      width: calc(var(--spacing) * 6);
+      height: calc(var(--spacing) * 6);
+    }
+
+    /* The semantic roles. Without a class the icon takes its parent's
+       colour, the original's inherit. The status icons follow the status
+       text colours, as the original's do; disabled is the secondary colour
+       at half strength, the library's disabled look. */
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-primary {
+      color: var(--foreground);
+    }
+    .astryx-component-icon svg[data-slot="icon"]:is(.astryx-component-icon-secondary, .astryx-component-icon-tertiary) {
+      color: var(--muted-foreground);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-disabled {
+      color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-accent {
+      color: var(--primary);
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-info {
+      color: var(--info-strong, var(--info));
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-success {
+      color: var(--success-strong, var(--success));
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-warning {
+      color: var(--warning-strong, var(--warning));
+    }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-error {
+      color: var(--destructive);
+    }
+
+    /* The palette hues: no theme token names them, so they are the
+       original's own colours, the light scheme's first. */
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-blue { color: #0064e0; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-red { color: #d31130; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-green { color: #0d8626; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-gray { color: #4e606f; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-cyan { color: #00acc1; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-teal { color: #009688; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-yellow { color: #fbc02d; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-orange { color: #e9690b; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-pink { color: #c2185b; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-purple { color: #5b08d8; }
+
+    /* Inside the dark scheme, wherever its class sits above the icon. */
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-blue:where(.dark *) { color: #2694fe; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-red:where(.dark *) { color: #e3193b; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-green:where(.dark *) { color: #26a756; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-gray:where(.dark *) { color: #aaafb5; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-cyan:where(.dark *) { color: #26c6da; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-teal:where(.dark *) { color: #26a69a; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-yellow:where(.dark *) { color: #ffee58; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-orange:where(.dark *) { color: #fb8c00; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-pink:where(.dark *) { color: #ec407a; }
+    .astryx-component-icon svg[data-slot="icon"].astryx-component-icon-purple:where(.dark *) { color: #7952ff; }
+  }
+source:
+  registry: "@astryx"
+  item: component-icon
+  url: https://astryx.atmeta.com/shadcn/component-icon.json
+  sha256: 2a680bcfdbe3419b5a0e795a6304b136fbdba946bbbff22f81d5fa481eba5bee
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

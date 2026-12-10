@@ -1,0 +1,106 @@
+name: astryx-component-divider
+type: registry:style
+title: Astryx divider
+description: A restyle of Poetry's separator and field separator after Astryx's divider, a 1px subtle or strong rule, a vertical one, a label between two lines in small secondary text and a full-bleed one that reaches its container's edges.
+traits:
+restyles: separator
+docs: >-
+  A restyle of poetry_separator and poetry_field_separator, applied inside any
+  element carrying the astryx-component-divider class (on body for the whole
+  app). Adapted from Astryx's Divider (MIT, Copyright (c) 2026 Meta Platforms,
+  Inc.), meta/astryx, packages/core/src/Divider/Divider.tsx at v0.7.22. The
+  rule is 1px in the border token. Strong is the class
+  astryx-component-divider-strong on the divider, a stronger line in light and
+  dark: poetry_separator(class: "astryx-component-divider-strong"). Vertical is
+  poetry_separator(orientation: :vertical) in a flex row, where it stretches to
+  the row's height. A label is poetry_field_separator with the words as its
+  block, poetry_field_separator { "or" }: two lines meet the 12px/20px
+  secondary text with 12px of padding either side, and nothing is painted
+  behind it, so it sits on a card or a section of any fill. Full bleed is the
+  class astryx-component-divider-full-bleed: the divider reads the four
+  properties --astryx-container-padding-inline-start, -inline-end,
+  -block-start and -block-end that a card or section publishes on its own
+  element (0px when none does) and takes negative margins of the same size, so
+  a horizontal divider widens to the container's edges and a vertical one
+  grows by the block pair. Astryx's divider is always role="separator" with
+  aria-orientation: pass decorative: false to poetry_separator for that; the
+  default stays Poetry's, hidden from assistive technology. A label on a
+  vertical divider is not supported, as poetry_field_separator is horizontal.
+css: |
+  /* Adapted from Astryx's Divider (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Divider/Divider.tsx at v0.7.22. A
+     restyle of poetry_separator and poetry_field_separator through their
+     data-slot seams, scoped to .astryx-component-divider. Subtle is the
+     border token (the original's color-border). The original's strong colour,
+     color-border-emphasized, has no token: the input token is the border
+     token's value in Poetry's default theme, so strong is the foreground at
+     20% over whatever is behind it, which reads stronger in light and in dark.
+     Rules sit outside the base layer so they beat the utilities on Poetry's
+     line (bg-border, h-px, w-full). */
+
+  /* The line colour is one custom property, so the bare rule and the two
+     lines of a labelled one share it. */
+  .astryx-component-divider [data-slot="separator"],
+  .astryx-component-divider [data-slot="field-separator"] {
+    --astryx-component-divider-line: var(--border);
+  }
+  .astryx-component-divider [data-slot="separator"].astryx-component-divider-strong,
+  .astryx-component-divider [data-slot="field-separator"].astryx-component-divider-strong {
+    --astryx-component-divider-line: color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .astryx-component-divider [data-slot="separator"] {
+    background-color: var(--astryx-component-divider-line);
+  }
+  /* Poetry's rule inside a labelled row is hidden: the row draws its own two
+     lines, one either side of the label. */
+  .astryx-component-divider [data-slot="field-separator"][data-content="true"] > [data-slot="separator"] {
+    display: none;
+  }
+
+  /* Labelled: line, label, line in a centred row. The label is 12/20 in the
+     secondary text colour with 12px of inline padding and no fill. */
+  .astryx-component-divider [data-slot="field-separator"][data-content="true"] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    margin-block: 0;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .astryx-component-divider [data-slot="field-separator"][data-content="true"]::before,
+  .astryx-component-divider [data-slot="field-separator"][data-content="true"]::after {
+    content: "";
+    flex: 1 1 0%;
+    height: 1px;
+    background-color: var(--astryx-component-divider-line);
+  }
+  .astryx-component-divider [data-slot="field-separator-content"] {
+    flex-shrink: 0;
+    width: auto;
+    margin: 0;
+    padding-inline: calc(var(--spacing) * 3);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  /* Full bleed: negative margins the size of the container's padding, read
+     from the properties a card or section sets on its own element. */
+  .astryx-component-divider [data-slot="separator"][data-orientation="horizontal"].astryx-component-divider-full-bleed,
+  .astryx-component-divider [data-slot="field-separator"].astryx-component-divider-full-bleed {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start, 0px)) calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    width: calc(100% + var(--astryx-container-padding-inline-start, 0px) + var(--astryx-container-padding-inline-end, 0px));
+  }
+  .astryx-component-divider [data-slot="separator"][data-orientation="vertical"].astryx-component-divider-full-bleed {
+    margin-block: calc(-1 * var(--astryx-container-padding-block-start, 0px)) calc(-1 * var(--astryx-container-padding-block-end, 0px));
+  }
+source:
+  registry: "@astryx"
+  item: component-divider
+  url: https://astryx.atmeta.com/shadcn/component-divider.json
+  sha256: e5a7800d8f02a1331c19352bfc495bb5660063eae643c7940bc0c650f41af559
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

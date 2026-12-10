@@ -1,0 +1,170 @@
+/* astryx-component-card - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Card (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Card/Card.tsx at v0.7.22, its
+   padding from Layout/container.stylex.ts, its fills and shadows from
+   theme/tokens.stylex.ts. A restyle of poetry_card through its data-slot
+   seam, scoped to .astryx-component-card. Colours are Poetry tokens:
+   background-card -> card, background-muted -> muted, border -> border;
+   the ten palette fills are the original's own tints. The nested-corner
+   and block-bleed publications (Layout/containerCorners.stylex.ts,
+   containerBlockBleed.stylex.ts) are left out: the card clips its
+   children to its own corner, and no Poetry part reads them. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a caller's own utilities still win. Every
+   value a variant, an elevation or a padding step changes is a custom
+   property set on each card, so a nested card never inherits one. */
+@layer base {
+  /* One padding all round, read from the theme's card tokens down to
+     16px. The card publishes it as --astryx-container-padding-* for a
+     part that bleeds to its edge, and pads itself with it less its
+     border, so border and padding together equal the padding. */
+  .astryx-component-card [data-slot="card"] {
+    --astryx-component-card-step: initial;
+    --astryx-component-card-fill: var(--card);
+    --astryx-component-card-border: 1px;
+    --astryx-component-card-ink: rgb(0 0 0 / 0.1);
+    --astryx-component-card-ink-far: rgb(0 0 0 / 0.1);
+    --astryx-component-card-elevation: 0 0 #0000;
+    --astryx-container-padding-inline-start: var(--astryx-component-card-step, var(--astryx-card-padding-inline-start, var(--astryx-card-padding-inline, var(--astryx-card-padding, calc(var(--spacing) * 4)))));
+    --astryx-container-padding-inline-end: var(--astryx-component-card-step, var(--astryx-card-padding-inline-end, var(--astryx-card-padding-inline, var(--astryx-card-padding, calc(var(--spacing) * 4)))));
+    --astryx-container-padding-block-start: var(--astryx-component-card-step, var(--astryx-card-padding-block-start, var(--astryx-card-padding, calc(var(--spacing) * 4))));
+    --astryx-container-padding-block-end: var(--astryx-component-card-step, var(--astryx-card-padding-block-end, var(--astryx-card-padding, calc(var(--spacing) * 4))));
+    --tw-ring-shadow: 0 0 #0000;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: clip;
+    gap: var(--astryx-container-padding-block-start);
+    padding-inline: calc(var(--astryx-container-padding-inline-start) - var(--astryx-component-card-border)) calc(var(--astryx-container-padding-inline-end) - var(--astryx-component-card-border));
+    padding-block: calc(var(--astryx-container-padding-block-start) - var(--astryx-component-card-border)) calc(var(--astryx-container-padding-block-end) - var(--astryx-component-card-border));
+    border: var(--astryx-component-card-border) solid var(--border);
+    border-radius: var(--radius-xl);
+    background-color: var(--astryx-component-card-fill);
+    box-shadow: var(--astryx-component-card-elevation);
+  }
+  /* The shadows deepen in the dark scheme, as the original's do. */
+  .astryx-component-card [data-slot="card"]:where(.dark, .dark *) {
+    --astryx-component-card-ink: rgb(0 0 0 / 0.2);
+    --astryx-component-card-ink-far: rgb(0 0 0 / 0.3);
+  }
+
+  /* Poetry's parts sit at the card's padding with no inset of their own,
+     one padding apart (the gap above). A ruled header or footer reaches
+     the card's edges and pads itself back in. */
+  .astryx-component-card [data-slot="card"] > :is([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) {
+    padding: 0;
+    border-radius: 0;
+  }
+  .astryx-component-card [data-slot="card"] > [data-slot="card-footer"] {
+    border-top-width: 0;
+    background-color: transparent;
+  }
+  .astryx-component-card [data-slot="card"] > [data-slot="card-header"].border-b {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start)) calc(-1 * var(--astryx-container-padding-inline-end));
+    padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+    padding-bottom: var(--astryx-container-padding-block-start);
+  }
+  .astryx-component-card [data-slot="card"] > [data-slot="card-footer"].border-t {
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start)) calc(-1 * var(--astryx-container-padding-inline-end));
+    padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+    padding-top: var(--astryx-container-padding-block-start);
+  }
+
+  /* Variants. Only the default draws the border. */
+  .astryx-component-card [data-slot="card"]:is(.astryx-component-card-transparent, .astryx-component-card-muted, .astryx-component-card-blue, .astryx-component-card-cyan, .astryx-component-card-gray, .astryx-component-card-green, .astryx-component-card-orange, .astryx-component-card-pink, .astryx-component-card-purple, .astryx-component-card-red, .astryx-component-card-teal, .astryx-component-card-yellow) {
+    --astryx-component-card-border: 0px;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-transparent {
+    --astryx-component-card-fill: transparent;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-muted {
+    --astryx-component-card-fill: var(--muted);
+  }
+  /* The palette tints have no Poetry token: they are the original's own,
+     a 20% tint of each hue over whatever is behind the card. */
+  .astryx-component-card [data-slot="card"].astryx-component-card-blue {
+    --astryx-component-card-fill: #0171e333;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-cyan {
+    --astryx-component-card-fill: #03a7d733;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-gray {
+    --astryx-component-card-fill: #0a131733;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-gray:where(.dark, .dark *) {
+    --astryx-component-card-fill: #666a724c;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-green {
+    --astryx-component-card-fill: #24bb5e33;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-orange {
+    --astryx-component-card-fill: #f2790233;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-pink {
+    --astryx-component-card-fill: #e638b333;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-purple {
+    --astryx-component-card-fill: #7952ff33;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-red {
+    --astryx-component-card-fill: #e3193b33;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-teal {
+    --astryx-component-card-fill: #0db7af33;
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-yellow {
+    --astryx-component-card-fill: #e2a40033;
+  }
+
+  /* Elevation: the original's low, med and high shadows. */
+  .astryx-component-card [data-slot="card"].astryx-component-card-elevation-low {
+    --astryx-component-card-elevation: 0 1px 1px var(--astryx-component-card-ink), 0 2px 8px var(--astryx-component-card-ink);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-elevation-med {
+    --astryx-component-card-elevation: 0 1px 2px var(--astryx-component-card-ink), 0 2px 12px var(--astryx-component-card-ink);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-elevation-high {
+    --astryx-component-card-elevation: 0 2px 2px var(--astryx-component-card-ink), 0 8px 24px var(--astryx-component-card-ink-far);
+  }
+
+  /* Padding steps: one value on all four sides, over the theme's. */
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-0 {
+    --astryx-component-card-step: calc(var(--spacing) * 0);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-0-5 {
+    --astryx-component-card-step: calc(var(--spacing) * 0.5);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-1 {
+    --astryx-component-card-step: calc(var(--spacing) * 1);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-1-5 {
+    --astryx-component-card-step: calc(var(--spacing) * 1.5);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-2 {
+    --astryx-component-card-step: calc(var(--spacing) * 2);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-3 {
+    --astryx-component-card-step: calc(var(--spacing) * 3);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-4 {
+    --astryx-component-card-step: calc(var(--spacing) * 4);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-5 {
+    --astryx-component-card-step: calc(var(--spacing) * 5);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-6 {
+    --astryx-component-card-step: calc(var(--spacing) * 6);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-8 {
+    --astryx-component-card-step: calc(var(--spacing) * 8);
+  }
+  .astryx-component-card [data-slot="card"].astryx-component-card-padding-10 {
+    --astryx-component-card-step: calc(var(--spacing) * 10);
+  }
+
+  /* A card held to a fixed height scrolls its content. */
+  .astryx-component-card [data-slot="card"].astryx-component-card-scroll {
+    overflow: auto;
+  }
+}
+

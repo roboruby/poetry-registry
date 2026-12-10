@@ -1,0 +1,36 @@
+<%# The original's stack directions showcase, then its alignment example, then the main-axis alias with padding. Each token is the original's Token at its size: 24px high, 8px in, the small type on the secondary fill. %>
+<% token = "inline-flex h-6 items-center rounded-sm bg-secondary px-2 text-xs/5 font-medium text-secondary-foreground" %>
+<%= astryx_component_stack(gap: 6, class: "w-full min-w-0") do %>
+  <%= astryx_component_stack(h_align: :center, v_align: :center, padding: 6, class: "min-h-64 rounded-xl border") do %>
+    <%= astryx_component_stack(direction: :horizontal, gap: 10, h_align: :center, wrap: :wrap) do %>
+      <%= astryx_component_stack(direction: :horizontal, gap: 2, v_align: :center) do %>
+        <% 3.times do %><%= tag.span("Horizontal", class: token) %><% end %>
+      <% end %>
+      <%= astryx_component_stack(gap: 2) do %>
+        <% 3.times do %><%= tag.span("Vertical", class: token) %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_stack(gap: 3, class: "w-full max-w-[500px]") do %>
+    <% { start: "Start (left)", center: "Center", end: "End (right)" }.each do |alignment, label| %>
+      <%= poetry_card(class: "gap-0 py-4", content_class: "px-4") do %>
+        <%= astryx_component_stack(gap: 4) do %>
+          <p class="text-xs/5 text-muted-foreground"><%= label %></p>
+          <%= astryx_component_stack(direction: :horizontal, gap: 1, h_align: alignment) do %>
+            <%= poetry_button(size: :sm, variant: :secondary) { "Cancel" } %>
+            <%= poetry_button(size: :sm) { "Save" } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_stack(direction: :horizontal, justify: :between, align: :center, wrap: :wrap, gap: 2, padding: 3, padding_inline: 4, as: :section, class: "w-full max-w-[500px] rounded-xl border", aria: { label: "Selection" }) do %>
+    <p class="text-sm font-medium">3 files selected</p>
+    <%= astryx_component_stack(direction: :horizontal, gap: 1) do %>
+      <%= poetry_button(size: :sm, variant: :ghost) { "Clear" } %>
+      <%= poetry_button(size: :sm) { "Move" } %>
+    <% end %>
+  <% end %>
+<% end %>

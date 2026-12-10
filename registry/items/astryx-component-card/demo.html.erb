@@ -1,0 +1,125 @@
+<div class="astryx-component-card w-full min-w-0 flex flex-col gap-6 items-start">
+  <%# The default card: the card fill, a 1px border inside one 16px padding, no shadow. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Default</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-4 items-start">
+      <%= poetry_card(class: "w-80 max-w-full", id: "astryx-component-card-default") do %>
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-semibold">Card title</h3>
+          <p class="text-sm text-muted-foreground">Cards group related content with a border and background. Use them for profiles, settings panels, or data summaries.</p>
+        </div>
+      <% end %>
+      <%= poetry_card(class: "w-90 max-w-full") do %>
+        <div class="flex flex-col gap-2">
+          <h3 class="text-[1.0625rem]/6 font-semibold">Project Overview</h3>
+          <p class="text-sm text-muted-foreground">This project tracks the redesign of the onboarding flow. The goal is to reduce drop-off by 15% in Q2.</p>
+          <p class="text-xs/5 text-muted-foreground">Last updated 2 hours ago</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Variants: only the default draws the border; the ten palette tints are the original's own. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Variants</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-3 items-start">
+      <% [
+        [nil, "General", "4 tasks due today"],
+        ["transparent", "Inbox", "Nothing left to sort"],
+        ["muted", "Archived", "No activity in 30 days"],
+        ["blue", "Engineering", "12 open issues"],
+        ["cyan", "Research", "6 studies running"],
+        ["gray", "Operations", "2 audits scheduled"],
+        ["green", "Marketing", "3 campaigns active"],
+        ["orange", "Urgent", "2 items need review"],
+        ["pink", "Community", "9 events planned"],
+        ["purple", "Design", "5 drafts in progress"],
+        ["red", "Incidents", "1 awaiting a reply"],
+        ["teal", "Support", "14 tickets open"],
+        ["yellow", "Sales", "7 deals closing"]
+      ].each do |variant, label, note| %>
+        <%= poetry_card(class: [ "w-40", ("astryx-component-card-#{variant}" if variant) ].compact.join(" "), id: "astryx-component-card-#{variant || "default"}-variant") do %>
+          <div class="flex flex-col gap-1">
+            <p class="text-sm font-bold"><%= label %></p>
+            <p class="text-xs/5 text-muted-foreground"><%= note %></p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Elevation: the original's resting shadows, flat by default. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Elevation</p>
+    <div class="grid grid-cols-2 gap-4 w-130 max-w-full items-start">
+      <% [
+        ["none", "Flat, sits on the page (default)"],
+        ["low", "Low, lifts off slightly"],
+        ["med", "Med, clearly raised"],
+        ["high", "High, floats well above"]
+      ].each do |elevation, caption| %>
+        <%= poetry_card(class: ("astryx-component-card-elevation-#{elevation}" unless elevation == "none"), id: "astryx-component-card-elevation-#{elevation}") do %>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-sm font-semibold wrap-anywhere">elevation="<%= elevation %>"</h3>
+            <p class="text-xs/5 text-muted-foreground"><%= caption %></p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Muted cards as callouts. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Callouts</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-4 items-start">
+      <% [
+        ["Tip", "Use the muted variant for callouts or supplementary information."],
+        ["Note", "Muted cards work well in sidebars or help panels."]
+      ].each do |heading, body| %>
+        <%= poetry_card(class: "w-67.5 max-w-full astryx-component-card-muted") do %>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-[1.0625rem]/6 font-semibold"><%= heading %></h3>
+            <p class="text-sm text-muted-foreground"><%= body %></p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Poetry's own parts inside the padding, one padding apart; the ruled footer spans the card. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Header, content and footer</p>
+    <%= poetry_card(class: "w-90 max-w-full", id: "astryx-component-card-parts") do |card| %>
+      <% card.with_title { "Weekly report" } %>
+      <% card.with_description { "Sent every Monday to the design team." } %>
+      <% card.with_action { poetry_button(variant: :ghost, size: :"icon-sm", label: "Report settings") { poetry_icon(name: :settings) } } %>
+      <% card.with_footer(class: "border-t justify-end gap-2") do %>
+        <%= poetry_button(variant: :secondary, size: :sm) { "Skip" } %>
+        <%= poetry_button(size: :sm) { "Send now" } %>
+      <% end %>
+      <p class="text-sm text-muted-foreground">Twelve pages changed this week, three components were added and two were retired.</p>
+    <% end %>
+  </div>
+
+  <%# Padding steps override the theme; a fixed height scrolls. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Padding and a fixed height</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-4 items-start">
+      <%= poetry_card(class: "w-60 max-w-full astryx-component-card-padding-6", id: "astryx-component-card-padding-6") do %>
+        <p class="text-sm">Padding 6, 24px all round.</p>
+      <% end %>
+      <%= poetry_card(class: "w-60 max-w-full astryx-component-card-padding-2", id: "astryx-component-card-padding-2") do %>
+        <p class="text-sm">Padding 2, 8px all round.</p>
+      <% end %>
+      <%= poetry_card(class: "w-80 max-w-full h-40 astryx-component-card-scroll", id: "astryx-component-card-scroll", tabindex: 0, role: "region", aria: { label: "Release notes" }) do %>
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-semibold">Release notes</h3>
+          <p class="text-sm text-muted-foreground">Search now matches words inside file names, not only at their start.</p>
+          <p class="text-sm text-muted-foreground">Exports keep the column order you set in the table view.</p>
+          <p class="text-sm text-muted-foreground">Shared links open on the page they were copied from.</p>
+          <p class="text-sm text-muted-foreground">The activity feed groups edits made within a minute of each other.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

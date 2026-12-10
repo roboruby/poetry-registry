@@ -1,0 +1,206 @@
+{
+  "name": "astryx-component-section",
+  "type": "registry:component",
+  "title": "Section",
+  "description": "A page region painted on the theme's background, the muted wash or nothing, with dividers on any side and padding on the spacing scale, that bleeds to the edges of the card or section it sits in.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3a5c310f2bfd",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-section",
+      "url": "https://astryx.atmeta.com/shadcn/component-section.json",
+      "sha256": "ef22f039a602022a419722947ecd4ba84abf5efea890e0ad8dc6e3d41630256a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-section.webp",
+      "width": 1344,
+      "height": 3380
+    },
+    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <%# The three fills on a muted page, as the original's page shows them: the section's background stands out, the wash and the transparent one show the page. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Variants, on a muted page</p>\n    <div class=\"w-full min-w-0 rounded-xl bg-muted p-6\">\n      <div class=\"flex flex-col gap-6\">\n        <% [\n          [:section, \"Section\", \"The theme's background.\"],\n          [:muted, \"Wash\", \"The muted background.\"],\n          [:transparent, \"Transparent\", \"No background, shows the color behind it.\"]\n        ].each do |variant, title, note| %>\n          <%= astryx_component_section(variant: variant, padding: 5, id: \"astryx-component-section-#{variant}\") do %>\n            <div class=\"flex flex-col gap-1\">\n              <p class=\"text-sm font-bold\"><%= title %></p>\n              <p class=\"text-xs/5 text-muted-foreground\"><%= note %></p>\n            </div>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n\n  <%# The default section over a wash: a plan and its price. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">The default with a wash</p>\n    <div class=\"w-full max-w-md flex flex-col gap-2\">\n      <%= astryx_component_section(padding: 4, id: \"astryx-component-section-plan\") do %>\n        <div class=\"flex flex-col items-center gap-3\">\n          <div class=\"flex flex-col items-center gap-1 text-center\">\n            <p class=\"text-3xl\">Pro Plan</p>\n            <p class=\"text-sm text-muted-foreground\">Everything you need to scale your team.</p>\n          </div>\n          <ul class=\"flex flex-col gap-2\">\n            <% [ \"10 team members\", \"Unlimited projects\", \"Priority support\", \"Advanced analytics\" ].each do |feature| %>\n              <li class=\"flex items-center gap-2 text-sm\"><%= poetry_icon(name: :check, class: \"size-4\") %><%= feature %></li>\n            <% end %>\n          </ul>\n        </div>\n      <% end %>\n      <%= astryx_component_section(variant: :muted, padding: 6, id: \"astryx-component-section-price\") do %>\n        <div class=\"flex flex-col items-center gap-2\">\n          <div class=\"flex items-center gap-2\">\n            <p class=\"text-3xl\">$49</p>\n            <p class=\"text-xs/5 text-muted-foreground\">/ month</p>\n          </div>\n          <%= poetry_button { \"Upgrade\" } %>\n        </div>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Same-background sections ruled off with a bottom divider. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">With dividers</p>\n    <div class=\"w-full min-w-0 flex flex-col\">\n      <% [\n        [ \"Account\", \"Manage your profile, email, and password.\", [ :bottom ] ],\n        [ \"Notifications\", \"Choose what updates you receive and how.\", [ :bottom ] ],\n        [ \"Privacy\", \"Control who can see your activity and data.\", [] ]\n      ].each do |title, text, dividers| %>\n        <%= astryx_component_section(padding: 5, dividers: dividers, id: \"astryx-component-section-#{title.downcase}\") do %>\n          <div class=\"flex flex-col gap-1\">\n            <h4 class=\"text-sm font-semibold\"><%= title %></h4>\n            <p class=\"text-sm text-muted-foreground\"><%= text %></p>\n          </div>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Inside an Astryx card, the first and last sections reach the card's edges. %>\n  <div class=\"astryx-component-card w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Inside an Astryx card</p>\n    <%= poetry_card(class: \"w-96 max-w-full\", content_class: \"flex flex-col gap-4\", id: \"astryx-component-section-card\") do %>\n      <%= astryx_component_section(variant: :muted, dividers: [ :bottom ], id: \"astryx-component-section-card-head\") do %>\n        <div class=\"flex flex-col gap-1\">\n          <p class=\"text-sm font-bold\">Team plan</p>\n          <p class=\"text-xs/5 text-muted-foreground\">Billed yearly for five seats.</p>\n        </div>\n      <% end %>\n      <p class=\"text-sm\">Shared projects, priority support and advanced analytics for everyone on the team.</p>\n      <%= astryx_component_section(dividers: [ :top ], id: \"astryx-component-section-card-foot\") do %>\n        <p class=\"text-xs/5 text-muted-foreground\">Renews on March 1.</p>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A section inside a section reaches its edges and takes its padding; the outer one fills a minimum height. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Nested, held to a minimum height</p>\n    <%= astryx_component_section(padding: 5, dividers: %i[top bottom start end], fills_min_height: true, class: \"min-h-64\", id: \"astryx-component-section-outer\") do %>\n      <%= astryx_component_section(variant: :muted, id: \"astryx-component-section-inner\") do %>\n        <p class=\"text-sm font-bold\">A section inside a section</p>\n        <p class=\"text-xs/5 text-muted-foreground\">It reaches the outer section's edges and takes its padding.</p>\n      <% end %>\n      <p class=\"mt-5 text-sm text-muted-foreground\">The outer section is held to a minimum height, and its painted box grows to fill it.</p>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_section",
+      "options": [
+        {
+          "name": "dividers",
+          "type": null,
+          "default": [],
+          "description": "The sides that draw a 1px rule: any of top, bottom, start, end."
+        },
+        {
+          "name": "fills_min_height",
+          "type": "boolean",
+          "default": false,
+          "description": "The painted box grows to the height a min-h-* class gives the section."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on every edge: a step of the spacing scale. Unset, the theme's section padding."
+        },
+        {
+          "name": "padding_block",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on the top and bottom edges, over padding."
+        },
+        {
+          "name": "padding_block_end",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on the bottom edge, over padding_block and padding."
+        },
+        {
+          "name": "padding_block_start",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on the top edge, over padding_block and padding."
+        },
+        {
+          "name": "padding_inline",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on both inline edges, over padding."
+        },
+        {
+          "name": "padding_inline_end",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on the inline end edge, over padding_inline and padding."
+        },
+        {
+          "name": "padding_inline_start",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "Padding on the inline start edge (left in a left-to-right page), over padding_inline and padding."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "section",
+            "transparent",
+            "muted"
+          ],
+          "default": "section",
+          "description": "The fill: section is the theme's background, muted its muted wash, transparent none."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Use a section for a region of a page (a settings group, a form section, a sidebar area); use a card for a discrete item.",
+        "Start with the default variant; muted calls attention to one region. Rule off same-background sections with dividers: [:bottom].",
+        "Every padding takes a step of the scale: 0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10. padding: 0 puts content edge to edge.",
+        "Size the section with classes (w-80, max-w-screen-xl mx-auto, h-64); with a min-h-* class pass fills_min_height: true.",
+        "Inside an Astryx card or another section it reaches their edges by itself: never cancel their padding with margins."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_section/component.rb",
+      "target": "app/components/community/astryx_component_section/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_section/preview.rb",
+      "target": "app/components/community/astryx_component_section/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_section/style.rb",
+      "target": "app/components/community/astryx_component_section/style.rb"
+    }
+  ],
+  "docs": "astryx_component_section do ... end groups part of a page: settings groups, form sections, sidebar areas, or a band inside a card. Use it for page regions and a card for discrete items. variant: :section (the default) paints the theme's background, :muted its muted wash, :transparent nothing. dividers: [:top, :bottom, :start, :end] draws a 1px border-colour rule on any of those sides (start and end follow the writing direction). padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, times the theme's --spacing), and padding_inline, padding_block and their _start and _end forms override it per edge. Without one, each edge takes the theme's --astryx-section-padding-inline-start, -inline-end, -inline or -block-start, -block-end, then the padding: of the nearest section around it, then --astryx-section-padding, then step 4 (16px). The section is an outer box with the painted box inside it. The outer box takes the host's classes (w-80, h-64, max-w-screen-xl mx-auto to centre it, min-h-64) and reaches out over the padding of the container it sits in: an Astryx card, or another section, reach it on the inline sides, at the top as its parent's first child and at the bottom as its last, so a band meets the card's edges. A container publishes its padding as --astryx-container-padding-inline-start, -inline-end, -block-start and -block-end, and the section publishes its own the same way for what it holds. With a min-h-* class, pass fills_min_height: true and the painted box grows to the height. No JavaScript. From the original's packages/core/src/Section/Section.tsx at v0.7.22, its padding from packages/core/src/Layout/padding.stylex.ts and container.stylex.ts."
+}

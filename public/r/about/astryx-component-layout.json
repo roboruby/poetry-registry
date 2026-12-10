@@ -1,0 +1,123 @@
+{
+  "name": "astryx-component-layout",
+  "type": "registry:component",
+  "title": "Layout",
+  "description": "A frame of five regions, a header, a start panel, the content, an end panel and a footer, that reaches the edges of the card or section it sits in and fills its height, the content row taking what the header and footer leave.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c73218c14f31",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-layout",
+      "url": "https://astryx.atmeta.com/shadcn/component-layout.json",
+      "sha256": "e892b76ce9f665e7eaec5db9545e60ca35612cdd2ed931ba4db1d2be535f8616",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-section"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-layout.webp",
+      "width": 1344,
+      "height": 2320
+    },
+    "demo": "<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <%# The header, panel, content and footer parts are ported later. Plain markup stands in for them here: padded with the inset the layout publishes (padding: 4 sets --astryx-layout-padding-own-outer-x and -y) and ruled off with border-b, border-e and border-t where the parts draw their dividers. %>\n\n  <%# The original's showcase: a layout inside a section with padding 4. Its regions meet the section's edges, the panel is 140px wide. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Inside a section</p>\n    <div class=\"w-full min-w-0 flex justify-center rounded-xl bg-muted p-3 sm:p-8\">\n      <%= astryx_component_section(padding: 4, class: \"w-fit max-w-full\", id: \"astryx-component-layout-section\") do %>\n        <%= astryx_component_layout(padding: 4, id: \"astryx-component-layout-showcase\") do |layout| %>\n          <% layout.with_header do %>\n            <div class=\"flex items-center gap-2 border-b px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n              <h4 class=\"text-sm font-semibold\">Projects</h4>\n              <%= poetry_badge(variant: :info) { \"3 active\" } %>\n            </div>\n          <% end %>\n          <% layout.with_start do %>\n            <nav aria-label=\"Projects\" class=\"w-35 shrink-0 border-e px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n              <ul class=\"flex flex-col gap-0.5 text-sm\">\n                <li aria-current=\"page\" class=\"rounded-md bg-muted px-2 py-2 font-medium\">Dashboard</li>\n                <li class=\"px-2 py-2\">Analytics</li>\n                <li class=\"px-2 py-2\">Settings</li>\n              </ul>\n            </nav>\n          <% end %>\n          <div class=\"flex flex-col gap-2 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n            <h5 class=\"text-xs/5 font-semibold\">Welcome back</h5>\n            <p class=\"text-sm text-muted-foreground\">You have 3 active projects and 2 pending reviews.</p>\n          </div>\n          <% layout.with_footer do %>\n            <div class=\"flex justify-end gap-2 border-t px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n              <%= poetry_button { \"New Project\" } %>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Inside an Astryx card held to 300px: the layout fills the card, the header and footer hold their place, and the content row takes the rest and scrolls. default_has_dividers: true is what the header and footer parts will read; the stand-ins draw their own rules. %>\n  <div class=\"astryx-component-card w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Filling a card, the content scrolls</p>\n    <%= poetry_card(class: \"h-75 w-full max-w-100\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-card\") do %>\n      <%= astryx_component_layout(padding: 4, default_has_dividers: true, id: \"astryx-component-layout-card-layout\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n            <h4 class=\"text-sm font-semibold\">Card Title</h4>\n          </div>\n        <% end %>\n        <div tabindex=\"0\" role=\"region\" aria-label=\"Card details\" class=\"flex h-full flex-col gap-3 overflow-auto px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y) text-sm\">\n          <p>This is a basic card layout with a header, scrollable content area, and footer. The layout automatically handles padding and spacing between sections.</p>\n          <p>When content exceeds the available height, the content area scrolls independently while the header and footer stay fixed in place.</p>\n          <p>This pattern works well for modal dialogs, detail panels, and any card where the amount of content is unpredictable.</p>\n          <p>The dividers between header, content, and footer provide clear visual boundaries between the fixed and scrollable regions.</p>\n        </div>\n        <% layout.with_footer do %>\n          <div class=\"flex justify-end gap-2 border-t px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n            <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n            <%= poetry_button { \"Save\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# content_width: 360 holds the content to 360px and centres it, while the header's and footer's rules stay full width. The stand-ins hold their own content to --astryx-layout-content-width, as the parts will. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Content held to 360px</p>\n    <div class=\"w-full min-w-0 rounded-xl bg-muted p-3 sm:p-8\">\n      <%= astryx_component_section(padding: 4, id: \"astryx-component-layout-width-section\") do %>\n        <%= astryx_component_layout(padding: 4, content_width: 360, id: \"astryx-component-layout-width\") do |layout| %>\n          <% layout.with_header do %>\n            <div class=\"border-b\">\n              <div class=\"mx-auto max-w-(--astryx-layout-content-width) px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n                <h4 class=\"text-sm font-semibold\">Centered Form</h4>\n              </div>\n            </div>\n          <% end %>\n          <div class=\"flex flex-col gap-3 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y) text-sm\">\n            <p>The content width constrains content to a maximum width and centers it within the layout. Dividers remain full-bleed while content stays narrow and readable.</p>\n            <p class=\"text-muted-foreground\">Common widths: 640 for forms, 960 for content pages.</p>\n          </div>\n          <% layout.with_footer do %>\n            <div class=\"border-t\">\n              <div class=\"mx-auto flex max-w-(--astryx-layout-content-width) justify-end gap-2 px-(--astryx-layout-padding-own-outer-x) py-(--astryx-layout-padding-own-outer-y)\">\n                <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n                <%= poetry_button { \"Submit\" } %>\n              </div>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_layout",
+      "options": [
+        {
+          "name": "content_width",
+          "type": null,
+          "description": "The width the content is held to and centred in: a number of pixels or a CSS length (60ch, 40rem)."
+        },
+        {
+          "name": "default_has_dividers",
+          "type": null,
+          "variants": [
+            true,
+            false
+          ],
+          "description": "Whether the header and footer parts inside draw their rule when they do not say. Unset, they follow a layout around this one."
+        },
+        {
+          "name": "height",
+          "type": "symbol",
+          "variants": [
+            "fill",
+            "auto"
+          ],
+          "default": "fill",
+          "description": "fill takes the container's height and gives the content row the rest; auto grows with the content."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The inset of this layout's own regions at its outer edges, a step of the spacing scale. Unset, its regions take the container's."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "header",
+          "many": false,
+          "description": "The region above the row: a title bar, ruled off with border-b."
+        },
+        {
+          "name": "start",
+          "many": false,
+          "description": "The panel before the content (left in a left-to-right page), with its own width and shrink-0."
+        },
+        {
+          "name": "end",
+          "many": false,
+          "description": "The panel after the content (right in a left-to-right page), with its own width and shrink-0."
+        },
+        {
+          "name": "footer",
+          "many": false,
+          "description": "The region below the row: actions or a status line, ruled off with border-t."
+        }
+      ],
+      "agent_rules": [
+        "Use a layout for a page or a bounded box with named regions (a header, a side panel, scrolling content, a footer); stack plain items with flex instead.",
+        "The block is the content; with_header, with_start, with_end and with_footer fill the other regions. A region left empty is absent.",
+        "height: :fill (the default) needs a container with a height (h-*, an Astryx card held to one, a flex item that fills); the content then scrolls in its own region.",
+        "Inside an Astryx card or section the layout reaches their edges by itself: never cancel their padding with margins.",
+        "content_width: holds the content to a width (640 for forms, 960 for content pages); the regions' rules stay full width."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_layout/component.rb",
+      "target": "app/components/community/astryx_component_layout/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout/preview.rb",
+      "target": "app/components/community/astryx_component_layout/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout/style.rb",
+      "target": "app/components/community/astryx_component_layout/style.rb"
+    }
+  ],
+  "docs": "astryx_component_layout do |layout| ... end arranges a page or a bounded box in regions: the block is the content, and layout.with_header, with_start, with_end and with_footer fill the others (start is left in a left-to-right page). A region left empty is absent. height: :fill (the default) takes the container's height, and the row of start, content and end takes the height the header and footer leave, so a region inside it with h-full and overflow-auto scrolls; it needs a container with a height (an Astryx card held to h-75, a box with h-96, a flex item that fills). height: :auto grows with what it holds. The layout draws no padding, rule or fill: its regions do. Inside an Astryx card or section (any container that publishes --astryx-container-padding-inline-start, -inline-end, -block-start and -block-end on its element) the outer box reaches out over that padding on all four sides, so the regions meet the container's edges, and a container that publishes --astryx-container-max-height caps it. The inner column sets those four back to 0px for what it holds. content_width: takes a number of pixels or a CSS length (640 for forms, 960 for content pages, \"60ch\") and holds the content to it, centred, while the regions' rules stay full width; it is written as a custom property in a <style> block carrying the page's Content Security Policy nonce, and a value that is not a length (one with a semicolon, a brace, a quote, an angle bracket or a url) is refused, logged, and holds nothing. padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) and sets the inset of this layout's own regions at its outer edges; a layout inside does not inherit it. What the regions read, for the header, panel, content and footer parts: the root carries data-height (fill or auto), data-has-header, data-has-start, data-has-end and data-has-footer when those regions are filled, and data-default-has-dividers (true or false) when default_has_dividers: is given, which a header or footer that does not say follows (unset, the nearest layout around that sets it). Each region sits in a wrapper, data-slot=\"astryx-component-layout-area\" with data-area of header, start, content, end or footer; the content's is a box that fills the row (min-h-0, min-w-0), the others display: contents, so the part inside is the row's or the column's flex item itself. The inner column (data-slot=\"astryx-component-layout-inner\") publishes --astryx-layout-padding-own-outer-x and -y (the padding: step, else initial, so a part falls back to the container's padding and then 16px), --astryx-layout-content-width (the content width, else initial, so max-width: var(--astryx-layout-content-width, none) is inert) and --astryx-layout-alignment-width (the width when the row can subtract it, else 100cqi). The row (data-slot=\"astryx-component-layout-middle\") sets --astryx-layout-flush-block-start to 0px after a header part (data-slot=\"astryx-component-layout-header\") with no data-divider, and --astryx-layout-flush-block-end before such a footer part; with a content width it carries data-content-width (constrained, start, end or column), and becomes an inline-size query container when it holds a content part (data-slot=\"astryx-component-layout-content\"). No JavaScript. From the original's packages/core/src/Layout/Layout.tsx at v0.7.22, its padding variables from packages/core/src/Layout/padding.stylex.ts."
+}
