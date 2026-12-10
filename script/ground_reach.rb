@@ -185,7 +185,7 @@ module GroundReach
       hit.each { why[_1] ||= change[:why][_1] }
       names.concat(hit)
       said << "#{held.size} proven on ground #{seal[0, 8]}: the host's copies of Poetry's files changed " \
-              "(#{change[:told].join("; ")}); #{hit.size} of these items are reached"
+              "(#{change[:told].join("; ")}); #{hit.size} of these items #{hit.size == 1 ? "is" : "are"} reached"
     end
     [ names.uniq.sort, said, why ]
   end
