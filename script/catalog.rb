@@ -8,9 +8,11 @@
 # and keyframes carry its name, and its stylesheet reaches only itself. So
 # a change to one item can reach only that item and the ones that build on
 # it or show it in a demo, and those are all a change has to prove again.
-# What every item stands on (Poetry, the pilot host's layout and styles,
-# these scripts) is the exception: when that changes, every item is to
-# prove again.
+# What every item stands on is the exception. A change to Poetry, or to
+# the pilot host's copies of Poetry's files (GROUND), is read for the
+# items it can reach (script/poetry_reach.rb, script/ground_reach.rb); a
+# change to the rest (the pilot host's own layout, the bundle, these
+# scripts) proves every item again.
 require "digest"
 require "fileutils"
 require "json"
@@ -34,6 +36,13 @@ module Catalog
                   app/assets/tailwind/application\.css\z|app/assets/builds/|config/importmap\.rb\z|tmp/|log/|.*\.md\z)}x
   # The pilot host's copy of an item's stylesheet.
   SHEET = %r{\Aapp/assets/tailwind/poetry/community/([a-z0-9-]+)\.css\z}
+  # The ground: what poetry:install writes into the pilot host from
+  # Poetry, which every demo is drawn with. Its copies of Poetry's styles,
+  # the stylesheet entry that imports them (whose lines importing an
+  # item's stylesheet are the item's), the agent skills and AGENTS.md. The
+  # record keeps it as each item was proven on it (script/ground_reach.rb).
+  GROUND = %r{\A(app/assets/tailwind/poetry/[^/]+|app/assets/tailwind/application\.css|AGENTS\.md|
+                 \.(claude|agents)/skills/poetry(-design|-component)?/.+)\z}x
 
   module_function
 
@@ -81,21 +90,24 @@ module Catalog
   end
 
   # The items whose files changed since +since+ (a revision; the work not
-  # committed counts too), and the changed files that are no one item's:
-  # the ground every item stands on.
+  # committed counts too), the changed files that are no one item's and
+  # that every item stands on, and the changed files of the ground, whose
+  # change script/ground_reach.rb reads.
   def changed(since: "HEAD")
     tracked, status = Open3.capture2("git", "diff", "--name-only", since, chdir: ROOT, err: File::NULL)
     abort "#{since} is no revision of this repository" unless status.success?
     new, = Open3.capture2("git", "ls-files", "--others", "--exclude-standard", chdir: ROOT)
     items = Set.new
     shared = []
+    ground = []
     (tracked.lines + new.lines).map(&:chomp).uniq.each do |file|
       if (name = file[%r{\Aregistry/items/([^/]+)/}, 1]) then names.include?(name) ? items << name : shared << file
       elsif (name = file[SHEET, 1] || owners[file]) then items << name
+      elsif file.match?(GROUND) then ground << file
       elsif !file.match?(DERIVED) then shared << file
       end
     end
-    [ items.to_a.sort, shared.sort ]
+    [ items.to_a.sort, shared.sort, ground.sort ]
   end
 
   # The files an item writes in a host, as the pilot host holds them.

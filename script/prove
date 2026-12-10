@@ -16,23 +16,39 @@
 # wrong; the run fails when any step did.
 #
 # What passed is written down (tmp/proof/items.json): for each item, what
-# it was proven against, on which Poetry, and when. --status reads the
-# record against the catalog as it is built, and --stale proves whatever
-# the record does not hold. An item proven on an older Poetry is held
-# again when what changed in Poetry since can reach it
-# (script/poetry_reach.rb): a component it uses, or one those render, a
-# script they load, or what every page stands on. When what changed is
-# only what poetry:check reads (the check, the contracts poetry-ui's
-# helpers declare, the registry's helpers section), the item is checked
-# again and nothing more: no build of its own, no browser.
+# it was proven against, on which Poetry, on which copies of Poetry's
+# files in the pilot host, and when. --status reads the record against
+# the catalog as it is built, and --stale proves whatever the record does
+# not hold. An item proven on an older Poetry is held again when what
+# changed in Poetry since can reach it (script/poetry_reach.rb): a
+# component it uses, or one those render, a script they load, or what
+# every page stands on. When what changed is only what poetry:check reads
+# (the check, the contracts poetry-ui's helpers declare, the registry's
+# helpers section), the item is checked again and nothing more: no build
+# of its own, no browser.
+#
+# The pilot host's copies of Poetry's files (Catalog::GROUND: the styles
+# and the entry's lines that import them, the agent skills, AGENTS.md)
+# are what poetry:install writes, and every demo is drawn on them. The
+# record keeps them as each item was proven on them (tmp/proof/ground),
+# and an item is held again when what changed in them since can reach
+# its page (script/ground_reach.rb): a rule whose selector its page
+# names, a class the safelist or a skill file gains or loses that its
+# page names, or what every page stands on. So after the installer runs
+# again, --stale proves what its change reaches and no other item, and
+# --changed reads such a change since the last commit the same way.
 #
 #   script/prove video-card           # the named items and what builds on them or shows them
 #   script/prove --changed            # the items changed since the last commit, work not committed too
 #   script/prove --changed --since REVISION
-#   script/prove --stale              # what the record does not hold as proven, and what Poetry's changes
-#                                     # since reach (builds every item first)
-#   script/prove --all                # every item: the run to make when the pilot host or these scripts change
-#   script/prove --status             # what the record holds; proves nothing
+#   script/prove --stale              # what the record does not hold as proven, and what the changes in
+#                                     # Poetry and in the host's copies of its files since reach (builds
+#                                     # every item first)
+#   script/prove --all                # every item: the run to make when the pilot host's own layout, the
+#                                     # bundle or these scripts change
+#   script/prove --status             # what the record holds, and what those changes reach; proves nothing
+#   script/prove --adopt-ground       # for a record written before it kept the host's copies of Poetry's
+#                                     # files: takes them as they are as what its items were proven on
 #
 #   --refresh   before proving, bring the pilot host up to date with the
 #               named or changed items (poetry:add --force) and take their
@@ -44,12 +60,14 @@
 #   --jobs N    how many demos are in the browser at once
 #
 # A change to what every item stands on (these scripts, the pilot host's
-# layout or its copies of Poetry's styles, the bundle) is no item's own:
-# --changed names the files and stops, and --all is the run to make. A
-# change in Poetry's checkout is --stale's to read.
+# own layout, the bundle) is no item's own: --changed names the files and
+# stops, and --all is the run to make. So does a change to the host's
+# copies of Poetry's files that reaches every item. A change in Poetry's
+# checkout is --stale's to read.
 require_relative "pilot"
 require_relative "catalog"
 require_relative "poetry_reach"
+require_relative "ground_reach"
 require "time"
 
 ROOT = Catalog::ROOT
@@ -72,20 +90,42 @@ end
 jobs = (value.("--jobs", "a number") || Pilot::JOBS).to_i
 abort "--jobs takes a number, 1 or more" unless jobs.positive?
 since = value.("--since", "a revision")
-changed, stale, all, status = %w[--changed --stale --all --status].map { flag.(_1) }
+changed, stale, all, status, adopt = %w[--changed --stale --all --status --adopt-ground].map { flag.(_1) }
 refresh, tidy, install = %w[--refresh --tidy --install].map { flag.(_1) }
 abort "unknown option #{arguments.find { _1.start_with?("-") }}" if arguments.any? { _1.start_with?("-") }
 named = arguments
 unknown = named - Catalog.names
 abort "no item named #{unknown.join(", ")} (registry/items/<name>/item.yml)" if unknown.any?
-abort "name the items to prove, or give one of --changed, --stale, --all, --status" if named.empty? && [ changed, stale, all, status ].none?
+if named.empty? && [ changed, stale, all, status, adopt ].none?
+  abort "name the items to prove, or give one of --changed, --stale, --all, --status, --adopt-ground"
+end
 abort "--since goes with --changed" if since && !changed
 abort "--tidy goes with --refresh" if tidy && !refresh
 abort "--refresh works on named or changed items" if refresh && (stale || all || status)
+abort "--adopt-ground goes alone" if adopt && (named.any? || [ changed, stale, all, status, refresh, install ].any?)
 
 record = File.file?(RECORD) ? JSON.parse(File.read(RECORD)).fetch("items", {}) : {}
 plural = ->(count, word) { "#{count} #{word}#{"s" unless count == 1}" }
 list = ->(names) { names.size > 12 ? "#{names.first(12).join(", ")} and #{names.size - 12} more" : names.join(", ") }
+# The record, with the grounds no item stands on any more let go.
+write = lambda do
+  FileUtils.mkdir_p(File.dirname(RECORD))
+  File.write(RECORD, "#{JSON.pretty_generate("items" => record.sort.to_h)}\n")
+  GroundReach.prune(record.values.filter_map { _1["ground"] }.to_set)
+end
+
+# A record written before it kept the ground says nothing of the copies
+# of Poetry's files its items were proven on. When they are the copies
+# as they are now, this says so for those items, and proves nothing.
+if adopt
+  seal = GroundReach.keep
+  bare = record.select { |_, entry| entry["ground"].nil? }.keys
+  bare.each { record[_1]["ground"] = seal }
+  write.call
+  puts "#{plural.(bare.size, "item")} recorded as proven on the host's copies of Poetry's files as they are (ground #{seal[0, 8]}); " \
+       "#{plural.(record.size - bare.size, "item")} already had a ground"
+  exit
+end
 
 if status
   unbuilt = Catalog.names.reject { File.file?(Catalog.about(_1)) }
@@ -94,8 +134,10 @@ if status
     record.dig(name, "renders") == Catalog.renders(name) && record.dig(name, "describes") == Catalog.describes(name)
   end
   older = proven.count { record.dig(_1, "poetry") != Catalog.poetry }
+  below = proven.count { record.dig(_1, "ground") != GroundReach.stamp }
   puts "#{proven.size} of #{plural.(Catalog.names.size, "item")} stand as proven" \
-       "#{", #{older} of them on an older Poetry (it is at #{Catalog.poetry} now)" if older.positive?}"
+       "#{", #{older} of them on an older Poetry (it is at #{Catalog.poetry} now)" if older.positive?}" \
+       "#{", #{below} on other copies of Poetry's files than the host has now" if below.positive?}"
   reached = []
   checking = []
   if older.positive?
@@ -104,9 +146,20 @@ if status
     puts "what changed in Poetry reaches #{plural.(reached.size, "item")}: script/prove --stale proves them" if reached.any?
     puts "#{plural.(checking.size, "item")} owe poetry:check alone: script/prove --stale checks them" if checking.any?
   end
+  grounded = []
+  if below.positive?
+    grounded, said, why = GroundReach.reached(record.slice(*proven))
+    said.each { puts "  #{_1}" }
+    reasons = grounded.group_by { why[_1] }.sort_by { |reason, names| [ -names.size, reason ] }
+    reasons.first(30).each { |reason, names| puts "    #{reason}: #{list.(names)}" }
+    puts "    and #{plural.(reasons.size - 30, "reason")} more" if reasons.size > 30
+    if grounded.any?
+      puts "what changed in the host's copies of Poetry's files reaches #{plural.(grounded.size, "item")}: script/prove --stale proves them"
+    end
+  end
   open = Catalog.names - proven
   puts "not proven as built: #{list.(open)}" if open.any?
-  exit(open.empty? && reached.empty? && checking.empty? ? 0 : 1)
+  exit(open.empty? && reached.empty? && checking.empty? && grounded.empty? ? 0 : 1)
 end
 
 # Each step, timed, with its last line; what it printed when it failed.
@@ -138,6 +191,9 @@ ruling = []
 # The items poetry:check alone is run for: Poetry changed only what the
 # check reads.
 checking = []
+# The items --changed proves because a change to the host's copies of
+# Poetry's files reaches them, though nothing of their own changed.
+grounded = []
 if all
   named = []
   proving = Catalog.names
@@ -145,30 +201,47 @@ if all
 elsif stale
   step.("build", "script/build_registry") or exit 1
   proving = Catalog.names.reject { record.dig(_1, "renders") == Catalog.renders(_1) }
-  # What changed in Poetry since the others were proven, and what it reaches.
+  # What changed in Poetry since the others were proven, and in the host's
+  # copies of Poetry's files, and what that reaches.
   moved, said, checking = PoetryReach.reached(record.slice(*(Catalog.names - proving)))
+  said.each { puts "        #{_1}" }
+  proving |= moved
+  moved, said, = GroundReach.reached(record.slice(*(Catalog.names - proving)))
   said.each { puts "        #{_1}" }
   proving |= moved
   checking -= proving
   ruling = Catalog.names.reject { record.dig(_1, "describes") == Catalog.describes(_1) } - proving
 else
   if changed
-    items, shared = Catalog.changed(since: since || "HEAD")
+    items, shared, ground = Catalog.changed(since: since || "HEAD")
     if shared.any?
       abort "changed since #{since || "the last commit"}, and no one item's: #{list.(shared)}.\n" \
             "Every item stands on those: script/prove --all proves them all, or name the items to prove those alone."
     end
+    if ground.any?
+      change = GroundReach.reach(GroundReach.at(since || "HEAD", ground), GroundReach.now)
+      change[:told].each { puts "        #{_1}" }
+      if change[:every].any?
+        abort "the host's copies of Poetry's files changed since #{since || "the last commit"} in what every item stands on " \
+              "(#{change[:every].first}).\nscript/prove --all proves them all, or name the items to prove those alone."
+      end
+      grounded = change[:why].keys - items
+    end
     named |= items
+    # With no item of its own changed, there is nothing to bring the pilot host up to date with.
+    refresh &&= named.any?
   end
-  proving = Catalog.affected(named)
+  proving = Catalog.affected(named) | grounded
 end
 if proving.empty? && ruling.empty? && checking.empty?
-  puts changed ? "nothing changed since #{since || "the last commit"}" : "every item stands as proven"
+  puts changed ? "nothing changed since #{since || "the last commit"}#{" that reaches an item" if ground&.any?}" : "every item stands as proven"
   exit
 end
 above = proving - named
-puts "#{plural.(proving.size, "item")} to prove: #{list.(proving)}" \
-     "#{" (#{plural.(above.size, "item")} that build#{"s" if above.size == 1} on or show#{"s" if above.size == 1} the rest)" if named.any? && above.any?}" if proving.any?
+building = above - grounded
+told = [ ("#{plural.(building.size, "item")} that build#{"s" if building.size == 1} on or show#{"s" if building.size == 1} the rest" if named.any? && building.any?),
+         ("#{plural.(grounded.size, "item")} the change to the host's copies of Poetry's files reaches" if grounded.any?) ].compact
+puts "#{plural.(proving.size, "item")} to prove: #{list.(proving)}#{" (#{told.join("; ")})" if told.any?}" if proving.any?
 puts "#{plural.(ruling.size, "item")} to hold to the rules again: #{list.(ruling)}" if ruling.any?
 puts "#{plural.(checking.size, "item")} to check again, poetry:check alone: #{list.(checking)}" if checking.any?
 
@@ -182,7 +255,7 @@ source = lambda do |name|
   Catalog.digest(files.map { "#{_1} #{Catalog.file_digest(_1)}" }.join("\n"))
 end
 unless all || stale
-  built = step.("build", "script/build_registry", *named, behind: refresh)
+  built = step.("build", "script/build_registry", *(named | grounded), behind: refresh)
   differs = !built && results.dig("build", 1).to_s.match?(/differs from the item/)
   if refresh
     exit 1 unless built || differs
@@ -205,6 +278,10 @@ unless all || stale
 end
 
 sources = proving.to_h { [ _1, source.(_1) ] }
+# The host's copies of Poetry's files the run draws with: the stylesheet
+# the pilot host serves is built from them as it starts. A run that ends
+# on other copies records nothing as proven.
+drawn_on = GroundReach.now
 some = all ? [] : proving
 held = all ? [] : proving + ruling
 hands = [ jobs, [ proving.size, 1 ].max ].min
@@ -262,24 +339,28 @@ results.each do |gate, (passed, output)|
   (hit.empty? ? ran : hit).each { failed[_1] << gate }
 end
 
-# The record: what each item that passed was proven against. One that
-# failed has no proof until it passes.
+# The record: what each item that passed was proven against, the host's
+# copies of Poetry's files among it (kept under tmp/proof/ground). One
+# that failed has no proof until it passes.
 Catalog.forget
+GroundReach.forget
 at = Time.now.utc.iso8601
-edited = proving.reject { sources[_1] == source.(_1) }
+shifted = GroundReach.stamp != GroundReach.stamp(drawn_on)
+edited = shifted ? proving : proving.reject { sources[_1] == source.(_1) }
+seal = GroundReach.keep(drawn_on) if (proving - edited).any?
 proving.each do |name|
   next record.delete(name) if failed.key?(name) || edited.include?(name)
 
   record[name] = { "renders" => Catalog.renders(name), "describes" => Catalog.describes(name), "poetry" => Catalog.poetry,
-                   "gates" => results.keys - %w[add tidy], "at" => at }
+                   "ground" => seal, "gates" => results.keys - %w[add tidy], "at" => at }
 end
 ruling.each { |name| failed.key?(name) ? record.delete(name) : record[name]&.update("describes" => Catalog.describes(name)) }
 checking.each { |name| failed.key?(name) ? record.delete(name) : record[name]&.update("poetry" => Catalog.poetry, "at" => at) }
-FileUtils.mkdir_p(File.dirname(RECORD))
-File.write(RECORD, "#{JSON.pretty_generate("items" => record.sort.to_h)}\n")
+write.call
 
 seconds = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - began).round
-if edited.any?
+puts "The host's copies of Poetry's files changed while the run went on, so nothing is recorded as proven." if shifted
+if edited.any? && !shifted
   puts "#{plural.(edited.size, "item")} changed while the run went on, so not recorded as proven: #{list.(edited)}"
 end
 if failed.any?

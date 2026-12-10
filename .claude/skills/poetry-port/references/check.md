@@ -129,8 +129,10 @@ Kept beside the work, never in the item's folder
 
 `script/prove` also proves every item that builds on the port or shows
 it in a demo. What every item stands on is different: the pilot host's
-layout and its copies of Poetry's styles, the bundle, the scripts. A
-change there is proven with `script/prove --all`. When Poetry moves,
-`script/prove --status` says what its changes reach and
-`script/prove --stale` proves those. Do not edit an item while a proof
-runs: the run notices, records the item as unproven, and fails.
+own layout, the bundle, the scripts. A change there is proven with
+`script/prove --all`. When Poetry moves, or `poetry:install` runs again
+and rewrites the pilot host's copies of Poetry's styles and skills,
+`script/prove --status` says what the change reaches and why, and
+`script/prove --stale` proves those; `script/prove --changed` reads a
+change to those copies too. Do not edit an item while a proof runs: the
+run notices, records the item as unproven, and fails.

@@ -69,10 +69,11 @@ poetryui.com serves them from this repository's build output.
 
   ```sh
   bin/rails g poetry:install --charts --motion --skip-bundle --skip-ci --editor none
+  script/prove --status                # what the installer's change reaches, and why
   script/screenshot_registry <names>   # where a demo's look changed
   script/build_registry
   script/check_registry --install
-  script/export_demos --all            # the export cannot see this change by itself
+  script/prove --stale                 # proves what it reaches and no other item
   ```
 
   `--skip-ci` and `--editor none` leave out what a host chooses for
@@ -223,8 +224,8 @@ script/prove --refresh video-card  # first bring the pilot host up to date with 
                                    # (poetry:add --force) and take their screenshots again
 script/prove --changed             # the items changed since the last commit
 script/prove --status              # what stands as proven; proves nothing
-script/prove --stale               # whatever the record does not hold as proven, and what Poetry's
-                                   # changes since reach
+script/prove --stale               # whatever the record does not hold as proven, and what the changes
+                                   # in Poetry and in the host's copies of its files since reach
 script/prove --all                 # every item
 ```
 
@@ -241,10 +242,34 @@ script/prove --all                 # every item
   same of what it builds on), and what describes it (the item as built).
   A change to the second alone, such as an origin pinned again, holds the
   item to the rules again and leaves its demo as proven.
-- What every item stands on is no item's own: the pilot host's layout
-  and its copies of Poetry's styles, the bundle, these scripts.
-  `--changed` names such a file and stops. `script/prove --all` is the run
-  to make then, and before the demos are published.
+- What every item stands on is no item's own: the pilot host's own
+  layout, the bundle, these scripts. `--changed` names such a file and
+  stops. `script/prove --all` is the run to make then, and before the
+  demos are published.
+- The pilot host's copies of Poetry's files, what `poetry:install`
+  writes (the styles under `app/assets/tailwind/poetry`, the lines of
+  the stylesheet entry that import them, the agent skills and
+  `AGENTS.md`), are the ground every demo is drawn on. The record keeps
+  them as each item was proven on them (`tmp/proof/ground`), and when the
+  installer runs again `--status` and `--stale` read what changed since
+  (`script/ground_reach.rb`), and `--changed` reads what changed since
+  the last commit. A rule of a stylesheet added, removed, changed or
+  moved reaches the items whose saved page (`tmp/demos`) names what its
+  selector needs: its classes, ids and data-slot values, or its
+  attributes when it names none of those; keyframes, a custom property or
+  an `@property` reach the rules that use them; a safelist line, or a
+  class-shaped word a skill file gains or loses (the stylesheet build
+  reads every file of the host for class names), reaches the pages that
+  name it. A page names what its markup holds and what its own files,
+  the controllers it attaches and the scripts every page runs hold. What
+  cannot be read so reaches every item: a rule on `:root`, `html`,
+  `body` or `*`, the theme's tokens, a custom variant, an `@import`, the
+  order of the layers, the entry's own lines, a file of a kind not known.
+  An item with no saved page is reached. `--status` names the reason for
+  each item it reaches.
+- A record written before it kept the ground has none for its items, and
+  they are all reached. When the copies are the ones they were proven on,
+  `script/prove --adopt-ground` records them so, and proves nothing.
 - Poetry moves under the catalog. The record says which Poetry each item
   was proven on; `--status` and `--stale` read what changed in Poetry's
   checkout since (`script/poetry_reach.rb`) and hold an item again when
