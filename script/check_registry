@@ -67,13 +67,13 @@ items = built.map { |path| JSON.parse(File.read(path)) }
 
 # Whose pieces a demo uses: every component's helper and every block's
 # partial, and what an item builds on, directly or through another item.
-abouts = Dir[File.join(OUT, "about", "*.json")].to_h { |path| JSON.parse(File.read(path)).then { [_1["name"], _1] } }
-helpers = abouts.filter_map { |name, about| (helper = about.dig("meta", "component", "helper")) && [helper, name] }.to_h
-partials = abouts.select { |_, about| about["type"] == "registry:block" }.keys.to_h { ["blocks/#{_1.tr("-", "_")}", _1] }
+abouts = Dir[File.join(OUT, "about", "*.json")].to_h { |path| JSON.parse(File.read(path)).then { [ _1["name"], _1 ] } }
+helpers = abouts.filter_map { |name, about| (helper = about.dig("meta", "component", "helper")) && [ helper, name ] }.to_h
+partials = abouts.select { |_, about| about["type"] == "registry:block" }.keys.to_h { [ "blocks/#{_1.tr("-", "_")}", _1 ] }
 demo_calls = /\b(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})\b(?=[\s(])/
 demo_renders = /render\(?\s*["'](#{partials.keys.map { Regexp.escape(_1) }.join("|")})["']/
 file_calls = /(?<![\w:.])(#{helpers.keys.sort_by { -_1.size }.map { Regexp.escape(_1) }.join("|")})(?=[\s(])/
-component_classes = abouts.select { |_, about| about.dig("meta", "component") }.keys.to_h { ["Community::#{Naming.constant(_1)}::", _1] }
+component_classes = abouts.select { |_, about| about.dig("meta", "component") }.keys.to_h { [ "Community::#{Naming.constant(_1)}::", _1 ] }
 builds_on = lambda do |name, seen = []|
   Array(abouts.dig(name, "registryDependencies")).select { abouts.key?(_1) }.each do |one|
     next if seen.include?(one)
@@ -105,7 +105,7 @@ items.each do |item|
     end
   end
   fail.(name, "meta.sources needs meta.source (its first entry) for older installers") if sources && source.nil?
-  Array(sources || [source]).compact.each_with_index do |origin, index|
+  Array(sources || [ source ]).compact.each_with_index do |origin, index|
     label = sources ? "meta.sources[#{index}]" : "meta.source"
     missing = SOURCE_FIELDS.reject { |field| origin[field].is_a?(String) && !origin[field].strip.empty? }
     fail.(name, "#{label} needs #{missing.join(", ")}") if missing.any?
@@ -128,7 +128,7 @@ items.each do |item|
     fail.(name, "#{target} is outside #{ROOTS.join(", ")}") unless root
     # Every file carries its item's name, so no two items write one file.
     # A component's folder is the one Rails derives from its class.
-    stems = target.start_with?("app/components/") ? [Naming.folder(name)] : [Naming.snake(name), name]
+    stems = target.start_with?("app/components/") ? [ Naming.folder(name) ] : [ Naming.snake(name), name ]
     if root && stems.none? { |stem| target.delete_prefix(root).match?(%r{\A_?#{Regexp.escape(stem)}(?=[/_.]|\z)}) }
       fail.(name, "#{target} does not carry the item's name (#{stems.join(" or ")}) after #{root}")
     end
@@ -194,7 +194,7 @@ items.each do |item|
   borrowed = item["files"].select { _1["target"].end_with?(".rb", ".erb") }.flat_map do |file|
     file["content"].scan(file_calls).flatten.map { helpers[_1] } + file["content"].scan(demo_renders).flatten.map { partials[_1] } +
       component_classes.select { |prefix, _| file["content"].include?(prefix) }.values
-  end.uniq - [name]
+  end.uniq - [ name ]
   unnamed = borrowed - builds_on.(name)
   fail.(name, "its files use #{unnamed.join(", ")}, which registryDependencies does not name") if unnamed.any?
 
@@ -210,7 +210,7 @@ items.each do |item|
   demo = File.join(ROOT, "registry/items", name, "demo.html.erb")
   if File.file?(demo)
     source = File.read(demo)
-    used = (source.scan(demo_calls).flatten.map { helpers[_1] } + source.scan(demo_renders).flatten.map { partials[_1] }).uniq - [name]
+    used = (source.scan(demo_calls).flatten.map { helpers[_1] } + source.scan(demo_renders).flatten.map { partials[_1] }).uniq - [ name ]
     outside = used - below - uses
     fail.(name, "its demo uses #{outside.join(", ")}, which the item does not build on; name it under demoDependencies in item.yml") if outside.any?
     idle = (uses & abouts.keys) - used
@@ -241,8 +241,8 @@ if ARGV.include?("--install") && failures.empty?
            "--exclude", "node_modules", "#{ROOT}/", "#{host}/", exception: true)
     FileUtils.mkdir_p(%w[tmp log].map { File.join(host, _1) })
     run = lambda do |*command|
-      output, result = Open3.capture2e({"RAILS_ENV" => "test", "POETRY_ROOT" => POETRY_ROOT}, *command, chdir: host)
-      [output, result.success?]
+      output, result = Open3.capture2e({ "RAILS_ENV" => "test", "POETRY_ROOT" => POETRY_ROOT }, *command, chdir: host)
+      [ output, result.success? ]
     end
     # The pilot host's copies of Poetry's styles (tokens, the theme mapping,
     # the default theme, aliases, utilities, the safelist) are what every
@@ -250,7 +250,7 @@ if ARGV.include?("--install") && failures.empty?
     # writes them afresh in the scratch host; a copy here that differs is
     # an older Poetry's. This comes first, while the scratch host still
     # holds every item: the safelist is written from the components there.
-    output, ok = asked.empty? ? run.(*INSTALLER) : ["", nil]
+    output, ok = asked.empty? ? run.(*INSTALLER) : [ "", nil ]
     if ok.nil?
       # Named items: the styles are every item's ground, held only when every item is checked.
     elsif ok
@@ -274,7 +274,7 @@ if ARGV.include?("--install") && failures.empty?
     File.write(entry, File.read(entry).lines.reject { _1.include?("poetry/community/") }.join)
     # And no record of them, so the one read below is this install's.
     manifest = File.join(host, "config/poetry_components.yml")
-    File.write(manifest, YAML.dump(YAML.safe_load_file(manifest, permitted_classes: [Date]).except("components")))
+    File.write(manifest, YAML.dump(YAML.safe_load_file(manifest, permitted_classes: [ Date ]).except("components")))
     FileUtils.cp_r(OUT, File.join(host, "public/r"))
 
     # What poetry:add is given: every item, or the named ones with the
@@ -292,10 +292,10 @@ if ARGV.include?("--install") && failures.empty?
     if ok
       # The install record names each item's version and a digest of every
       # file written: what a host's copy started from.
-      record = YAML.safe_load_file(File.join(host, "config/poetry_components.yml"), permitted_classes: [Date])["components"]
+      record = YAML.safe_load_file(File.join(host, "config/poetry_components.yml"), permitted_classes: [ Date ])["components"]
       items.each do |item|
         entry = record[item["name"]] || {}
-        digests = item["files"].to_h { [_1["target"], Digest::SHA256.hexdigest(_1["content"])] }
+        digests = item["files"].to_h { [ _1["target"], Digest::SHA256.hexdigest(_1["content"]) ] }
         next if entry["version"] == item.dig("meta", "version") && digests.all? { |target, digest| entry.dig("files", target) == digest }
 
         failures << "#{item["name"]}: the install record lacks its version or a file's digest"
@@ -306,7 +306,7 @@ if ARGV.include?("--install") && failures.empty?
     failures << "poetry:check failed:\n#{output.lines.last(30).join}" unless ok
     if ok
       # Every item: the page that shows them all. Named items: each one's own page.
-      pages = asked.empty? ? ["/"] : items.map { "/items/#{_1["name"]}" }
+      pages = asked.empty? ? [ "/" ] : items.map { "/items/#{_1["name"]}" }
       output, ok = run.("bin/rails", "runner", <<~RUBY, *pages)
         session = ActionDispatch::Integration::Session.new(Rails.application)
         slots = ARGV.sum do |page|
