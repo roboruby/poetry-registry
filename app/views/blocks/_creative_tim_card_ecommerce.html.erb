@@ -1,0 +1,40 @@
+<%# poetry:block title="Product card" description="A shop's product card: a picture well with a New badge, the product's name and one-line pitch, a star rating and review count beside the price, and an add-to-cart button with a wishlist heart." keywords="ecommerce, product, shop, store, price, rating, stars, cart, wishlist" %>
+<%# Adapted from Creative Tim's card-ecommerce (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui. Put your
+    product in the hash below, swap the warm gradient for its photo and
+    point the two buttons at your cart and wishlist. %>
+<% product = { name: "Premium Wireless Headphones", description: "High-quality audio with active noise cancellation",
+               badge: "New", rating: 4, reviews: 128, price: 299 } %>
+<%# The picture well is the card's body, drawn first at the card's full
+    width. Its gradient and the filled stars take the theme's warning colour
+    at its bright dark-scheme value (the `dark` class on the element), the
+    well fading to the deeper value of the page's own scheme. The rating row
+    and the actions share the footer, which spaces them with the card's own
+    gap. %>
+<%= poetry_card(class: "w-full max-w-sm overflow-hidden", content_class: "relative order-first px-0") do |card| %>
+  <% card.with_title { product[:name] } %>
+  <% card.with_description { product[:description] } %>
+  <% card.with_footer(class: "flex-col items-stretch gap-[inherit]") do %>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-1">
+        <% 5.times do |index| %>
+          <%= poetry_icon(name: :star, class: index < product[:rating] ? "dark size-4 fill-warning text-warning" : "size-4") %>
+        <% end %>
+        <span class="text-sm text-muted-foreground" aria-hidden="true">(<%= product[:reviews] %>)</span>
+        <span class="sr-only">Rated <%= product[:rating] %> out of 5 from <%= product[:reviews] %> reviews</span>
+      </div>
+      <div class="text-2xl font-bold"><%= number_to_currency(product[:price], precision: 0) %></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= poetry_button(class: "flex-1") do |button| %>
+        <% button.with_leading { poetry_icon(name: :"shopping-cart", class: "mr-2") } %>
+        Add to Cart
+      <% end %>
+      <%= poetry_button(variant: :outline, size: :icon, label: "Add to wishlist") { poetry_icon(name: :heart) } %>
+    </div>
+  <% end %>
+  <div class="aspect-video w-full bg-warning dark:bg-warning/60">
+    <div class="dark size-full bg-linear-to-br from-warning to-transparent"></div>
+  </div>
+  <%= poetry_badge(class: "absolute top-2 right-2") { product[:badge] } %>
+<% end %>

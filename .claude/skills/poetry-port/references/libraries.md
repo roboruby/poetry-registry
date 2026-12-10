@@ -129,3 +129,72 @@ screenshot is kept unless the item's look changed.
   motion get there.
 - A demo that shows a brand's logo carries the logo as the original has
   it.
+
+## Shadcn primitives and free blocks (@creative-tim)
+
+Settled by n10-creative-tim-00 against the originals' own view pages
+(`https://www.creative-tim.com/ui/view/<item>`, light by default; the
+docs pages default to dark under a sticky header).
+
+- **Its look is Poetry's default theme.** The `ui` items are a mid-2025
+  copy of the stock new-york-v4 primitives, and the tokens on the
+  library's pages are Poetry's (stock neutral, `--radius: .625rem`). No
+  token map is needed: every colour class is already a token. `bg-surface`
+  belongs to the docs frame (`meta.container`), never to an item.
+- **A ui primitive is a twin unless a line is its own.** Compare it with
+  the stock item, class tokens sorted and imports dropped
+  (`scratch/port-batch/next10/bin/twin-diff.rb SOURCES CACHE`;
+  its output for all 47 is `next10/orch/n10-creative-tim-00/shots/twin-diff.txt`
+  beside it). 20 are the same line
+  for line (accordion, alert, aspect-ratio, card, carousel, collapsible,
+  drawer, hover-card, input, input-otp, label, navigation-menu,
+  pagination, progress, radio-group, scroll-area, separator, skeleton,
+  textarea, toggle); of the rest, the ones read (button, badge, checkbox,
+  avatar, switch, tabs, tooltip) differ only by what stock added since
+  (sizes, a tabs line variant, the Slot API). Skip each "same UI as
+  Poetry's <Component>", quoting the line that shows it. A restyle
+  (`registry:style`, scoped `.creative-tim-<item>`) only for a line of
+  its own: the one met so far is sonner's coloured status icons
+  (`text-green-500`, `text-blue-500`). Check against Poetry's
+  `themes/default.css` too: its filled buttons carry a 5% `shadow-xs` the
+  library's lack, too faint to count.
+- **Shapes.**
+  - `components/examples/*` (card-ecommerce, card-blog, card-plain, ...):
+    fixed content with no props, so a block with its sample data in a
+    hash at the top of the partial.
+  - `registry:block` (contact-sections, footers, ...): a block partial,
+    sample arrays at its top; forms through `Poetry::Ui::FormBuilder`
+    posting to a route the host adapts, links to routes, never `#`.
+- **Composed, not written:** Poetry's card, badge, button, fields,
+  checkbox, label, link and `poetry_icon` (the lucide names), as they
+  are. `registryDependencies` stays empty while the primitives are
+  twins. Written: the section layout. The original's `container` is the
+  docs site's own (1400 px, `px-4`, `lg:px-8`): write it out as
+  `mx-auto w-full max-w-350 px-4 lg:px-8`.
+- **Poetry's card in the library's arrangements.**
+  - Padding all round (`p-6 lg:p-12`) with an h3 and a form as the
+    card's children: `class: "p-6 lg:p-12"`,
+    `content_class: "flex flex-col gap-6 px-0"`, which keeps the gap the
+    two children had.
+  - A picture heading the card at full width: the body cell with
+    `content_class: "relative order-first px-0"`, and what the original
+    had as CardContent moves into the footer
+    (`with_footer(class: "flex-col items-stretch gap-[inherit]")`).
+- **Colours in content.** Yellow and amber stars and warm placeholders
+  take `warning`. The library's amber-400 is exactly the dark scheme's
+  `--warning` (the light one is amber-700), so a bright amber in the
+  light scheme puts `dark` on that element alone: stars
+  `dark fill-warning text-warning`; a warm picture well is `bg-warning`
+  under a `dark` overlay `from-warning to-transparent`. Never `dark` on a
+  row that also holds muted text.
+- **Motion:** none in these items; transitions are Poetry's components'.
+- **Traps met.**
+  - A label whose className adds `text-sm` lost `leading-none` in the
+    original's class merge (20 px lines); Poetry's theme rule keeps it,
+    so add `leading-5`.
+  - The original's fit-content card (`mx-auto` in a grid track) is
+    narrower or wider with the host's font: compare offsets, not widths.
+  - At 390 the pilot host's demo frame adds 24 px a side; the original's
+    view page has 16 px.
+- **Copy:** a block with a form: `creative-tim-contact-sections-01`. A
+  card example: `creative-tim-card-ecommerce`.
