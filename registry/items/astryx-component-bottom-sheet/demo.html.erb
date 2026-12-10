@@ -1,0 +1,129 @@
+<%# The original's examples, each behind its trigger: the filters showcase (open as the page arrives), the three named heights, a form protected from the scrim, directions that snap between half and nearly full, and place details with no scrim. The buttons wear the button restyle. %>
+<%
+  heights = [
+    { name: "Hug", css: "astryx-component-bottom-sheet-hug", text: "Hug fits short, bounded content." },
+    { name: "Capped", css: nil, text: "Capped starts at a comfortable mid-height for lists and filters." },
+    { name: "Tall", css: "astryx-component-bottom-sheet-tall", text: "Tall reserves most of the viewport for long or changing content." }
+  ]
+  steps = [
+    { icon: "map-pin", label: "Head northeast on Mission St", detail: "Toward 3rd St", distance: "350 ft" },
+    { icon: "arrow-right", label: "Turn right onto 3rd St", detail: "Pass Yerba Buena Gardens on your left", distance: "0.2 mi" },
+    { icon: "arrow-up", label: "Continue onto Kearny St", detail: "Stay in the right lane", distance: "0.4 mi" },
+    { icon: "arrow-left", label: "Turn left onto Market St", detail: "Cable car crossing ahead", distance: "0.6 mi" },
+    { icon: "arrow-right", label: "Turn right onto The Embarcadero", detail: "Bay Bridge on your right", distance: "0.5 mi" },
+    { icon: "flag", label: "Arrive at the Ferry Building", detail: "Parking garage entrance on Washington St", distance: "—" }
+  ]
+  close = { action: "poetry--core--drawer#close" }
+%>
+<div class="astryx-component-button astryx-component-bottom-sheet flex w-full min-w-0 flex-col gap-3">
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Filters</p>
+      <p class="text-xs/5 text-muted-foreground">Capped, the default height. Escape, the scrim or a swipe down closes it.</p>
+    </div>
+    <%= poetry_drawer(open: true, show_swipe_handle: true) do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Open sheet" } %>
+      <% drawer.with_title { "Filters" } %>
+      <div class="flex flex-col gap-4">
+        <%= poetry_separator %>
+        <div class="flex flex-col gap-3" role="group" aria-label="Filters">
+          <% [["astryx-sheet-in-stock", "In stock"], ["astryx-sheet-on-sale", "On sale"], ["astryx-sheet-free-shipping", "Free shipping"]].each do |id, text| %>
+            <%= poetry_field(id: id, label_text: text, orientation: :horizontal) do |field| %>
+              <%= poetry_checkbox(name: id.delete_prefix("astryx-sheet-").tr("-", "_"), **field.control_attributes) %>
+            <% end %>
+          <% end %>
+        </div>
+        <%= poetry_button(variant: :secondary, class: "w-full", data: close) { "Apply" } %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Heights</p>
+      <p class="text-xs/5 text-muted-foreground">Hug fits its content, capped is 62% of the window, tall 92%.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% heights.each do |height| %>
+        <%= poetry_drawer(show_swipe_handle: true, class: height[:css]) do |drawer| %>
+          <% drawer.with_trigger(variant: :secondary) { "Open #{height[:name].downcase}" } %>
+          <% drawer.with_title { "#{height[:name]} height" } %>
+          <div class="flex flex-col gap-4">
+            <%= poetry_separator %>
+            <p><%= height[:text] %></p>
+            <%= poetry_button(variant: :secondary, class: "w-full", data: close) { "Close" } %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Form</p>
+      <p class="text-xs/5 text-muted-foreground">A click on the scrim does not close it; Escape does.</p>
+    </div>
+    <%= poetry_drawer(show_swipe_handle: true, dismissible: false, class: "astryx-component-bottom-sheet-hug") do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Edit profile" } %>
+      <% drawer.with_title { "Edit profile" } %>
+      <% drawer.with_description { "Update your display name and bio" } %>
+      <div class="flex flex-col gap-4">
+        <%= poetry_field(id: "astryx-sheet-display-name", label_text: "Display name") do |field| %>
+          <%= poetry_input(name: "display_name", value: "Ruby Cheung", **field.control_attributes) %>
+        <% end %>
+        <%= poetry_field(id: "astryx-sheet-bio", label_text: "Bio") do |field| %>
+          <%= poetry_textarea(name: "bio", value: "Design systems engineer", **field.control_attributes) %>
+        <% end %>
+      </div>
+      <% drawer.with_footer do %>
+        <%= poetry_button(variant: :secondary, data: close) { "Save" } %>
+        <%= poetry_button(variant: :secondary, data: close) { "Cancel" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Snap points</p>
+      <p class="text-xs/5 text-muted-foreground">Rests at half the window or nearly full; the band steps between them.</p>
+    </div>
+    <%= poetry_drawer(snap_points: [0.5, 0.92]) do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Show directions" } %>
+      <% drawer.with_title { "Ferry Building" } %>
+      <% drawer.with_description { "18 min · 3.7 mi · arrive 9:41 AM" } %>
+      <div class="flex flex-col gap-4">
+        <%= poetry_separator %>
+        <ol class="flex flex-col">
+          <% steps.each do |step| %>
+            <li class="flex items-center gap-3 py-2">
+              <%= poetry_icon(name: step[:icon], class: "size-4 shrink-0 text-muted-foreground") %>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="font-medium"><%= step[:label] %></span>
+                <span class="text-xs/5 text-muted-foreground"><%= step[:detail] %></span>
+              </span>
+              <span class="shrink-0 text-xs/5 text-muted-foreground"><%= step[:distance] %></span>
+            </li>
+          <% end %>
+        </ol>
+        <%= poetry_separator %>
+        <%= poetry_button(class: "w-full", data: close) { "Start" } %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">No scrim</p>
+      <p class="text-xs/5 text-muted-foreground">The page stays visible and live behind the sheet.</p>
+    </div>
+    <%= poetry_drawer(show_swipe_handle: true, modal: false, class: "astryx-component-bottom-sheet-hug") do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Show place details" } %>
+      <% drawer.with_title { "Central Park" } %>
+      <div class="flex flex-col gap-4">
+        <%= poetry_separator %>
+        <p>The page remains visible and interactive behind this sheet.</p>
+        <%= poetry_button(variant: :secondary, class: "w-full", data: close) { "Close details" } %>
+      </div>
+    <% end %>
+  </div>
+</div>

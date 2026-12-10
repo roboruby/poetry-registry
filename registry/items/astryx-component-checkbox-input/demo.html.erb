@@ -1,0 +1,41 @@
+<%# The original's showcase (checked and unchecked), its states (each with a description, one disabled, one indeterminate), its select-all over four channels (here Poetry's checkbox group runs the fan-out the original's example writes by hand), its three statuses under their rows, and the options its docs describe: a disabled box that says why, read-only, loading, small, the required and optional marks, a label icon and a width. %>
+<div class="astryx-component-divider mx-auto flex w-full min-w-0 max-w-md flex-col gap-10 p-4" id="astryx-checkbox-input-demo">
+  <div class="flex flex-col gap-2">
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-notifications", label: "Checked", checked: true, name: "notifications") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-marketing", label: "Unchecked", name: "marketing") %>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-checked", label: "Checked", description: "This checkbox is currently on.", checked: true) %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-unchecked", label: "Unchecked", description: "This checkbox is currently off.") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-disabled", label: "Disabled", description: "This checkbox cannot be changed.", disabled: true, name: "disabled_setting") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-indeterminate", label: "Indeterminate", description: "This checkbox represents a partial selection.", checked: :indeterminate) %>
+  </div>
+
+  <%= poetry_checkbox_group(class: "flex flex-col gap-3", "aria-label": "Notification channels") do %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-all", label: "Select all notifications", description: "Email, push, SMS and Slack", checked: :indeterminate,
+                                        checkbox_attributes: { data: { "poetry--core--checkbox-group-target": "all" } }) %>
+    <%= poetry_separator %>
+    <div class="flex flex-col gap-3">
+      <% [ [ "email", "Email notifications", true ], [ "push", "Push notifications", false ], [ "sms", "SMS alerts", true ], [ "slack", "Slack messages", false ] ].each do |key, text, on| %>
+        <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-#{key}", label: text, checked: on, name: "channels[#{key}]",
+                                            checkbox_attributes: { data: { "poetry--core--checkbox-group-target": "item" } }) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col items-start gap-4">
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-error", label: "Error", description: "Required field that has not been accepted.", status: :error, status_message: "You must accept the terms to continue") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-warning", label: "Warning", description: "Enabled setting with a side effect to be aware of.", checked: true, status: :warning, status_message: "This data may be shared with partners") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-success", label: "Success", description: "Confirmed setting that has been verified.", checked: true, status: :success, status_message: "Your email has been verified") %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-locked", label: "Accept terms", checked: true, disabled: true, disabled_message: "Terms are managed by your administrator") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-read-only", label: "Two-factor authentication", description: "Required by your organization.", checked: true, read_only: true, name: "two_factor", width: 288) %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-loading", label: "Sync contacts", checked: true, loading: true) %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-small", label: "Remember this device", size: :sm) %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-privacy", label: "I agree to the privacy policy", required: true, name: "privacy") %>
+    <%= astryx_component_checkbox_input(id: "astryx-checkbox-input-demo-subscribe", label: "Subscribe", label_icon: :mail, description: "Receive weekly updates", optional: true, name: "subscribe") %>
+  </div>
+</div>

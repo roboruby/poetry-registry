@@ -1,0 +1,149 @@
+/* astryx-component-chat-composer-drawer - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatComposerDrawer (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatComposerDrawer.tsx
+   at v0.7.22, the ring from utils/focusOutline.stylex.ts and the timings
+   from theme/tokens.stylex.ts. Surface -> --background with --muted layered
+   over it, text-secondary and icon-secondary -> --muted-foreground, the
+   primaries -> --foreground, the ring -> --ring. */
+@layer base {
+  [data-slot="astryx-component-chat-composer-drawer"] {
+    --astryx-component-chat-composer-drawer-radius: var(--astryx-chat-composer-radius, var(--radius-xl));
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block-start: calc(var(--spacing) * 3);
+    padding-block-end: calc(var(--spacing) * 3 + var(--astryx-component-chat-composer-drawer-radius));
+    margin-block-end: calc(-1 * var(--astryx-component-chat-composer-drawer-radius));
+    background-color: var(--background);
+    background-image: linear-gradient(var(--muted), var(--muted));
+    border-start-start-radius: var(--astryx-component-chat-composer-drawer-radius);
+    border-start-end-radius: var(--astryx-component-chat-composer-drawer-radius);
+  }
+
+  /* The toggle row: the summary and the handle share one grid cell. */
+  [data-slot="astryx-component-chat-composer-drawer-toggle"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    height: calc(var(--spacing) * 5);
+    padding-inline: calc(var(--spacing) * 4);
+    margin-inline: calc(-1 * var(--spacing) * 4);
+    cursor: pointer;
+    user-select: none;
+  }
+  [data-slot="astryx-component-chat-composer-drawer-summary"] {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 5);
+    border-radius: 9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-toggle"] > [data-slot="astryx-component-chat-composer-drawer-summary"] {
+    opacity: 1;
+  }
+  [data-slot="astryx-component-chat-composer-drawer-summary-label"] {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: calc(var(--spacing) * 5);
+  }
+  [data-slot="astryx-component-chat-composer-drawer-handle"] {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: center;
+    align-self: start;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 0.5);
+    border-radius: 9999px;
+    background-color: var(--muted-foreground);
+    opacity: 1;
+  }
+  [data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-toggle"] > [data-slot="astryx-component-chat-composer-drawer-handle"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    [data-slot="astryx-component-chat-composer-drawer-toggle"]:hover [data-slot="astryx-component-chat-composer-drawer-summary-label"] {
+      color: var(--foreground);
+    }
+    [data-slot="astryx-component-chat-composer-drawer-toggle"]:hover [data-slot="astryx-component-chat-composer-drawer-handle"] {
+      background-color: var(--foreground);
+    }
+  }
+
+  /* The content: a row that collapses and a flow that fades. */
+  [data-slot="astryx-component-chat-composer-drawer-content-grid"] {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  [data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-content-grid"] {
+    grid-template-rows: 0fr;
+  }
+  [data-slot="astryx-component-chat-composer-drawer-content"] {
+    min-height: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 1);
+    opacity: 1;
+  }
+  [data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-content-grid"] > [data-slot="astryx-component-chat-composer-drawer-content"] {
+    opacity: 0;
+  }
+
+  /* The original's neutral fill is a translucent tint that darkens over
+     the tray's muted fill. Poetry's --secondary is opaque and equals
+     --muted in the default theme, so a neutral badge or token in the
+     drawer mixes 6% of the foreground into it and still reads on the
+     tray. */
+  [data-slot="astryx-component-chat-composer-drawer"] :is(.astryx-component-token[data-color="default"], .astryx-component-badge [data-slot="badge"][data-variant="secondary"]) {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+}
+
+/* Motion and the ring sit outside the layer, over anything a host's
+   utilities or Poetry's own rules put on the same elements. */
+[data-slot="astryx-component-chat-composer-drawer-summary"] {
+  transition: opacity 175ms cubic-bezier(0.24, 1, 0.4, 1);
+}
+[data-slot="astryx-component-chat-composer-drawer-summary-label"] {
+  transition: color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+}
+[data-slot="astryx-component-chat-composer-drawer-handle"] {
+  transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1), opacity 175ms cubic-bezier(0.24, 1, 0.4, 1);
+}
+[data-slot="astryx-component-chat-composer-drawer-content-grid"] {
+  transition: grid-template-rows 410ms cubic-bezier(0.24, 1, 0.4, 1);
+}
+[data-slot="astryx-component-chat-composer-drawer-content"] {
+  transition: opacity 410ms cubic-bezier(0.24, 1, 0.4, 1) 175ms;
+}
+[data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-content-grid"] > [data-slot="astryx-component-chat-composer-drawer-content"] {
+  transition: opacity 175ms cubic-bezier(0.24, 1, 0.4, 1) 0ms;
+}
+[data-slot="astryx-component-chat-composer-drawer-toggle"] {
+  outline: none;
+}
+[data-slot="astryx-component-chat-composer-drawer-toggle"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="astryx-component-chat-composer-drawer-summary"],
+  [data-slot="astryx-component-chat-composer-drawer-summary-label"],
+  [data-slot="astryx-component-chat-composer-drawer-handle"],
+  [data-slot="astryx-component-chat-composer-drawer-content-grid"],
+  [data-slot="astryx-component-chat-composer-drawer-content"],
+  [data-collapsed] > [data-slot="astryx-component-chat-composer-drawer-content-grid"] > [data-slot="astryx-component-chat-composer-drawer-content"] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+

@@ -1,0 +1,135 @@
+/* astryx-component-avatar - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Avatar (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Avatar/Avatar.tsx,
+   AvatarStatusDot.tsx and avatarRing.stylex.ts at v0.7.22, the ring from
+   utils/focusOutline.stylex.ts. The box reads its size and shape from
+   data attributes, and Poetry's avatar inside it fills it. Colours are
+   Poetry tokens: neutral -> secondary, text-primary -> foreground,
+   text-secondary -> muted-foreground, background-surface -> background,
+   success -> success-strong, error -> destructive with the background as
+   its ink; the element radius -> radius-md. Every rule sits in the base
+   layer, over Poetry's avatar theme rules, where a host's utilities on
+   the box still win. */
+@layer base {
+  .astryx-component-avatar {
+    --astryx-component-avatar-size: 36px;
+    --astryx-component-avatar-radius: 9999px;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--astryx-component-avatar-size);
+    height: var(--astryx-component-avatar-size);
+    border-radius: var(--astryx-component-avatar-radius);
+  }
+  .astryx-component-avatar[data-size="16"] { --astryx-component-avatar-size: 16px; }
+  .astryx-component-avatar:is([data-size="xsm"], [data-size="20"]) { --astryx-component-avatar-size: 20px; }
+  .astryx-component-avatar:is([data-size="sm"], [data-size="24"]) { --astryx-component-avatar-size: 24px; }
+  .astryx-component-avatar[data-size="28"] { --astryx-component-avatar-size: 28px; }
+  .astryx-component-avatar[data-size="32"] { --astryx-component-avatar-size: 32px; }
+  .astryx-component-avatar[data-size="40"] { --astryx-component-avatar-size: 40px; }
+  .astryx-component-avatar:is([data-size="lg"], [data-size="48"]) { --astryx-component-avatar-size: 48px; }
+  .astryx-component-avatar[data-size="60"] { --astryx-component-avatar-size: 60px; }
+  .astryx-component-avatar[data-size="64"] { --astryx-component-avatar-size: 64px; }
+  .astryx-component-avatar[data-size="72"] { --astryx-component-avatar-size: 72px; }
+  .astryx-component-avatar[data-size="96"] { --astryx-component-avatar-size: 96px; }
+  .astryx-component-avatar:is([data-size="xl"], [data-size="128"]) { --astryx-component-avatar-size: 128px; }
+  .astryx-component-avatar[data-size="144"] { --astryx-component-avatar-size: 144px; }
+  .astryx-component-avatar[data-size="180"] { --astryx-component-avatar-size: 180px; }
+  .astryx-component-avatar[data-shape="rounded"] { --astryx-component-avatar-radius: var(--radius-md); }
+  .astryx-component-avatar[data-shape="square"] { --astryx-component-avatar-radius: 0px; }
+
+  /* A link or a button is a bare box round the picture. */
+  :is(a, button).astryx-component-avatar {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  :is(a, button).astryx-component-avatar:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+
+  /* In a group: a ring in the surface colour outside the box, and the
+     group's overlap. */
+  .astryx-component-avatar[data-grouped] {
+    box-sizing: content-box;
+    border: 2px solid var(--background);
+    background-color: var(--background);
+    margin-inline-start: var(--astryx-component-avatar-group-overlap, 0px);
+  }
+
+  /* Poetry's avatar clips the picture to the shape; its photo, its
+     fallback and the second photo follow the shape, not a circle. */
+  .astryx-component-avatar .astryx-component-avatar-face {
+    overflow: hidden;
+    border-radius: var(--astryx-component-avatar-radius);
+  }
+  .astryx-component-avatar-face :is([data-slot="avatar-image"], [data-slot="avatar-fallback"], .astryx-component-avatar-fallback-image) {
+    border-radius: inherit;
+  }
+  .astryx-component-avatar-face [data-slot="avatar-fallback"] {
+    background-color: var(--secondary);
+    color: var(--foreground);
+  }
+  .astryx-component-avatar-initials {
+    font-size: calc(var(--astryx-component-avatar-size) * 0.4);
+    line-height: 1;
+    font-weight: 500;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .astryx-component-avatar-icon {
+    width: calc(var(--astryx-component-avatar-size) * 0.6);
+    height: calc(var(--astryx-component-avatar-size) * 0.6);
+  }
+
+  /* Keyboard focus: the 2px ring 3px out, following the shape. */
+  :is(.astryx-component-avatar, .astryx-component-avatar-face):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The status dot: at four o'clock on a circle, pushed half out; on the
+     corner of the other shapes, pushed a quarter out. */
+  .astryx-component-avatar-status {
+    position: absolute;
+    bottom: calc(var(--astryx-component-avatar-size) * 0.1464466);
+    inset-inline-end: calc(var(--astryx-component-avatar-size) * 0.1464466);
+    translate: 50% 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-style: solid;
+    border-color: var(--background);
+    border-radius: 9999px;
+  }
+  [dir="rtl"] .astryx-component-avatar-status { translate: -50% 50%; }
+  .astryx-component-avatar:not([data-shape="circle"]) .astryx-component-avatar-status {
+    bottom: 0px;
+    inset-inline-end: 0px;
+    translate: 25% 25%;
+  }
+  [dir="rtl"] .astryx-component-avatar:not([data-shape="circle"]) .astryx-component-avatar-status { translate: -25% 25%; }
+  .astryx-component-avatar-status[data-tier="small"] { width: 10px; height: 10px; border-width: 1px; }
+  .astryx-component-avatar-status[data-tier="medium"] { width: 20px; height: 20px; border-width: 2px; }
+  .astryx-component-avatar-status[data-tier="large"] { width: 32px; height: 32px; border-width: 4px; }
+  .astryx-component-avatar-status[data-variant="success"] {
+    background-color: var(--success-strong, var(--success));
+    color: var(--background);
+  }
+  .astryx-component-avatar-status[data-variant="neutral"] {
+    background-color: var(--background);
+    color: var(--muted-foreground);
+  }
+  .astryx-component-avatar-status[data-variant="error"] {
+    background-color: var(--destructive);
+    color: var(--background);
+  }
+  .astryx-component-avatar-glyph { display: block; flex-shrink: 0; }
+  .astryx-component-avatar-status-icon { display: flex; flex-shrink: 0; line-height: 0; }
+  .astryx-component-avatar-status[data-tier="medium"] .astryx-component-avatar-status-icon { width: 12px; height: 12px; }
+  .astryx-component-avatar-status[data-tier="large"] .astryx-component-avatar-status-icon { width: 18px; height: 18px; }
+}
+

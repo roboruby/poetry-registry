@@ -288,6 +288,37 @@ docs pages default to dark under a sticky header).
 - **Accent text is `--primary`.** In Poetry's default theme that is near-black, so an accent link at rest reads like body text until its hover underline; that is the token.
 - **Option names.** Never name an option after a `Kernel` method (`loop:` shadows `Kernel#loop`): the carousel takes `looping:`. Boolean `has*`/`is*` props drop the prefix (`buttons:`, `edge_fade:`, `inline:`).
 - **Calendar.** Pass `outside_days: :disabled` for the original's look; Poetry's weekday heads are two letters at most.
+- **Twins of this batch.**
+  - `component-chat-composer-input` and `component-chat-send-button` re-export the Chat module: skip them as twins of `astryx-component-chat-composer` (its default input and its Send/Stop).
+  - `component-avatar-status-dot` is the avatar's `status:`, `status_label:` and `status_icon:`.
+  - `component-avatar-group-overflow` is `group.overflow(count:, text:, button:, label:)`.
+  - `component-bottom-sheet-switcher` is deprecated in the source (one drawer per step replaces it): skip it.
+  - `component-chat-composer-token-element` is the composer field's inline token. Poetry's composer field holds no inline tokens (a gap), so skip it with that gap as the reason.
+- **The original's Button defaults to secondary.** Where an example writes a bare `<Button>` (a trigger, an Apply, a Close), the demo passes `variant: :secondary`. Only an explicit `variant="primary"` keeps Poetry's default.
+- **Neutral on muted.** Poetry's `--secondary` is opaque and equals `--muted` in the default theme. The original's `--color-neutral` is a 10% tint that darkens whatever it sits on. A surface with a muted fill tints the neutral fills inside it: `color-mix(in oklab, var(--secondary), var(--foreground) 6%)`, for a default token and a secondary badge (copy the composer drawer).
+- **Control edges.**
+  - A control's resting edge is `--color-border-control` (#878D95, the 3:1 edge). Map it to `color-mix(in oklab, var(--foreground) 45%, var(--background))`, not to the 20% strong line, which stands for `--color-border-emphasized`.
+  - `--input`, where the theme port writes this token, equals `--border` without the theme.
+  - Copy `astryx-component-checkbox-input`. Radio, switch and text inputs take the same edge.
+- **Stimulus event names.** A community controller's events carry its identifier, `community--astryx-component-<name>:<event>` (the token's remove event), never the bare item name.
+- **Avatar and group.**
+  - `astryx_component_avatar(name:, alt:, src:, fallback_src:, size:, shape:, status:, tooltip:, href:, button:, grouped:)`. `size:` is xsm to xl, or pixels.
+  - A grouped avatar carries `data-astryx-component-avatar-item` and reads `--astryx-component-avatar-group-overlap`.
+  - The group writes avatars with `group.avatar` and ends with `group.overflow`. An item that stacks avatars composes the group.
+- **Chat composer.**
+  - `astryx_component_chat_composer` publishes `--astryx-chat-composer-radius`, which the drawer reads to tuck under it.
+  - Its status bar is `status_type:`, `status_message:` and `status_position:` (the field port's names).
+  - Its slots are `drawer`, `header_actions`, `header_context`, `footer_actions` and `send_actions`, plus `with_menu`.
+  - Its root carries the button and icon restyle classes, so its own buttons take the look.
+- **Drawer restyles.** Poetry's drawer drops `content_class:`, so heights and padding steps are classes on the drawer root, scoped to `[data-swipe-direction="down"]` so the other edges stay Poetry's (copy `astryx-component-bottom-sheet`).
+- **Alert dialog.**
+  - Its Cancel and action carry `alert-dialog-cancel` and `alert-dialog-action` slots, so the restyle draws the Button look on them itself until the button restyle matches those slots.
+  - Pass `with_cancel(variant: :ghost)` and `with_action(variant: :destructive)` for the original's pair.
+  - The action closes on activation. A host that must hold the dialog open gives the action its own `data: { action: }` and `loading: true`.
+- **Item.**
+  - `astryx_component_item` puts start, label, description and end on Poetry's item media, title, description and actions parts. The marker borrows the header part.
+  - It publishes `--astryx-item-label-color`, `--astryx-item-description-color` and `--astryx-item-inset-inline` for the list ports.
+  - A link row's anchor covers the label and description column only, as the original's does; `button:` covers the whole row.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

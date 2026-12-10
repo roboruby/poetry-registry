@@ -1,0 +1,208 @@
+{
+  "name": "astryx-component-chat-composer",
+  "type": "registry:component",
+  "title": "Chat Composer",
+  "description": "Layout shell for a chat composer. Arranges named slots (drawer, header, input, footer, send) with chat-radius container, elevation, a keyboard-only editor focus ring, and concentric inner radius for child elements.",
+  "registryDependencies": [
+    "astryx-component-button",
+    "astryx-component-icon",
+    "button",
+    "composer",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "58e8dc8f6b87",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-composer",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-composer.json",
+      "sha256": "a61d3e26f64c4745aa5caad2e9ebf4a25816a0bf2522063a9fec4889aca49b33",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-composer.webp",
+      "width": 1344,
+      "height": 3336
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-8\">\n  <%# The composer as it comes: the field and Send, dim until something is typed. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Default</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-simple\", url: \"#\") %>\n  </div>\n\n  <%# The host's actions at the footer's start, and one just before Send. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Footer actions</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-footer\", url: \"#\") do |composer| %>\n      <% composer.with_footer_actions do %>\n        <%= poetry_button(variant: :ghost) do |button| %>\n          <% button.with_leading { poetry_icon(name: :sparkles) } %>\n          Auto\n        <% end %>\n        <%= poetry_button(variant: :ghost) do |button| %>\n          <% button.with_leading { poetry_icon(name: :settings) } %>\n          Settings\n        <% end %>\n      <% end %>\n      <% composer.with_send_actions do %>\n        <%= poetry_button(variant: :ghost, size: :icon, label: \"Microphone\") { poetry_icon(name: :mic) } %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A menu behind \"@\": people, each with their team. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Mentions</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-mentions\", url: \"#\", placeholder: \"Type @ to mention someone...\") do |composer| %>\n      <% composer.with_menu(trigger: \"@\", label: \"People\") do |menu| %>\n        <% menu.with_item(value: \"cindy\", label: \"Cindy Zhang\", description: \"Design Systems\") %>\n        <% menu.with_item(value: \"alex\", label: \"Alex Johnson\", description: \"Frontend\") %>\n        <% menu.with_item(value: \"sam\", label: \"Sam Rivera\", description: \"Backend\") %>\n        <% menu.with_item(value: \"jordan\", label: \"Jordan Lee\", description: \"Product\") %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A draft ready to send, and a reply running: Stop in place of Send. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Send a message to start streaming</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-draft\", url: \"#\",\n                                       value: \"Click the send button to start streaming.\",\n                                       placeholder: \"Send a message to start streaming...\") %>\n  </div>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Streaming, Stop cancels it</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-streaming\", url: \"#\", status: :running, stop_url: \"#\",\n                                       placeholder: \"Send a message to start streaming...\") %>\n  </div>\n\n  <%# The status bar, tucked behind the body: an error before it, a warning after. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Error message (with top position)</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-error\", url: \"#\", status_type: :error,\n                                       status_message: \"Failed to send message. Please try again.\",\n                                       status_position: :top) %>\n  </div>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Warning message (with bottom position)</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-warning\", url: \"#\", status_type: :warning,\n                                       status_message: \"Context window is 90% full.\") %>\n  </div>\n\n  <%# Every slot but the drawer: header actions and context, footer and send actions. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">All slots populated</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-full\", url: \"#\", placeholder: \"Ask me anything...\") do |composer| %>\n      <% composer.with_header_actions do %>\n        <%= poetry_button(variant: :ghost, size: :\"icon-sm\", label: \"Mention\") { poetry_icon(name: :\"at-sign\") } %>\n        <%= poetry_button(variant: :ghost, size: :\"icon-sm\", label: \"Attach file\") { poetry_icon(name: :paperclip) } %>\n      <% end %>\n      <% composer.with_header_context do %>\n        <%= poetry_progress(label: \"Context window\", value: 50, show_label: false, show_value: false, class: \"w-24\") %>\n      <% end %>\n      <% composer.with_footer_actions do %>\n        <%= poetry_button(variant: :ghost) do |button| %>\n          <% button.with_leading { poetry_icon(name: :sparkles) } %>\n          Auto\n        <% end %>\n        <%= poetry_button(variant: :ghost) do |button| %>\n          <% button.with_leading { poetry_icon(name: :settings) } %>\n          Settings\n        <% end %>\n      <% end %>\n      <% composer.with_send_actions do %>\n        <%= poetry_button(variant: :ghost, size: :icon, label: \"Microphone\") { poetry_icon(name: :mic) } %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# Flat with a border, compact, and disabled. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Flat, with a text field's border and focus ring</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-flat\", url: \"#\", elevation: :none) %>\n  </div>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Compact</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-compact\", url: \"#\", density: :compact) %>\n  </div>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Disabled</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-demo-disabled\", url: \"#\", disabled: true,\n                                       placeholder: \"Responses are paused\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_composer",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the composer and disables the field and Send; a Stop shown stays usable."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Poetry's composer's DOM id: the form is \"<id>-form\", the field \"<id>-input\", the Send/Stop slot \"<id>-action\"."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The field's accessible name; Message input by default."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "message",
+          "description": "The param key the message text arrives under."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The field's hint while it is empty; Type a message… by default."
+        },
+        {
+          "name": "send_label",
+          "type": "string",
+          "description": "Send's accessible name; Send by default."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "default": "idle",
+          "description": "Poetry's composer state: Send (:idle), Stop (:running), Stop busy (:stopping)."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status bar's message."
+        },
+        {
+          "name": "status_position",
+          "type": "symbol",
+          "variants": [
+            "top",
+            "bottom"
+          ],
+          "default": "bottom",
+          "description": "Where the status bar sits: :top or :bottom of the body."
+        },
+        {
+          "name": "status_type",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning"
+          ],
+          "description": "Shows the status bar: :error or :warning."
+        },
+        {
+          "name": "stop_label",
+          "type": "string",
+          "description": "Stop's accessible name; Stop by default."
+        },
+        {
+          "name": "stop_url",
+          "type": "string",
+          "description": "Where Stop posts, the original's onStop. Required for any status: but :idle."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "Where the message posts, the original's onSubmit."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "A draft to open with."
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "description": "Stamped on the Send/Stop slot for a versioned replace."
+        }
+      ],
+      "styles": [
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "compact tightens the body's padding to 8px and its gaps to 4px; balanced and spacious are 12px."
+        },
+        {
+          "name": "elevation",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "low"
+          ],
+          "default": "low",
+          "description": "low raises the body with a shadow that deepens on hover and focus; none is flat with a border."
+        }
+      ],
+      "slots": [
+        {
+          "name": "drawer",
+          "many": false,
+          "description": "Content before the body: attachments, context chips."
+        },
+        {
+          "name": "header_actions",
+          "many": false,
+          "description": "The header's start: small icon-only ghost buttons (mention, attach)."
+        },
+        {
+          "name": "header_context",
+          "many": false,
+          "description": "The header's end: context such as a context-window meter or a line of text."
+        },
+        {
+          "name": "footer_actions",
+          "many": false,
+          "description": "The footer's start: a model selector, settings. Wraps when narrow."
+        },
+        {
+          "name": "send_actions",
+          "many": false,
+          "description": "Actions just before Send (a microphone)."
+        }
+      ],
+      "agent_rules": [
+        "status: (:idle, :running, :stopping) is Poetry's composer state: :running shows Stop, which posts to stop_url:. Redraw it with poetry_composer_action(id:, status:) in a Turbo Stream replace of \"<id>-action\".",
+        "status_type: (:error, :warning) and status_message: show the bar before (status_position: :top) or after the body; it is a different thing from status:.",
+        "Header actions are poetry_button(variant: :ghost, size: :\"icon-sm\", label:); footer and send actions are ghost buttons at the default size, so they match Send's 32px. Buttons are type: :button.",
+        "A mention or command menu is composer.with_menu(trigger:, label:) with menu.with_item, as on poetry_composer.",
+        "with_drawer holds attachments or context chips over the body (the astryx-component-chat-composer-drawer item)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_composer/component.html.erb",
+      "target": "app/components/community/astryx_component_chat_composer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer/component.rb",
+      "target": "app/components/community/astryx_component_chat_composer/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer/preview.rb",
+      "target": "app/components/community/astryx_component_chat_composer/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer/style.rb",
+      "target": "app/components/community/astryx_component_chat_composer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_chat_composer_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_chat_composer_controller.js"
+    }
+  ],
+  "docs": "astryx_component_chat_composer(id: \"composer\", url: messages_path) renders Poetry's composer (the form, the field, Send and Stop) inside the original's raised, rounded body, so the message posts to url: under name: (\"message\"). Enter sends, Shift+Enter breaks the line, nothing is sent while the field is blank, and the field grows by 22px lines up to eight before it scrolls. placeholder: is Type a message… and label: (the field's name) Message input unless given; value: opens a draft and disabled: true dims the whole composer and disables the field and Send. status: :running shows Stop in place of Send, posting to stop_url: (the original's isStopShown and onStop); redraw it with poetry_composer_action(id:, status:) in a Turbo Stream that replaces \"<id>-action\", and a Stop shown on a disabled composer stays usable. The slots: with_header_actions (small icon-only ghost buttons, poetry_button(variant: :ghost, size: :\"icon-sm\", label: \"Attach file\")), with_header_context (a context-window meter, a line of muted text), with_footer_actions (ghost buttons at the default size, matching Send's 32px; they wrap when narrow), with_send_actions (just before Send) and with_drawer (content before the body, the astryx-component-chat-composer-drawer item). composer.with_menu(trigger: \"@\", label: \"People\") { |menu| menu.with_item(value: \"ana\", label: \"Ana\") } opens a list while the word typed starts with its trigger, as on poetry_composer. status_type: :error or :warning with status_message: shows the original's status bar tucked behind the body, after it or before it with status_position: :top; an error is an alert. density: :compact tightens the body to 8px of padding; elevation: :none draws it flat with a border instead of the shadow. A click on the body's empty space puts the caret in the field, and focus that reaches the field from the keyboard rings the whole body. The root publishes --astryx-chat-composer-radius (12px, var(--radius-xl)) for the drawer, and carries the astryx-component-button and astryx-component-icon scopes, so the buttons in its slots wear the original's button. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_chat_composer_controller.js. From the original's packages/core/src/Chat/ChatComposer.tsx, ChatComposerInput.tsx and ChatSendButton.tsx at v0.7.22, which the registry item re-exports."
+}

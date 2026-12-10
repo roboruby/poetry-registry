@@ -1,0 +1,146 @@
+name: astryx-component-avatar-group
+type: registry:component
+title: Avatar Group
+description: Avatars stacked in an overlapping row, sized and shaped by the group, with a "+N" indicator for the people not shown and one Tab stop with arrow keys across linked or button avatars.
+registryDependencies:
+  - astryx-component-avatar
+  - astryx-component-visually-hidden
+docs: >-
+  astryx_component_avatar_group(size: :lg, label: "Team members") { |group|
+  ... } renders a role="group" row of overlapping avatars; the block takes the
+  group. group.avatar(name: "Alex Daniels", src: url) renders
+  astryx_component_avatar at the group's size: and shape: (they win over any
+  size: or shape: given to the avatar, the default included), with a 2px ring
+  in the background colour and a start margin of a quarter of the size
+  (round(size * 0.25) px: 9px at md, 12px at lg, 32px at xl). The group pads
+  its own start by the same amount so the first avatar stays inside it. Slice
+  the list yourself: the group shows what it is given. group.overflow(count:
+  5) is the "+N" indicator in the group's size and shape, named "5 more"
+  (translate community.astryx_component_avatar_group.overflow; a count below 0
+  reads as 0), a circle for a short count and a pill once the text is wider;
+  text: "12+" shows other text while the name still says the count, label:
+  replaces the name, and button: true renders a <button type="button"> to wire
+  with data: { action: } or commandfor: and command:. label: names the group,
+  "Avatars" unless given (community.astryx_component_avatar_group.label). When
+  an avatar has href: or button: true, or the overflow is a button, the
+  interactive items share one Tab stop: Tab lands on the first, ArrowRight and
+  ArrowLeft move focus and the stop and wrap (they swap under dir="rtl"), Home
+  and End go to the ends, and a hidden hint "Use arrow keys to move between
+  avatars" (community.astryx_component_avatar_group.keyboard_hint) describes
+  the group; a static row has neither, and its avatars are not tab stops.
+  Includes a Stimulus controller at
+  avascript/controllers/community/astryx_component_avatar_group_controller.js.
+  From the original's packages/core/src/AvatarGroup/ (AvatarGroup.tsx,
+  AvatarGroupOverflow.tsx) and hooks/useListFocus.ts at v0.7.22. Left out: the
+  original's touch-press feedback on the overflow button.
+css: |
+  /* Adapted from Astryx's AvatarGroup and AvatarGroupOverflow (MIT,
+     Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     packages/core/src/AvatarGroup/AvatarGroup.tsx and AvatarGroupOverflow.tsx
+     at v0.7.22, with the hover and press tint from
+     utils/interactionOverlay.stylex.ts and the ring from
+     utils/focusOutline.stylex.ts. The overlap is round(size * 0.25) px, one
+     rule per size on the group's data-size. Colours are Poetry tokens:
+     background-surface -> background, neutral -> secondary, text-secondary ->
+     muted-foreground, the element radius -> radius-md. Every rule sits in the
+     base layer, where a host's utilities on the group still win. */
+  @layer base {
+    .astryx-component-avatar-group {
+      --astryx-component-avatar-group-size: 36px;
+      --astryx-component-avatar-group-overlap: -9px;
+      display: inline-flex;
+      align-items: center;
+      /* Every avatar takes the negative start margin, the first too; this
+         gives the first its space back, so the row stays inside the group. */
+      padding-inline-start: calc(-1 * var(--astryx-component-avatar-group-overlap));
+    }
+    .astryx-component-avatar-group:empty { padding-inline-start: 0; }
+      .astryx-component-avatar-group[data-size="16"] { --astryx-component-avatar-group-size: 16px; --astryx-component-avatar-group-overlap: -4px; }
+      .astryx-component-avatar-group:is([data-size="xsm"], [data-size="20"]) { --astryx-component-avatar-group-size: 20px; --astryx-component-avatar-group-overlap: -5px; }
+      .astryx-component-avatar-group:is([data-size="sm"], [data-size="24"]) { --astryx-component-avatar-group-size: 24px; --astryx-component-avatar-group-overlap: -6px; }
+      .astryx-component-avatar-group[data-size="28"] { --astryx-component-avatar-group-size: 28px; --astryx-component-avatar-group-overlap: -7px; }
+      .astryx-component-avatar-group[data-size="32"] { --astryx-component-avatar-group-size: 32px; --astryx-component-avatar-group-overlap: -8px; }
+      .astryx-component-avatar-group:is([data-size="md"], [data-size="36"]) { --astryx-component-avatar-group-size: 36px; --astryx-component-avatar-group-overlap: -9px; }
+      .astryx-component-avatar-group[data-size="40"] { --astryx-component-avatar-group-size: 40px; --astryx-component-avatar-group-overlap: -10px; }
+      .astryx-component-avatar-group:is([data-size="lg"], [data-size="48"]) { --astryx-component-avatar-group-size: 48px; --astryx-component-avatar-group-overlap: -12px; }
+      .astryx-component-avatar-group[data-size="60"] { --astryx-component-avatar-group-size: 60px; --astryx-component-avatar-group-overlap: -15px; }
+      .astryx-component-avatar-group[data-size="64"] { --astryx-component-avatar-group-size: 64px; --astryx-component-avatar-group-overlap: -16px; }
+      .astryx-component-avatar-group[data-size="72"] { --astryx-component-avatar-group-size: 72px; --astryx-component-avatar-group-overlap: -18px; }
+      .astryx-component-avatar-group[data-size="96"] { --astryx-component-avatar-group-size: 96px; --astryx-component-avatar-group-overlap: -24px; }
+      .astryx-component-avatar-group:is([data-size="xl"], [data-size="128"]) { --astryx-component-avatar-group-size: 128px; --astryx-component-avatar-group-overlap: -32px; }
+      .astryx-component-avatar-group[data-size="144"] { --astryx-component-avatar-group-size: 144px; --astryx-component-avatar-group-overlap: -36px; }
+      .astryx-component-avatar-group[data-size="180"] { --astryx-component-avatar-group-size: 180px; --astryx-component-avatar-group-overlap: -45px; }
+
+    /* The "+N" indicator: a circle at the avatar's size for a short count,
+       a pill once the text outgrows it. */
+    .astryx-component-avatar-group-overflow {
+      --astryx-component-avatar-group-size: 36px;
+      --astryx-component-avatar-group-overflow-radius: 9999px;
+      --astryx-component-avatar-group-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+      --astryx-component-avatar-group-press: color-mix(in oklab, var(--foreground) 10%, transparent);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      min-width: calc(var(--astryx-component-avatar-group-size) + 4px);
+      height: calc(var(--astryx-component-avatar-group-size) + 4px);
+      margin-inline-start: var(--astryx-component-avatar-group-overlap, 0px);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 2px solid var(--background);
+      border-radius: var(--astryx-component-avatar-group-overflow-radius);
+      background-color: var(--background);
+      background-image: linear-gradient(var(--secondary), var(--secondary));
+      color: var(--muted-foreground);
+      font-size: max(0.75rem, calc(var(--astryx-component-avatar-group-size) * 0.35));
+      line-height: 1.25rem;
+      font-weight: 500;
+      white-space: nowrap;
+      user-select: none;
+    }
+      .astryx-component-avatar-group-overflow[data-size="16"] { --astryx-component-avatar-group-size: 16px; --astryx-component-avatar-group-overlap: -4px; }
+      .astryx-component-avatar-group-overflow[data-size="xsm"], .astryx-component-avatar-group-overflow[data-size="20"] { --astryx-component-avatar-group-size: 20px; --astryx-component-avatar-group-overlap: -5px; }
+      .astryx-component-avatar-group-overflow[data-size="sm"], .astryx-component-avatar-group-overflow[data-size="24"] { --astryx-component-avatar-group-size: 24px; --astryx-component-avatar-group-overlap: -6px; }
+      .astryx-component-avatar-group-overflow[data-size="28"] { --astryx-component-avatar-group-size: 28px; --astryx-component-avatar-group-overlap: -7px; }
+      .astryx-component-avatar-group-overflow[data-size="32"] { --astryx-component-avatar-group-size: 32px; --astryx-component-avatar-group-overlap: -8px; }
+      .astryx-component-avatar-group-overflow[data-size="md"], .astryx-component-avatar-group-overflow[data-size="36"] { --astryx-component-avatar-group-size: 36px; --astryx-component-avatar-group-overlap: -9px; }
+      .astryx-component-avatar-group-overflow[data-size="40"] { --astryx-component-avatar-group-size: 40px; --astryx-component-avatar-group-overlap: -10px; }
+      .astryx-component-avatar-group-overflow[data-size="lg"], .astryx-component-avatar-group-overflow[data-size="48"] { --astryx-component-avatar-group-size: 48px; --astryx-component-avatar-group-overlap: -12px; }
+      .astryx-component-avatar-group-overflow[data-size="60"] { --astryx-component-avatar-group-size: 60px; --astryx-component-avatar-group-overlap: -15px; }
+      .astryx-component-avatar-group-overflow[data-size="64"] { --astryx-component-avatar-group-size: 64px; --astryx-component-avatar-group-overlap: -16px; }
+      .astryx-component-avatar-group-overflow[data-size="72"] { --astryx-component-avatar-group-size: 72px; --astryx-component-avatar-group-overlap: -18px; }
+      .astryx-component-avatar-group-overflow[data-size="96"] { --astryx-component-avatar-group-size: 96px; --astryx-component-avatar-group-overlap: -24px; }
+      .astryx-component-avatar-group-overflow[data-size="xl"], .astryx-component-avatar-group-overflow[data-size="128"] { --astryx-component-avatar-group-size: 128px; --astryx-component-avatar-group-overlap: -32px; }
+      .astryx-component-avatar-group-overflow[data-size="144"] { --astryx-component-avatar-group-size: 144px; --astryx-component-avatar-group-overlap: -36px; }
+      .astryx-component-avatar-group-overflow[data-size="180"] { --astryx-component-avatar-group-size: 180px; --astryx-component-avatar-group-overlap: -45px; }
+    .astryx-component-avatar-group-overflow[data-shape="rounded"] { --astryx-component-avatar-group-overflow-radius: var(--radius-md); }
+    .astryx-component-avatar-group-overflow[data-shape="square"] { --astryx-component-avatar-group-overflow-radius: 0px; }
+
+    button.astryx-component-avatar-group-overflow {
+      padding-block: 0;
+      cursor: pointer;
+    }
+    button.astryx-component-avatar-group-overflow:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+    @media (hover: hover) {
+      button.astryx-component-avatar-group-overflow:hover:not(:disabled, [aria-disabled="true"]) {
+        background-image: linear-gradient(var(--astryx-component-avatar-group-hover), var(--astryx-component-avatar-group-hover)), linear-gradient(var(--secondary), var(--secondary));
+      }
+    }
+    button.astryx-component-avatar-group-overflow:active:not(:disabled, [aria-disabled="true"]) {
+      background-image: linear-gradient(var(--astryx-component-avatar-group-press), var(--astryx-component-avatar-group-press)), linear-gradient(var(--secondary), var(--secondary));
+    }
+    button.astryx-component-avatar-group-overflow:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-avatar-group
+  url: https://astryx.atmeta.com/shadcn/component-avatar-group.json
+  sha256: e8a620adce54f762c06f5ff42723ba6a213ad2acdea960227dfde29ccd4041be
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+

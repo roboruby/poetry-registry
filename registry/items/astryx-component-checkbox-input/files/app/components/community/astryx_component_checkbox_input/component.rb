@@ -1,0 +1,356 @@
+# frozen_string_literal: true
+
+require "digest"
+
+module Community
+  module AstryxComponentCheckboxInput
+    # A single on/off choice: a 24px box (20px at size: :sm) beside its
+    # label, with a description under the label and a status message under
+    # the row. The box is Poetry's checkbox, a button[role=checkbox] that
+    # carries the state in aria-checked ("mixed" when checked: is
+    # :indeterminate) and, with name:, a hidden checkbox and Rails' hidden
+    # unchecked value that submit it. The label points at it, and a click on
+    # the description toggles it too.
+    #
+    # Unchecked, the box is the page's background inside a strong edge;
+    # checked or indeterminate, it fills with the primary colour and shows
+    # the original's check or a 2px bar. Hovering the row tints it, pressing
+    # it darkens it, and keyboard focus draws a 2px ring 3px out.
+    #
+    # disabled: dims the box to half and the label to the disabled text
+    # colour, keeps the checkbox focusable through aria-disabled, stops it
+    # toggling and withholds name:, so it submits nothing. With
+    # disabled_message: the row shows that message in a tooltip above the
+    # box on hover and on keyboard focus, and the checkbox's
+    # aria-describedby names a hidden copy of it. read_only: keeps full
+    # strength, sets aria-readonly and refuses every toggle; loading: puts a
+    # spinner over the box, sets aria-busy and refuses every toggle too.
+    # required: and optional: add the field item's "∙ Required" or
+    # "∙ Optional" mark after the label (optional wins), which hides inside
+    # a form layout whose default is the same. status: with status_message:
+    # shows the field status item detached under the row; an error sets
+    # aria-invalid. The description and the status message describe the
+    # checkbox. width: sizes the whole field.
+    #
+    # Adapted from Astryx's CheckboxInput (MIT, Copyright (c) 2026 Meta
+    # Platforms, Inc.), https://github.com/meta/astryx,
+    # packages/core/src/CheckboxInput/CheckboxInput.tsx at v0.7.22, the box
+    # from Indicator/CheckboxIndicator.tsx and the label from
+    # Field/FieldLabel.tsx.
+    #
+    # @example A setting, checked, with a description
+    #   <%= astryx_component_checkbox_input(label: "Subscribe", description: "Receive weekly updates", checked: true, name: "subscribed") %>
+    #
+    # @example A select-all box over a partial selection
+    #   <%= astryx_component_checkbox_input(label: "Select all notifications", checked: :indeterminate) %>
+    #
+    # @example Disabled, with the reason in a tooltip
+    #   <%= astryx_component_checkbox_input(label: "Accept terms", checked: true, disabled: true, disabled_message: "Terms are managed by your administrator") %>
+    #
+    # @example An error under the row
+    #   <%= astryx_component_checkbox_input(label: "I accept the terms", name: "terms", required: true, status: :error, status_message: "You must accept the terms to continue") %>
+    class Component < Poetry::Core::Component
+      helper :astryx_component_checkbox_input
+
+      SIZES = %i[sm md].freeze
+      STATUSES = %i[error warning success].freeze
+      # A width the field takes as written: a number with one of these units.
+      WIDTH = /\A\d+(\.\d+)?(px|rem|em|%|ch|vw)\z/
+      # The marks' English, the field item's default for the same lookups.
+      ENGLISH = { required: "Required", optional: "Optional" }.freeze
+
+      AGENT_RULES = [
+        "label: is always required; label_hidden: true keeps it for assistive technology only, where the row around the box names it.",
+        "checked: is true, false or :indeterminate (a select-all box over a partial selection); no gesture produces :indeterminate.",
+        "Give it name: to submit it with a form: Rails' \"1\" when checked and \"0\" when not. A disabled checkbox submits nothing.",
+        "Explain a disabled checkbox with disabled_message:, never by wrapping it in a tooltip.",
+        "A setting that takes effect at once is a switch, not a checkbox."
+      ].freeze
+
+      use_stimulus do
+        on :root do
+          controller :"community--astryx-component-checkbox-input" do
+            register
+          end
+        end
+        on :description do
+          controller :"community--astryx-component-checkbox-input" do
+            action :forward, on: :click
+          end
+        end
+      end
+
+      option :label, :string, required: true, doc: "The label's text, always rendered for assistive technology."
+      option :checked, ActiveModel::Type::Value.new, default: false, doc: "true, false or :indeterminate."
+      option :id, :string, doc: "The checkbox's DOM id, which the label points at; the description's and status's ids start with it."
+      option :name, :string, doc: "The form name: the checkbox then submits \"1\" when checked and \"0\" when not."
+      option :description, :string, doc: "Help text under the label, which also describes the checkbox."
+      option :label_hidden, :boolean, default: false, doc: "Keeps the label and the description for assistive technology only."
+      option :disabled, :boolean, default: false,
+                                  doc: "Dims the box and the label, stops toggling and withholds name:; the checkbox stays focusable."
+      option :disabled_message, :string, doc: "With disabled:, why: a tooltip above the box on hover and on keyboard focus."
+      option :read_only, :boolean, default: false, doc: "Shows the state at full strength and refuses every toggle."
+      option :loading, :boolean, default: false, doc: "Puts a spinner over the box and refuses every toggle."
+      option :required, :boolean, default: false, doc: "Adds the \"∙ Required\" mark and sets aria-required."
+      option :optional, :boolean, default: false, doc: "Adds the \"∙ Optional\" mark; it wins over required:."
+      option :size, :symbol, default: :md, doc: "md (a 24px box) or sm (20px)."
+      option :label_icon, :symbol, format: :"icon-name", doc: "An icon before the label's text, by its Lucide name."
+      option :status, :symbol, doc: "error, warning or success; error sets aria-invalid on the checkbox."
+      option :status_message, :string, doc: "The status's message, shown in a tinted box under the row."
+      option :width, ActiveModel::Type::Value.new,
+             doc: "The whole field's width: a number of pixels, or a number with px, rem, em, %, ch or vw (\"100%\")."
+      option :checkbox_attributes, ActiveModel::Type::Value.new,
+             doc: "HTML attributes for the checkbox itself, such as a Stimulus target, merged under the item's own."
+
+      validates :size, inclusion: { in: SIZES }
+      validates :status, inclusion: { in: STATUSES }, allow_nil: true
+
+      part "astryx-component-checkbox-input", "The root: the row, the status under it and the disabled message's hidden copy",
+           states: {
+             "data-size" => { condition: "always - the box's size", values: SIZES.map(&:to_s) },
+             "data-disabled" => { condition: "set when disabled: is", values: %w[true] },
+             "data-read-only" => { condition: "set when read_only: is", values: %w[true] },
+             "data-loading" => { condition: "set when loading: is", values: %w[true] },
+             "data-label-hidden" => { condition: "set when label_hidden: is", values: %w[true] },
+             "data-astryx-component-checkbox-input-width" => "set when width: is: the name its <style> block is scoped to"
+           },
+           vars: {
+             "--astryx-component-checkbox-input-edge" => "The unchecked box's edge, the foreground at 45% over the background"
+           }
+      part "astryx-component-checkbox-input-row", "The box and the label column side by side, with the class " \
+                                                   "astryx-component-checkbox-input-row; with a disabled message it is " \
+                                                   "the tooltip's trigger and takes its slot (tooltip-trigger)"
+      part "astryx-component-checkbox-input-box", "Holds Poetry's checkbox and its hidden inputs, the marks and the spinner"
+      part "astryx-component-checkbox-input-marks", "The original's check and bar over the box, shown from the checkbox's state"
+      part "astryx-component-checkbox-input-spinner", "While loading, the spinner over the box"
+      part "astryx-component-checkbox-input-text", "The label column: the label and the description under it"
+      part "astryx-component-checkbox-input-label", "The label pointing at the checkbox: an icon, the text and the field item's mark"
+      part "astryx-component-checkbox-input-description", "The description; a click on it toggles the checkbox"
+      part "astryx-component-checkbox-input-reason", "The disabled message's hidden copy, named by the checkbox's aria-describedby"
+
+      # The row, the status under it and the disabled message's copy, after
+      # the width's <style> block.
+      # @api private
+      def call
+        element_tag(:div, safe_join([ width_style, body, status_box, reason_tag ].compact), **root_attributes)
+      end
+
+      # The root's attributes: its size and states as data the stylesheet
+      # and the controller read.
+      def root_attributes
+        attrs = { "data-size" => size.to_s }
+        attrs["data-disabled"] = "true" if disabled
+        attrs["data-read-only"] = "true" if read_only
+        attrs["data-loading"] = "true" if loading
+        attrs["data-label-hidden"] = "true" if label_hidden
+        attrs["data-astryx-component-checkbox-input-width"] = width_scope if width_value
+        super(attrs)
+      end
+
+      # The checkbox's id, the label's for.
+      def control_id = @control_id ||= id.presence || poetry_instance_id("astryx-component-checkbox-input")
+
+      # The description's id.
+      def description_id = "#{control_id}-description"
+
+      # The status message's id.
+      def status_id = "#{control_id}-status"
+
+      # The disabled message's id.
+      def reason_id = "#{control_id}-reason"
+
+      private
+
+      # The tooltip's own focus and blur actions move to focusin and
+      # focusout, so focus on the checkbox inside the row opens it.
+      FOCUS_ACTIONS = { "focus->" => "focusin->", "blur->" => "focusout->" }.freeze
+      private_constant :FOCUS_ACTIONS
+
+      # The row, inside Poetry's tooltip when a disabled checkbox says why:
+      # hover or focus anywhere on the row opens it above the box.
+      def body
+        return row unless tooltip?
+
+        render(Poetry::Ui::Tooltip::Component.new(side: :top, side_offset: 4, delay_duration: 200,
+                                                  content_class: css(:bubble))) do |tip|
+          tip.with_trigger(compose: true) { |wiring| row(wiring) }
+          disabled_message
+        end
+      end
+
+      # The box and the label column. As the tooltip's trigger the row takes
+      # its slot, its id and its handlers, and hands its anchor to the
+      # checkbox, so the bubble sits above the box.
+      def row(wiring = nil)
+        own = element_attributes(:row)
+        anchor = false
+        if wiring
+          wiring = wiring.deep_dup
+          data = wiring[:data]
+          anchor = data.delete(:"poetry--core--popper-target").present?
+          data[:action] = data[:action].to_s.gsub(Regexp.union(FOCUS_ACTIONS.keys), FOCUS_ACTIONS)
+          own = own.except("data-slot")
+        end
+        attrs = Poetry::Core::HTML::Attributes.merged(own, wiring).symbolize_keys
+        element_tag(:div, safe_join([ box(anchor:), text_column ]), **attrs)
+      end
+
+      # Poetry's checkbox, the marks over it and, while loading, the spinner.
+      def box(anchor:)
+        parts = [ checkbox(anchor:), marks, (spinner if loading) ]
+        element_tag(:span, safe_join(parts.compact), **element_attributes(:box))
+      end
+
+      # Poetry's checkbox. A disabled one stays focusable: aria-disabled
+      # stops Poetry's toggle, and it has no name, so it submits nothing.
+      def checkbox(anchor:)
+        own = {
+          "aria-describedby" => described_by, "aria-invalid" => ("true" if error?),
+          "aria-disabled" => ("true" if disabled), "aria-readonly" => ("true" if read_only),
+          "aria-busy" => ("true" if loading)
+        }.compact
+        own["data-poetry--core--popper-target"] = "anchor" if anchor
+        attrs = Poetry::Core::HTML::Attributes.merged(checkbox_attributes || {}, own).symbolize_keys.except(:id)
+        render(Poetry::Ui::Checkbox::Component.new(id: control_id, checked: state, name: (name unless disabled),
+                                                   required: required && !optional, **attrs))
+      end
+
+      # The original's check (a 10-unit path at a 1.5 stroke) and its bar,
+      # each shown by the stylesheet from the checkbox's live state.
+      def marks
+        check = content_tag(:svg, tag.path(d: "M8.5 2.5L4 7.5L1.5 5", stroke: "currentColor", "stroke-width": "1.5",
+                                           fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round"),
+                            viewBox: "0 0 10 10", focusable: "false")
+        element_tag(:span, safe_join([ check, tag.span ]), **element_attributes(:marks, { "aria-hidden" => "true" }))
+      end
+
+      def spinner
+        element_tag(:span, render(Community::AstryxComponentSpinner::Component.new(size: :sm, shade: :inherit)),
+                    **element_attributes(:spinner))
+      end
+
+      def text_column
+        element_tag(:div, safe_join([ label_tag, description_tag ].compact), **element_attributes(:text))
+      end
+
+      def label_tag
+        attrs = element_attributes(:label).symbolize_keys
+        render(Poetry::Ui::Label::Component.new(for_id: control_id, **attrs).with_content(label_content))
+      end
+
+      # The icon, the text and the mark.
+      def label_content
+        icon = render(Poetry::Ui::Icon::Component.new(name: label_icon)) if label_icon
+        safe_join([ icon, label, mark ].compact)
+      end
+
+      # The field item's mark, in its markup, so its look and its form
+      # layout rules apply: optional wins over required.
+      def mark
+        kind = if optional then :optional
+        elsif required then :required
+        end
+        return unless kind
+
+        dot = content_tag(:span, " ∙ ", "aria-hidden": "true")
+        content_tag(:span, safe_join([ dot, say(kind) ]), "data-slot": "astryx-component-field-mark", "data-mark": kind.to_s)
+      end
+
+      def description_tag
+        return if description.blank?
+
+        element_tag(:span, description, **element_attributes(:description, { "id" => description_id }))
+      end
+
+      def status_box
+        return unless message?
+
+        render(Community::AstryxComponentFieldStatus::Component.new(type: status, message: status_message,
+                                                                    variant: :detached, id: status_id))
+      end
+
+      # The disabled message for assistive technology, which the checkbox's
+      # aria-describedby names from the first render.
+      def reason_tag
+        return unless tooltip?
+
+        element_tag(:span, disabled_message, **element_attributes(:reason, { "id" => reason_id, "hidden" => true }))
+      end
+
+      def described_by
+        ids = [ (description_id if description.present?), (status_id if message?), (reason_id if tooltip?) ]
+        ids.compact.join(" ").presence
+      end
+
+      # checked: as true, false or :indeterminate.
+      def state
+        return :indeterminate if checked.to_s == "indeterminate"
+
+        ActiveModel::Type::Boolean.new.cast(checked) || false
+      end
+
+      def tooltip? = disabled && disabled_message.present?
+      def error? = status&.to_sym == :error
+      def message? = status.present? && status_message.present?
+
+      # The width's <style> block, scoped to the root. The value is a number
+      # and a unit from a fixed list, so nothing a caller passes can close
+      # the rule or the element.
+      def width_style
+        return unless width_value
+
+        sheet = "[data-astryx-component-checkbox-input-width=\"#{width_scope}\"] { width: #{width_value}; }"
+        element_tag(:style, sheet.html_safe, nonce: style_nonce) # rubocop:disable Rails/OutputSafety -- a number and a listed unit
+      end
+
+      # Named for the value, so two fields of one width share one name.
+      def width_scope = @width_scope ||= Digest::SHA256.hexdigest(width_value)[0, 12]
+
+      # width: as CSS: a number of pixels, or a number with a listed unit.
+      def width_value
+        return @width_value if defined?(@width_value)
+
+        @width_value = case width
+        when nil then nil
+        when Numeric then pixels(width)
+        else
+          written = width.to_s.strip
+          written.match?(WIDTH) ? written : refuse("width: #{width.inspect[0, 40]} is not a number or a number with px, rem, em, %, ch or vw")
+        end
+      end
+
+      # A finite number of zero or more as CSS pixels.
+      def pixels(value)
+        return refuse("width: #{value.inspect} is not a finite number of zero or more") unless value.real? && value.to_f.finite? && !value.negative?
+
+        "#{value.is_a?(Integer) ? value : value.to_f.to_s.delete_suffix(".0")}px"
+      end
+
+      # Raises in development and test; logs elsewhere and leaves the width
+      # unset.
+      def refuse(message)
+        message = "astryx_component_checkbox_input #{message}"
+        raise ArgumentError, message if strict_passthrough?
+
+        log_misuse(message)
+        nil
+      end
+
+      # The nonce of the page's Content Security Policy for the <style>
+      # block: nil where the app sets no policy, and where the render has
+      # no request or session to keep one in (a broadcast rendered in a
+      # job).
+      def style_nonce
+        return unless helpers.respond_to?(:content_security_policy_nonce) && helpers.try(:request)
+
+        helpers.content_security_policy_nonce
+      rescue ActionDispatch::Request::Session::DisabledSessionError
+        nil
+      end
+
+      def say(key)
+        t("community.astryx_component_field.#{key}", default: ENGLISH.fetch(key))
+      end
+    end
+  end
+end

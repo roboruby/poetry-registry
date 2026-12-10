@@ -1,0 +1,368 @@
+name: astryx-component-alert-dialog
+type: registry:style
+title: Astryx alert dialog
+description: A restyle of Poetry's alert dialog after Astryx's AlertDialog, a 400px surface panel (320px on a phone) at the container radius with a high shadow, a 20px semibold title over the consequence in secondary text, and a ghost Cancel beside a destructive action that stack full width, action first, at 640px and below.
+traits:
+restyles: alert-dialog
+docs: >-
+  A restyle of poetry_alert_dialog, applied inside any element carrying the
+  astryx-component-alert-dialog class (on body for the whole app). Adapted
+  from Astryx's AlertDialog (MIT, Copyright (c) 2026 Meta Platforms, Inc.),
+  meta/astryx, packages/core/src/AlertDialog/AlertDialog.tsx and
+  useAlertMotion.ts at v0.7.22, over the panel of Dialog/Dialog.tsx. The
+  panel is the background surface at the container corner (radius-xl) with
+  the original's high shadow, 400px wide and never wider than the window
+  less 16px a side, 320px on a phone (a window under 768px wide or 500px tall
+  with a coarse pointer), at most 75dvh tall, over a dark overlay that does
+  not blur. One 16px padding holds with_title, a level-2 heading at 20px
+  semibold, with_description under it in 14px secondary text, and the
+  footer one padding below; the title and description scroll when the
+  window is too short, and the footer stays. Pass with_cancel(variant:
+  :ghost) and with_action(variant: :destructive) for the original's pair:
+  Poetry's Cancel defaults to outline. Above 640px the two sit in an
+  end-aligned row, Cancel first; at 640px and below the action sits above
+  Cancel and both fill the width. Cancel takes focus as the dialog opens,
+  Esc cancels, and a click on the overlay does nothing. The two footer
+  buttons take the original's Button look (32px, flat, the press tint and
+  scale, a 2px focus outline 3px off) from this item, as their slots are
+  the alert dialog's own. The original's action never closes the dialog
+  itself; Poetry's closes it on activation. For the original's posture,
+  give the action your own data: { action: "..." } (it replaces the close),
+  set loading: true while the work runs, and close the dialog from the
+  server (open: false in a later render) or from your controller when it
+  settles; loading: true keeps the label's width and centres a spinner, and
+  makes the button natively disabled. A width class through content_class:
+  (w-120) wins at every width. The panel rises 16px and scales up from 95%
+  as it fades in, over 550ms; under a coarse pointer it scales down from
+  120% and the overlay fades in with it. With motion reduced it appears at
+  once. size: :sm draws as the default. Put astryx-component-button beside
+  the class for the trigger. Markup, slots and options stay Poetry's.
+css: |
+  /* Adapted from Astryx's AlertDialog (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/AlertDialog/AlertDialog.tsx
+     and useAlertMotion.ts at v0.7.22, the panel from Dialog/Dialog.tsx, the
+     footer buttons from Button/Button.tsx, the paddings from
+     Layout/LayoutContent.tsx and LayoutFooter.tsx, the tokens from
+     theme/tokens.stylex.ts. A restyle of poetry_alert_dialog through its
+     data-slot seam, scoped to .astryx-component-alert-dialog. Colours are
+     Poetry tokens: background-surface -> background, text-primary ->
+     foreground, text-secondary -> muted-foreground, error -> destructive
+     with background on it. The shadow and the overlay are the original's
+     own, deeper in the dark scheme. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a caller's own utilities on the panel (a width,
+     a max height, a shadow) still win. */
+  @layer base {
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] {
+      --astryx-component-alert-dialog-ink: rgb(0 0 0 / 0.1);
+      --astryx-component-alert-dialog-ink-far: rgb(0 0 0 / 0.1);
+      --astryx-container-padding-inline-start: var(--astryx-dialog-padding-inline-start, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, calc(var(--spacing) * 4))));
+      --astryx-container-padding-inline-end: var(--astryx-dialog-padding-inline-end, var(--astryx-dialog-padding-inline, var(--astryx-dialog-padding, calc(var(--spacing) * 4))));
+      --astryx-container-padding-block-start: var(--astryx-dialog-padding-block-start, var(--astryx-dialog-padding, calc(var(--spacing) * 4)));
+      --astryx-container-padding-block-end: var(--astryx-dialog-padding-block-end, var(--astryx-dialog-padding, calc(var(--spacing) * 4)));
+      --tw-ring-shadow: 0 0 #0000;
+      box-sizing: border-box;
+      width: 400px;
+      max-width: min(100%, calc(100dvw - calc(var(--spacing) * 8)));
+      max-height: 75dvh;
+      gap: var(--astryx-container-padding-block-start);
+      padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);
+      padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+      border-width: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 2px 2px var(--astryx-component-alert-dialog-ink), 0 8px 24px var(--astryx-component-alert-dialog-ink-far);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-normal);
+      text-align: start;
+      overscroll-behavior: contain;
+      animation: none;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"]:where(.dark *) {
+      --astryx-component-alert-dialog-ink: rgb(0 0 0 / 0.2);
+      --astryx-component-alert-dialog-ink-far: rgb(0 0 0 / 0.3);
+    }
+    /* A phone, a compact window under a coarse pointer, gets the 320px of
+       an iOS alert; a caller's width class still wins. */
+    @media (pointer: coarse) and (width < 768px), (pointer: coarse) and (height < 500px) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] {
+        width: 320px;
+      }
+    }
+    /* The overlay does not blur the page. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"]::backdrop {
+      background-color: rgb(1 18 40 / 0.4);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"]:where(.dark *)::backdrop {
+      background-color: rgb(17 17 18 / 0.6);
+    }
+
+    /* The entrance: from 16px below and 95% size, faded out, to rest, over
+       550ms on the entrance ease. Under a coarse pointer it is the iOS
+       alert's: from 120% down to rest while it and the overlay fade in.
+       Closing is immediate. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open] {
+      animation: community-astryx-component-alert-dialog-enter 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+    }
+    @media (pointer: coarse) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open] {
+        animation-name: community-astryx-component-alert-dialog-present;
+      }
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open]::backdrop {
+        animation: community-astryx-component-alert-dialog-fade 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open],
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][data-open]::backdrop {
+        animation: none;
+      }
+    }
+
+    /* The title and the consequence: a level-2 heading, 20px semibold on a
+       28px line, with the description straight under it in 14px secondary
+       body text. They scroll together when the window is too short, under
+       a footer that stays. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-header"] {
+      gap: 0;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-header"] > [data-slot="alert-dialog-title"] {
+      margin: 0;
+      color: var(--foreground);
+      font-size: var(--text-xl);
+      line-height: 1.4;
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-header"] > [data-slot="alert-dialog-description"] {
+      margin: 0;
+      color: var(--muted-foreground);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-normal);
+      text-wrap: wrap;
+    }
+    /* The footer is bare: its buttons sit 8px apart. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] {
+      flex-shrink: 0;
+      gap: calc(var(--spacing) * 2);
+      margin: 0;
+      padding: 0;
+      border-width: 0;
+      border-radius: 0;
+      background-color: transparent;
+    }
+
+    /* Cancel and the action are the original's Buttons. Poetry gives them
+       the alert dialog's own slots, which the button restyle does not
+       reach, so their look is here: no border, the variant's fill, 32px
+       (28 and 36 at :sm and :lg), 8 by 12px of padding, the label's 14px
+       on a 20px line, medium. Poetry's outline keeps its own colours. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) {
+      --astryx-component-alert-dialog-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+      --astryx-component-alert-dialog-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
+      --astryx-component-alert-dialog-ring: var(--ring);
+      position: relative;
+      max-width: 100%;
+      min-width: 0;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-size="sm"] {
+      height: max(calc(var(--spacing) * 7), 1lh);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-size="default"] {
+      height: max(calc(var(--spacing) * 8), 1lh);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-size="lg"] {
+      height: max(calc(var(--spacing) * 9), 1lh);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+      --tw-ring-shadow: 0 0 #0000;
+      border-width: 0;
+      box-shadow: none;
+      background-color: var(--astryx-component-alert-dialog-fill);
+      color: var(--astryx-component-alert-dialog-text);
+      cursor: pointer;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-variant="default"] {
+      --astryx-component-alert-dialog-fill: var(--primary);
+      --astryx-component-alert-dialog-text: var(--primary-foreground);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-variant="secondary"] {
+      --astryx-component-alert-dialog-fill: var(--secondary);
+      --astryx-component-alert-dialog-text: var(--secondary-foreground);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-variant="ghost"] {
+      --astryx-component-alert-dialog-fill: transparent;
+      --astryx-component-alert-dialog-text: var(--foreground);
+    }
+    /* White on the red in light, the page's dark on it in dark, as the
+       original's on-error pair has it; the ring takes the red too. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-variant="destructive"] {
+      --astryx-component-alert-dialog-fill: var(--destructive);
+      --astryx-component-alert-dialog-text: var(--background);
+      --astryx-component-alert-dialog-ring: var(--destructive);
+    }
+    /* Hover paints the foreground at 5% over the fill where the pointer can
+       hover, a press 10% and a 98% scale; never on a disabled or busy
+       button. */
+    @media (hover: hover) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):hover:not(:disabled) {
+        background-image: linear-gradient(var(--astryx-component-alert-dialog-hover), var(--astryx-component-alert-dialog-hover));
+      }
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
+      background-image: linear-gradient(var(--astryx-component-alert-dialog-pressed), var(--astryx-component-alert-dialog-pressed));
+      translate: 0 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
+        transform: scale(0.98);
+      }
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):disabled {
+      cursor: default;
+    }
+
+    /* Busy: the words turn transparent, so the button keeps its width, and
+       the original's small ring spins over the middle in the text colour:
+       a 2px track at 30% under an arc of three eighths, 14px across. */
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-loading] :is([data-slot="label"], [data-slot="icon"]) {
+      color: transparent;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"] {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"]::before {
+      content: "";
+      grid-area: 1 / 1;
+      width: calc(var(--spacing) * 3.5);
+      height: calc(var(--spacing) * 3.5);
+      border-radius: 9999px;
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 30%, transparent);
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"] svg {
+      grid-area: 1 / 1;
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 3;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"] svg path {
+      stroke-dasharray: 21.21 100;
+    }
+
+    /* Forced colours drop the shadow: a 1px border keeps the panel apart
+       from the page. */
+    @media (forced-colors: active) {
+      .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+
+  /* Outside the layers: what Poetry's alert dialog and its buttons set with
+     their own utility classes is answered here, where it is outranked. */
+
+  /* The open panel is a column (Poetry's is a grid), so the title and
+     description can shrink and scroll above the footer. */
+  .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"][open] {
+    display: flex;
+    flex-direction: column;
+  }
+  /* The title and description start at the start edge at every width
+     (Poetry centres them on a phone). */
+  .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-header"] {
+    justify-items: stretch;
+    align-items: start;
+    text-align: start;
+  }
+  /* Above 640px: one end-aligned row, Cancel first, wrapping when the two
+     do not fit. */
+  .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  /* At 640px and below: the action above Cancel, both the footer's width. */
+  @media (width <= 640px) {
+    .astryx-component-alert-dialog [data-slot="alert-dialog"] > [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] {
+      flex-direction: column-reverse;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) {
+      width: 100%;
+    }
+  }
+  .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    transition-property: background-color, background-image, color, opacity, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):focus-visible {
+    outline: 2px solid var(--astryx-component-alert-dialog-ring);
+    outline-offset: 3px;
+  }
+  /* A busy button is not dimmed: its spinner shows at full strength, and
+     it turns once in 730ms, once in 3s with motion reduced. */
+  .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])[data-loading] {
+    opacity: 1;
+  }
+  .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"] svg {
+    animation-duration: 730ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) {
+      transition-duration: 0s;
+    }
+    .astryx-component-alert-dialog [data-slot="alert-dialog-content"] > [data-slot="alert-dialog-footer"] > :is([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]) [data-slot="spinner"] svg {
+      animation-duration: 3s;
+    }
+  }
+
+  @keyframes community-astryx-component-alert-dialog-enter {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      scale: 0.95;
+    }
+  }
+  @keyframes community-astryx-component-alert-dialog-present {
+    from {
+      opacity: 0;
+      scale: 1.2;
+    }
+  }
+  @keyframes community-astryx-component-alert-dialog-fade {
+    from {
+      opacity: 0;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-alert-dialog
+  url: https://astryx.atmeta.com/shadcn/component-alert-dialog.json
+  sha256: cdbec06e8068704b350b81f27d8bb4fd47a6ccc08f0848c70b380669c566ab96
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

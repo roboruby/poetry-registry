@@ -1,0 +1,104 @@
+<%# The original's Token examples at v0.7.22: its showcase, the eleven colours and their disabled look, icons, end content, removable filters and recipients, and tokens that act; then the three sizes and tokens that link. The count badges wear the astryx-component-badge restyle. %>
+<div class="astryx-component-badge w-full max-w-md min-w-0 flex flex-col gap-8">
+  <div id="astryx-component-token-showcase" class="flex flex-wrap items-center gap-2">
+    <%= astryx_component_token(label: "Default") %>
+    <%= astryx_component_token(label: "Removable", color: :blue, removable: true) %>
+    <%= astryx_component_token(label: "Design", color: :purple) do |token| %>
+      <% token.with_icon { poetry_icon(name: :tag) } %>
+    <% end %>
+  </div>
+
+  <% colors = { default: "Default", red: "Red", orange: "Orange", yellow: "Yellow", green: "Green", teal: "Teal",
+                cyan: "Cyan", blue: "Blue", purple: "Purple", pink: "Pink", gray: "Gray" } %>
+  <section id="astryx-component-token-colors" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Colors</p>
+    <div class="flex flex-wrap gap-1">
+      <% colors.each do |color, label| %>
+        <%= astryx_component_token(label: label, color: color) %>
+      <% end %>
+    </div>
+    <p class="text-xs/5 text-muted-foreground">Disabled</p>
+    <div id="astryx-component-token-disabled" class="flex flex-wrap gap-1">
+      <% colors.each do |color, label| %>
+        <%= astryx_component_token(label: label, color: color, disabled: true) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-icons" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Icons identify the token category</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <% [["Sarah Chen", :blue, :user], ["Featured", :yellow, :star], ["Design", :purple, :tag], ["Verified", :green, :"shield-check"]].each do |label, color, glyph| %>
+        <%= astryx_component_token(label: label, color: color) do |token| %>
+          <% token.with_icon { poetry_icon(name: glyph) } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-end-content" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Trailing badges for counts or status</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <%= astryx_component_token(label: "Inbox", color: :blue) do |token| %>
+        <% token.with_end_content { poetry_badge(variant: :info) { tag.span("12", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= astryx_component_token(label: "Reviews", color: :purple) do |token| %>
+        <% token.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-purple") { tag.span("3", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= astryx_component_token(label: "Resolved", color: :green) do |token| %>
+        <% token.with_end_content { poetry_badge(variant: :success) { tag.span("Done", class: "astryx-component-badge-label") } } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-removable" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Active filters</p>
+    <div id="astryx-component-token-filters" class="flex flex-wrap items-center gap-2">
+      <%= astryx_component_token(label: "Status: Open", color: :green, removable: true) %>
+      <%= astryx_component_token(label: "Priority: High", color: :red, removable: true) %>
+      <%= astryx_component_token(label: "Team: Design", color: :purple, removable: true) %>
+      <%= astryx_component_token(label: "Workspace: Acme", color: :gray, removable: true, disabled: true,
+                                 description: "Set by your administrator") %>
+    </div>
+    <p class="text-xs/5 text-muted-foreground">Selected recipients</p>
+    <div id="astryx-component-token-recipients" class="flex flex-wrap items-center gap-2">
+      <% [["Sarah Chen", "sarah@example.com"], ["Alex Rivera", "alex@example.com"], ["Jordan Lee", "jordan@example.com"]].each do |name, email| %>
+        <%= astryx_component_token(label: name, color: :blue, removable: true, description: email) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-clickable" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Click a token to view details</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <% [["Bug", :red, "12 open bugs, 3 of them new this week."], ["Feature", :blue, "8 feature requests waiting for triage."],
+          ["Enhancement", :green, "5 enhancements planned for the next release."], ["Documentation", :gray, "2 pages need an update."]].each do |label, color, details| %>
+        <% panel = "astryx-component-token-details-#{label.downcase}" %>
+        <%= astryx_component_token(label: label, color: color, commandfor: panel, command: "toggle-popover",
+                                   id: "astryx-component-token-#{label.downcase}") %>
+        <%= tag.div(details, id: panel, popover: "auto", class: "m-auto rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-sizes" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Sizes</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <% { sm: "Small", md: "Medium", lg: "Large" }.each do |size, label| %>
+        <%= astryx_component_token(label: label, color: :teal, size: size, removable: true) %>
+      <% end %>
+      <%= astryx_component_token(label: "Starred", color: :yellow, label_hidden: true) do |token| %>
+        <% token.with_icon { poetry_icon(name: :star) } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-token-links" class="flex flex-col gap-2">
+    <p class="text-xs/5 text-muted-foreground">Links</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <%= astryx_component_token(label: "Release notes", color: :cyan, href: "#release-notes") %>
+      <%= astryx_component_token(label: "Design review", color: :pink, href: "#design-review", removable: true) %>
+      <%= astryx_component_token(label: "Old roadmap", color: :gray, href: "#old-roadmap", disabled: true) %>
+    </div>
+  </section>
+</div>

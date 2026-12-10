@@ -1,0 +1,93 @@
+{
+  "name": "astryx-component-chat-composer-drawer",
+  "type": "registry:component",
+  "title": "Chat Composer Drawer",
+  "description": "Collapsible drawer panel that sits above the chat input inside ChatComposer, for attachments, context chips or any supplementary content. With a count it gains a collapse toggle: collapsed shows a count badge and label (or a summary of the host's own), expanded shows the content.",
+  "registryDependencies": [
+    "astryx-component-badge",
+    "badge"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e7f7a08442e6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-composer-drawer",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-composer-drawer.json",
+      "sha256": "95a75ae9c6ec9309accd5a65b5a24d7899ba12186ea4b3f96e5c5d7b09289eff",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-chat-composer",
+      "astryx-component-token"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-composer-drawer.webp",
+      "width": 1344,
+      "height": 1664
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center gap-10\">\n  <%# The composer with a drawer of six removable attachments, expanded. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Attachments, with a collapse toggle</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-drawer-demo-attachments\", url: \"#\") do |composer| %>\n      <% composer.with_drawer do %>\n        <%= astryx_component_chat_composer_drawer(count: 6, label: \"Attachments\") do %>\n          <% %w[feature-prd.docx 2026-roadmap.pdf user-flow.fig launch-plan.docx user-feedback.csv analytics-kpis.csv].each do |name| %>\n            <%= astryx_component_token(label: name, removable: true) %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A drawer that starts collapsed: the count and the label show. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Starting collapsed</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-drawer-demo-collapsed\", url: \"#\") do |composer| %>\n      <% composer.with_drawer do %>\n        <%= astryx_component_chat_composer_drawer(count: 3, label: \"User feedback requested\", collapsed: true) do %>\n          <% %w[design-spec.pdf api-schema.json screenshot.png].each do |name| %>\n            <%= astryx_component_token(label: name, removable: true) %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A summary of the host's own, and a drawer with no toggle. %>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Custom collapsed summary</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-drawer-demo-summary\", url: \"#\") do |composer| %>\n      <% composer.with_drawer do %>\n        <%= astryx_component_chat_composer_drawer(count: 2, label: \"Context\", collapsed: true) do |drawer| %>\n          <% drawer.with_collapsed_summary { tag.span(\"2 files in context\", class: \"text-sm text-muted-foreground\") } %>\n          <%= astryx_component_token(label: \"notes.md\", removable: true) %>\n          <%= astryx_component_token(label: \"budget.csv\", removable: true) %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <div class=\"flex w-full max-w-[450px] flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">No count, no toggle</p>\n    <%= astryx_component_chat_composer(id: \"chat-composer-drawer-demo-plain\", url: \"#\") do |composer| %>\n      <% composer.with_drawer do %>\n        <%= astryx_component_chat_composer_drawer do %>\n          <%= astryx_component_token(label: \"design-spec.pdf\") %>\n          <%= astryx_component_token(label: \"api-schema.json\") %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_composer_drawer",
+      "options": [
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "default": false,
+          "description": "Starts the drawer collapsed. Only with count:."
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "description": "The item count shown in the collapsed badge. Given, the drawer has a collapse toggle."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The noun beside the count and in the toggle's name; Items by default."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "collapsed_summary",
+          "many": false,
+          "description": "Content shown in the toggle row while collapsed, in place of the count badge and label."
+        }
+      ],
+      "agent_rules": [
+        "count: adds the collapse toggle; without it the drawer has none and always shows its content.",
+        "label: names the toggle (Expand <label>, Collapse <label>) and sits beside the count; Items by default.",
+        "collapsed: true starts collapsed; the browser keeps the state after that.",
+        "with_collapsed_summary replaces the count badge and label with content of the host's own."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_composer_drawer/component.html.erb",
+      "target": "app/components/community/astryx_component_chat_composer_drawer/component.html.erb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer_drawer/component.rb",
+      "target": "app/components/community/astryx_component_chat_composer_drawer/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer_drawer/preview.rb",
+      "target": "app/components/community/astryx_component_chat_composer_drawer/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_composer_drawer/style.rb",
+      "target": "app/components/community/astryx_component_chat_composer_drawer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_chat_composer_drawer_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_chat_composer_drawer_controller.js"
+    }
+  ],
+  "docs": "astryx_component_chat_composer_drawer(count: 6, label: \"Attachments\") { content } renders a drawer that tucks under a composer's body: put it in astryx_component_chat_composer's with_drawer. It reads the composer's --astryx-chat-composer-radius (var(--radius-xl) outside one) for its top corners and for the tuck, and is the muted fill over the page's background, with 16px of inline padding and 12px above. The content wraps in a row with 4px gaps (astryx_component_token chips, previews). count: gives it the toggle row, a role=\"button\" with aria-expanded, aria-controls and the name \"Expand <label>\" or \"Collapse <label>\" (translate community.astryx_component_chat_composer_drawer.expand and .collapse, with %{label}; the label's own key is .label, default Items). Expanded, the row shows a centred 20x2 bar handle; collapsed, it shows the count in a neutral badge beside the label in muted text, or the with_collapsed_summary content of the host's. A pointer, Enter and Space toggle it, the two cross-fade over 175ms, the content's row goes from 1fr to 0fr over 410ms, and collapsed content is inert; all of it is instant under reduced motion. collapsed: true starts collapsed. Each toggle dispatches community--astryx-component-chat-composer-drawer:toggle with { collapsed } in its detail. Without count: there is no toggle and the content always shows. The original takes controlled state and a callback; here the page is the server's first state and the browser keeps it. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_chat_composer_drawer_controller.js. From the original's packages/core/src/Chat/ChatComposerDrawer.tsx at v0.7.22, which the registry item re-exports."
+}

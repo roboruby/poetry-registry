@@ -1,0 +1,142 @@
+<%# The original's Item examples at v0.7.22: its showcase (button rows with an avatar, a clamped description, a selected file and a compact row), basic rows with a date at the end, start content (avatars and an icon beside badges), metadata (a highlighted and a selected status row), document tabs (compact rows with a close button each), then link rows (one with its own button at the end, a new tab, a disabled one), a label wrapped beside a first-line mark, the inline layout, and numbered list rows. Badges wear astryx-component-badge, icons astryx-component-icon and buttons astryx-component-button. %>
+<div class="astryx-component-badge astryx-component-icon astryx-component-button w-full max-w-xl min-w-0 flex flex-col gap-8">
+  <section id="astryx-component-item-showcase" class="flex flex-col">
+    <%= astryx_component_item(label: "Alice Johnson", description: "Engineering Lead", button: true) do |item| %>
+      <% item.with_start_content { poetry_avatar(size: :lg) { "AJ" } } %>
+      <% item.with_end_content { poetry_badge(variant: :secondary) { tag.span("Admin", class: "astryx-component-badge-label") } } %>
+    <% end %>
+    <%= astryx_component_item(label: "Build completed successfully", description: "Pipeline #4521 — all 42 tests passed",
+                              description_lines: 1, button: true) do |item| %>
+      <% item.with_start_content { poetry_icon(name: :bell, class: "astryx-component-icon-sm") } %>
+      <% item.with_end_content { astryx_component_text(color: :secondary) { "5h ago" } } %>
+    <% end %>
+    <%= astryx_component_item(label: "design-spec.pdf", description: "Modified 2 hours ago", selected: true, button: true,
+                              id: "astryx-component-item-selected") do |item| %>
+      <% item.with_start_content { poetry_icon(name: :file, class: "astryx-component-icon-sm") } %>
+      <% item.with_end_content { astryx_component_text(color: :secondary) { "2.4 MB" } } %>
+    <% end %>
+    <%= astryx_component_item(label: "Compact menu item", density: :compact, button: true) do |item| %>
+      <% item.with_start_content { poetry_icon(name: :user, class: "astryx-component-icon-sm") } %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-item-basic" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Basic" } %>
+    <div class="flex flex-col">
+      <% [["Quarterly planning", "Agenda, notes, and action items", "Today"],
+          ["Customer research", "Interview notes from the latest study", "Yesterday"],
+          ["Launch checklist", "Remaining tasks before release", "Fri"]].each do |label, description, day| %>
+        <%= astryx_component_item(label: label, description: description) do |item| %>
+          <% item.with_end_content { astryx_component_text(color: :secondary) { day } } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-item-start-content" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Start content" } %>
+    <div class="flex flex-col">
+      <%= astryx_component_item(label: "Ada Lovelace", description: "Design systems engineer", button: true) do |item| %>
+        <% item.with_start_content { poetry_avatar(size: :sm) { "AL" } } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-purple") { tag.span("Owner", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= astryx_component_item(label: "Grace Hopper", description: "Compiler platform", button: true) do |item| %>
+        <% item.with_start_content { poetry_avatar(size: :sm) { "GH" } } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "Online" } } %>
+      <% end %>
+      <%= astryx_component_item(label: "Review handoff notes", description: "Updated guidance is ready for the team", button: true) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :info, class: "astryx-component-icon-sm astryx-component-icon-secondary") } %>
+        <% item.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-blue") { tag.span("New", class: "astryx-component-badge-label") } } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-item-metadata" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Metadata" } %>
+    <div class="flex flex-col">
+      <%= astryx_component_item(label: "Build passed", description: "Production deploy completed") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :check, class: "astryx-component-icon-sm astryx-component-icon-success") } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "2m ago" } } %>
+      <% end %>
+      <%= astryx_component_item(label: "High memory usage", description: "Worker pool is above the warning threshold", highlighted: true) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"triangle-alert", class: "astryx-component-icon-sm astryx-component-icon-warning") } %>
+        <% item.with_end_content { poetry_badge(variant: :warning) { tag.span("Warning", class: "astryx-component-badge-label") } } %>
+      <% end %>
+      <%= astryx_component_item(label: "Sync failed", description: "Retry after checking service credentials", selected: true,
+                                id: "astryx-component-item-sync") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"circle-x", class: "astryx-component-icon-sm astryx-component-icon-error") } %>
+        <% item.with_end_content { poetry_badge(variant: :destructive) { tag.span("Action", class: "astryx-component-badge-label") } } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-item-tabs" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Document tabs" } %>
+    <div class="flex w-full min-w-0 items-center gap-0.5">
+      <div role="group" aria-label="Open documents" class="flex min-w-0 shrink items-center overflow-x-auto px-2 py-1 [scrollbar-width:none]">
+        <% tabs = [["Project brief", true], ["Research notes", false], ["Interaction prototype", false]] %>
+        <% tabs.each_with_index do |(name, active), index| %>
+          <% if index.positive? %>
+            <span aria-hidden="true" class="<%= class_names("h-4 w-px shrink-0 bg-border", invisible: active || tabs[index - 1][1]) %>"></span>
+          <% end %>
+          <%= astryx_component_item(label: name, density: :compact, selected: active, class: "group/doc w-41 min-w-24 shrink", id: "astryx-component-item-tab-#{index}",
+                                    button: { data: { tab: name } }) do |item| %>
+            <% item.with_start_content { poetry_icon(name: :file, class: class_names("astryx-component-icon-sm", "astryx-component-icon-primary" => active, "astryx-component-icon-secondary" => !active)) } %>
+            <% item.with_end_content do %>
+              <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Close #{name}",
+                                class: class_names("-m-1 transition-none", "opacity-0 group-hover/doc:opacity-100 group-focus-within/doc:opacity-100" => !active)) do %>
+                <%= poetry_icon(name: :x, class: "astryx-component-icon-sm") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "New document") do %>
+        <%= poetry_icon(name: :plus, class: "astryx-component-icon-sm astryx-component-icon-secondary") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-item-links" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Links and states" } %>
+    <div class="flex flex-col">
+      <%= astryx_component_item(label: "Release notes", description: "What changed in the latest version", href: "#astryx-component-item-links",
+                                id: "astryx-component-item-release-notes") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"file-text", class: "astryx-component-icon-sm") } %>
+        <% item.with_end_content do %>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Share release notes", id: "astryx-component-item-share") do %>
+            <%= poetry_icon(name: :share, class: "astryx-component-icon-sm") %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_item(label: "Design guidelines", description: "Opens in a new tab", href: "https://github.com/meta/astryx", target: "_blank",
+                                id: "astryx-component-item-external") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :"external-link", class: "astryx-component-icon-sm") } %>
+      <% end %>
+      <%= astryx_component_item(label: "Archived report", description: "Moved to cold storage", href: "#astryx-component-item-links", disabled: true,
+                                id: "astryx-component-item-disabled") do |item| %>
+        <% item.with_start_content { poetry_icon(name: :archive, class: "astryx-component-icon-sm") } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "Mar 2" } } %>
+      <% end %>
+      <%= astryx_component_item(label: "Deploy to production is waiting for a reviewer from the platform team before the release can go out", label_lines: 2,
+                                description: "Requested by Grace Hopper", align: :first_line, id: "astryx-component-item-first-line") do |item| %>
+        <% item.with_start_content { tag.span(class: "size-2 rounded-full bg-warning", aria: { hidden: true }) } %>
+        <% item.with_end_content { astryx_component_text(color: :secondary) { "9:41" } } %>
+      <% end %>
+      <%= astryx_component_item(label: "Workspace", description: "Acme Corporation, 12 members", layout: :inline, density: :spacious) do |item| %>
+        <% item.with_start_content { poetry_icon(name: :building, class: "astryx-component-icon-sm") } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="astryx-component-item-steps" class="flex flex-col gap-2">
+    <%= astryx_component_text(as: :h3, type: :label, display: :block) { "Numbered rows" } %>
+    <ol class="flex flex-col">
+      <% [["Create a workspace", "Name it and invite your team"], ["Connect a repository", "Pick the code the workspace builds"]].each_with_index do |(label, description), index| %>
+        <%= astryx_component_item(as: :li, label: label, description: description, align: :first_line) do |item| %>
+          <% item.with_marker { astryx_component_text(color: :secondary, tabular_numbers: true) { "#{index + 1}." } } %>
+        <% end %>
+      <% end %>
+    </ol>
+  </section>
+</div>

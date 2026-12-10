@@ -1,0 +1,108 @@
+<div class="flex w-full min-w-0 flex-col items-center gap-8">
+  <%# The composer as it comes: the field and Send, dim until something is typed. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Default</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-simple", url: "#") %>
+  </div>
+
+  <%# The host's actions at the footer's start, and one just before Send. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Footer actions</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-footer", url: "#") do |composer| %>
+      <% composer.with_footer_actions do %>
+        <%= poetry_button(variant: :ghost) do |button| %>
+          <% button.with_leading { poetry_icon(name: :sparkles) } %>
+          Auto
+        <% end %>
+        <%= poetry_button(variant: :ghost) do |button| %>
+          <% button.with_leading { poetry_icon(name: :settings) } %>
+          Settings
+        <% end %>
+      <% end %>
+      <% composer.with_send_actions do %>
+        <%= poetry_button(variant: :ghost, size: :icon, label: "Microphone") { poetry_icon(name: :mic) } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A menu behind "@": people, each with their team. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Mentions</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-mentions", url: "#", placeholder: "Type @ to mention someone...") do |composer| %>
+      <% composer.with_menu(trigger: "@", label: "People") do |menu| %>
+        <% menu.with_item(value: "cindy", label: "Cindy Zhang", description: "Design Systems") %>
+        <% menu.with_item(value: "alex", label: "Alex Johnson", description: "Frontend") %>
+        <% menu.with_item(value: "sam", label: "Sam Rivera", description: "Backend") %>
+        <% menu.with_item(value: "jordan", label: "Jordan Lee", description: "Product") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A draft ready to send, and a reply running: Stop in place of Send. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Send a message to start streaming</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-draft", url: "#",
+                                       value: "Click the send button to start streaming.",
+                                       placeholder: "Send a message to start streaming...") %>
+  </div>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Streaming, Stop cancels it</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-streaming", url: "#", status: :running, stop_url: "#",
+                                       placeholder: "Send a message to start streaming...") %>
+  </div>
+
+  <%# The status bar, tucked behind the body: an error before it, a warning after. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Error message (with top position)</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-error", url: "#", status_type: :error,
+                                       status_message: "Failed to send message. Please try again.",
+                                       status_position: :top) %>
+  </div>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Warning message (with bottom position)</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-warning", url: "#", status_type: :warning,
+                                       status_message: "Context window is 90% full.") %>
+  </div>
+
+  <%# Every slot but the drawer: header actions and context, footer and send actions. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">All slots populated</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-full", url: "#", placeholder: "Ask me anything...") do |composer| %>
+      <% composer.with_header_actions do %>
+        <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Mention") { poetry_icon(name: :"at-sign") } %>
+        <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Attach file") { poetry_icon(name: :paperclip) } %>
+      <% end %>
+      <% composer.with_header_context do %>
+        <%= poetry_progress(label: "Context window", value: 50, show_label: false, show_value: false, class: "w-24") %>
+      <% end %>
+      <% composer.with_footer_actions do %>
+        <%= poetry_button(variant: :ghost) do |button| %>
+          <% button.with_leading { poetry_icon(name: :sparkles) } %>
+          Auto
+        <% end %>
+        <%= poetry_button(variant: :ghost) do |button| %>
+          <% button.with_leading { poetry_icon(name: :settings) } %>
+          Settings
+        <% end %>
+      <% end %>
+      <% composer.with_send_actions do %>
+        <%= poetry_button(variant: :ghost, size: :icon, label: "Microphone") { poetry_icon(name: :mic) } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Flat with a border, compact, and disabled. %>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Flat, with a text field's border and focus ring</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-flat", url: "#", elevation: :none) %>
+  </div>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Compact</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-compact", url: "#", density: :compact) %>
+  </div>
+  <div class="flex w-full max-w-[450px] flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Disabled</p>
+    <%= astryx_component_chat_composer(id: "chat-composer-demo-disabled", url: "#", disabled: true,
+                                       placeholder: "Responses are paused") %>
+  </div>
+</div>

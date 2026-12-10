@@ -1,0 +1,177 @@
+{
+  "name": "astryx-component-avatar",
+  "type": "registry:component",
+  "title": "Avatar",
+  "description": "A person's avatar with a photo, initials or a silhouette, five named sizes and three shapes, a status dot that pairs a colour with a shape and joins the accessible name, the name in a tooltip, and link or button renderings.",
+  "registryDependencies": [
+    "astryx-component-tooltip",
+    "avatar",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "514585fbd823",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-avatar",
+      "url": "https://astryx.atmeta.com/shadcn/component-avatar.json",
+      "sha256": "72e7039723967e066d9a182df12096a6ba84780b602558b9c8ee6be5f72f7abd",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-avatar.webp",
+      "width": 1344,
+      "height": 4056
+    },
+    "demo": "<%# The original's Avatar examples at v0.7.22: its showcase, photos at four sizes, initials, the fallback chain, the status dot's variants and sizes, the three shapes, tooltips, a link and a button, and a list of people. %>\n<% photo = ->(number) { \"https://i.pravatar.cc/256?img=#{number}\" } %>\n<div class=\"w-full max-w-3xl min-w-0 flex flex-col gap-8\">\n  <div id=\"astryx-component-avatar-showcase\" class=\"flex flex-wrap items-center gap-4\">\n    <%= astryx_component_avatar(name: \"Ana Thomas\", src: photo.(34), size: :xl, status: :success, status_label: \"Online\") %>\n    <%= astryx_component_avatar(name: \"Drew Young\", src: photo.(12), size: :xl) %>\n    <%= astryx_component_avatar(name: \"Jihoo Song\", src: photo.(8), size: :xl) %>\n    <%= astryx_component_avatar(name: \"Nam Tran\", src: photo.(59), size: :xl, status: :error, status_label: \"Busy\") %>\n  </div>\n\n  <section id=\"astryx-component-avatar-photos\" class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Photos at xsm, md, lg and xl</h3>\n    <div class=\"flex flex-wrap items-center gap-4\">\n      <%= astryx_component_avatar(name: \"Ami Pena\", src: photo.(5), size: :xsm) %>\n      <%= astryx_component_avatar(name: \"Ana Thomas\", src: photo.(34), size: :md) %>\n      <%= astryx_component_avatar(name: \"Daniela Gimenez\", src: photo.(16), size: :lg) %>\n      <%= astryx_component_avatar(name: \"Gabriela Fernandez\", src: photo.(45), size: :xl) %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-initials\" class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Initials</h3>\n    <div class=\"flex flex-wrap items-center gap-6\">\n      <% { \"John Doe\" => \"First + last\", \"Alice\" => \"Single name\", \"Bob Smith Johnson\" => \"Multi-word\", \"Dr. Sarah Connor\" => \"Prefixed\" }.each do |person, note| %>\n        <div class=\"flex flex-col items-center gap-2\">\n          <%= astryx_component_avatar(name: person, size: :lg) %>\n          <span class=\"text-xs/5 text-muted-foreground\"><%= note %></span>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-fallbacks\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Fallbacks</h3>\n    <div class=\"flex items-center gap-3\">\n      <%= astryx_component_avatar(name: \"Daniela Gimenez\", src: photo.(16), fallback_src: photo.(44), size: :lg, id: \"astryx-component-avatar-chain\") %>\n      <span class=\"text-xs/5 text-muted-foreground\">A photo, and a second one behind it</span>\n    </div>\n    <div class=\"flex items-center gap-3\">\n      <%= astryx_component_avatar(name: \"Test User\", size: :lg) %>\n      <span class=\"text-xs/5 text-muted-foreground\">No photo, has name</span>\n    </div>\n    <div class=\"flex items-center gap-3\">\n      <%= astryx_component_avatar(size: :lg, id: \"astryx-component-avatar-anonymous\") %>\n      <span class=\"text-xs/5 text-muted-foreground\">No photo, no name</span>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-status\" class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Status</h3>\n    <div class=\"flex flex-wrap items-center gap-4\">\n      <%= astryx_component_avatar(name: \"Ana Silva\", size: :xl, status: :success, status_label: \"Online\") %>\n      <%= astryx_component_avatar(name: \"Ben Okafor\", size: :xl, status: :neutral, status_label: \"Away\") %>\n      <%= astryx_component_avatar(name: \"Cleo Marsh\", size: :xl, status: :error, status_label: \"Do not disturb\") %>\n    </div>\n    <div class=\"flex flex-wrap items-center gap-4\">\n      <%= astryx_component_avatar(name: \"Itai Jordaan\", src: photo.(51), size: :sm, status: :success, status_label: \"Online\") %>\n      <%= astryx_component_avatar(name: \"Margot Schroder\", src: photo.(47), size: :md, status: :neutral, status_label: \"Offline\") %>\n      <%= astryx_component_avatar(name: \"Pablo Morales\", src: photo.(53), size: 64, status: :error, status_label: \"Busy\") %>\n      <%= astryx_component_avatar(name: \"Jane Smith\", src: photo.(45), size: :xl, status: :success, status_label: \"Verified\", status_icon: :check) %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-shapes\" class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Shapes</h3>\n    <div class=\"flex flex-wrap items-center gap-4\">\n      <% { circle: [59, \"Nam Tran\"], rounded: [12, \"Drew Young\"], square: [13, \"Pablo Morales\"] }.each do |shape, (number, person)| %>\n        <div class=\"flex flex-col items-center gap-2\">\n          <%= astryx_component_avatar(name: person, src: photo.(number), size: :lg, shape: shape, status: :success, status_label: \"Online\") %>\n          <span class=\"text-xs/5 text-muted-foreground\"><%= shape.to_s.capitalize %></span>\n        </div>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-tooltips\" class=\"flex flex-col gap-5\">\n    <div class=\"flex flex-col gap-2\">\n      <span class=\"text-xs/5 text-muted-foreground\">Hover or focus to reveal each name</span>\n      <div class=\"flex flex-wrap items-center gap-4\">\n        <%= astryx_component_avatar(name: \"Ana Thomas\", src: photo.(34), size: :xl) %>\n        <%= astryx_component_avatar(name: \"Drew Young\", src: photo.(12), size: :xl) %>\n        <%= astryx_component_avatar(name: \"Jihoo Song\", src: photo.(8), size: :xl) %>\n      </div>\n    </div>\n    <div class=\"flex flex-wrap items-start gap-8\">\n      <div class=\"flex flex-col gap-2\">\n        <span class=\"text-xs/5 text-muted-foreground\">Custom tooltip text</span>\n        <%= astryx_component_avatar(name: \"Itai Jordaan\", src: photo.(51), size: :xl, tooltip: \"Itai Jordaan · Engineering Lead\") %>\n      </div>\n      <div class=\"flex flex-col gap-2\">\n        <span class=\"text-xs/5 text-muted-foreground\">No tooltip</span>\n        <%= astryx_component_avatar(name: \"Margot Schroder\", src: photo.(47), size: :xl, tooltip: false, id: \"astryx-component-avatar-untipped\") %>\n      </div>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-avatar-interactive\" class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">A link and a button</h3>\n    <div class=\"flex flex-wrap items-start gap-6\">\n      <div class=\"flex flex-col items-center gap-2\">\n        <%= astryx_component_avatar(name: \"Itai Jordaan\", src: photo.(51), size: :xl, href: \"https://example.com/people/itai-jordaan\") %>\n        <span class=\"text-xs/5 text-muted-foreground\">Link (href)</span>\n      </div>\n      <div class=\"flex flex-col items-center gap-2\">\n        <%= astryx_component_avatar(name: \"Margot Schroder\", src: photo.(47), size: :xl, button: true,\n                                    commandfor: \"astryx-component-avatar-profile\", command: \"toggle-popover\") %>\n        <span class=\"text-xs/5 text-muted-foreground\">Button (button: true)</span>\n      </div>\n    </div>\n    <div id=\"astryx-component-avatar-profile\" popover class=\"m-auto rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md\">Margot Schroder’s profile would open here.</div>\n  </section>\n\n  <section id=\"astryx-component-avatar-people\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">People</h3>\n    <% [[\"Itai Jordaan\", 51, \"Engineering Lead\", :success, \"Online\"], [\"Margot Schroder\", 47, \"Product Designer\", :neutral, \"Away\"],\n        [\"Daniela Gimenez\", 16, \"Engineering Manager\", :error, \"Busy\"]].each do |person, number, role, state, label| %>\n      <div class=\"flex items-center gap-3\">\n        <%= astryx_component_avatar(name: person, src: photo.(number), size: :lg, status: state, status_label: label) %>\n        <div class=\"flex flex-col\">\n          <span class=\"text-sm font-bold\"><%= person %></span>\n          <span class=\"text-xs/5 text-muted-foreground\"><%= role %></span>\n        </div>\n      </div>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_avatar",
+      "options": [
+        {
+          "name": "alt",
+          "type": "string",
+          "description": "The accessible name in place of the name; the tooltip still shows the name."
+        },
+        {
+          "name": "button",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders a <button type=\"button\"> for an action wired to its click."
+        },
+        {
+          "name": "fallback_src",
+          "type": "string",
+          "description": "A second photo, shown when the first fails to load."
+        },
+        {
+          "name": "grouped",
+          "type": "boolean",
+          "default": false,
+          "description": "Set by a group: the ring in the background colour, the group's overlap, and no tab stop of its own."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Renders the avatar as a link to here."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The person's name: the initials, the tooltip and the accessible name."
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "description": "The link's rel."
+        },
+        {
+          "name": "shape",
+          "type": "symbol",
+          "variants": [
+            "circle",
+            "rounded",
+            "square"
+          ],
+          "default": "circle",
+          "description": "circle, rounded (the element radius) or square."
+        },
+        {
+          "name": "size",
+          "type": null,
+          "variants": [
+            "xsm",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            48,
+            60,
+            64,
+            72,
+            96,
+            128,
+            144,
+            180
+          ],
+          "default": "md",
+          "description": "xsm, sm, md, lg or xl (20, 24, 36, 48, 128px), or a pixel size from 16, 20, 24, 28, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144 and 180."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "description": "The photo's URL."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "success",
+            "neutral",
+            "error"
+          ],
+          "description": "The corner dot: success (a filled dot), neutral (a ring) or error (a bar)."
+        },
+        {
+          "name": "status_icon",
+          "type": "symbol",
+          "description": "A Lucide icon in the dot in place of its shape, from the 40px avatar up."
+        },
+        {
+          "name": "status_label",
+          "type": "string",
+          "description": "What the dot means (\"Online\"); joined to the accessible name."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "description": "The link's target."
+        },
+        {
+          "name": "tooltip",
+          "type": null,
+          "default": true,
+          "description": "true shows the name above the avatar on hover and focus, a string shows that text, false shows none."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Always pass name: (or alt:): it gives the initials, the tooltip and the accessible name; a link or button avatar needs one.",
+        "status: with status_label: adds the corner dot and joins the label to the name (\"Jane Doe, Online\"); a label alone never names a link.",
+        "tooltip: false when the avatar sits inside your own tooltip or hover card; a string replaces the name in it.",
+        "href: renders a link, button: true a <button type=\"button\"> to wire (data: { action: }, commandfor:)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_avatar/component.rb",
+      "target": "app/components/community/astryx_component_avatar/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_avatar/preview.rb",
+      "target": "app/components/community/astryx_component_avatar/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_avatar/style.rb",
+      "target": "app/components/community/astryx_component_avatar/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_avatar_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_avatar_controller.js"
+    }
+  ],
+  "docs": "astryx_component_avatar(name: \"Ana Thomas\", src: user.avatar_url) renders Poetry's avatar (role=\"img\", named by name:, or by alt: when you pass one) at 36px. The photo layers over the initials, the first letter, digit or emoji of the first and last words of the name (\"Dr. Sarah Connor\" is DC); fallback_src: is a second photo between the two, and with no name the original's person silhouette shows. A photo that fails to load is hidden by the item's Stimulus controller (app/javascript/controllers/community/astryx_component_avatar_controller.js, wired only on an avatar with a photo), so the layer under it shows; both photos load at once, and the initials show until a photo arrives. size: is xsm, sm, md, lg or xl (20, 24, 36, 48 and 128px) or one of the pixel sizes 16, 20, 24, 28, 32, 36, 40, 48, 60, 64, 72, 96, 128, 144 and 180; the initials are 40% of it. shape: is circle (the default), rounded (the theme's --radius-md) or square. status: :success, :neutral or :error draws the corner dot, a filled green dot, a grey ring or a red dot with a bar, 10px up to a 36px avatar, 20px up to 72px and 32px above, at four o'clock on a circle and on the corner of the other shapes; status_label: (\"Online\") joins the accessible name as \"Ana Thomas, Online\" (translate community.astryx_component_avatar.name_with_status), and status_icon: puts a Lucide icon in the dot in place of its shape from the 40px avatar up. The name shows above the avatar in poetry_tooltip in the astryx-component-tooltip restyle after 200ms of hover and at once on keyboard focus, so a named avatar with a tooltip is a tab stop; tooltip: \"Itai Jordaan, Engineering Lead\" shows that text instead and tooltip: false shows none (pass it when the avatar sits in your own tooltip or hover card). href: renders an <a> (with target: and rel:) and button: true a <button type=\"button\"> to wire with data: { action: } or commandfor: and command:; either takes the name as its aria-label, draws a 2px ring in the ring colour 3px out on keyboard focus, and carries data-astryx-component-avatar-item for a group to find it. grouped: true is what a group passes: a 2px ring in the background colour round the avatar, a start margin from --astryx-component-avatar-group-overlap (set a negative length on the group), and no tab stop on a static avatar. Host classes and attributes land on the avatar's box. From the original's packages/core/src/Avatar/ (Avatar.tsx, AvatarStatusDot.tsx, avatarRing.stylex.ts) and utils/characters.ts at v0.7.22."
+}

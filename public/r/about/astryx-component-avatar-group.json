@@ -1,0 +1,107 @@
+{
+  "name": "astryx-component-avatar-group",
+  "type": "registry:component",
+  "title": "Avatar Group",
+  "description": "Avatars stacked in an overlapping row, sized and shaped by the group, with a \"+N\" indicator for the people not shown and one Tab stop with arrow keys across linked or button avatars.",
+  "registryDependencies": [
+    "astryx-component-avatar",
+    "astryx-component-visually-hidden"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "850eddb8213a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-avatar-group",
+      "url": "https://astryx.atmeta.com/shadcn/component-avatar-group.json",
+      "sha256": "e8a620adce54f762c06f5ff42723ba6a213ad2acdea960227dfde29ccd4041be",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-avatar-group.webp",
+      "width": 1344,
+      "height": 2168
+    },
+    "demo": "<%# The original's AvatarGroup examples at v0.7.22: the showcase (initials, with and without overflow), the photo group with a count, custom overflow text, and linked avatars with an overflow button beside a static compact row. %>\n<% photo = ->(number) { \"https://i.pravatar.cc/256?img=#{number}\" } %>\n<% team = [ [ \"Alex Daniels\", 5 ], [ \"Ann Smith\", 12 ], [ \"Carol Davis\", 16 ], [ \"Gina Wilson\", 45 ], [ \"Eve Park\", 47 ] ] %>\n<div class=\"w-full max-w-3xl min-w-0 flex flex-col gap-8\">\n  <section id=\"astryx-component-avatar-group-showcase\" class=\"flex flex-col gap-8\">\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Team members</span>\n      <%= astryx_component_avatar_group(size: :lg, id: \"astryx-component-avatar-group-initials\") do |group| %>\n        <% team.each do |person, _| %><%= group.avatar(name: person) %><% end %>\n      <% end %>\n    </div>\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">With overflow</span>\n      <%= astryx_component_avatar_group(size: :lg, id: \"astryx-component-avatar-group-initials-overflow\") do |group| %>\n        <% team.first(3).each do |person, _| %><%= group.avatar(name: person) %><% end %>\n        <%= group.overflow(count: 2) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-8\">\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Team members, with photos</span>\n      <%= astryx_component_avatar_group(size: :lg, label: \"Team members\", id: \"astryx-component-avatar-group-photos\") do |group| %>\n        <% team.each do |person, number| %><%= group.avatar(name: person, src: photo.(number)) %><% end %>\n        <%= group.overflow(count: 3) %>\n      <% end %>\n    </div>\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Larger group</span>\n      <%= astryx_component_avatar_group(size: :lg, label: \"Larger group\") do |group| %>\n        <% team.first(3).each do |person, number| %><%= group.avatar(name: person, src: photo.(number)) %><% end %>\n        <%= group.overflow(count: 8) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-8\">\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Custom overflow text</span>\n      <%= astryx_component_avatar_group(size: :lg, label: \"Team members\", id: \"astryx-component-avatar-group-custom\") do |group| %>\n        <% team.first(3).each do |person, _| %><%= group.avatar(name: person) %><% end %>\n        <%= group.overflow(count: 12, text: \"12+\") %>\n      <% end %>\n    </div>\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">A long count grows into a pill</span>\n      <%= astryx_component_avatar_group(size: :lg, label: \"Followers\") do |group| %>\n        <% team.first(2).each do |person, _| %><%= group.avatar(name: person) %><% end %>\n        <%= group.overflow(count: 4912) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-8\">\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Reviewers (links and an overflow button share one Tab stop)</span>\n      <%= astryx_component_avatar_group(size: :lg, label: \"Reviewers\", id: \"astryx-component-avatar-group-interactive\") do |group| %>\n        <%= group.avatar(name: \"Alex Daniels\", href: \"https://example.com/team/alex\") %>\n        <%= group.avatar(name: \"Ann Smith\", href: \"https://example.com/team/ann\") %>\n        <%= group.avatar(name: \"Carol Davis\", href: \"https://example.com/team/carol\") %>\n        <%= group.overflow(count: 15, button: true, commandfor: \"astryx-component-avatar-group-members\", command: \"toggle-popover\") %>\n      <% end %>\n      <div id=\"astryx-component-avatar-group-members\" popover class=\"m-auto rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md\">The other 15 reviewers would be listed here.</div>\n    </div>\n    <div class=\"flex flex-col gap-3\">\n      <span class=\"text-xs/5 text-muted-foreground\">Compact, static</span>\n      <%= astryx_component_avatar_group(size: :sm, label: \"Attendees\", id: \"astryx-component-avatar-group-static\") do |group| %>\n        <%= group.avatar(name: \"Alex Daniels\") %>\n        <%= group.avatar(name: \"Ann Smith\") %>\n        <%= group.avatar(name: \"Carol Davis\") %>\n        <%= group.overflow(count: 15) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <span class=\"text-xs/5 text-muted-foreground\">Shapes and sizes (the group's size wins over the avatar's own)</span>\n    <div class=\"flex flex-wrap items-center gap-6\">\n      <%= astryx_component_avatar_group(size: :md, shape: :rounded, label: \"Rounded group\", id: \"astryx-component-avatar-group-rounded\") do |group| %>\n        <%= group.avatar(name: \"Alex Daniels\", src: photo.(5), size: :xl) %>\n        <%= group.avatar(name: \"Ann Smith\", src: photo.(12)) %>\n        <%= group.overflow(count: 7) %>\n      <% end %>\n      <%= astryx_component_avatar_group(size: :xsm, shape: :square, label: \"Square group\") do |group| %>\n        <%= group.avatar(name: \"Alex Daniels\") %>\n        <%= group.avatar(name: \"Ann Smith\") %>\n        <%= group.avatar(name: \"Carol Davis\") %>\n        <%= group.overflow(count: 9) %>\n      <% end %>\n      <%= astryx_component_avatar_group(size: 96, label: \"Pixel-sized group\") do |group| %>\n        <%= group.avatar(name: \"Alex Daniels\", src: photo.(5)) %>\n        <%= group.avatar(name: \"Ann Smith\", src: photo.(12)) %>\n        <%= group.overflow(count: 3) %>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_avatar_group",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The group's accessible name; \"Avatars\" when unset."
+        },
+        {
+          "name": "shape",
+          "type": "symbol",
+          "variants": [
+            "circle",
+            "rounded",
+            "square"
+          ],
+          "default": "circle",
+          "description": "circle, rounded or square, for every avatar and the overflow indicator."
+        },
+        {
+          "name": "size",
+          "type": null,
+          "variants": [
+            "xsm",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            16,
+            20,
+            24,
+            28,
+            32,
+            36,
+            40,
+            48,
+            60,
+            64,
+            72,
+            96,
+            128,
+            144,
+            180
+          ],
+          "default": "md",
+          "description": "xsm, sm, md, lg or xl (20, 24, 36, 48, 128px) or a pixel size, for every avatar and the overflow indicator."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render the avatars in the block with group.avatar(...) and slice the list yourself; the group shows exactly what it is given.",
+        "Never pass size: or shape: to group.avatar: the group's win. Put them on the group.",
+        "group.overflow(count:) takes the real hidden count; text: only changes what is shown, never the accessible name.",
+        "label: names the group for who it holds (\"Reviewers\"); it defaults to \"Avatars\"."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_avatar_group/component.rb",
+      "target": "app/components/community/astryx_component_avatar_group/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_avatar_group/preview.rb",
+      "target": "app/components/community/astryx_component_avatar_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_avatar_group/style.rb",
+      "target": "app/components/community/astryx_component_avatar_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_avatar_group_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_avatar_group_controller.js"
+    }
+  ],
+  "docs": "astryx_component_avatar_group(size: :lg, label: \"Team members\") { |group| ... } renders a role=\"group\" row of overlapping avatars; the block takes the group. group.avatar(name: \"Alex Daniels\", src: url) renders astryx_component_avatar at the group's size: and shape: (they win over any size: or shape: given to the avatar, the default included), with a 2px ring in the background colour and a start margin of a quarter of the size (round(size * 0.25) px: 9px at md, 12px at lg, 32px at xl). The group pads its own start by the same amount so the first avatar stays inside it. Slice the list yourself: the group shows what it is given. group.overflow(count: 5) is the \"+N\" indicator in the group's size and shape, named \"5 more\" (translate community.astryx_component_avatar_group.overflow; a count below 0 reads as 0), a circle for a short count and a pill once the text is wider; text: \"12+\" shows other text while the name still says the count, label: replaces the name, and button: true renders a <button type=\"button\"> to wire with data: { action: } or commandfor: and command:. label: names the group, \"Avatars\" unless given (community.astryx_component_avatar_group.label). When an avatar has href: or button: true, or the overflow is a button, the interactive items share one Tab stop: Tab lands on the first, ArrowRight and ArrowLeft move focus and the stop and wrap (they swap under dir=\"rtl\"), Home and End go to the ends, and a hidden hint \"Use arrow keys to move between avatars\" (community.astryx_component_avatar_group.keyboard_hint) describes the group; a static row has neither, and its avatars are not tab stops. Includes a Stimulus controller at avascript/controllers/community/astryx_component_avatar_group_controller.js. From the original's packages/core/src/AvatarGroup/ (AvatarGroup.tsx, AvatarGroupOverflow.tsx) and hooks/useListFocus.ts at v0.7.22. Left out: the original's touch-press feedback on the overflow button."
+}

@@ -1,0 +1,231 @@
+/* astryx-component-checkbox-input - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's CheckboxInput (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/CheckboxInput/CheckboxInput.tsx
+   at v0.7.22, the box from Indicator/CheckboxIndicator.tsx and the label
+   from Field/FieldLabel.tsx. The box is Poetry's checkbox
+   (button[role=checkbox]) inside the item's box wrapper, and its marks
+   are the item's own layer over it, shown from the checkbox's live
+   state. Colours are Poetry tokens: accent -> primary, on-accent ->
+   primary-foreground, surface -> background, muted -> muted, border ->
+   border, the control border -> the foreground at 45% over the
+   background (the original's 3:1 edge), text-disabled -> the foreground
+   at 40%. The look sits in the base layer, above Poetry's theme rules. */
+@layer base {
+  .astryx-component-checkbox-input {
+    --astryx-component-checkbox-input-box: calc(var(--spacing) * 6);
+    --astryx-component-checkbox-input-check: calc(var(--spacing) * 3.5);
+    --astryx-component-checkbox-input-bar: calc(var(--spacing) * 3);
+    --astryx-component-checkbox-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    min-width: 0;
+  }
+  .astryx-component-checkbox-input[data-size="sm"] {
+    --astryx-component-checkbox-input-box: calc(var(--spacing) * 5);
+    --astryx-component-checkbox-input-check: calc(var(--spacing) * 3);
+    --astryx-component-checkbox-input-bar: calc(var(--spacing) * 2.5);
+  }
+
+  /* The row: the box and the label column, 8px apart, centred. */
+  .astryx-component-checkbox-input .astryx-component-checkbox-input-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-component-checkbox-input[data-label-hidden] .astryx-component-checkbox-input-row {
+    gap: 0;
+  }
+
+  /* The box wrapper: as big as the box, its own stacking context for the
+     marks and the spinner. Disabled, the box and its marks dim to half. */
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    isolation: isolate;
+  }
+  .astryx-component-checkbox-input[data-disabled] [data-slot="astryx-component-checkbox-input-box"] {
+    opacity: 0.5;
+  }
+
+  /* The box: a 4px corner, the edge round the background, the primary
+     fill when checked or indeterminate. Its colours ease over 175ms. */
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--astryx-component-checkbox-input-box);
+    height: var(--astryx-component-checkbox-input-box);
+    border: 1px solid var(--astryx-component-checkbox-input-edge);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    color: var(--primary);
+    box-shadow: none;
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"]:is([data-checked], [data-indeterminate]) {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .astryx-component-checkbox-input[data-disabled] [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"] {
+    border-color: var(--border);
+    cursor: default;
+  }
+  .astryx-component-checkbox-input[data-disabled] [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"][data-unchecked] {
+    background-color: var(--muted);
+  }
+
+  /* Hovering anywhere on the row tints the box toward the foreground, on
+     a device that hovers and never while disabled; pressing the row lays
+     the 10% overlay over it. */
+  @media (hover: hover) {
+    .astryx-component-checkbox-input:not([data-disabled]) .astryx-component-checkbox-input-row:hover [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"] {
+      border-color: color-mix(in srgb, var(--astryx-component-checkbox-input-edge), var(--foreground) 20%);
+      background-color: color-mix(in srgb, var(--background), var(--foreground) 5%);
+    }
+    .astryx-component-checkbox-input:not([data-disabled]) .astryx-component-checkbox-input-row:hover [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"]:is([data-checked], [data-indeterminate]) {
+      border-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+      background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+    }
+  }
+  .astryx-component-checkbox-input:not([data-disabled]) .astryx-component-checkbox-input-row:active [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"] {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* The marks: the original's check (14px, 12px small) and a 2px bar half
+     the box wide, in the primary foreground, each shown by the
+     checkbox's state as it changes. */
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-marks"],
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-spinner"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-foreground);
+    pointer-events: none;
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-marks"] > svg {
+    display: none;
+    width: var(--astryx-component-checkbox-input-check);
+    height: var(--astryx-component-checkbox-input-check);
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-marks"] > span {
+    display: none;
+    width: var(--astryx-component-checkbox-input-bar);
+    height: 2px;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"]:has(> [role="checkbox"][data-checked]) > [data-slot="astryx-component-checkbox-input-marks"] > svg,
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"]:has(> [role="checkbox"][data-indeterminate]) > [data-slot="astryx-component-checkbox-input-marks"] > span {
+    display: block;
+  }
+
+  /* Loading: the spinner takes the marks' place, in the box's own text
+     colour, undimmed. */
+  .astryx-component-checkbox-input[data-loading] [data-slot="astryx-component-checkbox-input-marks"] {
+    visibility: hidden;
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"]:has(> [role="checkbox"][data-unchecked]) > [data-slot="astryx-component-checkbox-input-spinner"] {
+    color: var(--primary);
+  }
+
+  /* The label column: the label in 14/20 medium, its icon and mark 4px
+     apart, the description right under it in 12/20 muted type. Both are
+     click targets for the checkbox. */
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-text"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .astryx-component-checkbox-input label[data-slot="astryx-component-checkbox-input-label"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .astryx-component-checkbox-input label[data-slot="astryx-component-checkbox-input-label"] > [data-slot="icon"] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    stroke-width: 1.5px;
+  }
+  .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-description"] {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .astryx-component-checkbox-input[data-disabled] label[data-slot="astryx-component-checkbox-input-label"] {
+    color: color-mix(in oklab, var(--foreground) 40%, transparent);
+    cursor: default;
+  }
+  .astryx-component-checkbox-input[data-disabled] [data-slot="astryx-component-checkbox-input-description"] {
+    cursor: default;
+  }
+
+  /* A hidden label and description stay for assistive technology and
+     take no space. */
+  .astryx-component-checkbox-input[data-label-hidden] label[data-slot="astryx-component-checkbox-input-label"],
+  .astryx-component-checkbox-input[data-label-hidden] [data-slot="astryx-component-checkbox-input-description"] {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-style: none;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > button[data-slot="checkbox"][role="checkbox"] {
+      transition-property: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-marks"] {
+      color: CanvasText;
+    }
+  }
+}
+
+/* Outside the layer, over the checkbox's own utilities: Poetry's glyph
+   gives way to the marks, keyboard focus draws the ring Poetry's
+   outline-none would hide, and the hit area is the box itself, growing
+   to 44px under a coarse pointer when the label shows and the box can
+   change. */
+.astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > [role="checkbox"] > [data-slot="checkbox-indicator"] {
+  display: none;
+}
+.astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > [role="checkbox"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.astryx-component-checkbox-input [data-slot="astryx-component-checkbox-input-box"] > [role="checkbox"]::after {
+  inset: 0;
+}
+@media (pointer: coarse) {
+  .astryx-component-checkbox-input:not([data-label-hidden], [data-disabled], [data-read-only]) [data-slot="astryx-component-checkbox-input-box"] > [role="checkbox"]::after {
+    inset: calc((var(--astryx-component-checkbox-input-box) - 44px) / 2);
+  }
+}
+

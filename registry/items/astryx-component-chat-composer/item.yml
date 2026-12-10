@@ -1,0 +1,280 @@
+name: astryx-component-chat-composer
+type: registry:component
+title: Chat Composer
+description: "Layout shell for a chat composer. Arranges named slots (drawer, header, input, footer, send) with chat-radius container, elevation, a keyboard-only editor focus ring, and concentric inner radius for child elements."
+registryDependencies:
+  - astryx-component-button
+  - astryx-component-icon
+docs: >-
+  astryx_component_chat_composer(id: "composer", url: messages_path) renders
+  Poetry's composer (the form, the field, Send and Stop) inside the
+  original's raised, rounded body, so the message posts to url: under
+  name: ("message"). Enter sends, Shift+Enter breaks the line, nothing is
+  sent while the field is blank, and the field grows by 22px lines up to
+  eight before it scrolls. placeholder: is Type a message… and label: (the
+  field's name) Message input unless given; value: opens a draft and
+  disabled: true dims the whole composer and disables the field and Send.
+  status: :running shows Stop in place of Send, posting to stop_url: (the
+  original's isStopShown and onStop); redraw it with
+  poetry_composer_action(id:, status:) in a Turbo Stream that replaces
+  "<id>-action", and a Stop shown on a disabled composer stays usable. The
+  slots: with_header_actions (small icon-only ghost buttons,
+  poetry_button(variant: :ghost, size: :"icon-sm", label: "Attach file")),
+  with_header_context (a context-window meter, a line of muted text),
+  with_footer_actions (ghost buttons at the default size, matching Send's
+  32px; they wrap when narrow), with_send_actions (just before Send) and
+  with_drawer (content before the body, the
+  astryx-component-chat-composer-drawer item). composer.with_menu(trigger:
+  "@", label: "People") { |menu| menu.with_item(value: "ana", label: "Ana")
+  } opens a list while the word typed starts with its trigger, as on
+  poetry_composer. status_type: :error or :warning with status_message:
+  shows the original's status bar tucked behind the body, after it or
+  before it with status_position: :top; an error is an alert. density:
+  :compact tightens the body to 8px of padding; elevation: :none draws it
+  flat with a border instead of the shadow. A click on the body's empty
+  space puts the caret in the field, and focus that reaches the field from
+  the keyboard rings the whole body. The root publishes
+  --astryx-chat-composer-radius (12px, var(--radius-xl)) for the drawer, and
+  carries the astryx-component-button and astryx-component-icon scopes, so
+  the buttons in its slots wear the original's button. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/astryx_component_chat_composer_controller.js.
+  From the original's packages/core/src/Chat/ChatComposer.tsx,
+  ChatComposerInput.tsx and ChatSendButton.tsx at v0.7.22, which the
+  registry item re-exports.
+css: |
+  /* Adapted from Astryx's ChatComposer, ChatComposerInput and ChatSendButton
+     (MIT, Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     packages/core/src/Chat/ChatComposer.tsx, ChatComposerInput.tsx and
+     ChatSendButton.tsx at v0.7.22, the body's transition from
+     Field/inputStyles.stylex.ts, the ring from utils/focusOutline.stylex.ts,
+     and the shadows, radius and status colours from theme/tokens.stylex.ts.
+     The status fills are the original's pale -muted fills: the theme's
+     status colour at 20% (25% in the dark scheme) over the card colour, with
+     the theme's status text colours on them; error has none, so it is the
+     destructive red a step darker in light. */
+  @layer base {
+    [data-slot="astryx-component-chat-composer"] {
+      --astryx-chat-composer-radius: var(--radius-xl);
+      --astryx-component-chat-composer-padding: calc(var(--spacing) * 3);
+      --astryx-component-chat-composer-shade: rgb(0 0 0 / 0.1);
+    }
+    /* The dark scheme deepens the shadows, as the original's do. */
+    [data-slot="astryx-component-chat-composer"]:where(.dark, .dark *) {
+      --astryx-component-chat-composer-shade: rgb(0 0 0 / 0.2);
+    }
+    [data-slot="astryx-component-chat-composer"][data-disabled] {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* The body: 12px of padding (8px compact), an 8px gap (4px compact),
+       the 12px corner. */
+    [data-slot="astryx-component-chat-composer-body"] {
+      --astryx-component-chat-composer-gap: calc(var(--spacing) * 2);
+      gap: var(--astryx-component-chat-composer-gap);
+      padding: var(--astryx-component-chat-composer-padding);
+      border-radius: var(--astryx-chat-composer-radius);
+      cursor: text;
+      transition-property: box-shadow, border-color;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    [data-slot="astryx-component-chat-composer"][data-density="compact"] > [data-slot="astryx-component-chat-composer-body"] {
+      --astryx-component-chat-composer-padding: calc(var(--spacing) * 2);
+      --astryx-component-chat-composer-gap: var(--spacing);
+    }
+    @media (prefers-reduced-motion: reduce), (pointer: coarse) {
+      [data-slot="astryx-component-chat-composer-body"] {
+        transition-duration: 0s;
+      }
+    }
+
+    /* Elevation low: the low shadow at rest, the medium one on hover and
+       while focus is inside. */
+    [data-slot="astryx-component-chat-composer"][data-elevation="low"] > [data-slot="astryx-component-chat-composer-body"] {
+      box-shadow: 0 1px 1px var(--astryx-component-chat-composer-shade), 0 2px 8px var(--astryx-component-chat-composer-shade);
+    }
+    @media (hover: hover) {
+      [data-slot="astryx-component-chat-composer"][data-elevation="low"]:not([data-disabled]) > [data-slot="astryx-component-chat-composer-body"]:hover {
+        box-shadow: 0 1px 2px var(--astryx-component-chat-composer-shade), 0 2px 12px var(--astryx-component-chat-composer-shade);
+      }
+    }
+    [data-slot="astryx-component-chat-composer"][data-elevation="low"] > [data-slot="astryx-component-chat-composer-body"]:focus-within {
+      box-shadow: 0 1px 2px var(--astryx-component-chat-composer-shade), 0 2px 12px var(--astryx-component-chat-composer-shade);
+    }
+
+    /* Elevation none: flat, with the strong control border drawn inside
+       the padding, so the content sits where it does when raised; a text
+       field's tint on hover, the ring colour and its tint while focus is
+       inside. */
+    [data-slot="astryx-component-chat-composer"][data-elevation="none"] > [data-slot="astryx-component-chat-composer-body"] {
+      border: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+      padding: calc(var(--astryx-component-chat-composer-padding) - 1px);
+    }
+    @media (hover: hover) {
+      [data-slot="astryx-component-chat-composer"][data-elevation="none"]:not([data-disabled]) > [data-slot="astryx-component-chat-composer-body"]:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--foreground) 6%, transparent);
+      }
+    }
+    [data-slot="astryx-component-chat-composer"][data-elevation="none"] > [data-slot="astryx-component-chat-composer-body"]:focus-within {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* Focus that reached the field from the keyboard rings the body. */
+    [data-slot="astryx-component-chat-composer-body"][data-keyboard-focus]:has(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    /* The status bar tucks under the body by one corner, so the body's
+       rounded edge sits over it. */
+    [data-slot="astryx-component-chat-composer-status"] {
+      --astryx-component-chat-composer-tone: var(--destructive);
+      --astryx-component-chat-composer-ink: oklch(from var(--destructive) calc(l * 0.85) c h);
+      --astryx-component-chat-composer-fill: color-mix(in oklab, var(--astryx-component-chat-composer-tone) 20%, transparent);
+      background-color: var(--card);
+      background-image: linear-gradient(var(--astryx-component-chat-composer-fill), var(--astryx-component-chat-composer-fill));
+      color: var(--astryx-component-chat-composer-ink);
+    }
+    [data-slot="astryx-component-chat-composer-status"][data-type="warning"] {
+      --astryx-component-chat-composer-tone: var(--warning);
+      --astryx-component-chat-composer-ink: var(--warning-strong, var(--warning));
+    }
+    [data-slot="astryx-component-chat-composer-status"]:where(.dark *) {
+      --astryx-component-chat-composer-fill: color-mix(in oklab, var(--astryx-component-chat-composer-tone) 25%, transparent);
+    }
+    [data-slot="astryx-component-chat-composer-status"][data-type="error"]:where(.dark *) {
+      --astryx-component-chat-composer-ink: var(--destructive);
+    }
+    [data-slot="astryx-component-chat-composer-status"][data-position="top"] {
+      padding-block: var(--astryx-component-chat-composer-padding) calc(var(--astryx-component-chat-composer-padding) + var(--astryx-chat-composer-radius));
+      margin-block-end: calc(-1 * var(--astryx-chat-composer-radius));
+      border-start-start-radius: var(--astryx-chat-composer-radius);
+      border-start-end-radius: var(--astryx-chat-composer-radius);
+    }
+    [data-slot="astryx-component-chat-composer-status"][data-position="bottom"] {
+      padding-block: calc(var(--astryx-component-chat-composer-padding) + var(--astryx-chat-composer-radius)) var(--astryx-component-chat-composer-padding);
+      margin-block-start: calc(-1 * var(--astryx-chat-composer-radius));
+      border-end-start-radius: var(--astryx-chat-composer-radius);
+      border-end-end-radius: var(--astryx-chat-composer-radius);
+    }
+  }
+
+  /* Forced colours paint the fill as the canvas: a line keeps its shape. */
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-chat-composer-status"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
+  /* Outside the layers, over Poetry's composer's own theme rules and
+     utilities: its field surface is drawn flat, so the body is the one
+     surface, and its footer is the original's row, 32px tall with a 4px
+     gap. */
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-group"] {
+    height: auto;
+    gap: var(--astryx-component-chat-composer-gap, calc(var(--spacing) * 2));
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-group"] > [data-slot="input-group-addon"][data-align="block-end"] {
+    min-height: calc(var(--spacing) * 8);
+    gap: var(--spacing);
+    padding: 0;
+    color: inherit;
+    font-weight: inherit;
+  }
+  /* The 16px floor iOS needs, so focusing the field does not zoom the page. */
+  @media (pointer: coarse) {
+    @supports (-webkit-touch-callout: none) {
+      [data-slot="astryx-component-chat-composer-body"] [data-slot="input-group-control"] {
+        font-size: max(1rem, var(--text-sm));
+      }
+    }
+  }
+
+  /* Send and Stop: the original's 32px circle, Send on the primary fill and
+     Stop on the secondary one, with the hover and press tint, the press
+     scale and the focus outline set 3px off. Send dims while the field is
+     empty and takes no hover there. */
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]) {
+    --astryx-component-chat-composer-button-fill: var(--primary);
+    --astryx-component-chat-composer-button-ink: var(--primary-foreground);
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--astryx-component-chat-composer-button-fill);
+    background-image: none;
+    color: var(--astryx-component-chat-composer-button-ink);
+    box-shadow: none;
+    text-transform: none;
+    cursor: pointer;
+    transition-property: background-color, background-image, color, opacity, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"] {
+    --astryx-component-chat-composer-button-fill: var(--secondary);
+    --astryx-component-chat-composer-button-ink: var(--secondary-foreground);
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-empty] [data-slot="composer-action"] > [data-slot="composer-send"],
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]):disabled {
+    cursor: default;
+  }
+  @media (hover: hover) {
+    [data-slot="astryx-component-chat-composer-body"] [data-slot="composer"]:not([data-empty]) [data-slot="composer-action"] > [data-slot="composer-send"]:hover:not(:disabled),
+    [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"]:hover:not(:disabled) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer"]:not([data-empty]) [data-slot="composer-action"] > [data-slot="composer-send"]:active:not(:disabled),
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"]:active:not(:disabled) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    translate: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="astryx-component-chat-composer-body"] [data-slot="composer"]:not([data-empty]) [data-slot="composer-action"] > [data-slot="composer-send"]:active:not(:disabled),
+    [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"]:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-send"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  /* Stop's glyph is the original's small filled square. */
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > [data-slot="composer-stop"] svg {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-action"] > :is([data-slot="composer-send"], [data-slot="composer-stop"]) {
+      transition-duration: 0s;
+    }
+  }
+  /* A disabled composer takes no pointer, but a Stop it shows still acts. */
+  [data-slot="astryx-component-chat-composer"][data-disabled] [data-slot="composer-action"][data-running] {
+    pointer-events: auto;
+  }
+source:
+  registry: "@astryx"
+  item: component-chat-composer
+  url: https://astryx.atmeta.com/shadcn/component-chat-composer.json
+  sha256: a61d3e26f64c4745aa5caad2e9ebf4a25816a0bf2522063a9fec4889aca49b33
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

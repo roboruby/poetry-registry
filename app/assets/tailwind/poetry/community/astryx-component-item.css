@@ -1,0 +1,245 @@
+/* astryx-component-item - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Item (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Item/Item.tsx at v0.7.22, its
+   hover and press from utils/interactionOverlay.stylex.ts and its ring
+   from privateAttributes/focusOwner.stylex.ts. The row is Poetry's item;
+   every rule reads the astryx-component-item class and the data
+   attributes beside it. Colours are Poetry tokens: text-primary ->
+   foreground, text-secondary -> muted-foreground, accent-muted -> primary
+   at 20% (25% in dark), the hover and press overlays -> the foreground at
+   5% and 10%. Public variables: --astryx-item-inset-inline (the inline
+   padding), --astryx-item-label-color and --astryx-item-description-color
+   (unset: the foreground and the muted foreground). */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities on the row still win. */
+@layer base {
+  .astryx-component-item[data-slot="astryx-component-item"] {
+    --astryx-item-inset-inline: calc(var(--spacing) * 2);
+    position: relative;
+    box-sizing: border-box;
+    gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: var(--astryx-item-inset-inline);
+    border-width: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    text-align: start;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-density="compact"] {
+    padding-block: var(--spacing);
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-density="spacious"] {
+    --astryx-item-inset-inline: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 3);
+  }
+
+  /* The state fills: highlighted is the hover tint, selected the primary
+     at 20%, deeper in dark; selected wins when both are set. */
+  .astryx-component-item[data-slot="astryx-component-item"][data-highlighted] {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-selected] {
+    background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-selected]:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  /* A link or button row: the pointer, the hover tint where the pointer
+     hovers, and the press while it is down. Over a state fill both paint
+     as an image layer, so the fill stays. A press on a control inside the
+     row is that control's, and the row keeps its hover. */
+  .astryx-component-item[data-slot="astryx-component-item"][data-action] {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .astryx-component-item[data-slot="astryx-component-item"][data-action]:not([data-highlighted], [data-selected], [aria-disabled="true"]):hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .astryx-component-item[data-slot="astryx-component-item"][data-action]:is([data-highlighted], [data-selected]):not([aria-disabled="true"]):hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-action]:not([data-highlighted], [data-selected], [aria-disabled="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [role="button"]):not([data-slot="astryx-component-item-action"]):active)) {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-action]:is([data-highlighted], [data-selected]):not([aria-disabled="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [role="button"]):not([data-slot="astryx-component-item-action"]):active)) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* Disabled: the text and end content at half strength, the default
+     cursor, and no pointer unless a parent's role owns the row. */
+  .astryx-component-item[data-slot="astryx-component-item"][aria-disabled="true"] {
+    cursor: default;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][aria-disabled="true"]:not([role]) {
+    pointer-events: none;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][aria-disabled="true"] > :is([data-slot="item-content"], [data-slot="item-actions"]) {
+    opacity: 0.5;
+  }
+
+  /* The slots: no gap of their own, start and end content at the row's
+     alignment, end content pushed to the end. */
+  .astryx-component-item[data-slot="astryx-component-item"] > :is([data-slot="item-media"], [data-slot="item-actions"]) {
+    --tw-translate-y: 0px;
+    gap: 0;
+    align-self: center;
+    background-color: transparent;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-align="start"] > :is([data-slot="item-media"], [data-slot="item-actions"]) {
+    align-self: flex-start;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-align="first-line"] > :is([data-slot="item-media"], [data-slot="item-actions"]) {
+    align-self: baseline;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"] > [data-slot="item-actions"] {
+    margin-inline-start: auto;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"] > [data-slot="item-content"] {
+    gap: 0;
+    min-width: 0;
+    text-align: start;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-layout="inline"] > [data-slot="item-content"] > [data-slot="item-title"] {
+    flex-shrink: 0;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-layout="inline"] > [data-slot="item-content"] > [data-slot="item-description"] {
+    flex-shrink: 1;
+  }
+
+  /* first_line: each slot carries a zero-width line of label text, centred
+     on its content, and the row lines that line up with the label's first
+     baseline. Its alternative text is empty. */
+  .astryx-component-item[data-slot="astryx-component-item"][data-align="first-line"] > :is([data-slot="item-media"], [data-slot="item-actions"])::before {
+    content: "\200B";
+    content: "\200B" / "";
+    inline-size: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* The label is body text, the description supporting text. */
+  .astryx-component-item [data-slot="astryx-component-item-label"] {
+    display: block;
+    min-width: 0;
+    color: var(--astryx-item-label-color, var(--foreground));
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .astryx-component-item [data-slot="astryx-component-item-description"] {
+    display: block;
+    min-width: 0;
+    color: var(--astryx-item-description-color, var(--muted-foreground));
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* Clamps: one line ends in an ellipsis, more lines clamp with one. */
+  .astryx-component-item :is([data-slot="astryx-component-item-label"], [data-slot="astryx-component-item-description"])[data-lines="1"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .astryx-component-item :is([data-slot="astryx-component-item-label"], [data-slot="astryx-component-item-description"])[data-lines]:not([data-lines="1"]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .astryx-component-item [data-lines="2"] { -webkit-line-clamp: 2; }
+  .astryx-component-item [data-lines="3"] { -webkit-line-clamp: 3; }
+  .astryx-component-item [data-lines="4"] { -webkit-line-clamp: 4; }
+  .astryx-component-item [data-lines="5"] { -webkit-line-clamp: 5; }
+  .astryx-component-item [data-lines="6"] { -webkit-line-clamp: 6; }
+  .astryx-component-item [data-lines="7"] { -webkit-line-clamp: 7; }
+  .astryx-component-item [data-lines="8"] { -webkit-line-clamp: 8; }
+  .astryx-component-item [data-lines="9"] { -webkit-line-clamp: 9; }
+  .astryx-component-item [data-lines="10"] { -webkit-line-clamp: 10; }
+
+  /* The row's own link or button: no look of its own. Its hit area is
+     stretched over the label and description (a link) or the whole row (a
+     button); controls in a button row's slots sit above it. */
+  .astryx-component-item [data-slot="astryx-component-item-action"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration-line: none;
+    cursor: inherit;
+    outline: none;
+  }
+  .astryx-component-item [data-slot="astryx-component-item-action"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-action="link"] > [data-slot="item-content"] {
+    position: relative;
+  }
+  .astryx-component-item[data-slot="astryx-component-item"][data-action="button"] > :is([data-slot="item-header"], [data-slot="item-media"], [data-slot="item-actions"]) :is(a, button, input, select, textarea, label, [role="button"]) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Outside the layer, over the utilities on Poetry's item parts (flex-wrap,
+   items-center, transition-colors, outline-none, the title's fit width and
+   the title's and the description's line clamps). */
+.astryx-component-item[data-slot="astryx-component-item"] {
+  flex-wrap: nowrap;
+  transition-property: background-color;
+  transition-duration: 0s;
+}
+.astryx-component-item[data-slot="astryx-component-item"][data-action] {
+  transition-duration: 130ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-item[data-slot="astryx-component-item"][data-align="start"] {
+  align-items: flex-start;
+}
+.astryx-component-item[data-slot="astryx-component-item"][data-align="first-line"] {
+  align-items: baseline;
+}
+/* The marker is the row's own flex item, as the original's is. */
+.astryx-component-item[data-slot="astryx-component-item"] > [data-slot="item-header"] {
+  display: contents;
+}
+.astryx-component-item[data-slot="astryx-component-item"] > [data-slot="item-content"] > :is([data-slot="item-title"], [data-slot="item-description"]) {
+  display: block;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+  -webkit-line-clamp: none;
+}
+.astryx-component-item[data-slot="astryx-component-item"][data-layout="inline"] > [data-slot="item-content"] {
+  flex-direction: row;
+  align-items: center;
+  column-gap: var(--spacing);
+}
+/* Keyboard focus on the row's link or button rings the row. */
+.astryx-component-item[data-slot="astryx-component-item"]:has(> [data-slot="item-content"] > [data-slot="item-title"] > [data-slot="astryx-component-item-action"]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-item[data-slot="astryx-component-item"][data-action] {
+    transition-duration: 0s;
+  }
+}
+

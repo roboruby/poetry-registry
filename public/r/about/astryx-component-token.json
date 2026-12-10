@@ -1,0 +1,143 @@
+{
+  "name": "astryx-component-token",
+  "type": "registry:component",
+  "title": "Token",
+  "description": "Token is a small, inline element for representing discrete pieces of associated data, like tags, categories, or selections. Use it to label content, show active filters, or represent removable items like selected recipients in a compose field.",
+  "registryDependencies": [
+    "badge",
+    "button",
+    "icon",
+    "link"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "fea4136d8634",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-token",
+      "url": "https://astryx.atmeta.com/shadcn/component-token.json",
+      "sha256": "386964e724ed8bcb7feba15430c575be34b6489af97fe1088f1f5eb8b8467cba",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-token.webp",
+      "width": 1344,
+      "height": 1744
+    },
+    "demo": "<%# The original's Token examples at v0.7.22: its showcase, the eleven colours and their disabled look, icons, end content, removable filters and recipients, and tokens that act; then the three sizes and tokens that link. The count badges wear the astryx-component-badge restyle. %>\n<div class=\"astryx-component-badge w-full max-w-md min-w-0 flex flex-col gap-8\">\n  <div id=\"astryx-component-token-showcase\" class=\"flex flex-wrap items-center gap-2\">\n    <%= astryx_component_token(label: \"Default\") %>\n    <%= astryx_component_token(label: \"Removable\", color: :blue, removable: true) %>\n    <%= astryx_component_token(label: \"Design\", color: :purple) do |token| %>\n      <% token.with_icon { poetry_icon(name: :tag) } %>\n    <% end %>\n  </div>\n\n  <% colors = { default: \"Default\", red: \"Red\", orange: \"Orange\", yellow: \"Yellow\", green: \"Green\", teal: \"Teal\",\n                cyan: \"Cyan\", blue: \"Blue\", purple: \"Purple\", pink: \"Pink\", gray: \"Gray\" } %>\n  <section id=\"astryx-component-token-colors\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Colors</p>\n    <div class=\"flex flex-wrap gap-1\">\n      <% colors.each do |color, label| %>\n        <%= astryx_component_token(label: label, color: color) %>\n      <% end %>\n    </div>\n    <p class=\"text-xs/5 text-muted-foreground\">Disabled</p>\n    <div id=\"astryx-component-token-disabled\" class=\"flex flex-wrap gap-1\">\n      <% colors.each do |color, label| %>\n        <%= astryx_component_token(label: label, color: color, disabled: true) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-icons\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Icons identify the token category</p>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <% [[\"Sarah Chen\", :blue, :user], [\"Featured\", :yellow, :star], [\"Design\", :purple, :tag], [\"Verified\", :green, :\"shield-check\"]].each do |label, color, glyph| %>\n        <%= astryx_component_token(label: label, color: color) do |token| %>\n          <% token.with_icon { poetry_icon(name: glyph) } %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-end-content\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Trailing badges for counts or status</p>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <%= astryx_component_token(label: \"Inbox\", color: :blue) do |token| %>\n        <% token.with_end_content { poetry_badge(variant: :info) { tag.span(\"12\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= astryx_component_token(label: \"Reviews\", color: :purple) do |token| %>\n        <% token.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-purple\") { tag.span(\"3\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n      <%= astryx_component_token(label: \"Resolved\", color: :green) do |token| %>\n        <% token.with_end_content { poetry_badge(variant: :success) { tag.span(\"Done\", class: \"astryx-component-badge-label\") } } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-removable\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Active filters</p>\n    <div id=\"astryx-component-token-filters\" class=\"flex flex-wrap items-center gap-2\">\n      <%= astryx_component_token(label: \"Status: Open\", color: :green, removable: true) %>\n      <%= astryx_component_token(label: \"Priority: High\", color: :red, removable: true) %>\n      <%= astryx_component_token(label: \"Team: Design\", color: :purple, removable: true) %>\n      <%= astryx_component_token(label: \"Workspace: Acme\", color: :gray, removable: true, disabled: true,\n                                 description: \"Set by your administrator\") %>\n    </div>\n    <p class=\"text-xs/5 text-muted-foreground\">Selected recipients</p>\n    <div id=\"astryx-component-token-recipients\" class=\"flex flex-wrap items-center gap-2\">\n      <% [[\"Sarah Chen\", \"sarah@example.com\"], [\"Alex Rivera\", \"alex@example.com\"], [\"Jordan Lee\", \"jordan@example.com\"]].each do |name, email| %>\n        <%= astryx_component_token(label: name, color: :blue, removable: true, description: email) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-clickable\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Click a token to view details</p>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <% [[\"Bug\", :red, \"12 open bugs, 3 of them new this week.\"], [\"Feature\", :blue, \"8 feature requests waiting for triage.\"],\n          [\"Enhancement\", :green, \"5 enhancements planned for the next release.\"], [\"Documentation\", :gray, \"2 pages need an update.\"]].each do |label, color, details| %>\n        <% panel = \"astryx-component-token-details-#{label.downcase}\" %>\n        <%= astryx_component_token(label: label, color: color, commandfor: panel, command: \"toggle-popover\",\n                                   id: \"astryx-component-token-#{label.downcase}\") %>\n        <%= tag.div(details, id: panel, popover: \"auto\", class: \"m-auto rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md\") %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-sizes\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Sizes</p>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <% { sm: \"Small\", md: \"Medium\", lg: \"Large\" }.each do |size, label| %>\n        <%= astryx_component_token(label: label, color: :teal, size: size, removable: true) %>\n      <% end %>\n      <%= astryx_component_token(label: \"Starred\", color: :yellow, label_hidden: true) do |token| %>\n        <% token.with_icon { poetry_icon(name: :star) } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section id=\"astryx-component-token-links\" class=\"flex flex-col gap-2\">\n    <p class=\"text-xs/5 text-muted-foreground\">Links</p>\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <%= astryx_component_token(label: \"Release notes\", color: :cyan, href: \"#release-notes\") %>\n      <%= astryx_component_token(label: \"Design review\", color: :pink, href: \"#design-review\", removable: true) %>\n      <%= astryx_component_token(label: \"Old roadmap\", color: :gray, href: \"#old-roadmap\", disabled: true) %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_token",
+      "options": [
+        {
+          "name": "color",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "teal",
+            "cyan",
+            "blue",
+            "purple",
+            "pink",
+            "gray"
+          ],
+          "default": "default",
+          "description": "default, red, orange, yellow, green, teal, cyan, blue, purple, pink or gray."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "An accessible description, as aria-description on the token."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Half strength; blocks clicks, Enter and Space while its controls stay tab stops."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Makes the token a link; a javascript:, vbscript: or data:text/html address links nowhere."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The text in the token, and its accessible name (with label_hidden: too)."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Hides the label from sight and keeps it for screen readers (an icon-only token)."
+        },
+        {
+          "name": "removable",
+          "type": "boolean",
+          "default": false,
+          "description": "Adds the X button that dispatches the remove event and takes the token away."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The height: sm (20px), md (24px) or lg (28px)."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "icon",
+          "many": false,
+          "description": "An icon before the label (a poetry_icon, drawn at 16px in the token's colour)."
+        },
+        {
+          "name": "end_content",
+          "many": false,
+          "description": "Content after the label and before the remove button: a count badge, a status dot."
+        }
+      ],
+      "agent_rules": [
+        "Tokens show metadata (tags, filters, recipients); use poetry_button or poetry_link for actions and navigation.",
+        "removable: true adds the X button; listen for community--astryx-component-token:remove (cancelable, detail { label }) to drop the value on the server.",
+        "An action in data: { action: ... } or a commandfor: makes the token a button; href: makes it a link.",
+        "color: is the token's own palette (default, red, orange, yellow, green, teal, cyan, blue, purple, pink, gray); keep two or three colours in a group."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_token/component.rb",
+      "target": "app/components/community/astryx_component_token/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_token/preview.rb",
+      "target": "app/components/community/astryx_component_token/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_token/style.rb",
+      "target": "app/components/community/astryx_component_token/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_token_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_token_controller.js"
+    }
+  ],
+  "docs": "astryx_component_token(label: \"Design\", color: :purple) renders a 24px chip of 12/20 medium text, cut with an ellipsis when it does not fit. size: is :sm (20px), :md (the default) or :lg (28px). color: is :default (the theme's secondary fill and its text), :gray (the foreground at 20%, 15% in dark), or one of the original's nine hues, :red, :orange, :yellow, :green, :teal, :cyan, :blue, :purple and :pink, a 20% tint with text of the same hue in its own colours, lighter in dark. with_icon puts an icon before the label (poetry_icon, drawn at 16px and a 1.5 stroke in the token's colour) and with_end_content puts content after it (a count poetry_badge; put the astryx-component-badge class on body or an ancestor for the original's badge). removable: true adds an X button named \"Remove <label>\" (translate community.astryx_component_token.remove, with %{label}); pressing it dispatches community--astryx-component-token:remove, cancelable, with { label } in its detail and bubbling from the token. Unless a listener calls preventDefault(), the token leaves the page; when focus was inside it and the listener did not move it, focus goes to the next token's remove button in the same parent (or list), else the previous one's. A listener that wants focus elsewhere (a composer's field) focuses it, and one that must keep the value on the server records the removal. href: makes the token a link, the whole token an <a>; with removable: true it is a span holding the link and the remove button side by side, the link's hit area stretched over the token, so a click anywhere but the X follows it. An address with a javascript:, vbscript: or data:text/html scheme renders an <a> with no href, as the original refuses it. With no href:, a host's action (data: { action: \"click->issues#filter\" }) or a command (commandfor:, command:) makes the token a button: the label sits in an unstyled <button type=\"button\"> that carries the action and any aria-haspopup, aria-expanded, aria-pressed, aria-controls, aria-labelledby or aria-describedby, its hit area the whole token, and a ring is drawn round the token when it has keyboard focus; an action for the token's own remove event stays on the token. disabled: true draws the token at half strength with no pointer; its link becomes an <a> with no href, role=\"link\", aria-disabled=\"true\" and a tab stop, its button and remove button take aria-disabled and keep their tab stops, and clicks, Enter and Space on them do nothing (the host's actions never run). label_hidden: true hides the label from sight and keeps it for screen readers; description: is aria-description on the token. A label with no right-to-left letter reads left to right on any page. From the original's packages/core/src/Token/Token.tsx, TokenLink.tsx and index.ts at v0.7.22. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_token_controller.js for the remove button and a disabled control."
+}

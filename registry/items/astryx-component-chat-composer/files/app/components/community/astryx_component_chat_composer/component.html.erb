@@ -1,0 +1,22 @@
+<%# The frame holds the status bar before or after the body, and the drawer
+    before it. The body is the one surface: the header row, then Poetry's
+    composer drawn flat, its footer holding the host's actions at the
+    start and Send or Stop at the end. %>
+<%= element_tag(:div, **root_attributes) do %>
+  <% if status_bar? && status_position == :top %><%= status_bar %><% end %>
+  <%= drawer %>
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <% if header? %>
+      <%= element_tag(:div, **element_attributes(:header)) do %>
+        <%= element_tag(:div, header_actions.to_s, **element_attributes(:header_start)) %>
+        <%= element_tag(:div, header_context.to_s, **element_attributes(:header_end)) %>
+      <% end %>
+    <% end %>
+    <%= render(composer) do |poetry| %>
+      <% menus.each { |options, block| poetry.with_menu(**options, &block) } %>
+      <%= element_tag(:div, footer_actions.to_s, **element_attributes(:footer_start)) %>
+      <% if send_actions? %><%= element_tag(:div, send_actions, **element_attributes(:send_actions)) %><% end %>
+    <% end %>
+  <% end %>
+  <% if status_bar? && status_position == :bottom %><%= status_bar %><% end %>
+<% end %>

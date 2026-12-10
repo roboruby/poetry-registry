@@ -1,0 +1,103 @@
+/* astryx-component-avatar-group - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's AvatarGroup and AvatarGroupOverflow (MIT,
+   Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/AvatarGroup/AvatarGroup.tsx and AvatarGroupOverflow.tsx
+   at v0.7.22, with the hover and press tint from
+   utils/interactionOverlay.stylex.ts and the ring from
+   utils/focusOutline.stylex.ts. The overlap is round(size * 0.25) px, one
+   rule per size on the group's data-size. Colours are Poetry tokens:
+   background-surface -> background, neutral -> secondary, text-secondary ->
+   muted-foreground, the element radius -> radius-md. Every rule sits in the
+   base layer, where a host's utilities on the group still win. */
+@layer base {
+  .astryx-component-avatar-group {
+    --astryx-component-avatar-group-size: 36px;
+    --astryx-component-avatar-group-overlap: -9px;
+    display: inline-flex;
+    align-items: center;
+    /* Every avatar takes the negative start margin, the first too; this
+       gives the first its space back, so the row stays inside the group. */
+    padding-inline-start: calc(-1 * var(--astryx-component-avatar-group-overlap));
+  }
+  .astryx-component-avatar-group:empty { padding-inline-start: 0; }
+    .astryx-component-avatar-group[data-size="16"] { --astryx-component-avatar-group-size: 16px; --astryx-component-avatar-group-overlap: -4px; }
+    .astryx-component-avatar-group:is([data-size="xsm"], [data-size="20"]) { --astryx-component-avatar-group-size: 20px; --astryx-component-avatar-group-overlap: -5px; }
+    .astryx-component-avatar-group:is([data-size="sm"], [data-size="24"]) { --astryx-component-avatar-group-size: 24px; --astryx-component-avatar-group-overlap: -6px; }
+    .astryx-component-avatar-group[data-size="28"] { --astryx-component-avatar-group-size: 28px; --astryx-component-avatar-group-overlap: -7px; }
+    .astryx-component-avatar-group[data-size="32"] { --astryx-component-avatar-group-size: 32px; --astryx-component-avatar-group-overlap: -8px; }
+    .astryx-component-avatar-group:is([data-size="md"], [data-size="36"]) { --astryx-component-avatar-group-size: 36px; --astryx-component-avatar-group-overlap: -9px; }
+    .astryx-component-avatar-group[data-size="40"] { --astryx-component-avatar-group-size: 40px; --astryx-component-avatar-group-overlap: -10px; }
+    .astryx-component-avatar-group:is([data-size="lg"], [data-size="48"]) { --astryx-component-avatar-group-size: 48px; --astryx-component-avatar-group-overlap: -12px; }
+    .astryx-component-avatar-group[data-size="60"] { --astryx-component-avatar-group-size: 60px; --astryx-component-avatar-group-overlap: -15px; }
+    .astryx-component-avatar-group[data-size="64"] { --astryx-component-avatar-group-size: 64px; --astryx-component-avatar-group-overlap: -16px; }
+    .astryx-component-avatar-group[data-size="72"] { --astryx-component-avatar-group-size: 72px; --astryx-component-avatar-group-overlap: -18px; }
+    .astryx-component-avatar-group[data-size="96"] { --astryx-component-avatar-group-size: 96px; --astryx-component-avatar-group-overlap: -24px; }
+    .astryx-component-avatar-group:is([data-size="xl"], [data-size="128"]) { --astryx-component-avatar-group-size: 128px; --astryx-component-avatar-group-overlap: -32px; }
+    .astryx-component-avatar-group[data-size="144"] { --astryx-component-avatar-group-size: 144px; --astryx-component-avatar-group-overlap: -36px; }
+    .astryx-component-avatar-group[data-size="180"] { --astryx-component-avatar-group-size: 180px; --astryx-component-avatar-group-overlap: -45px; }
+
+  /* The "+N" indicator: a circle at the avatar's size for a short count,
+     a pill once the text outgrows it. */
+  .astryx-component-avatar-group-overflow {
+    --astryx-component-avatar-group-size: 36px;
+    --astryx-component-avatar-group-overflow-radius: 9999px;
+    --astryx-component-avatar-group-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --astryx-component-avatar-group-press: color-mix(in oklab, var(--foreground) 10%, transparent);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    min-width: calc(var(--astryx-component-avatar-group-size) + 4px);
+    height: calc(var(--astryx-component-avatar-group-size) + 4px);
+    margin-inline-start: var(--astryx-component-avatar-group-overlap, 0px);
+    padding-inline: calc(var(--spacing) * 2);
+    border: 2px solid var(--background);
+    border-radius: var(--astryx-component-avatar-group-overflow-radius);
+    background-color: var(--background);
+    background-image: linear-gradient(var(--secondary), var(--secondary));
+    color: var(--muted-foreground);
+    font-size: max(0.75rem, calc(var(--astryx-component-avatar-group-size) * 0.35));
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+  }
+    .astryx-component-avatar-group-overflow[data-size="16"] { --astryx-component-avatar-group-size: 16px; --astryx-component-avatar-group-overlap: -4px; }
+    .astryx-component-avatar-group-overflow[data-size="xsm"], .astryx-component-avatar-group-overflow[data-size="20"] { --astryx-component-avatar-group-size: 20px; --astryx-component-avatar-group-overlap: -5px; }
+    .astryx-component-avatar-group-overflow[data-size="sm"], .astryx-component-avatar-group-overflow[data-size="24"] { --astryx-component-avatar-group-size: 24px; --astryx-component-avatar-group-overlap: -6px; }
+    .astryx-component-avatar-group-overflow[data-size="28"] { --astryx-component-avatar-group-size: 28px; --astryx-component-avatar-group-overlap: -7px; }
+    .astryx-component-avatar-group-overflow[data-size="32"] { --astryx-component-avatar-group-size: 32px; --astryx-component-avatar-group-overlap: -8px; }
+    .astryx-component-avatar-group-overflow[data-size="md"], .astryx-component-avatar-group-overflow[data-size="36"] { --astryx-component-avatar-group-size: 36px; --astryx-component-avatar-group-overlap: -9px; }
+    .astryx-component-avatar-group-overflow[data-size="40"] { --astryx-component-avatar-group-size: 40px; --astryx-component-avatar-group-overlap: -10px; }
+    .astryx-component-avatar-group-overflow[data-size="lg"], .astryx-component-avatar-group-overflow[data-size="48"] { --astryx-component-avatar-group-size: 48px; --astryx-component-avatar-group-overlap: -12px; }
+    .astryx-component-avatar-group-overflow[data-size="60"] { --astryx-component-avatar-group-size: 60px; --astryx-component-avatar-group-overlap: -15px; }
+    .astryx-component-avatar-group-overflow[data-size="64"] { --astryx-component-avatar-group-size: 64px; --astryx-component-avatar-group-overlap: -16px; }
+    .astryx-component-avatar-group-overflow[data-size="72"] { --astryx-component-avatar-group-size: 72px; --astryx-component-avatar-group-overlap: -18px; }
+    .astryx-component-avatar-group-overflow[data-size="96"] { --astryx-component-avatar-group-size: 96px; --astryx-component-avatar-group-overlap: -24px; }
+    .astryx-component-avatar-group-overflow[data-size="xl"], .astryx-component-avatar-group-overflow[data-size="128"] { --astryx-component-avatar-group-size: 128px; --astryx-component-avatar-group-overlap: -32px; }
+    .astryx-component-avatar-group-overflow[data-size="144"] { --astryx-component-avatar-group-size: 144px; --astryx-component-avatar-group-overlap: -36px; }
+    .astryx-component-avatar-group-overflow[data-size="180"] { --astryx-component-avatar-group-size: 180px; --astryx-component-avatar-group-overlap: -45px; }
+  .astryx-component-avatar-group-overflow[data-shape="rounded"] { --astryx-component-avatar-group-overflow-radius: var(--radius-md); }
+  .astryx-component-avatar-group-overflow[data-shape="square"] { --astryx-component-avatar-group-overflow-radius: 0px; }
+
+  button.astryx-component-avatar-group-overflow {
+    padding-block: 0;
+    cursor: pointer;
+  }
+  button.astryx-component-avatar-group-overflow:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+  @media (hover: hover) {
+    button.astryx-component-avatar-group-overflow:hover:not(:disabled, [aria-disabled="true"]) {
+      background-image: linear-gradient(var(--astryx-component-avatar-group-hover), var(--astryx-component-avatar-group-hover)), linear-gradient(var(--secondary), var(--secondary));
+    }
+  }
+  button.astryx-component-avatar-group-overflow:active:not(:disabled, [aria-disabled="true"]) {
+    background-image: linear-gradient(var(--astryx-component-avatar-group-press), var(--astryx-component-avatar-group-press)), linear-gradient(var(--secondary), var(--secondary));
+  }
+  button.astryx-component-avatar-group-overflow:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+

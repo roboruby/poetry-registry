@@ -1,0 +1,188 @@
+/* astryx-component-token - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Token (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Token/Token.tsx at v0.7.22, its
+   colours from theme/tokens.stylex.ts, the ring from
+   utils/focusOutline.stylex.ts and privateAttributes/focusOwner.stylex.ts,
+   the hover and press from utils/interactionOverlay.stylex.ts. Every
+   rule reads the astryx-component-token class, its data attributes and
+   its parts' slots. Colours: neutral -> secondary and its text, gray ->
+   the foreground at 20% (15% in dark) with the foreground on it, the
+   overlays -> the foreground at 5% and 10%, the ring -> ring. The nine
+   hues keep the original's own values, light first and then dark. The
+   look sits in the base layer, where a host's utilities win; the easing
+   and the rings are outside it, over Poetry's link utilities. */
+@layer base {
+  .astryx-component-token {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    height: calc(var(--spacing) * 6);
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    overflow: hidden;
+    padding-block: 0;
+    padding-inline: calc(var(--spacing) * 2);
+    border-width: 0;
+    border-style: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration-line: none;
+  }
+  .astryx-component-token[data-size="sm"] { height: calc(var(--spacing) * 5); }
+  .astryx-component-token[data-size="lg"] { height: calc(var(--spacing) * 7); }
+
+  /* An icon before the label is the original's small icon: 16px, at the
+     1.5 stroke, in the token's colour. A size the host gives wins. */
+  :where(.astryx-component-token) > :where(svg) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    stroke-width: 1.5px;
+  }
+
+  /* The label keeps its characters' order and the page's alignment;
+     hidden, it is out of sight and still read. */
+  .astryx-component-token [data-slot="astryx-component-token-label"] { unicode-bidi: isolate; }
+  .astryx-component-token [data-slot="astryx-component-token-label"][data-directed] { text-align: match-parent; }
+  .astryx-component-token [data-slot="astryx-component-token-label"][data-hidden] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* End content shares the cut with the label; the clip leaves room for
+     a focus ring round a control in it. */
+  .astryx-component-token [data-slot="astryx-component-token-end"] {
+    padding: 5px;
+    margin: -5px;
+  }
+  .astryx-component-token [data-slot="astryx-component-token-end"] :is(a[href], button, input, select, textarea, [tabindex]) {
+    position: relative;
+  }
+
+  /* The colours. */
+  .astryx-component-token[data-color="default"] { background-color: var(--secondary); color: var(--secondary-foreground); }
+  .astryx-component-token[data-color="gray"] { background-color: color-mix(in oklab, var(--foreground) 20%, transparent); color: var(--foreground); }
+  .astryx-component-token[data-color="red"] { background-color: #E3193B33; color: #7B0210; }
+  .astryx-component-token[data-color="orange"] { background-color: #F2790233; color: #6B2203; }
+  .astryx-component-token[data-color="yellow"] { background-color: #E2A40033; color: #753F07; }
+  .astryx-component-token[data-color="green"] { background-color: #24BB5E33; color: #09441F; }
+  .astryx-component-token[data-color="teal"] { background-color: #0DB7AF33; color: #083943; }
+  .astryx-component-token[data-color="cyan"] { background-color: #03A7D733; color: #014975; }
+  .astryx-component-token[data-color="blue"] { background-color: #0171E333; color: #042F97; }
+  .astryx-component-token[data-color="purple"] { background-color: #7952FF33; color: #3E0697; }
+  .astryx-component-token[data-color="pink"] { background-color: #E638B333; color: #650053; }
+  .astryx-component-token[data-color="gray"]:where(.dark *) { background-color: color-mix(in oklab, var(--foreground) 15%, transparent); }
+  .astryx-component-token[data-color="red"]:where(.dark *) { color: #FFB2B8; }
+  .astryx-component-token[data-color="orange"]:where(.dark *) { color: #FDB876; }
+  .astryx-component-token[data-color="yellow"]:where(.dark *) { color: #FBCE03; }
+  .astryx-component-token[data-color="green"]:where(.dark *) { color: #A5F690; }
+  .astryx-component-token[data-color="teal"]:where(.dark *) { color: #40DCCD; }
+  .astryx-component-token[data-color="cyan"]:where(.dark *) { color: #A1EEF9; }
+  .astryx-component-token[data-color="blue"]:where(.dark *) { color: #AFD7FF; }
+  .astryx-component-token[data-color="purple"]:where(.dark *) { color: #B3B0FE; }
+  .astryx-component-token[data-color="pink"]:where(.dark *) { color: #FEADE3; }
+
+  /* A link or a token with a control: the pointer, and the hover and
+     press overlays over the fill. A press on the remove button is the
+     button's own. */
+  .astryx-component-token[data-interactive] { cursor: pointer; }
+  @media (hover: hover) {
+    .astryx-component-token[data-interactive]:hover:not([data-disabled]) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-token[data-interactive]:active:not([data-disabled], :has([data-slot="astryx-component-token-remove"]:active)) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* The control is unstyled: it takes the token's colour and cursor, and
+     its hit area covers the whole token. */
+  .astryx-component-token [data-slot="astryx-component-token-control"] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration-line: none;
+    cursor: inherit;
+  }
+  .astryx-component-token [data-slot="astryx-component-token-control"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The remove button: a 16px circle at the token's end, its target 4px
+     wider all round, with its own hover and press. */
+  .astryx-component-token [data-slot="astryx-component-token-remove"] {
+    margin-inline-end: calc(var(--spacing) * -1);
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .astryx-component-token [data-slot="astryx-component-token-remove"]::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  @media (hover: hover) {
+    .astryx-component-token [data-slot="astryx-component-token-remove"]:hover:not([aria-disabled="true"]) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-token [data-slot="astryx-component-token-remove"]:active:not([aria-disabled="true"]) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* Disabled: half strength, the default cursor, and no pointer. */
+  .astryx-component-token[data-disabled] {
+    cursor: default;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .astryx-component-token[data-disabled] :is([data-slot="astryx-component-token-control"], [data-slot="astryx-component-token-remove"]) {
+    cursor: default;
+  }
+}
+
+/* Outside the layer, over Poetry's link utilities (transition-colors,
+   outline-none) and its theme's ring. */
+.astryx-component-token[data-interactive],
+.astryx-component-token [data-slot="astryx-component-token-remove"] {
+  transition-property: background-image;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+/* The ring: 2px in the ring colour, 3px out, round a link token, round
+   the token whose own link or button has keyboard focus, and round the
+   remove button. */
+.astryx-component-token [data-slot="astryx-component-token-control"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+a.astryx-component-token:focus-visible,
+.astryx-component-token:has(> [data-slot="astryx-component-token-control"]:focus-visible),
+.astryx-component-token [data-slot="astryx-component-token-remove"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-token[data-interactive],
+  .astryx-component-token [data-slot="astryx-component-token-remove"] {
+    transition-duration: 0s;
+  }
+}
+
