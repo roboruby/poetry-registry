@@ -1,0 +1,49 @@
+<%# poetry:block title="Edit profile modal" description="A trigger button opening a dialog with an edit-profile form: a name and a profession select, a row of technology checkboxes and a row of notification radios, with Cancel and Update Profile at the right." keywords="modal, dialog, edit profile, form, checkbox, radio, select, preferences" %>
+<%# Adapted from Creative Tim's modals-02 (MIT, Copyright (c) 2025 Creative
+    Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your profile route; the lists below are the sample data. %>
+<% professions = [["UI/UX Designer", "ui-ux"], ["Frontend Developer", "frontend"], ["Backend Developer", "backend"], ["Fullstack Developer", "fullstack"]] %>
+<% tools = [["React", "react"], ["Material Tailwind", "material-tailwind"], ["TailwindCSS", "tailwindcss"], ["Next.js", "nextjs"]] %>
+<% notifications = [["Email", "email"], ["SMS", "sms"], ["Push Notification", "push"]] %>
+<% bold = ->(text) { tag.span(text, class: "font-semibold") } %>
+<div class="grid min-h-svh w-full min-w-0 place-items-center">
+  <%= poetry_dialog(content_class: "sm:max-w-[600px]") do |dialog| %>
+    <% dialog.with_trigger { "Open Modal" } %>
+    <% dialog.with_title { tag.span("Edit Profile", class: "text-xl") } %>
+    <% dialog.with_description { "Update your profile information below." } %>
+    <% dialog.with_footer do %>
+      <%= poetry_button(type: :button, variant: :outline, data: { action: "click->poetry--core--dialog#close" }) { "Cancel" } %>
+      <%= poetry_button(type: :submit, form: "profile-form") { "Update Profile" } %>
+    <% end %>
+    <%= form_with url: "/profile", method: :patch, scope: :profile, builder: Poetry::Ui::FormBuilder, id: "profile-form", class: "mt-6 space-y-6 pb-6" do |form| %>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 [&_[data-slot=select-trigger]]:w-full">
+        <%= form.field :name, label: bold.("My Name"), placeholder: "Emma Roberts", autocomplete: "name" %>
+        <%= form.poetry_select :profession, professions, label: bold.("I'm"), placeholder: "Select Profession" %>
+      </div>
+
+      <div class="space-y-2 border-y py-6">
+        <p id="<%= form.field_id(:technologies) %>-heading" class="font-semibold">Interested in the following technologies</p>
+        <p class="text-sm text-muted-foreground">Choose the frameworks you work on</p>
+        <div class="mt-4 flex flex-wrap items-center gap-6">
+          <% tools.each do |label, value| %>
+            <div class="flex items-center gap-2">
+              <%= poetry_checkbox(id: form.field_id(:technologies, value), name: "#{form.field_name(:technologies)}[]", value: value) %>
+              <%= poetry_label(for_id: form.field_id(:technologies, value), class: "cursor-pointer text-sm leading-5 text-muted-foreground") { label } %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p id="<%= form.field_id(:notification) %>-heading" class="font-semibold">Notification preferences</p>
+        <p class="text-sm text-muted-foreground">Select where you want to be notified</p>
+        <%= poetry_radio_group(name: form.field_name(:notification), "aria-labelledby": "#{form.field_id(:notification)}-heading",
+                               class: "mt-4 flex w-auto flex-wrap items-center gap-6 [&>div]:gap-2 [&_label]:text-sm [&_label]:leading-5 [&_label]:text-muted-foreground") do |group| %>
+          <% notifications.each do |label, value| %>
+            <% group.with_item(value: value, label: label) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

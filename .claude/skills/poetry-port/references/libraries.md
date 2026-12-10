@@ -193,6 +193,12 @@ docs pages default to dark under a sticky header).
 - A delete action is the record's URL with `data: { turbo_method: :delete }`, never a GET link to `/delete`.
 - The form builder's `label:` accepts HTML, so a label holding a link needs no hand-built label; click it in a probe through `js("...click()")`, since a pointer click can land on the link.
 - The view pages render dark under the headless shooter: compare structure and spacing there, colours against the port's own dark screenshot.
+- The dialog's `with_footer` drops `class:` too (add it to the card and dialog title line). A gap above the footer goes on the form or content above it as padding.
+- Keep Poetry's card rhythm (`gap-6 py-6`, headers and content `px-6`) wherever the original's Card keeps its own. Zero it with `py-0 gap-0` only when the original zeroes it, as with a picture flush at the top. Never zero it and pad each child instead, because the 24 px under a bordered header and at the card's bottom are lost.
+- An avatar row (avatar, name, tick, handle) never goes inside `with_title`, whose heading would read the whole row. It opens the content cell as a `flex items-center gap-4` row, with the name and handle as paragraphs. An icon that lucide ships (badge-check) goes through `poetry_icon` with a `label:`; only brand marks are inline SVGs.
+- Colour swatches that are product data (`bg-black`, `bg-white`, `bg-gray-200`) give the item the `own-colors` trait.
+- The card's media slot adds `mb-2`, so an avatar or picture there that sits tight on the title takes `-mb-2`. When cards are nested, the outer card's title is `title_tag: :h2` so the inner h3 titles do not skip a level.
+- An icon inside the original's Badge renders at 12 px whatever its own `h-4 w-4`, because the badge's `[&>svg]:size-3` wins. Give `poetry_icon` `size-3` there.
 - **Copy:** a block with a form: `creative-tim-contact-sections-01`. A
   card example: `creative-tim-card-ecommerce`.
 

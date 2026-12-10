@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Card::Component.new(class: css(:card), header_class: css(:header), content_class: css(:content))) do |card| %>
+    <% card.with_title { software_name } %>
+    <% card.with_action do %>
+      <%= render(Poetry::Ui::Badge::Component.new(variant: :secondary)) { pricing_label } %>
+    <% end %>
+    <% card.with_footer(class: css(:footer)) do %>
+      <% decisions.each do |text, url, method, variant| %>
+        <% if url.present? %>
+          <%= form_with(url: url, method: method, class: css(:form)) do %>
+            <%= render(Poetry::Ui::Button::Component.new(variant: variant, type: :submit, class: css(:button))) { text } %>
+          <% end %>
+        <% else %>
+          <%= render(Poetry::Ui::Button::Component.new(variant: variant, class: css(:button))) { text } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% rows.each do |icon, text, value, element| %>
+      <div data-slot="creative-tim-software-purchase-card-row" class="<%= css(:row) %>">
+        <%= render(Poetry::Ui::Icon::Component.new(name: icon, class: css(:icon))) %>
+        <div class="<%= css(:text) %>">
+          <span class="<%= css(:label) %>"><%= text %></span>
+          <span class="<%= css(element) %>"><%= value %></span>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

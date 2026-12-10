@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "creative-tim-modals-02",
+  "type": "registry:block",
+  "title": "Edit profile modal",
+  "description": "A trigger button opening a dialog with an edit-profile form, a name and a profession select, technology checkboxes and notification radios, with Cancel and Update Profile.",
+  "registryDependencies": [
+    "button",
+    "checkbox",
+    "dialog",
+    "label",
+    "radio-group",
+    "select"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/views/blocks/_creative_tim_modals_02.html.erb",
+      "target": "app/views/blocks/_creative_tim_modals_02.html.erb",
+      "content": "<%# poetry:block title=\"Edit profile modal\" description=\"A trigger button opening a dialog with an edit-profile form: a name and a profession select, a row of technology checkboxes and a row of notification radios, with Cancel and Update Profile at the right.\" keywords=\"modal, dialog, edit profile, form, checkbox, radio, select, preferences\" %>\n<%# Adapted from Creative Tim's modals-02 (MIT, Copyright (c) 2025 Creative\n    Tim), https://github.com/creativetimofficial/ui.\n    Point the form at your profile route; the lists below are the sample data. %>\n<% professions = [[\"UI/UX Designer\", \"ui-ux\"], [\"Frontend Developer\", \"frontend\"], [\"Backend Developer\", \"backend\"], [\"Fullstack Developer\", \"fullstack\"]] %>\n<% tools = [[\"React\", \"react\"], [\"Material Tailwind\", \"material-tailwind\"], [\"TailwindCSS\", \"tailwindcss\"], [\"Next.js\", \"nextjs\"]] %>\n<% notifications = [[\"Email\", \"email\"], [\"SMS\", \"sms\"], [\"Push Notification\", \"push\"]] %>\n<% bold = ->(text) { tag.span(text, class: \"font-semibold\") } %>\n<div class=\"grid min-h-svh w-full min-w-0 place-items-center\">\n  <%= poetry_dialog(content_class: \"sm:max-w-[600px]\") do |dialog| %>\n    <% dialog.with_trigger { \"Open Modal\" } %>\n    <% dialog.with_title { tag.span(\"Edit Profile\", class: \"text-xl\") } %>\n    <% dialog.with_description { \"Update your profile information below.\" } %>\n    <% dialog.with_footer do %>\n      <%= poetry_button(type: :button, variant: :outline, data: { action: \"click->poetry--core--dialog#close\" }) { \"Cancel\" } %>\n      <%= poetry_button(type: :submit, form: \"profile-form\") { \"Update Profile\" } %>\n    <% end %>\n    <%= form_with url: \"/profile\", method: :patch, scope: :profile, builder: Poetry::Ui::FormBuilder, id: \"profile-form\", class: \"mt-6 space-y-6 pb-6\" do |form| %>\n      <div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 [&_[data-slot=select-trigger]]:w-full\">\n        <%= form.field :name, label: bold.(\"My Name\"), placeholder: \"Emma Roberts\", autocomplete: \"name\" %>\n        <%= form.poetry_select :profession, professions, label: bold.(\"I'm\"), placeholder: \"Select Profession\" %>\n      </div>\n\n      <div class=\"space-y-2 border-y py-6\">\n        <p id=\"<%= form.field_id(:technologies) %>-heading\" class=\"font-semibold\">Interested in the following technologies</p>\n        <p class=\"text-sm text-muted-foreground\">Choose the frameworks you work on</p>\n        <div class=\"mt-4 flex flex-wrap items-center gap-6\">\n          <% tools.each do |label, value| %>\n            <div class=\"flex items-center gap-2\">\n              <%= poetry_checkbox(id: form.field_id(:technologies, value), name: \"#{form.field_name(:technologies)}[]\", value: value) %>\n              <%= poetry_label(for_id: form.field_id(:technologies, value), class: \"cursor-pointer text-sm leading-5 text-muted-foreground\") { label } %>\n            </div>\n          <% end %>\n        </div>\n      </div>\n\n      <div class=\"space-y-2\">\n        <p id=\"<%= form.field_id(:notification) %>-heading\" class=\"font-semibold\">Notification preferences</p>\n        <p class=\"text-sm text-muted-foreground\">Select where you want to be notified</p>\n        <%= poetry_radio_group(name: form.field_name(:notification), \"aria-labelledby\": \"#{form.field_id(:notification)}-heading\",\n                               class: \"mt-4 flex w-auto flex-wrap items-center gap-6 [&>div]:gap-2 [&_label]:text-sm [&_label]:leading-5 [&_label]:text-muted-foreground\") do |group| %>\n          <% notifications.each do |label, value| %>\n            <% group.with_item(value: value, label: label) %>\n          <% end %>\n        <% end %>\n      </div>\n    <% end %>\n  <% end %>\n</div>\n"
+    }
+  ],
+  "docs": "A block is a template to adapt in place: point the form at your profile route (it patches /profile) and the lists at the top at your own options. It posts profile[name], profile[profession] (ui-ux, frontend, backend or fullstack), profile[technologies][] (each checked value: react, material-tailwind, tailwindcss, nextjs) and profile[notification] (email, sms or push). The dialog is Poetry's, so it opens from its trigger, traps focus, closes on Escape, its close button and Cancel, and returns focus to the trigger. The submit sits in the dialog's footer and names the form by its id. The name and profession sit side by side from sm up.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@creative-tim",
+      "item": "modals-02",
+      "url": "https://www.creative-tim.com/ui/r/modals-02.json",
+      "sha256": "12f747bfeb2291cdd093883a31da8c2c8ab71188da03de8c56dbdfc2f5d33029",
+      "repository": "https://github.com/creativetimofficial/ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2025 [Creative Tim](https://www.creative-tim.com/)",
+      "notice": "MIT License\n\nCopyright (c) 2025 [Creative Tim](https://www.creative-tim.com/)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software \"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e49b18a461e6"
+  }
+}

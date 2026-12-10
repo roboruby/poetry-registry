@@ -1,0 +1,158 @@
+<%# poetry:block title="Product details" description="A product page: a large picture beside the name, price, description, star rating, a size choice drawn as small buttons, colour swatches, an Add to Cart button and a favourite toggle, then a More Info accordion beside two similar-item cards." keywords="product, product details, product page, shop, ecommerce, size, colour, swatch, add to cart, favourite, rating, accordion, similar items" %>
+<%# Adapted from Creative Tim's simple-product-details-01 (MIT, Copyright (c) 2025
+    Creative Tim), https://github.com/creativetimofficial/ui.
+    Point the form at your cart route, the hashes below at your product,
+    and the similar items at your catalogue. %>
+<% product = {
+  name: "Pink Blouse",
+  price: "$1,490",
+  summary: "Whether you're closing deals or attending formal events, its breathable lining and natural stretch keep you comfortable and sharp from day to night.",
+  image: "https://images.unsplash.com/photo-1574015974293-817f0ebebb74?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=973",
+  rating: 4,
+  reviews: "100 Reviews"
+} %>
+<% sizes = %w[XS S M L XL XXL] %>
+<% chosen_size = "M" %>
+<%# A swatch's fill is the product's colour, not the theme's: it stays put in both schemes. %>
+<% colors = [
+  { value: "black", name: "Black", fill: "bg-black" },
+  { value: "white", name: "White", fill: "bg-white" },
+  { value: "light-grey", name: "Light grey", fill: "bg-gray-200" }
+] %>
+<% similar_items = [
+  { name: "Black Bustier Top", price: "€49.95", sizes: "Available in 5 size", href: "/products/black-bustier-top",
+    image: "https://images.unsplash.com/photo-1661327930345-9c6714b603b3?auto=format&fit=crop&q=80&w=400&h=400" },
+  { name: "Black High-Waist Jeans", price: "€49.95", sizes: "Available in 8 taille", href: "/products/black-high-waist-jeans",
+    image: "https://images.unsplash.com/photo-1578508637199-240a8f25eff6?auto=format&fit=crop&q=80&w=400&h=400" }
+] %>
+<% star = "M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" %>
+<% size_chip = Poetry::Ui::Button::Style.css(variant: :outline, size: :sm, class: "relative min-w-12 cursor-pointer has-checked:border-transparent has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary/90 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50") %>
+<% swatch = "relative size-8 cursor-pointer rounded-full border-2 border-border transition-transform hover:scale-110 has-checked:ring-2 has-checked:ring-ring has-checked:ring-offset-2 has-checked:ring-offset-background has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50" %>
+<section class="w-full min-w-0 py-16">
+  <div class="mx-auto w-full max-w-350 px-4 lg:px-8">
+    <div class="mb-16 grid grid-cols-1 items-start gap-x-8 gap-y-10 md:grid-cols-2">
+      <div class="h-full max-h-128 w-full overflow-hidden rounded-xl border bg-muted/30">
+        <img src="<%= product[:image] %>" alt="<%= product[:name] %>" class="size-full object-cover">
+      </div>
+      <div class="md:p-2">
+        <h3 class="text-3xl font-bold"><%= product[:name] %></h3>
+        <p class="my-4 text-3xl font-bold text-primary"><%= product[:price] %></p>
+        <p class="text-balance leading-relaxed text-muted-foreground"><%= product[:summary] %></p>
+
+        <div class="my-6 flex items-center gap-2">
+          <div class="flex" role="img" aria-label="Rated <%= product[:rating] %> out of 5">
+            <% 5.times do |index| %>
+              <svg class="<%= index < product[:rating] ? "dark size-5 fill-warning text-warning" : "size-5 fill-muted-foreground/40" %>" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="<%= star %>" />
+              </svg>
+            <% end %>
+          </div>
+          <p class="text-sm font-semibold"><%= product[:reviews] %></p>
+        </div>
+
+        <%= form_with url: "/cart_items", scope: :cart_item, builder: Poetry::Ui::FormBuilder do |form| %>
+          <fieldset class="mb-6">
+            <legend class="mb-3 text-lg font-semibold">Size</legend>
+            <div class="flex flex-wrap gap-2">
+              <% sizes.each do |size| %>
+                <label class="<%= size_chip %>">
+                  <%= form.radio_button :size, size, checked: size == chosen_size, class: "sr-only" %>
+                  <%= size %>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+
+          <fieldset class="mb-6">
+            <legend class="mb-3 text-lg font-semibold">Color</legend>
+            <div class="flex gap-2">
+              <% colors.each do |color| %>
+                <label class="<%= class_names(swatch, color[:fill]) %>">
+                  <%= form.radio_button :color, color[:value], class: "sr-only" %>
+                  <span class="sr-only"><%= color[:name] %></span>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+
+          <div class="mt-8 flex items-center gap-3">
+            <%= poetry_button(type: :submit, size: :lg, class: "w-full max-w-sm shrink") { "Add to Cart" } %>
+            <%= poetry_toggle(variant: :outline, label: "Favorite", class: "size-11 shrink-0 data-pressed:bg-background") do %>
+              <%= poetry_icon(name: :heart, class: "size-5 text-muted-foreground transition-colors group-hover/toggle:text-destructive group-data-pressed/toggle:fill-current group-data-pressed/toggle:text-destructive") %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div>
+        <h3 class="mb-6 text-2xl font-bold">More Info</h3>
+        <%= poetry_accordion(collapsible: true, open: %w[description], heading_level: :h4, class: "[&_[data-slot=accordion-trigger]]:text-base [&_[data-slot=accordion-trigger]]:font-semibold") do |accordion| %>
+          <% accordion.with_item(value: "description", title: "Description") do %>
+            <div class="leading-relaxed text-muted-foreground">
+              <p class="mb-4">
+                Whether you're navigating city streets or embarking on outdoor
+                adventures, this puffer jacket ensures you stay cozy and
+                comfortable wherever you go. The versatile black hue effortlessly
+                complements any outfit, making it a go-to choice for everyday wear.
+              </p>
+              <p>
+                Equipped with practical features, including a front zipper closure
+                and zippered pockets, the MidnightShield Jacket offers convenient
+                storage for your essentials while on the move. Its adjustable cuffs
+                and hem allow for a customizable fit, ensuring maximum comfort and
+                versatility.
+              </p>
+            </div>
+          <% end %>
+          <% accordion.with_item(value: "delivery", title: "Delivery & Returns") do %>
+            <div class="leading-relaxed text-muted-foreground">
+              <p class="mb-4">
+                <strong>Free Standard Delivery:</strong> Orders over $100 qualify
+                for free standard shipping. Delivery typically takes 3-5 business days.
+              </p>
+              <p class="mb-4">
+                <strong>Express Shipping:</strong> Available at checkout for faster
+                delivery (1-2 business days).
+              </p>
+              <p>
+                <strong>Returns:</strong> We offer a 30-day return policy. Items must
+                be in original condition with tags attached. Free returns for
+                defective items.
+              </p>
+            </div>
+          <% end %>
+          <% accordion.with_item(value: "contact", title: "Contact Us") do %>
+            <div class="leading-relaxed text-muted-foreground">
+              <p class="mb-3">Have questions about this product? We're here to help!</p>
+              <p class="mb-2"><strong>Email:</strong> support@example.com</p>
+              <p class="mb-2"><strong>Phone:</strong> +1 (555) 123-4567</p>
+              <p><strong>Hours:</strong> Mon-Fri, 9AM-6PM EST</p>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div>
+        <h3 class="mb-6 text-2xl font-bold">Similar Items</h3>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <% similar_items.each do |item| %>
+            <%= poetry_card(class: "relative overflow-hidden py-0 transition-shadow hover:shadow-lg", content_class: "p-0") do %>
+              <div class="aspect-4/5 overflow-hidden bg-muted">
+                <img src="<%= item[:image] %>" alt="<%= item[:name] %>" class="size-full object-cover transition-transform duration-300 group-hover/card:scale-105">
+              </div>
+              <div class="p-4">
+                <h4 class="font-semibold uppercase tracking-wide">
+                  <%= poetry_link(href: item[:href], underline: :none, class: "text-card-foreground after:absolute after:inset-0") { item[:name] } %>
+                </h4>
+                <p class="mt-2 text-lg font-bold"><%= item[:price] %></p>
+                <p class="mt-2 text-sm text-muted-foreground"><%= item[:sizes] %></p>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

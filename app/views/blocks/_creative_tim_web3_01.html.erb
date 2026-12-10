@@ -1,0 +1,39 @@
+<%# poetry:block title="NFT collection" description="An NFT collection preview: a collection card with its avatar, name and lead, holding a grid of picture cards, each with the picture, its token number, the owner's avatar and name, and their role." keywords="nft, web3, collection, gallery, pixel art, token, owner, crypto" %>
+<%# Adapted from Creative Tim's web3-01 (MIT, Copyright (c) 2025 Creative
+    Tim), https://github.com/creativetimofficial/ui. Put your collection in
+    the hash and your pictures in the array below. %>
+<% collection = { name: "Pixelated Art", initials: "PA", image: "https://v3.material-tailwind.com/pixel-art-1.svg",
+                  summary: "These NFTs capture the essence of imagination and innovation, offering a glimpse into the boundless potential of the digital world." } %>
+<% pictures = [
+     { image: "https://v3.material-tailwind.com/pixel-art-1.svg", owner: "yqaw...09v", token_id: "475", role: "trader",
+       owner_image: "https://images.unsplash.com/photo-1623853434105-8e7a72898180?auto=format&fit=crop&q=80&w=400&h=400" },
+     { image: "https://v3.material-tailwind.com/pixel-art-2.svg", owner: "yqaw...09v", token_id: "476", role: "owner",
+       owner_image: "https://images.unsplash.com/photo-1716662318479-a9c0f1cd1a0e?auto=format&fit=crop&q=80&w=400&h=400" },
+     { image: "https://v3.material-tailwind.com/pixel-art-3.svg", owner: "yqaw...09v", token_id: "477", role: "trader",
+       owner_image: "https://images.unsplash.com/photo-1716662318479-a9c0f1cd1a0e?auto=format&fit=crop&q=80&w=400&h=400" }
+   ] %>
+<section class="mx-auto w-full max-w-350 px-4 py-16 lg:px-8">
+  <%= poetry_card(class: "border shadow-sm", header_class: "p-6", content_class: "grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3", title_tag: :h2) do |card| %>
+    <% card.with_media do %>
+      <%= poetry_avatar(src: collection[:image], label: "#{collection[:name]} collection", class: "size-12") { collection[:initials] } %>
+    <% end %>
+    <% card.with_title { tag.span(collection[:name], class: "mt-0.5 mb-1.5 block text-2xl font-bold") } %>
+    <% card.with_description { tag.span(collection[:summary], class: "block max-w-2xl text-lg text-muted-foreground") } %>
+    <% pictures.each do |picture| %>
+      <%= poetry_card(class: "py-4", header_class: "gap-0 px-4", content_class: "px-4") do |item| %>
+        <% item.with_media do %>
+          <img src="<%= picture[:image] %>" alt="<%= picture[:owner] %>" class="-mb-2 block h-64 w-full rounded-md object-cover object-center">
+        <% end %>
+        <p class="mb-1 text-sm text-muted-foreground"><%= collection[:name] %></p>
+        <h3 class="text-lg font-semibold">Picture #<%= picture[:token_id] %></h3>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <%= poetry_avatar(src: picture[:owner_image], class: "size-6") { picture[:owner][0].upcase } %>
+            <p class="text-sm text-muted-foreground"><%= picture[:owner] %></p>
+          </div>
+          <p class="text-sm text-primary capitalize"><%= picture[:role] %></p>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

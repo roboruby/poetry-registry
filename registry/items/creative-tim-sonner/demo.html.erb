@@ -1,0 +1,38 @@
+<%# The four statuses the original's docs page raises, with its words. %>
+<% toasts = [
+  { variant: :info, label: "Info", title: "Information Notification",
+    description: "You can use this to inform users about important updates, changes, or general information." },
+  { variant: :success, label: "Success", title: "Operation Completed Successfully!",
+    description: "Your changes have been saved and all data has been updated in the system." },
+  { variant: :warning, label: "Warning", title: "Warning: Please Review This Action",
+    description: "This action may have unintended consequences or could affect other parts of the system." },
+  { variant: :destructive, label: "Error", title: "An Error Occurred",
+    description: "The system encountered an unexpected issue while processing your request. Please try again." }
+] %>
+<div class="flex w-full min-w-0 flex-col items-start gap-6">
+  <%# The toasts at rest, as the original draws them (the toaster is fixed to a corner, so they sit in a plain list here, as wide as a toast in the toaster). %>
+  <%# A toast is a status, not a list item, so the list holds them without a list's role. %>
+  <ol role="presentation" class="creative-tim-sonner m-0 flex w-full max-w-97 list-none flex-col gap-2 p-0">
+    <% toasts.each do |item| %>
+      <%= poetry_toast(variant: item[:variant], duration: 0) do |toast| %>
+        <% toast.with_title { item[:title] } %>
+        <% toast.with_description { item[:description] } %>
+      <% end %>
+    <% end %>
+  </ol>
+
+  <div class="flex flex-wrap gap-2">
+    <% toasts.each do |item| %>
+      <%= poetry_toast_trigger(template: "creative-tim-sonner-#{item[:variant]}") { "Show #{item[:label]} Toast" } %>
+    <% end %>
+  </div>
+  <% toasts.each do |item| %>
+    <template id="creative-tim-sonner-<%= item[:variant] %>">
+      <%= poetry_toast(variant: item[:variant], duration: 4000) do |toast| %>
+        <% toast.with_title { item[:title] } %>
+        <% toast.with_description { item[:description] } %>
+      <% end %>
+    </template>
+  <% end %>
+  <%= poetry_toaster(class: "creative-tim-sonner") %>
+</div>
