@@ -1,0 +1,107 @@
+{
+  "name": "cult-ui-color-picker",
+  "type": "registry:component",
+  "title": "Color picker",
+  "description": "An outline trigger showing a colour's swatch and text that opens a panel with a saturation and lightness plane, a hue slider, a hex or hsl text field and twelve preset colours.",
+  "registryDependencies": [
+    "icon",
+    "input",
+    "label",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a8b884488e5c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "color-picker",
+      "url": "https://cult-ui.com/r/color-picker.json",
+      "sha256": "05699e1b6aad71b599ea068646f5d4694cb13c52aedbc09f4145953ee60af6a2",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "own-colors",
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-color-picker.webp",
+      "width": 1344,
+      "height": 3472
+    },
+    "demo": "<%\n  scheme = {\n    \"background\" => \"0 0% 100%\", \"foreground\" => \"240 10% 3.9%\",\n    \"card\" => \"0 0% 100%\", \"card-foreground\" => \"240 10% 3.9%\",\n    \"popover\" => \"0 0% 100%\", \"popover-foreground\" => \"240 10% 3.9%\",\n    \"primary\" => \"240 5.9% 10%\", \"primary-foreground\" => \"0 0% 98%\",\n    \"secondary\" => \"240 4.8% 95.9%\", \"secondary-foreground\" => \"240 5.9% 10%\",\n    \"muted\" => \"240 4.8% 95.9%\", \"muted-foreground\" => \"240 3.8% 46.1%\",\n    \"accent\" => \"240 4.8% 95.9%\", \"accent-foreground\" => \"240 5.9% 10%\",\n    \"destructive\" => \"0 84.2% 60.2%\", \"destructive-foreground\" => \"0 0% 98%\",\n    \"border\" => \"240 5.9% 90%\", \"input\" => \"240 5.9% 90%\", \"ring\" => \"240 5.9% 10%\"\n  }\n  contrast = ->(value) { value.split.map(&:to_f)[2] > 50 ? \"0 0% 0%\" : \"0 0% 100%\" }\n  full_css = \"@layer base {\\n  :root {\\n    #{scheme.map { |key, value| \"--#{key}: #{value};\" }.join(\"\\n    \")}\\n  }\\n}\"\n  preview_style = \"background-color: hsl(#{scheme[\"background\"]}); color: hsl(#{scheme[\"foreground\"]}); border-color: hsl(#{scheme[\"border\"]})\"\n  copy_style = ->(value) { \"background-color: hsl(#{value}); color: hsl(#{contrast.(value)}); border-color: hsl(#{scheme[\"border\"]})\" }\n%>\n<div class=\"mx-auto w-full min-w-0 max-w-4xl\">\n  <%= form_with(url: \"#\", class: \"flex flex-col gap-6 p-6\", data: { turbo: false }) do %>\n    <div class=\"flex flex-col gap-4\">\n      <div class=\"flex flex-col gap-4 md:flex-row md:justify-end\">\n        <%= poetry_button(variant: :outline, type: :reset, class: \"text-sm\") do %>\n          <%= poetry_icon(name: :\"refresh-cw\", class: \"mr-2 size-4\") %>\n          Reset Colors\n        <% end %>\n      </div>\n      <div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3\">\n        <% scheme.each do |key, value| %>\n          <div class=\"relative\">\n            <div class=\"flex min-h-9 items-center justify-between\">\n              <span class=\"text-muted-foreground mb-2 block text-sm font-medium\"><%= key %></span>\n            </div>\n            <div class=\"flex items-center\">\n              <%= cult_ui_color_picker(value: \"hsl(#{value})\", name: \"scheme[#{key}]\") %>\n            </div>\n          </div>\n        <% end %>\n      </div>\n    </div>\n    <%= tag.div(class: \"min-h-96 w-full overflow-hidden rounded-lg border-2 border-solid p-6 shadow-lg\", style: preview_style) do %>\n      <h3 class=\"mb-4 text-xl font-semibold\">Color Preview</h3>\n      <p class=\"mb-4 text-sm\">Experience your color palette in action. This preview showcases your selected colors.</p>\n      <div class=\"flex flex-col gap-2\">\n        <% scheme.each do |key, value| %>\n          <div class=\"flex flex-col justify-between gap-4 md:flex-row md:items-center\">\n            <span><%= key %></span>\n            <%= poetry_tooltip(class: \"group/copy\", data: { controller: \"poetry--core--clipboard-text\", \"poetry--core--clipboard-text-text-value\": \"--#{key}: #{value};\", \"poetry--core--clipboard-text-message-value\": \"Copied\" }) do |tooltip| %>\n              <% tooltip.with_trigger(variant: :outline, size: :sm, class: \"w-full font-mono md:w-auto\", style: copy_style.(value), data: { action: \"poetry--core--clipboard-text#copy\" }) do %>\n                <%= value %>\n                <%= poetry_icon(name: :copy, class: \"ml-2 size-4 group-data-copied/copy:hidden\") %>\n                <%= poetry_icon(name: :check, class: \"ml-2 hidden size-4 group-data-copied/copy:block\") %>\n              <% end %>\n              Click to copy\n            <% end %>\n          </div>\n        <% end %>\n      </div>\n    <% end %>\n    <%= poetry_button(class: \"w-full\", data: { controller: \"poetry--core--clipboard-text\", action: \"poetry--core--clipboard-text#copy\", \"poetry--core--clipboard-text-text-value\": full_css, \"poetry--core--clipboard-text-message-value\": \"Copied\" }) do %>\n      Copy Full Color Scheme\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_color_picker",
+      "options": [
+        {
+          "name": "hue_label",
+          "type": "string",
+          "default": "Hue",
+          "description": "The hue slider's accessible name."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Color",
+          "description": "The text field's label, read by screen readers, and the panel's name."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "When given, a hidden input of this name carries the colour as hsl(h, s%, l%)."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": "#RRGGBB or hsl(h, s%, l%)",
+          "description": "The text field's placeholder."
+        },
+        {
+          "name": "presets_label",
+          "type": "string",
+          "default": "Presets",
+          "description": "The preset group's accessible name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": "#000000",
+          "description": "The colour: #RRGGBB, hsl(h, s%, l%) or another CSS colour."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: takes #RRGGBB, hsl(h, s%, l%) (spaces work: hsl(240 10% 3.9%)) or any CSS colour; hex shows upper-case and hsl rounded to whole numbers, as the trigger's text.",
+        "Listen for community--cult-ui-color-picker:change (detail.value as hsl(h.0, s.0%, l.0%), detail.hex), or pass name: and a hidden input carries the same hsl text in a host form.",
+        "The plane takes clicks only, and the text field applies a full #RRGGBB or hsl(h, s%, l%) as it is typed."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_color_picker/component.html.erb",
+      "target": "app/components/community/cult_ui_color_picker/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_color_picker/component.rb",
+      "target": "app/components/community/cult_ui_color_picker/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_color_picker/preview.rb",
+      "target": "app/components/community/cult_ui_color_picker/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_color_picker/style.rb",
+      "target": "app/components/community/cult_ui_color_picker/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_color_picker_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_color_picker_controller.js"
+    }
+  ],
+  "docs": "cult_ui_color_picker(value: \"#007AFF\") renders a 200 px outline trigger with a round swatch, the colour's text (hex upper-case, hsl rounded to whole numbers, cut to 20 characters) and a chevron. It opens a 240 px panel: a saturation and lightness plane over the hue, where a click sets both (clicks only, no drag); a hue slider on a rainbow track; a text field that applies a full #RRGGBB or hsl(h, s%, l%) as it is typed, beside a swatch; and twelve preset colours, the current one checked. value: takes #RRGGBB, hsl(h, s%, l%) (hsl(240 10% 3.9%) works too) or another CSS colour. Each change dispatches community--cult-ui-color-picker:change with detail.value, the colour as hsl(h.0, s.0%, l.0%), and detail.hex; pass name: and a hidden input carries the same text in a host form, which returns the picker to value: when it is reset. label: (the field's screen-reader label and the panel's name), placeholder:, hue_label: and presets_label: change the words. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_color_picker_controller.js."
+}

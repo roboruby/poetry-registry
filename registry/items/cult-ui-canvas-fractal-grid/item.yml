@@ -1,0 +1,80 @@
+name: cult-ui-canvas-fractal-grid
+type: registry:component
+title: Canvas fractal grid
+description: A grid of dots on a canvas that ripples in a wave round the pointer, over an optional layer of radial gradients that drift from one to the next.
+traits:
+  - animated
+  - own-colors
+registryDependencies:
+  - cult-ui-bg-animated-fractal-dot-grid
+  - cult-ui-bg-animated-gradient
+docs: >-
+  Render cult_ui_canvas_fractal_grid(class: "h-svh") and the grid fills that
+  box, with the block's content above it. The dots are
+  cult_ui_bg_animated_fractal_dot_grid's and take its options: dot_size:
+  (4), dot_spacing: (20), dot_opacity: (0.3), wave_intensity: (30),
+  wave_radius: (200), dot_color: and glow_color: (the original's
+  periwinkle; any CSS colour, theme tokens included), noise: and
+  noise_opacity: (0.03), mouse_glow:, performance: (high, medium or low).
+  enable_gradient: true (off by default, as in the original) draws
+  cult_ui_bg_animated_gradient under the dots, moving through gradients:
+  (each { center_x:, center_y:, stops: [{ color:, position: }] }, the
+  original's three pastel gradients by default) in
+  gradient_animation_duration: (20) seconds and back, with a white radial
+  light overlaid on them; the dots' muted surface multiplies over both. With
+  an id:, the dots carry the id <id>-dots and the gradients <id>-gradient,
+  so controls on the page tune them as those items' docs say
+  (data-cult-ui-bg-animated-fractal-dot-grid-for: "<id>-dots",
+  data-cult-ui-bg-animated-gradient-for: "<id>-gradient", their cards,
+  templates and commands); a button with command: "--copy" and
+  commandfor: the id copies this helper's call for the grid as it is, wears
+  data-copied for two seconds, and the grid dispatches
+  community--cult-ui-canvas-fractal-grid:copy. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_canvas_fractal_grid_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The background
+  fades in over 1.5 s; reduced motion shows it at once, the dots still and
+  the first gradient still.
+css: |
+  /* Adapted from cult-ui's canvas-fractal-grid (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     original fades the whole background in over 1.5 s, easing out, when
+     it mounts: here the layer that holds the gradients and the dots fades
+     as one, and the dots' own fade is off inside it, so the dots' surface
+     multiplies over the gradients from the first frame. Over the
+     gradients lies a radial light, transparent in the middle and white at
+     the corners, in overlay blend. */
+  @keyframes community-cult-ui-canvas-fractal-grid-fade-in {
+    from { opacity: 0; }
+  }
+
+  [data-slot="cult-ui-canvas-fractal-grid-layer"] {
+    animation: community-cult-ui-canvas-fractal-grid-fade-in 1.5s cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  [data-slot="cult-ui-canvas-fractal-grid-layer"] [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+    animation: none;
+  }
+
+  [data-slot="cult-ui-canvas-fractal-grid-overlay"] {
+    background-image: radial-gradient(circle, transparent, #ffffff);
+  }
+
+  /* Reduced motion shows the background at once, as Poetry's own motion does. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-canvas-fractal-grid-layer"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-canvas-fractal-grid-layer"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: canvas-fractal-grid
+  url: https://cult-ui.com/r/canvas-fractal-grid.json
+  sha256: 2104b7abe1f5309f3ef8457b6a061091a801f95d792775e664d40906f5090173
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

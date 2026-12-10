@@ -1,0 +1,47 @@
+<%# The original's demo: an install line for each of four package managers, a single block with no tab bar, and an API configuration in two files. %>
+<%
+  page_code = <<~TSX.chomp
+    import { CodeBlock } from '@/components/code-block'
+
+    export default function Page() {
+      return (
+        <CodeBlock
+          code="console.log('Hello, world!')"
+          language="javascript"
+        />
+      )
+    }
+  TSX
+  env_code = <<~ENV.chomp
+    NEXT_PUBLIC_API_URL=https://api.example.com
+    API_SECRET_KEY=your-secret-key
+  ENV
+  config_code = <<~TS.chomp
+    export const config = {
+      apiUrl: process.env.NEXT_PUBLIC_API_URL,
+      apiKey: process.env.API_SECRET_KEY,
+    }
+  TS
+%>
+<div class="flex w-full min-w-0 flex-col gap-8">
+  <section class="flex min-w-0 flex-col gap-3">
+    <h2 class="text-xl font-semibold">Package Manager Installation</h2>
+    <%= cult_ui_code_block(label: "Package manager", tabs: [
+          { label: "npm", code: "npm install @acme/ui", language: "bash" },
+          { label: "pnpm", code: "pnpm add @acme/ui", language: "bash" },
+          { label: "yarn", code: "yarn add @acme/ui", language: "bash" },
+          { label: "bun", code: "bun add @acme/ui", language: "bash" }
+        ]) %>
+  </section>
+  <section class="flex min-w-0 flex-col gap-3">
+    <h2 class="text-xl font-semibold">Single Code Block</h2>
+    <%= cult_ui_code_block(code: page_code, language: "tsx") %>
+  </section>
+  <section class="flex min-w-0 flex-col gap-3">
+    <h2 class="text-xl font-semibold">API Configuration</h2>
+    <%= cult_ui_code_block(label: "API configuration", tabs: [
+          { label: ".env.local", code: env_code, language: "bash" },
+          { label: "config.ts", code: config_code, language: "typescript" }
+        ]) %>
+  </section>
+</div>

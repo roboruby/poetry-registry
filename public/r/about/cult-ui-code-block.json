@@ -1,0 +1,89 @@
+{
+  "name": "cult-ui-code-block",
+  "type": "registry:component",
+  "title": "Code block",
+  "description": "Code in a rounded frame with a floating Copy button, or several blocks under a row of small tabs whose underline springs to the chosen tab as its code slides in.",
+  "registryDependencies": [
+    "button",
+    "code-block",
+    "icon",
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d596bf5fa765",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "code-block",
+      "url": "https://cult-ui.com/r/code-block.json",
+      "sha256": "531c51f6e49894a63ba9a31448aa0ac01a02a4100d9be615bb36e6ae804ae09d",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-code-block.webp",
+      "width": 1344,
+      "height": 1420
+    },
+    "demo": "<%# The original's demo: an install line for each of four package managers, a single block with no tab bar, and an API configuration in two files. %>\n<%\n  page_code = <<~TSX.chomp\n    import { CodeBlock } from '@/components/code-block'\n\n    export default function Page() {\n      return (\n        <CodeBlock\n          code=\"console.log('Hello, world!')\"\n          language=\"javascript\"\n        />\n      )\n    }\n  TSX\n  env_code = <<~ENV.chomp\n    NEXT_PUBLIC_API_URL=https://api.example.com\n    API_SECRET_KEY=your-secret-key\n  ENV\n  config_code = <<~TS.chomp\n    export const config = {\n      apiUrl: process.env.NEXT_PUBLIC_API_URL,\n      apiKey: process.env.API_SECRET_KEY,\n    }\n  TS\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-xl font-semibold\">Package Manager Installation</h2>\n    <%= cult_ui_code_block(label: \"Package manager\", tabs: [\n          { label: \"npm\", code: \"npm install @acme/ui\", language: \"bash\" },\n          { label: \"pnpm\", code: \"pnpm add @acme/ui\", language: \"bash\" },\n          { label: \"yarn\", code: \"yarn add @acme/ui\", language: \"bash\" },\n          { label: \"bun\", code: \"bun add @acme/ui\", language: \"bash\" }\n        ]) %>\n  </section>\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-xl font-semibold\">Single Code Block</h2>\n    <%= cult_ui_code_block(code: page_code, language: \"tsx\") %>\n  </section>\n  <section class=\"flex min-w-0 flex-col gap-3\">\n    <h2 class=\"text-xl font-semibold\">API Configuration</h2>\n    <%= cult_ui_code_block(label: \"API configuration\", tabs: [\n          { label: \".env.local\", code: env_code, language: \"bash\" },\n          { label: \"config.ts\", code: config_code, language: \"typescript\" }\n        ]) %>\n  </section>\n</div>",
+    "component": {
+      "helper": "cult_ui_code_block",
+      "options": [
+        {
+          "name": "code",
+          "type": "string",
+          "description": "The code of a single block, when tabs: is not given."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The tab list's accessible name, or the single block's code region's."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "default": "bash",
+          "description": "The single block's language (the lexer rouge highlights it with)."
+        },
+        {
+          "name": "tabs",
+          "type": null,
+          "description": "The blocks, each a hash of label:, code: and language: (bash when blank); two or more draw the tab bar."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "tabs: takes hashes of label:, code: and language:; two or more draw the tab bar, one draws a plain block.",
+        "code: and language: draw a single block with no tab bar; tabs: wins when both are given.",
+        "label: names the tab list (or the single block's code region) for assistive technology."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_code_block/component.html.erb",
+      "target": "app/components/community/cult_ui_code_block/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_code_block/component.rb",
+      "target": "app/components/community/cult_ui_code_block/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_code_block/preview.rb",
+      "target": "app/components/community/cult_ui_code_block/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_code_block/style.rb",
+      "target": "app/components/community/cult_ui_code_block/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_code_block_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_code_block_controller.js"
+    }
+  ],
+  "docs": "Pass tabs: as hashes of label:, code: and language: (bash when blank) for a block per tab under a tab bar, or code: and language: for one block with no tab bar; label: names the tab list for assistive technology. Each block is Poetry's CodeBlock inside Poetry's Tabs: add gem \"rouge\" to the host for syntax colors (without it the code is plain, as the original's is), and the arrow keys move between tabs. Copy writes the shown block's code to the clipboard through Poetry's clipboard controller and reads Copied for two seconds; the words come from community.cult_ui_code_block.copy, .copied and .copy_code. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_code_block_controller.js; poetry:add adds it to config/controllers_manifest.json (Poetry 0.1.13 and later; before that, run bin/rails poetry:stimulus:manifest). Reduced motion moves the underline and shows the code without the slides."
+}

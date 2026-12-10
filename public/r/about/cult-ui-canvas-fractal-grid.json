@@ -1,0 +1,217 @@
+{
+  "name": "cult-ui-canvas-fractal-grid",
+  "type": "registry:component",
+  "title": "Canvas fractal grid",
+  "description": "A grid of dots on a canvas that ripples in a wave round the pointer, over an optional layer of radial gradients that drift from one to the next.",
+  "registryDependencies": [
+    "cult-ui-bg-animated-fractal-dot-grid",
+    "cult-ui-bg-animated-gradient"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "3ebfe874f868",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "canvas-fractal-grid",
+      "url": "https://cult-ui.com/r/canvas-fractal-grid.json",
+      "sha256": "2104b7abe1f5309f3ef8457b6a061091a801f95d792775e664d40906f5090173",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-canvas-fractal-grid.webp",
+      "width": 1344,
+      "height": 2242
+    },
+    "demo": "<%# The original's configurator: a heading, Copy Config, the 500 px frame,\n    then a Configuration card whose tabs hold the dots, waves, effects and\n    performance (General) and a card per gradient (Gradients). The values\n    are the original demo's, and like it the demo leaves the gradient\n    layer off, so the frame shows the dots alone; the gradient controls\n    still edit the gradients the layer would draw. The grid's id names its\n    parts: the dots' controls name \"canvas-fractal-grid-dots\" and the\n    gradients' controls, cards, templates and buttons name\n    \"canvas-fractal-grid-gradient\", and each part's controller takes the\n    change at once. Copy Config is a toast trigger whose command copies the\n    grid's helper call with the current values; the grid marks it\n    data-copied for two seconds, which swaps its label to Copied!. The\n    colour inputs start at the colours' own rgb, since a colour input\n    cannot hold an alpha. %>\n<% grid = \"canvas-fractal-grid\" %>\n<% dots = \"#{grid}-dots\" %>\n<% bg = \"#{grid}-gradient\" %>\n<% config = { dot_size: 5, dot_spacing: 25, dot_opacity: 0.8, wave_intensity: 40, wave_radius: 250,\n              dot_color: \"rgba(100, 200, 255, 0.2)\", glow_color: \"rgba(100, 200, 255, 1)\", noise: true,\n              noise_opacity: 0.05, mouse_glow: false, performance: :high } %>\n<% duration = 5 %>\n<% gradients = [\n     { center_x: 30, center_y: 70,\n       stops: [ { color: \"#3498DB\", position: 0 }, { color: \"#2980B9\", position: 25 },\n                { color: \"#1ABC9C\", position: 50 }, { color: \"transparent\", position: 75 } ] },\n     { center_x: 70, center_y: 30,\n       stops: [ { color: \"#16A085\", position: 0 }, { color: \"#2980B9\", position: 25 },\n                { color: \"#3498DB\", position: 50 }, { color: \"transparent\", position: 75 } ] }\n   ] %>\n<% fresh = { center_x: 50, center_y: 50, stops: [ { color: \"#000000\", position: 0 }, { color: \"#FFFFFF\", position: 100 } ] } %>\n<% tune = ->(option) { { \"data-cult-ui-bg-animated-fractal-dot-grid-for\": dots, \"data-cult-ui-bg-animated-fractal-dot-grid-option\": option.to_s } } %>\n<% names = ->(option) { { \"data-cult-ui-bg-animated-gradient-for\": bg, \"data-cult-ui-bg-animated-gradient-option\": option.to_s } } %>\n<% slider = lambda do |option, label, value, min, max, step, wiring|\n     tag.div(class: \"grid gap-3\") do\n       safe_join([ poetry_label(id: \"fractal-grid-#{option}-label\") { label },\n                   poetry_slider(name: option.to_s, value: value, min: min, max: max, step: step, thumb_alignment: :edge,\n                                 labelled_by: \"fractal-grid-#{option}-label\", **wiring) ])\n     end\n   end %>\n<% color = lambda do |option, label, value|\n     tag.div(class: \"grid gap-2\") do\n       safe_join([ poetry_label(for_id: \"fractal-grid-#{option}\") { label },\n                   poetry_input(type: \"color\", id: \"fractal-grid-#{option}\", value: value, class: \"h-10 px-3 py-2\",\n                                **tune.(option)) ])\n     end\n   end %>\n<% switch = lambda do |option, label|\n     tag.div(class: \"flex items-center gap-2\") do\n       safe_join([ poetry_switch(id: \"fractal-grid-#{option}\", checked: config[option], **tune.(option)),\n                   poetry_label(for_id: \"fractal-grid-#{option}\") { label } ])\n     end\n   end %>\n<% center = lambda do |gradient, key, option, label|\n     tag.div(class: \"grid gap-2\") do\n       safe_join([ poetry_label(id: \"#{key}-#{option}-label\") { label },\n                   poetry_slider(name: \"#{key}-#{option}\", value: gradient[option], min: 0, max: 100, step: 1,\n                                 thumb_alignment: :edge, labelled_by: \"#{key}-#{option}-label\", **names.(option)) ])\n     end\n   end %>\n<% stop_row = lambda do |stop, key, number|\n     tag.div(class: \"flex items-center gap-2\", role: \"group\", \"aria-labelledby\": \"#{key}-name\",\n             \"data-cult-ui-bg-animated-gradient-stop\": \"\") do\n       safe_join([\n         tag.span(class: \"sr-only\", id: \"#{key}-name\") do\n           safe_join([ \"Stop \", tag.span(number, \"data-cult-ui-bg-animated-gradient-stop-number\": \"\") ])\n         end,\n         poetry_input(type: \"color\", value: stop[:color] == \"transparent\" ? \"#000000\" : stop[:color],\n                      \"aria-label\": \"Colour\", class: \"h-10 w-16 shrink-0\", **names.(:color)),\n         poetry_slider(name: \"#{key}-position\", value: stop[:position], min: 0, max: 100, step: 1,\n                       thumb_alignment: :edge, label: \"Position\", class: \"min-w-0 flex-1\", **names.(:position)),\n         poetry_button(variant: :outline, size: :icon, label: \"Remove stop\", command: \"--remove-stop\", commandfor: bg) do\n           poetry_icon(name: :minus)\n         end\n       ])\n     end\n   end %>\n<% gradient_card = lambda do |gradient, key, number|\n     poetry_card(title_tag: :h4, class: \"bg-linear-to-b from-primary/5 to-primary/10\", role: \"group\",\n                 \"aria-labelledby\": \"#{key}-title\", \"data-cult-ui-bg-animated-gradient-gradient\": bg) do |card|\n       card.with_title do\n         tag.span(id: \"#{key}-title\", class: \"text-lg\") do\n           safe_join([ \"Gradient \", tag.span(number, \"data-cult-ui-bg-animated-gradient-number\": \"\") ])\n         end\n       end\n       tag.div(class: \"space-y-4\") do\n         safe_join([\n           tag.div(class: \"grid grid-cols-2 gap-4\") do\n             safe_join([ center.(gradient, key, :center_x, \"Center X\"), center.(gradient, key, :center_y, \"Center Y\") ])\n           end,\n           tag.div(class: \"space-y-4\", \"data-cult-ui-bg-animated-gradient-stops\": \"\") do\n             safe_join(gradient[:stops].each_with_index.map { |stop, at| stop_row.(stop, \"#{key}-stop-#{at + 1}\", at + 1) })\n           end,\n           tag.div(class: \"flex flex-wrap justify-between gap-2\") do\n             safe_join([\n               poetry_button(variant: :outline, command: \"--add-stop\", commandfor: bg) do\n                 safe_join([ poetry_icon(name: :plus), \"Add Stop\" ])\n               end,\n               poetry_button(variant: :destructive, command: \"--remove-gradient\", commandfor: bg) do\n                 safe_join([ poetry_icon(name: :trash), \"Remove Gradient\" ])\n               end\n             ])\n           end\n         ])\n       end\n     end\n   end %>\n<div class=\"mx-auto w-full min-w-0 max-w-4xl py-8\">\n  <h2 class=\"mb-6 text-center text-3xl font-bold\">Configurable canvas fractal grid</h2>\n  <div class=\"grid grid-cols-1 gap-8\">\n    <%= poetry_toast_trigger(template: \"canvas-fractal-grid-copied\", size: :sm, command: \"--copy\", commandfor: grid,\n                             class: \"group/copy ml-2\") do %>\n      <span class=\"inline-flex items-center gap-2 group-data-copied/copy:hidden\"><%= poetry_icon(name: :copy) %>Copy Config</span>\n      <span class=\"hidden items-center gap-2 group-data-copied/copy:inline-flex\"><%= poetry_icon(name: :check) %>Copied!</span>\n    <% end %>\n    <%= cult_ui_canvas_fractal_grid(id: grid, gradients: gradients, gradient_animation_duration: duration,\n                                    class: \"h-[500px] w-full overflow-hidden rounded-lg bg-background\", **config) %>\n    <%= poetry_card(title_tag: :h3, class: \"min-w-0 overflow-hidden bg-linear-to-b from-primary/5 to-primary/5\") do |card| %>\n      <% card.with_title { \"Configuration\" } %>\n      <%= poetry_tabs(default: \"general\", label: \"Configuration\",\n                      class: \"w-full min-w-0 [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:grid-cols-2\") do |tabs| %>\n        <% tabs.with_tab(\"General\", value: \"general\") do %>\n          <%= poetry_accordion(type: :single, collapsible: true, class: \"w-full\") do |accordion| %>\n            <% accordion.with_item(value: \"dots\", title: \"Dots\") do %>\n              <div class=\"space-y-4\">\n                <%= slider.(:dot_size, \"Dot Size\", config[:dot_size], 1, 20, 1, tune.(:dot_size)) %>\n                <%= slider.(:dot_spacing, \"Dot Spacing\", config[:dot_spacing], 10, 50, 1, tune.(:dot_spacing)) %>\n                <%= slider.(:dot_opacity, \"Dot Opacity\", config[:dot_opacity], 0, 1, 0.1, tune.(:dot_opacity)) %>\n                <%= color.(:dot_color, \"Dot Color\", \"#64c8ff\") %>\n              </div>\n            <% end %>\n            <% accordion.with_item(value: \"waves\", title: \"Waves\") do %>\n              <div class=\"space-y-4\">\n                <%= slider.(:wave_intensity, \"Wave Intensity\", config[:wave_intensity], 0, 100, 1, tune.(:wave_intensity)) %>\n                <%= slider.(:wave_radius, \"Wave Radius\", config[:wave_radius], 50, 500, 10, tune.(:wave_radius)) %>\n              </div>\n            <% end %>\n            <% accordion.with_item(value: \"effects\", title: \"Effects\") do %>\n              <div class=\"space-y-4\">\n                <%= slider.(:animation_duration, \"Gradient Animation Duration\", duration, 5, 30, 1, names.(:animation_duration)) %>\n                <%= color.(:glow_color, \"Glow Color\", \"#64c8ff\") %>\n                <%= switch.(:noise, \"Enable Noise\") %>\n                <%= switch.(:mouse_glow, \"Enable Mouse Glow\") %>\n              </div>\n            <% end %>\n            <% accordion.with_item(value: \"performance\", title: \"Performance\") do %>\n              <div class=\"grid gap-2\">\n                <%= poetry_label(for_id: \"fractal-grid-performance\") { \"Initial Performance\" } %>\n                <%= poetry_select(id: \"fractal-grid-performance\", value: config[:performance].to_s, trigger_class: \"w-full\",\n                                  **tune.(:performance)) do |select| %>\n                  <% select.with_item(value: \"low\") { \"Low\" } %>\n                  <% select.with_item(value: \"medium\") { \"Medium\" } %>\n                  <% select.with_item(value: \"high\") { \"High\" } %>\n                <% end %>\n              </div>\n            <% end %>\n          <% end %>\n        <% end %>\n        <% tabs.with_tab(\"Gradients\", value: \"gradients\") do %>\n          <div class=\"space-y-4\">\n            <% gradients.each_with_index do |gradient, index| %>\n              <%= gradient_card.(gradient, \"#{bg}-#{index + 1}\", index + 1) %>\n            <% end %>\n            <template data-cult-ui-bg-animated-gradient-template=\"gradient\" data-cult-ui-bg-animated-gradient-for=\"canvas-fractal-grid-gradient\">\n              <%= gradient_card.(fresh, \"#{bg}-new\", gradients.size + 1) %>\n            </template>\n            <template data-cult-ui-bg-animated-gradient-template=\"stop\" data-cult-ui-bg-animated-gradient-for=\"canvas-fractal-grid-gradient\">\n              <%= stop_row.({ color: \"#000000\", position: 100 }, \"#{bg}-new-stop\", 1) %>\n            </template>\n            <%= poetry_button(class: \"w-full\", command: \"--add-gradient\", commandfor: bg) do %>\n              <%= poetry_icon(name: :plus) %>Add Gradient\n            <% end %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n  <template id=\"canvas-fractal-grid-copied\">\n    <%= poetry_toast(duration: 4000) do |toast| %>\n      <% toast.with_title { \"Configuration Copied\" } %>\n      <% toast.with_description { \"The current configuration has been copied to your clipboard.\" } %>\n    <% end %>\n  </template>\n  <%= poetry_toaster %>\n</div>",
+    "component": {
+      "helper": "cult_ui_canvas_fractal_grid",
+      "options": [
+        {
+          "name": "dot_color",
+          "type": "string",
+          "default": "#6464ff",
+          "description": "The dots' colour: any CSS colour, a theme token included."
+        },
+        {
+          "name": "dot_opacity",
+          "type": "float",
+          "default": 0.3,
+          "description": "The dots' opacity, 0 to 1; a dot in the wave glows up to twice as strong."
+        },
+        {
+          "name": "dot_size",
+          "type": "float",
+          "default": 4.0,
+          "description": "Each dot's diameter in pixels (smaller in a narrow window)."
+        },
+        {
+          "name": "dot_spacing",
+          "type": "float",
+          "default": 20.0,
+          "description": "Pixels from one dot to the next (more in a narrow window)."
+        },
+        {
+          "name": "enable_gradient",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws the gradients under the dots, with a white radial light overlaid on them. Off, as in the original."
+        },
+        {
+          "name": "glow_color",
+          "type": "string",
+          "default": "#6464ff",
+          "description": "The colour of the dots in the wave and of the pointer's glow."
+        },
+        {
+          "name": "gradient_animation_duration",
+          "type": "float",
+          "default": 20.0,
+          "description": "Seconds to pass from the first gradient to the last; the way back takes as long."
+        },
+        {
+          "name": "gradients",
+          "type": null,
+          "default": [
+            {
+              "center_x": 50,
+              "center_y": 50,
+              "stops": [
+                {
+                  "color": "#FFD6A5",
+                  "position": 0
+                },
+                {
+                  "color": "#FFADAD",
+                  "position": 25
+                },
+                {
+                  "color": "#FFC6FF",
+                  "position": 50
+                },
+                {
+                  "color": "transparent",
+                  "position": 75
+                }
+              ]
+            },
+            {
+              "center_x": 60,
+              "center_y": 40,
+              "stops": [
+                {
+                  "color": "#A0C4FF",
+                  "position": 0
+                },
+                {
+                  "color": "#BDB2FF",
+                  "position": 25
+                },
+                {
+                  "color": "#CAFFBF",
+                  "position": 50
+                },
+                {
+                  "color": "transparent",
+                  "position": 75
+                }
+              ]
+            },
+            {
+              "center_x": 40,
+              "center_y": 60,
+              "stops": [
+                {
+                  "color": "#9BF6FF",
+                  "position": 0
+                },
+                {
+                  "color": "#FDFFB6",
+                  "position": 25
+                },
+                {
+                  "color": "#FFAFCC",
+                  "position": 50
+                },
+                {
+                  "color": "transparent",
+                  "position": 75
+                }
+              ]
+            }
+          ],
+          "description": "The gradients the layer moves through, in order: each { center_x:, center_y:, stops: [{ color:, position: }] }, numbers in percent of the box. The original's three pastel gradients by default."
+        },
+        {
+          "name": "mouse_glow",
+          "type": "boolean",
+          "default": true,
+          "description": "A soft glow in the glow colour that follows the pointer."
+        },
+        {
+          "name": "noise",
+          "type": "boolean",
+          "default": true,
+          "description": "Lays a grain of turbulence over the dots."
+        },
+        {
+          "name": "noise_opacity",
+          "type": "float",
+          "default": 0.03,
+          "description": "The grain's opacity, 0 to 1."
+        },
+        {
+          "name": "performance",
+          "type": "symbol",
+          "default": "high",
+          "description": "The level the dots start at: high draws every dot, medium every second, low every third; the frame rate measured while they run moves it."
+        },
+        {
+          "name": "wave_intensity",
+          "type": "float",
+          "default": 30.0,
+          "description": "How far, in pixels, the wave pushes a dot."
+        },
+        {
+          "name": "wave_radius",
+          "type": "float",
+          "default": 200.0,
+          "description": "The wave's reach round the pointer, in pixels."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A decorative background that fills its own box: give it a height with class: (h-svh, h-[500px]) and put the page's content in its block, which sits above the dots.",
+        "The gradient layer is off by default, as in the original: pass enable_gradient: true to draw gradients: under the dots, moving through them in gradient_animation_duration: seconds.",
+        "With an id:, the dots are cult_ui_bg_animated_fractal_dot_grid with the id <id>-dots and the gradients cult_ui_bg_animated_gradient with the id <id>-gradient: page controls tune them by those ids, as their own docs say. A button with command: \"--copy\" and commandfor: the id copies this helper's call."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_canvas_fractal_grid/component.rb",
+      "target": "app/components/community/cult_ui_canvas_fractal_grid/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_canvas_fractal_grid/preview.rb",
+      "target": "app/components/community/cult_ui_canvas_fractal_grid/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_canvas_fractal_grid/style.rb",
+      "target": "app/components/community/cult_ui_canvas_fractal_grid/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_canvas_fractal_grid_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_canvas_fractal_grid_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_canvas_fractal_grid(class: \"h-svh\") and the grid fills that box, with the block's content above it. The dots are cult_ui_bg_animated_fractal_dot_grid's and take its options: dot_size: (4), dot_spacing: (20), dot_opacity: (0.3), wave_intensity: (30), wave_radius: (200), dot_color: and glow_color: (the original's periwinkle; any CSS colour, theme tokens included), noise: and noise_opacity: (0.03), mouse_glow:, performance: (high, medium or low). enable_gradient: true (off by default, as in the original) draws cult_ui_bg_animated_gradient under the dots, moving through gradients: (each { center_x:, center_y:, stops: [{ color:, position: }] }, the original's three pastel gradients by default) in gradient_animation_duration: (20) seconds and back, with a white radial light overlaid on them; the dots' muted surface multiplies over both. With an id:, the dots carry the id <id>-dots and the gradients <id>-gradient, so controls on the page tune them as those items' docs say (data-cult-ui-bg-animated-fractal-dot-grid-for: \"<id>-dots\", data-cult-ui-bg-animated-gradient-for: \"<id>-gradient\", their cards, templates and commands); a button with command: \"--copy\" and commandfor: the id copies this helper's call for the grid as it is, wears data-copied for two seconds, and the grid dispatches community--cult-ui-canvas-fractal-grid:copy. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_canvas_fractal_grid_controller.js; poetry:add adds it to config/controllers_manifest.json. The background fades in over 1.5 s; reduced motion shows it at once, the dots still and the first gradient still."
+}

@@ -1,0 +1,98 @@
+/* cult-ui-circuit-board - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's circuit-board (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The chip's
+   dark face, the cards' shadows and the three glows are the original's.
+   The row of cards fades in while each card rises 20 px out of an 8 px
+   blur on the original's spring (stiffness 300, damping 24), 0.15 s
+   after mount and a tenth of a second after the card before. Each
+   card's glow and top line pulse once every 4 s, 0.8 s after the card
+   before, with no fill: before its first pulse a glow shows, as the
+   original's does. */
+[data-slot="cult-ui-circuit-board-pin"] {
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.dark [data-slot="cult-ui-circuit-board-pin"] {
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+[data-slot="cult-ui-circuit-board-chip"] {
+  background: linear-gradient(180deg, #444 0%, #333 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 6px 4px -2px rgb(0 0 0 / 0.15), inset 0 -3px 1px -1px rgb(0 0 0 / 0.25);
+}
+[data-slot="cult-ui-circuit-board-chip-shine"] {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.05) 40%, transparent 60%);
+}
+
+[data-slot="cult-ui-circuit-board-card"] {
+  --community-cult-ui-circuit-board-glow: rgb(0 180 216 / 0.15);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px -1px rgb(0 0 0 / 0.06), 0 2px 4px 0 rgb(0 0 0 / 0.04);
+}
+[data-slot="cult-ui-circuit-board-card"]:hover {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.06);
+}
+.dark [data-slot="cult-ui-circuit-board-card"] {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px -1px color-mix(in oklab, var(--foreground) 3%, transparent), 0 2px 4px 0 rgb(0 0 0 / 0.2);
+}
+.dark [data-slot="cult-ui-circuit-board-card"]:hover {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px 2px -1px color-mix(in oklab, var(--foreground) 5%, transparent), 0 2px 4px 0 rgb(0 0 0 / 0.25);
+}
+[data-slot="cult-ui-circuit-board-card"][data-tone="violet"] {
+  --community-cult-ui-circuit-board-glow: rgb(180 120 255 / 0.15);
+}
+[data-slot="cult-ui-circuit-board-card"][data-tone="orange"] {
+  --community-cult-ui-circuit-board-glow: rgb(255 135 0 / 0.15);
+}
+
+@keyframes community-cult-ui-circuit-board-fade {
+  from { opacity: 0; }
+}
+@keyframes community-cult-ui-circuit-board-rise {
+  from { opacity: 0; translate: 0 20px; filter: blur(8px); }
+}
+@keyframes community-cult-ui-circuit-board-pulse-glow {
+  0%, 65%, 100% { opacity: 0; }
+  12%, 28% { opacity: 1; }
+}
+[data-slot="cult-ui-circuit-board-cards"] {
+  animation: community-cult-ui-circuit-board-fade 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards;
+}
+[data-slot="cult-ui-circuit-board-card"] {
+  animation: community-cult-ui-circuit-board-rise 596ms linear(0, 0.076, 0.244, 0.441, 0.626, 0.78, 0.894, 0.972, 1.019, 1.042, 1.049, 1.046, 1.038, 1.028, 1.019, 1.012, 1.006, 1.002, 0.999, 0.998, 0.998, 0.998, 0.998, 0.999, 1) 0.15s backwards;
+}
+[data-slot="cult-ui-circuit-board-card"]:nth-child(2) {
+  animation-delay: 0.25s;
+}
+[data-slot="cult-ui-circuit-board-card"]:nth-child(3) {
+  animation-delay: 0.35s;
+}
+[data-slot="cult-ui-circuit-board-glow"] {
+  box-shadow: 0 0 24px 4px var(--community-cult-ui-circuit-board-glow), inset 0 0 16px 1px var(--community-cult-ui-circuit-board-glow);
+  animation: community-cult-ui-circuit-board-pulse-glow 4s ease-in-out infinite;
+}
+[data-slot="cult-ui-circuit-board-accent"] {
+  background: linear-gradient(90deg, transparent, var(--community-cult-ui-circuit-board-glow), transparent);
+  animation: community-cult-ui-circuit-board-pulse-glow 4s ease-in-out infinite;
+}
+[data-slot="cult-ui-circuit-board-card"]:nth-child(2) :is([data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+  animation-delay: 0.8s;
+}
+[data-slot="cult-ui-circuit-board-card"]:nth-child(3) :is([data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+  animation-delay: 1.6s;
+}
+
+/* Reduced motion shows the cards in place and the glows at rest, as
+   Poetry's own entrances and loops do; the controller holds the traces. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-circuit-board-cards"], [data-slot="cult-ui-circuit-board-card"], [data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+    opacity: 0;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-circuit-board-cards"], [data-slot="cult-ui-circuit-board-card"], [data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-circuit-board-glow"], [data-slot="cult-ui-circuit-board-accent"]) {
+  opacity: 0;
+}
+

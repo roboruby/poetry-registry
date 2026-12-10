@@ -1,0 +1,184 @@
+<%# The original's configurator: a heading, Copy Config, the 500 px frame,
+    then a Configuration card whose tabs hold the dots, waves, effects and
+    performance (General) and a card per gradient (Gradients). The values
+    are the original demo's, and like it the demo leaves the gradient
+    layer off, so the frame shows the dots alone; the gradient controls
+    still edit the gradients the layer would draw. The grid's id names its
+    parts: the dots' controls name "canvas-fractal-grid-dots" and the
+    gradients' controls, cards, templates and buttons name
+    "canvas-fractal-grid-gradient", and each part's controller takes the
+    change at once. Copy Config is a toast trigger whose command copies the
+    grid's helper call with the current values; the grid marks it
+    data-copied for two seconds, which swaps its label to Copied!. The
+    colour inputs start at the colours' own rgb, since a colour input
+    cannot hold an alpha. %>
+<% grid = "canvas-fractal-grid" %>
+<% dots = "#{grid}-dots" %>
+<% bg = "#{grid}-gradient" %>
+<% config = { dot_size: 5, dot_spacing: 25, dot_opacity: 0.8, wave_intensity: 40, wave_radius: 250,
+              dot_color: "rgba(100, 200, 255, 0.2)", glow_color: "rgba(100, 200, 255, 1)", noise: true,
+              noise_opacity: 0.05, mouse_glow: false, performance: :high } %>
+<% duration = 5 %>
+<% gradients = [
+     { center_x: 30, center_y: 70,
+       stops: [ { color: "#3498DB", position: 0 }, { color: "#2980B9", position: 25 },
+                { color: "#1ABC9C", position: 50 }, { color: "transparent", position: 75 } ] },
+     { center_x: 70, center_y: 30,
+       stops: [ { color: "#16A085", position: 0 }, { color: "#2980B9", position: 25 },
+                { color: "#3498DB", position: 50 }, { color: "transparent", position: 75 } ] }
+   ] %>
+<% fresh = { center_x: 50, center_y: 50, stops: [ { color: "#000000", position: 0 }, { color: "#FFFFFF", position: 100 } ] } %>
+<% tune = ->(option) { { "data-cult-ui-bg-animated-fractal-dot-grid-for": dots, "data-cult-ui-bg-animated-fractal-dot-grid-option": option.to_s } } %>
+<% names = ->(option) { { "data-cult-ui-bg-animated-gradient-for": bg, "data-cult-ui-bg-animated-gradient-option": option.to_s } } %>
+<% slider = lambda do |option, label, value, min, max, step, wiring|
+     tag.div(class: "grid gap-3") do
+       safe_join([ poetry_label(id: "fractal-grid-#{option}-label") { label },
+                   poetry_slider(name: option.to_s, value: value, min: min, max: max, step: step, thumb_alignment: :edge,
+                                 labelled_by: "fractal-grid-#{option}-label", **wiring) ])
+     end
+   end %>
+<% color = lambda do |option, label, value|
+     tag.div(class: "grid gap-2") do
+       safe_join([ poetry_label(for_id: "fractal-grid-#{option}") { label },
+                   poetry_input(type: "color", id: "fractal-grid-#{option}", value: value, class: "h-10 px-3 py-2",
+                                **tune.(option)) ])
+     end
+   end %>
+<% switch = lambda do |option, label|
+     tag.div(class: "flex items-center gap-2") do
+       safe_join([ poetry_switch(id: "fractal-grid-#{option}", checked: config[option], **tune.(option)),
+                   poetry_label(for_id: "fractal-grid-#{option}") { label } ])
+     end
+   end %>
+<% center = lambda do |gradient, key, option, label|
+     tag.div(class: "grid gap-2") do
+       safe_join([ poetry_label(id: "#{key}-#{option}-label") { label },
+                   poetry_slider(name: "#{key}-#{option}", value: gradient[option], min: 0, max: 100, step: 1,
+                                 thumb_alignment: :edge, labelled_by: "#{key}-#{option}-label", **names.(option)) ])
+     end
+   end %>
+<% stop_row = lambda do |stop, key, number|
+     tag.div(class: "flex items-center gap-2", role: "group", "aria-labelledby": "#{key}-name",
+             "data-cult-ui-bg-animated-gradient-stop": "") do
+       safe_join([
+         tag.span(class: "sr-only", id: "#{key}-name") do
+           safe_join([ "Stop ", tag.span(number, "data-cult-ui-bg-animated-gradient-stop-number": "") ])
+         end,
+         poetry_input(type: "color", value: stop[:color] == "transparent" ? "#000000" : stop[:color],
+                      "aria-label": "Colour", class: "h-10 w-16 shrink-0", **names.(:color)),
+         poetry_slider(name: "#{key}-position", value: stop[:position], min: 0, max: 100, step: 1,
+                       thumb_alignment: :edge, label: "Position", class: "min-w-0 flex-1", **names.(:position)),
+         poetry_button(variant: :outline, size: :icon, label: "Remove stop", command: "--remove-stop", commandfor: bg) do
+           poetry_icon(name: :minus)
+         end
+       ])
+     end
+   end %>
+<% gradient_card = lambda do |gradient, key, number|
+     poetry_card(title_tag: :h4, class: "bg-linear-to-b from-primary/5 to-primary/10", role: "group",
+                 "aria-labelledby": "#{key}-title", "data-cult-ui-bg-animated-gradient-gradient": bg) do |card|
+       card.with_title do
+         tag.span(id: "#{key}-title", class: "text-lg") do
+           safe_join([ "Gradient ", tag.span(number, "data-cult-ui-bg-animated-gradient-number": "") ])
+         end
+       end
+       tag.div(class: "space-y-4") do
+         safe_join([
+           tag.div(class: "grid grid-cols-2 gap-4") do
+             safe_join([ center.(gradient, key, :center_x, "Center X"), center.(gradient, key, :center_y, "Center Y") ])
+           end,
+           tag.div(class: "space-y-4", "data-cult-ui-bg-animated-gradient-stops": "") do
+             safe_join(gradient[:stops].each_with_index.map { |stop, at| stop_row.(stop, "#{key}-stop-#{at + 1}", at + 1) })
+           end,
+           tag.div(class: "flex flex-wrap justify-between gap-2") do
+             safe_join([
+               poetry_button(variant: :outline, command: "--add-stop", commandfor: bg) do
+                 safe_join([ poetry_icon(name: :plus), "Add Stop" ])
+               end,
+               poetry_button(variant: :destructive, command: "--remove-gradient", commandfor: bg) do
+                 safe_join([ poetry_icon(name: :trash), "Remove Gradient" ])
+               end
+             ])
+           end
+         ])
+       end
+     end
+   end %>
+<div class="mx-auto w-full min-w-0 max-w-4xl py-8">
+  <h2 class="mb-6 text-center text-3xl font-bold">Configurable canvas fractal grid</h2>
+  <div class="grid grid-cols-1 gap-8">
+    <%= poetry_toast_trigger(template: "canvas-fractal-grid-copied", size: :sm, command: "--copy", commandfor: grid,
+                             class: "group/copy ml-2") do %>
+      <span class="inline-flex items-center gap-2 group-data-copied/copy:hidden"><%= poetry_icon(name: :copy) %>Copy Config</span>
+      <span class="hidden items-center gap-2 group-data-copied/copy:inline-flex"><%= poetry_icon(name: :check) %>Copied!</span>
+    <% end %>
+    <%= cult_ui_canvas_fractal_grid(id: grid, gradients: gradients, gradient_animation_duration: duration,
+                                    class: "h-[500px] w-full overflow-hidden rounded-lg bg-background", **config) %>
+    <%= poetry_card(title_tag: :h3, class: "min-w-0 overflow-hidden bg-linear-to-b from-primary/5 to-primary/5") do |card| %>
+      <% card.with_title { "Configuration" } %>
+      <%= poetry_tabs(default: "general", label: "Configuration",
+                      class: "w-full min-w-0 [&_[data-slot=tabs-list]]:grid [&_[data-slot=tabs-list]]:w-full [&_[data-slot=tabs-list]]:grid-cols-2") do |tabs| %>
+        <% tabs.with_tab("General", value: "general") do %>
+          <%= poetry_accordion(type: :single, collapsible: true, class: "w-full") do |accordion| %>
+            <% accordion.with_item(value: "dots", title: "Dots") do %>
+              <div class="space-y-4">
+                <%= slider.(:dot_size, "Dot Size", config[:dot_size], 1, 20, 1, tune.(:dot_size)) %>
+                <%= slider.(:dot_spacing, "Dot Spacing", config[:dot_spacing], 10, 50, 1, tune.(:dot_spacing)) %>
+                <%= slider.(:dot_opacity, "Dot Opacity", config[:dot_opacity], 0, 1, 0.1, tune.(:dot_opacity)) %>
+                <%= color.(:dot_color, "Dot Color", "#64c8ff") %>
+              </div>
+            <% end %>
+            <% accordion.with_item(value: "waves", title: "Waves") do %>
+              <div class="space-y-4">
+                <%= slider.(:wave_intensity, "Wave Intensity", config[:wave_intensity], 0, 100, 1, tune.(:wave_intensity)) %>
+                <%= slider.(:wave_radius, "Wave Radius", config[:wave_radius], 50, 500, 10, tune.(:wave_radius)) %>
+              </div>
+            <% end %>
+            <% accordion.with_item(value: "effects", title: "Effects") do %>
+              <div class="space-y-4">
+                <%= slider.(:animation_duration, "Gradient Animation Duration", duration, 5, 30, 1, names.(:animation_duration)) %>
+                <%= color.(:glow_color, "Glow Color", "#64c8ff") %>
+                <%= switch.(:noise, "Enable Noise") %>
+                <%= switch.(:mouse_glow, "Enable Mouse Glow") %>
+              </div>
+            <% end %>
+            <% accordion.with_item(value: "performance", title: "Performance") do %>
+              <div class="grid gap-2">
+                <%= poetry_label(for_id: "fractal-grid-performance") { "Initial Performance" } %>
+                <%= poetry_select(id: "fractal-grid-performance", value: config[:performance].to_s, trigger_class: "w-full",
+                                  **tune.(:performance)) do |select| %>
+                  <% select.with_item(value: "low") { "Low" } %>
+                  <% select.with_item(value: "medium") { "Medium" } %>
+                  <% select.with_item(value: "high") { "High" } %>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% tabs.with_tab("Gradients", value: "gradients") do %>
+          <div class="space-y-4">
+            <% gradients.each_with_index do |gradient, index| %>
+              <%= gradient_card.(gradient, "#{bg}-#{index + 1}", index + 1) %>
+            <% end %>
+            <template data-cult-ui-bg-animated-gradient-template="gradient" data-cult-ui-bg-animated-gradient-for="canvas-fractal-grid-gradient">
+              <%= gradient_card.(fresh, "#{bg}-new", gradients.size + 1) %>
+            </template>
+            <template data-cult-ui-bg-animated-gradient-template="stop" data-cult-ui-bg-animated-gradient-for="canvas-fractal-grid-gradient">
+              <%= stop_row.({ color: "#000000", position: 100 }, "#{bg}-new-stop", 1) %>
+            </template>
+            <%= poetry_button(class: "w-full", command: "--add-gradient", commandfor: bg) do %>
+              <%= poetry_icon(name: :plus) %>Add Gradient
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <template id="canvas-fractal-grid-copied">
+    <%= poetry_toast(duration: 4000) do |toast| %>
+      <% toast.with_title { "Configuration Copied" } %>
+      <% toast.with_description { "The current configuration has been copied to your clipboard." } %>
+    <% end %>
+  </template>
+  <%= poetry_toaster %>
+</div>

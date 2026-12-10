@@ -1,0 +1,28 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= hidden_field %>
+  <%= render(Poetry::Ui::Popover::Component.new(label: label, content_class: css(:panel))) do |popover| %>
+    <% popover.with_trigger(variant: :outline, class: css(:trigger), "data-cult-ui-color-picker-trigger": "") do %>
+      <%= element_tag(:span, "", class: css(:trigger_swatch), "aria-hidden": "true", "data-slot": "cult-ui-color-picker-swatch") %>
+      <%= element_tag(:span, trigger_text, class: css(:text), "data-slot": "cult-ui-color-picker-text") %>
+      <%= render Poetry::Ui::Icon::Component.new(name: :"chevron-down", class: css(:chevron)) %>
+    <% end %>
+    <%= element_tag(:div, class: css(:body), style: style_vars, "data-slot": "cult-ui-color-picker-body") do %>
+      <%= element_tag(:div, class: css(:plane), "data-slot": "cult-ui-color-picker-plane") do %>
+        <%= element_tag(:div, "", class: css(:handle), "data-slot": "cult-ui-color-picker-handle") %>
+      <% end %>
+      <%= tag.input(type: "range", min: 0, max: 360, value: hue, class: css(:hue), "aria-label": hue_label, "data-slot": "cult-ui-color-picker-hue") %>
+      <%= element_tag(:div, class: css(:field), "data-slot": "cult-ui-color-picker-field") do %>
+        <%= render Poetry::Ui::Label::Component.new(for_id: input_id, class: css(:label)).with_content(label) %>
+        <%= render Poetry::Ui::Input::Component.new(id: input_id, value: color_text, placeholder: placeholder, class: css(:input), autocomplete: "off", spellcheck: "false", "data-cult-ui-color-picker-input": "") %>
+        <%= element_tag(:div, "", class: css(:field_swatch), "aria-hidden": "true", "data-slot": "cult-ui-color-picker-swatch") %>
+      <% end %>
+      <%= element_tag(:div, class: css(:presets), role: "group", "aria-label": presets_label, "data-slot": "cult-ui-color-picker-presets") do %>
+        <% PRESETS.each do |preset| %>
+          <%= element_tag(:button, type: "button", class: css(:preset), "aria-label": preset, "aria-pressed": current?(preset).to_s, "data-cult-ui-color-picker-preset": preset) do %>
+            <%= render Poetry::Ui::Icon::Component.new(name: :check, class: css(:check)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

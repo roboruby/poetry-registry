@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cult-ui-collab-avatar",
+  "type": "registry:component",
+  "title": "Collab avatar",
+  "description": "Collaboration avatar with initials and color",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_collab_avatar/component.html.erb",
+      "target": "app/components/community/cult_ui_collab_avatar/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes(\"role\" => \"img\", \"aria-label\" => name, \"title\" => name, \"style\" => root_style)) do %>\n  <span data-slot=\"cult-ui-collab-avatar-initials\" class=\"<%= css(:initials) %>\" aria-hidden=\"true\"><%= initials %></span>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_collab_avatar/component.rb",
+      "target": "app/components/community/cult_ui_collab_avatar/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiCollabAvatar\n    # A round avatar showing a person's initials, tinted by one colour: a\n    # soft gradient fill, a thin ring and a top sheen, with the initials in\n    # the colour itself. It fades and scales in once when it appears.\n    #\n    # Adapted from cult-ui's collab-avatar (MIT, Copyright (c) 2023\n    # Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The tints\n    # are mixed from the one colour in CSS, so any CSS colour works.\n    #\n    # @example A collaborator\n    #   <%= cult_ui_collab_avatar(name: \"Alex Kim\", color: \"#7928CA\", size: 32) %>\n    class Component < Poetry::Core::Component\n      helper :cult_ui_collab_avatar\n\n      AGENT_RULES = [\n        \"name: is required; the avatar is an image named by it and shows its initials.\",\n        \"color: is any CSS colour, a token by default; size: is a width in pixels.\"\n      ].freeze\n\n      option :name, :string, doc: \"The person's name; the initials come from it and it names the avatar for assistive technology.\"\n      option :color, :string, default: \"var(--primary)\", doc: \"The tint, any CSS colour.\"\n      option :size, :integer, default: 24, doc: \"The width and height, in pixels.\"\n\n      validates :name, presence: true\n      validates :size, numericality: { greater_than: 0 }\n\n      part \"cult-ui-collab-avatar\", \"The round avatar\"\n      part \"cult-ui-collab-avatar-initials\", \"The initials, hidden from assistive technology\"\n\n      private\n\n      # Two words give their first letters; one word gives its first two.\n      def initials\n        words = name.to_s.split\n        letters = words.size >= 2 ? words.first(2).map { it[0] }.join : words.first.to_s[0, 2]\n        letters.upcase\n      end\n\n      def font_size = (size * 0.38).round(3)\n\n      def root_style\n        \"--cult-ui-collab-avatar-color: #{color}; width: #{size}px; height: #{size}px; font-size: #{font_size}px\"\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_collab_avatar/preview.rb",
+      "target": "app/components/community/cult_ui_collab_avatar/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiCollabAvatar\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(name: \"Jordan Gilliam\", color: \"#0070F3\", size: 32)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_collab_avatar/style.rb",
+      "target": "app/components/community/cult_ui_collab_avatar/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiCollabAvatar\n    # Style dictionary for the avatar: a round flex box centring its\n    # initials. The tinted fill, ring and entrance are in the item's\n    # stylesheet.\n    class Style < Poetry::Core::Style\n      base \"relative isolate flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none tracking-[-0.03em] antialiased\"\n\n      element :initials, \"pointer-events-none block translate-y-[0.5px] leading-none\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass name: (required) and, optionally, color: (any CSS colour; the theme's primary by default) and size: (pixels, 24 by default). The initials are the first letters of the first two words, or the first two letters of a single word. It fades and scales in once, and shows at rest for visitors who ask for reduced motion. No JavaScript.",
+  "css": "/* Adapted from cult-ui's collab-avatar (MIT, Copyright (c) 2023\n   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The fill,\n   ring and halo are mixed from the one colour the root carries. */\n[data-slot=\"cult-ui-collab-avatar\"] {\n  color: var(--cult-ui-collab-avatar-color);\n  background:\n    linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, transparent 48%),\n    linear-gradient(135deg, color-mix(in srgb, var(--cult-ui-collab-avatar-color) 9.4%, transparent), color-mix(in srgb, var(--cult-ui-collab-avatar-color) 22.7%, transparent));\n  border: 1px solid color-mix(in srgb, var(--cult-ui-collab-avatar-color) 33.3%, transparent);\n  box-shadow:\n    0 0 0 1px color-mix(in srgb, var(--cult-ui-collab-avatar-color) 13.3%, transparent),\n    0 1px 2px rgb(0 0 0 / 0.06),\n    inset 0 1px 0 rgb(255 255 255 / 0.28);\n  animation: community-cult-ui-collab-avatar-enter 220ms cubic-bezier(0.2, 0, 0, 1) both;\n}\n\n@keyframes community-cult-ui-collab-avatar-enter {\n  from { opacity: 0; transform: scale(0.92); }\n  to { opacity: 1; transform: scale(1); }\n}\n\n/* Reduced motion shows the avatar at rest. */\n@media (prefers-reduced-motion: reduce) {\n  :root:not([data-motion=\"full\"]) [data-slot=\"cult-ui-collab-avatar\"] {\n    animation: none;\n  }\n}\n:root[data-motion=\"reduce\"] [data-slot=\"cult-ui-collab-avatar\"] {\n  animation: none;\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@cult-ui",
+      "item": "collab-avatar",
+      "url": "https://cult-ui.com/r/collab-avatar.json",
+      "sha256": "f88cb6950f19757c922d6c5164af77b6863453810b00436d184ca728c5ef0d99",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam",
+      "notice": "MIT License\n\nCopyright (c) 2023 Jordan-Gilliam\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "69a46a790fd1"
+  }
+}

@@ -1,0 +1,13 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if tabbed? %>
+    <%= render(Poetry::Ui::Tabs::Component.new(variant: :line, label: label.presence, class: css(:tabs))) do |tab_set| %>
+      <% entries.each_with_index do |entry, index| %>
+        <% tab_set.with_tab(entry.label, value: index.to_s) do %>
+          <%= block(entry) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= block(entries.first) %>
+  <% end %>
+<% end %>

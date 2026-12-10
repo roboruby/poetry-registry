@@ -1,0 +1,78 @@
+/* cult-ui-color-picker - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's color-picker (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The plane is
+   the original's three layers over the hue: black rising from the
+   bottom, white fading to the right. The rainbow, the presets and the
+   white of the handle and the check are the original's own colours. */
+[data-slot="cult-ui-color-picker-plane"] {
+  background:
+    linear-gradient(to top, rgb(0 0 0), transparent),
+    linear-gradient(to right, rgb(255 255 255), rgb(255 0 0 / 0)),
+    hsl(var(--cult-ui-color-picker-hue) 100% 50%);
+}
+[data-slot="cult-ui-color-picker-handle"] {
+  left: var(--cult-ui-color-picker-saturation);
+  top: calc(100% - var(--cult-ui-color-picker-lightness));
+  background-color: hsl(var(--cult-ui-color-picker-hue) var(--cult-ui-color-picker-saturation) var(--cult-ui-color-picker-lightness));
+}
+[data-slot="cult-ui-color-picker-hue"] {
+  background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));
+}
+[data-cult-ui-color-picker-preset="#FF3B30"] { background-color: #FF3B30; }
+[data-cult-ui-color-picker-preset="#FF9500"] { background-color: #FF9500; }
+[data-cult-ui-color-picker-preset="#FFCC00"] { background-color: #FFCC00; }
+[data-cult-ui-color-picker-preset="#4CD964"] { background-color: #4CD964; }
+[data-cult-ui-color-picker-preset="#5AC8FA"] { background-color: #5AC8FA; }
+[data-cult-ui-color-picker-preset="#007AFF"] { background-color: #007AFF; }
+[data-cult-ui-color-picker-preset="#5856D6"] { background-color: #5856D6; }
+[data-cult-ui-color-picker-preset="#FF2D55"] { background-color: #FF2D55; }
+[data-cult-ui-color-picker-preset="#8E8E93"] { background-color: #8E8E93; }
+[data-cult-ui-color-picker-preset="#EFEFF4"] { background-color: #EFEFF4; }
+[data-cult-ui-color-picker-preset="#E5E5EA"] { background-color: #E5E5EA; }
+[data-cult-ui-color-picker-preset="#D1D1D6"] { background-color: #D1D1D6; }
+
+/* The panel's column fades in from 95% over 200 ms and a preset's check
+   grows in over 200 ms, both eased out. Hover and press scale the
+   handle, the hue track, the field's swatch and the presets on the
+   original's default spring for scale (stiffness 550, damping 30). */
+@keyframes community-cult-ui-color-picker-enter {
+  from { opacity: 0; scale: 0.95; }
+}
+@keyframes community-cult-ui-color-picker-check {
+  from { scale: 0; }
+}
+[data-slot="cult-ui-color-picker-body"] {
+  animation: community-cult-ui-color-picker-enter 200ms cubic-bezier(0, 0, 0.58, 1);
+}
+[data-cult-ui-color-picker-preset][aria-pressed="true"] svg {
+  animation: community-cult-ui-color-picker-check 200ms cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-color-picker-handle"],
+[data-slot="cult-ui-color-picker-hue"],
+[data-slot="cult-ui-color-picker-field"] > [data-slot="cult-ui-color-picker-swatch"],
+[data-cult-ui-color-picker-preset] {
+  transition: scale 441ms linear(0.0, 0.077, 0.251, 0.456, 0.651, 0.813, 0.932, 1.01, 1.054, 1.072, 1.072, 1.062, 1.047, 1.032, 1.019, 1.009, 1.002, 0.997, 0.995, 0.995, 0.995, 0.996, 0.997, 0.998, 1);
+}
+[data-slot="cult-ui-color-picker-handle"]:hover { scale: 1.2; }
+[data-slot="cult-ui-color-picker-handle"]:active { scale: 0.9; }
+[data-slot="cult-ui-color-picker-hue"]:hover { scale: 1.05; }
+[data-slot="cult-ui-color-picker-hue"]:active { scale: 0.95; }
+[data-slot="cult-ui-color-picker-field"] > [data-slot="cult-ui-color-picker-swatch"]:hover { scale: 1.1; }
+[data-slot="cult-ui-color-picker-field"] > [data-slot="cult-ui-color-picker-swatch"]:active { scale: 0.9; }
+[data-cult-ui-color-picker-preset]:hover { scale: 1.2; z-index: 1; }
+[data-cult-ui-color-picker-preset]:active { scale: 0.9; }
+
+/* Reduced motion holds every part still, as Poetry's own motion does. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-color-picker-body"], [data-slot="cult-ui-color-picker-handle"], [data-slot="cult-ui-color-picker-hue"], [data-slot="cult-ui-color-picker-swatch"], [data-cult-ui-color-picker-preset], [data-cult-ui-color-picker-preset] svg) {
+    animation: none;
+    transition: none;
+    scale: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-color-picker-body"], [data-slot="cult-ui-color-picker-handle"], [data-slot="cult-ui-color-picker-hue"], [data-slot="cult-ui-color-picker-swatch"], [data-cult-ui-color-picker-preset], [data-cult-ui-color-picker-preset] svg) {
+  animation: none;
+  transition: none;
+  scale: none;
+}
+

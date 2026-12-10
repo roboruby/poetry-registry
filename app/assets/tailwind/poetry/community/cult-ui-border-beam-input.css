@@ -1,0 +1,527 @@
+/* cult-ui-border-beam-input - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's border-beam-input (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Its beam is
+   the border-beam package 1.4.1 (MIT, Copyright (c) 2026 Jakub
+   Antalik), https://github.com/Jakubantalik/Libraries.dev, which writes
+   a stylesheet for every beam it draws. These are the same rules written
+   once and keyed on the wrapper's data attributes: data-beam-size (sm,
+   md, line), data-color (colorful, mono, ocean, sunset), data-theme
+   (auto follows the .dark class), data-static and data-active. The
+   layers sit beside the control in a wrapper the control's own width
+   and take its corners: the inner glow (::before), the stroke (::after)
+   and the bloom (a span). */
+
+@property --bbinp-angle { syntax: "<angle>"; initial-value: 0deg; inherits: true; }
+@property --bbinp-opacity { syntax: "<number>"; initial-value: 0; inherits: true; }
+@property --bbinp-x { syntax: "<number>"; initial-value: 0.5; inherits: true; }
+@property --bbinp-w { syntax: "<number>"; initial-value: 1.5; inherits: true; }
+@property --bbinp-h { syntax: "<number>"; initial-value: 1; inherits: true; }
+@property --bbinp-spike { syntax: "<number>"; initial-value: 1; inherits: true; }
+@property --bbinp-spike2 { syntax: "<number>"; initial-value: 1; inherits: true; }
+@property --bbinp-edge { syntax: "<number>"; initial-value: 1; inherits: true; }
+
+/* The wrapper: the public knobs, the fade (0.6 s in, 0.5 s out) and the
+   motion. At rest a beam holds at its first angle; the line holds in
+   the middle of its run. */
+[data-slot="cult-ui-border-beam-input"] {
+  position: relative;
+  --bbinp-strength: clamp(0, var(--cult-ui-border-beam-input-strength, 1), 1);
+  --bbinp-brightness: var(--cult-ui-border-beam-input-brightness, 1.3);
+  --bbinp-saturation: var(--cult-ui-border-beam-input-saturation, var(--bbinp-sat));
+  --bbinp-hue: var(--cult-ui-border-beam-input-hue-range, 30deg);
+  transition: --bbinp-opacity 0.5s ease;
+}
+[data-slot="cult-ui-border-beam-input"][data-active="true"] {
+  --bbinp-opacity: 1;
+}
+@starting-style {
+  [data-slot="cult-ui-border-beam-input"][data-active="true"] {
+    --bbinp-opacity: 0;
+  }
+}
+[data-slot="cult-ui-border-beam-input"][data-active="true"] {
+  animation: community-cult-ui-border-beam-input-spin var(--cult-ui-border-beam-input-duration, 1.96s) linear infinite;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-active="true"] {
+  animation:
+    community-cult-ui-border-beam-input-travel var(--cult-ui-border-beam-input-duration, 3.1s) linear infinite,
+    community-cult-ui-border-beam-input-edge var(--cult-ui-border-beam-input-duration, 3.1s) linear infinite,
+    community-cult-ui-border-beam-input-breathe 4s ease-in-out infinite,
+    community-cult-ui-border-beam-input-spike 4.1s ease-in-out infinite,
+    community-cult-ui-border-beam-input-spike2 5.3s ease-in-out infinite;
+}
+
+/* Each size's strength per theme: stroke, inner glow, bloom, the inner
+   shadow and the saturation. sm and md paint the inner glow with the
+   stroke's colours, so its opacity carries their alpha (0.37 for sm,
+   0.45 for md) and the shadow is raised to match. Mono halves sm and
+   md, and halves their inner glow again. */
+[data-slot="cult-ui-border-beam-input"][data-beam-size="sm"] {
+  --bbinp-stroke-o: 0.12; --bbinp-inner-o: 0.111; --bbinp-bloom-o: 0.16;
+  --bbinp-shadow: inset 0 0 5px 1px rgba(0, 0, 0, 0.38); --bbinp-sat: 1.8;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="sm"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-stroke-o: 0.46; --bbinp-inner-o: 0.089; --bbinp-bloom-o: 0.38;
+  --bbinp-shadow: inset 0 0 5px 1px rgba(255, 255, 255, 0.81); --bbinp-sat: 1.2;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="md"] {
+  --bbinp-stroke-o: 0.12; --bbinp-inner-o: 0.117; --bbinp-bloom-o: 0.34;
+  --bbinp-shadow: inset 0 0 9px 1px rgba(0, 0, 0, 0.31); --bbinp-sat: 1.5;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="md"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-stroke-o: 0.26; --bbinp-inner-o: 0.189; --bbinp-bloom-o: 0.24;
+  --bbinp-shadow: inset 0 0 9px 1px rgba(255, 255, 255, 0.6); --bbinp-sat: 1.2;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"] {
+  --bbinp-stroke-o: 0.16; --bbinp-inner-o: 0.32; --bbinp-bloom-o: 0.3;
+  --bbinp-shadow: inset 0 0 9px 1px rgba(0, 0, 0, 0.14); --bbinp-sat: 1.95;
+  --bbinp-hue: min(var(--cult-ui-border-beam-input-hue-range, 30deg), 13deg);
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-stroke-o: 1.14; --bbinp-inner-o: 0.7; --bbinp-bloom-o: 0.8;
+  --bbinp-shadow: inset 0 0 9px 1px rgba(255, 255, 255, 0.1); --bbinp-sat: 1.2;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="mono"]:not([data-beam-size="line"]) {
+  --bbinp-dim: 0.5;
+  --bbinp-tint: 0.5;
+}
+
+/* The colours: the sheen and glint per theme, then each size's
+   gradients with each palette's colours. */
+[data-slot="cult-ui-border-beam-input"] {
+  --bbinp-sheen: conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 54%, rgba(0, 0, 0, 0.08) 57%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0.4) 63%, rgba(0, 0, 0, 0.55) 66%, rgba(0, 0, 0, 0.4) 69%, rgba(0, 0, 0, 0.2) 72%, rgba(0, 0, 0, 0.08) 75%, transparent 78%, transparent 100%);
+  --bbinp-glint: conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 58%, rgba(0, 0, 0, 0.02) 62%, rgba(0, 0, 0, 0.08) 65%, rgba(0, 0, 0, 0.2) 67%, rgba(0, 0, 0, 0.4) 69%, rgba(0, 0, 0, 0.6) 70%, rgba(0, 0, 0, 0.6) 70.5%, rgba(0, 0, 0, 0.4) 71.5%, rgba(0, 0, 0, 0.2) 73%, rgba(0, 0, 0, 0.08) 75%, rgba(0, 0, 0, 0.02) 78%, transparent 82%);
+}
+[data-slot="cult-ui-border-beam-input"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-sheen: conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 54%, rgba(255, 255, 255, 0.1) 57%, rgba(255, 255, 255, 0.3) 60%, rgba(255, 255, 255, 0.6) 63%, rgba(255, 255, 255, 0.75) 66%, rgba(255, 255, 255, 0.6) 69%, rgba(255, 255, 255, 0.3) 72%, rgba(255, 255, 255, 0.1) 75%, transparent 78%, transparent 100%);
+  --bbinp-glint: conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 58%, rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.08) 65%, rgba(255, 255, 255, 0.2) 67%, rgba(255, 255, 255, 0.45) 69%, rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0.85) 70.5%, rgba(255, 255, 255, 0.45) 71.5%, rgba(255, 255, 255, 0.2) 73%, rgba(255, 255, 255, 0.08) 75%, rgba(255, 255, 255, 0.03) 78%, transparent 82%);
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="sm"] {
+  --bbinp-colors: 
+    radial-gradient(9px 18px at 2% 68%, rgb(var(--bbinp-s1)), transparent),
+    radial-gradient(4px 8px at 2% 68%, rgb(var(--bbinp-s2)), transparent),
+    radial-gradient(59px 9px at 72% -3%, rgb(var(--bbinp-s3)), transparent),
+    radial-gradient(42px 7px at 74% 100%, rgb(var(--bbinp-s4)), transparent),
+    radial-gradient(10px 17px at 100% 27%, rgb(var(--bbinp-s5)), transparent),
+    radial-gradient(10px 18px at 100% 27%, rgb(var(--bbinp-s6)), transparent),
+    radial-gradient(5px 10px at 100% 27%, rgb(var(--bbinp-s7)), transparent),
+    radial-gradient(11px 12px at 100% 27%, rgb(var(--bbinp-s8)), transparent);
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="md"] {
+  --bbinp-colors: 
+    radial-gradient(70px 40px at 33% -7.4%, rgb(var(--bbinp-m1)), transparent),
+    radial-gradient(60px 35px at 12% -5%, rgb(var(--bbinp-m2)), transparent),
+    radial-gradient(40px 70px at 2.1% 68.3%, rgb(var(--bbinp-m3)), transparent),
+    radial-gradient(20px 35px at 2.1% 68.3%, rgb(var(--bbinp-m4)), transparent),
+    radial-gradient(180px 32px at 74.4% 100%, rgb(var(--bbinp-m5)), transparent),
+    radial-gradient(85px 26px at 55% 100%, rgb(var(--bbinp-m6)), transparent),
+    radial-gradient(74px 32px at 93.9% 0%, rgb(var(--bbinp-m7)), transparent),
+    radial-gradient(26px 42px at 100% 27.1%, rgb(var(--bbinp-m8)), transparent),
+    radial-gradient(52px 48px at 100% 27.1%, rgb(var(--bbinp-m9)), transparent);
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"] {
+  --bbinp-stroke: 
+    radial-gradient(calc(24px * var(--bbinp-w)) calc(28px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) calc(100% + 2px), var(--bbinp-highlight)),
+    radial-gradient(calc(36px * var(--bbinp-w)) calc(36px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) calc(100% + 2px), rgb(var(--bbinp-l1)), transparent),
+    radial-gradient(calc(30px * var(--bbinp-w)) calc(32px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 39px) 100%, rgb(var(--bbinp-l2)), transparent),
+    radial-gradient(calc(33px * var(--bbinp-w)) calc(28px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 36px) calc(100% + 2px), rgb(var(--bbinp-l3)), transparent),
+    radial-gradient(calc(29px * var(--bbinp-w)) calc(34px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 54px) 100%, rgb(var(--bbinp-l4)), transparent),
+    radial-gradient(calc(27px * var(--bbinp-w)) calc(30px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 51px) calc(100% - 1px), rgb(var(--bbinp-l5)), transparent),
+    radial-gradient(calc(36px * var(--bbinp-w)) calc(24px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 21px) calc(100% + 1px), rgb(var(--bbinp-l6)), transparent),
+    radial-gradient(calc(30px * var(--bbinp-w)) calc(22px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 21px) 100%, rgb(var(--bbinp-l7)), transparent),
+    radial-gradient(calc(25px * var(--bbinp-w)) calc(28px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 66px) calc(100% + 1px), rgb(var(--bbinp-l8)), transparent),
+    radial-gradient(calc(23px * var(--bbinp-w)) calc(30px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 66px) calc(100% - 1px), rgb(var(--bbinp-l9)), transparent);
+  --bbinp-inner: 
+    radial-gradient(calc(33px * var(--bbinp-w)) calc(30px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, rgba(var(--bbinp-l1), 0.48), transparent),
+    radial-gradient(calc(24px * var(--bbinp-w)) calc(26px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 39px) calc(100% - 3px), rgba(var(--bbinp-l2), 0.42), transparent),
+    radial-gradient(calc(27px * var(--bbinp-w)) calc(24px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 36px) 100%, rgba(var(--bbinp-l3), 0.48), transparent),
+    radial-gradient(calc(23px * var(--bbinp-w)) calc(28px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 54px) calc(100% - 2px), rgba(var(--bbinp-l4), 0.42), transparent),
+    radial-gradient(calc(24px * var(--bbinp-w)) calc(24px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 51px) calc(100% - 1px), rgba(var(--bbinp-l5), 0.50), transparent),
+    radial-gradient(calc(30px * var(--bbinp-w)) calc(20px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 21px) 100%, rgba(var(--bbinp-l6), 0.45), transparent),
+    radial-gradient(calc(25px * var(--bbinp-w)) calc(18px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 21px) calc(100% - 2px), rgba(var(--bbinp-l7), 0.40), transparent),
+    radial-gradient(calc(21px * var(--bbinp-w)) calc(24px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% + 66px) 100%, rgba(var(--bbinp-l8), 0.45), transparent),
+    radial-gradient(calc(18px * var(--bbinp-w)) calc(26px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100% - 66px) calc(100% - 1px), rgba(var(--bbinp-l9), 0.52), transparent);
+  --bbinp-bloom: 
+    radial-gradient(calc(0.8px * var(--bbinp-spike)) calc(92px * var(--bbinp-h)) at 8% calc(100% - 2px), rgb(var(--bbinp-g1)), rgb(var(--bbinp-g1)) 30%, transparent 88%),
+    radial-gradient(calc(10px * var(--bbinp-spike2)) calc(35px * var(--bbinp-h)) at 22% calc(100% - 4px), rgba(var(--bbinp-g2), 0.98), rgba(var(--bbinp-g2), 0.49) 50%, transparent 95%),
+    radial-gradient(calc(2px * (2 - var(--bbinp-spike))) calc(72px * var(--bbinp-h)) at 36% calc(100% - 3px), rgb(var(--bbinp-g3)), rgb(var(--bbinp-g3)) 40%, transparent 90%),
+    radial-gradient(calc(14px * var(--bbinp-spike2)) calc(28px * var(--bbinp-h)) at 50% calc(100% - 2px), rgba(var(--bbinp-g4), 0.59), rgba(var(--bbinp-g4), 0.29) 55%, transparent 96%),
+    radial-gradient(calc(1.2px * (2 - var(--bbinp-spike2))) calc(85px * var(--bbinp-h)) at 64% calc(100% - 4px), rgb(var(--bbinp-g5)), rgb(var(--bbinp-g5)) 35%, transparent 89%),
+    radial-gradient(calc(7px * var(--bbinp-spike)) calc(45px * var(--bbinp-h)) at 78% calc(100% - 2px), rgba(var(--bbinp-g6), 0.91), rgba(var(--bbinp-g6), 0.45) 48%, transparent 94%),
+    radial-gradient(calc(0.6px * (2 - var(--bbinp-spike))) calc(60px * var(--bbinp-h)) at 92% calc(100% - 3px), rgb(var(--bbinp-g7)), rgb(var(--bbinp-g7)) 42%, transparent 91%),
+    var(--bbinp-pool);
+  --bbinp-highlight: rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.25) 35%, transparent 70%;
+  --bbinp-pool: radial-gradient(calc(50px * var(--bbinp-w)) calc(32px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.18) 30%, rgba(0, 0, 0, 0.03) 60%, transparent 85%);
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-highlight: rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 30%, transparent 65%;
+  --bbinp-pool: radial-gradient(calc(21px * var(--bbinp-spike)) calc(15px * var(--bbinp-spike2)) at calc(var(--bbinp-x) * 100%) calc(100% + 1px), rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.9) 20%, rgba(255, 255, 255, 0.5) 50%, transparent 100%), radial-gradient(calc(42px * var(--bbinp-w)) calc(40px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.03) 55%, transparent 80%);
+}
+[data-slot="cult-ui-border-beam-input"] {
+  --bbinp-s1: 50, 200, 80;
+  --bbinp-s2: 30, 185, 170;
+  --bbinp-s3: 255, 120, 40;
+  --bbinp-s4: 100, 70, 255;
+  --bbinp-s5: 240, 50, 180;
+  --bbinp-s6: 180, 40, 240;
+  --bbinp-s7: 40, 140, 255;
+  --bbinp-s8: 255, 50, 100;
+  --bbinp-m1: 255, 50, 100;
+  --bbinp-m2: 40, 140, 255;
+  --bbinp-m3: 50, 200, 80;
+  --bbinp-m4: 30, 185, 170;
+  --bbinp-m5: 100, 70, 255;
+  --bbinp-m6: 40, 140, 255;
+  --bbinp-m7: 255, 120, 40;
+  --bbinp-m8: 240, 50, 180;
+  --bbinp-m9: 180, 40, 240;
+  --bbinp-l1: 255, 50, 100;
+  --bbinp-l2: 40, 180, 220;
+  --bbinp-l3: 50, 200, 80;
+  --bbinp-l4: 180, 40, 240;
+  --bbinp-l5: 255, 160, 30;
+  --bbinp-l6: 100, 70, 255;
+  --bbinp-l7: 40, 140, 255;
+  --bbinp-l8: 240, 50, 180;
+  --bbinp-l9: 30, 185, 170;
+  --bbinp-g1: 200, 30, 60;
+  --bbinp-g2: 20, 150, 140;
+  --bbinp-g3: 80, 50, 200;
+  --bbinp-g4: 210, 130, 0;
+  --bbinp-g5: 30, 160, 70;
+  --bbinp-g6: 160, 30, 190;
+  --bbinp-g7: 30, 100, 200;
+}
+[data-slot="cult-ui-border-beam-input"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-g1: 255, 60, 80;
+  --bbinp-g2: 40, 190, 180;
+  --bbinp-g3: 100, 70, 255;
+  --bbinp-g4: 255, 170, 40;
+  --bbinp-g5: 50, 200, 100;
+  --bbinp-g6: 200, 50, 240;
+  --bbinp-g7: 40, 140, 255;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="mono"] {
+  --bbinp-s1: 160, 160, 160;
+  --bbinp-s2: 140, 140, 140;
+  --bbinp-s3: 180, 180, 180;
+  --bbinp-s4: 150, 150, 150;
+  --bbinp-s5: 170, 170, 170;
+  --bbinp-s6: 155, 155, 155;
+  --bbinp-s7: 145, 145, 145;
+  --bbinp-s8: 165, 165, 165;
+  --bbinp-m1: 180, 180, 180;
+  --bbinp-m2: 140, 140, 140;
+  --bbinp-m3: 160, 160, 160;
+  --bbinp-m4: 130, 130, 130;
+  --bbinp-m5: 170, 170, 170;
+  --bbinp-m6: 150, 150, 150;
+  --bbinp-m7: 190, 190, 190;
+  --bbinp-m8: 145, 145, 145;
+  --bbinp-m9: 165, 165, 165;
+  --bbinp-l1: 200, 200, 200;
+  --bbinp-l2: 170, 170, 170;
+  --bbinp-l3: 155, 155, 155;
+  --bbinp-l4: 185, 185, 185;
+  --bbinp-l5: 165, 165, 165;
+  --bbinp-l6: 180, 180, 180;
+  --bbinp-l7: 160, 160, 160;
+  --bbinp-l8: 175, 175, 175;
+  --bbinp-l9: 190, 190, 190;
+  --bbinp-g1: 80, 80, 80;
+  --bbinp-g2: 120, 120, 120;
+  --bbinp-g3: 80, 80, 80;
+  --bbinp-g4: 100, 100, 100;
+  --bbinp-g5: 70, 70, 70;
+  --bbinp-g6: 90, 90, 90;
+  --bbinp-g7: 85, 85, 85;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="mono"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-g1: 200, 200, 200;
+  --bbinp-g2: 170, 170, 170;
+  --bbinp-g3: 200, 200, 200;
+  --bbinp-g4: 180, 180, 180;
+  --bbinp-g5: 190, 190, 190;
+  --bbinp-g6: 170, 170, 170;
+  --bbinp-g7: 185, 185, 185;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="ocean"] {
+  --bbinp-s1: 60, 140, 200;
+  --bbinp-s2: 50, 120, 180;
+  --bbinp-s3: 100, 80, 220;
+  --bbinp-s4: 80, 100, 255;
+  --bbinp-s5: 120, 70, 240;
+  --bbinp-s6: 90, 80, 220;
+  --bbinp-s7: 70, 110, 255;
+  --bbinp-s8: 110, 90, 230;
+  --bbinp-m1: 100, 80, 220;
+  --bbinp-m2: 60, 120, 255;
+  --bbinp-m3: 80, 100, 200;
+  --bbinp-m4: 50, 140, 220;
+  --bbinp-m5: 120, 80, 255;
+  --bbinp-m6: 70, 130, 255;
+  --bbinp-m7: 140, 100, 240;
+  --bbinp-m8: 90, 110, 230;
+  --bbinp-m9: 130, 70, 255;
+  --bbinp-l1: 100, 80, 220;
+  --bbinp-l2: 60, 120, 255;
+  --bbinp-l3: 80, 100, 200;
+  --bbinp-l4: 130, 70, 255;
+  --bbinp-l5: 70, 130, 255;
+  --bbinp-l6: 120, 80, 255;
+  --bbinp-l7: 90, 110, 230;
+  --bbinp-l8: 110, 90, 240;
+  --bbinp-l9: 140, 100, 255;
+  --bbinp-g1: 60, 60, 180;
+  --bbinp-g2: 80, 100, 200;
+  --bbinp-g3: 50, 40, 180;
+  --bbinp-g4: 40, 80, 200;
+  --bbinp-g5: 30, 50, 190;
+  --bbinp-g6: 60, 90, 180;
+  --bbinp-g7: 70, 60, 200;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="ocean"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-g1: 100, 120, 255;
+  --bbinp-g2: 130, 100, 220;
+  --bbinp-g3: 100, 80, 255;
+  --bbinp-g4: 80, 130, 220;
+  --bbinp-g5: 60, 100, 255;
+  --bbinp-g6: 90, 120, 200;
+  --bbinp-g7: 120, 90, 255;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="sunset"] {
+  --bbinp-s1: 255, 180, 50;
+  --bbinp-s2: 255, 150, 40;
+  --bbinp-s3: 255, 80, 60;
+  --bbinp-s4: 255, 100, 80;
+  --bbinp-s5: 255, 60, 80;
+  --bbinp-s6: 255, 120, 60;
+  --bbinp-s7: 255, 200, 50;
+  --bbinp-s8: 255, 90, 70;
+  --bbinp-m1: 255, 80, 50;
+  --bbinp-m2: 255, 160, 40;
+  --bbinp-m3: 255, 120, 60;
+  --bbinp-m4: 255, 200, 50;
+  --bbinp-m5: 255, 100, 80;
+  --bbinp-m6: 255, 180, 60;
+  --bbinp-m7: 255, 60, 60;
+  --bbinp-m8: 255, 140, 50;
+  --bbinp-m9: 255, 90, 70;
+  --bbinp-l1: 255, 100, 60;
+  --bbinp-l2: 255, 180, 50;
+  --bbinp-l3: 255, 140, 70;
+  --bbinp-l4: 255, 80, 80;
+  --bbinp-l5: 255, 200, 60;
+  --bbinp-l6: 255, 120, 50;
+  --bbinp-l7: 255, 160, 80;
+  --bbinp-l8: 255, 90, 60;
+  --bbinp-l9: 255, 70, 70;
+  --bbinp-g1: 200, 80, 40;
+  --bbinp-g2: 220, 120, 30;
+  --bbinp-g3: 200, 60, 30;
+  --bbinp-g4: 220, 100, 20;
+  --bbinp-g5: 180, 40, 20;
+  --bbinp-g6: 210, 80, 10;
+  --bbinp-g7: 190, 70, 30;
+}
+[data-slot="cult-ui-border-beam-input"][data-color="sunset"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-g1: 255, 140, 80;
+  --bbinp-g2: 255, 100, 60;
+  --bbinp-g3: 255, 100, 80;
+  --bbinp-g4: 255, 150, 80;
+  --bbinp-g5: 255, 80, 60;
+  --bbinp-g6: 255, 120, 50;
+  --bbinp-g7: 255, 140, 70;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-color="mono"] {
+  --bbinp-bloom-k: 0.14;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-color="mono"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --bbinp-bloom-k: 0.14;
+}
+
+/* The frame is placed against the wrapper, which is the control's box
+   and wears the control's corners (the theme's field radius, or the
+   full pill), so the stroke rides on the control's edge. */
+[data-slot="cult-ui-border-beam-input"] {
+  --bbinp-radius: calc(var(--radius) * 0.8);
+  border-radius: var(--bbinp-radius);
+}
+[data-slot="cult-ui-border-beam-input"][data-pill="true"] {
+  --bbinp-radius: 9999px;
+}
+[data-slot="cult-ui-border-beam-input-beam"] {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-slot="cult-ui-border-beam-input-beam"]::before,
+[data-slot="cult-ui-border-beam-input-beam"]::before,
+[data-slot="cult-ui-border-beam-input-beam"]::after {
+  content: "";
+}
+[data-slot="cult-ui-border-beam-input-beam"]::before,
+[data-slot="cult-ui-border-beam-input-beam"]::after,
+[data-slot="cult-ui-border-beam-input-bloom"] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The inner glow. */
+[data-slot="cult-ui-border-beam-input-beam"]::before {
+  z-index: 1;
+  background: var(--bbinp-colors);
+  box-shadow: var(--bbinp-shadow);
+  mask-image: conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 22%, rgba(255, 255, 255, 0.12) 28%, rgba(255, 255, 255, 0.4) 36%, white 46%, white 82%, rgba(255, 255, 255, 0.4) 88%, rgba(255, 255, 255, 0.12) 94%, transparent 97%, transparent 100%);
+  opacity: calc(var(--bbinp-opacity) * var(--bbinp-edge) * var(--bbinp-inner-o) * var(--bbinp-dim, 1) * var(--bbinp-tint, 1) * var(--bbinp-strength));
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="md"] [data-slot="cult-ui-border-beam-input-beam"]::before {
+  mask-image:
+    conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 30%, rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%, white 52%, white 80%, rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%, transparent 95%, transparent 100%),
+    linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
+    linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
+  mask-composite: intersect, add;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"] [data-slot="cult-ui-border-beam-input-beam"]::before {
+  background: var(--bbinp-inner);
+  mask-image:
+    radial-gradient(calc(78px * var(--bbinp-w)) calc(60px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, white 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%),
+    linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
+    linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
+  mask-composite: intersect, add;
+}
+
+/* The stroke: a 1px ring cut from the gradients. */
+[data-slot="cult-ui-border-beam-input-beam"]::after {
+  z-index: 2;
+  padding: 1px;
+  background: var(--bbinp-sheen), var(--bbinp-colors);
+  mask:
+    conic-gradient(from var(--bbinp-angle), transparent 0%, transparent 30%, rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%, white 52%, white 80%, rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%, transparent 95%, transparent 100%),
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: intersect, exclude;
+  opacity: calc(var(--bbinp-opacity) * var(--bbinp-edge) * var(--bbinp-stroke-o) * var(--bbinp-dim, 1) * var(--bbinp-strength));
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"] [data-slot="cult-ui-border-beam-input-beam"]::after {
+  background: var(--bbinp-stroke);
+  mask:
+    radial-gradient(calc(78px * var(--bbinp-w)) calc(60px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, white 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%),
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: intersect, exclude;
+}
+
+/* The bloom: a blurred glint on the ring (sm, md), or the line's
+   spikes and its pool of light. */
+[data-slot="cult-ui-border-beam-input-bloom"] {
+  z-index: 3;
+  padding: 1px;
+  background: var(--bbinp-glint);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: blur(8px) brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation));
+  opacity: calc(var(--bbinp-opacity) * var(--bbinp-edge) * var(--bbinp-bloom-o) * var(--bbinp-dim, 1) * var(--bbinp-bloom-k, 1) * var(--bbinp-strength));
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"] [data-slot="cult-ui-border-beam-input-bloom"] {
+  padding: 0;
+  background: var(--bbinp-bloom);
+  mask: radial-gradient(calc(84px * var(--bbinp-w)) calc(110px * var(--bbinp-h)) at calc(var(--bbinp-x) * 100%) 100%, white 0%, rgba(255, 255, 255, 0.5) 35%, transparent 100%);
+  mask-composite: add;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-static="true"] [data-slot="cult-ui-border-beam-input-bloom"] {
+  filter: none;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-color="mono"] [data-slot="cult-ui-border-beam-input-bloom"] {
+  filter: blur(6px);
+}
+
+/* The palette's hue sways unless the colours are static (mono always
+   is); at rest it holds at the middle of its sway. */
+[data-slot="cult-ui-border-beam-input"]:not([data-static="true"]) [data-slot="cult-ui-border-beam-input-beam"]::before,
+[data-slot="cult-ui-border-beam-input"]:not([data-static="true"]) [data-slot="cult-ui-border-beam-input-beam"]::after {
+  filter: brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation));
+}
+[data-slot="cult-ui-border-beam-input"][data-active="true"]:not([data-static="true"]) [data-slot="cult-ui-border-beam-input-beam"]::before,
+[data-slot="cult-ui-border-beam-input"][data-active="true"]:not([data-static="true"]) [data-slot="cult-ui-border-beam-input-beam"]::after {
+  animation: community-cult-ui-border-beam-input-hue 12s ease-in-out infinite;
+}
+[data-slot="cult-ui-border-beam-input"][data-beam-size="line"][data-active="true"]:not([data-static="true"]) [data-slot="cult-ui-border-beam-input-bloom"] {
+  animation: community-cult-ui-border-beam-input-bloom-hue 8s ease-in-out infinite;
+}
+
+[data-slot="cult-ui-border-beam-input"] [data-slot="card-title"] { text-wrap: balance; }
+[data-slot="cult-ui-border-beam-input"] [data-slot="card-description"] { text-wrap: pretty; }
+
+@keyframes community-cult-ui-border-beam-input-spin {
+  to { --bbinp-angle: 360deg; }
+}
+@keyframes community-cult-ui-border-beam-input-hue {
+  0%, 100% { filter: hue-rotate(calc(-1 * var(--bbinp-hue))) brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation)); }
+  50% { filter: hue-rotate(var(--bbinp-hue)) brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation)); }
+}
+@keyframes community-cult-ui-border-beam-input-bloom-hue {
+  0%, 100% { filter: blur(8px) hue-rotate(calc(-1 * (var(--bbinp-hue) + 10deg))) brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation)); }
+  50% { filter: blur(8px) hue-rotate(calc(var(--bbinp-hue) + 10deg)) brightness(var(--bbinp-brightness)) saturate(var(--bbinp-saturation)); }
+}
+@keyframes community-cult-ui-border-beam-input-travel {
+  0% { --bbinp-x: 0.06; --bbinp-w: 0.5; }
+  10% { --bbinp-x: 0.15; --bbinp-w: 0.8; }
+  20% { --bbinp-x: 0.25; --bbinp-w: 1.1; }
+  30% { --bbinp-x: 0.35; --bbinp-w: 1.3; }
+  40% { --bbinp-x: 0.44; --bbinp-w: 1.45; }
+  50% { --bbinp-x: 0.5; --bbinp-w: 1.5; }
+  60% { --bbinp-x: 0.56; --bbinp-w: 1.45; }
+  70% { --bbinp-x: 0.65; --bbinp-w: 1.3; }
+  80% { --bbinp-x: 0.75; --bbinp-w: 1.1; }
+  90% { --bbinp-x: 0.85; --bbinp-w: 0.8; }
+  100% { --bbinp-x: 0.94; --bbinp-w: 0.5; }
+}
+@keyframes community-cult-ui-border-beam-input-edge {
+  0%, 12.5% { --bbinp-edge: 0; }
+  32.5%, 67.5% { --bbinp-edge: 1; }
+  87.5%, 100% { --bbinp-edge: 0; }
+}
+@keyframes community-cult-ui-border-beam-input-breathe {
+  0%, 100% { --bbinp-h: 0.8; }
+  25% { --bbinp-h: 1.25; }
+  55% { --bbinp-h: 0.85; }
+  80% { --bbinp-h: 1.3; }
+}
+@keyframes community-cult-ui-border-beam-input-spike {
+  0%, 100% { --bbinp-spike: 0.8; }
+  25% { --bbinp-spike: 1.3; }
+  50% { --bbinp-spike: 0.9; }
+  75% { --bbinp-spike: 1.4; }
+}
+@keyframes community-cult-ui-border-beam-input-spike2 {
+  0%, 100% { --bbinp-spike2: 1.2; }
+  25% { --bbinp-spike2: 0.7; }
+  50% { --bbinp-spike2: 1.4; }
+  75% { --bbinp-spike2: 0.8; }
+}
+
+/* Reduced motion: the beam holds still where it rests and fades at
+   once, unless the page sets data-motion="full". */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-border-beam-input"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-beam"]::before,
+  :root:not([data-motion="full"]) [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-beam"]::after,
+  :root:not([data-motion="full"]) [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-bloom"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-border-beam-input"],
+:root[data-motion="reduce"] [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-beam"]::before,
+:root[data-motion="reduce"] [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-beam"]::after,
+:root[data-motion="reduce"] [data-slot="cult-ui-border-beam-input"] [data-slot="cult-ui-border-beam-input-bloom"] {
+  animation: none !important;
+  transition: none !important;
+}
+

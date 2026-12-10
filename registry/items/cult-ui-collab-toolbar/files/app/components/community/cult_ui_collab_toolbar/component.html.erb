@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% entries.each_with_index do |group, index| %>
+    <% if index.positive? %><div data-slot="cult-ui-collab-toolbar-divider" class="<%= css(:divider) %>" aria-hidden="true"></div><% end %>
+    <% if icon_group?(group) %>
+      <div data-slot="cult-ui-collab-toolbar-group" class="<%= css(:group) %>">
+        <% group.each do |key| %>
+          <button data-slot="cult-ui-collab-toolbar-icon" type="button" class="<%= css(:icon) %>" aria-label="<%= icon_name(key) %>">
+            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="<%= ICONS.fetch(key.to_sym) %>"/></svg>
+          </button>
+        <% end %>
+      </div>
+    <% elsif group.to_sym == :avatars %>
+      <div data-slot="cult-ui-collab-toolbar-avatars" class="<%= css(:avatars) %>">
+        <% collaborators.each do |person| %>
+          <% if person[:image_url].present? %>
+            <div data-slot="cult-ui-collab-toolbar-avatar" class="<%= css(:avatar) %>" title="<%= person[:name] %>"><img class="<%= css(:image) %>" src="<%= person[:image_url] %>" alt="<%= person[:name] %>" width="24" height="24"></div>
+          <% else %>
+            <div data-slot="cult-ui-collab-toolbar-avatar" class="<%= css(:avatar) %>" title="<%= person[:name] %>" role="img" aria-label="<%= person[:name] %>"><span class="<%= css(:initials) %>" aria-hidden="true"><%= initials(person[:name]) %></span></div>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

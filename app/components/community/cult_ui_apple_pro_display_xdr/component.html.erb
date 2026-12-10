@@ -1,0 +1,128 @@
+<%= element_tag(:div, **root_attributes("data-mode" => mode_name)) do %>
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <%= element_tag(:div, "", **element_attributes(:shadow, { "aria-hidden" => "true" })) %>
+    <%= element_tag(:figure, **element_attributes(:figure, { "aria-label" => label })) do %>
+      <div class="<%= css(:case) %>">
+        <%= element_tag(:div, **element_attributes(:frame)) do %>
+          <%= element_tag(:div, "", **element_attributes(:lip, { "aria-hidden" => "true" })) %>
+          <%= element_tag(:div, **element_attributes(:bezel)) do %>
+            <%= element_tag(:div, **element_attributes(:camera)) do %>
+              <%= element_tag(:div, "", **element_attributes(:lens)) %>
+              <%= element_tag(:div, "", **element_attributes(:led)) %>
+            <% end %>
+            <%= element_tag(:div, **element_attributes(:screen)) do %>
+              <% if content? %>
+                <%= element_tag(:div, content, **element_attributes(:view)) %>
+              <% else %>
+                <%= element_tag(:div, **element_attributes(:view)) do %>
+                  <%= element_tag(:div, **pane_attributes(:grading)) do %>
+                    <%= element_tag(:div, **element_attributes(:grading_bar)) do %>
+                      <%= element_tag(:div, **element_attributes(:grading_menu)) do %>
+                        <% %w[File Edit Trim Color Fairlight Deliver].each do |item| %><span class="<%= css(:grading_menu_item) %>"><%= item %></span><% end %>
+                      <% end %>
+                      <div class="<%= css(:grading_badges) %>"><%= element_tag(:span, "5K", **element_attributes(:grading_badge)) %></div>
+                    <% end %>
+                    <div class="<%= css(:grading_body) %>">
+                      <%= element_tag(:div, **element_attributes(:grading_clips)) do %>
+                        <% 3.times do %><%= element_tag(:div, "", **element_attributes(:grading_clip)) %><% end %>
+                      <% end %>
+                      <%= element_tag(:div, **element_attributes(:grading_viewer)) do %>
+                        <%= element_tag(:div, "", **element_attributes(:grading_image)) %>
+                        <div class="<%= css(:grading_lines) %>"><%= element_tag(:div, "", **element_attributes(:grading_scan)) %></div>
+                      <% end %>
+                      <%= element_tag(:div, **element_attributes(:grading_scopes)) do %>
+                        <%= element_tag(:div, "", **element_attributes(:grading_clip, { "class" => css(:grading_meter) })) %>
+                        <div class="<%= css(:grading_wheel) %>"><%= element_tag(:div, "", **element_attributes(:grading_scope)) %></div>
+                      <% end %>
+                    </div>
+                    <%= element_tag(:div, **element_attributes(:grading_timeline)) do %>
+                      <%= element_tag(:div, "", **element_attributes(:grading_track)) %>
+                      <div class="<%= css(:grading_controls) %>">
+                        <%= element_tag(:div, "", **element_attributes(:grading_key)) %>
+                        <%= element_tag(:div, "", **element_attributes(:grading_rule)) %>
+                        <div class="<%= css(:grading_dots) %>">
+                          <% [false, false, true].each do |on| %><%= element_tag(:div, "", **element_attributes(:grading_dot, { "data-on" => on })) %><% end %>
+                        </div>
+                      </div>
+                    <% end %>
+                  <% end %>
+
+                  <%= element_tag(:div, **pane_attributes(:wallpaper)) do %>
+                    <% if wallpaper_src.present? %>
+                      <%= tag.img(src: wallpaper_src, alt: "", class: css(:wallpaper_image), decoding: "async") %>
+                    <% end %>
+                  <% end %>
+
+                  <%= element_tag(:div, **pane_attributes(:photo)) do %>
+                    <%= element_tag(:div, **element_attributes(:photo_bar)) do %>
+                      <%= element_tag(:span, "Develop", **element_attributes(:photo_tab, { "data-active" => true })) %>
+                      <%= element_tag(:span, "Library", **element_attributes(:photo_tab, { "class" => css(:photo_tab_next) })) %>
+                    <% end %>
+                    <div class="<%= css(:photo_body) %>">
+                      <%= element_tag(:div, **element_attributes(:photo_presets)) do %>
+                        <% 3.times do %><%= element_tag(:div, "", **element_attributes(:photo_preset)) %><% end %>
+                      <% end %>
+                      <%= element_tag(:div, **element_attributes(:photo_stage)) do %>
+                        <%= element_tag(:div, "", **element_attributes(:photo_print)) %>
+                      <% end %>
+                      <%= element_tag(:div, **element_attributes(:photo_panel)) do %>
+                        <%= element_tag(:div, "", **element_attributes(:photo_swatch)) %>
+                        <%= element_tag(:div, "", **element_attributes(:photo_slider)) %>
+                      <% end %>
+                    </div>
+                  <% end %>
+
+                  <%= element_tag(:div, "", **pane_attributes(:gradient, { "aria-hidden" => "true" })) %>
+                <% end %>
+                <%= element_tag(:button, "", **element_attributes(:cycle, { "type" => "button", "aria-label" => "Cycle demo screen content" })) %>
+                <%= render(dock) do %>
+                  <% apps.each do |key, name| %>
+                    <%= render(tile_tooltip) do |tip| %>
+                      <% tip.with_trigger(compose: true) do |wiring| %>
+                        <%= element_tag(:button, **tile_attributes(name, wiring)) do %>
+                          <%= element_tag(:span, mark(key), **element_attributes(:face, { "data-app" => key })) %>
+                        <% end %>
+                      <% end %>
+                      <%= name %>
+                    <% end %>
+                  <% end %>
+                  <%= element_tag(:div, "", **element_attributes(:divider, { "aria-hidden" => "true" })) %>
+                  <%= render(tile_tooltip) do |tip| %>
+                    <% tip.with_trigger(compose: true) do |wiring| %>
+                      <%= element_tag(:button, **tile_attributes("Downloads", wiring)) do %>
+                        <%= element_tag(:span, download_mark, **element_attributes(:face, { "data-app" => "downloads" })) %>
+                      <% end %>
+                    <% end %>
+                    Downloads
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= element_tag(:div, "", **element_attributes(:glare, { "aria-hidden" => "true" })) %>
+          <% end %>
+        <% end %>
+      </div>
+      <%= element_tag(:div, "", **element_attributes(:contact, { "aria-hidden" => "true" })) %>
+    <% end %>
+
+    <%= element_tag(:div, **element_attributes(:stand)) do %>
+      <%= element_tag(:div, "", **element_attributes(:hinge, { "aria-hidden" => "true" })) %>
+      <%= element_tag(:div, **element_attributes(:column)) do %>
+        <%= element_tag(:div, **element_attributes(:neck)) do %>
+          <%= render(cable_tooltip) do |tip| %>
+            <% tip.with_trigger(compose: true) do |wiring| %>
+              <%= element_tag(:button, "", **cable_attributes(wiring)) %>
+            <% end %>
+            Cable management
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:foot)) do %>
+          <span class="<%= css(:foot_edge) %>"></span>
+          <span class="<%= css(:foot_shine) %>"></span>
+          <%= element_tag(:span, "", **element_attributes(:foot_pad, { "class" => "#{css(:foot_pad)} left-[10%]" })) %>
+          <%= element_tag(:span, "", **element_attributes(:foot_pad, { "class" => "#{css(:foot_pad)} right-[10%]" })) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

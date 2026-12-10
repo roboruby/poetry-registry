@@ -153,6 +153,21 @@ screenshot is kept unless the item's look changed.
 - **Icons from a set the host may lack** (Tabler in apple-keyboard): the build infers gems from helpers and classes only, so `library: :tabler` breaks a host without poetry-tabler. Inline the glyphs and credit them as an npm `sources:` entry (`@tabler/icons` 3.49.0, the version poetry-tabler ships) with `LICENSE-tabler-icons`.
 - **traps.md, translated strings**: a controller that swaps a button's text or name reads the words from the server (`t()` with defaults, carried as data attributes), never from literals in the JavaScript.
 
+
+- **cult-ui SMIL in an inline SVG** (circuit-board): `animation: none` does not stop `<animate>` or `<animateMotion>`. Under `prefers-reduced-motion` (guarded by `:root:not([data-motion="full"])`) and `data-motion="reduce"`, a small controller calls `svg.pauseAnimations()` at a resting time, follows changes to either setting, and calls `unpauseAnimations()` when motion returns.
+- **Unique ids in a block partial** (gradient ids in an inline SVG): blocks have no `poetry_instance_id`. Use `local_assigns[:id].presence || "<item>-#{SecureRandom.hex(4)}"`, which Poetry's registry accepts as an id mint, and say in the docs that `id:` gives stable ids.
+- **App logic in a `-demo`** (color-picker's palette engine and lock toggles): leave out demo logic built on its own npm engine and name it in the notes. A form "Reset" becomes a form reset with no JavaScript.
+- **Demo state the behaviour needs** (choice-poll's submit and limit): this moves into the component as options (`submit:`, `max:`).
+- **cult-ui code-block**: compose Poetry's CodeBlock, inside Poetry's Tabs when there are two or more blocks.
+  - Restyle the tab bar by `data-slot` under the item's scope class.
+  - Bring the visible Copy button through `actions` with `copy: false`.
+  - Keep the rouge colouring the original lacks. `language: "text"` makes a block plain.
+- **poetry-motion dock with a curve or lift** (apple-pro-display-xdr): the dock sets `--dock-scale` on each child. A smoothstep falloff, a lift or a z-raise is a scoped rule that reads it. The dock itself stays linear and flat.
+- **A colour option drawn with hex alpha** (collab-avatar appends `18`, `3a` and `55` to a hex): carry the colour as one custom property on the root and mix it with `color-mix(in srgb, var(--x) N%, transparent)` at the matching percentage (9.4%, 22.7%, 33.3%). Default it to a token, so any CSS colour works.
+- **cult-ui buttons that link to a sponsor by default** (cosmic-button's anchor to its own site): port as a button by default and a link when `href:` is given, with `target:` and `rel:` passing through.
+- **Photo avatars from a third-party avatar service** (collab-toolbar): use `<img>` with the name as alt, and initials when no URL is given. Never the service's URL as a default.
+- **traps.md, part states**: a Poetry part's `states:` keys must be `data-*`. A `role` there breaks the host load, so set it as an attribute instead.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

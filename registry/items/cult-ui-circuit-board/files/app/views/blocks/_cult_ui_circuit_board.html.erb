@@ -1,0 +1,287 @@
+<%# poetry:block title="Circuit board" description="A circuit board whose glowing traces run from a central Powered By chip down to three linked cards, one per technology, each card's glow pulsing in turn." keywords="powered by, tech stack, technologies, built with, integrations, circuit, chip, marketing, animated, svg" %>
+<%# Adapted from cult-ui's circuit-board (MIT, Copyright (c) 2023
+    Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Change the
+    chip's label, the glyphs and the three cards below; the traces end
+    above three columns, so the board takes three cards, and each card's
+    tone (blue, violet or orange) picks its glow. Pass id: to keep the
+    board's gradient ids the same from one render to the next. %>
+<%
+  label = "Powered By"
+  board_id = local_assigns[:id].presence || "cult-ui-circuit-board-#{SecureRandom.hex(4)}"
+  gradient = ->(name) { "#{board_id}-#{name}" }
+  paint = ->(name) { "url(##{gradient.(name)})" }
+  pin = "block rounded-[1px] bg-foreground/5 dark:bg-foreground/10"
+%>
+<% rust = capture do %><svg class="mx-0.5 inline-block size-4 align-text-bottom" fill="none" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" fill="none" r="6.5" stroke="#FF4F00" stroke-width="1" /><circle cx="8" cy="8" fill="#FF4F00" r="1.5" /><path d="M8 3V5" stroke="#FF4F00" stroke-linecap="round" stroke-width="1" /><path d="M8 11V13" stroke="#FF4F00" stroke-linecap="round" stroke-width="1" /><path d="M3 8H5" stroke="#FF4F00" stroke-linecap="round" stroke-width="1" /><path d="M11 8H13" stroke="#FF4F00" stroke-linecap="round" stroke-width="1" /></svg><% end %>
+<% react = capture do %>
+  <svg class="size-12" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+    <g class="opacity-80">
+      <circle cx="24" cy="24" fill="#61DAFB" r="4" />
+      <ellipse cx="24" cy="24" fill="none" rx="18" ry="7" stroke="#61DAFB" stroke-width="1.5" />
+      <ellipse cx="24" cy="24" fill="none" rx="18" ry="7" stroke="#61DAFB" stroke-width="1.5" transform="rotate(60 24 24)" />
+      <ellipse cx="24" cy="24" fill="none" rx="18" ry="7" stroke="#61DAFB" stroke-width="1.5" transform="rotate(120 24 24)" />
+    </g>
+  </svg>
+<% end %>
+<% turbopack = capture do %>
+  <svg class="size-12" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+    <g class="fill-foreground stroke-foreground">
+      <rect class="opacity-60" fill="none" height="32" rx="4" stroke-width="1.5" width="32" x="8" y="8" />
+      <rect class="opacity-80" height="8" stroke="none" width="8" x="14" y="14" />
+      <rect class="opacity-60" height="8" stroke="none" width="8" x="26" y="14" />
+      <rect class="opacity-40" height="8" stroke="none" width="8" x="14" y="26" />
+      <rect class="opacity-20" height="8" stroke="none" width="8" x="26" y="26" />
+    </g>
+  </svg>
+<% end %>
+<% swc = capture do %>
+  <svg class="size-12" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M8 28C8 28 12 20 16 20C20 20 20 28 24 28C28 28 28 20 32 20C36 20 40 28 40 28" fill="none" stroke="<%= paint.("swc") %>" stroke-linecap="round" stroke-width="4" />
+    <defs>
+      <linearGradient gradientUnits="userSpaceOnUse" id="<%= gradient.("swc") %>" x1="8" x2="40" y1="24" y2="24">
+        <stop stop-color="#F9A825" />
+        <stop offset="0.5" stop-color="#FF6F00" />
+        <stop offset="1" stop-color="#E65100" />
+      </linearGradient>
+    </defs>
+  </svg>
+<% end %>
+<%
+  cards = [
+    { name: "React", href: "https://react.dev", tone: "blue", icon: react,
+      description: "The library for web and native user interfaces. Next.js is built on the latest React features, including Server Components and Actions." },
+    { name: "Turbopack", href: "https://turbo.build/pack", tone: "violet", icon: turbopack,
+      description: safe_join(["An incremental bundler optimized for JavaScript and TypeScript, written in Rust ", rust, ", and built into Next.js."]) },
+    { name: "Speedy Web Compiler", href: "https://swc.rs", tone: "orange", icon: swc,
+      description: safe_join(["An extensible Rust ", rust, " based platform for the next generation of fast developer tools, and can be used for both compilation and minification."]) }
+  ]
+%>
+<div id="<%= board_id %>" data-slot="cult-ui-circuit-board" data-controller="community--cult-ui-circuit-board" class="flex w-full min-w-0 flex-col items-center justify-center">
+  <div class="relative w-full max-w-[891px]">
+    <svg data-slot="cult-ui-circuit-board-svg" data-community--cult-ui-circuit-board-target="svg" aria-label="Circuit lines connecting to a CPU chip labeled <%= label %>" class="h-auto w-full overflow-visible" fill="none" height="264" role="img" viewBox="0 0 891 264" width="891">
+      <defs>
+        <%# Orange pulses %>
+        <linearGradient id="<%= gradient.("orange-pulse-1") %>" x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255, 135, 0, 0)" />
+          <stop offset="50%" stop-color="rgba(255, 135, 0, 1)" />
+          <stop offset="100%" stop-color="rgba(255, 135, 0, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2s" from="-1 0" repeatCount="indefinite" to="1 0" type="translate" />
+        </linearGradient>
+        <linearGradient id="<%= gradient.("orange-pulse-2") %>" x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255, 135, 0, 0)" />
+          <stop offset="50%" stop-color="rgba(255, 135, 0, 1)" />
+          <stop offset="100%" stop-color="rgba(255, 135, 0, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2.5s" from="-1 0" repeatCount="indefinite" to="1 0" type="translate" />
+        </linearGradient>
+
+        <%# Blue pulses %>
+        <linearGradient id="<%= gradient.("blue-pulse-1") %>" x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stop-color="rgba(0, 180, 216, 0)" />
+          <stop offset="50%" stop-color="rgba(0, 180, 216, 1)" />
+          <stop offset="100%" stop-color="rgba(0, 180, 216, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2s" from="-1 0" repeatCount="indefinite" to="1 0" type="translate" />
+        </linearGradient>
+        <linearGradient id="<%= gradient.("blue-pulse-2") %>" x1="0%" x2="100%" y1="0%" y2="0%">
+          <stop offset="0%" stop-color="rgba(0, 180, 216, 0)" />
+          <stop offset="50%" stop-color="rgba(0, 180, 216, 1)" />
+          <stop offset="100%" stop-color="rgba(0, 180, 216, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="1.8s" from="-1 0" repeatCount="indefinite" to="1 0" type="translate" />
+        </linearGradient>
+
+        <%# Pink pulse %>
+        <linearGradient id="<%= gradient.("pink-pulse") %>" x1="0%" x2="0%" y1="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(255, 0, 128, 0)" />
+          <stop offset="50%" stop-color="rgba(255, 0, 128, 1)" />
+          <stop offset="100%" stop-color="rgba(255, 0, 128, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2s" from="0 -1" repeatCount="indefinite" to="0 1" type="translate" />
+        </linearGradient>
+
+        <%# Connector pulses, running down %>
+        <linearGradient id="<%= gradient.("blue-conn") %>" x1="0%" x2="0%" y1="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(0, 180, 216, 0)" />
+          <stop offset="50%" stop-color="rgba(0, 180, 216, 0.8)" />
+          <stop offset="100%" stop-color="rgba(0, 180, 216, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2s" from="0 -1" repeatCount="indefinite" to="0 1" type="translate" />
+        </linearGradient>
+        <linearGradient id="<%= gradient.("orange-conn") %>" x1="0%" x2="0%" y1="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(255, 135, 0, 0)" />
+          <stop offset="50%" stop-color="rgba(255, 135, 0, 0.8)" />
+          <stop offset="100%" stop-color="rgba(255, 135, 0, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2s" from="0 -1" repeatCount="indefinite" to="0 1" type="translate" />
+        </linearGradient>
+        <linearGradient id="<%= gradient.("mixed-conn") %>" x1="0%" x2="0%" y1="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(180, 120, 255, 0)" />
+          <stop offset="50%" stop-color="rgba(180, 120, 255, 0.6)" />
+          <stop offset="100%" stop-color="rgba(180, 120, 255, 0)" />
+          <animateTransform attributeName="gradientTransform" dur="2.2s" from="0 -1" repeatCount="indefinite" to="0 1" type="translate" />
+        </linearGradient>
+
+        <%# The chip's ambient halo %>
+        <radialGradient id="<%= gradient.("halo") %>">
+          <stop offset="0%" stop-color="rgba(255, 135, 0, 0.05)" />
+          <stop offset="40%" stop-color="rgba(0, 180, 216, 0.025)" />
+          <stop offset="100%" stop-color="transparent" />
+        </radialGradient>
+      </defs>
+
+      <%# Still traces %>
+      <g class="stroke-foreground/10" stroke-linecap="round">
+        <path d="M388 96L388 68C388 65.7909 386.209 64 384 64L310 64" />
+        <path d="M349 150L73 150C70.7909 150 69 151.791 69 154L69 174" />
+        <path d="M574 96L574 4C574 1.79086 575.791 0 578 0L751 0" />
+        <path d="M506 96L506 62C506 59.7909 507.791 58 510 58L579 58" />
+        <path d="M388 96L388 44C388 41.7909 389.791 40 392 40L509 40C511.209 40 513 38.2091 513 36L513 0" />
+        <path d="M547 110L822 110C824.209 110 826 108.209 826 106L826 0" />
+        <path d="M349 110L67 110C64.7909 110 63 108.209 63 106L63 0" />
+        <path d="M547 150L697 150C699.209 150 701 148.209 701 146L701 0" />
+        <path d="M349 150L199 150C196.791 150 195 148.209 195 146L195 0" />
+      </g>
+
+      <%# Pads where the still traces end %>
+      <g class="fill-foreground/12 dark:fill-foreground/15">
+        <circle cx="310" cy="64" r="2.5" />
+        <circle cx="69" cy="174" r="2.5" />
+        <circle cx="579" cy="58" r="2.5" />
+      </g>
+
+      <%# Orange, right %>
+      <g>
+        <path class="stroke-foreground/10" d="M547 130L822 130C824.209 130 826 131.791 826 134L826 264" stroke-linecap="round" />
+        <path d="M547 130L822 130C824.209 130 826 131.791 826 134L826 264" opacity="0.3" stroke="<%= paint.("orange-pulse-1") %>" stroke-width="6" />
+        <path d="M547 130L822 130C824.209 130 826 131.791 826 134L826 264" stroke="<%= paint.("orange-pulse-1") %>" stroke-width="2" />
+        <circle fill="#ff8700" r="2.5">
+          <animateMotion dur="3s" path="M547 130L822 130C824.209 130 826 131.791 826 134L826 264" repeatCount="indefinite" />
+          <animate attributeName="opacity" dur="3s" keyTimes="0;0.1;0.9;1" repeatCount="indefinite" values="0;0.9;0.9;0" />
+        </circle>
+      </g>
+
+      <%# Blue, left %>
+      <g>
+        <path class="stroke-foreground/10" d="M349 130L5.00002 130C2.79088 130 1.00001 131.791 1.00001 134L1.00001 264" stroke-linecap="round" />
+        <path d="M349 130L5.00002 130C2.79088 130 1.00001 131.791 1.00001 134L1.00001 264" opacity="0.3" stroke="<%= paint.("blue-pulse-1") %>" stroke-linecap="round" stroke-width="6" />
+        <path d="M349 130L5.00002 130C2.79088 130 1.00001 131.791 1.00001 134L1.00001 264" stroke="<%= paint.("blue-pulse-1") %>" stroke-linecap="round" stroke-width="2" />
+        <circle fill="#00b4d8" r="2.5">
+          <animateMotion dur="3.5s" path="M349 130L5.00002 130C2.79088 130 1.00001 131.791 1.00001 134L1.00001 264" repeatCount="indefinite" />
+          <animate attributeName="opacity" dur="3.5s" keyTimes="0;0.1;0.9;1" repeatCount="indefinite" values="0;0.9;0.9;0" />
+        </circle>
+      </g>
+
+      <%# Orange, centre right %>
+      <g>
+        <path class="stroke-foreground/10" d="M547 150L633 150C635.209 150 637 151.791 637 154L637 236C637 238.209 635.209 240 633 240L488 240C485.791 240 484 241.791 484 244L484 264" stroke-linecap="round" />
+        <path d="M547 150L633 150C635.209 150 637 151.791 637 154L637 236C637 238.209 635.209 240 633 240L488 240C485.791 240 484 241.791 484 244L484 264" opacity="0.3" stroke="<%= paint.("orange-pulse-2") %>" stroke-width="6" />
+        <path d="M547 150L633 150C635.209 150 637 151.791 637 154L637 236C637 238.209 635.209 240 633 240L488 240C485.791 240 484 241.791 484 244L484 264" stroke="<%= paint.("orange-pulse-2") %>" stroke-width="2" />
+      </g>
+
+      <%# Blue, centre left %>
+      <g>
+        <path class="stroke-foreground/10" d="M349 150L261 150C258.791 150 257 151.791 257 154L257 236C257 238.209 258.791 240 261 240L406 240C408.209 240 410 241.791 410 244L410 264" stroke-linecap="round" />
+        <path d="M349 150L261 150C258.791 150 257 151.791 257 154L257 236C257 238.209 258.791 240 261 240L406 240C408.209 240 410 241.791 410 244L410 264" opacity="0.3" stroke="<%= paint.("blue-pulse-2") %>" stroke-linecap="round" stroke-width="6" />
+        <path d="M349 150L261 150C258.791 150 257 151.791 257 154L257 236C257 238.209 258.791 240 261 240L406 240C408.209 240 410 241.791 410 244L410 264" stroke="<%= paint.("blue-pulse-2") %>" stroke-linecap="round" stroke-width="2" />
+      </g>
+
+      <%# Pink, top %>
+      <g>
+        <path class="stroke-foreground/10" d="M506 96L506 0" stroke-linecap="round" />
+        <path d="M506 96L506 0" opacity="0.3" stroke="<%= paint.("pink-pulse") %>" stroke-linecap="round" stroke-width="6" />
+        <path d="M506 96L506 0" stroke="<%= paint.("pink-pulse") %>" stroke-linecap="round" stroke-width="2" />
+        <circle fill="#ff0080" r="2">
+          <animateMotion dur="2.5s" path="M506 96L506 0" repeatCount="indefinite" />
+          <animate attributeName="opacity" dur="2.5s" keyTimes="0;0.1;0.9;1" repeatCount="indefinite" values="0;0.9;0.9;0" />
+        </circle>
+      </g>
+
+      <%# The chip's ambient halo %>
+      <ellipse cx="448" cy="136" fill="<%= paint.("halo") %>" rx="180" ry="90" />
+
+      <%# Junctions where the traces meet the chip %>
+      <g>
+        <circle fill="oklch(70.5% 0.213 47.604 / 0.6)" cx="547" cy="130" r="2.5">
+          <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.4;1;0.4" />
+        </circle>
+        <circle fill="oklch(68.5% 0.169 237.323 / 0.6)" cx="349" cy="130" r="2.5">
+          <animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values="0.4;1;0.4" />
+        </circle>
+        <circle fill="oklch(70.5% 0.213 47.604 / 0.4)" cx="547" cy="150" r="2">
+          <animate attributeName="opacity" dur="2.5s" repeatCount="indefinite" values="0.3;0.8;0.3" />
+        </circle>
+        <circle fill="oklch(68.5% 0.169 237.323 / 0.4)" cx="349" cy="150" r="2">
+          <animate attributeName="opacity" dur="2.3s" repeatCount="indefinite" values="0.3;0.8;0.3" />
+        </circle>
+        <circle fill="oklch(65.6% 0.241 354.308 / 0.6)" cx="506" cy="96" r="2.5">
+          <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.4;1;0.4" />
+        </circle>
+      </g>
+
+      <%# Connectors from the traces down to the card columns: blue left to the first card %>
+      <g>
+        <path class="stroke-foreground/10" d="M1 264 C1 290 60 320 148 320" stroke-linecap="round" />
+        <path d="M1 264 C1 290 60 320 148 320" opacity="0.2" stroke="<%= paint.("blue-conn") %>" stroke-linecap="round" stroke-width="5" />
+        <path d="M1 264 C1 290 60 320 148 320" stroke="<%= paint.("blue-conn") %>" stroke-linecap="round" stroke-width="1.5" />
+        <circle class="fill-foreground/12 dark:fill-foreground/15" cx="148" cy="320" r="2.5" />
+      </g>
+
+      <%# Blue centre left to the second card %>
+      <g>
+        <path class="stroke-foreground/10" d="M410 264 C410 290 430 320 445 320" stroke-linecap="round" />
+        <path d="M410 264 C410 290 430 320 445 320" opacity="0.2" stroke="<%= paint.("mixed-conn") %>" stroke-linecap="round" stroke-width="5" />
+        <path d="M410 264 C410 290 430 320 445 320" stroke="<%= paint.("mixed-conn") %>" stroke-linecap="round" stroke-width="1.5" />
+      </g>
+
+      <%# Orange centre right to the second card %>
+      <g>
+        <path class="stroke-foreground/10" d="M484 264 C484 290 462 320 445 320" stroke-linecap="round" />
+        <path d="M484 264 C484 290 462 320 445 320" opacity="0.2" stroke="<%= paint.("mixed-conn") %>" stroke-linecap="round" stroke-width="5" />
+        <path d="M484 264 C484 290 462 320 445 320" stroke="<%= paint.("mixed-conn") %>" stroke-linecap="round" stroke-width="1.5" />
+        <circle class="fill-foreground/12 dark:fill-foreground/15" cx="445" cy="320" r="2.5" />
+      </g>
+
+      <%# Orange right to the third card %>
+      <g>
+        <path class="stroke-foreground/10" d="M826 264 C826 290 800 320 748 320" stroke-linecap="round" />
+        <path d="M826 264 C826 290 800 320 748 320" opacity="0.2" stroke="<%= paint.("orange-conn") %>" stroke-linecap="round" stroke-width="5" />
+        <path d="M826 264 C826 290 800 320 748 320" stroke="<%= paint.("orange-conn") %>" stroke-linecap="round" stroke-width="1.5" />
+        <circle class="fill-foreground/12 dark:fill-foreground/15" cx="748" cy="320" r="2.5" />
+      </g>
+    </svg>
+
+    <%# The chip, drawn over the board %>
+    <div aria-hidden="true" class="pointer-events-none absolute top-[51.3%] left-[50.3%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center select-none">
+      <div class="flex flex-col items-center">
+        <div class="flex gap-[5px]">
+          <% 6.times do %><span data-slot="cult-ui-circuit-board-pin" class="<%= pin %> h-[6px] w-[7px]"></span><% end %>
+        </div>
+        <div class="flex items-center">
+          <div class="flex flex-col gap-[5px]">
+            <% 2.times do %><span data-slot="cult-ui-circuit-board-pin" class="<%= pin %> h-[7px] w-[6px]"></span><% end %>
+          </div>
+          <div data-slot="cult-ui-circuit-board-chip" class="relative rounded-lg px-5 py-4 sm:px-6 sm:py-5">
+            <div data-slot="cult-ui-circuit-board-chip-shine" class="pointer-events-none absolute inset-0 rounded-lg"></div>
+            <span class="relative text-base leading-none font-semibold tracking-tighter whitespace-nowrap text-white sm:text-xl md:text-2xl"><%= label %></span>
+          </div>
+          <div class="flex flex-col gap-[5px]">
+            <% 2.times do %><span data-slot="cult-ui-circuit-board-pin" class="<%= pin %> h-[7px] w-[6px]"></span><% end %>
+          </div>
+        </div>
+        <div class="flex gap-[5px]">
+          <% 6.times do %><span data-slot="cult-ui-circuit-board-pin" class="<%= pin %> h-[6px] w-[7px]"></span><% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div data-slot="cult-ui-circuit-board-cards" class="relative z-10 -mt-4 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+    <% cards.each do |card| %>
+      <a href="<%= card[:href] %>" target="_blank" rel="noopener noreferrer" data-slot="cult-ui-circuit-board-card" data-tone="<%= card[:tone] %>" class="group relative flex flex-col overflow-hidden rounded-xl bg-card p-6 transition-all duration-200 hover:bg-secondary/50">
+        <div data-slot="cult-ui-circuit-board-glow" class="pointer-events-none absolute inset-0 rounded-xl"></div>
+        <div data-slot="cult-ui-circuit-board-accent" class="pointer-events-none absolute inset-x-4 top-0 h-px"></div>
+        <div class="mb-6 flex size-12 items-center justify-center"><%= card[:icon] %></div>
+        <h3 class="mb-2 flex items-center gap-1 text-lg font-medium text-card-foreground transition-colors group-hover:text-card-foreground/80">
+          <%= card[:name] %>
+          <%= poetry_icon(name: :"arrow-up-right", class: "size-4 opacity-60 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100") %>
+        </h3>
+        <p class="text-sm leading-relaxed text-muted-foreground"><%= card[:description] %></p>
+      </a>
+    <% end %>
+  </div>
+</div>

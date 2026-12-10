@@ -1,0 +1,36 @@
+/* cult-ui-canvas-fractal-grid - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's canvas-fractal-grid (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+   original fades the whole background in over 1.5 s, easing out, when
+   it mounts: here the layer that holds the gradients and the dots fades
+   as one, and the dots' own fade is off inside it, so the dots' surface
+   multiplies over the gradients from the first frame. Over the
+   gradients lies a radial light, transparent in the middle and white at
+   the corners, in overlay blend. */
+@keyframes community-cult-ui-canvas-fractal-grid-fade-in {
+  from { opacity: 0; }
+}
+
+[data-slot="cult-ui-canvas-fractal-grid-layer"] {
+  animation: community-cult-ui-canvas-fractal-grid-fade-in 1.5s cubic-bezier(0, 0, 0.58, 1);
+}
+
+[data-slot="cult-ui-canvas-fractal-grid-layer"] [data-slot="cult-ui-bg-animated-fractal-dot-grid-layer"] {
+  animation: none;
+}
+
+[data-slot="cult-ui-canvas-fractal-grid-overlay"] {
+  background-image: radial-gradient(circle, transparent, #ffffff);
+}
+
+/* Reduced motion shows the background at once, as Poetry's own motion does. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-canvas-fractal-grid-layer"] {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] [data-slot="cult-ui-canvas-fractal-grid-layer"] {
+  animation: none;
+}
+
