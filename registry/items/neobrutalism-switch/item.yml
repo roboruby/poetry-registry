@@ -1,0 +1,138 @@
+name: neobrutalism-switch
+type: registry:style
+title: Neobrutalism switch
+description: A restyle of Poetry's switch after Neobrutalism components', a fully round track with a 2px ink border that fills with the main blue when on, and a white thumb with its own 2px ink border that slides across.
+traits:
+  - own-colors
+restyles: switch
+docs: >-
+  A restyle of poetry_switch, applied inside any element carrying the
+  neobrutalism-switch class (on body for the whole app). Adapted from
+  Neobrutalism components' Switch (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/switch.tsx. The track is
+  48px by 24px, fully round, with a 2px border in the ink and no shadow. It
+  rests on the card's surface and fills with the main blue when on. The
+  thumb is 16px, round, always white, with a 2px border in the ink, and sits
+  4px in from the start when off and slides to 24px when on. size: :sm
+  draws a 36px by 20px track with a 12px thumb. disabled: true dims the
+  switch to half strength with a not-allowed cursor. A switch given
+  "aria-invalid": true keeps its ink border, as the original does. Keyboard
+  focus draws a 2px ring in the ink, 2px off the track. The border and ring
+  are the page's text colour, so they turn light in the dark scheme; the
+  fill and the white thumb stay. Give every switch an accessible name with
+  label: or a label for its id. A host repaints every neobrutalism item at
+  once by setting --neobrutalism-main, --neobrutalism-secondary-background,
+  --neobrutalism-border and --neobrutalism-border-width on :root. Options
+  and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Switch (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/switch.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_switch through its data-slot seam, scoped to
+     .neobrutalism-switch.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved on the track into
+     a private property with the original's value as its fallback. The main
+     fill and the white thumb are the same in both schemes; the ink (border,
+     focus ring) is the foreground, near-black in light and near-white in
+     dark. */
+
+  @layer base {
+    .neobrutalism-switch [data-slot="switch"][role="switch"] {
+      --neobrutalism-switch-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-switch-surface: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-switch-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-switch-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-switch-thumb: oklch(100% 0 0);
+      border-radius: 9999px;
+      background-color: var(--neobrutalism-switch-surface);
+      cursor: pointer;
+    }
+    .neobrutalism-switch [data-slot="switch"][role="switch"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Outside the layers: the size, border, fill, thumb travel and ring answer
+     what each Poetry theme sets on the track and thumb, and the transition
+     answers Poetry's own transition-all. With motion reduced the change is
+     at once. */
+  .neobrutalism-switch [data-slot="switch"][role="switch"] {
+    width: 3rem;
+    height: 1.5rem;
+    border: var(--neobrutalism-switch-border-width) solid var(--neobrutalism-switch-border);
+    border-radius: 9999px;
+    background-color: var(--neobrutalism-switch-surface);
+    box-shadow: none;
+    outline: 0 solid transparent;
+    outline-offset: 0;
+    transition-property: background-color, outline-color, outline-offset;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][data-size="sm"] {
+    width: 2.25rem;
+    height: 1.25rem;
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][data-checked] {
+    background-color: var(--neobrutalism-switch-main);
+    border-color: var(--neobrutalism-switch-border);
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][data-unchecked] {
+    background-color: var(--neobrutalism-switch-surface);
+    border-color: var(--neobrutalism-switch-border);
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][aria-invalid="true"] {
+    border-color: var(--neobrutalism-switch-border);
+    box-shadow: none;
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-switch-border);
+    outline-offset: 2px;
+    border-color: var(--neobrutalism-switch-border);
+    box-shadow: none;
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"] [data-slot="switch-thumb"] {
+    width: 1rem;
+    height: 1rem;
+    border: var(--neobrutalism-switch-border-width) solid var(--neobrutalism-switch-border);
+    border-radius: 9999px;
+    background-color: var(--neobrutalism-switch-thumb);
+    box-shadow: none;
+    translate: 0.25rem 0;
+    transform: none;
+    transition-property: translate, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][data-size="sm"] [data-slot="switch-thumb"] {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"] [data-slot="switch-thumb"][data-checked] {
+    translate: 1.5rem 0;
+    background-color: var(--neobrutalism-switch-thumb);
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"][data-size="sm"] [data-slot="switch-thumb"][data-checked] {
+    translate: 1rem 0;
+  }
+  .neobrutalism-switch [data-slot="switch"][role="switch"] [data-slot="switch-thumb"][data-unchecked] {
+    translate: 0.25rem 0;
+    background-color: var(--neobrutalism-switch-thumb);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-switch [data-slot="switch"][role="switch"],
+    .neobrutalism-switch [data-slot="switch"][role="switch"] [data-slot="switch-thumb"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: switch
+  url: https://www.neobrutalism.dev/r/switch.json
+  sha256: 648a4a5e8394d44ce37f776ab04a722f387690213bb1ac8052fbd6474fd47b8a
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

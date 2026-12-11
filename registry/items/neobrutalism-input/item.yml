@@ -1,0 +1,126 @@
+name: neobrutalism-input
+type: registry:style
+title: Neobrutalism input
+description: A restyle of Poetry's input after Neobrutalism components', a 40px field on the card's surface with a 2px ink border, a 5px corner, a main-blue text selection and a 2px ink focus ring.
+traits:
+  - own-colors
+restyles: input
+docs: >-
+  A restyle of poetry_input, applied inside any element carrying the
+  neobrutalism-input class (on body for the whole app). Adapted from
+  Neobrutalism components' Input (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/input.tsx. The field is
+  40px high with 8px 12px padding, a 2px border and a 5px corner, on the
+  card's surface in the page's text colour, set in 14px on 20px at weight
+  500, flat with no shadow. The placeholder is the text colour at half
+  strength, selected text takes the main blue with black words, and a file
+  input's button loses its border and fill and reads in 14px bold.
+  disabled: true dims the field to half strength with a not-allowed cursor.
+  Keyboard focus draws a 2px ring in the ink, 2px off the field. The
+  original has no invalid look, so an input marked invalid: true keeps the
+  same border and ring and carries aria-invalid alone. The border, ring and
+  text are the page's text colour, so they turn light in the dark scheme.
+  Pair a field with a plain label for its id. The restyle reaches every
+  field Poetry draws as data-slot="input", the data table's filter and the
+  file input's field among them. The control inside a poetry_input_group,
+  poetry_sensitive_input or a date field has another slot and keeps
+  Poetry's own look. A host repaints every neobrutalism item at once by
+  setting --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root.
+  Options and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Input (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/input.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_input through its data-slot seam, scoped to
+     .neobrutalism-input.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved on the field
+     into a private property with the original's value as its fallback. The
+     selection's blue and the black on it are the same in both schemes; the
+     ink (border, focus ring) and the text are the foreground, near-black in
+     light and near-white in dark; the field's surface is the card. */
+
+  @layer base {
+    .neobrutalism-input [data-slot="input"] {
+      --neobrutalism-input-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-input-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-input-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-input-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-input-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-input-border-radius: var(--neobrutalism-border-radius, 5px);
+      height: calc(var(--spacing) * 10);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-radius: var(--neobrutalism-input-border-radius);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--foreground);
+    }
+    .neobrutalism-input [data-slot="input"]::selection {
+      background-color: var(--neobrutalism-input-main);
+      color: var(--neobrutalism-input-main-foreground);
+    }
+    .neobrutalism-input [data-slot="input"]::file-selector-button {
+      height: auto;
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 700;
+    }
+    .neobrutalism-input [data-slot="input"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Outside the layers: the fill, the border, the placeholder, the ring and
+     the transition answer what the theme's cn-input utilities and Poetry's
+     own set (a tinted dark fill, a shadow ring, an invalid border, a
+     disabled fill, pointer-events-none). The border and focus ring stay in
+     the ink on every state, an invalid field included. With motion reduced
+     the change is at once. */
+  .neobrutalism-input [data-slot="input"] {
+    border: var(--neobrutalism-input-border-width) solid var(--neobrutalism-input-border);
+    background-color: var(--neobrutalism-input-secondary-background);
+    box-shadow: none;
+    outline: 0 solid var(--neobrutalism-input-border);
+    outline-offset: 0;
+    transition-property: outline-color, outline-offset, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-input [data-slot="input"]::placeholder {
+    color: color-mix(in oklab, var(--foreground) 50%, transparent);
+  }
+  .neobrutalism-input [data-slot="input"]:is(:hover, :focus, :disabled, [aria-invalid="true"]) {
+    border-color: var(--neobrutalism-input-border);
+    background-color: var(--neobrutalism-input-secondary-background);
+    box-shadow: none;
+  }
+  .neobrutalism-input [data-slot="input"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-input-border);
+    outline-offset: 2px;
+  }
+  .neobrutalism-input [data-slot="input"]:disabled {
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-input [data-slot="input"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: input
+  url: https://www.neobrutalism.dev/r/input.json
+  sha256: 7bcbfe7302e6bd66d556c85b35b0e0ca96fbd0c89b0d5a6a4d6f28f9d7b794b1
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

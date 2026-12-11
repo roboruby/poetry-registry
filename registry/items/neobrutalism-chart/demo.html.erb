@@ -1,0 +1,98 @@
+<%
+  visitors = [
+    { month: "January", desktop: 186, mobile: 80 },
+    { month: "February", desktop: 305, mobile: 200 },
+    { month: "March", desktop: 237, mobile: 120 },
+    { month: "April", desktop: 73, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+    { month: "June", desktop: 214, mobile: 140 }
+  ]
+  devices = {
+    desktop: { label: "Desktop", color: "var(--chart-1)" },
+    mobile: { label: "Mobile", color: "var(--chart-2)" }
+  }
+  browsers = [
+    { browser: "chrome", visitors: 275, fill: "var(--color-chrome)" },
+    { browser: "safari", visitors: 200, fill: "var(--color-safari)" },
+    { browser: "firefox", visitors: 187, fill: "var(--color-firefox)" },
+    { browser: "edge", visitors: 173, fill: "var(--color-edge)" },
+    { browser: "other", visitors: 90, fill: "var(--color-other)" }
+  ]
+  browser_config = {
+    visitors: { label: "Visitors" },
+    chrome: { label: "Chrome", color: "var(--chart-1)" },
+    safari: { label: "Safari", color: "var(--chart-2)" },
+    firefox: { label: "Firefox", color: "var(--chart-3)" },
+    edge: { label: "Edge", color: "var(--chart-4)" },
+    other: { label: "Other", color: "var(--chart-5)" }
+  }
+  month = ->(value) { value[0, 3] }
+%>
+<div class="neobrutalism-chart neobrutalism-card mx-auto grid w-full max-w-3xl min-w-0 grid-cols-1 items-start gap-8 pr-1 pb-1 md:grid-cols-2">
+  <%# The docs page's stacked area: two solid fills, each outlined in the ink, with the dot tooltip. %>
+  <%= poetry_card(class: "w-full min-w-0 bg-card", id: "neobrutalism-chart-area-card") do |card| %>
+    <% card.with_title { "Area Chart - Stacked" } %>
+    <% card.with_description { "Showing total visitors for the last 6 months" } %>
+    <% card.with_footer do %>
+      <div class="flex w-full items-start gap-2 text-sm">
+        <div class="grid gap-2">
+          <div class="flex items-center gap-2 leading-none font-medium">Trending up by 5.2% this month <%= poetry_icon(name: :"trending-up", class: "size-4") %></div>
+          <div class="flex items-center gap-2 leading-none">January - June 2024</div>
+        </div>
+      </div>
+    <% end %>
+    <%= poetry_chart(:area, data: visitors, config: devices, id: "neobrutalism-chart-area", fit: true, class: "min-h-0", margin: { left: 12, right: 12 }) do |chart| %>
+      <% chart.with_grid %>
+      <% chart.with_x_axis(data_key: :month, tick_margin: 8, tick_formatter: month) %>
+      <% chart.with_area(data_key: :mobile, stack: :a) %>
+      <% chart.with_area(data_key: :desktop, stack: :a) %>
+      <% chart.with_tooltip(indicator: :dot, cursor: false) %>
+    <% end %>
+  <% end %>
+
+  <%# Two bars a month, rounded 4px, each outlined in the ink. %>
+  <%= poetry_card(class: "w-full min-w-0 bg-card", id: "neobrutalism-chart-bar-card") do |card| %>
+    <% card.with_title { "Bar Chart - Multiple" } %>
+    <% card.with_description { "January - June 2024" } %>
+    <% card.with_footer(class: "flex-col items-start gap-2 text-sm") do %>
+      <div class="flex gap-2 leading-none font-medium">Trending up by 5.2% this month <%= poetry_icon(name: :"trending-up", class: "size-4") %></div>
+      <div class="leading-none">Showing total visitors for the last 6 months</div>
+    <% end %>
+    <%= poetry_chart(:bar, data: visitors, config: devices, id: "neobrutalism-chart-bar", fit: true, class: "min-h-0") do |chart| %>
+      <% chart.with_grid %>
+      <% chart.with_x_axis(data_key: :month, tick_margin: 10, tick_formatter: month) %>
+      <% chart.with_bar(data_key: :desktop, radius: 4) %>
+      <% chart.with_bar(data_key: :mobile, radius: 4) %>
+      <% chart.with_tooltip(indicator: :dot, cursor: false) %>
+    <% end %>
+  <% end %>
+
+  <%# One line in the ink with dots in its own colour, and a tooltip with no label. %>
+  <%= poetry_card(class: "w-full min-w-0 bg-card", id: "neobrutalism-chart-line-card") do |card| %>
+    <% card.with_title { "Line Chart - Dots" } %>
+    <% card.with_description { "January - June 2024" } %>
+    <% card.with_footer(class: "flex-col items-start gap-2 text-sm") do %>
+      <div class="flex gap-2 leading-none font-medium">Trending up by 5.2% this month <%= poetry_icon(name: :"trending-up", class: "size-4") %></div>
+      <div class="leading-none">Showing total visitors for the last 6 months</div>
+    <% end %>
+    <%= poetry_chart(:line, data: visitors, config: devices, id: "neobrutalism-chart-line", fit: true, class: "min-h-0", margin: { left: 12, right: 12 }) do |chart| %>
+      <% chart.with_grid %>
+      <% chart.with_x_axis(data_key: :month, tick_margin: 8, tick_formatter: month) %>
+      <% chart.with_line(data_key: :desktop, curve: :natural, dots: true, dot_radius: 4) %>
+      <% chart.with_tooltip(hide_label: true, cursor: false) %>
+    <% end %>
+  <% end %>
+
+  <%# Five slices outlined in the ink, with the legend's framed swatches. The pie takes no class: of its own, so
+      the wrapper makes its frame square, as the original's container is, and lays the legend out three to a row. %>
+  <%= poetry_card(class: "w-full min-w-0 bg-card", id: "neobrutalism-chart-pie-card") do |card| %>
+    <% card.with_title { "Pie Chart - Legend" } %>
+    <% card.with_description { "January - June 2024" } %>
+    <div class="mx-auto w-full max-w-[300px] *:aspect-square [&_[data-slot=chart-legend-content]]:gap-2 [&_[data-slot=chart-legend-item]]:basis-1/4 [&_[data-slot=chart-legend-item]]:justify-center">
+      <%= poetry_chart(:pie, config: browser_config, id: "neobrutalism-chart-pie") do |chart| %>
+        <% chart.with_pie(data: browsers, data_key: :visitors, name_key: :browser) %>
+        <% chart.with_legend %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

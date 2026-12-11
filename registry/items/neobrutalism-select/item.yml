@@ -1,0 +1,264 @@
+name: neobrutalism-select
+type: registry:style
+title: Neobrutalism select
+description: A restyle of Poetry's select after the neobrutalism select, a trigger in the bright main fill with a 2px ink border and 5px corners that opens a flat panel on the page tint, whose options light up in the main fill inside an ink border.
+traits:
+  - own-colors
+restyles: select
+docs: >-
+  A restyle of poetry_select, applied inside any element carrying the
+  neobrutalism-select class (on body for the whole app). Poetry moves the
+  open panel to the end of body, out of that element, so pass
+  content_class: "neobrutalism-select" to each select as well; with the
+  class on body it is not needed. The trigger is the main fill with black
+  words, a 2px ink border, 5px corners and no shadow, 40px high (36px with
+  size: :sm), 14px at weight 500 with its 16px chevron in the same black,
+  and the placeholder is not dimmed. The original's examples set the
+  trigger to 180px with trigger_class: "w-[180px]". Keyboard focus draws a
+  2px ink outline 2px off the trigger, and disabled: true dims it to half.
+  The panel opens 4px below the trigger at the trigger's width and at most
+  24rem tall: the page tint with the page's text, a 2px ink frame, 5px
+  corners, 4px of padding and no shadow. Options (with_item, a with_group's
+  with_item) are 14px at weight 500, 36px high inside a transparent 2px
+  border, so nothing moves when one lights up: under the pointer or the
+  keyboard an option takes the main fill with black words and its border
+  turns to ink, and the panel opens with the chosen option lit (with
+  nothing chosen, a click opens it with none lit). The chosen option's 16px check sits 8px in from the right,
+  a poetry_icon before an option's words is 16px, and both are in the
+  option's own colour. A with_group's label is 14px at weight 500 in the
+  page's text, with_separator a 1px rule of ink running to the frame, and
+  disabled: true dims an option to half. A poetry_icon passed to
+  with_trigger sits before the value at 16px in the trigger's black.
+  Keyboard, typeahead, dismissal, placement and the form's hidden select
+  are Poetry's as they ship. Adapted from the neobrutalism select (MIT,
+  Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/select.tsx. The borders, the separator, a lit option's
+  border and the focus outline are the page's text colour, so they turn
+  light in the dark scheme, where the tint turns navy; the fill and its
+  black words stay. A host repaints every neobrutalism item at once by
+  setting --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root,
+  which this select reads.
+css: |
+  /* Adapted from the neobrutalism select (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/select.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_select through its data-slot seam, scoped to
+     .neobrutalism-select: the trigger under an element carrying the class,
+     and the open panel either carrying it itself (Poetry moves the panel
+     to body, so it takes the class through content_class:) or under such
+     an element. The host properties (--neobrutalism-*) resolve into this
+     item's own on the trigger and on the panel, which the options inherit:
+     the main fill and its black words, the page tint, and the ink of the
+     borders, the separator and a lit option's border. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity or follows them at equal specificity, and a host's
+     utilities still win over it. Every property the look depends on is
+     set, so the select looks the same under any Poetry theme (several
+     round, ring, shadow or frost the trigger and the panel, shrink or
+     underline the trigger, dim its placeholder and chevron, mute the
+     labels and icons, or pad the groups). */
+  @layer base {
+    /* The trigger: the main fill with black words, a 2px ink border, 5px
+       corners and no shadow or ring in any state; 40px high, 8px by 12px,
+       8px between its parts, 14px on a 20px line at weight 500. The
+       placeholder keeps the same black. */
+    .neobrutalism-select [data-slot="select-trigger"][data-size] {
+      --neobrutalism-select-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-select-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-select-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-select-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-select-border-radius: var(--neobrutalism-border-radius, 5px);
+      height: calc(var(--spacing) * 10);
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border: var(--neobrutalism-select-border-width) solid var(--neobrutalism-select-border);
+      border-radius: var(--neobrutalism-select-border-radius);
+      background-color: var(--neobrutalism-select-main);
+      color: var(--neobrutalism-select-main-foreground);
+      box-shadow: none;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+      transition-property: none;
+    }
+    /* size: :sm is 36px, as the small neobrutalism button is. */
+    .neobrutalism-select [data-slot="select-trigger"][data-size="sm"] {
+      height: calc(var(--spacing) * 9);
+      padding-block: calc(var(--spacing) * 1.5);
+    }
+    .neobrutalism-select [data-slot="select-trigger"] > [data-slot="select-value"] {
+      gap: calc(var(--spacing) * 2);
+    }
+    /* The chevron and any icon in the trigger: 16px in the trigger's
+       black, at full strength (themes mute and fade the chevron). */
+    .neobrutalism-select [data-slot="select-trigger"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    .neobrutalism-select [data-slot="select-trigger"] svg:not([class*="text-"]) {
+      color: inherit;
+      opacity: 1;
+    }
+
+    /* The panel: the page tint with the page's text, a 2px ink frame, 5px
+       corners, no shadow or ring, at least the trigger's width, 4px below
+       it (the default theme pushes it 4px further). */
+    :is(.neobrutalism-select [data-slot="select-content"], [data-slot="select-content"].neobrutalism-select) {
+      --neobrutalism-select-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-select-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-select-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-select-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-select-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-select-border-radius: var(--neobrutalism-border-radius, 5px);
+      min-width: var(--anchor-width, auto);
+      padding: 0;
+      border: var(--neobrutalism-select-border-width) solid var(--neobrutalism-select-border);
+      border-radius: var(--neobrutalism-select-border-radius);
+      background-color: var(--neobrutalism-select-background);
+      color: var(--foreground);
+      box-shadow: none;
+      translate: 0 0;
+      font-weight: 500;
+    }
+    /* The theme frosts a layer under the panel; the original's is solid. */
+    :is(.neobrutalism-select [data-slot="select-content"], [data-slot="select-content"].neobrutalism-select)::before {
+      display: none;
+    }
+    /* The list holds 4px of padding; a group adds none. */
+    .neobrutalism-select [data-slot="select-viewport"] {
+      padding: var(--spacing);
+    }
+    .neobrutalism-select [data-slot="select-group"] {
+      padding: 0;
+    }
+
+    /* A group's label: 14px on a 20px line at weight 500 in the page's
+       text, 6px by 8px with 32px at the right, inside a transparent border
+       the frame's width, so it lines up with the options. */
+    .neobrutalism-select [data-slot="select-label"] {
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8) calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      border: var(--neobrutalism-select-border-width) solid transparent;
+      color: inherit;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    /* An option: 14px on a 20px line at weight 500, 6px by 8px with 32px
+       at the right for the check, 8px between icon and words, inside a
+       transparent border the frame's width with 5px corners: 36px high,
+       and nothing moves when the border turns to ink. */
+    .neobrutalism-select [data-slot="select-item"] {
+      min-height: 0;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8) calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      border: var(--neobrutalism-select-border-width) solid transparent;
+      border-radius: var(--neobrutalism-select-border-radius);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .neobrutalism-select [data-slot="select-item"] > [data-slot="select-item-text"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+    }
+    /* Focus alone is no light: Poetry focuses the first option when the
+       panel opens with nothing chosen, where the original lights none, so
+       the theme's focus fill is taken away here. */
+    .neobrutalism-select [data-slot="select-item"]:focus {
+      border-color: transparent;
+      background-color: transparent;
+      color: inherit;
+    }
+    /* A lit option: keyboard focus, and the chosen option while it holds
+       focus (the panel opens on it, as the original's does), take the main
+       fill, its black words and the border in ink. */
+    .neobrutalism-select [data-slot="select-item"]:is(:focus-visible, [data-selected]:focus) {
+      border-color: var(--neobrutalism-select-border);
+      background-color: var(--neobrutalism-select-main);
+      color: var(--neobrutalism-select-main-foreground);
+    }
+    /* So does the option under the pointer, on a screen that hovers. */
+    @media (hover: hover) {
+      .neobrutalism-select [data-slot="select-item"]:hover {
+        border-color: var(--neobrutalism-select-border);
+        background-color: var(--neobrutalism-select-main);
+        color: var(--neobrutalism-select-main-foreground);
+      }
+    }
+    /* Everything in an option takes the option's colour, at rest and lit:
+       its icons and the check (themes mute the icons and paint a lit
+       option's contents the accent's colour). */
+    .neobrutalism-select [data-slot="select-item"] svg:not([class*="text-"]),
+    .neobrutalism-select [data-slot="select-item"]:focus * {
+      color: inherit;
+    }
+    .neobrutalism-select [data-slot="select-item"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    /* The chosen option's check: a 14px box 8px in from the right. */
+    .neobrutalism-select [data-slot="select-item-indicator"] {
+      left: auto;
+      right: calc(var(--spacing) * 2);
+      width: calc(var(--spacing) * 3.5);
+      height: calc(var(--spacing) * 3.5);
+    }
+
+    /* The separator: a 1px rule of ink, 4px above and below, running out
+       through the list's padding to the frame. */
+    .neobrutalism-select [data-slot="select-separator"] {
+      height: 1px;
+      margin: var(--spacing) calc(var(--spacing) * -1);
+      background-color: var(--neobrutalism-select-border);
+    }
+
+    /* The scroll arrows Poetry shows over a list it scrolls in place: the
+       tint, 4px above and below, a 16px chevron in the page's text. */
+    .neobrutalism-select [data-slot="select-scroll-up-button"],
+    .neobrutalism-select [data-slot="select-scroll-down-button"] {
+      padding: var(--spacing) 0;
+      background-color: var(--neobrutalism-select-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-select [data-slot="select-scroll-up-button"] svg:not([class*="size-"]),
+    .neobrutalism-select [data-slot="select-scroll-down-button"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+  }
+
+  /* Outside the layers: what Poetry's select sets with its own utility
+     classes is answered here, where it is outranked. The trigger's
+     outline-none gives way to keyboard focus, a 2px ink outline 2px off;
+     the panel stops at 24rem, as the original's does; and the list, held
+     at least as wide as the trigger, fits inside the panel's 2px frame, so
+     the options keep 4px clear of it on both sides. */
+  .neobrutalism-select [data-slot="select-trigger"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-select-border);
+    outline-offset: 2px;
+  }
+  :is(.neobrutalism-select [data-slot="select-content"], [data-slot="select-content"].neobrutalism-select) {
+    max-height: min(24rem, var(--available-height, 24rem));
+  }
+  .neobrutalism-select [data-slot="select-viewport"] {
+    min-width: calc(var(--radix-select-trigger-width, 0px) - 2 * var(--neobrutalism-select-border-width));
+  }
+source:
+  registry: "@neobrutalism"
+  item: select
+  url: https://www.neobrutalism.dev/r/select.json
+  sha256: a3acd26cf3282d57292f4d2288acf800d0cb1ae847ea33429b9a51c9d23b60fe
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

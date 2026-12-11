@@ -1,0 +1,280 @@
+/* neobrutalism-command - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism command (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/command.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_command and poetry_command_dialog through their
+   data-slot seam, scoped to .neobrutalism-command. The host properties
+   (--neobrutalism-*) resolve into this item's own on the palette, which
+   its parts inherit, on the dialog's panel and on the key hint. The
+   dialog's rules sit under [data-slot="command-dialog"], so they outrank
+   a dialog restyle that meets the same panel. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so the palette looks the same
+   under any Poetry theme (several round and pad the palette, sink the
+   input into a rounded well, mute the headings, icons and shortcuts,
+   shrink the rows' type, capitalise the headings or soften the rules). */
+@layer base {
+  /* The palette, inline and in the dialog: the page tint with the page's
+     text at weight 500, a 2px ink frame, square corners, no padding. */
+  .neobrutalism-command [data-slot="command"] {
+    --neobrutalism-command-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-command-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-command-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-command-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-command-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-command-border-radius: var(--neobrutalism-border-radius, 5px);
+    padding: 0;
+    border: var(--neobrutalism-command-border-width) solid var(--neobrutalism-command-border);
+    border-radius: 0;
+    background-color: var(--neobrutalism-command-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-weight: 500;
+  }
+
+  /* The input row: 36px over a 2px ink rule, 12px in from the frame, 8px
+     between the icon and the input; no well, ring or fill of its own. */
+  .neobrutalism-command [data-slot="command-input-wrapper"] {
+    height: calc(var(--spacing) * 9);
+    margin: 0;
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 3);
+    border-style: solid;
+    border-color: var(--neobrutalism-command-border);
+    border-width: 0 0 var(--neobrutalism-command-border-width);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  /* The search icon is 16px in the text colour, at full strength. */
+  .neobrutalism-command [data-slot="command-search-icon"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: var(--foreground);
+    opacity: 1;
+  }
+  /* The input: transparent, 14px on a 20px line at weight 500, 40px high
+     in the 36px row as the original's is. */
+  .neobrutalism-command [data-slot="command-input"] {
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 3) 0;
+    border-width: 0;
+    border-radius: var(--neobrutalism-command-border-radius);
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The placeholder is the text colour at half strength. */
+  .neobrutalism-command [data-slot="command-input"]::placeholder {
+    color: var(--foreground);
+    opacity: 0.5;
+  }
+
+  /* The list scrolls past 300px and has no padding of its own. */
+  .neobrutalism-command [data-slot="command"] [data-slot="command-list"] {
+    max-height: 300px;
+    padding: 0;
+    scroll-padding-block: var(--spacing);
+  }
+  /* A group keeps 8px round its heading and rows. */
+  .neobrutalism-command [data-slot="command"] [data-slot="command-group"] {
+    padding: calc(var(--spacing) * 2);
+    color: var(--foreground);
+  }
+  /* The heading: bold 16px on a 24px line, 6px by 8px, in the text
+     colour (themes mute it, shrink it or capitalise it). */
+  .neobrutalism-command [data-slot="command-group-heading"] {
+    margin: 0;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    color: inherit;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* A row: 14px on a 20px line at weight 500, 6px by 8px inside a
+     transparent border the frame's width, 8px between icon and words,
+     5px corners: 36px high, and nothing moves when the border turns to
+     ink. */
+  .neobrutalism-command [data-slot="command-item"] {
+    min-height: 0;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    border: var(--neobrutalism-command-border-width) solid transparent;
+    border-radius: var(--neobrutalism-command-border-radius);
+    background-color: transparent;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The highlighted row, under the pointer or the arrow keys: the main
+     fill, its black words, and the border in ink. */
+  .neobrutalism-command [data-slot="command-item"][data-highlighted] {
+    border-color: var(--neobrutalism-command-border);
+    background-color: var(--neobrutalism-command-main);
+    color: var(--neobrutalism-command-main-foreground);
+  }
+  /* A row's icons and shortcut take the row's colour, at rest and lit
+     (themes mute them, or paint a lit row's the accent's colour). */
+  .neobrutalism-command [data-slot="command-item"] :is(svg:not([class*="text-"]), [data-slot="command-shortcut"]) {
+    color: inherit;
+  }
+  /* A row's icons are 16px. */
+  .neobrutalism-command [data-slot="command-item"] svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  /* The shortcut: 12px on a 16px line at weight 500 with wide tracking,
+     pushed to the row's end. */
+  .neobrutalism-command [data-slot="command-shortcut"] {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: none;
+  }
+  /* The separator: a rule of ink the frame's width, running 4px past the
+     list on each side, out to the frame. */
+  .neobrutalism-command [data-slot="command-separator"] {
+    width: auto;
+    height: var(--neobrutalism-command-border-width);
+    margin: 0 calc(var(--spacing) * -1);
+    background-color: var(--neobrutalism-command-border);
+  }
+  /* The empty message: centred 14px words with 24px above and below. */
+  .neobrutalism-command [data-slot="command-empty"] {
+    padding: calc(var(--spacing) * 6) 0;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: center;
+  }
+
+  /* The dialog's panel: as wide as the window less 2rem, 512px from
+     640px up, square, no border or padding of its own, the page tint, and
+     the hard 4px ink shadow. The palette inside draws the frame. Several
+     themes round the panel with an important rule, so the square corner
+     is important too. */
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="dialog-content"] {
+    --neobrutalism-command-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-command-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-command-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+    --neobrutalism-command-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+    --neobrutalism-command-shadow: var(--neobrutalism-command-box-shadow-x) var(--neobrutalism-command-box-shadow-y) 0 0 var(--neobrutalism-command-border);
+    --neobrutalism-command-overlay: oklch(0% 0 0 / 0.8);
+    width: 100%;
+    max-width: calc(100% - 2rem);
+    gap: 1rem;
+    padding: 0;
+    overflow: hidden;
+    border-width: 0;
+    border-radius: 0 !important;
+    background-color: var(--neobrutalism-command-background);
+    color: var(--foreground);
+    box-shadow: var(--neobrutalism-command-shadow);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  @media (min-width: 640px) {
+    .neobrutalism-command [data-slot="command-dialog"] [data-slot="dialog-content"] {
+      max-width: 32rem;
+    }
+  }
+  /* The backdrop is black at 80% in both schemes, with no blur. */
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="dialog-content"]::backdrop {
+    background-color: var(--neobrutalism-command-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* In the dialog the input row and the input are 48px, a heading keeps
+     4px below it, and a row has 12px above and below its words: 48px.
+     The icons stay 16px, as the original's do (its 20px rule for them
+     loses to the row's own). */
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input-wrapper"],
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input"] {
+    height: calc(var(--spacing) * 12);
+  }
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="command-group-heading"] {
+    margin-bottom: var(--spacing);
+  }
+  .neobrutalism-command [data-slot="command-dialog"] [data-slot="command-item"] {
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+  }
+
+  /* class: "neobrutalism-command-kbd" on a poetry_kbd: the original's key
+     hint, a 20px key in the main fill with black words, a 2px ink border
+     and 5px corners, 6px at the sides, its 10px bold monospace on the
+     line of the sentence around it. */
+  .neobrutalism-command kbd[data-slot="kbd"].neobrutalism-command-kbd {
+    --neobrutalism-command-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-command-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-command-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-command-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-command-border-radius: var(--neobrutalism-border-radius, 5px);
+    height: calc(var(--spacing) * 5);
+    width: fit-content;
+    min-width: 0;
+    gap: var(--spacing);
+    padding: 0 calc(var(--spacing) * 1.5);
+    border: var(--neobrutalism-command-border-width) solid var(--neobrutalism-command-border);
+    border-radius: var(--neobrutalism-command-border-radius);
+    background-color: var(--neobrutalism-command-main);
+    color: var(--neobrutalism-command-main-foreground);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: inherit;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* Outside the layers: the dialog's close X is Poetry's ghost icon button,
+   whose own utility classes (its fill on hover, its size, its ring) are
+   answered here, where they are outranked. It is a bare 16px X at the end
+   of the input row: no fill, no border, full opacity, the text colour. */
+.neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input-wrapper"] > [data-slot="button"] {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--neobrutalism-command-border-radius);
+  background-color: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+  opacity: 1;
+}
+.neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input-wrapper"] > [data-slot="button"]:is(:hover, :active) {
+  background-color: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+  translate: 0 0;
+}
+.neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input-wrapper"] > [data-slot="button"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+/* Keyboard focus on the X is a 2px ring of ink, 2px off it. */
+.neobrutalism-command [data-slot="command-dialog"] [data-slot="command-input-wrapper"] > [data-slot="button"]:focus-visible {
+  outline: var(--neobrutalism-command-border-width) solid var(--neobrutalism-command-border);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+

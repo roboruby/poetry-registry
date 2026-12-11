@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-select",
+  "type": "registry:style",
+  "title": "Neobrutalism select",
+  "description": "A restyle of Poetry's select after the neobrutalism select, a trigger in the bright main fill with a 2px ink border and 5px corners that opens a flat panel on the page tint, whose options light up in the main fill inside an ink border.",
+  "registryDependencies": [
+    "select"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c171e957424a",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "select",
+      "url": "https://www.neobrutalism.dev/r/select.json",
+      "sha256": "a3acd26cf3282d57292f4d2288acf800d0cb1ae847ea33429b9a51c9d23b60fe",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "select",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-select.webp",
+      "width": 2304,
+      "height": 232
+    },
+    "demo": "<%# The original's four examples, each under its title, every trigger 180px as the examples set it. Every select passes the restyle's class through content_class:, since Poetry moves an open panel to the end of body. %>\n<% panel = \"neobrutalism-select\" %>\n<% width = \"w-[180px]\" %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<div class=\"neobrutalism-select flex w-full min-w-0 flex-wrap items-start justify-center gap-x-12 gap-y-8\">\n  <%# Default: the docs page's select, a group labelled Fruits. %>\n  <div class=\"flex flex-col items-center gap-3\">\n    <p class=\"<%= caption %>\">Default</p>\n    <%= poetry_select(id: \"neobrutalism-select-default\", placeholder: \"Select a fruit\", \"aria-label\": \"Fruit\", trigger_class: width, content_class: panel) do |select| %>\n      <% select.with_group(label: \"Fruits\") do |group| %>\n        <% group.with_item(value: \"apple\") { \"Apple\" } %>\n        <% group.with_item(value: \"banana\") { \"Banana\" } %>\n        <% group.with_item(value: \"blueberry\") { \"Blueberry\" } %>\n        <% group.with_item(value: \"grapes\") { \"Grapes\" } %>\n        <% group.with_item(value: \"pineapple\") { \"Pineapple\" } %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# Large List: a hundred options in a panel that stops at 24rem and scrolls. %>\n  <div class=\"flex flex-col items-center gap-3\">\n    <p class=\"<%= caption %>\">Large List</p>\n    <%= poetry_select(id: \"neobrutalism-select-large-list\", placeholder: \"Large List\", \"aria-label\": \"Item\", trigger_class: width, content_class: panel) do |select| %>\n      <% 100.times do |number| %>\n        <% select.with_item(value: \"item-#{number}\") { \"Item #{number}\" } %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# Disabled: the whole select, Grapes disabled inside it. %>\n  <div class=\"flex flex-col items-center gap-3\">\n    <p class=\"<%= caption %>\">Disabled</p>\n    <%= poetry_select(id: \"neobrutalism-select-disabled\", disabled: true, placeholder: \"Disabled\", \"aria-label\": \"Fruit, disabled\", trigger_class: width, content_class: panel) do |select| %>\n      <% select.with_item(value: \"apple\") { \"Apple\" } %>\n      <% select.with_item(value: \"banana\") { \"Banana\" } %>\n      <% select.with_item(value: \"blueberry\") { \"Blueberry\" } %>\n      <% select.with_item(value: \"grapes\", disabled: true) { \"Grapes\" } %>\n      <% select.with_item(value: \"pineapple\") { \"Pineapple\" } %>\n    <% end %>\n  </div>\n\n  <%# With Icon: the dashed circle stands before the placeholder until a chart is chosen; each option leads with its chart's icon. %>\n  <div class=\"flex flex-col items-center gap-3\">\n    <p class=\"<%= caption %>\">With Icon</p>\n    <%= poetry_select(id: \"neobrutalism-select-with-icon\", placeholder: \"With Icon\", \"aria-label\": \"Chart\", trigger_class: width, content_class: panel) do |select| %>\n      <% select.with_trigger { poetry_icon(name: :\"circle-dashed\", class: \"[:not([data-placeholder])>&]:hidden\") } %>\n      <% select.with_item(value: \"line\") do %><%= poetry_icon(name: :\"chart-line\") %>Line<% end %>\n      <% select.with_item(value: \"bar\") do %><%= poetry_icon(name: :\"chart-bar\") %>Bar<% end %>\n      <% select.with_item(value: \"pie\") do %><%= poetry_icon(name: :\"chart-pie\") %>Pie<% end %>\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_select, applied inside any element carrying the neobrutalism-select class (on body for the whole app). Poetry moves the open panel to the end of body, out of that element, so pass content_class: \"neobrutalism-select\" to each select as well; with the class on body it is not needed. The trigger is the main fill with black words, a 2px ink border, 5px corners and no shadow, 40px high (36px with size: :sm), 14px at weight 500 with its 16px chevron in the same black, and the placeholder is not dimmed. The original's examples set the trigger to 180px with trigger_class: \"w-[180px]\". Keyboard focus draws a 2px ink outline 2px off the trigger, and disabled: true dims it to half. The panel opens 4px below the trigger at the trigger's width and at most 24rem tall: the page tint with the page's text, a 2px ink frame, 5px corners, 4px of padding and no shadow. Options (with_item, a with_group's with_item) are 14px at weight 500, 36px high inside a transparent 2px border, so nothing moves when one lights up: under the pointer or the keyboard an option takes the main fill with black words and its border turns to ink, and the panel opens with the chosen option lit (with nothing chosen, a click opens it with none lit). The chosen option's 16px check sits 8px in from the right, a poetry_icon before an option's words is 16px, and both are in the option's own colour. A with_group's label is 14px at weight 500 in the page's text, with_separator a 1px rule of ink running to the frame, and disabled: true dims an option to half. A poetry_icon passed to with_trigger sits before the value at 16px in the trigger's black. Keyboard, typeahead, dismissal, placement and the form's hidden select are Poetry's as they ship. Adapted from the neobrutalism select (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/select.tsx. The borders, the separator, a lit option's border and the focus outline are the page's text colour, so they turn light in the dark scheme, where the tint turns navy; the fill and its black words stay. A host repaints every neobrutalism item at once by setting --neobrutalism-main, --neobrutalism-main-foreground, --neobrutalism-background, --neobrutalism-border, --neobrutalism-border-width and --neobrutalism-border-radius on :root, which this select reads."
+}

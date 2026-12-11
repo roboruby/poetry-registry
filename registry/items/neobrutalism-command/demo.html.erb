@@ -1,0 +1,73 @@
+<%# The docs page's first preview (Press ⌘J, the palette in a dialog) with the examples' Open Menu trigger beside it, the Scrollable example, and the palette inline as the original's Command draws it with no dialog. The triggers are the original's neutral button through neobrutalism-button. %>
+<% caption = "text-xs text-muted-foreground" %>
+<% suggestions = [[:calendar, "Calendar"], [:smile, "Search Emoji"], [:calculator, "Calculator"]] %>
+<% settings = [[:user, "Profile", "⌘P"], [:"credit-card", "Billing", "⌘B"], [:settings, "Settings", "⌘S"]] %>
+<% scrollable = [
+  ["Navigation", [[:home, "Home", "⌘H"], [:inbox, "Inbox", "⌘I"], [:"file-text", "Documents", "⌘D"], [:folder, "Folders", "⌘F"]]],
+  ["Actions", [[:plus, "New File", "⌘N"], [:"folder-plus", "New Folder", "⇧⌘N"], [:copy, "Copy", "⌘C"], [:scissors, "Cut", "⌘X"], [:"clipboard-paste", "Paste", "⌘V"], [:trash, "Delete", "⌫"]]],
+  ["View", [[:"layout-grid", "Grid View", nil], [:list, "List View", nil], [:"zoom-in", "Zoom In", "⌘+"], [:"zoom-out", "Zoom Out", "⌘-"]]],
+  ["Account", [[:user, "Profile", "⌘P"], [:"credit-card", "Billing", "⌘B"], [:settings, "Settings", "⌘S"], [:bell, "Notifications", nil], [:"help-circle", "Help & Support", nil]]],
+  ["Tools", [[:calculator, "Calculator", nil], [:calendar, "Calendar", nil], [:image, "Image Editor", nil], [:code, "Code Editor", nil]]]
+] %>
+<div class="neobrutalism-command neobrutalism-button flex w-full min-w-0 flex-col items-center gap-8">
+  <div class="flex w-full min-w-0 flex-wrap items-start justify-center gap-x-12 gap-y-6">
+    <%# Default: ⌘J (Ctrl+J elsewhere) or the trigger opens the palette, with the index example's two groups. %>
+    <div class="flex flex-col items-center gap-3">
+      <p class="<%= caption %>">Default</p>
+      <p class="text-sm text-foreground">Press <%= poetry_kbd(class: "neobrutalism-command-kbd") do %><span class="text-xs">⌘</span>J<% end %></p>
+      <%= poetry_command_dialog(id: "neobrutalism-command-default", hotkey: "meta+j", placeholder: "Type a command or search...", show_close_button: true) do |dialog| %>
+        <% dialog.with_trigger(id: "neobrutalism-command-default-trigger", variant: :outline) { "Open Menu" } %>
+        <% dialog.with_empty { "No results found." } %>
+        <% dialog.with_group(heading: "Suggestions") do |group| %>
+          <% suggestions.each do |icon, label| %>
+            <% group.with_item(value: label.parameterize) do %><%= poetry_icon(name: icon) %><span><%= label %></span><% end %>
+          <% end %>
+        <% end %>
+        <% dialog.with_separator %>
+        <% dialog.with_group(heading: "Settings") do |group| %>
+          <% settings.each do |icon, label, keys| %>
+            <% group.with_item(value: label.parameterize, shortcut: keys) do %><%= poetry_icon(name: icon) %><span><%= label %></span><% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Scrollable: five groups in a list that scrolls at 300px. %>
+    <div class="flex flex-col items-center gap-3">
+      <p class="<%= caption %>">Scrollable</p>
+      <%= poetry_command_dialog(id: "neobrutalism-command-scrollable", placeholder: "Type a command or search...", show_close_button: true) do |dialog| %>
+        <% dialog.with_trigger(id: "neobrutalism-command-scrollable-trigger", variant: :outline) { "Open Menu" } %>
+        <% dialog.with_empty { "No results found." } %>
+        <% scrollable.each_with_index do |(heading, rows), index| %>
+          <% dialog.with_separator if index.positive? %>
+          <% dialog.with_group(heading: heading) do |group| %>
+            <% rows.each do |icon, label, keys| %>
+              <% group.with_item(value: "#{heading}-#{label}".parameterize, shortcut: keys) do %><%= poetry_icon(name: icon) %><span><%= label %></span><% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Inline: the original's Command used alone, with no dialog, at rest. %>
+  <div class="flex w-full min-w-0 flex-col items-center gap-3">
+    <p class="<%= caption %>">Inline</p>
+    <div class="w-full max-w-md">
+      <%= poetry_command(id: "neobrutalism-command-inline", "aria-label": "Command menu", placeholder: "Type a command or search...") do |command| %>
+        <% command.with_empty { "No results found." } %>
+        <% command.with_group(heading: "Suggestions") do |group| %>
+          <% suggestions.each do |icon, label| %>
+            <% group.with_item(value: label.parameterize) do %><%= poetry_icon(name: icon) %><span><%= label %></span><% end %>
+          <% end %>
+        <% end %>
+        <% command.with_separator %>
+        <% command.with_group(heading: "Settings") do |group| %>
+          <% settings.each do |icon, label, keys| %>
+            <% group.with_item(value: label.parameterize, shortcut: keys) do %><%= poetry_icon(name: icon) %><span><%= label %></span><% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

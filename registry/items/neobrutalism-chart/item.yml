@@ -1,0 +1,165 @@
+name: neobrutalism-chart
+type: registry:style
+title: Neobrutalism chart
+description: A restyle of Poetry's charts after Neobrutalism components', painting every area, bar, line and slice at full strength in the bright neobrutalism palette with a 2px ink outline, on grey grid lines, with a white tooltip and legend swatches framed in the ink.
+traits:
+  - own-colors
+restyles: container
+docs: >-
+  A restyle of poetry-charts' charts (poetry_chart and the family helpers),
+  applied inside any element carrying the neobrutalism-chart class (on body
+  for the whole app). It reaches the chart frame the container draws
+  (data-slot="chart") and every part inside it, the tooltip and the legend
+  included, since both sit inside the frame. Adapted from Neobrutalism
+  components' Chart (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/chart.tsx. Options,
+  slots and markup stay Poetry's. Inside the scope the frame sets Poetry's
+  --chart-1 to --chart-5 to the neobrutalism palette (#5294ff, #ff4d50,
+  #facc00, #05e17a and #7a83ff), so a config whose colours name
+  var(--chart-1) and the rest takes it, in both schemes; a config that names
+  colours of its own keeps them. Every area, bar, pie slice, radar and
+  radial bar is drawn at full opacity with a 2px ink outline round its whole
+  shape, and every line is drawn in the ink, as the original's are, so a
+  line's own colour shows only in its dots, its tooltip row and its legend
+  swatch. An area chart's hover dot is black (white in the dark scheme).
+  Outlines and grid lines keep their pixel width at any size the chart is
+  scaled to; pass fit: true to a cartesian chart so its 12px labels hold
+  too. Grid lines and the hover rule are a half-transparent grey, and the
+  tick labels keep the muted text colour the original shows. Chart text is
+  weight 500. The tooltip is the card's surface in the page's text colour
+  with a 2px ink border, an 8px corner, 6px by 10px of padding and a soft
+  drop shadow; its dot is 14px square and its line 8px wide, both framed in
+  a 1px ink line, and the series names are in the page's text, not muted.
+  The legend's swatches are 12px with a 2px ink frame and a 2px corner. The
+  ink is the page's text colour, so outlines turn light in the dark scheme
+  while the fills stay as bright. A host repaints every neobrutalism item at
+  once by setting --neobrutalism-chart-1 to --neobrutalism-chart-5,
+  --neobrutalism-secondary-background, --neobrutalism-border and
+  --neobrutalism-border-width on :root, which this restyle reads.
+css: |
+  /* Adapted from Neobrutalism components' Chart (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/chart.tsx, its tokens from the site's globals.css.
+     A restyle of poetry-charts' charts through their data-slot seams,
+     scoped to .neobrutalism-chart. The host properties (--neobrutalism-*)
+     resolve into this item's own on the chart frame, which every mark, the
+     tooltip and the legend inherit. The palette's private names end in
+     -color-N, so they never meet the host's --neobrutalism-chart-1 to -5. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a host's utilities still win over it. Every
+     property the look depends on is set, so the chart looks the same under
+     any Poetry theme (several ring the tooltip instead of bordering it,
+     square or round its corners further, loosen its type, or paint it the
+     popover colour). SVG presentation attributes lose to any rule, so the
+     marks' own fill opacities and strokes give way here. */
+  @layer base {
+    :is(.neobrutalism-chart[data-slot="chart"], .neobrutalism-chart [data-slot="chart"]) {
+      --neobrutalism-chart-color-1: var(--neobrutalism-chart-1, #5294ff);
+      --neobrutalism-chart-color-2: var(--neobrutalism-chart-2, #ff4d50);
+      --neobrutalism-chart-color-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-chart-color-4: var(--neobrutalism-chart-4, #05e17a);
+      --neobrutalism-chart-color-5: var(--neobrutalism-chart-5, #7a83ff);
+      --neobrutalism-chart-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-chart-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-chart-border-width: var(--neobrutalism-border-width, 2px);
+      /* The original's own colours, with no public name: the grid's grey,
+         the hover dot (black, white in its last dark scheme) and the
+         tooltip's drop shadow. */
+      --neobrutalism-chart-grid: #80808080;
+      --neobrutalism-chart-active-dot: light-dark(#000, #fff);
+      --neobrutalism-chart-tooltip-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      /* The per-series colours the frame emits read these, so a config
+         that names Poetry's palette takes the original's. */
+      --chart-1: var(--neobrutalism-chart-color-1);
+      --chart-2: var(--neobrutalism-chart-color-2);
+      --chart-3: var(--neobrutalism-chart-color-3);
+      --chart-4: var(--neobrutalism-chart-color-4);
+      --chart-5: var(--neobrutalism-chart-color-5);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* Every mark at full strength, outlined in the ink. A line is all
+       outline, so it draws in the ink too. */
+    .neobrutalism-chart :is([data-slot="chart-area"], [data-slot="chart-area-stroke"], [data-slot="chart-bar"], [data-slot="chart-line"], [data-slot="chart-pie-sector"], [data-slot="chart-radar"], [data-slot="chart-radial-bar"]) {
+      fill-opacity: 1;
+      stroke: var(--neobrutalism-chart-border);
+      stroke-width: 2px;
+      vector-effect: non-scaling-stroke;
+    }
+    /* An area's hover dot stands out from its own fill in the ink. */
+    .neobrutalism-chart [data-slot="chart-areas"] ~ [data-slot="chart-active-dots"] [data-slot="chart-active-dot"] {
+      fill: var(--neobrutalism-chart-active-dot);
+    }
+    .neobrutalism-chart :is([data-slot="chart-grid"] line, line[data-slot="chart-cursor"]) {
+      stroke: var(--neobrutalism-chart-grid);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+    }
+    .neobrutalism-chart :is([data-slot="chart-x-axis"], [data-slot="chart-y-axis"]) text {
+      fill: var(--muted-foreground);
+    }
+    /* The tooltip: the white surface framed in the ink. */
+    .neobrutalism-chart [data-slot="chart-tooltip-content"] {
+      gap: 0.375rem;
+      padding: 0.375rem 0.625rem;
+      border: var(--neobrutalism-chart-border-width) solid var(--neobrutalism-chart-border);
+      border-radius: 0.5rem;
+      background-color: var(--neobrutalism-chart-secondary-background);
+      color: var(--foreground);
+      box-shadow: var(--neobrutalism-chart-tooltip-shadow);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .neobrutalism-chart [data-slot="chart-tooltip-label"] {
+      font-weight: 500;
+      color: inherit;
+    }
+    .neobrutalism-chart :is([data-slot="chart-tooltip-name"], [data-slot="chart-tooltip-value"]) {
+      color: var(--foreground);
+    }
+    /* The legend: 12px swatches framed in the ink. */
+    .neobrutalism-chart [data-slot="chart-legend-content"] {
+      gap: 1rem;
+    }
+    .neobrutalism-chart [data-slot="chart-legend-item"] {
+      gap: 0.375rem;
+    }
+    .neobrutalism-chart [data-slot="chart-legend-swatch"] {
+      width: 0.75rem;
+      height: 0.75rem;
+      border: var(--neobrutalism-chart-border-width) solid var(--neobrutalism-chart-border);
+      border-radius: 2px;
+    }
+  }
+
+  /* The tooltip's swatch takes its size, frame and corner from the
+     component's own utilities, which outrank the base layer: these rules
+     sit outside it. A dot (the swatch with a height) is 14px square, a line
+     8px wide, both framed in a 1px ink line; a dashed swatch stays
+     Poetry's, its dashes in the series colour. */
+  .neobrutalism-chart [data-slot="chart-tooltip-indicator"]:not([class~="border-dashed"]) {
+    border: 1px solid var(--neobrutalism-chart-border);
+    border-radius: 2px;
+  }
+  .neobrutalism-chart [data-slot="chart-tooltip-indicator"][class~="h-2.5"] {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .neobrutalism-chart [data-slot="chart-tooltip-indicator"][class~="w-1"] {
+    width: 0.5rem;
+  }
+source:
+  registry: "@neobrutalism"
+  item: chart
+  url: https://www.neobrutalism.dev/r/chart.json
+  sha256: 1346e4e330b41536bfeabfe7b1b6aeb1a4a7afb308e794f0334d02ea37285e7a
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak
