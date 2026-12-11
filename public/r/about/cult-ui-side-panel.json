@@ -1,0 +1,79 @@
+{
+  "name": "cult-ui-side-panel",
+  "type": "registry:component",
+  "title": "Side panel",
+  "description": "A dark panel that opens in place, its width growing to 97% of its container while its height springs to the content, the content rising in after it.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f2aa26655153",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "side-panel",
+      "url": "https://cult-ui.com/r/side-panel.json",
+      "sha256": "e6cc164dbf146b2d8a22069eafda48483e73309f80ff06670c70168d48f59040",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-side-panel.webp",
+      "width": 1344,
+      "height": 1096
+    },
+    "demo": "<%# The original's demo: a header word and a button that opens the panel to\n    a video. The button commands the panel by its id; the controller keeps\n    its aria-expanded, and its words follow that. The original's unused\n    VideoPowerButton, VideoSection and ResizablePanel exports are left\n    out. %>\n<div class=\"w-full min-w-0 max-w-4xl\">\n  <div class=\"flex min-h-[500px] flex-col justify-center space-y-4 rounded-lg border border-dashed\">\n    <%= cult_ui_side_panel(id: \"side-panel-video\") do |panel| %>\n      <% panel.with_header do %>\n        <div class=\"flex w-full items-center justify-start py-1 pr-4 md:pl-4 group-data-[open=true]/cult-ui-side-panel:pr-3\">\n        <p class=\"text-xl font-black tracking-tight sm:text-3xl\">\n          <span class=\"bg-gradient-to-t from-foreground/90 to-foreground/85 bg-clip-text text-xl font-bold text-transparent sm:text-6xl\">video</span>\n        </p>\n        <%= poetry_button(type: \"button\", variant: :secondary, command: \"--toggle\", commandfor: \"side-panel-video\",\n                          \"aria-expanded\": \"false\", class: \"group/side-panel-toggle ml-2 rounded-r-[33px] py-8\") do %>\n          <span class=\"group-aria-expanded/side-panel-toggle:hidden\">open</span><span class=\"hidden group-aria-expanded/side-panel-toggle:inline\">close</span>\n        <% end %>\n        </div>\n      <% end %>\n      <div class=\"h-[300px] w-full rounded-2xl bg-black px-1 py-1 md:flex md:aspect-video md:h-[800px] md:justify-center md:px-8 md:py-8\">\n        <iframe class=\"size-full\" src=\"https://www.youtube-nocookie.com/embed/ta6m_l3lZvQ\" title=\"Video\" loading=\"lazy\" referrerpolicy=\"strict-origin-when-cross-origin\"\n                allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>\n      </div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_side_panel",
+      "options": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the panel open."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "header",
+          "many": false,
+          "description": "The top row, always shown: a title and the button that moves the panel."
+        }
+      ],
+      "agent_rules": [
+        "Give it an id: and a button with commandfor: that id and command: \"--toggle\" (also \"--open\", \"--close\") moves it; the controller keeps aria-expanded and aria-controls on those buttons.",
+        "with_header is the top row, always shown. The block is the content, shown only while open."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_side_panel/component.html.erb",
+      "target": "app/components/community/cult_ui_side_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_side_panel/component.rb",
+      "target": "app/components/community/cult_ui_side_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_side_panel/preview.rb",
+      "target": "app/components/community/cult_ui_side_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_side_panel/style.rb",
+      "target": "app/components/community/cult_ui_side_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_side_panel_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_side_panel_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_side_panel(id: \"notes\") with a header slot (with_header: the top row, always shown) and a block for the content, which is shown only while the panel is open (hidden and inert while closed, so nothing in it loads or takes focus). At rest the panel is 160 px wide (260 px from the md breakpoint) with a 44 px curve on its right; open, its width goes to 97% of its container in 0.3 s and its height follows the content on a spring (0.65 s, bounce 0.02), and the content fades and rises in 0.3 s later. A button with commandfor: the panel's id and command: \"--toggle\" (or \"--open\", \"--close\") moves it; the controller keeps aria-expanded and aria-controls on every such button, so the button shows \"open\" or \"close\" with group-aria-expanded classes. open: true renders it open. The panel dispatches community--cult-ui-side-panel:open and :close. A Turbo morph puts back the state the server renders. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_side_panel_controller.js; poetry:add adds it to config/controllers_manifest.json. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") every change lands at once."
+}

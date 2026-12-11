@@ -1,0 +1,117 @@
+{
+  "name": "cult-ui-prompt-library",
+  "type": "registry:component",
+  "title": "Prompt library",
+  "description": "A trigger opening a searchable list of prompt templates in groups by category, each previewed on hover, copied when chosen, with a dialog to add custom ones.",
+  "registryDependencies": [
+    "button",
+    "command",
+    "dialog",
+    "hover-card",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f0fa3700e1d7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "prompt-library",
+      "url": "https://cult-ui.com/r/prompt-library.json",
+      "sha256": "8fef2f75d2b48caaf4837e0c9c82964ad40acd43353dab20e81b6edcd0559838",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-prompt-library.webp",
+      "width": 1344,
+      "height": 372
+    },
+    "demo": "<%\n  prompts = [\n    { id: \"code-review\", title: \"Code Review\", description: \"Review code for best practices and potential issues\",\n      prompt: \"Please review the following code for:\\n- Best practices and coding standards\\n- Potential bugs or edge cases\\n- Performance optimizations\\n- Security vulnerabilities\\n- Suggestions for improvement\",\n      category: \"Development\" },\n    { id: \"explain-code\", title: \"Explain Code\", description: \"Get a detailed explanation of how code works\",\n      prompt: \"Please explain this code in detail:\\n- What does each part do?\\n- How do the components interact?\\n- What are the key concepts being used?\\n- Are there any important patterns or techniques?\",\n      category: \"Development\" },\n    { id: \"write-tests\", title: \"Write Tests\", description: \"Generate unit tests for the given code\",\n      prompt: \"Please write comprehensive unit tests for this code:\\n- Cover all public methods and functions\\n- Include edge cases and error scenarios\\n- Use descriptive test names\\n- Add comments explaining what each test validates\",\n      category: \"Testing\" },\n    { id: \"refactor\", title: \"Refactor Code\", description: \"Suggest improvements and cleaner implementations\",\n      prompt: \"Please refactor this code to:\\n- Improve readability and maintainability\\n- Follow SOLID principles\\n- Reduce complexity and duplication\\n- Use modern language features where appropriate\",\n      category: \"Development\" },\n    { id: \"document\", title: \"Generate Documentation\", description: \"Create documentation for code or APIs\",\n      prompt: \"Please generate documentation for this code including:\\n- Overview and purpose\\n- Parameters and return values\\n- Usage examples\\n- Any important notes or caveats\",\n      category: \"Documentation\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-md flex-col gap-4\">\n  <div class=\"bg-card rounded-lg border p-4\">\n    <p class=\"text-muted-foreground mb-3 text-sm\">\n      Browse and insert prompt templates. Click a prompt to copy it to clipboard, or listen for its select event to put it straight into your input.\n    </p>\n    <%= cult_ui_prompt_library(prompts: prompts) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_prompt_library",
+      "options": [
+        {
+          "name": "copy",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether choosing a row copies its prompt to the clipboard."
+        },
+        {
+          "name": "create_label",
+          "type": "string",
+          "default": "dynamic",
+          "description": "The footer row that opens the dialog."
+        },
+        {
+          "name": "dialog_description",
+          "type": "string",
+          "default": "dynamic",
+          "description": "The dialog's description."
+        },
+        {
+          "name": "dialog_title",
+          "type": "string",
+          "default": "dynamic",
+          "description": "The dialog's title."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "default": "dynamic",
+          "description": "What the list says when nothing matches."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "dynamic",
+          "description": "The trigger's label."
+        },
+        {
+          "name": "prompts",
+          "type": null,
+          "default": [],
+          "description": "The prompts: hashes {id:, title:, description:, prompt:, category:, custom:}."
+        },
+        {
+          "name": "search_placeholder",
+          "type": "string",
+          "default": "dynamic",
+          "description": "The search box's placeholder."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "prompts: is a list of hashes {id:, title:, description:, prompt:, category:, custom:} (string keys work); rows sit in groups by category in the order first given, and custom: true rows sit in the Custom group.",
+        "Choosing a row copies its prompt (copy: false turns that off) and dispatches community--cult-ui-prompt-library:select with detail {id, title, prompt, category}; a prompt made in the dialog dispatches :create with detail.prompt and lives in the page only: persist it from that event."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_prompt_library/component.html.erb",
+      "target": "app/components/community/cult_ui_prompt_library/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_library/component.rb",
+      "target": "app/components/community/cult_ui_prompt_library/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_library/preview.rb",
+      "target": "app/components/community/cult_ui_prompt_library/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_prompt_library/style.rb",
+      "target": "app/components/community/cult_ui_prompt_library/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_prompt_library_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_prompt_library_controller.js"
+    }
+  ],
+  "docs": "cult_ui_prompt_library(prompts: [...]) renders a ghost Prompts button opening a list above it: a search box, the prompts in groups by category in the order each first appears, a Custom group (hidden until a prompt is made) and a New Prompt row under the list. Pass prompts: as hashes {id:, title:, description:, prompt:, category:, custom:} (string keys work); custom: true rows sit in the Custom group. A row previews its prompt in a hover card to its right after 300 ms, and the arrow keys open the highlighted row's preview too. Choosing a row (click or Enter) copies its prompt to the clipboard (copy: false turns that off), marks the row as the last one chosen, closes the list with focus back on the trigger and dispatches community--cult-ui-prompt-library:select with detail {id, title, prompt, category}. New Prompt closes the list and opens a dialog whose Title, Description and Prompt are required and Category optional; Create adds the row to the Custom group and dispatches :create with detail.prompt {id, title, description, prompt, category, isCustom}. The new row lives in the page only, so persist it from that event. label:, search_placeholder:, empty_text:, create_label:, dialog_title: and dialog_description: change the words (every word also reads from the community.cult_ui_prompt_library locale keys). Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_prompt_library_controller.js."
+}

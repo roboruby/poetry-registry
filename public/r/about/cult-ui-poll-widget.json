@@ -1,0 +1,217 @@
+{
+  "name": "cult-ui-poll-widget",
+  "type": "registry:component",
+  "title": "Poll widget",
+  "description": "Poll widget with inline, popover, and dialog modes, optional results, and animations",
+  "registryDependencies": [
+    "button",
+    "dialog",
+    "icon",
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c62be6361f0b",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "poll-widget",
+      "url": "https://cult-ui.com/r/poll-widget.json",
+      "sha256": "14ba9d100b198ef7f08d939fe63dfb8c86eff92fef2ed54117c24d7b698c614c",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-poll-widget.webp",
+      "width": 1344,
+      "height": 1432
+    },
+    "demo": "<%# The original's demo: one poll in each mode, each with 99 votes in. Pick\n    an option and submit: the vote goes in, the shares show and the bars\n    grow, a thank-you follows, and the poll returns to its results (inline)\n    or closes (popover, dialog) with its trigger's count at 100. %>\n<% choices = [[\"speed\", \"Faster builds\"], [\"dx\", \"Better DX\"], [\"docs\", \"Clearer docs\"]] %>\n<% votes = { speed: 41, dx: 28, docs: 30 } %>\n<div class=\"flex w-full min-w-0 max-w-lg flex-col gap-10 py-6\">\n  <% [[\"Inline (default)\", :inline, \"poll-widget-inline\", \"Which feature matters most?\", \"Pick one, then submit to see results and success state.\"],\n      [\"Popover mode\", :popover, \"poll-widget-popover\", \"Vote from a popover\", \"Opens in a popover when you click the trigger.\"],\n      [\"Dialog mode\", :dialog, \"poll-widget-dialog\", \"Vote in a dialog\", \"Opens in a modal dialog when you click the trigger.\"]].each do |heading, mode, id, question, description| %>\n    <section class=\"w-full min-w-0 space-y-2\">\n      <h3 class=\"text-muted-foreground text-sm font-medium\"><%= heading %></h3>\n      <div class=\"border-border bg-card rounded-lg border p-4\">\n        <%= cult_ui_poll_widget(id: id, mode: mode, question: question, description: description, votes: votes,\n                                trigger_label: \"Open poll\") do |poll| %>\n          <% choices.each do |value, label| %>\n            <% poll.with_option(value: value, label: label) %>\n          <% end %>\n        <% end %>\n      </div>\n    </section>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_poll_widget",
+      "options": [
+        {
+          "name": "auto_collapse_delay",
+          "type": "integer",
+          "default": 2500,
+          "description": "How long the results show before the thank-you, in ms; 0 shows it at once."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A muted line under the question."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Locks every option and the submit button."
+        },
+        {
+          "name": "form_method",
+          "type": "string",
+          "default": "post",
+          "description": "The form's method, with url:."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The option list's accessible name; the question when left out."
+        },
+        {
+          "name": "loading_text",
+          "type": "string",
+          "default": "Submitting...",
+          "description": "The submit button's words while the vote goes in."
+        },
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "inline",
+            "popover",
+            "dialog"
+          ],
+          "default": "inline",
+          "description": "Where the poll runs: :inline, :popover or :dialog."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets a person choose several options; square indicators."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "choice",
+          "description": "The field the chosen value posts as (name[] with multiple:)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "With :popover or :dialog, renders the overlay open."
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": true,
+          "description": "The poll's question: the heading inline, the overlay's title."
+        },
+        {
+          "name": "submit",
+          "type": "string",
+          "default": "Submit Vote",
+          "description": "The submit button's words."
+        },
+        {
+          "name": "success_description",
+          "type": "string",
+          "default": "Your vote has been recorded",
+          "description": "The thank-you's line."
+        },
+        {
+          "name": "success_duration",
+          "type": "integer",
+          "default": 1500,
+          "description": "How long the thank-you shows, in ms."
+        },
+        {
+          "name": "success_title",
+          "type": "string",
+          "default": "Thanks for voting!",
+          "description": "The thank-you's heading."
+        },
+        {
+          "name": "title_tag",
+          "type": "symbol",
+          "variants": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ],
+          "default": "h3",
+          "description": "The inline question's and the thank-you's heading element."
+        },
+        {
+          "name": "trigger_label",
+          "type": "string",
+          "default": "Poll",
+          "description": "The overlay trigger's words, before the vote pill."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the vote posts, once it is recorded: a hidden form beside the poll."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The value (or, with multiple:, the values) chosen on load."
+        },
+        {
+          "name": "voted",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the poll already voted: options locked, results shown."
+        },
+        {
+          "name": "votes",
+          "type": null,
+          "default": {},
+          "description": "Vote counts by option value, before this person's vote."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "options",
+          "many": true,
+          "description": "One choice: value: (what the poll selects), label:, description: (a muted line under it), disabled: (never selectable); the block is a leading icon; class: lands on the option.",
+          "setter_args": {
+            "option": 0
+          },
+          "yieldless": [
+            "option"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Options via with_option(value:, label:, description:, disabled:) with an optional block for a leading icon; value: is what the poll selects and posts.",
+        "mode: :inline (the default) renders the poll in place; :popover and :dialog render a ghost trigger (trigger_label:, the vote total in a pill) that opens it in Poetry's popover or dialog.",
+        "votes: is a Hash of option value => count before this person's vote; the vote adds one to each pick, then the percentages, bars, total and \"You voted\" show. voted: true renders the results at once.",
+        "After the vote, auto_collapse_delay: (ms) later the thank-you replaces the poll for success_duration: (ms); inline returns to the results, a popover or dialog closes. 0 shows the thank-you at once and keeps it.",
+        "Record the vote with url: (a form that posts name:, or name[] with multiple:), or listen for community--cult-ui-poll-widget:vote (detail.value) on the root; :change fires on every pick."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_poll_widget/component.html.erb",
+      "target": "app/components/community/cult_ui_poll_widget/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_poll_widget/component.rb",
+      "target": "app/components/community/cult_ui_poll_widget/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_poll_widget/preview.rb",
+      "target": "app/components/community/cult_ui_poll_widget/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_poll_widget/style.rb",
+      "target": "app/components/community/cult_ui_poll_widget/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_poll_widget_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_poll_widget_controller.js"
+    }
+  ],
+  "docs": "cult_ui_poll_widget(question: \"Which feature matters most?\", votes: {...}) with one poll.with_option(value:, label:) per choice renders the poll: the question and an optional description:, a column of bordered rows with a round indicator that fills and checks while chosen, the vote total under them, and a full-width Submit Vote button that stays disabled until something is chosen. mode: :popover and mode: :dialog render a small ghost trigger instead (trigger_label:, a ballot mark and a pill with the vote total) that opens the poll in Poetry's popover (above the trigger, 320 px) or in Poetry's dialog, whose footer holds Cancel and the submit button. Submit swaps the button's words for a spinner and loading_text: for 400 ms, then shows the results: the person's vote is added to votes: (a Hash of option value => count), every option locks, its percentage shows and the bar behind it grows to its share, and \"You voted\" joins the total. auto_collapse_delay: (2500 ms) later a thank-you replaces the poll (success_title:, success_description:, the chosen options, the new total) for success_duration: (1500 ms); inline the results then come back, and a popover or dialog closes and opens again on them. auto_collapse_delay: 0 shows the thank-you at once and keeps it. With multiple: true the indicators are square and each click adds or removes. value: and voted: true render a poll already chosen or voted, and disabled: locks it. Record the vote with url: (a hidden form beside the poll posts name:, or name[] with multiple:, and form_method: when the vote is recorded), or listen on the root for community--cult-ui-poll-widget:vote (detail.value); :change fires on every pick. The options are a role=listbox of role=option buttons with aria-selected (named by label:, else the question); arrow keys, Home and End move between them and wrap. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_poll_widget_controller.js."
+}

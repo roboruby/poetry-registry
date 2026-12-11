@@ -1,0 +1,121 @@
+{
+  "name": "cult-ui-shadow-card",
+  "type": "registry:component",
+  "title": "Shadow card",
+  "description": "A card with an extruded L-shaped bevel, layers for backdrops, glows, vertical text and a footer, and a pixel gradient mesh.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bddfa1683490",
+    "javascript": "none",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "shadow-card",
+      "url": "https://cult-ui.com/r/shadow-card.json",
+      "sha256": "bf6986713035d0ccc4a6724fa017e1cd91bd7b3e9e4974f32f78d9f71ebc8847",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "gradient",
+      "pixel",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-shadow-card.webp",
+      "width": 1344,
+      "height": 1064
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col items-center justify-center gap-6 sm:flex-row bg-[#f7d9c4] p-4 sm:p-8\">\n  <%= cult_ui_shadow_card(class: \"h-105 w-70 max-w-full\") do |card| %>\n    <% card.with_backdrop(class: \"inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(255,100,200,0.8)_0%,transparent_50%),radial-gradient(ellipse_at_70%_70%,rgba(255,180,150,0.6)_0%,transparent_40%),linear-gradient(180deg,#e8ddd4_0%,#d4c8bc_50%,#e8ddd4_100%)]\") %>\n    <% card.with_glow(class: \"top-20 left-32 h-20 w-16 rounded-full bg-[rgba(50,50,80,0.4)] blur-xl\") %>\n    <% card.with_vertical_text(class: \"top-1/4 right-6 text-[10px] font-medium tracking-wide text-[#404040]\") do %>\n      <span class=\"block\">Where Design And Product Teams</span>\n      <span class=\"mt-1 block\">Build The Future Of Software</span>\n    <% end %>\n    <% card.with_footer do %>\n      <div class=\"grid grid-cols-6 gap-[2px]\">\n        <% [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0].each do |visible| %>\n          <div class=\"size-1.5 rounded-full bg-[#262626] <%= \"opacity-30\" if visible.zero? %>\"></div>\n        <% end %>\n      </div>\n      <div class=\"flex flex-col text-[6px] leading-tight text-[#525252]\">\n        <span>THE DESIGN</span>\n        <span>ZEPXEN</span>\n      </div>\n      <div class=\"flex size-4 items-center justify-center border border-[#262626] text-[#262626]\">\n        <svg aria-hidden=\"true\" fill=\"none\" focusable=\"false\" height=\"10\" viewBox=\"0 0 10 10\" width=\"10\">\n          <path d=\"M2 8L8 2M8 2H3M8 2V7\" stroke=\"currentColor\" stroke-width=\"1\" />\n        </svg>\n      </div>\n    <% end %>\n  <% end %>\n\n  <%= cult_ui_shadow_card(class: \"flex h-105 w-70 max-w-full flex-col bg-[#fff]\") do |card| %>\n    <div class=\"h-[52%] min-h-0 shrink-0 overflow-hidden\"><%= card.pixel_gradient %></div>\n    <div class=\"flex h-[48%] flex-col justify-between px-5 pt-6 pb-5\">\n      <h2 class=\"text-[22px] font-semibold leading-tight tracking-tight text-[#171717]\">\n        Where Design And Product Teams Build The Future Of Software.\n      </h2>\n      <p class=\"text-xs leading-relaxed text-[#737373]\">\n        Design Is About To Have Its<br>GitHub Moment.\n      </p>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_shadow_card",
+      "options": [
+        {
+          "name": "bevel",
+          "type": "boolean",
+          "default": true,
+          "description": "The two bars along the right and bottom edges; false omits them."
+        },
+        {
+          "name": "bevel_class",
+          "type": "string",
+          "description": "Classes merged onto both bars of the bevel, for thickness (w-2 and h-2 by default) or colour."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "backdrops",
+          "many": true,
+          "description": "A layer behind the content (a gradient or an image): class: positions and paints it, other attributes ride onto it, the block is its content.",
+          "setter_args": {
+            "backdrop": 0
+          },
+          "yieldless": [
+            "backdrop"
+          ]
+        },
+        {
+          "name": "glows",
+          "many": true,
+          "description": "A blurred light on the card (blur-xl, a rounded shape, a colour): class: places and paints it, other attributes ride onto it.",
+          "setter_args": {
+            "glow": 0
+          },
+          "yieldless": [
+            "glow"
+          ]
+        },
+        {
+          "name": "vertical_text",
+          "many": false,
+          "description": "Text set top to bottom and turned half a turn, so it reads upward; class: positions it.",
+          "setter_args": {
+            "vertical_text": 0
+          },
+          "yieldless": [
+            "vertical_text"
+          ]
+        },
+        {
+          "name": "footer",
+          "many": false,
+          "description": "A row at the bottom-left corner (bottom-6 left-6), its children aligned to the end; class: merges into it.",
+          "setter_args": {
+            "footer": 0
+          },
+          "yieldless": [
+            "footer"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Give the card its size and background as classes (class: \"h-105 w-70 bg-card\"); layers are absolute, so give each a position (inset-0, top-20 left-6).",
+        "with_backdrop and with_glow may be called any number of times, with_vertical_text and with_footer once; each takes class: and other attributes, and the block is its content.",
+        "card.pixel_gradient(colors:, class:) is called inside the block: colors: is rows of CSS colour strings and the default is the pastel mesh. Give it a height through class: or its parent.",
+        "bevel: false drops the bevel; bevel_class: lands on both bars (thickness, colour)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_shadow_card/component.html.erb",
+      "target": "app/components/community/cult_ui_shadow_card/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shadow_card/component.rb",
+      "target": "app/components/community/cult_ui_shadow_card/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shadow_card/preview.rb",
+      "target": "app/components/community/cult_ui_shadow_card/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shadow_card/style.rb",
+      "target": "app/components/community/cult_ui_shadow_card/style.rb"
+    }
+  ],
+  "docs": "Render cult_ui_shadow_card(class:) with a block. The card's size, its background and its layout are the class (h-105 w-70, bg-card, flex flex-col). bevel: false drops the two black bars along the right and bottom edges, and bevel_class: lands on both bars (w-1.5 h-1.5 for a thinner one; the colour is --cult-ui-shadow-card-bevel). The yielded card has with_backdrop and with_glow, which may be called any number of times, with_vertical_text and with_footer, once each; each takes class: to place and paint the layer (inset-0, top-20 left-32) and its block is the layer's content, and layers sit at absolute positions behind the block, which is the card's content in flow. card.pixel_gradient is called inside the block and draws a grid of colour cells that fills its parent (give the parent a height); colors: is rows of CSS colour strings, and without it the grid is the original's 10 by 10 pastel mesh. A mesh you pass in is written into a style block that carries the page's nonce, and a colour holding anything but colour characters raises. The bevel and the mesh are the original's own colours in every theme, so the card takes tokens for its surface and text only where you give them. It is static markup and CSS, with no JavaScript."
+}

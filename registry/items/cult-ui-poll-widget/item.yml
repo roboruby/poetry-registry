@@ -1,0 +1,135 @@
+name: cult-ui-poll-widget
+type: registry:component
+title: Poll widget
+description: "Poll widget with inline, popover, and dialog modes, optional results, and animations"
+source:
+  registry: "@cult-ui"
+  item: poll-widget
+  url: https://cult-ui.com/r/poll-widget.json
+  sha256: 14ba9d100b198ef7f08d939fe63dfb8c86eff92fef2ed54117c24d7b698c614c
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+docs: >-
+  cult_ui_poll_widget(question: "Which feature matters most?", votes: {...})
+  with one poll.with_option(value:, label:) per choice renders the poll: the
+  question and an optional description:, a column of bordered rows with a
+  round indicator that fills and checks while chosen, the vote total under
+  them, and a full-width Submit Vote button that stays disabled until
+  something is chosen. mode: :popover and mode: :dialog render a small ghost
+  trigger instead (trigger_label:, a ballot mark and a pill with the vote
+  total) that opens the poll in Poetry's popover (above the trigger, 320 px)
+  or in Poetry's dialog, whose footer holds Cancel and the submit button.
+  Submit swaps the button's words for a spinner and loading_text: for
+  400 ms, then shows the results: the person's vote is added to votes: (a
+  Hash of option value => count), every option locks, its percentage shows
+  and the bar behind it grows to its share, and "You voted" joins the
+  total. auto_collapse_delay: (2500 ms) later a thank-you replaces the poll
+  (success_title:, success_description:, the chosen options, the new total)
+  for success_duration: (1500 ms); inline the results then come back, and a
+  popover or dialog closes and opens again on them. auto_collapse_delay: 0
+  shows the thank-you at once and keeps it. With multiple: true the
+  indicators are square and each click adds or removes. value: and voted:
+  true render a poll already chosen or voted, and disabled: locks it.
+  Record the vote with url: (a hidden form beside the poll posts name:, or
+  name[] with multiple:, and form_method: when the vote is recorded), or
+  listen on the root for community--cult-ui-poll-widget:vote
+  (detail.value); :change fires on every pick. The options are a
+  role=listbox of role=option buttons with aria-selected (named by label:,
+  else the question); arrow keys, Home and End move between them and wrap.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_poll_widget_controller.js.
+css: |
+  /* Adapted from cult-ui's poll-widget (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The bars grow
+     to their shares each time the results show (the original's spring,
+     smoothed by the bar's own 500 ms ease-out, replayed), the submit
+     button's two faces trade places, the poll and the thank-you swap with
+     a blur on a 0.4 s spring with no bounce, and the thank-you's check
+     springs in. A part on its way out is placed over the frame, so the
+     frame takes the incoming part's height at once. Under reduced motion
+     each lands at once. */
+  [data-slot="cult-ui-poll-widget-content"] {
+    --cult-ui-poll-widget-spring: linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-voted] [data-slot="cult-ui-poll-widget-progress"] {
+    animation: community-cult-ui-poll-widget-grow 1s linear(0, 0.002, 0.016, 0.053, 0.108, 0.18, 0.262, 0.346, 0.433, 0.515, 0.589, 0.658, 0.717, 0.769, 0.813, 0.85, 0.88, 0.905, 0.925, 0.942, 0.955, 0.965, 0.973, 0.979, 0.984, 0.988, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 1) 0.1s both;
+  }
+  [data-slot="cult-ui-poll-widget-face"] {
+    transition-property: opacity, translate, visibility;
+    transition-duration: 0.3s;
+    transition-timing-function: linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+  [data-slot="cult-ui-poll-widget-spinner"] {
+    animation: community-cult-ui-poll-widget-spin 1s linear infinite;
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-phase="success"] > [data-slot="cult-ui-poll-widget-poll"],
+  [data-slot="cult-ui-poll-widget-content"]:not([data-phase="success"]) > [data-slot="cult-ui-poll-widget-success"] {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-phase="success"] > [data-slot="cult-ui-poll-widget-poll"] {
+    animation: community-cult-ui-poll-widget-poll-out 0.4s var(--cult-ui-poll-widget-spring) forwards;
+  }
+  [data-slot="cult-ui-poll-widget-content"]:not([data-phase="success"]) > [data-slot="cult-ui-poll-widget-success"] {
+    animation: community-cult-ui-poll-widget-success-out 0.4s var(--cult-ui-poll-widget-spring) forwards;
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-phase="success"] > [data-slot="cult-ui-poll-widget-success"] {
+    animation: community-cult-ui-poll-widget-success-in 0.4s var(--cult-ui-poll-widget-spring) both;
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-phase="success"] [data-slot="cult-ui-poll-widget-check"] {
+    animation: community-cult-ui-poll-widget-check 0.46s linear(0, 0.075, 0.249, 0.457, 0.658, 0.826, 0.951, 1.033, 1.078, 1.094, 1.091, 1.076, 1.057, 1.037, 1.02, 1.007, 0.999, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1) 0.1s both;
+  }
+  [data-slot="cult-ui-poll-widget-content"][data-phase="success"] [data-slot="cult-ui-poll-widget-success-text"] {
+    animation: community-cult-ui-poll-widget-rise 0.3s cubic-bezier(0, 0, 0.58, 1) 0.2s both;
+  }
+  @keyframes community-cult-ui-poll-widget-grow {
+    from { width: 0; }
+  }
+  @keyframes community-cult-ui-poll-widget-spin {
+    to { rotate: 360deg; }
+  }
+  @keyframes community-cult-ui-poll-widget-poll-out {
+    to { opacity: 0; translate: 0 8px; filter: blur(4px); }
+  }
+  @keyframes community-cult-ui-poll-widget-success-in {
+    from { opacity: 0; translate: 0 -32px; filter: blur(4px); }
+  }
+  @keyframes community-cult-ui-poll-widget-success-out {
+    to { opacity: 0; translate: 0 32px; filter: blur(4px); }
+  }
+  @keyframes community-cult-ui-poll-widget-check {
+    from { opacity: 0; scale: 0; }
+  }
+  @keyframes community-cult-ui-poll-widget-rise {
+    from { opacity: 0; translate: 0 10px; }
+  }
+  /* In Poetry's popover and dialog the question is the overlay's title:
+     the thank-you replaces it as it replaces the poll, and the dialog's
+     footer (Cancel and the submit button) goes once the vote is in. */
+  :is([data-slot="popover-content"], dialog):has(> [data-slot="cult-ui-poll-widget-content"][data-phase="success"]) > :is([data-slot="popover-header"], [data-slot="dialog-header"]) {
+    display: none;
+  }
+  dialog:has(> [data-slot="cult-ui-poll-widget-content"][data-voted]) > [data-slot="dialog-footer"] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-poll-widget-content"] :is([data-slot="cult-ui-poll-widget-progress"], [data-slot="cult-ui-poll-widget-spinner"], [data-slot="cult-ui-poll-widget-check"], [data-slot="cult-ui-poll-widget-success-text"]),
+    :root:not([data-motion="full"]) [data-slot="cult-ui-poll-widget-content"] > :is([data-slot="cult-ui-poll-widget-poll"], [data-slot="cult-ui-poll-widget-success"]),
+    :root:not([data-motion="full"]) [data-slot="cult-ui-poll-widget-spinner"] {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-poll-widget-face"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-poll-widget-content"] :is([data-slot="cult-ui-poll-widget-progress"], [data-slot="cult-ui-poll-widget-spinner"], [data-slot="cult-ui-poll-widget-check"], [data-slot="cult-ui-poll-widget-success-text"]),
+  :root[data-motion="reduce"] [data-slot="cult-ui-poll-widget-content"] > :is([data-slot="cult-ui-poll-widget-poll"], [data-slot="cult-ui-poll-widget-success"]),
+  :root[data-motion="reduce"] [data-slot="cult-ui-poll-widget-spinner"] {
+    animation: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-poll-widget-face"] {
+    transition: none;
+  }

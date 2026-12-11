@@ -1,0 +1,116 @@
+{
+  "name": "cult-ui-shader-lens-blur",
+  "type": "registry:component",
+  "title": "Shader lens blur",
+  "description": "A black frame in which a WebGL2 shader draws a breathing shape filled with a drifting four-colour gradient, with a lens that follows the pointer and turns the colours.",
+  "registryDependencies": [
+    "select",
+    "slider",
+    "switch"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "05f40e12fddf",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "shader-lens-blur",
+      "url": "https://cult-ui.com/r/shader-lens-blur.json",
+      "sha256": "0ccdae273510c3d748f0208b436a063bae2ec3eb9cb91ba686742ec07eec45d6",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "own-colors"
+    ],
+    "demoDependencies": [
+      "cult-ui-color-picker"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-shader-lens-blur.webp",
+      "width": 1344,
+      "height": 1844
+    },
+    "demo": "<%# The original's demo: the shader, then its Shader Configuration card.\n    The card's left column holds Variation (a select of the four shapes,\n    each with its icon, the chosen one's icon shown in the trigger) and the\n    four colours, each a colour picker (two to a row from sm: up, where\n    their triggers fit); the right column holds Enable Hover and Invert\n    Mouse as switches and Width and Height as sliders from 100 to 1000\n    with their readouts. Every control names the shader\n    (data-cult-ui-shader-lens-blur-for: its id) and an option, and the\n    shader's controller takes the setting at once. The readouts start at\n    the original's 100% and 400px and show pixels once a slider moves. %>\n<% lens = \"lens-blur\" %>\n<% colors = Community::CultUiShaderLensBlur::Component::DEFAULT_COLORS %>\n<% bind = ->(option) { { \"data-cult-ui-shader-lens-blur-for\": lens, \"data-cult-ui-shader-lens-blur-option\": option.to_s } } %>\n<%# Each shape: its value, its icon, its words, and the class that shows\n    its icon in the trigger while it is chosen (an underscore escaped, or\n    Tailwind reads it as a space). %>\n<% variations = [\n     [ \"square\", :square, \"Square\", \"group-has-[option[value=square]:checked]/variation:block\" ],\n     [ \"solid_circle\", :circle, \"Solid Circle\", 'group-has-[option[value=solid\\_circle]:checked]/variation:block' ],\n     [ \"hollow_circle\", :\"circle-off\", \"Hollow Circle\", 'group-has-[option[value=hollow\\_circle]:checked]/variation:block' ],\n     [ \"triangle\", :triangle, \"Triangle\", \"group-has-[option[value=triangle]:checked]/variation:block\" ]\n   ] %>\n<% field = \"text-muted-foreground\" %>\n<% switch = lambda do |option, label|\n     tag.div(class: \"flex items-center justify-between gap-4\") do\n       safe_join([ poetry_label(for_id: \"#{lens}-#{option}\", class: field) { label },\n                   poetry_switch(id: \"#{lens}-#{option}\", checked: true, **bind.(option)) ])\n     end\n   end %>\n<% slider = lambda do |option, label, value, shown|\n     tag.div(class: \"space-y-2\") do\n       safe_join([\n         tag.div(class: \"flex items-center justify-between gap-4\") do\n           safe_join([ poetry_label(id: \"#{lens}-#{option}-label\", class: field) { label },\n                       tag.span(shown, class: \"text-sm text-muted-foreground tabular-nums\",\n                                       \"data-cult-ui-shader-lens-blur-for\": lens,\n                                       \"data-cult-ui-shader-lens-blur-readout\": option.to_s) ])\n         end,\n         poetry_slider(name: option.to_s, value: value, min: 100, max: 1000, step: 10,\n                       labelled_by: \"#{lens}-#{option}-label\", **bind.(option))\n       ])\n     end\n   end %>\n<div class=\"mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-8 py-8\">\n  <%= cult_ui_shader_lens_blur(id: lens) %>\n\n  <%= poetry_card(title_tag: :h2, header_class: \"border-b\", class: \"min-w-0\") do |card| %>\n    <% card.with_title do %>\n      <span class=\"flex items-center\"><%= poetry_icon(name: :\"sliders-horizontal\", class: \"mr-2 size-5\") %>Shader Configuration</span>\n    <% end %>\n    <div class=\"grid grid-cols-1 gap-6 md:grid-cols-2\">\n      <div class=\"min-w-0 space-y-6\">\n        <div class=\"space-y-4\">\n          <%= poetry_label(for_id: \"#{lens}-variation\", class: field) { \"Variation\" } %>\n          <%= poetry_select(id: \"#{lens}-variation\", value: \"triangle\", placeholder: \"Select variation\",\n                            trigger_class: \"w-full\", class: \"group/variation\", **bind.(:variation)) do |select| %>\n            <% select.with_trigger do %>\n              <% variations.each do |_value, icon, _words, shown| %>\n                <%= poetry_icon(name: icon, class: \"hidden size-5 #{shown}\") %>\n              <% end %>\n            <% end %>\n            <% variations.each do |value, icon, words, _shown| %>\n              <% select.with_item(value: value, text_value: \"- #{words}\") do %>\n                <span class=\"flex items-center gap-2\"><%= poetry_icon(name: icon, class: \"size-5\") %><span>- <%= words %></span></span>\n              <% end %>\n            <% end %>\n          <% end %>\n        </div>\n\n        <%= poetry_separator %>\n\n        <div class=\"space-y-4\">\n          <h3 class=\"text-sm font-medium\">Colors</h3>\n          <div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2\">\n            <% colors.each.with_index(1) do |color, index| %>\n              <%= tag.div(class: \"min-w-0 space-y-2\", role: \"group\", \"aria-labelledby\": \"#{lens}-color#{index}-label\") do %>\n                <%= poetry_label(id: \"#{lens}-color#{index}-label\", class: \"block #{field}\") { \"color#{index}\" } %>\n                <%= cult_ui_color_picker(value: color, label: \"color#{index}\",\n                                         class: \"w-full [&_[data-cult-ui-color-picker-trigger]]:w-full\",\n                                         **bind.(\"color#{index}\")) %>\n              <% end %>\n            <% end %>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"min-w-0 space-y-6\">\n        <div class=\"space-y-4\">\n          <h3 class=\"text-sm font-medium\">Options</h3>\n          <div class=\"flex flex-col space-y-4\">\n            <%= switch.(:enable_hover, \"Enable Hover\") %>\n            <%= switch.(:invert_mouse, \"Invert Mouse\") %>\n          </div>\n        </div>\n\n        <%= poetry_separator %>\n\n        <div class=\"space-y-4\">\n          <h3 class=\"text-sm font-medium\">Dimensions</h3>\n          <div class=\"space-y-6\">\n            <%= slider.(:width, \"Width\", 100, \"100%\") %>\n            <%= slider.(:height, \"Height\", 400, \"400px\") %>\n          </div>\n        </div>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_shader_lens_blur",
+      "options": [
+        {
+          "name": "colors",
+          "type": null,
+          "default": [
+            "#D5F981",
+            "#A1BBE7",
+            "#F2BAE2",
+            "#68E8FA"
+          ],
+          "description": "The gradient's four CSS colours, theme tokens included."
+        },
+        {
+          "name": "enable_hover",
+          "type": "boolean",
+          "default": true,
+          "description": "The lens follows the pointer over the frame; off, it moves only while the pointer is pressed."
+        },
+        {
+          "name": "height",
+          "type": null,
+          "default": "400px",
+          "description": "The frame's height: a CSS length, or a number of pixels."
+        },
+        {
+          "name": "invert_mouse",
+          "type": "boolean",
+          "default": true,
+          "description": "The colours turn outside the lens rather than inside it."
+        },
+        {
+          "name": "variation",
+          "type": null,
+          "default": "triangle",
+          "description": "The shape: :square (an outline), :solid_circle, :hollow_circle or :triangle, or the original's 0 to 3."
+        },
+        {
+          "name": "width",
+          "type": null,
+          "default": "100%",
+          "description": "The frame's width: a CSS length, or a number of pixels."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A decorative shader in a black frame, 100% wide and 400px tall by default: width: and height: take a CSS length or a number of pixels.",
+        "variation: is :square, :solid_circle, :hollow_circle or :triangle (or the original's 0 to 3); colors: takes exactly four CSS colours, theme tokens such as var(--chart-1) included.",
+        "With an id:, a control on the page tunes it at once: data-cult-ui-shader-lens-blur-for: the id and data-cult-ui-shader-lens-blur-option: variation, color1 to color4, enable_hover, invert_mouse, width or height, on a poetry_select, a cult_ui_color_picker, a poetry_switch, a poetry_slider or an input."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_shader_lens_blur/component.html.erb",
+      "target": "app/components/community/cult_ui_shader_lens_blur/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shader_lens_blur/component.rb",
+      "target": "app/components/community/cult_ui_shader_lens_blur/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shader_lens_blur/preview.rb",
+      "target": "app/components/community/cult_ui_shader_lens_blur/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_shader_lens_blur/style.rb",
+      "target": "app/components/community/cult_ui_shader_lens_blur/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_shader_lens_blur_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_shader_lens_blur_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_shader_lens_blur for the original's triangle in a black frame with 8 px corners, 100% wide and 400px tall (width: and height: take a CSS length or a number of pixels). variation: is :square (an outline), :solid_circle, :hollow_circle or :triangle, or the original's 0 to 3. colors: takes four CSS colours, theme tokens such as var(--chart-1) included; the shader mixes them in linear light, as the original does, so the shape reads darker than the hex. A lens follows the pointer or a touch over the frame: enable_hover: false moves it only while the pointer is pressed, and invert_mouse: false turns the colours inside the lens rather than outside it. The line at the bottom left says which, in words from community.cult_ui_shader_lens_blur.inverted, .normal and .idle. In the dark scheme (Poetry's .dark on <html>) the shape is lighter. With an id:, controls on the page tune the frame at once: a poetry_select, a poetry_switch, a poetry_slider, a cult_ui_color_picker or an input with data-cult-ui-shader-lens-blur-for: the id and data-cult-ui-shader-lens-blur-option: variation, color1 to color4, enable_hover, invert_mouse, width or height (a slider's number is pixels); an element with -for and data-cult-ui-shader-lens-blur-readout: width or height shows that length. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_shader_lens_blur_controller.js; poetry:add adds it to config/controllers_manifest.json. The shader runs while the frame is on screen and the tab is visible; reduced motion draws one still frame (the lens still follows the pointer) and skips the fade-in. Without WebGL2 the black frame and its line show. Each frame holds a WebGL context of its own, and a browser keeps about sixteen."
+}

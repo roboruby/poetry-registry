@@ -1,0 +1,127 @@
+{
+  "name": "cult-ui-popover-form",
+  "type": "registry:component",
+  "title": "Popover form",
+  "description": "A button that grows into a small form on the original's layout transition, shows a spinner and then a success while it sends, and shrinks back into the button.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "textarea"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9570e320c6ec",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "popover-form",
+      "url": "https://cult-ui.com/r/popover-form.json",
+      "sha256": "17af03770fdc6b550209f2620c8b7ec15e6d13fb3fa79d828dbed710ff374332",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-popover-form.webp",
+      "width": 1344,
+      "height": 2688
+    },
+    "demo": "<%# The original's four examples, in its order, each in the component's own\n    300 px centred box: at rest, four buttons. A saved demo has no server,\n    so no form posts: each one shows its success 1.5 s after a send and\n    closes 1.8 s later. The theme rows command the theme example by its id:\n    each sets the page's scheme, only when pressed. %>\n<div class=\"grid w-full min-w-0 grid-cols-1 gap-8\">\n  <%= cult_ui_popover_form(id: \"popover-form-feedback\", title: \"Feedback\", show_close_button: true, submit_shortcut: true,\n                           success_title: \"Feedback Received\",\n                           success_description: \"Thank you for supporting our project!\") do |popover| %>\n    <%= poetry_textarea(name: \"feedback\", placeholder: \"Feedback\", required: true, autofocus: true, \"aria-label\": \"Feedback\",\n                        class: \"h-32 resize-none rounded-none rounded-t-lg border-0 bg-transparent p-3 shadow-none focus-visible:ring-0 dark:bg-transparent\") %>\n    <div class=\"relative mt-auto flex h-12 shrink-0 items-center px-[10px]\">\n      <%= popover.separator %>\n      <%= popover.cut_outs %>\n      <%= popover.submit_button(text: \"Submit\") %>\n    </div>\n  <% end %>\n\n  <%= cult_ui_popover_form(id: \"popover-form-contact\", title: \"Click Here\", height: 372, show_close_button: true,\n                           success_title: \"Message Sent\",\n                           success_description: \"Thank you for contacting us. We'll get back to you soon!\") do |popover| %>\n    <div class=\"flex min-h-0 flex-1 flex-col gap-4 px-4 pt-4\">\n      <div class=\"space-y-1\">\n        <%= poetry_label(for_id: \"popover-form-contact-name\", class: \"text-muted-foreground\") { \"Name\" } %>\n        <%= poetry_input(id: \"popover-form-contact-name\", name: \"name\", required: true) %>\n      </div>\n      <div class=\"space-y-1\">\n        <%= poetry_label(for_id: \"popover-form-contact-email\", class: \"text-muted-foreground\") { \"Email\" } %>\n        <%= poetry_input(id: \"popover-form-contact-email\", name: \"email\", type: \"email\", required: true) %>\n      </div>\n      <div class=\"flex min-h-0 flex-1 flex-col gap-1\">\n        <%= poetry_label(for_id: \"popover-form-contact-message\", class: \"text-muted-foreground\") { \"Message\" } %>\n        <%= poetry_textarea(id: \"popover-form-contact-message\", name: \"message\", required: true, class: \"min-h-20 flex-1\") %>\n      </div>\n    </div>\n    <div class=\"relative mt-4 flex h-12 shrink-0 items-center px-[10px]\">\n      <%= popover.separator %>\n      <%= popover.cut_outs %>\n      <%= popover.submit_button(text: \"Submit\") %>\n    </div>\n  <% end %>\n\n  <%= cult_ui_popover_form(id: \"popover-form-newsletter\", title: \"Newsletter Signup\", width: 320, show_close_button: true,\n                           success_title: \"Successfully subscribed!\",\n                           success_description: \"Thank you for joining our newsletter.\") do |popover| %>\n    <div class=\"p-4\">\n      <div class=\"mb-4 space-y-2\">\n        <%= poetry_label(for_id: \"popover-form-newsletter-email\", class: \"text-muted-foreground\") { \"Email address\" } %>\n        <%= poetry_input_group do %>\n          <%= poetry_input_group_input(id: \"popover-form-newsletter-email\", name: \"email\", type: \"email\",\n                                       placeholder: \"you@example.com\", required: true) %>\n          <%= poetry_input_group_addon(align: :\"inline-end\") { poetry_icon(name: :mail) } %>\n        <% end %>\n        <p class=\"text-xs tracking-tight text-muted-foreground\">Sick content to your mailbox every week!</p>\n      </div>\n      <%= popover.submit_button(text: \"Subscribe\") %>\n    </div>\n  <% end %>\n\n  <%= cult_ui_popover_form(id: \"popover-form-theme\", title: \"Choose theme\", width: 200, height: 175,\n                           show_close_button: true) do %>\n    <div class=\"p-2\">\n      <h3 class=\"text-sm tracking-tight text-muted-foreground\">Theme</h3>\n      <div class=\"space-y-2 pt-2\">\n        <% [ [ \"light\", :sun, \"Light\" ], [ \"dark\", :moon, \"Dark\" ], [ \"system\", :monitor, \"System\" ] ].each do |scheme, icon, label| %>\n          <%= poetry_button(variant: :ghost, command: \"--scheme\", commandfor: \"popover-form-theme\", value: scheme,\n                            \"aria-pressed\": (scheme == \"system\").to_s,\n                            class: \"w-full justify-start px-3 font-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground\") do %>\n            <%= poetry_icon(name: icon) %>\n            <%= label %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_popover_form",
+      "options": [
+        {
+          "name": "height",
+          "type": "integer",
+          "default": 192,
+          "description": "The open panel's height in pixels."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the panel open."
+        },
+        {
+          "name": "show_close_button",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws a chevron in a notch at the panel's top centre that closes it; hidden in success."
+        },
+        {
+          "name": "submit_shortcut",
+          "type": "boolean",
+          "default": false,
+          "description": "Cmd/Ctrl+Enter sends the form while it is open."
+        },
+        {
+          "name": "success_description",
+          "type": "string",
+          "description": "The default success's line; \"Thank you for your submission\" when blank."
+        },
+        {
+          "name": "success_title",
+          "type": "string",
+          "description": "The default success's heading; \"Success\" when blank."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The trigger's words, which name the panel too; \"Feedback\" when blank."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the form posts; without it nothing is posted and success shows 1.5 s after a send."
+        },
+        {
+          "name": "width",
+          "type": "integer",
+          "default": 364,
+          "description": "The open panel's width in pixels, up to its container's."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "success",
+          "many": false,
+          "description": "Replaces the default success (the check, success_title: and success_description:)."
+        }
+      ],
+      "agent_rules": [
+        "The block is the form's content (the host's fields); call popover.submit_button(text:), popover.separator and popover.cut_outs on the yielded component for the original's parts.",
+        "url: is where the form posts; success shows once the post succeeds. Without url: nothing is posted and success shows 1.5 s after the send. The surface closes and the form resets 1.8 s after success.",
+        "Mark a field required for the browser to refuse an empty send, and autofocus for it to take focus on open. submit_shortcut: true sends on Cmd/Ctrl+Enter while open.",
+        "Give it an id: to drive it from a button: poetry_button(command: \"--toggle\", commandfor: id); \"--open\", \"--close\", and \"--scheme\" with value: light|dark|system."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_popover_form/component.html.erb",
+      "target": "app/components/community/cult_ui_popover_form/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_popover_form/component.rb",
+      "target": "app/components/community/cult_ui_popover_form/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_popover_form/preview.rb",
+      "target": "app/components/community/cult_ui_popover_form/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_popover_form/style.rb",
+      "target": "app/components/community/cult_ui_popover_form/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_popover_form_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_popover_form_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_popover_form(title: \"Feedback\") with a block: the block is the form's content, your own fields (mark one autofocus to focus it on open, and required ones for the browser to refuse an empty send), and on the yielded component submit_button(text: \"Submit\") for the original's gradient send button, separator for its dashed line and cut_outs for the notches at the line's ends (both inside a relative footer row). At rest it is the trigger in the original's 300 px centred box; a click grows it into a panel of width: by height: (364 by 192 px, up to its container's width), centred on the trigger. show_close_button: adds the chevron in a notch at the panel's top centre. Escape, a press outside or the chevron closes it, and focus goes back to the trigger. A send is the form's submit, or Cmd/Ctrl+Enter while open with submit_shortcut: true. It dispatches community--cult-ui-popover-form:submit with detail.formData (cancel it to keep the post back) and the button shows its spinner. With url: the form posts as a Turbo form submission (answer with 204 No Content or a Turbo Stream) and success follows a successful answer; without url: nothing is posted and success follows 1.5 s later. Success shows with_success, or a check with success_title: and success_description:, dispatches :success, and 1.8 s later the panel closes and the form resets. :open and :close follow every change. open: true renders it open. Give it an id: and a button with commandfor: that id and command: \"--toggle\" (or \"--open\", \"--close\") moves it, with aria-expanded kept on the button; a button with command: \"--scheme\" and value: \"light\", \"dark\" or \"system\" sets the page's colour scheme (through poetry_color_scheme_script when the layout renders it) and wears aria-pressed while its scheme is chosen. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_popover_form_controller.js; poetry:add adds it to config/controllers_manifest.json. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") every change lands at once."
+}

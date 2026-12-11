@@ -1,0 +1,88 @@
+name: cult-ui-shader-lens-blur
+type: registry:component
+title: Shader lens blur
+description: A black frame in which a WebGL2 shader draws a breathing shape filled with a drifting four-colour gradient, with a lens that follows the pointer and turns the colours.
+traits:
+  - animated
+  - gradient
+  - own-colors
+source:
+  registry: "@cult-ui"
+  item: shader-lens-blur
+  url: https://cult-ui.com/r/shader-lens-blur.json
+  sha256: 0ccdae273510c3d748f0208b436a063bae2ec3eb9cb91ba686742ec07eec45d6
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+docs: >-
+  Render cult_ui_shader_lens_blur for the original's triangle in a black
+  frame with 8 px corners, 100% wide and 400px tall (width: and height:
+  take a CSS length or a number of pixels). variation: is :square (an
+  outline), :solid_circle, :hollow_circle or :triangle, or the original's
+  0 to 3. colors: takes four CSS colours, theme tokens such as
+  var(--chart-1) included; the shader mixes them in linear light, as the
+  original does, so the shape reads darker than the hex. A lens follows
+  the pointer or a touch over the frame: enable_hover: false moves it only
+  while the pointer is pressed, and invert_mouse: false turns the colours
+  inside the lens rather than outside it. The line at the bottom left says
+  which, in words from community.cult_ui_shader_lens_blur.inverted,
+  .normal and .idle. In the dark scheme (Poetry's .dark on <html>) the
+  shape is lighter. With an id:, controls on the page tune the frame at
+  once: a poetry_select, a poetry_switch, a poetry_slider, a
+  cult_ui_color_picker or an input with data-cult-ui-shader-lens-blur-for:
+  the id and data-cult-ui-shader-lens-blur-option: variation, color1 to
+  color4, enable_hover, invert_mouse, width or height (a slider's number is
+  pixels); an element with -for and data-cult-ui-shader-lens-blur-readout:
+  width or height shows that length. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_shader_lens_blur_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The shader runs
+  while the frame is on screen and the tab is visible; reduced motion draws
+  one still frame (the lens still follows the pointer) and skips the
+  fade-in. Without WebGL2 the black frame and its line show. Each frame
+  holds a WebGL context of its own, and a browser keeps about sixteen.
+css: |
+  /* Adapted from cult-ui's shader-lens-blur (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     original's frame is black, with 8 px corners, at the width and height
+     its configuration gives (100% and 400px), and fades in over 0.5 s,
+     easing out, when it mounts. Its line is neutral-200 on the black, and
+     neutral-300 in the dark scheme. The size and the ground sit in the
+     base layer, so a host's utility classes win; the component and its
+     controller set the size's custom properties when it is not the
+     original's. */
+  @keyframes community-cult-ui-shader-lens-blur-fade-in {
+    from { opacity: 0; }
+  }
+
+  @layer base {
+    [data-slot="cult-ui-shader-lens-blur"] {
+      width: var(--community-cult-ui-shader-lens-blur-width, 100%);
+      height: var(--community-cult-ui-shader-lens-blur-height, 400px);
+      background-color: #000;
+    }
+
+    [data-slot="cult-ui-shader-lens-blur-label"] {
+      color: oklch(0.922 0 0);
+    }
+
+    .dark [data-slot="cult-ui-shader-lens-blur-label"] {
+      color: oklch(0.87 0 0);
+    }
+  }
+
+  [data-slot="cult-ui-shader-lens-blur"] {
+    animation: community-cult-ui-shader-lens-blur-fade-in 0.5s cubic-bezier(0, 0, 0.58, 1);
+  }
+
+  /* Reduced motion shows the frame at once, as Poetry's own motion does. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-shader-lens-blur"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-shader-lens-blur"] {
+    animation: none;
+  }
+demoDependencies:
+  - cult-ui-color-picker

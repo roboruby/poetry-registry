@@ -1,0 +1,102 @@
+{
+  "name": "cult-ui-pixel-paragraph-words",
+  "type": "registry:component",
+  "title": "Pixel paragraph words",
+  "description": "A paragraph where chosen words or phrases wear one of five pixel faces while the rest keeps the page's typeface.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e3e6244d80a4",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "pixel-paragraph-words",
+      "url": "https://cult-ui.com/r/pixel-paragraph-words.json",
+      "sha256": "1243d9c3eebb58cac1d1af2dbe043b7a35f1efd0c32b9fd10ed814e8659574ea",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "pixel"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-pixel-paragraph-words.webp",
+      "width": 1344,
+      "height": 1045
+    },
+    "demo": "<%# The original's configurator: the paragraph in a bordered frame, then\n    Paragraph Text, Pixel Words, Pixel Font and Wrapper Element. Each control\n    names the paragraph (data-cult-ui-pixel-paragraph-words-for: its id) and\n    an option, or is a button commanding it, and the paragraph's controller\n    takes the setting at once. The five Geist Pixel faces are loaded here by\n    address (OFL-1.1, from the geist package on jsDelivr) and named by the\n    custom properties the item reads; an app defines them in its own\n    stylesheet. %>\n<% paragraph = \"pixel-paragraph-words\" %>\n<% names = ->(option) { { \"data-cult-ui-pixel-paragraph-words-for\": paragraph, \"data-cult-ui-pixel-paragraph-words-option\": option.to_s } } %>\n<% caption = \"text-xs font-medium uppercase tracking-wider text-muted-foreground\" %>\n<% faces = %w[square grid circle triangle line] %>\n<% sample = \"54+ animated components and effects. Free, open source, and built to drop into any shadcn/ui project.\" %>\n<div id=\"pixel-paragraph-words-demo\" class=\"w-full min-w-0 space-y-8 py-4\">\n  <%= tag.style(nonce: content_security_policy_nonce) do %>\n    @font-face { font-family: \"GeistPixelSquare\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelGrid\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Grid.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelCircle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Circle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelTriangle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Triangle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelLine\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Line.woff2\") format(\"woff2\"); }\n    #pixel-paragraph-words-demo {\n      --pixel-paragraph-words-demo-fallback: \"Geist Mono\", ui-monospace, SFMono-Regular, \"Roboto Mono\", Menlo, Monaco, \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace;\n      --font-pixel-square: \"GeistPixelSquare\", var(--pixel-paragraph-words-demo-fallback);\n      --font-pixel-grid: \"GeistPixelGrid\", var(--pixel-paragraph-words-demo-fallback);\n      --font-pixel-circle: \"GeistPixelCircle\", var(--pixel-paragraph-words-demo-fallback);\n      --font-pixel-triangle: \"GeistPixelTriangle\", var(--pixel-paragraph-words-demo-fallback);\n      --font-pixel-line: \"GeistPixelLine\", var(--pixel-paragraph-words-demo-fallback);\n    }\n  <% end %>\n  <div class=\"flex min-h-[120px] items-center justify-center rounded-lg border border-border/40 bg-background p-8\">\n    <%= cult_ui_pixel_paragraph_words(id: paragraph, text: sample, pixel_words: [ \"animated\", \"shadcn/ui\" ], font: :square,\n                                      class: \"max-w-xl text-lg leading-relaxed text-muted-foreground\",\n                                      pixel_word_class: \"font-medium text-foreground\") %>\n  </div>\n  <div class=\"grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3\">\n    <div class=\"space-y-2 sm:col-span-2 lg:col-span-3\">\n      <%= poetry_label(for_id: \"#{paragraph}-text\", class: caption) { \"Paragraph Text\" } %>\n      <%= poetry_textarea(id: \"#{paragraph}-text\", rows: 3, value: sample, placeholder: \"Enter paragraph text\", **names.(:text)) %>\n    </div>\n    <div class=\"space-y-2 sm:col-span-2 lg:col-span-3\">\n      <%= poetry_label(for_id: \"#{paragraph}-pixel_words\", class: caption) { \"Pixel Words (comma-separated)\" } %>\n      <%= poetry_input(id: \"#{paragraph}-pixel_words\", value: \"animated,shadcn/ui\", placeholder: \"e.g. animated,shadcn/ui,open source\", **names.(:pixel_words)) %>\n      <p class=\"text-xs text-muted-foreground\">These words render in a pixel font while the rest stays in the normal typeface</p>\n    </div>\n    <div class=\"space-y-2\">\n      <span id=\"<%= paragraph %>-font-label\" class=\"block text-xs leading-none font-medium uppercase tracking-wider text-muted-foreground\">Pixel Font</span>\n      <div role=\"group\" aria-labelledby=\"<%= paragraph %>-font-label\" class=\"flex flex-wrap gap-1.5\">\n        <% faces.each do |face| %>\n          <%= poetry_button(variant: :secondary, size: :xs, command: \"--font\", commandfor: paragraph, value: face,\n                            aria: { pressed: (face == \"square\").to_s },\n                            class: \"bg-muted text-muted-foreground hover:bg-muted/80 aria-pressed:bg-foreground \" \\\n                                   \"aria-pressed:text-background aria-pressed:hover:bg-foreground/90\") { face } %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{paragraph}-tag\", class: caption) { \"Wrapper Element\" } %>\n      <%= poetry_select(id: \"#{paragraph}-tag\", value: \"p\", trigger_class: \"w-full\", **names.(:tag)) do |select| %>\n        <% %w[p span div].each do |name| %>\n          <% select.with_item(value: name) { \"<#{name}>\" } %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_pixel_paragraph_words",
+      "options": [
+        {
+          "name": "font",
+          "type": "symbol",
+          "variants": [
+            "square",
+            "grid",
+            "circle",
+            "triangle",
+            "line"
+          ],
+          "default": "square",
+          "description": "The pixel face: :square, :grid, :circle, :triangle or :line."
+        },
+        {
+          "name": "pixel_word_class",
+          "type": "string",
+          "description": "Classes for each pixel word's span."
+        },
+        {
+          "name": "pixel_words",
+          "type": null,
+          "default": [],
+          "description": "The words or phrases shown in the pixel face."
+        },
+        {
+          "name": "tag",
+          "type": "symbol",
+          "variants": [
+            "p",
+            "span",
+            "div"
+          ],
+          "default": "p",
+          "description": "The element the paragraph renders as: :p, :span or :div."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The paragraph's text; the block's text when not given."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (Geist Pixel's five faces in the original); where one is missing the words show in the paragraph's own font.",
+        "Size and colour the paragraph with class: on the root; style the pixel words with pixel_word_class:.",
+        "With an id:, controls on the page tune it at once: data-cult-ui-pixel-paragraph-words-for: the id and data-cult-ui-pixel-paragraph-words-option: an option's name (text, pixel_words as comma-separated words, font, tag). A button with commandfor: the id and command: \"--font\" (value: a face) sets the face."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_pixel_paragraph_words/component.rb",
+      "target": "app/components/community/cult_ui_pixel_paragraph_words/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_paragraph_words/preview.rb",
+      "target": "app/components/community/cult_ui_pixel_paragraph_words/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_paragraph_words/style.rb",
+      "target": "app/components/community/cult_ui_pixel_paragraph_words/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_pixel_paragraph_words_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_pixel_paragraph_words_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_pixel_paragraph_words(text: \"54+ animated components and effects.\", pixel_words: [\"animated\"], class: \"max-w-xl text-lg text-muted-foreground\", pixel_word_class: \"font-medium text-foreground\") (or give the text as the block) and every occurrence of a pixel word is set in the pixel face. The text is split on the server: matching is case sensitive, the longest phrase wins, characters such as \"+\" and \"/\" match literally, and a plain run is a bare span while a matched run is a span with pixel_word_class:. font: (:square, :grid, :circle, :triangle or :line; default :square) picks the face through the root's data-face, and tag: (:p, :span or :div) is the root element itself, so a span sits inline in a sentence; class: goes on it. Nothing needs JavaScript to render. The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (the original loads Geist Pixel's five faces from the geist package) in the app's stylesheet; where one is missing the words show in the paragraph's own font. With an id:, controls on the page tune it at once: a field with data-cult-ui-pixel-paragraph-words-for: the id and data-cult-ui-pixel-paragraph-words-option: text, pixel_words (comma-separated words), font or tag; a button with commandfor: the id and command: \"--font\" (value: a face) sets the face and wears aria-pressed. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_pixel_paragraph_words_controller.js; poetry:add adds it to config/controllers_manifest.json."
+}

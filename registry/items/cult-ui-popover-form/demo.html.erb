@@ -1,0 +1,76 @@
+<%# The original's four examples, in its order, each in the component's own
+    300 px centred box: at rest, four buttons. A saved demo has no server,
+    so no form posts: each one shows its success 1.5 s after a send and
+    closes 1.8 s later. The theme rows command the theme example by its id:
+    each sets the page's scheme, only when pressed. %>
+<div class="grid w-full min-w-0 grid-cols-1 gap-8">
+  <%= cult_ui_popover_form(id: "popover-form-feedback", title: "Feedback", show_close_button: true, submit_shortcut: true,
+                           success_title: "Feedback Received",
+                           success_description: "Thank you for supporting our project!") do |popover| %>
+    <%= poetry_textarea(name: "feedback", placeholder: "Feedback", required: true, autofocus: true, "aria-label": "Feedback",
+                        class: "h-32 resize-none rounded-none rounded-t-lg border-0 bg-transparent p-3 shadow-none focus-visible:ring-0 dark:bg-transparent") %>
+    <div class="relative mt-auto flex h-12 shrink-0 items-center px-[10px]">
+      <%= popover.separator %>
+      <%= popover.cut_outs %>
+      <%= popover.submit_button(text: "Submit") %>
+    </div>
+  <% end %>
+
+  <%= cult_ui_popover_form(id: "popover-form-contact", title: "Click Here", height: 372, show_close_button: true,
+                           success_title: "Message Sent",
+                           success_description: "Thank you for contacting us. We'll get back to you soon!") do |popover| %>
+    <div class="flex min-h-0 flex-1 flex-col gap-4 px-4 pt-4">
+      <div class="space-y-1">
+        <%= poetry_label(for_id: "popover-form-contact-name", class: "text-muted-foreground") { "Name" } %>
+        <%= poetry_input(id: "popover-form-contact-name", name: "name", required: true) %>
+      </div>
+      <div class="space-y-1">
+        <%= poetry_label(for_id: "popover-form-contact-email", class: "text-muted-foreground") { "Email" } %>
+        <%= poetry_input(id: "popover-form-contact-email", name: "email", type: "email", required: true) %>
+      </div>
+      <div class="flex min-h-0 flex-1 flex-col gap-1">
+        <%= poetry_label(for_id: "popover-form-contact-message", class: "text-muted-foreground") { "Message" } %>
+        <%= poetry_textarea(id: "popover-form-contact-message", name: "message", required: true, class: "min-h-20 flex-1") %>
+      </div>
+    </div>
+    <div class="relative mt-4 flex h-12 shrink-0 items-center px-[10px]">
+      <%= popover.separator %>
+      <%= popover.cut_outs %>
+      <%= popover.submit_button(text: "Submit") %>
+    </div>
+  <% end %>
+
+  <%= cult_ui_popover_form(id: "popover-form-newsletter", title: "Newsletter Signup", width: 320, show_close_button: true,
+                           success_title: "Successfully subscribed!",
+                           success_description: "Thank you for joining our newsletter.") do |popover| %>
+    <div class="p-4">
+      <div class="mb-4 space-y-2">
+        <%= poetry_label(for_id: "popover-form-newsletter-email", class: "text-muted-foreground") { "Email address" } %>
+        <%= poetry_input_group do %>
+          <%= poetry_input_group_input(id: "popover-form-newsletter-email", name: "email", type: "email",
+                                       placeholder: "you@example.com", required: true) %>
+          <%= poetry_input_group_addon(align: :"inline-end") { poetry_icon(name: :mail) } %>
+        <% end %>
+        <p class="text-xs tracking-tight text-muted-foreground">Sick content to your mailbox every week!</p>
+      </div>
+      <%= popover.submit_button(text: "Subscribe") %>
+    </div>
+  <% end %>
+
+  <%= cult_ui_popover_form(id: "popover-form-theme", title: "Choose theme", width: 200, height: 175,
+                           show_close_button: true) do %>
+    <div class="p-2">
+      <h3 class="text-sm tracking-tight text-muted-foreground">Theme</h3>
+      <div class="space-y-2 pt-2">
+        <% [ [ "light", :sun, "Light" ], [ "dark", :moon, "Dark" ], [ "system", :monitor, "System" ] ].each do |scheme, icon, label| %>
+          <%= poetry_button(variant: :ghost, command: "--scheme", commandfor: "popover-form-theme", value: scheme,
+                            "aria-pressed": (scheme == "system").to_s,
+                            class: "w-full justify-start px-3 font-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary aria-pressed:hover:text-primary-foreground") do %>
+            <%= poetry_icon(name: icon) %>
+            <%= label %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

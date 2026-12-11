@@ -1,0 +1,108 @@
+<%# The original's demo: the shader, then its Shader Configuration card.
+    The card's left column holds Variation (a select of the four shapes,
+    each with its icon, the chosen one's icon shown in the trigger) and the
+    four colours, each a colour picker (two to a row from sm: up, where
+    their triggers fit); the right column holds Enable Hover and Invert
+    Mouse as switches and Width and Height as sliders from 100 to 1000
+    with their readouts. Every control names the shader
+    (data-cult-ui-shader-lens-blur-for: its id) and an option, and the
+    shader's controller takes the setting at once. The readouts start at
+    the original's 100% and 400px and show pixels once a slider moves. %>
+<% lens = "lens-blur" %>
+<% colors = Community::CultUiShaderLensBlur::Component::DEFAULT_COLORS %>
+<% bind = ->(option) { { "data-cult-ui-shader-lens-blur-for": lens, "data-cult-ui-shader-lens-blur-option": option.to_s } } %>
+<%# Each shape: its value, its icon, its words, and the class that shows
+    its icon in the trigger while it is chosen (an underscore escaped, or
+    Tailwind reads it as a space). %>
+<% variations = [
+     [ "square", :square, "Square", "group-has-[option[value=square]:checked]/variation:block" ],
+     [ "solid_circle", :circle, "Solid Circle", 'group-has-[option[value=solid\_circle]:checked]/variation:block' ],
+     [ "hollow_circle", :"circle-off", "Hollow Circle", 'group-has-[option[value=hollow\_circle]:checked]/variation:block' ],
+     [ "triangle", :triangle, "Triangle", "group-has-[option[value=triangle]:checked]/variation:block" ]
+   ] %>
+<% field = "text-muted-foreground" %>
+<% switch = lambda do |option, label|
+     tag.div(class: "flex items-center justify-between gap-4") do
+       safe_join([ poetry_label(for_id: "#{lens}-#{option}", class: field) { label },
+                   poetry_switch(id: "#{lens}-#{option}", checked: true, **bind.(option)) ])
+     end
+   end %>
+<% slider = lambda do |option, label, value, shown|
+     tag.div(class: "space-y-2") do
+       safe_join([
+         tag.div(class: "flex items-center justify-between gap-4") do
+           safe_join([ poetry_label(id: "#{lens}-#{option}-label", class: field) { label },
+                       tag.span(shown, class: "text-sm text-muted-foreground tabular-nums",
+                                       "data-cult-ui-shader-lens-blur-for": lens,
+                                       "data-cult-ui-shader-lens-blur-readout": option.to_s) ])
+         end,
+         poetry_slider(name: option.to_s, value: value, min: 100, max: 1000, step: 10,
+                       labelled_by: "#{lens}-#{option}-label", **bind.(option))
+       ])
+     end
+   end %>
+<div class="mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-8 py-8">
+  <%= cult_ui_shader_lens_blur(id: lens) %>
+
+  <%= poetry_card(title_tag: :h2, header_class: "border-b", class: "min-w-0") do |card| %>
+    <% card.with_title do %>
+      <span class="flex items-center"><%= poetry_icon(name: :"sliders-horizontal", class: "mr-2 size-5") %>Shader Configuration</span>
+    <% end %>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="min-w-0 space-y-6">
+        <div class="space-y-4">
+          <%= poetry_label(for_id: "#{lens}-variation", class: field) { "Variation" } %>
+          <%= poetry_select(id: "#{lens}-variation", value: "triangle", placeholder: "Select variation",
+                            trigger_class: "w-full", class: "group/variation", **bind.(:variation)) do |select| %>
+            <% select.with_trigger do %>
+              <% variations.each do |_value, icon, _words, shown| %>
+                <%= poetry_icon(name: icon, class: "hidden size-5 #{shown}") %>
+              <% end %>
+            <% end %>
+            <% variations.each do |value, icon, words, _shown| %>
+              <% select.with_item(value: value, text_value: "- #{words}") do %>
+                <span class="flex items-center gap-2"><%= poetry_icon(name: icon, class: "size-5") %><span>- <%= words %></span></span>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <%= poetry_separator %>
+
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium">Colors</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <% colors.each.with_index(1) do |color, index| %>
+              <%= tag.div(class: "min-w-0 space-y-2", role: "group", "aria-labelledby": "#{lens}-color#{index}-label") do %>
+                <%= poetry_label(id: "#{lens}-color#{index}-label", class: "block #{field}") { "color#{index}" } %>
+                <%= cult_ui_color_picker(value: color, label: "color#{index}",
+                                         class: "w-full [&_[data-cult-ui-color-picker-trigger]]:w-full",
+                                         **bind.("color#{index}")) %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-w-0 space-y-6">
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium">Options</h3>
+          <div class="flex flex-col space-y-4">
+            <%= switch.(:enable_hover, "Enable Hover") %>
+            <%= switch.(:invert_mouse, "Invert Mouse") %>
+          </div>
+        </div>
+
+        <%= poetry_separator %>
+
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium">Dimensions</h3>
+          <div class="space-y-6">
+            <%= slider.(:width, "Width", 100, "100%") %>
+            <%= slider.(:height, "Height", 400, "400px") %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

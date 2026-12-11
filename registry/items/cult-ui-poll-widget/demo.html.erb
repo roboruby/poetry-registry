@@ -1,0 +1,23 @@
+<%# The original's demo: one poll in each mode, each with 99 votes in. Pick
+    an option and submit: the vote goes in, the shares show and the bars
+    grow, a thank-you follows, and the poll returns to its results (inline)
+    or closes (popover, dialog) with its trigger's count at 100. %>
+<% choices = [["speed", "Faster builds"], ["dx", "Better DX"], ["docs", "Clearer docs"]] %>
+<% votes = { speed: 41, dx: 28, docs: 30 } %>
+<div class="flex w-full min-w-0 max-w-lg flex-col gap-10 py-6">
+  <% [["Inline (default)", :inline, "poll-widget-inline", "Which feature matters most?", "Pick one, then submit to see results and success state."],
+      ["Popover mode", :popover, "poll-widget-popover", "Vote from a popover", "Opens in a popover when you click the trigger."],
+      ["Dialog mode", :dialog, "poll-widget-dialog", "Vote in a dialog", "Opens in a modal dialog when you click the trigger."]].each do |heading, mode, id, question, description| %>
+    <section class="w-full min-w-0 space-y-2">
+      <h3 class="text-muted-foreground text-sm font-medium"><%= heading %></h3>
+      <div class="border-border bg-card rounded-lg border p-4">
+        <%= cult_ui_poll_widget(id: id, mode: mode, question: question, description: description, votes: votes,
+                                trigger_label: "Open poll") do |poll| %>
+          <% choices.each do |value, label| %>
+            <% poll.with_option(value: value, label: label) %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

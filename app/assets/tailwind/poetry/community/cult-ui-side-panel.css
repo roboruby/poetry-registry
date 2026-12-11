@@ -1,0 +1,52 @@
+/* cult-ui-side-panel - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's side-panel (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   Open, the panel's width goes to 97% in 0.3 s (closing, 0.25 s) and its
+   height follows the content on a spring (duration 0.65 s, bounce 0.02:
+   stiffness 178.1, damping 26.16), as the content's row grows from 0fr
+   to 1fr. The content waits 0.3 s, then fades in from 0.9 scale and 30 px
+   low in 0.2 s; closing, it fades out in 0.3 s. */
+[data-slot="cult-ui-side-panel"] {
+  --cult-ui-side-panel-spring: linear(0, 0.031, 0.103, 0.196, 0.297, 0.395, 0.487, 0.57, 0.643, 0.707, 0.76, 0.805, 0.843, 0.874, 0.899, 0.92, 0.936, 0.95, 0.961, 0.969, 0.976, 0.981, 0.985, 0.989, 0.991, 0.993, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
+}
+[data-slot="cult-ui-side-panel-panel"] {
+  transition: width 0.25s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-slot="cult-ui-side-panel"][data-open="true"] > [data-slot="cult-ui-side-panel-panel"] {
+  width: 97%;
+  transition-duration: 0.3s;
+}
+[data-slot="cult-ui-side-panel-content"] {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 648ms var(--cult-ui-side-panel-spring);
+}
+[data-slot="cult-ui-side-panel"][data-open="true"] [data-slot="cult-ui-side-panel-content"] {
+  grid-template-rows: 1fr;
+}
+[data-slot="cult-ui-side-panel-inner"] {
+  opacity: 0;
+  scale: 0.9;
+  translate: 0 30px;
+  transition: opacity 0.3s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-slot="cult-ui-side-panel"][data-open="true"] [data-slot="cult-ui-side-panel-inner"] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity 0.2s cubic-bezier(0.04, 0.62, 0.23, 0.98) 0.3s, scale 0.2s cubic-bezier(0.04, 0.62, 0.23, 0.98) 0.3s, translate 0.2s cubic-bezier(0.04, 0.62, 0.23, 0.98) 0.3s;
+}
+
+/* Reduced motion: every change lands at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-side-panel-panel"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-side-panel-content"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-side-panel-inner"] {
+    transition: none !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-side-panel-panel"],
+:root[data-motion="reduce"] [data-slot="cult-ui-side-panel-content"],
+:root[data-motion="reduce"] [data-slot="cult-ui-side-panel-inner"] {
+  transition: none !important;
+}
+

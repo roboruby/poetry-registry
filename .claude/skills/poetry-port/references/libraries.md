@@ -347,6 +347,16 @@ screenshot is kept unless the item's look changed.
 - **An auto width that springs** (morph-surface's `collapsed_width: "auto"`): `interpolate-size: allow-keywords` on the root lets a CSS `linear()` transition run between auto and a fixed width. A speed option divides the stiffness. The controller works out the spring and writes the custom properties with `style.setProperty`, which a CSP allows.
 - **`mask-b-from-50%`** compiles in the pilot host (Tailwind 4.3.3): keep it a class.
 
+
+- **The plan's order misses `-demo` dependencies** (shift-card): the plan reads only an item's own registryDependencies. At triage, read the `-demo` source's imports too; a cult-ui component imported there that is not landed or in the batch is a `hold - needs <item>`.
+- **A `tag:` option is the root element itself** (pixel-paragraph-words): never wrap it in a div, because a `span` must sit inline in a host's sentence and a div inside a host's `<p>` closes it. To change the element at runtime:
+  - build the new element, copy every attribute onto it and move the child nodes into it;
+  - call `this.element.replaceWith(next)`. Stimulus connects a fresh controller on the new element, and that controller reads the same values.
+- **A popover that opens above its trigger** (prompt-library): Poetry's popover flips just as the original's does, so the demo keeps the original's wrapper. Give the probe room with `document.body.style.paddingTop`, never with padding in the demo, which shows as a blank band in the registry screenshot.
+- **A YouTube embed in a demo** (side-panel): from the pilot's 127.0.0.1 address, headless Chrome shows "This video is unavailable". The same `youtube-nocookie.com/embed/...` iframe plays from a public origin, and loads, saved and the probe pass, so keep it.
+- **A fixed-width card centred in a grid** (security-checkpoint's 300 px card in a `place-items-center` root): at a phone's width the auto track takes the card's width, and the card is cut off on the right. Put `grid-cols-[minmax(0,1fr)]` on the root so the card's `max-w-full` holds.
+- **A surface that stays light in the dark scheme** (shadow-card's white card on the demo's peach panel): there is no light-scheme scope class to pin tokens to, so write the original's white and greys as hex in the demo. Tokens would turn the card dark on a panel that stays peach.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

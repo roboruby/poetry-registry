@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if popover? %>
+    <%= render(Poetry::Ui::Popover::Component.new(side: :top, align: :start, side_offset: 8, open: open, content_class: css(:popover))) do |popover| %>
+      <% popover.with_trigger(variant: :ghost, size: :sm, class: css(:trigger)) do %><%= trigger_content %><% end %>
+      <% popover.with_title { question } %>
+      <% popover.with_description { description } if description.present? %>
+      <%= poll_content %>
+    <% end %>
+  <% elsif dialog? %>
+    <%= render(Poetry::Ui::Dialog::Component.new(open: open, content_class: css(:dialog))) do |dialog| %>
+      <% dialog.with_trigger(variant: :ghost, size: :sm, class: css(:trigger)) do %><%= trigger_content %><% end %>
+      <% dialog.with_title { question } %>
+      <% dialog.with_description { description } if description.present? %>
+      <%= poll_content %>
+      <% dialog.with_footer do %>
+        <%= cancel_button %>
+        <%= submit_button %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= poll_content %>
+  <% end %>
+  <%= vote_form %>
+<% end %>

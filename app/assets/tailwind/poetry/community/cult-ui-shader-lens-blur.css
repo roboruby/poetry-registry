@@ -1,0 +1,45 @@
+/* cult-ui-shader-lens-blur - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's shader-lens-blur (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+   original's frame is black, with 8 px corners, at the width and height
+   its configuration gives (100% and 400px), and fades in over 0.5 s,
+   easing out, when it mounts. Its line is neutral-200 on the black, and
+   neutral-300 in the dark scheme. The size and the ground sit in the
+   base layer, so a host's utility classes win; the component and its
+   controller set the size's custom properties when it is not the
+   original's. */
+@keyframes community-cult-ui-shader-lens-blur-fade-in {
+  from { opacity: 0; }
+}
+
+@layer base {
+  [data-slot="cult-ui-shader-lens-blur"] {
+    width: var(--community-cult-ui-shader-lens-blur-width, 100%);
+    height: var(--community-cult-ui-shader-lens-blur-height, 400px);
+    background-color: #000;
+  }
+
+  [data-slot="cult-ui-shader-lens-blur-label"] {
+    color: oklch(0.922 0 0);
+  }
+
+  .dark [data-slot="cult-ui-shader-lens-blur-label"] {
+    color: oklch(0.87 0 0);
+  }
+}
+
+[data-slot="cult-ui-shader-lens-blur"] {
+  animation: community-cult-ui-shader-lens-blur-fade-in 0.5s cubic-bezier(0, 0, 0.58, 1);
+}
+
+/* Reduced motion shows the frame at once, as Poetry's own motion does. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-shader-lens-blur"] {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] [data-slot="cult-ui-shader-lens-blur"] {
+  animation: none;
+}
+

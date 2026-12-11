@@ -1,0 +1,49 @@
+name: cult-ui-prompt-library
+type: registry:component
+title: Prompt library
+description: A trigger opening a searchable list of prompt templates in groups by category, each previewed on hover, copied when chosen, with a dialog to add custom ones.
+docs: >-
+  cult_ui_prompt_library(prompts: [...]) renders a ghost Prompts button
+  opening a list above it: a search box, the prompts in groups by category
+  in the order each first appears, a Custom group (hidden until a prompt is
+  made) and a New Prompt row under the list. Pass prompts: as hashes {id:,
+  title:, description:, prompt:, category:, custom:} (string keys work);
+  custom: true rows sit in the Custom group. A row previews its prompt in a
+  hover card to its right after 300 ms, and the arrow keys open the
+  highlighted row's preview too. Choosing a row (click or Enter) copies its
+  prompt to the clipboard (copy: false turns that off), marks the row as the
+  last one chosen, closes the list with focus back on the trigger and
+  dispatches community--cult-ui-prompt-library:select with detail {id,
+  title, prompt, category}. New Prompt closes the list and opens a dialog
+  whose Title, Description and Prompt are required and Category optional;
+  Create adds the row to the Custom group and dispatches :create with
+  detail.prompt {id, title, description, prompt, category, isCustom}. The new
+  row lives in the page only, so persist it from that event. label:,
+  search_placeholder:, empty_text:, create_label:, dialog_title: and
+  dialog_description: change the words (every word also reads from the
+  community.cult_ui_prompt_library locale keys). Includes a Stimulus
+  controller at app/javascript/controllers/community/cult_ui_prompt_library_controller.js.
+source:
+  registry: "@cult-ui"
+  item: prompt-library
+  url: https://cult-ui.com/r/prompt-library.json
+  sha256: 8fef2f75d2b48caaf4837e0c9c82964ad40acd43353dab20e81b6edcd0559838
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+css: |
+  /* Adapted from cult-ui's prompt-library (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The rows of
+     each group lose their rounding but the first and the last one shown,
+     which keep the medium radius at their top and their bottom. */
+  .cult-ui-prompt-library-group > [data-slot="command-item"] {
+    border-radius: 0;
+  }
+  .cult-ui-prompt-library-group > [data-slot="command-item"]:nth-child(1 of [data-slot="command-item"]:not([hidden])) {
+    border-start-start-radius: var(--radius-md);
+    border-start-end-radius: var(--radius-md);
+  }
+  .cult-ui-prompt-library-group > [data-slot="command-item"]:nth-last-child(1 of [data-slot="command-item"]:not([hidden])) {
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+  }
