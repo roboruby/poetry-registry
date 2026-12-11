@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The custom timer: Start counts, Stop holds, Start again keeps the time,
+# The custom timer: Start counts, Stop holds, Start again counts from zero,
 # Reset shows zero. Every proof runs with motion reduced, so the timers that
 # start on load hold their saved value.
 custom = "#timer-custom"
@@ -29,10 +29,15 @@ expect("Stop holds the display") { shown.call == held }
 expect("and the timer is no longer running") { attr(custom, "data-running").nil? && attr(toggle, "aria-label") == "Start" }
 
 click toggle
-expect("Start again carries on from the held time") do
-  deadline = Time.now + 6
-  sleep 0.1 until shown.call != held || Time.now > deadline
-  shown.call >= held
+expect("Start again counts from zero") do
+  deadline = Time.now + 0.5
+  sleep 0.05 until shown.call == "00:00" || Time.now > deadline
+  shown.call == "00:00"
+end
+expect("and then advances past 00:00") do
+  deadline = Time.now + 3
+  sleep 0.1 until shown.call != "00:00" || Time.now > deadline
+  shown.call != "00:00"
 end
 click toggle
 

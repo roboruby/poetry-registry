@@ -7,9 +7,10 @@ module Community
     # the person's vote or takes it back, never below zero, and the rows
     # re-sort at once by their counts. The server renders every count, every
     # voted state and the order it is given; the controller changes them as
-    # votes are cast and dispatches a change event. Two layouts: :upvote is a
+    # votes are cast and dispatches a change event. Three layouts: :upvote is a
     # stacked arrow-and-count button before the words, :inline puts the count
-    # and a "Vote" button at the end of the row.
+    # and a "Vote" button at the end of the row, :compact is a borderless row
+    # with the title and a small arrow-and-count button at its end.
     #
     # Adapted from cult-ui's feature-voting (MIT, Copyright (c) 2023
     # Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The original
@@ -25,7 +26,7 @@ module Community
       helper :cult_ui_feature_voting
 
       IDENTIFIER = "community--cult-ui-feature-voting"
-      LAYOUTS = %i[upvote inline].freeze
+      LAYOUTS = %i[upvote inline compact].freeze
       SORTS = %i[desc asc none].freeze
 
       AGENT_RULES = [
@@ -33,6 +34,7 @@ module Community
         "state the server renders and the order sort: gives (:desc, :asc, or :none to keep the given order).",
         "A click on an item's button votes (+1) or removes the vote (-1, never below 0), re-sorts the rows and " \
         "dispatches community--cult-ui-feature-voting:change with detail { value, voted, votes }.",
+        "layout: :compact shows the title and a small arrow-and-count button in a borderless row; a description is not shown.",
         "There is no url:; record votes by listening for the change event."
       ].freeze
 
@@ -72,7 +74,7 @@ module Community
       end
 
       option :sort, :symbol, default: :desc, doc: "Row order by votes: :desc, :asc, or :none for the order given."
-      option :layout, :symbol, default: :upvote, doc: "`:upvote` (arrow and count stacked in a button) or `:inline`."
+      option :layout, :symbol, default: :upvote, doc: "`:upvote` (arrow and count stacked in a button), `:inline`, or `:compact` (borderless rows, title and a small arrow-and-count button; no description)."
       option :label, :string, default: "Feature voting list", doc: "The list's accessible name."
       option :disabled, :boolean, default: false, doc: "Locks every row: the buttons do nothing."
 
@@ -84,7 +86,7 @@ module Community
            states: { "data-voted" => "present while the person has voted", "data-disabled" => "present while locked" }
       part "cult-ui-feature-voting-trigger", "The vote button; aria-pressed follows the vote",
            states: { "data-state" => { condition: "always", values: %w[idle voted] } }
-      part "cult-ui-feature-voting-arrow", "The upvote layout's arrow"
+      part "cult-ui-feature-voting-arrow", "The arrow in the upvote and compact layouts"
       part "cult-ui-feature-voting-count", "The row's vote count"
       part "cult-ui-feature-voting-text", "The column holding the title and description"
       part "cult-ui-feature-voting-title", "The feature's title"
@@ -128,7 +130,13 @@ module Community
         markup = { "class" => classes, "data-feature" => entry[:value], "data-vote-count" => entry[:votes].to_s, "data-position" => entry[:index].to_s,
                    "data-voted" => (entry[:voted] ? "" : nil), "data-disabled" => (locked ? "" : nil) }
         element_tag(:li, **element_attributes(:item, markup.merge(attrs).compact)) do
-          inline? ? safe_join([ text_column(entry), actions(entry, locked) ]) : safe_join([ trigger_tag(entry, locked), text_column(entry) ])
+          if inline?
+            safe_join([ text_column(entry), actions(entry, locked) ])
+          elsif compact?
+            safe_join([ text_column(entry), trigger_tag(entry, locked) ])
+          else
+            safe_join([ trigger_tag(entry, locked), text_column(entry) ])
+          end
         end
       end
 
@@ -136,8 +144,11 @@ module Community
 
       def entries = @entries ||= []
       def inline? = layout.to_sym == :inline
+      def compact? = layout.to_sym == :compact
 
       def text_column(entry)
+        return element_tag(:span, entry[:title], **element_attributes(:title, { "class" => "#{css(:title)} #{css(:title_compact)}" })) if compact?
+
         element_tag(:div, **element_attributes(:text)) do
           safe_join([
             element_tag(:span, entry[:title], **element_attributes(:title, { "class" => title_class(entry) })),
@@ -170,7 +181,7 @@ module Community
           if inline?
             t("community.cult_ui_feature_voting.button", default: "Vote")
           else
-            safe_join([ render(Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: css(:arrow))), count_tag(entry) ])
+            safe_join([ render(Poetry::Ui::Icon::Component.new(name: :"arrow-up", class: css(:"arrow_#{layout}"))), count_tag(entry) ])
           end
         end
       end

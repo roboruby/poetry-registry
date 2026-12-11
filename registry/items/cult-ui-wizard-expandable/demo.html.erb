@@ -1,0 +1,107 @@
+<%# The original's demo page: the validated five-step sign-up wizard.
+    Each step's fields carry their own rules (required names, an email
+    pattern, a bio of at least three words, a required plan), so a forward
+    move from an invalid step is refused and focuses its first invalid
+    field. The Review step echoes the answers as it opens, and Finish's
+    complete event swaps the hint for the original's message. %>
+<div class="w-full min-w-0">
+  <div class="mx-auto max-w-sm sm:max-w-[38rem]">
+    <div class="px-4 sm:px-0">
+      <section class="rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8">
+        <div class="mb-8">
+          <h2 class="mb-2 font-medium text-foreground text-lg">Validated wizard</h2>
+          <p class="text-muted-foreground text-sm">Five steps with footer navigation, <code class="text-foreground">checkValidity</code>, and <code class="text-foreground">blocked</code> focusing the first invalid field.</p>
+        </div>
+
+        <%= cult_ui_wizard_expandable(id: "wizard-signup", badge: "SIGN UP") do |wizard| %>
+          <% wizard.with_step(value: "account", title: "Account",
+                              description: "Your sign-in details. Forward navigation requires a name and valid email.") do %>
+            <div class="space-y-4">
+              <p class="text-muted-foreground text-xs">Try advancing without filling fields — focus returns to the first invalid input.</p>
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-account-name", class: "inline") { "Full name" } %>
+                <%= poetry_input(id: "wizard-account-name", autocomplete: "name", required: true,
+                                 placeholder: "Jordan Gilliam") %>
+              </div>
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-account-email", class: "inline") { "Email" } %>
+                <%= poetry_input(id: "wizard-account-email", type: "email", autocomplete: "email", required: true,
+                                 pattern: "[^\\s@]+@[^\\s@]+\\.[^\\s@]+",
+                                 placeholder: "you@example.com") %>
+              </div>
+            </div>
+          <% end %>
+          <% wizard.with_step(value: "profile", title: "Profile",
+                              description: "A short public profile. Requires a headline and at least three words in the bio.") do %>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-headline", class: "inline") { "Headline" } %>
+                <%= poetry_input(id: "wizard-headline", required: true, placeholder: "Design engineer") %>
+              </div>
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-bio", class: "inline") { "Bio" } %>
+                <%= poetry_textarea(id: "wizard-bio", rows: 4, required: true, class: "min-h-[100px] resize-y",
+                                    data: { cult_ui_wizard_expandable_min_words: 3 },
+                                    placeholder: "Write at least three words about what you do.") %>
+              </div>
+            </div>
+          <% end %>
+          <% wizard.with_step(value: "organization", title: "Organization",
+                              description: "Where you work. Pick a name your team will recognize on invoices and invites.") do %>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-org-name", class: "inline") { "Company or team name" } %>
+                <%= poetry_input(id: "wizard-org-name", required: true, placeholder: "Acme Design Co.") %>
+              </div>
+              <p class="text-muted-foreground text-xs">Required before Plan and Review — try Next with an empty field to see validation.</p>
+            </div>
+          <% end %>
+          <% wizard.with_step(value: "plan", title: "Plan",
+                              description: "Choose a starting tier. You can change this anytime after signup.") do %>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <%= poetry_label(for_id: "wizard-plan", class: "inline") { "Product tier" } %>
+                <%= poetry_native_select(id: "wizard-plan", aria: { required: true }, class: "w-full",
+                                         options: [ [ "Select a plan…", "" ],
+                                                    [ "Starter — individuals", "starter" ],
+                                                    [ "Pro — small teams", "pro" ],
+                                                    [ "Business — orgs & SSO", "business" ] ]) %>
+              </div>
+            </div>
+          <% end %>
+          <% wizard.with_step(value: "review", title: "Review",
+                              description: "Confirm your answers before finishing.") do %>
+            <div class="space-y-3 text-sm">
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Name</div>
+                <div class="font-medium text-foreground" data-cult-ui-wizard-expandable-echo="wizard-account-name" data-cult-ui-wizard-expandable-blank="—">—</div>
+              </div>
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Email</div>
+                <div class="font-medium text-foreground" data-cult-ui-wizard-expandable-echo="wizard-account-email" data-cult-ui-wizard-expandable-blank="—">—</div>
+              </div>
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Headline</div>
+                <div class="font-medium text-foreground" data-cult-ui-wizard-expandable-echo="wizard-headline" data-cult-ui-wizard-expandable-blank="—">—</div>
+              </div>
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Bio</div>
+                <div class="text-pretty text-foreground leading-relaxed" data-cult-ui-wizard-expandable-echo="wizard-bio" data-cult-ui-wizard-expandable-blank="—">—</div>
+              </div>
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Organization</div>
+                <div class="font-medium text-foreground" data-cult-ui-wizard-expandable-echo="wizard-org-name" data-cult-ui-wizard-expandable-blank="—">—</div>
+              </div>
+              <div class="rounded-lg border bg-background/60 p-3">
+                <div class="text-muted-foreground text-xs">Plan</div>
+                <div class="font-medium text-foreground" data-cult-ui-wizard-expandable-echo="wizard-plan"><span data-cult-ui-wizard-expandable-case="starter" hidden>Starter</span><span data-cult-ui-wizard-expandable-case="pro" hidden>Pro</span><span data-cult-ui-wizard-expandable-case="business" hidden>Business</span><span data-cult-ui-wizard-expandable-case="">—</span></div>
+              </div>
+              <p class="text-center text-sm text-success" data-cult-ui-wizard-expandable-when="complete" hidden><code class="text-foreground">complete</code> ran. Reset the controlled demo to clear this message.</p>
+              <p class="text-center text-muted-foreground text-xs" data-cult-ui-wizard-expandable-when="incomplete">Use <strong>Finish</strong> in the bottom bar to run <code class="text-foreground">complete</code>.</p>
+            </div>
+          <% end %>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

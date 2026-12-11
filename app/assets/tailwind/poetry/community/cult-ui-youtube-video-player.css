@@ -1,0 +1,65 @@
+/* cult-ui-youtube-video-player - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's youtube-video-player (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The card's
+   move is the controller's; the backdrop and the corner button fade over
+   0.2 s, the corner button's icon turns on the original's spring
+   (stiffness 300, damping 20: 711 ms), and its wrapper grows on hover
+   and shrinks on press on the spring the original takes for a scale
+   (stiffness 550, damping 30: 441 ms). */
+
+/* While the card is out of the page, the root keeps the card's height. */
+[data-slot="cult-ui-youtube-video-player"][data-lifted] {
+  height: var(--cult-ui-youtube-video-player-height);
+}
+
+/* The lifted card is placed on the window, also while it moves home
+   wearing the page's classes. */
+[data-slot="cult-ui-youtube-video-player-card"]:popover-open {
+  position: fixed;
+}
+
+/* The backdrop fades in and out, and stays in the top layer while it
+   fades out. */
+[data-slot="cult-ui-youtube-video-player-backdrop"] {
+  transition-property: opacity, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  transition-behavior: allow-discrete;
+}
+[data-slot="cult-ui-youtube-video-player-backdrop"]:not(:popover-open) {
+  opacity: 0;
+}
+@starting-style {
+  [data-slot="cult-ui-youtube-video-player-backdrop"]:popover-open {
+    opacity: 0;
+  }
+}
+
+/* The corner button leaves while the video plays, and comes back while
+   the pointer is over the player, while it has keyboard focus and while
+   the card is maximized. */
+[data-slot="cult-ui-youtube-video-player-controls"] {
+  transition: opacity 0.2s cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-slot="cult-ui-youtube-video-player"][data-playing]:not([data-expanded]) [data-slot="cult-ui-youtube-video-player-player"]:not(:hover, :has(:focus-visible)) [data-slot="cult-ui-youtube-video-player-controls"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-slot="cult-ui-youtube-video-player-turn"] {
+  transition: rotate 711ms linear(0, 0.107, 0.34, 0.597, 0.818, 0.975, 1.067, 1.105, 1.105, 1.085, 1.057, 1.031, 1.01, 0.997, 0.99, 0.988, 0.99, 0.992, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1);
+}
+[data-slot="cult-ui-youtube-video-player-press"] {
+  transition: scale 441ms linear(0, 0.077, 0.251, 0.456, 0.651, 0.813, 0.932, 1.01, 1.054, 1.072, 1.072, 1.062, 1.047, 1.032, 1.019, 1.009, 1.002, 0.997, 0.995, 0.995, 0.995, 0.996, 0.997, 0.998, 1);
+}
+
+/* Reduced motion: every change at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-youtube-video-player-backdrop"], [data-slot="cult-ui-youtube-video-player-controls"], [data-slot="cult-ui-youtube-video-player-turn"], [data-slot="cult-ui-youtube-video-player-press"]) {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-youtube-video-player-backdrop"], [data-slot="cult-ui-youtube-video-player-controls"], [data-slot="cult-ui-youtube-video-player-turn"], [data-slot="cult-ui-youtube-video-player-press"]) {
+  transition: none;
+}
+

@@ -27,7 +27,7 @@ module Community
 
       AGENT_RULES = [
         "Without time: it counts from zero; give it an id: and move it with buttons: poetry_button(command: \"--start\" " \
-        "(or \"--stop\", \"--reset\", \"--toggle\"), commandfor: the timer's id). Start keeps the elapsed time; reset sets zero.",
+        "(or \"--stop\", \"--reset\", \"--toggle\"), commandfor: the timer's id). Start counts from zero again; reset sets zero.",
         "time: shows that text and never counts; loading: true then only spins the icon.",
         "The timer is announced as a timer and its changes are not read out; name it with label:."
       ].freeze

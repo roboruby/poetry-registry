@@ -2,7 +2,7 @@
 // server renders zero in the format; loading starts it on load when motion
 // is allowed (with motion reduced the saved value stays), and buttons
 // anywhere on the page command it with commandfor: its id:
-// --start (keeps the elapsed time), --stop, --reset (zero, running or not)
+// --start (counts from zero again), --stop, --reset (zero, running or not)
 // and --toggle. data-running on the timer drives the icon's spin, and each
 // toggle button gets data-running and its name for the state it is in, from
 // data-label-running and data-label-idle the server wrote.
@@ -55,7 +55,8 @@ export default class extends Controller {
   start() {
     if (this.#running) return
     this.#running = true
-    this.#startedAt = performance.now() - this.#elapsed
+    this.#elapsed = 0
+    this.#startedAt = performance.now()
     this.#reflect()
     this.#frame = requestAnimationFrame(() => this.#tick())
   }

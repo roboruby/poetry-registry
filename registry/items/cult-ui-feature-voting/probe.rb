@@ -71,3 +71,36 @@ click button.call(by_votes, "c")
 expect("a click dispatches change with value, voted and votes") do
   js("JSON.stringify(window.__fv)") == %([{"value":"c","voted":false,"votes":1}])
 end
+
+# The compact list: a click on a trigger counts a vote, tints its row and
+# presses the button; the rows keep their order; a second click takes it back.
+compact = "#feature-voting-compact"
+compact_order = %w[Inline\ editing Batch\ operations Auto-save\ drafts]
+expect("the compact list reads in the order given with 12, 8 and 24") do
+  titles.call(compact) == compact_order &&
+    %w[feature-a feature-b feature-c].map { |f| count.call(compact, f) } == %w[12 8 24]
+end
+expect("no compact row is pressed on load") { attr(button.call(compact, "feature-a"), "aria-pressed") == "false" && attr(%(#{compact} [data-feature="feature-a"]), "data-voted").nil? }
+click button.call(compact, "feature-a")
+compact_voted = false
+40.times do
+  compact_voted = count.call(compact, "feature-a") == "13"
+  break if compact_voted
+  wait 0.05
+end
+expect("a click on a compact trigger moves 12 to 13") { compact_voted }
+expect("and presses it") { attr(button.call(compact, "feature-a"), "aria-pressed") == "true" }
+expect("and tints its row") { !attr(%(#{compact} [data-feature="feature-a"]), "data-voted").nil? }
+expect("the compact rows keep their order") { titles.call(compact) == compact_order }
+click button.call(compact, "feature-a")
+compact_back = false
+40.times do
+  compact_back = count.call(compact, "feature-a") == "12"
+  break if compact_back
+  wait 0.05
+end
+expect("a second click returns it to 12") { compact_back }
+expect("and releases the press and the tint") do
+  attr(button.call(compact, "feature-a"), "aria-pressed") == "false" && attr(%(#{compact} [data-feature="feature-a"]), "data-voted").nil?
+end
+expect("the compact rows still keep their order") { titles.call(compact) == compact_order }

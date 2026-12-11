@@ -18,6 +18,13 @@ module Community
         end
       end
 
+      def compact
+        render_component(layout: :compact, sort: :none) do |list|
+          list.with_item(value: "inline-editing", title: "Inline editing", votes: 12)
+          list.with_item(value: "batch", title: "Batch operations", votes: 8)
+        end
+      end
+
       def disabled
         render_component(disabled: true) do |list|
           list.with_item(value: "dark-mode", title: "Dark Mode", votes: 12)

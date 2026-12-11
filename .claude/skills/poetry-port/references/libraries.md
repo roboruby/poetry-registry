@@ -389,6 +389,23 @@ screenshot is kept unless the item's look changed.
 - **A picsum.photos demo** (three-d-carousel): the photos are random on every load, as on the page. The saved step passes, since the text holds, but `screenshot.webp` changes from run to run.
 - **Poetry's ScrollArea with no visible bar** (toolbar-expandable): it cannot hide its scrollbar or hand over its viewport. Scope `scrollbar-width: none` to the port's root and find the viewport by `data-slot`. Gap.
 
+
+- **cult-ui wizard-expandable** (toolbar-expandable plus a wizard): copy `cult-ui-wizard-expandable` for a stepped form.
+  - A validation callback the original takes from its demo (`canNavigateToStep`, `onNavigateBlocked`) becomes the step's own fields' constraint validation: `required`, `type`, `pattern`, and `aria-required` for a select.
+  - A rule with no attribute (at least three words) is a data attribute that the controller turns into `setCustomValidity`, with words from the server.
+  - Moves dispatch a cancelable `:navigate`. A refused move dispatches `:blocked` and focuses the first invalid field.
+  - A summary step fills from a generic echo binding (`-echo="<field id>"`), with no demo JavaScript.
+- **An icon inside shadcn's Button with `h-*`/`w-*` classes** (youtube-video-player's play icon, `h-6 w-6 md:h-8 md:w-8`): the button's `[&_svg:not([class*='size-'])]:size-4` beats them, so the original renders 16 px. Port `size-4`. Poetry's button puts the same rule in the theme layer, where utilities win, so carrying the `h-*`/`w-*` classes over draws the icon larger than the page does.
+- **An expand-to-overlay holding an iframe** (youtube-video-player): an iframe reloads when it moves in the DOM. Copy `cult-ui-youtube-video-player`:
+  - lift the same card into the top layer with `popover="manual"`, holding its place in the page with its measured height;
+  - glide the box with WAAPI;
+  - the backdrop is a second manual popover named from `t()`;
+  - focus goes to Minimize, then back to Maximize;
+  - the probe counts the iframe's `load` events.
+- **A demo grid on viewport breakpoints** (`md:grid-cols-2 lg:grid-cols-3`): in the pilot's 624 px frame at 1280 it gives 176 px cards that clip their content. Count columns by the demo's own width with `@container` and `@lg:`/`@3xl:` variants, which gives three across at 800 px as on the page.
+- **Sampling cult-ui.com at a phone width**: Ferrum's `window_size: [390, ...]` opens a 500 px page. Use `page.resize(width: 390, height: ...)` as `bin/peek.rb` does. The docs page's Preview/Code switcher is a `tablist`, so scope `[role=tab]` and `[role=tabpanel]` queries to the item.
+- **A per-layout look in a port's Style** (feature-voting `:compact`): Poetry's Style does not merge conflicting classes. Keep borders and radii in per-layout elements, and give the root's gap per layout as `data-[layout=compact]:gap-1` beside the base `gap-2`, keyed on the root's `data-layout`.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

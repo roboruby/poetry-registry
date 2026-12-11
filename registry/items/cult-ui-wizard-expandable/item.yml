@@ -1,0 +1,198 @@
+name: cult-ui-wizard-expandable
+type: registry:component
+title: Wizard expandable
+description: A rail of numbered step tabs that scrolls sideways, with a panel that springs open under it to the pressed step and a Back and Next footer that moves forward only once the step's fields are valid.
+traits:
+  - animated
+docs: >-
+  cult_ui_wizard_expandable(id: "signup", badge: "SIGN UP") do |wizard|
+  wizard.with_step(value: "account", title: "Account", description: "...") {
+  ...fields... } end. Each with_step is one numbered tab in the rail (title:
+  is its label) and the step it opens: the title, the description, the
+  block, then Back and Next (Finish on the last step). A forward move (a
+  later tab, Next, ArrowRight) needs the step being left to be valid: its
+  fields' own required, type, pattern and minlength; aria-required="true"
+  on a select (poetry_native_select's aria: { required: true }); and
+  data-cult-ui-wizard-expandable-min-words="3" on a textarea. A refused
+  move focuses the first invalid field, and Next stays disabled while the
+  step is invalid. Back moves freely (validate_back: true checks it too); a
+  closed wizard opens on any tab. Events on the root:
+  community--cult-ui-wizard-expandable:navigate (cancelable, { from, to,
+  fromIndex, toIndex }) before a checked move, :blocked (the same plus the
+  field; cancel it to keep the focus) when one is refused, :complete when
+  Finish is pressed, and :change ({ expanded, active }). Inside a step,
+  data-cult-ui-wizard-expandable-echo="<field id>" shows that field's value
+  when the step opens (with -blank="—" for an empty one, or -case children
+  to show words per value), and -when="complete" or "incomplete" shows an
+  element only then. Pressing the open tab, Escape or a press outside
+  closes it; typed values stay. Page buttons drive it by its id:
+  poetry_button(command: "--open", commandfor: "signup", value: "review"),
+  and --toggle, --reset, --next, --back, --complete. active: renders a step
+  open; navigation: false drops the footer; back_label:, next_label:,
+  complete_label: and label: (the tabs' name) take the host's words.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_wizard_expandable_controller.js;
+  poetry:add adds it to config/controllers_manifest.json, and a running
+  server restarts. Reduced motion opens, switches and closes at once.
+css: |
+  /* Adapted from cult-ui's wizard-expandable (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The box's and the well's hairlines are the foreground at 6 % (the
+     well's 8 % in dark), their drop shadows the original's; the number
+     chips keep the original's inset highlights, one set per scheme, keyed
+     on a .dark ancestor. They are custom properties in the base layer, so
+     a class on the root replaces them. */
+  @layer base {
+    [data-slot="cult-ui-wizard-expandable"] {
+      --cult-ui-wizard-expandable-shell-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px -1px rgba(0, 0, 0, 0.06), 0 2px 4px 0 rgba(0, 0, 0, 0.04);
+      --cult-ui-wizard-expandable-well-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+      --cult-ui-wizard-expandable-number-shadow: 0 1px 1px 0 hsla(0, 0%, 0%, 0.02) inset, 0 1px 1px 0 hsla(0, 0%, 0%, 0.02) inset, 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+    [data-slot="cult-ui-wizard-expandable"]:where(.dark, .dark *) {
+      --cult-ui-wizard-expandable-shell-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px -1px rgba(255, 255, 255, 0.03), 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+      --cult-ui-wizard-expandable-well-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 1px 2px -1px rgba(255, 255, 255, 0.04);
+      --cult-ui-wizard-expandable-number-shadow: 0 1px 1px 0 hsla(0, 0%, 100%, 0.02) inset, 0 1px 1px 0 rgba(255, 255, 255, 0.05) inset, 0 0 0 1px hsla(0, 0%, 100%, 0.05) inset, 0 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  [data-slot="cult-ui-wizard-expandable-shell"] {
+    box-shadow: var(--cult-ui-wizard-expandable-shell-shadow);
+  }
+  [data-slot="cult-ui-wizard-expandable-well"] {
+    box-shadow: var(--cult-ui-wizard-expandable-well-shadow);
+  }
+  [data-slot="cult-ui-wizard-expandable-number"] {
+    box-shadow: var(--cult-ui-wizard-expandable-number-shadow);
+  }
+  /* The active step's chip wears a ring of the primary at 25 % over its
+     highlights. */
+  [data-slot="cult-ui-wizard-expandable-tab"][data-active] > [data-slot="cult-ui-wizard-expandable-number"] {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 25%, transparent), var(--cult-ui-wizard-expandable-number-shadow);
+  }
+
+  /* The corners where a tab meets the active tab are square, and so are
+     the active tab's where a hovered neighbour meets it. */
+  [data-slot="cult-ui-wizard-expandable-tab"][data-active] + [data-slot="cult-ui-wizard-expandable-tab"],
+  [data-slot="cult-ui-wizard-expandable-tab"]:hover + [data-slot="cult-ui-wizard-expandable-tab"][data-active] {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  [data-slot="cult-ui-wizard-expandable-tab"]:has(+ [data-slot="cult-ui-wizard-expandable-tab"][data-active]),
+  [data-slot="cult-ui-wizard-expandable-tab"][data-active]:has(+ [data-slot="cult-ui-wizard-expandable-tab"]:hover) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* The panel's height springs (bounce 0, 0.25 s: stiffness 1364.1,
+     damping 73.87) from the pixel value the controller writes. */
+  [data-slot="cult-ui-wizard-expandable-panel"] {
+    transition: height 251ms linear(0, 0.058, 0.181, 0.322, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.925, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+
+  /* Between open steps the old step fades up and out in 0.16 s, then the
+     new step's title, description, content and footer rise in, 60 ms
+     apart, over 0.22 s each. */
+  @keyframes community-cult-ui-wizard-expandable-enter {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+      filter: blur(4px);
+    }
+  }
+  @keyframes community-cult-ui-wizard-expandable-exit {
+    to {
+      opacity: 0;
+      translate: 0 -10px;
+      filter: blur(4px);
+    }
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-intro"] > [data-slot="cult-ui-wizard-expandable-title"],
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-intro"] > [data-slot="cult-ui-wizard-expandable-description"],
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-content"],
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-nav"] {
+    animation: community-cult-ui-wizard-expandable-enter 220ms cubic-bezier(0.23, 1, 0.32, 1) 20ms both;
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-intro"] > [data-slot="cult-ui-wizard-expandable-description"] {
+    animation-delay: 80ms;
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-content"] {
+    animation-delay: 140ms;
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-entering] > [data-slot="cult-ui-wizard-expandable-nav"] {
+    animation-delay: 200ms;
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-leaving] {
+    pointer-events: none;
+  }
+  [data-slot="cult-ui-wizard-expandable-step"][data-leaving] > [data-slot="cult-ui-wizard-expandable-intro"],
+  [data-slot="cult-ui-wizard-expandable-step"][data-leaving] > [data-slot="cult-ui-wizard-expandable-content"],
+  [data-slot="cult-ui-wizard-expandable-step"][data-leaving] > [data-slot="cult-ui-wizard-expandable-nav"] {
+    animation: community-cult-ui-wizard-expandable-exit 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  /* The rail scrolls with no scrollbar drawn. */
+  [data-slot="cult-ui-wizard-expandable-rail"] [data-slot="scroll-area-viewport"] {
+    scrollbar-width: none;
+  }
+  [data-slot="cult-ui-wizard-expandable-rail"] [data-slot="scroll-area-viewport"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The rail's edges fade 16 px from the background on a side that has
+     more steps to scroll to. */
+  [data-slot="cult-ui-wizard-expandable-fade"]::before,
+  [data-slot="cult-ui-wizard-expandable-fade"]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 0;
+    opacity: 0;
+    transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-slot="cult-ui-wizard-expandable-fade"]::before {
+    left: 0;
+    background-image: linear-gradient(to right, var(--background), transparent);
+  }
+  [data-slot="cult-ui-wizard-expandable-fade"]::after {
+    right: 0;
+    background-image: linear-gradient(to left, var(--background), transparent);
+  }
+  [data-slot="cult-ui-wizard-expandable-rail"][data-fade-left] > [data-slot="cult-ui-wizard-expandable-fade"]::before,
+  [data-slot="cult-ui-wizard-expandable-rail"][data-fade-right] > [data-slot="cult-ui-wizard-expandable-fade"]::after {
+    width: 16px;
+    opacity: 1;
+  }
+
+  /* Reduced motion: the height, the fades and the steps change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-panel"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-fade"]::before,
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-fade"]::after {
+      transition: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-intro"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-intro"] > *,
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-content"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-nav"] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-panel"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-fade"]::before,
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-fade"]::after {
+    transition: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-intro"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-intro"] > *,
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-content"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-wizard-expandable-step"] > [data-slot="cult-ui-wizard-expandable-nav"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: wizard-expandable
+  url: https://cult-ui.com/r/wizard-expandable.json
+  sha256: 6764777652182782741f35a4cd6d2e5929743256df8fadfdcb483a9c7db4351b
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

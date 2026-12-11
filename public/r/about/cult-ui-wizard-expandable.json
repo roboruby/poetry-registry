@@ -1,0 +1,135 @@
+{
+  "name": "cult-ui-wizard-expandable",
+  "type": "registry:component",
+  "title": "Wizard expandable",
+  "description": "A rail of numbered step tabs that scrolls sideways, with a panel that springs open under it to the pressed step and a Back and Next footer that moves forward only once the step's fields are valid.",
+  "registryDependencies": [
+    "badge",
+    "button",
+    "input",
+    "label",
+    "scroll-area"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b7060d937ca1",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "wizard-expandable",
+      "url": "https://cult-ui.com/r/wizard-expandable.json",
+      "sha256": "6764777652182782741f35a4cd6d2e5929743256df8fadfdcb483a9c7db4351b",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-wizard-expandable.webp",
+      "width": 1344,
+      "height": 602
+    },
+    "demo": "<%# The original's demo page: the validated five-step sign-up wizard.\n    Each step's fields carry their own rules (required names, an email\n    pattern, a bio of at least three words, a required plan), so a forward\n    move from an invalid step is refused and focuses its first invalid\n    field. The Review step echoes the answers as it opens, and Finish's\n    complete event swaps the hint for the original's message. %>\n<div class=\"w-full min-w-0\">\n  <div class=\"mx-auto max-w-sm sm:max-w-[38rem]\">\n    <div class=\"px-4 sm:px-0\">\n      <section class=\"rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8\">\n        <div class=\"mb-8\">\n          <h2 class=\"mb-2 font-medium text-foreground text-lg\">Validated wizard</h2>\n          <p class=\"text-muted-foreground text-sm\">Five steps with footer navigation, <code class=\"text-foreground\">checkValidity</code>, and <code class=\"text-foreground\">blocked</code> focusing the first invalid field.</p>\n        </div>\n\n        <%= cult_ui_wizard_expandable(id: \"wizard-signup\", badge: \"SIGN UP\") do |wizard| %>\n          <% wizard.with_step(value: \"account\", title: \"Account\",\n                              description: \"Your sign-in details. Forward navigation requires a name and valid email.\") do %>\n            <div class=\"space-y-4\">\n              <p class=\"text-muted-foreground text-xs\">Try advancing without filling fields — focus returns to the first invalid input.</p>\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-account-name\", class: \"inline\") { \"Full name\" } %>\n                <%= poetry_input(id: \"wizard-account-name\", autocomplete: \"name\", required: true,\n                                 placeholder: \"Jordan Gilliam\") %>\n              </div>\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-account-email\", class: \"inline\") { \"Email\" } %>\n                <%= poetry_input(id: \"wizard-account-email\", type: \"email\", autocomplete: \"email\", required: true,\n                                 pattern: \"[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+\",\n                                 placeholder: \"you@example.com\") %>\n              </div>\n            </div>\n          <% end %>\n          <% wizard.with_step(value: \"profile\", title: \"Profile\",\n                              description: \"A short public profile. Requires a headline and at least three words in the bio.\") do %>\n            <div class=\"space-y-4\">\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-headline\", class: \"inline\") { \"Headline\" } %>\n                <%= poetry_input(id: \"wizard-headline\", required: true, placeholder: \"Design engineer\") %>\n              </div>\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-bio\", class: \"inline\") { \"Bio\" } %>\n                <%= poetry_textarea(id: \"wizard-bio\", rows: 4, required: true, class: \"min-h-[100px] resize-y\",\n                                    data: { cult_ui_wizard_expandable_min_words: 3 },\n                                    placeholder: \"Write at least three words about what you do.\") %>\n              </div>\n            </div>\n          <% end %>\n          <% wizard.with_step(value: \"organization\", title: \"Organization\",\n                              description: \"Where you work. Pick a name your team will recognize on invoices and invites.\") do %>\n            <div class=\"space-y-4\">\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-org-name\", class: \"inline\") { \"Company or team name\" } %>\n                <%= poetry_input(id: \"wizard-org-name\", required: true, placeholder: \"Acme Design Co.\") %>\n              </div>\n              <p class=\"text-muted-foreground text-xs\">Required before Plan and Review — try Next with an empty field to see validation.</p>\n            </div>\n          <% end %>\n          <% wizard.with_step(value: \"plan\", title: \"Plan\",\n                              description: \"Choose a starting tier. You can change this anytime after signup.\") do %>\n            <div class=\"space-y-4\">\n              <div class=\"space-y-2\">\n                <%= poetry_label(for_id: \"wizard-plan\", class: \"inline\") { \"Product tier\" } %>\n                <%= poetry_native_select(id: \"wizard-plan\", aria: { required: true }, class: \"w-full\",\n                                         options: [ [ \"Select a plan…\", \"\" ],\n                                                    [ \"Starter — individuals\", \"starter\" ],\n                                                    [ \"Pro — small teams\", \"pro\" ],\n                                                    [ \"Business — orgs & SSO\", \"business\" ] ]) %>\n              </div>\n            </div>\n          <% end %>\n          <% wizard.with_step(value: \"review\", title: \"Review\",\n                              description: \"Confirm your answers before finishing.\") do %>\n            <div class=\"space-y-3 text-sm\">\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Name</div>\n                <div class=\"font-medium text-foreground\" data-cult-ui-wizard-expandable-echo=\"wizard-account-name\" data-cult-ui-wizard-expandable-blank=\"—\">—</div>\n              </div>\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Email</div>\n                <div class=\"font-medium text-foreground\" data-cult-ui-wizard-expandable-echo=\"wizard-account-email\" data-cult-ui-wizard-expandable-blank=\"—\">—</div>\n              </div>\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Headline</div>\n                <div class=\"font-medium text-foreground\" data-cult-ui-wizard-expandable-echo=\"wizard-headline\" data-cult-ui-wizard-expandable-blank=\"—\">—</div>\n              </div>\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Bio</div>\n                <div class=\"text-pretty text-foreground leading-relaxed\" data-cult-ui-wizard-expandable-echo=\"wizard-bio\" data-cult-ui-wizard-expandable-blank=\"—\">—</div>\n              </div>\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Organization</div>\n                <div class=\"font-medium text-foreground\" data-cult-ui-wizard-expandable-echo=\"wizard-org-name\" data-cult-ui-wizard-expandable-blank=\"—\">—</div>\n              </div>\n              <div class=\"rounded-lg border bg-background/60 p-3\">\n                <div class=\"text-muted-foreground text-xs\">Plan</div>\n                <div class=\"font-medium text-foreground\" data-cult-ui-wizard-expandable-echo=\"wizard-plan\"><span data-cult-ui-wizard-expandable-case=\"starter\" hidden>Starter</span><span data-cult-ui-wizard-expandable-case=\"pro\" hidden>Pro</span><span data-cult-ui-wizard-expandable-case=\"business\" hidden>Business</span><span data-cult-ui-wizard-expandable-case=\"\">—</span></div>\n              </div>\n              <p class=\"text-center text-sm text-success\" data-cult-ui-wizard-expandable-when=\"complete\" hidden><code class=\"text-foreground\">complete</code> ran. Reset the controlled demo to clear this message.</p>\n              <p class=\"text-center text-muted-foreground text-xs\" data-cult-ui-wizard-expandable-when=\"incomplete\">Use <strong>Finish</strong> in the bottom bar to run <code class=\"text-foreground\">complete</code>.</p>\n            </div>\n          <% end %>\n        <% end %>\n      </section>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_wizard_expandable",
+      "options": [
+        {
+          "name": "active",
+          "type": "string",
+          "description": "The value of the step rendered open; blank renders the wizard closed."
+        },
+        {
+          "name": "back_label",
+          "type": "string",
+          "description": "Back's words; \"Back\" when blank."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "description": "The words of the outline badge above the wizard; none when blank."
+        },
+        {
+          "name": "complete_label",
+          "type": "string",
+          "description": "The last step's button words; \"Finish\" when blank."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The step tabs' accessible name; \"Wizard steps\" when blank."
+        },
+        {
+          "name": "navigation",
+          "type": "boolean",
+          "default": true,
+          "description": "Renders each step's Back and Next (or Finish) footer."
+        },
+        {
+          "name": "next_label",
+          "type": "string",
+          "description": "Next's words; \"Next\" when blank."
+        },
+        {
+          "name": "validate_back",
+          "type": "boolean",
+          "default": false,
+          "description": "Checks the step being left on backward moves too; they move freely by default."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "steps",
+          "many": true,
+          "description": "One step: value: (its key), title:, description:; the block is the step's content above its footer.",
+          "setter_args": {
+            "step": 0
+          },
+          "setter_kwargs": {
+            "step": [
+              "value",
+              "title",
+              "description"
+            ]
+          },
+          "yieldless": [
+            "step"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_step takes value: (the step's key, what active: and the events name), title: (the tab's label and the step's heading), description: and a block, the step's content above its Back and Next footer.",
+        "Validation is the step's own fields: required, type, pattern and minlength on inputs, aria-required=\"true\" on a select, data-cult-ui-wizard-expandable-min-words on a textarea. Moving forward from an invalid step focuses its first invalid field; Back never checks.",
+        "Listen for community--cult-ui-wizard-expandable:complete (Finish), :navigate (cancelable, before a checked move), :blocked and :change ({ expanded, active }).",
+        "data-cult-ui-wizard-expandable-echo: a field id shows that field's value (a review step); -when: complete or incomplete shows an element only in that state.",
+        "Page buttons drive it with command: and commandfor: its id: --toggle, --open (value: a step's value), --reset, --next, --back and --complete."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_wizard_expandable/component.html.erb",
+      "target": "app/components/community/cult_ui_wizard_expandable/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_wizard_expandable/component.rb",
+      "target": "app/components/community/cult_ui_wizard_expandable/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_wizard_expandable/preview.rb",
+      "target": "app/components/community/cult_ui_wizard_expandable/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_wizard_expandable/style.rb",
+      "target": "app/components/community/cult_ui_wizard_expandable/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_wizard_expandable_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_wizard_expandable_controller.js"
+    }
+  ],
+  "docs": "cult_ui_wizard_expandable(id: \"signup\", badge: \"SIGN UP\") do |wizard| wizard.with_step(value: \"account\", title: \"Account\", description: \"...\") { ...fields... } end. Each with_step is one numbered tab in the rail (title: is its label) and the step it opens: the title, the description, the block, then Back and Next (Finish on the last step). A forward move (a later tab, Next, ArrowRight) needs the step being left to be valid: its fields' own required, type, pattern and minlength; aria-required=\"true\" on a select (poetry_native_select's aria: { required: true }); and data-cult-ui-wizard-expandable-min-words=\"3\" on a textarea. A refused move focuses the first invalid field, and Next stays disabled while the step is invalid. Back moves freely (validate_back: true checks it too); a closed wizard opens on any tab. Events on the root: community--cult-ui-wizard-expandable:navigate (cancelable, { from, to, fromIndex, toIndex }) before a checked move, :blocked (the same plus the field; cancel it to keep the focus) when one is refused, :complete when Finish is pressed, and :change ({ expanded, active }). Inside a step, data-cult-ui-wizard-expandable-echo=\"<field id>\" shows that field's value when the step opens (with -blank=\"—\" for an empty one, or -case children to show words per value), and -when=\"complete\" or \"incomplete\" shows an element only then. Pressing the open tab, Escape or a press outside closes it; typed values stay. Page buttons drive it by its id: poetry_button(command: \"--open\", commandfor: \"signup\", value: \"review\"), and --toggle, --reset, --next, --back, --complete. active: renders a step open; navigation: false drops the footer; back_label:, next_label:, complete_label: and label: (the tabs' name) take the host's words. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_wizard_expandable_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion opens, switches and closes at once."
+}
