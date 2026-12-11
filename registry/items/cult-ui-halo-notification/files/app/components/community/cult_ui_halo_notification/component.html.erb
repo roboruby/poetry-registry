@@ -1,0 +1,24 @@
+<%# Every message is rendered, the first shown; each is a live region round
+    its own card. The rim sits behind the surface, the light along it in
+    front, and only a dismissible card has the light and the X. %>
+<%= element_tag(:div, **root_attributes) do %>
+  <% messages_to_show.each_with_index do |message, index| %>
+    <%= element_tag(:div, **message_attributes(message, index)) do %>
+      <%= element_tag(:div, **card_attributes(message)) do %>
+        <%= element_tag(:div, **element_attributes(:frame)) do %>
+          <%= rim %>
+          <%= element_tag(:div, **surface_attributes) do %>
+            <%= element_tag(:div, **element_attributes(:row)) do %>
+              <%= element_tag(:div, **element_attributes(:text)) do %>
+                <%= line(:title, message[:title]) %>
+                <% if message[:description].present? %><%= line(:description, message[:description], description_start(message[:title])) %><% end %>
+              <% end %>
+              <% if dismissible %><%= dismiss_button %><% end %>
+            <% end %>
+          <% end %>
+          <% if dismissible %><%= trail %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

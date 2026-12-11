@@ -1,0 +1,43 @@
+<%# The original's demo: a dismissible notification and the page's buttons,
+    which command it by its id (commandfor:, command:). Slide from flips
+    the side, Show and Hide play its entrance and exit, and Next message
+    plays the exit and shows the next of the three messages the server
+    rendered (the third an alert). The side in the label is the one of the
+    two words the notification shows for its side. %>
+<div class="flex w-full min-w-0 flex-col items-center justify-center">
+  <div class="flex w-full max-w-lg flex-col items-center gap-10">
+    <div class="text-center">
+      <h2 class="font-semibold text-foreground text-xl">Local notification</h2>
+      <p class="mt-2 max-w-md text-pretty text-muted-foreground text-sm">
+        Brief status or alert messages with a frosted surface, icon, title, and body copy. Enter and exit with
+        slide and fade from the top or bottom edge.
+      </p>
+    </div>
+
+    <div class="flex min-h-40 w-full items-start justify-center">
+      <%= cult_ui_halo_notification(
+            id: "halo-notification-demo", class: "max-w-sm", dismissible: true,
+            title: "Saved to workspace",
+            description: "Your changes are synced. You can continue editing or invite collaborators from the share menu."
+          ) do |notification| %>
+        <% notification.with_message(title: "Copied to clipboard",
+                                     description: "The snippet is ready to paste wherever you need it.") %>
+        <% notification.with_message(title: "Connection lost", politeness: :alert,
+                                     description: "We will retry automatically. Check your network if this message persists.") %>
+      <% end %>
+    </div>
+
+    <div class="flex w-full flex-col items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <%= poetry_button(variant: :outline, command: "--slide", commandfor: "halo-notification-demo") do %>
+          <span>Slide from: <span data-cult-ui-halo-notification-for="halo-notification-demo" data-cult-ui-halo-notification-side="bottom">bottom</span><span data-cult-ui-halo-notification-for="halo-notification-demo" data-cult-ui-halo-notification-side="top" hidden>top</span></span>
+        <% end %>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <%= poetry_button(variant: :outline, command: "--show", commandfor: "halo-notification-demo") { "Show" } %>
+        <%= poetry_button(variant: :outline, command: "--hide", commandfor: "halo-notification-demo") { "Hide" } %>
+        <%= poetry_button(command: "--next", commandfor: "halo-notification-demo") { "Next message" } %>
+      </div>
+    </div>
+  </div>
+</div>

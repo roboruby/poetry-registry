@@ -1,0 +1,136 @@
+{
+  "name": "cult-ui-halo-notification",
+  "type": "registry:component",
+  "title": "Halo notification",
+  "description": "A notification on an animated gradient rim with a frosted surface, in default, success and destructive palettes, that slides in while its title and description fade in glyph by glyph, with a dismiss button that lights the rim.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1ab218ed1020",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-notification",
+      "url": "https://cult-ui.com/r/halo-notification.json",
+      "sha256": "c240ce1b5aaccc1eaeca5233487eb8c45a48e677c10ef226fa4ad4b5c1b8a787",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-notification.webp",
+      "width": 1344,
+      "height": 944
+    },
+    "demo": "<%# The original's demo: a dismissible notification and the page's buttons,\n    which command it by its id (commandfor:, command:). Slide from flips\n    the side, Show and Hide play its entrance and exit, and Next message\n    plays the exit and shows the next of the three messages the server\n    rendered (the third an alert). The side in the label is the one of the\n    two words the notification shows for its side. %>\n<div class=\"flex w-full min-w-0 flex-col items-center justify-center\">\n  <div class=\"flex w-full max-w-lg flex-col items-center gap-10\">\n    <div class=\"text-center\">\n      <h2 class=\"font-semibold text-foreground text-xl\">Local notification</h2>\n      <p class=\"mt-2 max-w-md text-pretty text-muted-foreground text-sm\">\n        Brief status or alert messages with a frosted surface, icon, title, and body copy. Enter and exit with\n        slide and fade from the top or bottom edge.\n      </p>\n    </div>\n\n    <div class=\"flex min-h-40 w-full items-start justify-center\">\n      <%= cult_ui_halo_notification(\n            id: \"halo-notification-demo\", class: \"max-w-sm\", dismissible: true,\n            title: \"Saved to workspace\",\n            description: \"Your changes are synced. You can continue editing or invite collaborators from the share menu.\"\n          ) do |notification| %>\n        <% notification.with_message(title: \"Copied to clipboard\",\n                                     description: \"The snippet is ready to paste wherever you need it.\") %>\n        <% notification.with_message(title: \"Connection lost\", politeness: :alert,\n                                     description: \"We will retry automatically. Check your network if this message persists.\") %>\n      <% end %>\n    </div>\n\n    <div class=\"flex w-full flex-col items-center gap-4\">\n      <div class=\"flex flex-wrap items-center justify-center gap-2\">\n        <%= poetry_button(variant: :outline, command: \"--slide\", commandfor: \"halo-notification-demo\") do %>\n          <span>Slide from: <span data-cult-ui-halo-notification-for=\"halo-notification-demo\" data-cult-ui-halo-notification-side=\"bottom\">bottom</span><span data-cult-ui-halo-notification-for=\"halo-notification-demo\" data-cult-ui-halo-notification-side=\"top\" hidden>top</span></span>\n        <% end %>\n      </div>\n      <div class=\"flex flex-wrap items-center justify-center gap-2\">\n        <%= poetry_button(variant: :outline, command: \"--show\", commandfor: \"halo-notification-demo\") { \"Show\" } %>\n        <%= poetry_button(variant: :outline, command: \"--hide\", commandfor: \"halo-notification-demo\") { \"Hide\" } %>\n        <%= poetry_button(command: \"--next\", commandfor: \"halo-notification-demo\") { \"Next message\" } %>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_halo_notification",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "The first message's description, under the title."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the dismiss button; the card then lights on hover and focus, a light running along its rim."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": true,
+          "description": "false renders it hidden until a --show or --next command."
+        },
+        {
+          "name": "politeness",
+          "type": "symbol",
+          "default": "status",
+          "description": "status (role status, polite) or alert (role alert, assertive)."
+        },
+        {
+          "name": "rim_variant",
+          "type": "symbol",
+          "default": "default",
+          "description": "The rim's palette: default (pink, violet and blue), success (greens) or destructive (reds)."
+        },
+        {
+          "name": "slide_from",
+          "type": "symbol",
+          "default": "bottom",
+          "description": "The edge it slides in from and out to: bottom or top."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The first message's title, spelled in glyph by glyph."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": true,
+          "description": "A frosted surface the rim shows through; false paints it solid in the card colour."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "messages",
+          "many": true,
+          "description": "A message after the first, shown by a --next command: title:, description:, politeness: (:status or :alert) and rim_variant: as on the notification.",
+          "setter_args": {
+            "message": 0
+          },
+          "setter_kwargs": {
+            "message": [
+              "title",
+              "description",
+              "politeness",
+              "rim_variant"
+            ]
+          }
+        }
+      ],
+      "agent_rules": [
+        "title: is required (or at least one with_message); description: is the muted line under it.",
+        "politeness: :status for updates a person can read when ready, :alert for urgent ones; rim_variant: :success or :destructive colours the rim to match.",
+        "dismissible: true shows the X, which hides the notification and dispatches community--cult-ui-halo-notification:dismiss (cancel it to keep the notification).",
+        "Give the notification an id: when buttons command it (commandfor: the id, command: \"--next\", \"--show\", \"--hide\" or \"--slide\")."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_notification/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_notification/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_notification/component.rb",
+      "target": "app/components/community/cult_ui_halo_notification/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_notification/preview.rb",
+      "target": "app/components/community/cult_ui_halo_notification/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_notification/style.rb",
+      "target": "app/components/community/cult_ui_halo_notification/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_halo_notification_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_halo_notification_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_halo_notification(title:, description:) for a notification on a halo card: it slides 12px and fades in from below while its title and then its description fade in glyph by glyph (a screen reader reads each line whole). politeness: :status (the default) makes it a polite status region named Notification, :alert an assertive alert named Alert; rim_variant: :success or :destructive swaps the rim's default pink, violet and blue for greens or reds; slide_from: :top makes it enter from above and leave upward; translucent: false paints the surface solid; open: false renders it hidden. dismissible: true adds an X button (Dismiss notification) that dispatches community--cult-ui-halo-notification:dismiss, then plays the exit and hides the notification unless the event is cancelled; a dismissible card lights while the pointer is over it or focus is inside it and a light runs along its rim. notification.with_message(title:, description:, politeness:, rim_variant:) adds messages after the first. Buttons command it by its id: poetry_button(command: \"--next\", commandfor: id) plays the exit and shows the next message (wrapping round), \"--show\" and \"--hide\" show and hide it, and \"--slide\" flips the side it slides from. An element with data-cult-ui-halo-notification-for: the id and data-cult-ui-halo-notification-side: \"bottom\" or \"top\" is shown only while the notification slides from that side, for a button's label. The rim's gradients are the original's fixed colours in every theme; the surface, borders and text follow the theme. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_halo_notification_controller.js. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") it fades in and out in 0.12s without the slide, its words show at once, the blobs hold still, the rim is a little dimmer and the light along the rim is not drawn."
+}

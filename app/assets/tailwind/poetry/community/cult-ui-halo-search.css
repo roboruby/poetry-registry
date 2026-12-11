@@ -1,0 +1,167 @@
+/* cult-ui-halo-search - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-search (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The root carries the state: data-translucent, data-loading (frosted
+   whenever either is true), data-empty, data-typing, data-deleting, and
+   focus in the field. It sets the custom properties the layers read. */
+@keyframes community-cult-ui-halo-search-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-search-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-search-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-search-primary-clear {
+  0%, 100% { left: -8%; }
+  50% { left: 92%; }
+}
+@keyframes community-cult-ui-halo-search-secondary-clear {
+  0%, 100% { left: 72%; }
+  50% { left: -2%; }
+}
+@keyframes community-cult-ui-halo-search-tertiary-clear {
+  0%, 100% { left: 35%; }
+  50% { left: 62%; }
+}
+@keyframes community-cult-ui-halo-search-letter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes community-cult-ui-halo-search-blur {
+  from { opacity: 1; filter: blur(0px); translate: 0 0; }
+  to { opacity: 0.04; filter: blur(10px); translate: 0 -1px; }
+}
+
+[data-slot="cult-ui-halo-search"] {
+  --cult-ui-halo-search-glow: 0.5;
+  --cult-ui-halo-search-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+  --cult-ui-halo-search-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+[data-slot="cult-ui-halo-search"]:where(.dark, .dark *) {
+  --cult-ui-halo-search-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+[data-slot="cult-ui-halo-search"]:has([data-slot="cult-ui-halo-search-field"]:focus) {
+  --cult-ui-halo-search-glow: 0.78;
+}
+[data-slot="cult-ui-halo-search"]:is([data-translucent="true"], [data-loading="true"]) {
+  --cult-ui-halo-search-glow: 0.72;
+  --cult-ui-halo-search-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+}
+[data-slot="cult-ui-halo-search"]:is([data-translucent="true"], [data-loading="true"]):has([data-slot="cult-ui-halo-search-field"]:focus) {
+  --cult-ui-halo-search-glow: 0.92;
+}
+
+[data-slot="cult-ui-halo-search-surface"] {
+  background: var(--cult-ui-halo-search-fill);
+}
+
+/* The rim: the blob layer's opacity, and three blobs in the original's
+   fixed gradients, each travelling on its own loop. While cleared text
+   blurs away the rim turns warm, brighter and quicker, over wider
+   ranges, each loop starting over. */
+[data-slot="cult-ui-halo-search-glow"] {
+  opacity: var(--cult-ui-halo-search-glow);
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-search-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-search-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-search-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-search-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-search-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-search-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-search"][data-deleting="true"] [data-slot="cult-ui-halo-search-glow"] {
+  opacity: 0.88;
+}
+[data-slot="cult-ui-halo-search"][data-deleting="true"] [data-slot="cult-ui-halo-search-blob-primary"] {
+  left: -8%;
+  background: linear-gradient(90deg, #fb7185, #f43f5e, #f97316, #ec4899, #a855f7);
+  animation: community-cult-ui-halo-search-primary-clear 2.35s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-search"][data-deleting="true"] [data-slot="cult-ui-halo-search-blob-secondary"] {
+  left: 72%;
+  background: linear-gradient(90deg, #fda4af, #fb923c, #f472b6, #fb7185);
+  animation: community-cult-ui-halo-search-secondary-clear 2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-search"][data-deleting="true"] [data-slot="cult-ui-halo-search-blob-tertiary"] {
+  left: 35%;
+  background: linear-gradient(90deg, #e11d48, #db2777, #c026d3, #9333ea);
+  animation: community-cult-ui-halo-search-tertiary-clear 1.65s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* A line spelled in: each letter fades in after its own delay, and the
+   whole line again whenever it is shown again. */
+[data-slot="cult-ui-halo-search-letter"] {
+  animation: community-cult-ui-halo-search-letter var(--cult-ui-halo-search-letter-duration, 0.16s) cubic-bezier(0, 0, 0.58, 1) both;
+}
+[data-slot="cult-ui-halo-search-loading-line"] {
+  --cult-ui-halo-search-letter-duration: 0.36s;
+}
+
+/* The cleared text: a row clipped to a pill, each letter blurring and
+   fading 1px upward after its own delay (the last letter first, set by
+   the controller), then the whole overlay fading out. */
+[data-slot="cult-ui-halo-search-ghost-clip"] {
+  clip-path: inset(0 0 0 0 round 9999px);
+}
+[data-slot="cult-ui-halo-search-ghost-letter"] {
+  display: inline-block;
+  animation: community-cult-ui-halo-search-blur var(--cult-ui-halo-search-ghost-duration, 0.2s) cubic-bezier(0, 0, 0.58, 1) both;
+}
+[data-slot="cult-ui-halo-search-ghost"][data-leaving] {
+  opacity: 0;
+  transition: opacity 0.12s cubic-bezier(0, 0, 0.58, 1) 0.22s;
+}
+
+/* Clear and the spinner share the round slot and cross-fade. */
+[data-slot="cult-ui-halo-search-clear-slot"],
+[data-slot="cult-ui-halo-search-spinner"] {
+  transition: opacity 0.2s cubic-bezier(0, 0, 0.58, 1), scale 0.2s cubic-bezier(0, 0, 0.58, 1), visibility 0.2s;
+}
+[data-slot="cult-ui-halo-search"][data-loading="true"] [data-slot="cult-ui-halo-search-clear-slot"],
+[data-slot="cult-ui-halo-search"][data-loading="false"] [data-slot="cult-ui-halo-search-spinner"] {
+  opacity: 0;
+  scale: 0.88;
+  visibility: hidden;
+}
+
+/* The avatar breathes faster for a moment after a keystroke, and
+   faster still while loading. */
+[data-slot="cult-ui-halo-search"][data-typing="true"] [data-slot="cult-ui-ai-blob-warp"] {
+  --community-cult-ui-ai-blob-warp-pulse: 2.65s;
+}
+[data-slot="cult-ui-halo-search"][data-loading="true"] [data-slot="cult-ui-ai-blob-warp"] {
+  --community-cult-ui-ai-blob-warp-pulse: 1.65s;
+}
+
+/* Reduced motion: the blobs hold still, the letters show at once, the
+   spinner holds and Clear and the spinner swap at once. (A clear plays
+   no blur then: the controller skips it.) */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-search-blob-primary"], [data-slot="cult-ui-halo-search-blob-secondary"], [data-slot="cult-ui-halo-search-blob-tertiary"], [data-slot="cult-ui-halo-search-letter"], [data-slot="cult-ui-halo-search-ghost-letter"], [data-slot="cult-ui-halo-search-spinner-icon"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-search-clear-slot"], [data-slot="cult-ui-halo-search-spinner"], [data-slot="cult-ui-halo-search-ghost"]) {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-search-blob-primary"], [data-slot="cult-ui-halo-search-blob-secondary"], [data-slot="cult-ui-halo-search-blob-tertiary"], [data-slot="cult-ui-halo-search-letter"], [data-slot="cult-ui-halo-search-ghost-letter"], [data-slot="cult-ui-halo-search-spinner-icon"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-search-clear-slot"], [data-slot="cult-ui-halo-search-spinner"], [data-slot="cult-ui-halo-search-ghost"]) {
+  transition: none;
+}
+

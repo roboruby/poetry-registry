@@ -1,0 +1,85 @@
+{
+  "name": "cult-ui-gradient-button-group",
+  "type": "registry:component",
+  "title": "Gradient button group",
+  "description": "A layered nav of icon buttons whose selected one sits in a recessed well inside a spinning conic ring that springs to each new choice, with a theme toggle beside it.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1ed1fb0a0dbc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "gradient-button-group",
+      "url": "https://cult-ui.com/r/gradient-button-group.json",
+      "sha256": "ac697066400fbab7cc83466fefaad3589f16b9e0a9ff7871bb9a1d0afe2ebf06",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-gradient-button-group.webp",
+      "width": 1344,
+      "height": 1074
+    },
+    "demo": "<%# The original's demo: the group centred in a clipped frame (it keeps its\n    full width in layout while scaled down on a phone). Below it, a host's\n    own buttons with Poetry icons and the second one selected. %>\n<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <div class=\"mx-auto flex min-h-[320px] w-full min-w-0 items-center justify-center overflow-hidden rounded-md\">\n    <%= cult_ui_gradient_button_group(id: \"gradient-button-group-demo\") %>\n  </div>\n  <div class=\"mx-auto flex w-full min-w-0 items-center justify-center overflow-hidden rounded-md py-6\">\n    <%= cult_ui_gradient_button_group(id: \"gradient-button-group-mail\", label: \"Mail\", active: \"sent\", items: [\n          { id: \"inbox\", label: \"Inbox\", icon: :inbox },\n          { id: \"sent\", label: \"Sent\", icon: :send },\n          { id: \"archive\", label: \"Archive\", icon: :archive }\n        ]) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_gradient_button_group",
+      "options": [
+        {
+          "name": "active",
+          "type": "string",
+          "description": "The selected item's id; the first item's when blank."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "description": "The buttons, a list of { id:, label:, icon: } hashes: id: is what the change event carries, label: the button's name, icon: a Poetry icon name, or glyph: one of the original's drawings (dashboard, analytics, layers, storage). The original's four when blank."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The nav's accessible name; \"Main\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is a list of { id:, label:, icon: } hashes; icon: is a Poetry icon name. glyph: in place of icon: names one of the original's drawings: dashboard, analytics, layers or storage. Without items: it shows the original's four.",
+        "active: is the selected item's id, rendered by the server as aria-current; a click selects another and dispatches community--cult-ui-gradient-button-group:change with detail { id }.",
+        "The toggle beside the nav flips the .dark class on <html>; render poetry_color_scheme_script in the layout head so the choice is stored and applied before first paint."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_gradient_button_group/component.html.erb",
+      "target": "app/components/community/cult_ui_gradient_button_group/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_gradient_button_group/component.rb",
+      "target": "app/components/community/cult_ui_gradient_button_group/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_gradient_button_group/preview.rb",
+      "target": "app/components/community/cult_ui_gradient_button_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_gradient_button_group/style.rb",
+      "target": "app/components/community/cult_ui_gradient_button_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_gradient_button_group_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_gradient_button_group_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_gradient_button_group for the original's four buttons (Dashboard, Analytics, Layers, Storage), or pass items: as a list of { id:, label:, icon: } hashes, where icon: is a Poetry icon name (or glyph: in its place names one of the original's drawings: dashboard, analytics, layers, storage). active: is the selected id (the first when blank), rendered as aria-current=\"page\"; label: names the nav (\"Main\" by default). A click on another button slides the well and ring there on a spring and dispatches community--cult-ui-gradient-button-group:change with detail.id. The toggle beside the nav flips the .dark class on <html> and shows a sun in dark and a moon in light, named \"Switch to light mode\" or \"Switch to dark mode\" (community.cult_ui_gradient_button_group.to_light and .to_dark); render poetry_color_scheme_script in the layout head so the choice is stored and applied before first paint. The group is scaled to 0.72 on phones, 0.82 from sm, 0.9 from md and 1 from lg, and keeps its full width in layout, so a narrow container wants overflow-hidden. The colours are the original's, per scheme, as custom properties on the root (--cult-ui-gradient-button-group-nav, -well, -gap, -ring, -edge and their -shadow companions) that a class on the root can replace. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_gradient_button_group_controller.js; reduced motion moves the well at once and stops the ring."
+}

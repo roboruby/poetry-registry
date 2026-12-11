@@ -1,0 +1,238 @@
+name: cult-ui-halo-notification
+type: registry:component
+title: Halo notification
+description: >-
+  A notification on an animated gradient rim with a frosted surface, in default, success and destructive
+  palettes, that slides in while its title and description fade in glyph by glyph, with a dismiss button
+  that lights the rim.
+traits:
+- animated
+- gradient
+- glass
+- own-colors
+docs: >-
+  Render cult_ui_halo_notification(title:, description:) for a notification on a halo card: it slides
+  12px and fades in from below while its title and then its description fade in glyph by glyph (a screen
+  reader reads each line whole). politeness: :status (the default) makes it a polite status region named
+  Notification, :alert an assertive alert named Alert; rim_variant: :success or :destructive swaps the
+  rim's default pink, violet and blue for greens or reds; slide_from: :top makes it enter from above and
+  leave upward; translucent: false paints the surface solid; open: false renders it hidden. dismissible:
+  true adds an X button (Dismiss notification) that dispatches community--cult-ui-halo-notification:dismiss,
+  then plays the exit and hides the notification unless the event is cancelled; a dismissible card lights
+  while the pointer is over it or focus is inside it and a light runs along its rim. notification.with_message(title:,
+  description:, politeness:, rim_variant:) adds messages after the first. Buttons command it by its id:
+  poetry_button(command: "--next", commandfor: id) plays the exit and shows the next message (wrapping
+  round), "--show" and "--hide" show and hide it, and "--slide" flips the side it slides from. An element
+  with data-cult-ui-halo-notification-for: the id and data-cult-ui-halo-notification-side: "bottom" or
+  "top" is shown only while the notification slides from that side, for a button's label. The rim's gradients
+  are the original's fixed colours in every theme; the surface, borders and text follow the theme. Includes
+  a Stimulus controller at app/javascript/controllers/community/cult_ui_halo_notification_controller.js.
+  Under reduced motion (the visitor's setting, or data-motion="reduce" on the html element, unless data-motion="full")
+  it fades in and out in 0.12s without the slide, its words show at once, the blobs hold still, the rim
+  is a little dimmer and the light along the rim is not drawn.
+css: |
+  /* Adapted from cult-ui's halo-notification (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The notification slides and fades in whenever it starts to show, and
+     out while the root is marked data-closed. Each card carries its own
+     state: its rim palette, and at rest or lit while the pointer is over a
+     dismissible card or focus is inside it. Each sets the custom
+     properties its own layers read. */
+  @keyframes community-cult-ui-halo-notification-primary {
+    0%, 100% { left: -5%; }
+    50% { left: 75%; }
+  }
+  @keyframes community-cult-ui-halo-notification-secondary {
+    0%, 100% { left: 65%; }
+    50% { left: 10%; }
+  }
+  @keyframes community-cult-ui-halo-notification-tertiary {
+    0%, 100% { left: 25%; }
+    50% { left: 55%; }
+  }
+  @keyframes community-cult-ui-halo-notification-trail {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  @keyframes community-cult-ui-halo-notification-glyph {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* The slide: 12px and a fade over 0.2s, eased out, from the side it
+     slides from, and back that way while it closes. */
+  [data-slot="cult-ui-halo-notification"] {
+    --cult-ui-halo-notification-travel: 12px;
+    --cult-ui-halo-notification-speed: 0.2s;
+    transition: opacity var(--cult-ui-halo-notification-speed) cubic-bezier(0, 0, 0.58, 1), translate var(--cult-ui-halo-notification-speed) cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="cult-ui-halo-notification"][data-slide-from="top"] {
+    --cult-ui-halo-notification-travel: -12px;
+  }
+  [data-slot="cult-ui-halo-notification"][data-closed] {
+    opacity: 0;
+    translate: 0 var(--cult-ui-halo-notification-travel);
+  }
+  @starting-style {
+    [data-slot="cult-ui-halo-notification"] {
+      opacity: 0;
+      translate: 0 var(--cult-ui-halo-notification-travel);
+    }
+  }
+
+  /* The words: each glyph fades in over 0.16s after its own delay. */
+  [data-slot="cult-ui-halo-notification-glyph"] {
+    animation: community-cult-ui-halo-notification-glyph 0.16s cubic-bezier(0, 0, 0.58, 1) both;
+  }
+
+  /* A card at rest, in the default palette. */
+  [data-slot="cult-ui-halo-notification-card"] {
+    --cult-ui-halo-notification-glow: 0.72;
+    --cult-ui-halo-notification-calm: 1;
+    --cult-ui-halo-notification-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+    --cult-ui-halo-notification-trail-play: paused;
+    --cult-ui-halo-notification-trail-shown: hidden;
+    --cult-ui-halo-notification-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+    --cult-ui-halo-notification-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 2px rgba(0, 0, 0, 0.09), 0 4px 14px rgba(0, 0, 0, 0.11);
+    --cult-ui-halo-notification-blob-primary: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+    --cult-ui-halo-notification-blob-secondary: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+    --cult-ui-halo-notification-blob-tertiary: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+    --cult-ui-halo-notification-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0) 6%, rgba(255, 0, 128, 0.38) 24%, rgba(121, 40, 202, 0.5) 50%, rgba(0, 212, 255, 0.42) 76%, rgba(0, 212, 255, 0) 94%, transparent 100%);
+    --cult-ui-halo-notification-trail-ambient-glow: 0 0 22px rgba(121, 40, 202, 0.28), 0 0 44px rgba(0, 212, 255, 0.18), 0 0 2px rgba(255, 255, 255, 0.12);
+    --cult-ui-halo-notification-trail-core: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.72) 20%, rgba(200, 140, 255, 0.92) 50%, rgba(0, 212, 255, 0.78) 80%, transparent 100%);
+    --cult-ui-halo-notification-trail-core-glow: 0 0 14px rgba(255, 0, 128, 0.35), 0 0 28px rgba(0, 212, 255, 0.32), inset 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+  [data-slot="cult-ui-halo-notification-card"]:where(.dark, .dark *) {
+    --cult-ui-halo-notification-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+    --cult-ui-halo-notification-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 20px rgba(0, 0, 0, 0.48);
+  }
+  [data-slot="cult-ui-halo-notification-card"][data-rim-variant="success"] {
+    --cult-ui-halo-notification-blob-primary: linear-gradient(90deg, #047857, #059669, #10b981, #14b8a6, #0d9488);
+    --cult-ui-halo-notification-blob-secondary: linear-gradient(90deg, #34d399, #6ee7b7, #2dd4bf, #5eead4);
+    --cult-ui-halo-notification-blob-tertiary: linear-gradient(90deg, #065f46, #047857, #0f766e);
+    --cult-ui-halo-notification-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(5, 150, 105, 0) 6%, rgba(16, 185, 129, 0.36) 24%, rgba(20, 184, 166, 0.48) 50%, rgba(13, 148, 136, 0.4) 76%, rgba(13, 148, 136, 0) 94%, transparent 100%);
+    --cult-ui-halo-notification-trail-ambient-glow: 0 0 22px rgba(16, 185, 129, 0.32), 0 0 44px rgba(13, 148, 136, 0.22), 0 0 2px rgba(255, 255, 255, 0.1);
+    --cult-ui-halo-notification-trail-core: linear-gradient(90deg, transparent 0%, rgba(5, 150, 105, 0.68) 20%, rgba(52, 211, 153, 0.88) 50%, rgba(20, 184, 166, 0.8) 80%, transparent 100%);
+    --cult-ui-halo-notification-trail-core-glow: 0 0 14px rgba(5, 150, 105, 0.42), 0 0 28px rgba(20, 184, 166, 0.4), inset 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+  [data-slot="cult-ui-halo-notification-card"][data-rim-variant="destructive"] {
+    --cult-ui-halo-notification-blob-primary: linear-gradient(90deg, #991b1b, #dc2626, #e11d48, #f43f5e, #be123c);
+    --cult-ui-halo-notification-blob-secondary: linear-gradient(90deg, #fb7185, #fda4af, #f87171, #fecdd3);
+    --cult-ui-halo-notification-blob-tertiary: linear-gradient(90deg, #7f1d1d, #b91c1c, #dc2626);
+    --cult-ui-halo-notification-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0) 6%, rgba(220, 38, 38, 0.4) 24%, rgba(244, 63, 94, 0.52) 50%, rgba(190, 18, 60, 0.44) 76%, rgba(190, 18, 60, 0) 94%, transparent 100%);
+    --cult-ui-halo-notification-trail-ambient-glow: 0 0 22px rgba(220, 38, 38, 0.35), 0 0 44px rgba(244, 63, 94, 0.24), 0 0 2px rgba(255, 255, 255, 0.08);
+    --cult-ui-halo-notification-trail-core: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.75) 20%, rgba(251, 113, 133, 0.9) 50%, rgba(244, 63, 94, 0.82) 80%, transparent 100%);
+    --cult-ui-halo-notification-trail-core-glow: 0 0 14px rgba(220, 38, 38, 0.48), 0 0 28px rgba(244, 63, 94, 0.4), inset 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  /* Lit: a dismissible card while the pointer is over it or focus is
+     inside it; a solid card glows less. */
+  [data-slot="cult-ui-halo-notification-card"][data-interactive="true"]:is(:hover, :focus-within) {
+    --cult-ui-halo-notification-glow: 0.92;
+    --cult-ui-halo-notification-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+    --cult-ui-halo-notification-trail-play: running;
+    --cult-ui-halo-notification-trail-shown: visible;
+  }
+  [data-slot="cult-ui-halo-notification-card"][data-translucent="false"] {
+    --cult-ui-halo-notification-glow: 0.5;
+    --cult-ui-halo-notification-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+  }
+  [data-slot="cult-ui-halo-notification-card"][data-translucent="false"][data-interactive="true"]:is(:hover, :focus-within) {
+    --cult-ui-halo-notification-glow: 0.78;
+    --cult-ui-halo-notification-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+  }
+
+  [data-slot="cult-ui-halo-notification-surface"] {
+    background: var(--cult-ui-halo-notification-fill);
+  }
+
+  /* The rim: the blob layer's opacity, and three blobs in the card's
+     palette, each travelling on its own loop. */
+  [data-slot="cult-ui-halo-notification-glow"] {
+    opacity: calc(var(--cult-ui-halo-notification-glow) * var(--cult-ui-halo-notification-calm));
+    transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="cult-ui-halo-notification-blob-primary"] {
+    left: -5%;
+    background: var(--cult-ui-halo-notification-blob-primary);
+    animation: community-cult-ui-halo-notification-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  [data-slot="cult-ui-halo-notification-blob-secondary"] {
+    left: 65%;
+    background: var(--cult-ui-halo-notification-blob-secondary);
+    animation: community-cult-ui-halo-notification-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  [data-slot="cult-ui-halo-notification-blob-tertiary"] {
+    left: 25%;
+    background: var(--cult-ui-halo-notification-blob-tertiary);
+    animation: community-cult-ui-halo-notification-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  /* The light along the rim: shown and running while the card is lit,
+     hidden and paused where it is when it is left. Both parts ride one
+     path round the frame, so they stay together. */
+  [data-slot="cult-ui-halo-notification-trail-band"] {
+    visibility: var(--cult-ui-halo-notification-trail-shown);
+  }
+  [data-slot="cult-ui-halo-notification-trail-bloom"],
+  [data-slot="cult-ui-halo-notification-trail-core"] {
+    width: 184px;
+    height: 32px;
+    offset-path: rect(0 auto auto 0 round 16px);
+    animation: community-cult-ui-halo-notification-trail 5.25s linear infinite;
+    animation-play-state: var(--cult-ui-halo-notification-trail-play);
+  }
+  [data-slot="cult-ui-halo-notification-trail-bloom"] {
+    filter: blur(12px);
+  }
+  [data-slot="cult-ui-halo-notification-trail-core"] {
+    filter: blur(4px);
+  }
+  [data-slot="cult-ui-halo-notification-trail-bloom-fill"] {
+    background: var(--cult-ui-halo-notification-trail-ambient);
+    box-shadow: var(--cult-ui-halo-notification-trail-ambient-glow);
+  }
+  [data-slot="cult-ui-halo-notification-trail-core-fill"] {
+    background: var(--cult-ui-halo-notification-trail-core);
+    box-shadow: var(--cult-ui-halo-notification-trail-core-glow);
+  }
+
+  /* Reduced motion: the notification fades in 0.12s without the slide,
+     the words show at once, the blobs hold at their first place, the rim
+     is dimmed to 0.82 of itself and the light is not drawn. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-notification"] {
+      --cult-ui-halo-notification-travel: 0px;
+      --cult-ui-halo-notification-speed: 0.12s;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-notification-card"] {
+      --cult-ui-halo-notification-calm: 0.82;
+    }
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-notification-blob-primary"], [data-slot="cult-ui-halo-notification-blob-secondary"], [data-slot="cult-ui-halo-notification-blob-tertiary"], [data-slot="cult-ui-halo-notification-glyph"]) {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-notification-trail"] {
+      display: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-notification"] {
+    --cult-ui-halo-notification-travel: 0px;
+    --cult-ui-halo-notification-speed: 0.12s;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-notification-card"] {
+    --cult-ui-halo-notification-calm: 0.82;
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-halo-notification-blob-primary"], [data-slot="cult-ui-halo-notification-blob-secondary"], [data-slot="cult-ui-halo-notification-blob-tertiary"], [data-slot="cult-ui-halo-notification-glyph"]) {
+    animation: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-notification-trail"] {
+    display: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: halo-notification
+  url: https://cult-ui.com/r/halo-notification.json
+  sha256: c240ce1b5aaccc1eaeca5233487eb8c45a48e677c10ef226fa4ad4b5c1b8a787
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

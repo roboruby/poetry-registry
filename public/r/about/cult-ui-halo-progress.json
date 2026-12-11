@@ -1,0 +1,95 @@
+{
+  "name": "cult-ui-halo-progress",
+  "type": "registry:component",
+  "title": "Halo progress",
+  "description": "Progress bar with spring-driven determinate fill and indeterminate gradient strip",
+  "registryDependencies": [
+    "progress"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "15b37e438d3e",
+    "javascript": "none",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-progress",
+      "url": "https://cult-ui.com/r/halo-progress.json",
+      "sha256": "b71ae38114cc63aeab76ea29e79334f2af770ed8753081645fa7cfe8286bef3d",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-progress.webp",
+      "width": 1344,
+      "height": 639
+    },
+    "demo": "<%# The original's demo: a determinate bar with its label and percent, and an\n    indeterminate one. The original's ticking timer and its Reset button are\n    demo state and are left out: the bar rests at 64. %>\n<main class=\"flex w-full flex-col items-center justify-center\">\n  <div class=\"w-full max-w-md space-y-10\">\n    <section class=\"space-y-3\">\n      <h2 class=\"font-semibold text-foreground text-lg tracking-tight\">Determinate</h2>\n      <p class=\"text-pretty text-muted-foreground text-sm\">\n        Shows a known completion percentage with an optional label and numeric value — suited to uploads and other\n        bounded tasks.\n      </p>\n      <%= cult_ui_halo_progress(id: \"halo-progress-demo\", value: 64, label: \"Uploading\", show_value: true) %>\n    </section>\n\n    <section class=\"space-y-3\">\n      <h2 class=\"font-semibold text-foreground text-lg tracking-tight\">Indeterminate</h2>\n      <p class=\"text-pretty text-muted-foreground text-sm\">\n        Use when the duration is unknown: the bar loops until the task finishes or you switch to a determinate value.\n      </p>\n      <%= cult_ui_halo_progress(id: \"halo-progress-indeterminate\") %>\n    </section>\n  </div>\n</main>",
+    "component": {
+      "helper": "cult_ui_halo_progress",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The bar's accessible name, printed above it in the caption row. Without one the name is Progress and nothing is printed."
+        },
+        {
+          "name": "max",
+          "type": "integer",
+          "default": 100,
+          "description": "The amount that fills the bar."
+        },
+        {
+          "name": "show_value",
+          "type": "boolean",
+          "default": false,
+          "description": "Prints the value as a percent at the end of the caption row. Never printed while the amount is not known."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": true,
+          "description": "A frosted track the rim shows through; false paints it solid."
+        },
+        {
+          "name": "value",
+          "type": "integer",
+          "description": "The amount from 0 to max:. Leave it out when the amount is not known: a gradient strip slides along the track."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the amount from 0 to max:; leave it out (nil) when the amount is not known: the bar then slides a strip along the track and has no aria-valuenow.",
+        "label: is the bar's accessible name and, with show_value:, the caption above it; without a label or a value readout nothing is drawn above the bar.",
+        "To change the amount in the browser, set the fill's width (the progress-indicator part): it moves on a spring."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_progress/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_progress/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_progress/component.rb",
+      "target": "app/components/community/cult_ui_halo_progress/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_progress/preview.rb",
+      "target": "app/components/community/cult_ui_halo_progress/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_progress/style.rb",
+      "target": "app/components/community/cult_ui_halo_progress/style.rb"
+    }
+  ],
+  "docs": "Render cult_ui_halo_progress(value: 64, label: \"Uploading\", show_value: true) for a progress bar on an animated gradient rim: Poetry's progress as a frosted pill track whose fill is the theme's primary, with a blurred blob of blue, violet, cyan and pink travelling along the rim. label: is the bar's accessible name and is printed above it, with show_value: true adding the value as a percent at the end of the row; with neither, nothing is printed above the bar and the name is Progress. Leave value: out when the amount is not known and a gradient strip slides along the track (no aria-valuenow, no percent). max: is the amount that fills the bar (100). translucent: false paints the track solid. The fill moves on a spring when its width changes, whether the server sends a new value or a script sets the fill's width (the progress-indicator part). Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the fill jumps to its value, the blob holds still and the strip rests at the start. The rim's gradient is the original's fixed colours in every theme; the track and fill follow the theme."
+}

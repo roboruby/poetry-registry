@@ -1,0 +1,148 @@
+{
+  "name": "cult-ui-halo-search",
+  "type": "registry:component",
+  "title": "Halo search",
+  "description": "A one-line search field in a pill, with a swirling avatar beside it on an animated gradient rim, a placeholder and a loading line that fade in letter by letter, and a clear that blurs the old text away.",
+  "registryDependencies": [
+    "cult-ui-ai-blob-warp",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2d973ae9dd7d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-search",
+      "url": "https://cult-ui.com/r/halo-search.json",
+      "sha256": "63ef813f78c12b40f280d9e81a190eb07489b7563627671e892b243d4990ec96",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-search.webp",
+      "width": 1344,
+      "height": 1136
+    },
+    "demo": "<%# The original's demo: its heading and line, the search with the demo's\n    placeholder, slower loading line and a 4.8 s mock search (Enter starts\n    it, the timeout ends it), the frosted-fill toggle as a pressed button\n    that commands the field, and the closing line. %>\n<div class=\"mx-auto flex min-h-[520px] w-full min-w-0 max-w-2xl flex-col justify-center space-y-10 px-4 py-10 sm:px-6 sm:py-14\">\n  <div class=\"text-center\">\n    <p class=\"mb-2 font-medium text-muted-foreground text-xs uppercase tracking-wide\">Component demo</p>\n    <h2 class=\"mb-3 text-balance font-semibold text-2xl text-foreground sm:text-3xl\">Animated search</h2>\n    <p class=\"mx-auto max-w-md text-balance text-muted-foreground text-sm leading-relaxed sm:text-base\">\n      Press <kbd class=\"rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]\">Enter</kbd> to run a mock\n      search — loading state matches how you'd gate a real fetch. Clear resets the request timer too. Toggle frosted\n      fill to see the gradient blobs through the field.\n    </p>\n  </div>\n\n  <div class=\"space-y-4\">\n    <%= cult_ui_halo_search(id: \"halo-search\", label: \"Demo search\", placeholder: \"Search docs, APIs, or ask a question…\",\n                            loading_text: \"Searching…\", loading_stagger: 0.044, loading_char_duration: 0.42,\n                            loading_timeout: 4.8) %>\n\n    <div class=\"flex flex-wrap items-center justify-center gap-2 sm:justify-start\">\n      <%= poetry_button(variant: :outline, size: :sm, command: \"--toggle-translucent\", commandfor: \"halo-search\",\n                        \"aria-pressed\": \"false\",\n                        class: \"aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90\") { \"Frosted fill\" } %>\n    </div>\n\n    <p class=\"text-center text-muted-foreground text-xs sm:text-left\">\n      Clear the field or use the trailing control to see the deletion animation. Prefer reduced motion? Effects\n      shorten or disable automatically.\n    </p>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_halo_search",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the field and Clear."
+        },
+        {
+          "name": "frame",
+          "type": "string",
+          "description": "The Turbo Frame the form's answer renders in (data-turbo-frame on the form)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The field's accessible name; \"Search\" when blank."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "A search is running: the field is read-only with its text hidden, the loading line fades in over it, a spinner takes Clear's place and the avatar quickens."
+        },
+        {
+          "name": "loading_char_duration",
+          "type": "float",
+          "default": 0.36,
+          "description": "Seconds each letter of the loading line takes to fade in."
+        },
+        {
+          "name": "loading_stagger",
+          "type": "float",
+          "default": 0.038,
+          "description": "Seconds between the loading line's letters."
+        },
+        {
+          "name": "loading_text",
+          "type": "string",
+          "default": "Searching…",
+          "description": "The line spelled in while loading."
+        },
+        {
+          "name": "loading_timeout",
+          "type": "float",
+          "default": 0.0,
+          "description": "Seconds after which a search started here gives the field back; 0 waits for the answer."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "q",
+          "description": "The query's param key."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": "Ask anything or search",
+          "description": "The hint spelled in, letter by letter, while the field is empty."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": false,
+          "description": "A frosted fill the rim's blobs show through (always so while loading)."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the GET form sends the query; without it there is no form and the search event is the search."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The query to open with."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "url: makes the field a GET form that Enter submits, the query named name: (\"q\"); frame: names the Turbo Frame the results render in. Without url: the community--cult-ui-halo-search:search event (detail.value) is the whole of a search.",
+        "A search shows Searching… at once. It ends with the form's answer (turbo:submit-end), when the server renders the field again, on Clear, after loading_timeout: seconds, or when a script writes data-community--cult-ui-halo-search-loading-value=\"false\" on the root.",
+        "Clear empties the field, ends loading and dispatches community--cult-ui-halo-search:clear; it shows only while the field holds text and loading is off.",
+        "A page button flips the frosted fill with command: \"--toggle-translucent\" and commandfor: the field's id; one that carries aria-pressed is kept in step."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_search/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_search/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_search/component.rb",
+      "target": "app/components/community/cult_ui_halo_search/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_search/preview.rb",
+      "target": "app/components/community/cult_ui_halo_search/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_search/style.rb",
+      "target": "app/components/community/cult_ui_halo_search/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_halo_search_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_halo_search_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_halo_search(url: search_path, value: params[:q]) for a pill holding a one-line field beside the cult-ui-ai-blob-warp avatar. With url: the field is a GET form that sends the query as \"q\" (name: sets another key) and frame: names the Turbo Frame its answer renders in; without url: there is no form. Enter on a query that is not blank first dispatches community--cult-ui-halo-search:search (detail.value, the query): cancel it to keep the search back, or leave url: out and the event is the whole search. A search shows the loading state at once: the field is read-only with its text hidden, loading_text: (\"Searching…\") fades in letter by letter over it (loading_stagger: 0.038 and loading_char_duration: 0.36, in seconds), a spinner takes Clear's place and the avatar swirls and breathes faster. It lasts until the form's answer (turbo:submit-end), the server rendering the field again, Clear, loading_timeout: seconds (0, the default, waits), or a script writing data-community--cult-ui-halo-search-loading-value=\"false\" on the root; loading: true renders it from the server. While the field holds text a round Clear (named \"Clear search\") sits at its end: it empties the field, ends loading, dispatches community--cult-ui-halo-search:clear and puts focus back in the field. Emptying the field, with Clear or by deleting its text, blurs the old text away from its last letter while the rim turns warm and quick, then placeholder: (\"Ask anything or search\") fades in again; label: names the field (\"Search\"). translucent: true frosts the fill so the rim shows through (always so while loading); a page button with command: \"--toggle-translucent\" and commandfor: the search's id flips it, and keeps its own aria-pressed in step. disabled: true disables the field and Clear. Focus in the field brightens the rim and deepens the border. The rim's gradients are the original's fixed colours in every theme; the surface, borders and text follow the theme. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_halo_search_controller.js; poetry:add adds it to config/controllers_manifest.json. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the rim holds still, the letters show at once, a clear empties the field with no blur and the avatar does not quicken."
+}

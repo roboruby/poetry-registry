@@ -1,0 +1,63 @@
+/* cult-ui-globe - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's globe (MIT, Copyright (c) 2023 Jordan-Gilliam),
+   https://github.com/nolly-studio/cult-ui. A chip sits on top of its
+   place's anchor, centred on it, as the original's anchorLabelStyle
+   places it. The component's <style> block names each chip's anchor and
+   points --cult-ui-globe-shown at the property the globe kernel sets on
+   :root while the place faces the viewer. That property's value is not a
+   number, so opacity and the blur that read it fall back to their
+   initial values (shown, sharp); without it they read 0 (hidden,
+   blurred 8 px), and the change eases over 0.3 s. */
+[data-slot="cult-ui-globe-marker"],
+[data-slot="cult-ui-globe-arc"] {
+  position: absolute;
+  bottom: anchor(top);
+  left: anchor(center);
+  translate: -50% 0;
+  opacity: var(--cult-ui-globe-shown, 0);
+  filter: blur(calc((1 - var(--cult-ui-globe-shown, 0)) * 8px));
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+@supports not (position-anchor: --cult-ui-globe) {
+  [data-slot="cult-ui-globe-marker"],
+  [data-slot="cult-ui-globe-arc"] {
+    display: none;
+  }
+}
+
+/* The title: the original's fluid size and its glow in the chart colour. */
+[data-slot="cult-ui-globe-heading"] {
+  font-size: clamp(2rem, 8.5vw, 3.85rem);
+  filter: drop-shadow(0 0 40px oklch(from var(--chart-3) l c h / 0.28));
+}
+
+.dark [data-slot="cult-ui-globe-heading"] {
+  filter: drop-shadow(0 0 36px oklch(from var(--chart-2) l c h / 0.25));
+}
+
+/* White lines a pixel high every four, blended softly over the title. */
+[data-slot="cult-ui-globe-scanlines"] {
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 3px,
+    rgb(255 255 255 / 0.5) 3px, rgb(255 255 255 / 0.5) 4px);
+}
+
+/* The ring of text turns once in 360 seconds; reduced motion holds it. */
+@keyframes community-cult-ui-globe-orbit {
+  to { rotate: 360deg; }
+}
+
+[data-slot="cult-ui-globe-ring"] {
+  animation: community-cult-ui-globe-orbit 360s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-globe-ring"] {
+    animation: none;
+  }
+}
+
+:root[data-motion="reduce"] [data-slot="cult-ui-globe-ring"] {
+  animation: none;
+}
+

@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if orbit_phrase.present? %>
+    <%= element_tag(:div, **element_attributes(:orbit, { "aria-hidden" => "true" })) do %>
+      <%= element_tag(:svg, **element_attributes(:ring, { "viewBox" => "0 0 300 300", "focusable" => "false" })) do %>
+        <defs>
+          <%= tag.path(id: orbit_path_id, d: "M 150,150 m -130,0 a 130,130 0 1,0 260,0 a 130,130 0 1,0 -260,0") %>
+        </defs>
+        <%= element_tag(:text, **element_attributes(:orbit_text)) do %>
+          <%= tag.textPath(orbit_text, href: "##{orbit_path_id}", startOffset: "0%") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:canvas, "", **element_attributes(:canvas, { "role" => "img", "aria-label" => canvas_label, "tabindex" => "0" })) %>
+  <% if title.present? %>
+    <%= element_tag(:div, **element_attributes(:title)) do %>
+      <div class="relative inline-block">
+        <%= element_tag(:p, title, **element_attributes(:heading)) %>
+        <%= element_tag(:div, "", **element_attributes(:scanlines, { "aria-hidden" => "true" })) %>
+      </div>
+    <% end %>
+  <% end %>
+  <% labelled_markers.each do |place| %>
+    <%= element_tag(:div, place[:label], **element_attributes(:marker, { "id" => place[:chip], "aria-hidden" => "true" })) %>
+  <% end %>
+  <% labelled_arcs.each do |place| %>
+    <%= element_tag(:div, place[:label], **element_attributes(:arc, { "id" => place[:chip], "aria-hidden" => "true" })) %>
+  <% end %>
+  <%= anchor_style %>
+<% end %>

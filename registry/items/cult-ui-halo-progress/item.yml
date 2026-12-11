@@ -1,0 +1,129 @@
+name: cult-ui-halo-progress
+type: registry:component
+title: Halo progress
+description: Progress bar with spring-driven determinate fill and indeterminate gradient strip
+traits:
+- animated
+- gradient
+- glass
+- own-colors
+docs: >-
+  Render cult_ui_halo_progress(value: 64, label: "Uploading", show_value: true) for a progress bar on an
+  animated gradient rim: Poetry's progress as a frosted pill track whose fill is the theme's primary, with a
+  blurred blob of blue, violet, cyan and pink travelling along the rim. label: is the bar's accessible name
+  and is printed above it, with show_value: true adding the value as a percent at the end of the row; with
+  neither, nothing is printed above the bar and the name is Progress. Leave value: out when the amount is
+  not known and a gradient strip slides along the track (no aria-valuenow, no percent). max: is the amount
+  that fills the bar (100). translucent: false paints the track solid. The fill moves on a spring when its
+  width changes, whether the server sends a new value or a script sets the fill's width (the progress-indicator
+  part). Under reduced motion (the visitor's setting, or data-motion="reduce" on the html element, unless
+  data-motion="full") the fill jumps to its value, the blob holds still and the strip rests at the start.
+  The rim's gradient is the original's fixed colours in every theme; the track and fill follow the theme.
+css: |
+  /* Adapted from cult-ui's halo-progress (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     Poetry's progress is the bar; its track and fill are restyled here by
+     data-slot under the root. The fill's width moves on the original's
+     spring (stiffness 420, damping 34) and the rim's blob travels back and
+     forth over 5.5s. */
+  @keyframes community-cult-ui-halo-progress-blob {
+    0%, 100% { left: -8%; }
+    50% { left: 72%; }
+  }
+  @keyframes community-cult-ui-halo-progress-slide {
+    from { transform: translateX(-45%); }
+    to { transform: translateX(145%); }
+  }
+
+  [data-slot="cult-ui-halo-progress"] {
+    --cult-ui-halo-progress-glow: 0.55;
+    --cult-ui-halo-progress-fill: linear-gradient(to bottom, color-mix(in oklch, var(--muted) 55%, transparent) 0%, color-mix(in oklch, var(--muted) 40%, transparent) 100%);
+    --cult-ui-halo-progress-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.05);
+    --cult-ui-halo-progress-border: color-mix(in oklab, var(--border) 80%, transparent);
+    --cult-ui-halo-progress-spring: linear(0, 0.053, 0.175, 0.322, 0.468, 0.601, 0.712, 0.801, 0.869, 0.92, 0.955, 0.979, 0.994, 1.003, 1.007, 1.009, 1.009, 1.008, 1.007, 1.006, 1.004, 1.003, 1.002, 1.002, 1);
+  }
+  [data-slot="cult-ui-halo-progress"]:where(.dark, .dark *) {
+    --cult-ui-halo-progress-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 10px rgba(0, 0, 0, 0.35);
+    --cult-ui-halo-progress-border: var(--border);
+  }
+  [data-slot="cult-ui-halo-progress"][data-translucent="false"] {
+    --cult-ui-halo-progress-glow: 0.4;
+    --cult-ui-halo-progress-fill: var(--muted);
+  }
+
+  /* The rim: the glow's opacity, and one blob of the original's colours. */
+  [data-slot="cult-ui-halo-progress"] [data-slot="cult-ui-halo-progress-glow"] {
+    opacity: var(--cult-ui-halo-progress-glow);
+  }
+  [data-slot="cult-ui-halo-progress"] [data-slot="cult-ui-halo-progress-blob"] {
+    left: -8%;
+    background: linear-gradient(90deg, #0070f3, #7928ca, #00d4ff, #ff0080);
+    animation: community-cult-ui-halo-progress-blob 5.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  /* Poetry's track, a frosted pill; its fill, the primary gradient. */
+  [data-slot="cult-ui-halo-progress"] [data-slot="progress-track"] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    overflow: hidden;
+    border: 1px solid var(--cult-ui-halo-progress-border);
+    border-radius: 9999px;
+    background: var(--cult-ui-halo-progress-fill);
+    box-shadow: var(--cult-ui-halo-progress-shadow);
+  }
+  [data-slot="cult-ui-halo-progress"][data-translucent="true"] [data-slot="progress-track"] {
+    backdrop-filter: blur(12px) saturate(1.5);
+  }
+  [data-slot="cult-ui-halo-progress"] [data-slot="progress-indicator"] {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--primary), color-mix(in oklab, var(--primary) 85%, transparent));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    transition: width 424ms var(--cult-ui-halo-progress-spring);
+  }
+
+  /* No amount: a strip slides along the track, from the start each time. */
+  [data-slot="cult-ui-halo-progress"][data-indeterminate] [data-slot="progress-indicator"] {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    background: linear-gradient(to right, color-mix(in oklab, var(--primary) 25%, transparent), var(--primary), color-mix(in oklab, var(--primary) 25%, transparent));
+    transition: none;
+    animation: community-cult-ui-halo-progress-slide 1.15s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  /* Reduced motion: the blob rests at its first place, the fill jumps to
+     its value and the strip rests at the start. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-progress"] [data-slot="cult-ui-halo-progress-blob"] {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-progress"] [data-slot="progress-indicator"] {
+      transition: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-progress"][data-indeterminate] [data-slot="progress-indicator"] {
+      animation: none;
+      transform: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-progress"] [data-slot="cult-ui-halo-progress-blob"] {
+    animation: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-progress"] [data-slot="progress-indicator"] {
+    transition: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-progress"][data-indeterminate] [data-slot="progress-indicator"] {
+    animation: none;
+    transform: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: halo-progress
+  url: https://cult-ui.com/r/halo-progress.json
+  sha256: b71ae38114cc63aeab76ea29e79334f2af770ed8753081645fa7cfe8286bef3d
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

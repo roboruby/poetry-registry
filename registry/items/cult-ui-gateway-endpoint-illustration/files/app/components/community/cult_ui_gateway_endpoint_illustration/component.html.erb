@@ -1,0 +1,68 @@
+<%= element_tag(:svg, **root_attributes(width: width, height: height, viewBox: "0 0 264 120", fill: "none", role: "img", "aria-label" => label)) do %>
+  <title><%= label %></title>
+  <defs data-slot="cult-ui-gateway-endpoint-illustration-defs">
+    <linearGradient id="<%= ring_id(1) %>" x1="172" y1="60" x2="92" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0.5" stop-color="<%= circle_stroke_color %>"/>
+      <stop offset="1" stop-color="<%= background_color %>"/>
+    </linearGradient>
+    <linearGradient id="<%= ring_id(2) %>" x1="208" y1="60" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0.504573" stop-color="<%= circle_stroke_color %>"/>
+      <stop offset="1" stop-color="<%= circle_stroke_color %>" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="<%= ring_id(3) %>" x1="244" y1="60" x2="20" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0.502016" stop-color="<%= circle_stroke_color %>"/>
+      <stop offset="0.695565" stop-color="<%= circle_stroke_color %>" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="<%= input_line_id %>" x1="0" y1="60" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="<%= background_color %>"/>
+      <stop offset="1" stop-color="<%= input_line_color %>"/>
+    </linearGradient>
+    <clipPath id="<%= clip_id %>"><rect width="264" height="120" fill="white"/></clipPath>
+  </defs>
+  <g data-slot="cult-ui-gateway-endpoint-illustration-scene" clip-path="url(#<%= clip_id %>)">
+    <rect data-slot="cult-ui-gateway-endpoint-illustration-background" width="264" height="120" fill="<%= background_color %>"/>
+    <% if show_radial_circles %>
+      <g data-slot="cult-ui-gateway-endpoint-illustration-radial-circles">
+        <circle opacity="0.8" cx="132" cy="60" r="39.5" stroke="url(#<%= ring_id(1) %>)"/>
+        <circle opacity="0.8" cx="132" cy="60" r="75.5" stroke="url(#<%= ring_id(2) %>)"/>
+        <circle opacity="0.8" cx="132" cy="60" r="111.5" stroke="url(#<%= ring_id(3) %>)"/>
+      </g>
+    <% end %>
+    <path data-slot="cult-ui-gateway-endpoint-illustration-input-line" d="M112.005 60L0.00488281 60" stroke="url(#<%= input_line_id %>)"/>
+    <g data-slot="cult-ui-gateway-endpoint-illustration-connection-lines">
+      <path d="M191 30.5L181.809 47.2107C178.997 52.3235 173.625 55.5 167.79 55.5H151.219" stroke="<%= top_left_line_color %>"/>
+      <path d="M191 89.5L181.809 72.7893C178.997 67.6765 173.625 64.5 167.79 64.5H151.219" stroke="<%= bottom_left_line_color %>"/>
+      <path d="M240 40L227.754 53.326C224.724 56.6234 220.451 58.5 215.973 58.5H186.5H151.5" stroke="<%= top_right_line_color %>"/>
+      <path d="M240 80L227.754 66.674C224.724 63.3766 220.451 61.5 215.973 61.5H186.5H151.5" stroke="<%= bottom_right_line_color %>"/>
+    </g>
+    <g data-slot="cult-ui-gateway-endpoint-illustration-center">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M132 52L140 66H124L132 52Z" fill="<%= logo_color %>"/>
+      <circle cx="132" cy="60" r="20" stroke="<%= center_circle_stroke %>"/>
+    </g>
+    <% BUBBLES.each do |slot_name, x, y, icon_x, icon_y| %>
+      <g data-slot="cult-ui-gateway-endpoint-illustration-bubble">
+        <rect x="<%= x %>" y="<%= y %>" width="32" height="32" rx="16" fill="<%= icon_box_fill %>" stroke="<%= icon_box_stroke %>"/>
+        <g data-slot="cult-ui-gateway-endpoint-illustration-<%= slot_name.to_s.tr("_", "-") %>" transform="translate(<%= icon_x %>, <%= icon_y %>)">
+          <% if public_send(:"#{slot_name}?") %>
+            <%= public_send(slot_name) %>
+          <% else %>
+            <% case slot_name %>
+            <% when :top_left_icon %>
+              <path d="<%= OPENAI_PATH %>" fill="<%= icon_color %>"/>
+            <% when :top_right_icon %>
+              <path d="M17.043 5.293L20.796 14.7057H22.854L19.101 5.293H17.043Z" fill="<%= icon_color %>"/>
+              <path d="M12.69 10.9809L13.974 7.673L15.258 10.9809H12.69ZM12.898 5.293L9.146 14.7057H11.244L12.011 12.729H15.937L16.704 14.7057H18.802L15.05 5.293H12.898Z" fill="<%= icon_color %>"/>
+            <% when :bottom_right_icon %>
+              <path d="M19.855 5.5094L20.097 14.9996H22.032L22.274 2.0547L19.855 5.5094Z" fill="<%= icon_color %>"/>
+              <path d="M22.275 1H19.321L14.687 7.6187L16.164 9.7275L22.275 1Z" fill="<%= icon_color %>"/>
+              <path d="M9.519 15H12.472L13.949 12.8913L12.472 10.7822L9.519 15Z" fill="<%= icon_color %>"/>
+              <path d="M9.519 5.5098L16.164 15H19.117L12.472 5.5098H9.519Z" fill="<%= icon_color %>"/>
+            <% else %>
+              <path d="M5.875 12.875C6.496 12.875 7 13.3787 7 14C7 14.621 6.496 15.125 5.875 15.125C5.254 15.125 4.75 14.621 4.75 14C4.75 13.3787 5.254 12.875 5.875 12.875ZM10 12.875C10.621 12.875 11.125 13.3787 11.125 14C11.125 14.621 10.621 15.125 10 15.125C9.379 15.125 8.875 14.621 8.875 14C8.875 13.3787 9.379 12.875 10 12.875ZM14.125 12.875C14.746 12.875 15.25 13.3787 15.25 14C15.25 14.621 14.746 15.125 14.125 15.125C13.504 15.125 13 14.621 13 14C13 13.3787 13.504 12.875 14.125 12.875Z" fill="<%= icon_color %>"/>
+            <% end %>
+          <% end %>
+        </g>
+      </g>
+    <% end %>
+  </g>
+<% end %>

@@ -1,0 +1,153 @@
+name: cult-ui-gradient-button-group
+type: registry:component
+title: Gradient button group
+description: A layered nav of icon buttons whose selected one sits in a recessed well inside a spinning conic ring that springs to each new choice, with a theme toggle beside it.
+traits:
+  - animated
+  - gradient
+  - own-colors
+docs: >-
+  Render cult_ui_gradient_button_group for the original's four buttons
+  (Dashboard, Analytics, Layers, Storage), or pass items: as a list of
+  { id:, label:, icon: } hashes, where icon: is a Poetry icon name (or
+  glyph: in its place names one of the original's drawings: dashboard,
+  analytics, layers, storage). active: is
+  the selected id (the first when blank), rendered as aria-current="page";
+  label: names the nav ("Main" by default). A click on another button slides
+  the well and ring there on a spring and dispatches
+  community--cult-ui-gradient-button-group:change with detail.id. The toggle
+  beside the nav flips the .dark class on <html> and shows a sun in dark and
+  a moon in light, named "Switch to light mode" or "Switch to dark mode"
+  (community.cult_ui_gradient_button_group.to_light and .to_dark); render
+  poetry_color_scheme_script in the layout head so the choice is stored and
+  applied before first paint. The group is scaled to 0.72 on phones, 0.82
+  from sm, 0.9 from md and 1 from lg, and keeps its full width in layout, so
+  a narrow container wants overflow-hidden. The colours are the original's,
+  per scheme, as custom properties on the root
+  (--cult-ui-gradient-button-group-nav, -well, -gap, -ring, -edge and their
+  -shadow companions) that a class on the root can replace. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_gradient_button_group_controller.js;
+  reduced motion moves the well at once and stops the ring.
+css: |
+  /* Adapted from cult-ui's gradient-button-group (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The tray, the well, the inner gap, the edge and the mint-and-lime ring
+     are the original's own colours, one set per scheme, keyed on a .dark
+     ancestor as the original keys them on its resolved theme. They are
+     custom properties in the base layer, so a class on the root replaces
+     them; the light well and gap read the muted token as the original's
+     bg-muted does. */
+  @layer base {
+    [data-slot="cult-ui-gradient-button-group"] {
+      --cult-ui-gradient-button-group-bezel-border: rgba(0, 0, 0, 0.08);
+      --cult-ui-gradient-button-group-nav: linear-gradient(180deg, #ffffff 0%, #fefeff 52%, #fcfcfe 100%);
+      --cult-ui-gradient-button-group-nav-top: rgba(255, 255, 255, 1);
+      --cult-ui-gradient-button-group-nav-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 0 rgba(255, 255, 255, 1);
+      --cult-ui-gradient-button-group-well: var(--muted);
+      --cult-ui-gradient-button-group-well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12), inset 0 0 4px rgba(0, 0, 0, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9);
+      --cult-ui-gradient-button-group-gap: var(--muted);
+      --cult-ui-gradient-button-group-gap-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), inset 0 0 2px rgba(0, 0, 0, 0.1);
+      --cult-ui-gradient-button-group-ring: conic-gradient(from 220deg, #6ff7cc 0%, #44ebcf 16%, #adfa1f 33%, #c8ff5a 50%, #89f5a0 66%, #37d8c5 82%, #6ff7cc 100%);
+      --cult-ui-gradient-button-group-edge: rgba(0, 0, 0, 0.08);
+    }
+    [data-slot="cult-ui-gradient-button-group"]:where(.dark, .dark *) {
+      --cult-ui-gradient-button-group-bezel-border: rgba(255, 255, 255, 0.05);
+      --cult-ui-gradient-button-group-nav: linear-gradient(180deg, #1c1c1f 0%, #17171a 52%, #131316 100%);
+      --cult-ui-gradient-button-group-nav-top: rgba(255, 255, 255, 0.1);
+      --cult-ui-gradient-button-group-nav-shadow: none;
+      --cult-ui-gradient-button-group-well: linear-gradient(180deg, #0a0a0c 0%, #0e0e10 50%, #0c0c0e 100%);
+      --cult-ui-gradient-button-group-well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), inset 0 0 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+      --cult-ui-gradient-button-group-gap: #0a0a0d;
+      --cult-ui-gradient-button-group-gap-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.6);
+      --cult-ui-gradient-button-group-edge: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  [data-slot="cult-ui-gradient-button-group-bezel"] {
+    border-color: var(--cult-ui-gradient-button-group-bezel-border);
+  }
+  [data-slot="cult-ui-gradient-button-group-nav"] {
+    background: var(--cult-ui-gradient-button-group-nav);
+    border-top: 1px solid var(--cult-ui-gradient-button-group-nav-top);
+    box-shadow: var(--cult-ui-gradient-button-group-nav-shadow);
+  }
+
+  /* The selected button's well, ring and inner gap; the controller slides
+     them in from the last selected button. */
+  [data-slot="cult-ui-gradient-button-group-indicator"] {
+    display: none;
+  }
+  [data-slot="cult-ui-gradient-button-group-item"][aria-current="page"] > [data-slot="cult-ui-gradient-button-group-indicator"] {
+    display: block;
+  }
+  [data-slot="cult-ui-gradient-button-group-well"] {
+    background: var(--cult-ui-gradient-button-group-well);
+    box-shadow: var(--cult-ui-gradient-button-group-well-shadow);
+  }
+  [data-slot="cult-ui-gradient-button-group-gap"] {
+    background: var(--cult-ui-gradient-button-group-gap);
+    box-shadow: var(--cult-ui-gradient-button-group-gap-shadow);
+  }
+  [data-slot="cult-ui-gradient-button-group-spin"] {
+    background: var(--cult-ui-gradient-button-group-ring);
+    animation: community-cult-ui-gradient-button-group-spin 3s linear infinite;
+  }
+  @keyframes community-cult-ui-gradient-button-group-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* The face: at rest a touch small and faint; selected, inset 9 px for the
+     ring and settled to full size and opacity on a 380/30 spring after
+     0.12 s. Its 1 px edge fades in once the well has arrived. */
+  [data-slot="cult-ui-gradient-button-group-face"] {
+    width: 100%;
+    height: 100%;
+    scale: 0.985;
+    opacity: 0.96;
+    transition:
+      scale 421ms linear(0, 0.049, 0.163, 0.306, 0.453, 0.589, 0.706, 0.802, 0.876, 0.931, 0.97, 0.996, 1.011, 1.019, 1.022, 1.022, 1.02, 1.017, 1.014, 1.011, 1.008, 1.005, 1.003, 1.002, 1),
+      opacity 421ms linear(0, 0.049, 0.163, 0.306, 0.453, 0.589, 0.706, 0.802, 0.876, 0.931, 0.97, 0.996, 1.011, 1.019, 1.022, 1.022, 1.02, 1.017, 1.014, 1.011, 1.008, 1.005, 1.003, 1.002, 1);
+  }
+  [data-slot="cult-ui-gradient-button-group-item"][aria-current="page"] > [data-slot="cult-ui-gradient-button-group-face"] {
+    width: calc(100% - 18px);
+    height: calc(100% - 18px);
+    scale: 1;
+    opacity: 1;
+    transition-delay: 120ms;
+  }
+  [data-slot="cult-ui-gradient-button-group-edge"] {
+    border-color: transparent;
+    transition: border-color 160ms cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="cult-ui-gradient-button-group-item"][aria-current="page"] [data-slot="cult-ui-gradient-button-group-edge"] {
+    border-color: var(--cult-ui-gradient-button-group-edge);
+    transition-delay: 400ms;
+  }
+
+  /* Reduced motion (the visitor's setting, or data-motion="reduce" on the
+     html element, unless data-motion="full"): the ring stands still and
+     the face settles at once; the controller lands the well at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-gradient-button-group-spin"] {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-gradient-button-group-face"], [data-slot="cult-ui-gradient-button-group-edge"]) {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-gradient-button-group-spin"] {
+    animation: none;
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-gradient-button-group-face"], [data-slot="cult-ui-gradient-button-group-edge"]) {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: gradient-button-group
+  url: https://cult-ui.com/r/gradient-button-group.json
+  sha256: ac697066400fbab7cc83466fefaad3589f16b9e0a9ff7871bb9a1d0afe2ebf06
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

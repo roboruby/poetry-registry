@@ -1,0 +1,117 @@
+{
+  "name": "cult-ui-grid-beam",
+  "type": "registry:component",
+  "title": "Grid beam",
+  "description": "A box divided into a grid whose dividers carry soft glowing beams in one of four palettes, with small flares where the beams cross, behind the content it holds.",
+  "registryDependencies": [
+    "button",
+    "select",
+    "slider",
+    "switch",
+    "toggle-group"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "34f76a3f037d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "grid-beam",
+      "url": "https://cult-ui.com/r/grid-beam.json",
+      "sha256": "b4f5716f364e25aaed2104a08be50f56398e5ca152556c8daa2c69cebc427271",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-grid-beam.webp",
+      "width": 1344,
+      "height": 1551
+    },
+    "demo": "<%# The original's demo: the GridBeam heading and its line, a row of pills\n    (the four palettes, pause or play, breathe or static), then two grids\n    the pills drive together: a project table of five rows and four\n    columns whose cells line up with the dividers, and a strip of six\n    metrics in two rows of three, slower and fainter. Both take the\n    palette set the page's scheme calls for (theme: :auto), so the\n    original's light and dark pill is left out: the page's own scheme\n    switch does it. The pills name both grids by id; the palettes are a\n    toggle group that always keeps one pressed, and pause and breathe are\n    buttons that flip their option and wear data-cult-ui-grid-beam-on\n    while it is true, which swaps their words. The progress fills follow\n    the palette through the table's data-color-variant. Each grid sits in\n    a scroller that holds its columns on a phone. %>\n<% grids = \"grid-beam-table grid-beam-metrics\" %>\n<% bind = ->(option) { { \"data-cult-ui-grid-beam-for\": grids, \"data-cult-ui-grid-beam-option\": option.to_s } } %>\n<% pill = \"h-auto min-w-0 rounded-full border border-border px-3.5 py-1.5 text-xs font-normal text-muted-foreground shadow-none\" %>\n<% projects = [ [ \"Quantum Core\", \"Active\", \"Aria Chen\", 78 ], [ \"Nebula API\", \"Review\", \"Kai Tanaka\", 92 ],\n                [ \"Void Engine\", \"Active\", \"Zara Osei\", 45 ], [ \"Pulse Sync\", \"Paused\", \"Lev Petrov\", 61 ] ] %>\n<% statuses = { \"Active\" => \"border-success/25 bg-success/10 text-success\",\n                \"Review\" => \"border-info/25 bg-info/10 text-info\",\n                \"Paused\" => \"border-warning/25 bg-warning/10 text-warning\" } %>\n<% widths = { 78 => \"w-[78%]\", 92 => \"w-[92%]\", 45 => \"w-[45%]\", 61 => \"w-[61%]\" } %>\n<% metrics = [ [ \"Latency\", \"12ms\", \"-3ms\" ], [ \"Throughput\", \"2.4k\", \"+180\" ], [ \"Uptime\", \"99.97%\", \"+0.02%\" ],\n               [ \"Requests\", \"847k\", \"+12k\" ], [ \"Errors\", \"0.03%\", \"-0.01%\" ], [ \"Cache Hit\", \"94.2%\", \"+1.8%\" ] ] %>\n<div class=\"flex w-full min-w-0 flex-col items-center text-foreground\">\n  <h2 class=\"mb-1 bg-linear-to-br from-foreground from-20% to-muted-foreground bg-clip-text text-[clamp(22px,3.5vw,32px)] font-bold tracking-tight text-transparent\">GridBeam</h2>\n  <p class=\"mb-7 text-[13px] tracking-wide text-muted-foreground\">Soft glowing beams along grid dividers</p>\n\n  <div class=\"mb-6 flex flex-wrap items-center justify-center gap-1.5\">\n    <%= poetry_toggle_group(type: :single, value: \"colorful\", label: \"Palette\", size: :sm, class: \"flex-wrap justify-center gap-1.5\",\n                            **bind.(:color_variant)) do |group| %>\n      <% %w[colorful mono ocean sunset].each do |variant| %>\n        <% group.with_item(value: variant, class: \"#{pill} not-data-pressed:hover:bg-muted/60 data-pressed:bg-accent data-pressed:text-accent-foreground\") { variant } %>\n      <% end %>\n    <% end %>\n    <span aria-hidden=\"true\" class=\"mx-0.5 h-6 w-px bg-border\"></span>\n    <%= poetry_button(variant: :ghost, size: :sm, \"data-cult-ui-grid-beam-on\": \"\", **bind.(:active),\n                      class: \"group/pill #{pill} not-data-cult-ui-grid-beam-on:hover:bg-muted/60 data-cult-ui-grid-beam-on:bg-accent data-cult-ui-grid-beam-on:text-accent-foreground\") do %>\n      <span class=\"hidden group-data-cult-ui-grid-beam-on/pill:inline\">&#x23F8;&#xFE0E; pause</span>\n      <span class=\"group-data-cult-ui-grid-beam-on/pill:hidden\">&#x25B6;&#xFE0E; play</span>\n    <% end %>\n    <%= poetry_button(variant: :ghost, size: :sm, \"data-cult-ui-grid-beam-on\": \"\", **bind.(:breathe),\n                      class: \"group/pill #{pill} not-data-cult-ui-grid-beam-on:hover:bg-muted/60 data-cult-ui-grid-beam-on:bg-accent data-cult-ui-grid-beam-on:text-accent-foreground\") do %>\n      <span class=\"hidden group-data-cult-ui-grid-beam-on/pill:inline\">~ breathe</span>\n      <span class=\"group-data-cult-ui-grid-beam-on/pill:hidden\">— static</span>\n    <% end %>\n  </div>\n\n  <div class=\"w-full max-w-[660px] space-y-7\">\n    <section class=\"space-y-2\">\n      <h3 class=\"text-sm font-medium text-foreground\">Composed <code class=\"text-muted-foreground\">cult_ui_grid_beam</code></h3>\n      <div class=\"overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-label=\"Projects\">\n        <%= cult_ui_grid_beam(id: \"grid-beam-table\", rows: projects.size + 1, cols: 4, duration: 3.4, strength: 1, theme: :auto,\n                              class: \"group/beam min-w-[34rem] rounded-xl border border-border bg-card/40\") do %>\n          <div class=\"grid h-full grid-cols-[repeat(4,1fr)] grid-rows-[repeat(5,1fr)]\">\n            <% %w[Project Status Lead Progress].each do |heading| %>\n              <div class=\"flex items-center px-[18px] py-3.5 text-[10.5px] font-semibold tracking-widest text-muted-foreground uppercase\"><%= heading %></div>\n            <% end %>\n            <% projects.each do |name, status, lead, progress| %>\n              <div class=\"flex items-center px-[18px] py-3.5 text-sm\"><%= name %></div>\n              <div class=\"flex items-center px-[18px] py-3.5 text-sm\">\n                <span class=\"rounded-lg border px-2.5 py-0.5 text-xs font-medium <%= statuses[status] %>\"><%= status %></span>\n              </div>\n              <div class=\"flex items-center px-[18px] py-3.5 text-sm\"><%= lead %></div>\n              <div class=\"flex items-center px-[18px] py-3.5 text-sm\">\n                <div class=\"flex w-full items-center gap-2.5\">\n                  <div class=\"h-[3px] flex-1 overflow-hidden rounded-sm bg-muted\" aria-hidden=\"true\">\n                    <div class=\"h-full rounded-sm bg-linear-to-r from-chart-3 to-chart-1 group-data-[color-variant=ocean]/beam:from-chart-2 group-data-[color-variant=ocean]/beam:to-chart-1 group-data-[color-variant=sunset]/beam:from-chart-4 group-data-[color-variant=sunset]/beam:to-chart-5 group-data-[color-variant=mono]/beam:from-muted-foreground group-data-[color-variant=mono]/beam:to-foreground <%= widths[progress] %>\"></div>\n                  </div>\n                  <span class=\"min-w-[28px] text-[11px] text-muted-foreground tabular-nums\"><%= progress %>%</span>\n                </div>\n              </div>\n            <% end %>\n          </div>\n        <% end %>\n      </div>\n    </section>\n\n    <section class=\"space-y-2\">\n      <h3 class=\"text-sm font-medium text-foreground\">Metrics <code class=\"text-muted-foreground\">rows: 2, cols: 3, duration: 4.2, strength: 0.85</code></h3>\n      <div class=\"overflow-x-auto\" tabindex=\"0\" role=\"region\" aria-label=\"Service metrics\">\n        <%= cult_ui_grid_beam(id: \"grid-beam-metrics\", rows: 2, cols: 3, duration: 4.2, strength: 0.85, theme: :auto,\n                              class: \"min-w-[24rem] rounded-xl border border-border bg-card/40\") do %>\n          <div class=\"grid h-full grid-cols-[repeat(3,1fr)] grid-rows-[repeat(2,1fr)]\">\n            <% metrics.each do |label, value, delta| %>\n              <div class=\"flex flex-col gap-1.5 px-[18px] py-5\">\n                <span class=\"text-[10.5px] font-medium tracking-widest text-muted-foreground uppercase\"><%= label %></span>\n                <span class=\"text-[22px] font-bold tracking-tight text-foreground tabular-nums\"><%= value %></span>\n                <span class=\"text-[11.5px] text-success tabular-nums\"><%= delta %></span>\n              </div>\n            <% end %>\n          </div>\n        <% end %>\n      </div>\n    </section>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_grid_beam",
+      "options": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the beams run; turned off, they fade out over 0.6 seconds."
+        },
+        {
+          "name": "breathe",
+          "type": "boolean",
+          "default": true,
+          "description": "The beams' length swells and eases on a slow wave."
+        },
+        {
+          "name": "color_variant",
+          "type": "symbol",
+          "default": "colorful",
+          "description": "The beams' palette: colorful, mono, ocean or sunset."
+        },
+        {
+          "name": "cols",
+          "type": "integer",
+          "default": 4,
+          "description": "How many columns the dividers make (at least 2)."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 3.0,
+          "description": "Seconds a row's beam takes to cross the box; a column's takes a fifth longer."
+        },
+        {
+          "name": "rows",
+          "type": "integer",
+          "default": 3,
+          "description": "How many rows the dividers make (at least 2); a beam runs on each inner line."
+        },
+        {
+          "name": "strength",
+          "type": "float",
+          "default": 1.0,
+          "description": "Multiplies every beam's and flare's opacity."
+        },
+        {
+          "name": "theme",
+          "type": "symbol",
+          "default": "dark",
+          "description": "Which set of the palette the beams take: :dark (the original's default, brighter beams for a dark surface), :light, or :auto (dark under a .dark ancestor, light otherwise)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A decorative grid of beams behind content: lay the block's content out in the same rows: and cols: (a CSS grid of equal tracks) so the cells line up with the dividers.",
+        "theme: :dark is the original's default; pass theme: :auto on a page that switches schemes, so the beams take the light palette unless a .dark ancestor is present.",
+        "With an id:, page controls drive it at once: data-cult-ui-grid-beam-for: the id (several ids, separated by spaces) and data-cult-ui-grid-beam-option: an option's name, on a poetry_toggle_group, poetry_slider, poetry_switch, poetry_select, an input, or a poetry_button (a value: sets the option to it, no value flips a true or false option)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_grid_beam/component.rb",
+      "target": "app/components/community/cult_ui_grid_beam/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_grid_beam/preview.rb",
+      "target": "app/components/community/cult_ui_grid_beam/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_grid_beam/style.rb",
+      "target": "app/components/community/cult_ui_grid_beam/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_grid_beam_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_grid_beam_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_grid_beam(rows: 3, cols: 4, class: \"rounded-xl border\") with the content in its block, laid out in the same rows and columns of equal size so the cells line up with the dividers. Options, all the original's: rows: (3) and cols: (4), at least 2 each; color_variant: (colorful, mono, ocean or sunset, the original's palettes); theme: (:dark, the original's default, for a dark surface; :light; or :auto, which takes the dark set under a .dark ancestor and follows the class on html as it changes); active: (true; false fades the beams out over 0.6 s); duration: (3, the seconds a row's beam takes to cross); strength: (1, multiplies the opacity); breathe: (true, the beams' length swells and eases). The root wears data-color-variant, so content can follow the palette (group-data-[color-variant=ocean]/name: with group/name in class:). The corners come from class:, and the canvas takes them. With an id:, controls on the page drive the grid at once: data-cult-ui-grid-beam-for: the id (several ids, separated by spaces, drive several grids) and data-cult-ui-grid-beam-option: an option's name, on a poetry_toggle_group, poetry_slider, poetry_switch, poetry_select, an input, or a poetry_button (a value: sets the option to it; with no value it flips active: or breathe:). A bound toggle group keeps the option's item pressed, and a bound button wears data-cult-ui-grid-beam-on while its option is true or equals its value. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_grid_beam_controller.js; poetry:add adds it to config/controllers_manifest.json. The beams run while the grid is on screen and the tab is visible; reduced motion draws one still frame of them at full strength."
+}
