@@ -1,0 +1,44 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= content %>
+  <%= element_tag(:dialog, **dialog_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:viewer, { "data-astryx-media" => "dark" })) do %>
+      <%= element_tag(:div, **element_attributes(:chrome)) do %>
+        <%= close_control %>
+        <%= previous_control if gallery? %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:stage)) do %>
+        <%= element_tag(:div, **element_attributes(:viewport)) do %>
+          <%= element_tag(:div, **element_attributes(:track)) do %>
+            <% items.each_with_index do |item, index| %>
+              <%= element_tag(:div, **page_attributes(index)) do %>
+                <%= element_tag(:div, media_tag(item), **media_attributes(item)) %>
+                <% if band? %>
+                  <%= element_tag(:div, **band_attributes(item)) do %>
+                    <% if item.caption.present? %>
+                      <%= element_tag(:div, **element_attributes(:caption, { "id" => caption_id(index) })) do %>
+                        <div class="<%= css(:caption_body) %>">
+                          <%= element_tag(:div, **element_attributes(:caption_text, { "id" => caption_text_id(index) })) do %>
+                            <%= element_tag(:span, say(:caption_more), **element_attributes(:place, { "aria-hidden" => "true", "hidden" => true })) %>
+                            <%= item.caption %>
+                          <% end %>
+                          <%= element_tag(:button, say(:caption_more), **element_attributes(:toggle, { "type" => "button", "hidden" => true, "aria-expanded" => "false", "aria-controls" => caption_id(index) })) %>
+                        </div>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:chrome)) do %>
+        <%= next_control if gallery? %>
+        <% if gallery? %>
+          <%= element_tag(:div, counter_text, **counter_attributes) %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:span, "", **element_attributes(:status, { "role" => "status", "aria-live" => "polite" })) %>
+    <% end %>
+  <% end %>
+<% end %>

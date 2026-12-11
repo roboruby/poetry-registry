@@ -1,0 +1,139 @@
+/* astryx-component-lightbox - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Lightbox (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Lightbox/Lightbox.tsx
+   at v0.7.22, the overlay colour from theme/tokens.stylex.ts and the zoom
+   settle from motion/uikit/zoomMedia.ts. Colours: the overlay is the
+   original's (a deep blue at 40% in light, near-black at 60% in dark), the
+   caption band and the controls' backings are the original's black at 90%
+   and 75% (its on-light colour), the words on them the dark scheme's
+   foreground, the focus ring the ring token. */
+@layer base {
+  /* The overlay over the page; the 2px blur is the dialog's utility. */
+  [data-slot="astryx-component-lightbox-dialog"]::backdrop {
+    background-color: rgb(1 18 40 / 0.4);
+  }
+  [data-slot="astryx-component-lightbox-dialog"]:where(.dark *)::backdrop {
+    background-color: rgb(17 17 18 / 0.6);
+  }
+
+  /* The icons draw at the original's 1.5 stroke, and the chevrons turn
+     round right to left. */
+  [data-slot="astryx-component-lightbox-viewer"] [data-slot="button"] svg {
+    stroke-width: 1.5px;
+  }
+  [dir="rtl"] :is([data-slot="astryx-component-lightbox-previous"], [data-slot="astryx-component-lightbox-next"]) svg {
+    transform: scaleX(-1);
+  }
+
+  /* With zoom a control sits on a round dark backing, and the position
+     is padded on one. */
+  :is([data-slot="astryx-component-lightbox-close"], [data-slot="astryx-component-lightbox-previous"], [data-slot="astryx-component-lightbox-next"], [data-slot="astryx-component-lightbox-counter"])[data-backing] {
+    border-radius: 9999px;
+    background-color: rgb(0 0 0 / 0.75);
+  }
+  [data-slot="astryx-component-lightbox-counter"][data-backing] {
+    padding-inline: 8px;
+  }
+  :is([data-slot="astryx-component-lightbox-close"], [data-slot="astryx-component-lightbox-previous"], [data-slot="astryx-component-lightbox-next"])[data-backing] > [data-slot="button"] {
+    border-radius: 9999px;
+  }
+
+  /* The rows take the stage's own pinch, pan and double-click; the
+     photo box takes every touch when it zooms. */
+  [data-slot="astryx-component-lightbox-track"] {
+    touch-action: pinch-zoom;
+  }
+  [data-slot="astryx-component-lightbox-media"][role="button"] {
+    touch-action: none;
+    outline-offset: -2px;
+  }
+  [data-slot="astryx-component-lightbox-media"][role="button"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* The zoom-in cursor shows over a fitted photo that zooms; a zoomed
+     one shows a hand, closed while it is dragged. */
+  [data-slot="astryx-component-lightbox-viewport"][data-over-photo]:has([data-current] [role="button"]) {
+    cursor: zoom-in;
+  }
+  [data-zoomed] [data-slot="astryx-component-lightbox-viewport"] {
+    cursor: grab;
+  }
+  [data-zoomed] [data-slot="astryx-component-lightbox-viewport"][data-dragging] {
+    cursor: grabbing;
+  }
+
+  /* A zoom step settles on the original's spring (half a second, no
+     bounce), drawn as an easing curve; a drag follows at once. */
+  [data-slot="astryx-component-lightbox-image"] {
+    transition-property: translate, scale;
+    transition-duration: 735ms;
+    transition-timing-function: linear(0, 0.058, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-lightbox-image"] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The caption band: two lines and 8px above them, 12px and the safe
+     area below, dark behind an item with a caption, clear behind one
+     without and under an open caption. */
+  [data-slot="astryx-component-lightbox-band"] {
+    box-sizing: content-box;
+    block-size: calc(8px + 2lh);
+    padding-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: rgb(0 0 0 / 0.9);
+  }
+  [data-slot="astryx-component-lightbox-band"]:is([data-bare], :has(> [data-open])) {
+    background-color: transparent;
+  }
+
+  /* The caption's words, up to 600px wide, clamped to two lines with an
+     ellipsis. A float as tall as all but the last line holds the toggle's
+     room at the end of that line, and the toggle sits over it. */
+  [data-slot="astryx-component-lightbox-caption-text"] {
+    max-width: 600px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  [data-slot="astryx-component-lightbox-caption-text"]::before {
+    content: "";
+    float: inline-end;
+    height: calc(100% - 1lh);
+  }
+  [data-slot="astryx-component-lightbox-place"] {
+    clear: inline-end;
+  }
+  [data-slot="astryx-component-lightbox-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Open, the caption lies over the bottom of the photo on the band's
+     backing, the whole width, its words up to 60% of the viewport tall
+     and scrolling past that, the toggle kept beside them. */
+  [data-slot="astryx-component-lightbox-caption"][data-open] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    justify-content: center;
+    padding-block-end: calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: rgb(0 0 0 / 0.9);
+  }
+  [data-slot="astryx-component-lightbox-caption"][data-open] [data-slot="astryx-component-lightbox-caption-text"] {
+    display: block;
+    -webkit-line-clamp: none;
+    max-block-size: calc(60dvh - 12px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-slot="astryx-component-lightbox-caption"][data-open][data-scrolling] [data-slot="astryx-component-lightbox-caption-text"] {
+    padding-inline-end: calc(12px + var(--astryx-component-lightbox-toggle-width, 0px) + 4px);
+  }
+}
+

@@ -89,12 +89,26 @@ module Community
       part "astryx-component-layout-area", "A region's wrapper: the content's is a box that fills the row, the others lay out as their content (display: contents)",
            states: { "data-area" => { condition: "always - the region", values: %w[header start content end footer] } }
 
+      # The dividers' default of each layout being rendered that sets one,
+      # innermost last.
+      DIVIDERS_DEFAULTS = :astryx_component_layout_dividers_defaults
+
+      # The default_has_dividers: of the nearest layout being rendered
+      # around the caller that sets one, nil outside any. A header or footer
+      # part that does not say whether it draws its rule reads it while it
+      # renders inside the layout's block, so its data-divider and its rule
+      # are decided together on the server.
+      def self.dividers_default = Thread.current[DIVIDERS_DEFAULTS]&.last
+
       # The outer box holding the content width's <style> block and the
-      # column: the header, the row and the footer.
+      # column: the header, the row and the footer. The block and the
+      # regions are rendered here, inside the dividers' default.
       # @api private
       def call
-        column = safe_join([ area(:header), middle, area(:footer) ].compact)
-        element_tag(:div, safe_join([ width_style, element_tag(:div, column, **inner_attributes) ].compact), **root_attributes)
+        with_dividers_default do
+          column = safe_join([ area(:header), middle, area(:footer) ].compact)
+          element_tag(:div, safe_join([ width_style, element_tag(:div, column, **inner_attributes) ].compact), **root_attributes)
+        end
       end
 
       # The root's attributes: the height behaviour, the regions filled and
@@ -112,6 +126,21 @@ module Community
       end
 
       private
+
+      # Publishes default_has_dividers: to the parts rendered inside, for
+      # as long as the render lasts; a layout that does not set it leaves
+      # the one around it in place.
+      def with_dividers_default
+        return yield if default_has_dividers.nil?
+
+        defaults = Thread.current[DIVIDERS_DEFAULTS] ||= []
+        defaults.push(default_has_dividers)
+        begin
+          yield
+        ensure
+          defaults.pop
+        end
+      end
 
       # The column's attributes: the padding step's classes and the name
       # the content width's <style> block is scoped to.

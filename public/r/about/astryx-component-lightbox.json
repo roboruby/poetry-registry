@@ -1,0 +1,156 @@
+{
+  "name": "astryx-component-lightbox",
+  "type": "registry:component",
+  "title": "Lightbox",
+  "description": "A full-screen viewer for images and videos, after Astryx's Lightbox: a native modal dialog over a blur of the page, the item fitted and centred under a ghost Close button, a dark two-line caption band with more and less, and, for a gallery, Previous and Next, the position, the arrow keys and a swipe. zoom: lets an image zoom 2x and pan.",
+  "registryDependencies": [
+    "astryx-component-button",
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "77189051f296",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-lightbox",
+      "url": "https://astryx.atmeta.com/shadcn/component-lightbox.json",
+      "sha256": "37f4ff4d6b19a495da0a739341c0166aeca29abe8591fe3fae864476fa9f7edd",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-grid"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-lightbox.webp",
+      "width": 1344,
+      "height": 416
+    },
+    "demo": "<%#\n  The original's showcase (one photo opened from a secondary button), its\n  gallery of four opened from their thumbnails, and its zoom example. The\n  photos are the original's own placeholder, a soft grey 4:3 picture drawn\n  inline, given a size so it fits like a photo. The thumbnails are plain\n  image buttons in the original Thumbnail's look (64px, rounded, an inset\n  edge), two to a row in a grid.\n%>\n<%\n  picture = \"data:image/svg+xml,\" + ERB::Util.url_encode(%(<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"900\" viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"400\" height=\"300\" fill=\"#808080\" fill-opacity=\"0.12\"/><g transform=\"translate(200 150)\" fill=\"none\" stroke=\"#808080\" stroke-opacity=\"0.55\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"-44\" y=\"-44\" width=\"88\" height=\"88\" rx=\"16\"/><circle cx=\"18\" cy=\"-18\" r=\"2.5\" fill=\"#808080\" fill-opacity=\"0.55\" stroke=\"none\"/><path d=\"M-34 30 L-8 0 L10 18 L20 8 L34 24\"/></g></svg>))\n  gallery = [\n    [ \"Backpack\", \"A backpack displayed on a neutral background.\" ],\n    [ \"Modern building\", \"A modern building with a contemporary architectural design.\" ],\n    [ \"Coastal shoreline with ocean waves\", \"A scenic coastline with waves rolling onto a sandy beach beneath a clear sky.\" ],\n    [ \"Illustrated lakeside landscape at sunset\", \"A stylized landscape illustration featuring pink clouds reflected over a calm lake at sunset.\" ]\n  ]\n  caption = \"text-xs text-muted-foreground\"\n  thumbnail = \"relative size-16 cursor-pointer overflow-hidden rounded-md bg-secondary ring-1 ring-border ring-inset hover:bg-accent \" \\\n              \"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n%>\n<div class=\"astryx-component-button flex w-full min-w-0 flex-wrap items-start gap-10\">\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"<%= caption %>\">One photo</p>\n    <%= astryx_component_lightbox(id: \"astryx-component-lightbox-demo\", media: { src: picture, alt: gallery[2][0], caption: gallery[2][1] }) do |lightbox| %>\n      <%= poetry_button(variant: :secondary, **lightbox.trigger_attributes) { \"View image\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"<%= caption %>\">A gallery</p>\n    <%= astryx_component_lightbox(id: \"astryx-component-lightbox-gallery\", media: gallery.map { |alt, text| { src: picture, alt: alt, caption: text } }) do |lightbox| %>\n      <%= astryx_component_grid(columns: 2, gap: 2, class: \"w-[136px]\") do %>\n        <% gallery.each_with_index do |(alt, _text), index| %>\n          <%= tag.button(type: \"button\", class: thumbnail, \"aria-label\": \"Open #{alt}\", **lightbox.trigger_attributes(index)) do %>\n            <%= tag.img(src: picture, alt: \"\", class: \"size-full object-cover\") %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-2\">\n    <p class=\"<%= caption %>\">With zoom</p>\n    <%= astryx_component_lightbox(id: \"astryx-component-lightbox-zoom\", zoom: true, media: { src: picture, alt: gallery[2][0], caption: \"A scenic coastline. Double-click to zoom in and drag to pan.\" }) do |lightbox| %>\n      <%= tag.button(type: \"button\", class: thumbnail, \"aria-label\": \"Open #{gallery[2][0]}\", **lightbox.trigger_attributes) do %>\n        <%= tag.img(src: picture, alt: \"\", class: \"size-full object-cover\") %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_lightbox",
+      "options": [
+        {
+          "name": "auto_play",
+          "type": "boolean",
+          "default": false,
+          "description": "Plays a video as it is shown."
+        },
+        {
+          "name": "caption_less_label",
+          "type": "string",
+          "description": "The link that closes it (\"less\")."
+        },
+        {
+          "name": "caption_more_label",
+          "type": "string",
+          "description": "The link that opens a long caption (\"more\")."
+        },
+        {
+          "name": "close_label",
+          "type": "string",
+          "description": "Close's name (\"Close\")."
+        },
+        {
+          "name": "image_position_label",
+          "type": "string",
+          "description": "Heard on moving to an item with no alt, with %{index} and %{total} (\"Image %{index} of %{total}\")."
+        },
+        {
+          "name": "index",
+          "type": "integer",
+          "default": 0,
+          "description": "The item shown first, from 0; a gallery opens there."
+        },
+        {
+          "name": "media",
+          "type": null,
+          "required": true,
+          "description": "One item or a list: hashes with src: and alt:, and caption: and type: (:image or :video)."
+        },
+        {
+          "name": "media_position_label",
+          "type": "string",
+          "description": "Heard on moving to an item, with %{alt}, %{index} and %{total} (\"%{alt}, %{index} of %{total}\")."
+        },
+        {
+          "name": "media_viewer_label",
+          "type": "string",
+          "description": "The viewer's name for an item with no alt (\"Media viewer\")."
+        },
+        {
+          "name": "next_label",
+          "type": "string",
+          "description": "Next's name (\"Next\")."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the viewer as the page loads."
+        },
+        {
+          "name": "previous_label",
+          "type": "string",
+          "description": "Previous's name (\"Previous\")."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets an image zoom: a double-click, Enter or Space on the photo, + and -, and a trackpad pinch."
+        },
+        {
+          "name": "zoom_label",
+          "type": "string",
+          "description": "The photo's name as the zoom button (\"Zoom\")."
+        },
+        {
+          "name": "zoomed_in_label",
+          "type": "string",
+          "description": "What a screen reader hears on zooming in (\"Zoomed in, use arrow keys to pan\")."
+        },
+        {
+          "name": "zoomed_out_label",
+          "type": "string",
+          "description": "What a screen reader hears on zooming out (\"Zoomed out\")."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "media: is one hash or a list of hashes with src: and alt: (required), caption: and type: (:image, the default, or :video).",
+        "Put each trigger in the block and give it **lightbox.trigger_attributes(index); use a <button> (poetry_button or tag.button).",
+        "index: is the item it opens at; open: true opens it when the page loads. A script writes the root's open and index values.",
+        "Listen for community--astryx-component-lightbox:open-change ({ open }) and :index-change ({ index })."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_lightbox/component.html.erb",
+      "target": "app/components/community/astryx_component_lightbox/component.html.erb"
+    },
+    {
+      "path": "app/components/community/astryx_component_lightbox/component.rb",
+      "target": "app/components/community/astryx_component_lightbox/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_lightbox/preview.rb",
+      "target": "app/components/community/astryx_component_lightbox/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_lightbox/style.rb",
+      "target": "app/components/community/astryx_component_lightbox/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_lightbox_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_lightbox_controller.js"
+    }
+  ],
+  "docs": "astryx_component_lightbox(media: { src:, alt:, caption: }) do |lightbox| ... end renders the viewer, closed, beside the block that holds its triggers: give a button **lightbox.trigger_attributes (or trigger_attributes(index) in a gallery) and a click on it opens the viewer at that item. media: is one hash or a list of them: src: and alt: name the item, caption: is its caption (plain text) and type: is :image (the default) or :video, which plays in the browser's own controls (auto_play: true starts it as it is shown). The viewer is a native modal dialog over the whole viewport and a 2px blur of the page, named by the current item's alt (\"Media viewer\" without one) and described by its caption. The item is fitted and centred; a ghost Close button sits 12px in from the top end, and when any item has a caption, a dark band two lines tall runs under every item, shows two lines of the caption and ends a longer one with an ellipsis and a \"more\" link that opens the rest over the photo, scrolling past 60% of the viewport (\"less\" shuts it). With more than one item it is a gallery: Previous and Next sit at mid-height at the sides and are disabled on the first and last item (it never wraps), the position (\"2 / 4\") sits top start, and the arrow keys (by the reading direction) and a finger's swipe move between items. index: is the item it opens at, open: true opens it as the page loads. zoom: true lets an image zoom: a double-click zooms 2x about its point, or back; Enter or Space on the photo (it is a toggle button named \"Zoom\") and + zoom about the centre, - and 0 zoom back; a zoomed photo pans with a drag, a trackpad's scroll or the arrow keys, and a trackpad's pinch (ctrl and the wheel) zooms about the pointer, up to six times the image's own pixels. With zoom the controls and the position sit on round dark backings. Escape, Close and a mouse click beside the media close the viewer, even zoomed, and give focus back to the trigger. The chrome is dark in both schemes. The buttons wear astryx-component-button, which installs with this item. A script opens, closes and moves it by writing the root's data-community--astryx-component-lightbox-open-value and -index-value, and hears community--astryx-component-lightbox:open-change ({ open }) and :index-change ({ index }) when the viewer itself opens, closes or moves. The words are options (close_label, previous_label, next_label, zoom_label, zoomed_in_label, zoomed_out_label, caption_more_label, caption_less_label, media_viewer_label, image_position_label, media_position_label) looked up under community.astryx_component_lightbox with the original's English as the default. A video item: astryx_component_lightbox(media: { src: clip_url, alt: \"Flower blooming in time-lapse\", caption: \"A flower blooming in time-lapse\", type: :video }) do |lightbox| poetry_button(variant: :secondary, **lightbox.trigger_attributes) { \"Play video\" } end. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_lightbox_controller.js. From the original's packages/core/src/Lightbox/Lightbox.tsx at v0.7.22."
+}

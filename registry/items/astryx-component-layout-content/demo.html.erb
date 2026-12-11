@@ -1,0 +1,98 @@
+<div class="astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8">
+  <%# The header, panel and footer parts are ported beside this one. Plain markup stands in for them: 16px of padding, the inset they take here, and a 1px rule where they draw their divider. The empty muted boxes are the original's empty muted cards. %>
+
+  <%# The original's showcase: a start panel 140px wide, a header and a footer. The content's start edge is the inner inset, beside the panel; its end edge is on the layout's boundary. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Beside a header, a panel and a footer</p>
+    <%= poetry_card(class: "w-125 max-w-full", id: "astryx-component-layout-content-showcase-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-content-showcase") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b p-4"><div class="h-8 rounded-xl bg-muted"></div></div>
+        <% end %>
+        <% layout.with_start do %>
+          <div class="w-35 shrink-0 border-e p-4"><div class="h-8 rounded-xl bg-muted"></div></div>
+        <% end %>
+        <%= astryx_component_layout_content(id: "astryx-component-layout-content-main") do %>
+          <div class="flex flex-col gap-3">
+            <%= astryx_component_heading(level: 5) { "Main Content Area" } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "The content part provides automatic padding and scroll containment. It fills the remaining space between the header and footer." } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "Content that overflows will scroll within this area while the header and footer remain fixed." } %>
+          </div>
+        <% end %>
+        <% layout.with_footer do %>
+          <div class="border-t p-4"><div class="h-8 rounded-xl bg-muted"></div></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A card held to 240px: the content overflows its row and scrolls, a keyboard stop named "Content" while it does, as its controller makes it. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Scrolling under a fixed header</p>
+    <%= poetry_card(class: "h-60 w-100 max-w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-content-scroll-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-content-scroll-layout") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b p-4"><%= astryx_component_heading(level: 4) { "Release notes" } %></div>
+        <% end %>
+        <%= astryx_component_layout_content(id: "astryx-component-layout-content-scroll") do %>
+          <div class="flex flex-col gap-3">
+            <%= astryx_component_heading(level: 5) { "Main Content" } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "The content part fills the remaining space and scrolls when its content overflows, while the header stays fixed." } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "Version 2.4 adds saved filters to every table, so a view you build once is one click away the next time." } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "Exports now keep the column order you chose, and large exports arrive by email instead of timing out." } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's example of content_width: 360. The content spans the row, so its scrollbar would sit at the card's edge, and pads what it holds in to the width; the stand-ins hold theirs to --astryx-layout-content-width, as the header and footer parts do. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Held to a content width of 360px</p>
+    <%= poetry_card(class: "w-full", id: "astryx-component-layout-content-width-card") do %>
+      <%= astryx_component_layout(content_width: 360, id: "astryx-component-layout-content-width-layout") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b">
+            <div class="mx-auto max-w-(--astryx-layout-content-width) p-4"><%= astryx_component_heading(level: 4) { "Centered Form" } %></div>
+          </div>
+        <% end %>
+        <%= astryx_component_layout_content(id: "astryx-component-layout-content-width") do %>
+          <div class="flex flex-col gap-3">
+            <%= astryx_component_text(as: :p) { "The content width constrains content to a maximum width and centers it within the layout. Dividers remain full-bleed while content stays narrow and readable." } %>
+            <%= astryx_component_text(as: :p, color: :secondary) { "Common widths: 640 for forms, 960 for content pages." } %>
+          </div>
+        <% end %>
+        <% layout.with_footer do %>
+          <div class="border-t">
+            <div class="mx-auto flex max-w-(--astryx-layout-content-width) justify-end gap-2 p-4">
+              <%= poetry_button(variant: :secondary) { "Cancel" } %>
+              <%= poetry_button { "Submit" } %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's full-bleed example: padding: 0, so the muted section reaches the content's edges and the header's and footer's rules. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Full bleed with padding 0</p>
+    <%= poetry_card(class: "w-100 max-w-full", id: "astryx-component-layout-content-bleed-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-content-bleed-layout") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b p-4"><%= astryx_component_heading(level: 4) { "Full Bleed Example" } %></div>
+        <% end %>
+        <%= astryx_component_layout_content(padding: 0, id: "astryx-component-layout-content-bleed") do %>
+          <%= astryx_component_section(variant: :muted, id: "astryx-component-layout-content-bleed-section") do %>
+            <%= astryx_component_text(as: :p) { "Section automatically escapes the parent container padding to fill edge-to-edge. Useful for wash backgrounds, tables, or images that need to span the full width." } %>
+          <% end %>
+        <% end %>
+        <% layout.with_footer do %>
+          <div class="flex justify-end border-t p-4">
+            <%= poetry_button(variant: :secondary) { "Close" } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

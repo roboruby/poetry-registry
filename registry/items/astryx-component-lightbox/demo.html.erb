@@ -1,0 +1,50 @@
+<%#
+  The original's showcase (one photo opened from a secondary button), its
+  gallery of four opened from their thumbnails, and its zoom example. The
+  photos are the original's own placeholder, a soft grey 4:3 picture drawn
+  inline, given a size so it fits like a photo. The thumbnails are plain
+  image buttons in the original Thumbnail's look (64px, rounded, an inset
+  edge), two to a row in a grid.
+%>
+<%
+  picture = "data:image/svg+xml," + ERB::Util.url_encode(%(<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#808080" fill-opacity="0.12"/><g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="-44" y="-44" width="88" height="88" rx="16"/><circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/><path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>))
+  gallery = [
+    [ "Backpack", "A backpack displayed on a neutral background." ],
+    [ "Modern building", "A modern building with a contemporary architectural design." ],
+    [ "Coastal shoreline with ocean waves", "A scenic coastline with waves rolling onto a sandy beach beneath a clear sky." ],
+    [ "Illustrated lakeside landscape at sunset", "A stylized landscape illustration featuring pink clouds reflected over a calm lake at sunset." ]
+  ]
+  caption = "text-xs text-muted-foreground"
+  thumbnail = "relative size-16 cursor-pointer overflow-hidden rounded-md bg-secondary ring-1 ring-border ring-inset hover:bg-accent " \
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+%>
+<div class="astryx-component-button flex w-full min-w-0 flex-wrap items-start gap-10">
+  <div class="flex flex-col gap-2">
+    <p class="<%= caption %>">One photo</p>
+    <%= astryx_component_lightbox(id: "astryx-component-lightbox-demo", media: { src: picture, alt: gallery[2][0], caption: gallery[2][1] }) do |lightbox| %>
+      <%= poetry_button(variant: :secondary, **lightbox.trigger_attributes) { "View image" } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <p class="<%= caption %>">A gallery</p>
+    <%= astryx_component_lightbox(id: "astryx-component-lightbox-gallery", media: gallery.map { |alt, text| { src: picture, alt: alt, caption: text } }) do |lightbox| %>
+      <%= astryx_component_grid(columns: 2, gap: 2, class: "w-[136px]") do %>
+        <% gallery.each_with_index do |(alt, _text), index| %>
+          <%= tag.button(type: "button", class: thumbnail, "aria-label": "Open #{alt}", **lightbox.trigger_attributes(index)) do %>
+            <%= tag.img(src: picture, alt: "", class: "size-full object-cover") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <p class="<%= caption %>">With zoom</p>
+    <%= astryx_component_lightbox(id: "astryx-component-lightbox-zoom", zoom: true, media: { src: picture, alt: gallery[2][0], caption: "A scenic coastline. Double-click to zoom in and drag to pan." }) do |lightbox| %>
+      <%= tag.button(type: "button", class: thumbnail, "aria-label": "Open #{gallery[2][0]}", **lightbox.trigger_attributes) do %>
+        <%= tag.img(src: picture, alt: "", class: "size-full object-cover") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

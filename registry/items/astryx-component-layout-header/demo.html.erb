@@ -1,0 +1,155 @@
+<div class="astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8">
+  <%# The panel, content and footer parts are ported on their own. Plain markup stands in for them here: padded 16px, as the parts are when nothing publishes the layout's inset, and ruled off with border-e and border-t where the parts draw their dividers. The content stand-ins read --astryx-layout-flush-block-start, as the content part does, so their top padding drops under a header without a rule. %>
+
+  <%# The original's showcase: a dashboard header with a rule, its title and two actions in a row, over a start panel, the content and a footer. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Title and actions, with a rule</p>
+    <%= poetry_card(class: "h-64 w-full max-w-100", content_class: "flex-1 min-h-0", id: "astryx-component-layout-header-showcase-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-header-showcase") do |layout| %>
+        <% layout.with_header do %>
+          <%= astryx_component_layout_header(divider: true, id: "astryx-component-layout-header-showcase-header") do %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do %>
+              <%= astryx_component_heading(level: 4) { "Dashboard" } %>
+              <%= astryx_component_h_stack(gap: 2) do %>
+                <%= poetry_button(variant: :secondary) { "Export" } %>
+                <%= poetry_button { "New Item" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% layout.with_start do %>
+          <div class="w-35 shrink-0 border-e p-4"><div class="h-full rounded-xl bg-muted"></div></div>
+        <% end %>
+        <div class="h-full px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))]"><div class="h-full rounded-xl bg-muted"></div></div>
+        <% layout.with_footer do %>
+          <div class="border-t p-4"><div class="h-6 rounded-xl bg-muted"></div></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's example with one action: the title and New Item, ruled off from the content. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">With an action</p>
+    <%= poetry_card(class: "h-44 w-full max-w-100", content_class: "flex-1 min-h-0", id: "astryx-component-layout-header-actions-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-header-actions") do |layout| %>
+        <% layout.with_header do %>
+          <%= astryx_component_layout_header(divider: true, id: "astryx-component-layout-header-actions-header") do %>
+            <%= astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do %>
+              <%= astryx_component_heading(level: 4) { "Dashboard" } %>
+              <%= poetry_button { "New Item" } %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <div class="h-full px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))]"><div class="h-full rounded-xl bg-muted"></div></div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The padding options. padding_block_end: 0 docks a tab strip on the rule, so the current tab's underline meets it. padding: 3 with height: 56 makes a compact toolbar of a fixed height; without a rule, the content under it starts at the toolbar's own bottom padding. %>
+  <div class="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+    <div class="min-w-0 flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">A tab strip docked on the rule</p>
+      <%= poetry_card(class: "w-full") do %>
+        <%= astryx_component_layout(height: :auto, id: "astryx-component-layout-header-tabs") do |layout| %>
+          <% layout.with_header do %>
+            <%= astryx_component_layout_header(divider: true, padding_block_end: 0, id: "astryx-component-layout-header-tabs-header") do %>
+              <div class="flex flex-col gap-3">
+                <%= astryx_component_heading(level: 4) { "Project Atlas" } %>
+                <nav aria-label="Project sections" class="flex gap-4 text-sm">
+                  <button type="button" aria-current="page" class="border-b-2 border-foreground pb-2 font-medium">Overview</button>
+                  <button type="button" class="border-b-2 border-transparent pb-2 text-muted-foreground">Activity</button>
+                  <button type="button" class="border-b-2 border-transparent pb-2 text-muted-foreground">Settings</button>
+                </nav>
+              </div>
+            <% end %>
+          <% end %>
+          <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">Updated 2 hours ago by Priya</p>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="min-w-0 flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">A toolbar 56px tall, padding: 3, no rule</p>
+      <%= poetry_card(class: "w-full") do %>
+        <%= astryx_component_layout(height: :auto, id: "astryx-component-layout-header-toolbar") do |layout| %>
+          <% layout.with_header do %>
+            <%= astryx_component_layout_header(divider: false, padding: 3, height: 56, label: "Selection actions", role: "region", id: "astryx-component-layout-header-toolbar-header") do %>
+              <%= astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do %>
+                <span class="text-sm font-medium">3 selected</span>
+                <%= astryx_component_h_stack(gap: 2) do %>
+                  <%= poetry_button(variant: :secondary) { "Move" } %>
+                  <%= poetry_button { "Archive" } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <div class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))]"><div class="h-16 rounded-xl bg-muted"></div></div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Where the rule comes from. A header that does not pass divider: follows the nearest layout around it that sets default_has_dividers:, a nested layout without one included, and draws none when no layout sets it. Without a rule, the content under it drops its top padding. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">The rule follows the layout</p>
+    <div class="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+      <div class="min-w-0 flex flex-col gap-1.5">
+        <p class="text-xs text-muted-foreground">Unset, under default_has_dividers: true</p>
+        <%= poetry_card(class: "w-full") do %>
+          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: "astryx-component-layout-header-follows") do |layout| %>
+            <% layout.with_header do %>
+              <%= astryx_component_layout_header do %><%= astryx_component_heading(level: 4) { "Inbox" } %><% end %>
+            <% end %>
+            <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">12 unread messages</p>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex flex-col gap-1.5">
+        <p class="text-xs text-muted-foreground">divider: false over that default</p>
+        <%= poetry_card(class: "w-full") do %>
+          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: "astryx-component-layout-header-declines") do |layout| %>
+            <% layout.with_header do %>
+              <%= astryx_component_layout_header(divider: false) do %><%= astryx_component_heading(level: 4) { "Drafts" } %><% end %>
+            <% end %>
+            <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">3 drafts saved</p>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex flex-col gap-1.5">
+        <p class="text-xs text-muted-foreground">Unset, in a layout nested in that one</p>
+        <%= poetry_card(class: "w-full") do %>
+          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: "astryx-component-layout-header-outer") do %>
+            <%= astryx_component_layout(height: :auto, id: "astryx-component-layout-header-nested") do |layout| %>
+              <% layout.with_header do %>
+                <%= astryx_component_layout_header do %><%= astryx_component_heading(level: 4) { "Starred" } %><% end %>
+              <% end %>
+              <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">5 starred threads</p>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex flex-col gap-1.5">
+        <p class="text-xs text-muted-foreground">Unset, under default_has_dividers: false</p>
+        <%= poetry_card(class: "w-full") do %>
+          <%= astryx_component_layout(height: :auto, default_has_dividers: false, id: "astryx-component-layout-header-false-default") do |layout| %>
+            <% layout.with_header do %>
+              <%= astryx_component_layout_header do %><%= astryx_component_heading(level: 4) { "Archive" } %><% end %>
+            <% end %>
+            <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">Nothing archived this week</p>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex flex-col gap-1.5">
+        <p class="text-xs text-muted-foreground">Unset, and no layout sets a default</p>
+        <%= poetry_card(class: "w-full") do %>
+          <%= astryx_component_layout(height: :auto, id: "astryx-component-layout-header-no-default") do |layout| %>
+            <% layout.with_header do %>
+              <%= astryx_component_layout_header do %><%= astryx_component_heading(level: 4) { "Sent" } %><% end %>
+            <% end %>
+            <p class="px-4 pb-4 pt-[var(--astryx-layout-flush-block-start,calc(var(--spacing)*4))] text-sm text-muted-foreground">Last sent yesterday</p>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

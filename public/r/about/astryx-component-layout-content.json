@@ -1,0 +1,102 @@
+{
+  "name": "astryx-component-layout-content",
+  "type": "registry:component",
+  "title": "Layout Content",
+  "description": "The main region of an Astryx layout, which fills the row between the header and the footer, pads what it holds by where it sits, and scrolls it.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "table"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d8daaf750429",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-layout-content",
+      "url": "https://astryx.atmeta.com/shadcn/component-layout-content.json",
+      "sha256": "5e2ba4af0e277b65feb6694b0e79054621d27dfe58e076057b08cda0d3c9ea0d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-heading",
+      "astryx-component-text",
+      "astryx-component-section"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-layout-content.webp",
+      "width": 1344,
+      "height": 2612
+    },
+    "demo": "<div class=\"astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8\">\n  <%# The header, panel and footer parts are ported beside this one. Plain markup stands in for them: 16px of padding, the inset they take here, and a 1px rule where they draw their divider. The empty muted boxes are the original's empty muted cards. %>\n\n  <%# The original's showcase: a start panel 140px wide, a header and a footer. The content's start edge is the inner inset, beside the panel; its end edge is on the layout's boundary. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Beside a header, a panel and a footer</p>\n    <%= poetry_card(class: \"w-125 max-w-full\", id: \"astryx-component-layout-content-showcase-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-content-showcase\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b p-4\"><div class=\"h-8 rounded-xl bg-muted\"></div></div>\n        <% end %>\n        <% layout.with_start do %>\n          <div class=\"w-35 shrink-0 border-e p-4\"><div class=\"h-8 rounded-xl bg-muted\"></div></div>\n        <% end %>\n        <%= astryx_component_layout_content(id: \"astryx-component-layout-content-main\") do %>\n          <div class=\"flex flex-col gap-3\">\n            <%= astryx_component_heading(level: 5) { \"Main Content Area\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"The content part provides automatic padding and scroll containment. It fills the remaining space between the header and footer.\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"Content that overflows will scroll within this area while the header and footer remain fixed.\" } %>\n          </div>\n        <% end %>\n        <% layout.with_footer do %>\n          <div class=\"border-t p-4\"><div class=\"h-8 rounded-xl bg-muted\"></div></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A card held to 240px: the content overflows its row and scrolls, a keyboard stop named \"Content\" while it does, as its controller makes it. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Scrolling under a fixed header</p>\n    <%= poetry_card(class: \"h-60 w-100 max-w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-content-scroll-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-content-scroll-layout\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b p-4\"><%= astryx_component_heading(level: 4) { \"Release notes\" } %></div>\n        <% end %>\n        <%= astryx_component_layout_content(id: \"astryx-component-layout-content-scroll\") do %>\n          <div class=\"flex flex-col gap-3\">\n            <%= astryx_component_heading(level: 5) { \"Main Content\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"The content part fills the remaining space and scrolls when its content overflows, while the header stays fixed.\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"Version 2.4 adds saved filters to every table, so a view you build once is one click away the next time.\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"Exports now keep the column order you chose, and large exports arrive by email instead of timing out.\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's example of content_width: 360. The content spans the row, so its scrollbar would sit at the card's edge, and pads what it holds in to the width; the stand-ins hold theirs to --astryx-layout-content-width, as the header and footer parts do. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Held to a content width of 360px</p>\n    <%= poetry_card(class: \"w-full\", id: \"astryx-component-layout-content-width-card\") do %>\n      <%= astryx_component_layout(content_width: 360, id: \"astryx-component-layout-content-width-layout\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b\">\n            <div class=\"mx-auto max-w-(--astryx-layout-content-width) p-4\"><%= astryx_component_heading(level: 4) { \"Centered Form\" } %></div>\n          </div>\n        <% end %>\n        <%= astryx_component_layout_content(id: \"astryx-component-layout-content-width\") do %>\n          <div class=\"flex flex-col gap-3\">\n            <%= astryx_component_text(as: :p) { \"The content width constrains content to a maximum width and centers it within the layout. Dividers remain full-bleed while content stays narrow and readable.\" } %>\n            <%= astryx_component_text(as: :p, color: :secondary) { \"Common widths: 640 for forms, 960 for content pages.\" } %>\n          </div>\n        <% end %>\n        <% layout.with_footer do %>\n          <div class=\"border-t\">\n            <div class=\"mx-auto flex max-w-(--astryx-layout-content-width) justify-end gap-2 p-4\">\n              <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n              <%= poetry_button { \"Submit\" } %>\n            </div>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's full-bleed example: padding: 0, so the muted section reaches the content's edges and the header's and footer's rules. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Full bleed with padding 0</p>\n    <%= poetry_card(class: \"w-100 max-w-full\", id: \"astryx-component-layout-content-bleed-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-content-bleed-layout\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b p-4\"><%= astryx_component_heading(level: 4) { \"Full Bleed Example\" } %></div>\n        <% end %>\n        <%= astryx_component_layout_content(padding: 0, id: \"astryx-component-layout-content-bleed\") do %>\n          <%= astryx_component_section(variant: :muted, id: \"astryx-component-layout-content-bleed-section\") do %>\n            <%= astryx_component_text(as: :p) { \"Section automatically escapes the parent container padding to fill edge-to-edge. Useful for wash backgrounds, tables, or images that need to span the full width.\" } %>\n          <% end %>\n        <% end %>\n        <% layout.with_footer do %>\n          <div class=\"flex justify-end border-t p-4\">\n            <%= poetry_button(variant: :secondary) { \"Close\" } %>\n          </div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_layout_content",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the landmark when role: is given, and the scroll region while it overflows (\"Content\" otherwise)."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The inset on every edge, a step of the spacing scale (0 is edge to edge). Unset, each edge follows the regions around it."
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "description": "A landmark role (main for the page's primary content); kept as given, named only by label:."
+        },
+        {
+          "name": "scrollable",
+          "type": "boolean",
+          "default": true,
+          "description": "Scrolls what overflows (overflow: auto); false clips it, for a layout that grows with its content."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Put the content part straight in an astryx_component_layout's block (the content region); its padding and scroll follow the regions around it.",
+        "It pads and scrolls what it holds: never add padding or overflow to its children. padding: 0 lets a table or a muted section reach its edges.",
+        "role: \"main\" only for the page's primary content, never in a nested layout; give it label: when the page has another landmark of that role.",
+        "scrollable: false lets the page scroll instead (a layout with height: :auto, a sticky child)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_layout_content/component.rb",
+      "target": "app/components/community/astryx_component_layout_content/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_content/preview.rb",
+      "target": "app/components/community/astryx_component_layout_content/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_content/style.rb",
+      "target": "app/components/community/astryx_component_layout_content/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_layout_content_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_layout_content_controller.js"
+    }
+  ],
+  "docs": "astryx_component_layout_content { ... } is the content part of astryx_component_layout: put it straight in the layout's block, never inside a wrapper. It fills the row the header and footer leave, pads what it holds and scrolls it: scrollable: true (the default) is overflow: auto, false clips, for a layout with height: :auto or a sticky child. Do not add padding or overflow to what it holds. Each edge's padding follows the nearest layout around it, read from its data-has-start, -end, -header and -footer. An edge beside a panel, the header or the footer reads --astryx-layout-padding-inner-x (or -y), else 16px. An edge on the layout's boundary reads --astryx-layout-padding-own-outer-x (or -y, the layout's padding:), then --astryx-layout-padding-outer-x (or -y), then 16px. The top and bottom edges beside a header or footer read --astryx-layout-flush-block-start and -end first, which the layout sets to 0px beside a header or footer part drawn without a rule. No container publishes the outer or inner properties yet, so every edge is 16px unless the layout has padding: or a theme sets them. padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) for every edge in place of all that; 0 is edge to edge. The part publishes the padding it applies on its own element as --astryx-container-padding-inline-start, -inline-end, -block-start and -block-end, so an Astryx section, or a list with edge: :bleed, put straight inside reaches its edges. Under the layout's content_width: with one panel or none, the part spans the row, its scrollbar at the open edge, and pads what it holds in to the width: the width includes the padding. role: (main for the page's primary content, never in a nested layout) sets a landmark, named by label:. Its controller watches the region while it may scroll: while the content overflows, the region is a keyboard stop when nothing inside it takes focus and, with no role:, a group named by label: or \"Content\"; when it fits, they go. The root carries data-padding with the step and data-scrollable. From the original's packages/core/src/Layout/LayoutContent.tsx at v0.7.22, its scroll region from packages/core/src/hooks/useScrollRegionProps.ts."
+}

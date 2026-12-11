@@ -1,0 +1,134 @@
+name: astryx-component-layout-content
+type: registry:component
+title: Layout Content
+description: The main region of an Astryx layout, which fills the row between the header and the footer, pads what it holds by where it sits, and scrolls it.
+registryDependencies:
+  - astryx-component-layout
+demoDependencies:
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-section
+docs: >-
+  astryx_component_layout_content { ... } is the content part of
+  astryx_component_layout: put it straight in the layout's block, never
+  inside a wrapper. It fills the row the header and footer leave, pads what
+  it holds and scrolls it: scrollable: true (the default) is overflow: auto,
+  false clips, for a layout with height: :auto or a sticky child. Do not add
+  padding or overflow to what it holds. Each edge's padding follows the
+  nearest layout around it, read from its data-has-start, -end, -header and
+  -footer. An edge beside a panel, the header or the footer reads
+  --astryx-layout-padding-inner-x (or -y), else 16px. An edge on the
+  layout's boundary reads --astryx-layout-padding-own-outer-x (or -y, the
+  layout's padding:), then --astryx-layout-padding-outer-x (or -y), then
+  16px. The top and bottom edges beside a header or footer read
+  --astryx-layout-flush-block-start and -end first, which the layout sets to
+  0px beside a header or footer part drawn without a rule. No container
+  publishes the outer or inner properties yet, so every edge is 16px unless
+  the layout has padding: or a theme sets them. padding: takes a step of the
+  spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) for every edge in
+  place of all that; 0 is edge to edge. The part publishes the padding it
+  applies on its own element as --astryx-container-padding-inline-start,
+  -inline-end, -block-start and -block-end, so an Astryx section, or a list
+  with edge: :bleed, put straight inside reaches its edges. Under the
+  layout's content_width: with one panel or none, the part spans the row,
+  its scrollbar at the open edge, and pads what it holds in to the width:
+  the width includes the padding. role: (main for the page's primary
+  content, never in a nested layout) sets a landmark, named by label:. Its
+  controller watches the region while it may scroll: while the content
+  overflows, the region is a keyboard stop when nothing inside it takes
+  focus and, with no role:, a group named by label: or "Content"; when it
+  fits, they go. The root carries data-padding with the step and
+  data-scrollable. From the original's
+  packages/core/src/Layout/LayoutContent.tsx at v0.7.22, its scroll region
+  from packages/core/src/hooks/useScrollRegionProps.ts.
+css: |
+  /* Adapted from Astryx's LayoutContent (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Layout/LayoutContent.tsx
+     at v0.7.22, its steps from Layout/padding.stylex.ts. What the original
+     reads from its layout context is read here from the nearest layout's
+     data attributes, through child combinators from that layout's root to
+     the part, so a layout nested in another's content reads its own. The
+     rules sit in the base layer, so a host's utilities on the part win. */
+  @layer base {
+    /* Outside a layout, or on the layout's boundary: the outer inset on
+       every edge. The part publishes each edge's padding as the container
+       padding and pads itself with it; inline, it adds the gutter that
+       holds what it holds to the layout's content width, read against the
+       row (0 when the layout has none). */
+    [data-slot="astryx-component-layout-content"] {
+      overflow: clip;
+      --astryx-container-padding-inline-start: var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4)));
+      --astryx-container-padding-inline-end: var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4)));
+      --astryx-container-padding-block-start: var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4)));
+      --astryx-container-padding-block-end: var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4)));
+      padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);
+      padding-inline:
+        max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+        max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+    }
+    [data-slot="astryx-component-layout-content"][data-scrollable] {
+      overflow: auto;
+    }
+
+    /* An edge with a region beside it takes the inner inset; the top and
+       bottom drop it beside a header or footer drawn without a rule. */
+    [data-slot="astryx-component-layout"][data-has-start] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+      --astryx-container-padding-inline-start: var(--astryx-layout-padding-inner-x, calc(var(--spacing) * 4));
+    }
+    [data-slot="astryx-component-layout"][data-has-end] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+      --astryx-container-padding-inline-end: var(--astryx-layout-padding-inner-x, calc(var(--spacing) * 4));
+    }
+    [data-slot="astryx-component-layout"][data-has-header] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+      --astryx-container-padding-block-start: var(--astryx-layout-flush-block-start, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4)));
+    }
+    [data-slot="astryx-component-layout"][data-has-footer] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+      --astryx-container-padding-block-end: var(--astryx-layout-flush-block-end, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4)));
+    }
+
+    /* The gutter is on the open sides only: none beside a panel, and with
+       one panel the whole difference from the content width goes to the
+       other side, since the row already pads the panel's side in. */
+    [data-slot="astryx-component-layout"][data-has-start] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+      padding-inline-start: var(--astryx-container-padding-inline-start);
+    }
+    [data-slot="astryx-component-layout"][data-has-end] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+      padding-inline-end: var(--astryx-container-padding-inline-end);
+    }
+    [data-slot="astryx-component-layout"][data-has-start]:not([data-has-end]) > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+      padding-inline-end: max(var(--astryx-container-padding-inline-end), calc(100cqi - var(--astryx-layout-alignment-width, 100cqi) + var(--astryx-container-padding-inline-end)));
+    }
+    [data-slot="astryx-component-layout"][data-has-end]:not([data-has-start]) > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+      padding-inline-start: max(var(--astryx-container-padding-inline-start), calc(100cqi - var(--astryx-layout-alignment-width, 100cqi) + var(--astryx-container-padding-inline-start)));
+    }
+
+    /* padding: one step on every edge, in place of the edges above.
+       0 is edge to edge, with no gutter. */
+    [data-slot="astryx-component-layout-content"][data-padding] {
+      --astryx-container-padding-inline-start: var(--astryx-component-layout-content-step);
+      --astryx-container-padding-inline-end: var(--astryx-component-layout-content-step);
+      --astryx-container-padding-block-start: var(--astryx-component-layout-content-step);
+      --astryx-container-padding-block-end: var(--astryx-component-layout-content-step);
+    }
+    [data-slot="astryx-component-layout-content"][data-padding="0"] {
+      --astryx-component-layout-content-step: 0px;
+      padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+    }
+    [data-slot="astryx-component-layout-content"][data-padding="0.5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 0.5); }
+    [data-slot="astryx-component-layout-content"][data-padding="1"] { --astryx-component-layout-content-step: calc(var(--spacing) * 1); }
+    [data-slot="astryx-component-layout-content"][data-padding="1.5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 1.5); }
+    [data-slot="astryx-component-layout-content"][data-padding="2"] { --astryx-component-layout-content-step: calc(var(--spacing) * 2); }
+    [data-slot="astryx-component-layout-content"][data-padding="3"] { --astryx-component-layout-content-step: calc(var(--spacing) * 3); }
+    [data-slot="astryx-component-layout-content"][data-padding="4"] { --astryx-component-layout-content-step: calc(var(--spacing) * 4); }
+    [data-slot="astryx-component-layout-content"][data-padding="5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 5); }
+    [data-slot="astryx-component-layout-content"][data-padding="6"] { --astryx-component-layout-content-step: calc(var(--spacing) * 6); }
+    [data-slot="astryx-component-layout-content"][data-padding="8"] { --astryx-component-layout-content-step: calc(var(--spacing) * 8); }
+    [data-slot="astryx-component-layout-content"][data-padding="10"] { --astryx-component-layout-content-step: calc(var(--spacing) * 10); }
+  }
+source:
+  registry: "@astryx"
+  item: component-layout-content
+  url: https://astryx.atmeta.com/shadcn/component-layout-content.json
+  sha256: 5e2ba4af0e277b65feb6694b0e79054621d27dfe58e076057b08cda0d3c9ea0d
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

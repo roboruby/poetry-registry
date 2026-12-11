@@ -1,0 +1,34 @@
+/* astryx-component-layout-footer - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's LayoutFooter (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Layout/LayoutFooter.tsx
+   at v0.7.22, its padding from Layout/padding.stylex.ts. The rules sit in
+   the base layer, so a host's utilities on the shell (a border, a fill)
+   and the padding step classes the component puts on the inner box win
+   over them. The height's own <style> block is unlayered and wins too. */
+@layer base {
+  /* The shell clears a footer's padding step around it, so a footer
+     nested in this one's content reads only its own. */
+  [data-slot="astryx-component-layout-footer"] {
+    --astryx-component-layout-footer-padding: initial;
+  }
+  [data-slot="astryx-component-layout-footer"][data-divider] {
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* The inner box: the layout's inner padding on the top edge, which
+     faces the content, its outer padding on the bottom and the sides,
+     and a padding step over both. It publishes what it applies. */
+  [data-slot="astryx-component-layout-footer-inner"] {
+    --astryx-component-layout-footer-x: var(--astryx-component-layout-footer-padding, var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4))));
+    --astryx-component-layout-footer-block-start: var(--astryx-component-layout-footer-padding, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4)));
+    --astryx-component-layout-footer-block-end: var(--astryx-component-layout-footer-padding, var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4))));
+    max-width: var(--astryx-layout-content-width, none);
+    padding-inline: var(--astryx-component-layout-footer-x);
+    padding-block: var(--astryx-component-layout-footer-block-start) var(--astryx-component-layout-footer-block-end);
+    --astryx-container-padding-inline-start: var(--astryx-component-layout-footer-x);
+    --astryx-container-padding-inline-end: var(--astryx-component-layout-footer-x);
+    --astryx-container-padding-block-start: var(--astryx-component-layout-footer-block-start);
+    --astryx-container-padding-block-end: var(--astryx-component-layout-footer-block-end);
+  }
+}
+

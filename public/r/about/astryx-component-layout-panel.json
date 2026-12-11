@@ -1,0 +1,111 @@
+{
+  "name": "astryx-component-layout-panel",
+  "type": "registry:component",
+  "title": "Layout Panel",
+  "description": "A side panel of an Astryx layout, in its start or end region: it keeps its own width, pads what it holds by where it sits, draws a rule toward the content or shares one gap with it, and scrolls.",
+  "registryDependencies": [
+    "astryx-component-layout"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dc493d4eb454",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-layout-panel",
+      "url": "https://astryx.atmeta.com/shadcn/component-layout-panel.json",
+      "sha256": "3b1e20c20a2b5df3053d967a702c45a3462fcf4bc559e0fa0fa681f2ae68c561",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-list"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-layout-panel.webp",
+      "width": 1344,
+      "height": 2136
+    },
+    "demo": "<div class=\"astryx-component-card w-full min-w-0 flex flex-col gap-8\">\n  <%# The header, footer and content parts are ported beside this one. Plain markup stands in for them: 16px of padding, the inset they take here, and a 1px rule where they draw their divider. The empty muted boxes are the original's empty muted cards. %>\n\n  <%# The original's showcase: a navigation panel 140px wide with a divider, between a header and a footer. Its start edge is on the layout's boundary, its other edges beside the header, the footer and the content. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">A navigation panel with a divider</p>\n    <%= poetry_card(class: \"h-80 w-100 max-w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-panel-showcase-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-panel-showcase\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b p-4\"><div class=\"h-8 rounded-xl bg-muted\"></div></div>\n        <% end %>\n        <% layout.with_start do %>\n          <%= astryx_component_layout_panel(divider: true, width: 140, role: \"navigation\", label: \"Sections\", id: \"astryx-component-layout-panel-nav\") do %>\n            <%= astryx_component_list(aria: { label: \"Sections\" }) do |list| %>\n              <%= list.item(label: \"Overview\", selected: true) %>\n              <%= list.item(label: \"Analytics\") %>\n              <%= list.item(label: \"Reports\") %>\n              <%= list.item(label: \"Settings\") %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <div class=\"h-full p-4\"><div class=\"h-full rounded-xl bg-muted\"></div></div>\n        <% layout.with_footer do %>\n          <div class=\"border-t p-4\"><div class=\"h-8 rounded-xl bg-muted\"></div></div>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's dual panel: a start and an end panel, each 120px with a divider on the edge that faces the content. On a phone the card keeps 440px and scrolls sideways, so the content between the panels stays readable. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">A start and an end panel</p>\n    <div class=\"w-full min-w-0 overflow-x-auto pb-1\">\n    <%= poetry_card(class: \"h-56 w-125 min-w-110 max-w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-panel-dual-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-panel-dual\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"border-b p-4\"><h4 class=\"text-sm font-semibold\">File Browser</h4></div>\n        <% end %>\n        <% layout.with_start do %>\n          <%= astryx_component_layout_panel(divider: true, width: 120, id: \"astryx-component-layout-panel-folders\") do %>\n            <div class=\"flex flex-col gap-1\">\n              <p class=\"text-xs font-medium text-muted-foreground\">Folders</p>\n              <%= astryx_component_list(aria: { label: \"Folders\" }) do |list| %>\n                <%= list.item(label: \"Documents\") %>\n                <%= list.item(label: \"Projects\", selected: true) %>\n                <%= list.item(label: \"Downloads\") %>\n              <% end %>\n            </div>\n          <% end %>\n        <% end %>\n        <div class=\"flex h-full flex-col gap-2 p-4\">\n          <p class=\"text-xs font-medium text-muted-foreground\">Files</p>\n          <div class=\"rounded-xl bg-muted p-4 text-sm\">Select a folder to view its contents</div>\n        </div>\n        <% layout.with_end do %>\n          <%= astryx_component_layout_panel(divider: true, width: 120, id: \"astryx-component-layout-panel-details\") do %>\n            <div class=\"flex flex-col gap-2\">\n              <p class=\"text-xs font-medium text-muted-foreground\">Details</p>\n              <p class=\"text-sm\">Select a file to view details</p>\n            </div>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n    </div>\n  </div>\n\n  <%# No divider: the panel and the content share one gap. The panel is held to 112px and its list overflows the card, so it scrolls, a keyboard stop named \"Content\" while it does. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">No divider, one shared gap, scrolling</p>\n    <%= poetry_card(class: \"h-40 w-100 max-w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-panel-gap-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-panel-gap\") do |layout| %>\n        <% layout.with_start do %>\n          <%= astryx_component_layout_panel(width: 112, id: \"astryx-component-layout-panel-scroll\") do %>\n            <%= astryx_component_list(aria: { label: \"Channels\" }) do |list| %>\n              <% %w[General Design Frontend Backend Mobile Support Sales Random].each do |name| %>\n                <%= list.item(label: name) %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <div class=\"h-full p-4\"><div class=\"h-full rounded-xl bg-muted\"></div></div>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# padding: 0 on an end panel: its muted fill reaches the card's edges and the divider. width: 0 on a start panel: no inline padding, the content clipped, the content region taking the row. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Full bleed with padding 0, and a panel of width 0</p>\n    <div class=\"grid w-full min-w-0 gap-4 sm:grid-cols-2\">\n      <%= poetry_card(class: \"h-32 w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-panel-bleed-card\") do %>\n        <%= astryx_component_layout(id: \"astryx-component-layout-panel-bleed\") do |layout| %>\n          <% layout.with_end do %>\n            <%= astryx_component_layout_panel(padding: 0, divider: true, width: 120, id: \"astryx-component-layout-panel-flush\") do %>\n              <div class=\"h-full bg-muted p-3 text-sm\">Edge to edge</div>\n            <% end %>\n          <% end %>\n          <div class=\"h-full p-4 text-sm\">Content</div>\n        <% end %>\n      <% end %>\n      <%= poetry_card(class: \"h-32 w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-panel-collapsed-card\") do %>\n        <%= astryx_component_layout(id: \"astryx-component-layout-panel-collapsed\") do |layout| %>\n          <% layout.with_start do %>\n            <%= astryx_component_layout_panel(divider: true, width: 0, id: \"astryx-component-layout-panel-zero\") do %>\n              <p class=\"text-sm\">Clipped</p>\n            <% end %>\n          <% end %>\n          <div class=\"h-full p-4 text-sm\">The panel is closed</div>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_layout_panel",
+      "options": [
+        {
+          "name": "divider",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws a 1px rule on the edge facing the content (a start panel's end, an end panel's start). Without it, and without padding:, the panel and the content share one gap."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Names the landmark when role: is given, and the scroll region while it overflows (\"Content\" otherwise)."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The inset on every edge, a step of the spacing scale (0 is edge to edge). Unset, each edge follows the layout around it."
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "description": "A landmark role (navigation, complementary); kept as given, named only by label:."
+        },
+        {
+          "name": "scrollable",
+          "type": "boolean",
+          "default": true,
+          "description": "Scrolls what overflows (overflow: auto); false clips it, for a layout that grows with its content."
+        },
+        {
+          "name": "width",
+          "type": null,
+          "description": "The panel's width: a number of pixels or a CSS length (12rem). 0 zeroes the inline padding and clips."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Put the panel in an astryx_component_layout's with_start or with_end: its side, padding and rule follow the layout around it.",
+        "It pads and scrolls what it holds: never add padding or overflow to its children. padding: 0 lets a list or a table reach its edges.",
+        "Give it a width: (140, \"12rem\"); without one it is as wide as its content.",
+        "role: \"navigation\" or \"complementary\" only for a top-level layout's panel, never in a nested layout; give it label: when the page has another landmark of that role.",
+        "divider: true rules it off from the content; without it the panel and the content share one gap."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_layout_panel/component.rb",
+      "target": "app/components/community/astryx_component_layout_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_panel/preview.rb",
+      "target": "app/components/community/astryx_component_layout_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_panel/style.rb",
+      "target": "app/components/community/astryx_component_layout_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_layout_panel_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_layout_panel_controller.js"
+    }
+  ],
+  "docs": "astryx_component_layout_panel(divider: true, width: 140, role: \"navigation\", label: \"Sections\") { ... } is the side panel of astryx_component_layout: put it straight in the layout's with_start (before the content) or with_end (after it), never inside a wrapper. It keeps its width (flex-shrink: 0, border-box), pads what it holds and scrolls it: scrollable: true (the default) is overflow: auto, false clips, for a layout with height: :auto or a sticky child. Do not add padding or overflow to what it holds. width: is a number of pixels or a CSS length (\"12rem\", \"calc(100% - 2rem)\"); without one the panel is as wide as its content, and 0 zeroes its inline padding and clips it. Each edge's padding follows the nearest layout around it: the edge on the layout's boundary (a start panel's start, an end panel's end) reads --astryx-layout-padding-own-outer-x (the layout's padding:), then --astryx-layout-padding-outer-x, then 16px; the other edges read --astryx-layout-padding-inner-x (or -y), else 16px; and the top (bottom) edge reads the outer -y inset when the layout has no header (footer). No container publishes the outer or inner properties yet, so every edge is 16px unless the layout has padding: or a theme sets them. padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) for every edge in place of all that; 0 is edge to edge. divider: true draws the 1px border-colour rule on the edge facing the content (a start panel's inline end, an end panel's inline start). With no divider, no padding: and a width that is not 0, the panel and the content share one gap: the panel's margin on the content's side is minus the inner inset. The panel publishes the padding it applies on its own element as --astryx-container-padding-inline-start, -inline-end, -block-start and -block-end, so an Astryx list with edge: :bleed put straight inside reaches its edges. role: (navigation or complementary, for a top-level layout, never a nested one) sets a landmark, named by label:. Its controller watches the panel while it may scroll: while the content overflows, the panel is a keyboard stop when nothing inside it takes focus and, with no role:, a group named by label: or \"Content\"; when it fits, they go. The width is a rule in a <style> block carrying the page's CSP nonce, built only from a length. The root carries data-divider, data-padding with the step, data-scrollable and data-zero-width. From the original's packages/core/src/Layout/LayoutPanel.tsx at v0.7.22, its scroll region from packages/core/src/hooks/useScrollRegionProps.ts; its resizable prop (useResizable, ResizeHandle) with the collapse, focus-return and inert behaviour that goes with it is not ported."
+}

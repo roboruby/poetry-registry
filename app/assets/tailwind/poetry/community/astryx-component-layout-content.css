@@ -1,0 +1,84 @@
+/* astryx-component-layout-content - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's LayoutContent (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Layout/LayoutContent.tsx
+   at v0.7.22, its steps from Layout/padding.stylex.ts. What the original
+   reads from its layout context is read here from the nearest layout's
+   data attributes, through child combinators from that layout's root to
+   the part, so a layout nested in another's content reads its own. The
+   rules sit in the base layer, so a host's utilities on the part win. */
+@layer base {
+  /* Outside a layout, or on the layout's boundary: the outer inset on
+     every edge. The part publishes each edge's padding as the container
+     padding and pads itself with it; inline, it adds the gutter that
+     holds what it holds to the layout's content width, read against the
+     row (0 when the layout has none). */
+  [data-slot="astryx-component-layout-content"] {
+    overflow: clip;
+    --astryx-container-padding-inline-start: var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4)));
+    --astryx-container-padding-inline-end: var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4)));
+    --astryx-container-padding-block-start: var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4)));
+    --astryx-container-padding-block-end: var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4)));
+    padding-block: var(--astryx-container-padding-block-start) var(--astryx-container-padding-block-end);
+    padding-inline:
+      max(var(--astryx-container-padding-inline-start), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-start)))
+      max(var(--astryx-container-padding-inline-end), calc((100cqi - var(--astryx-layout-alignment-width, 100cqi)) / 2 + var(--astryx-container-padding-inline-end)));
+  }
+  [data-slot="astryx-component-layout-content"][data-scrollable] {
+    overflow: auto;
+  }
+
+  /* An edge with a region beside it takes the inner inset; the top and
+     bottom drop it beside a header or footer drawn without a rule. */
+  [data-slot="astryx-component-layout"][data-has-start] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+    --astryx-container-padding-inline-start: var(--astryx-layout-padding-inner-x, calc(var(--spacing) * 4));
+  }
+  [data-slot="astryx-component-layout"][data-has-end] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+    --astryx-container-padding-inline-end: var(--astryx-layout-padding-inner-x, calc(var(--spacing) * 4));
+  }
+  [data-slot="astryx-component-layout"][data-has-header] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+    --astryx-container-padding-block-start: var(--astryx-layout-flush-block-start, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4)));
+  }
+  [data-slot="astryx-component-layout"][data-has-footer] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding]) {
+    --astryx-container-padding-block-end: var(--astryx-layout-flush-block-end, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4)));
+  }
+
+  /* The gutter is on the open sides only: none beside a panel, and with
+     one panel the whole difference from the content width goes to the
+     other side, since the row already pads the panel's side in. */
+  [data-slot="astryx-component-layout"][data-has-start] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+    padding-inline-start: var(--astryx-container-padding-inline-start);
+  }
+  [data-slot="astryx-component-layout"][data-has-end] > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+    padding-inline-end: var(--astryx-container-padding-inline-end);
+  }
+  [data-slot="astryx-component-layout"][data-has-start]:not([data-has-end]) > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+    padding-inline-end: max(var(--astryx-container-padding-inline-end), calc(100cqi - var(--astryx-layout-alignment-width, 100cqi) + var(--astryx-container-padding-inline-end)));
+  }
+  [data-slot="astryx-component-layout"][data-has-end]:not([data-has-start]) > [data-slot="astryx-component-layout-inner"] > [data-slot="astryx-component-layout-middle"] > [data-area="content"] > [data-slot="astryx-component-layout-content"]:not([data-padding="0"]) {
+    padding-inline-start: max(var(--astryx-container-padding-inline-start), calc(100cqi - var(--astryx-layout-alignment-width, 100cqi) + var(--astryx-container-padding-inline-start)));
+  }
+
+  /* padding: one step on every edge, in place of the edges above.
+     0 is edge to edge, with no gutter. */
+  [data-slot="astryx-component-layout-content"][data-padding] {
+    --astryx-container-padding-inline-start: var(--astryx-component-layout-content-step);
+    --astryx-container-padding-inline-end: var(--astryx-component-layout-content-step);
+    --astryx-container-padding-block-start: var(--astryx-component-layout-content-step);
+    --astryx-container-padding-block-end: var(--astryx-component-layout-content-step);
+  }
+  [data-slot="astryx-component-layout-content"][data-padding="0"] {
+    --astryx-component-layout-content-step: 0px;
+    padding-inline: var(--astryx-container-padding-inline-start) var(--astryx-container-padding-inline-end);
+  }
+  [data-slot="astryx-component-layout-content"][data-padding="0.5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 0.5); }
+  [data-slot="astryx-component-layout-content"][data-padding="1"] { --astryx-component-layout-content-step: calc(var(--spacing) * 1); }
+  [data-slot="astryx-component-layout-content"][data-padding="1.5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 1.5); }
+  [data-slot="astryx-component-layout-content"][data-padding="2"] { --astryx-component-layout-content-step: calc(var(--spacing) * 2); }
+  [data-slot="astryx-component-layout-content"][data-padding="3"] { --astryx-component-layout-content-step: calc(var(--spacing) * 3); }
+  [data-slot="astryx-component-layout-content"][data-padding="4"] { --astryx-component-layout-content-step: calc(var(--spacing) * 4); }
+  [data-slot="astryx-component-layout-content"][data-padding="5"] { --astryx-component-layout-content-step: calc(var(--spacing) * 5); }
+  [data-slot="astryx-component-layout-content"][data-padding="6"] { --astryx-component-layout-content-step: calc(var(--spacing) * 6); }
+  [data-slot="astryx-component-layout-content"][data-padding="8"] { --astryx-component-layout-content-step: calc(var(--spacing) * 8); }
+  [data-slot="astryx-component-layout-content"][data-padding="10"] { --astryx-component-layout-content-step: calc(var(--spacing) * 10); }
+}
+

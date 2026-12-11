@@ -1,0 +1,113 @@
+<div class="astryx-component-card w-full min-w-0 flex flex-col gap-8">
+  <%# The header, footer and content parts are ported beside this one. Plain markup stands in for them: 16px of padding, the inset they take here, and a 1px rule where they draw their divider. The empty muted boxes are the original's empty muted cards. %>
+
+  <%# The original's showcase: a navigation panel 140px wide with a divider, between a header and a footer. Its start edge is on the layout's boundary, its other edges beside the header, the footer and the content. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">A navigation panel with a divider</p>
+    <%= poetry_card(class: "h-80 w-100 max-w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-panel-showcase-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-panel-showcase") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b p-4"><div class="h-8 rounded-xl bg-muted"></div></div>
+        <% end %>
+        <% layout.with_start do %>
+          <%= astryx_component_layout_panel(divider: true, width: 140, role: "navigation", label: "Sections", id: "astryx-component-layout-panel-nav") do %>
+            <%= astryx_component_list(aria: { label: "Sections" }) do |list| %>
+              <%= list.item(label: "Overview", selected: true) %>
+              <%= list.item(label: "Analytics") %>
+              <%= list.item(label: "Reports") %>
+              <%= list.item(label: "Settings") %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <div class="h-full p-4"><div class="h-full rounded-xl bg-muted"></div></div>
+        <% layout.with_footer do %>
+          <div class="border-t p-4"><div class="h-8 rounded-xl bg-muted"></div></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The original's dual panel: a start and an end panel, each 120px with a divider on the edge that faces the content. On a phone the card keeps 440px and scrolls sideways, so the content between the panels stays readable. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">A start and an end panel</p>
+    <div class="w-full min-w-0 overflow-x-auto pb-1">
+    <%= poetry_card(class: "h-56 w-125 min-w-110 max-w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-panel-dual-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-panel-dual") do |layout| %>
+        <% layout.with_header do %>
+          <div class="border-b p-4"><h4 class="text-sm font-semibold">File Browser</h4></div>
+        <% end %>
+        <% layout.with_start do %>
+          <%= astryx_component_layout_panel(divider: true, width: 120, id: "astryx-component-layout-panel-folders") do %>
+            <div class="flex flex-col gap-1">
+              <p class="text-xs font-medium text-muted-foreground">Folders</p>
+              <%= astryx_component_list(aria: { label: "Folders" }) do |list| %>
+                <%= list.item(label: "Documents") %>
+                <%= list.item(label: "Projects", selected: true) %>
+                <%= list.item(label: "Downloads") %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+        <div class="flex h-full flex-col gap-2 p-4">
+          <p class="text-xs font-medium text-muted-foreground">Files</p>
+          <div class="rounded-xl bg-muted p-4 text-sm">Select a folder to view its contents</div>
+        </div>
+        <% layout.with_end do %>
+          <%= astryx_component_layout_panel(divider: true, width: 120, id: "astryx-component-layout-panel-details") do %>
+            <div class="flex flex-col gap-2">
+              <p class="text-xs font-medium text-muted-foreground">Details</p>
+              <p class="text-sm">Select a file to view details</p>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    </div>
+  </div>
+
+  <%# No divider: the panel and the content share one gap. The panel is held to 112px and its list overflows the card, so it scrolls, a keyboard stop named "Content" while it does. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">No divider, one shared gap, scrolling</p>
+    <%= poetry_card(class: "h-40 w-100 max-w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-panel-gap-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-layout-panel-gap") do |layout| %>
+        <% layout.with_start do %>
+          <%= astryx_component_layout_panel(width: 112, id: "astryx-component-layout-panel-scroll") do %>
+            <%= astryx_component_list(aria: { label: "Channels" }) do |list| %>
+              <% %w[General Design Frontend Backend Mobile Support Sales Random].each do |name| %>
+                <%= list.item(label: name) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <div class="h-full p-4"><div class="h-full rounded-xl bg-muted"></div></div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# padding: 0 on an end panel: its muted fill reaches the card's edges and the divider. width: 0 on a start panel: no inline padding, the content clipped, the content region taking the row. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Full bleed with padding 0, and a panel of width 0</p>
+    <div class="grid w-full min-w-0 gap-4 sm:grid-cols-2">
+      <%= poetry_card(class: "h-32 w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-panel-bleed-card") do %>
+        <%= astryx_component_layout(id: "astryx-component-layout-panel-bleed") do |layout| %>
+          <% layout.with_end do %>
+            <%= astryx_component_layout_panel(padding: 0, divider: true, width: 120, id: "astryx-component-layout-panel-flush") do %>
+              <div class="h-full bg-muted p-3 text-sm">Edge to edge</div>
+            <% end %>
+          <% end %>
+          <div class="h-full p-4 text-sm">Content</div>
+        <% end %>
+      <% end %>
+      <%= poetry_card(class: "h-32 w-full", content_class: "flex-1 min-h-0", id: "astryx-component-layout-panel-collapsed-card") do %>
+        <%= astryx_component_layout(id: "astryx-component-layout-panel-collapsed") do |layout| %>
+          <% layout.with_start do %>
+            <%= astryx_component_layout_panel(divider: true, width: 0, id: "astryx-component-layout-panel-zero") do %>
+              <p class="text-sm">Clipped</p>
+            <% end %>
+          <% end %>
+          <div class="h-full p-4 text-sm">The panel is closed</div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

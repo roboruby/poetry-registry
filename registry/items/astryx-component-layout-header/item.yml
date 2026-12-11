@@ -1,0 +1,85 @@
+name: astryx-component-layout-header
+type: registry:component
+title: Layout Header
+description: "Top bar for page titles, app bars, and toolbars."
+registryDependencies:
+  - astryx-component-layout
+demoDependencies:
+  - astryx-component-heading
+  - astryx-component-h-stack
+docs: >-
+  astryx_component_layout_header(divider: true) do ... end is the top bar
+  of an astryx_component_layout, put in its header region with
+  layout.with_header: a page title, an app bar, a toolbar. It pads itself,
+  so its content takes no padding: the top and the sides take the layout's
+  outer padding (--astryx-layout-padding-own-outer-x and -y, which the
+  layout's padding: step sets, then --astryx-layout-padding-outer-x and -y,
+  which a container may publish) and the bottom edge, facing the content,
+  its inner padding (--astryx-layout-padding-inner-y); each is 16px when
+  nothing publishes it, and no landed container publishes the outer or
+  inner ones yet. padding: takes a step of the spacing scale (0, 0.5, 1,
+  1.5, 2, 3, 4, 5, 6, 8, 10) and replaces all four, 0 being full bleed for
+  content that pads itself (a top nav); padding_block_end: overrides the
+  bottom edge alone (0 docks a tab strip's underline on the rule). The
+  inner box holds the content to the layout's content_width: and centres
+  it while the rule stays full width, and publishes the padding it applies
+  as --astryx-container-padding-inline-start, -inline-end, -block-start and
+  -block-end for what bleeds to its edges. divider: true draws a 1px
+  border-coloured rule along the bottom edge and false withholds it;
+  unset, the header follows the nearest layout being rendered around it
+  that sets default_has_dividers:, and draws none when none does. This is
+  decided on the server while the layout renders its block, so a header
+  rendered outside a layout's block (a Turbo Stream that replaces the
+  header alone) passes divider: itself. The shell carries data-divider when
+  the rule is drawn, which the layout reads to keep the content's padding
+  under it; without a rule the content's padding on that side drops.
+  height: takes a number of pixels or a CSS length, written as a rule in a
+  <style> block carrying the page's Content Security Policy nonce; a value
+  that is not a length (one with a semicolon, a brace, a quote, an angle
+  bracket or a url) is refused, logged, and sets nothing. role: passes
+  through (banner only for the site-wide header, never in a nested layout)
+  and label: names the landmark as its aria-label. No JavaScript. From the
+  original's packages/core/src/Layout/LayoutHeader.tsx at v0.7.22, its
+  padding from Layout/padding.stylex.ts.
+css: |
+  /* Adapted from Astryx's LayoutHeader (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Layout/LayoutHeader.tsx
+     at v0.7.22, its padding from Layout/padding.stylex.ts. The rules sit in
+     the base layer, so a host's utilities on the shell (a border, a fill)
+     and the padding step classes the component puts on the inner box win
+     over them. The height's own <style> block is unlayered and wins too. */
+  @layer base {
+    /* The shell clears a header's padding steps around it, so a header
+       nested in this one's content reads only its own. */
+    [data-slot="astryx-component-layout-header"] {
+      --astryx-component-layout-header-padding: initial;
+      --astryx-component-layout-header-padding-block-end: initial;
+    }
+    [data-slot="astryx-component-layout-header"][data-divider] {
+      border-block-end: 1px solid var(--border);
+    }
+
+    /* The inner box: the layout's outer padding on the top and the sides,
+       its inner padding on the bottom edge, which faces the content, and
+       a padding step over both. It publishes what it applies. */
+    [data-slot="astryx-component-layout-header-inner"] {
+      --astryx-component-layout-header-x: var(--astryx-component-layout-header-padding, var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4))));
+      --astryx-component-layout-header-block-start: var(--astryx-component-layout-header-padding, var(--astryx-layout-padding-own-outer-y, var(--astryx-layout-padding-outer-y, calc(var(--spacing) * 4))));
+      --astryx-component-layout-header-block-end: var(--astryx-component-layout-header-padding-block-end, var(--astryx-component-layout-header-padding, var(--astryx-layout-padding-inner-y, calc(var(--spacing) * 4))));
+      max-width: var(--astryx-layout-content-width, none);
+      padding-inline: var(--astryx-component-layout-header-x);
+      padding-block: var(--astryx-component-layout-header-block-start) var(--astryx-component-layout-header-block-end);
+      --astryx-container-padding-inline-start: var(--astryx-component-layout-header-x);
+      --astryx-container-padding-inline-end: var(--astryx-component-layout-header-x);
+      --astryx-container-padding-block-start: var(--astryx-component-layout-header-block-start);
+      --astryx-container-padding-block-end: var(--astryx-component-layout-header-block-end);
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-layout-header
+  url: https://astryx.atmeta.com/shadcn/component-layout-header.json
+  sha256: 1a5f79e110fe6e98a4e05292adf9ab68bd0a5f59ba132994b6fdc4c900fece91
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

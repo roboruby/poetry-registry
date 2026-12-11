@@ -733,6 +733,24 @@ docs pages default to dark under a sticky header).
   - `name:` posts `name[start]` and `name[end]`. The seat is date-input's: `labelled_by:`, `described_by:` and `calendar_label:`; `:change` carries `{ value: { start, end } | null }`; a host's script writes the value attribute ("start/end"). There is no `:entry-error`.
   - A demo pins today with `today:` and reckons its presets from it.
 - **Trap: lazy popovers on the docs site.** DateRangeInput's popover, like the hover cards, paints the docs page blank in headless Chrome once open. Take its structure from `shoot_state.rb`'s `dump:` step and its look from the source.
+- **Layout parts.** `astryx_component_layout_header(divider:, padding:, padding_block_end:, height:, label:, role:)`, `astryx_component_layout_footer(divider:, padding:, height:, label:, role:)`, `astryx_component_layout_content(padding:, scrollable:, label:, role:)` and `astryx_component_layout_panel(width:, divider:, padding:, scrollable:, label:, role:)` sit in the layout's regions, with root slots `astryx-component-layout-header`, `-footer`, `-content` and `-panel`.
+  - What the original reads from context, they read from the nearest layout in CSS: `data-has-*` on the root and `data-area` on the region wrapper, through child combinators (root > inner > middle > area > part), so a nested layout reads its own.
+  - Outer edges read `var(--astryx-layout-padding-own-outer-x, var(--astryx-layout-padding-outer-x, calc(var(--spacing) * 4)))` (and `-y`), inner edges `var(--astryx-layout-padding-inner-x, ...)` (and `-y`). Each part publishes the four `--astryx-container-padding-*` it applies. A padding step is a class or `data-padding` value setting a private variable that the chain reads first.
+  - `height:` and `width:` copy the layout's allowlisted length in a nonce'd `<style>`.
+- **The dividers' default is a server context.** `astryx_component_layout` pushes `default_has_dividers:` onto a fiber-local stack for the length of its render. A header or footer with `divider:` unset reads `Community::AstryxComponentLayout::Component.dividers_default` and writes `data-divider="true"` exactly when it draws the rule, so the layout's flush rule and the rule agree. A part rendered outside its layout's render (a Turbo Stream replacing the header alone) passes `divider:` itself. A layout inside a dialog still sees the outer default (the original resets it there).
+- **Scroll region.** The content and panel ports carry a small controller (the original's useScrollRegionProps). While the region overflows, it is a group named "Content" or `label:`, and a keyboard stop when nothing inside takes focus. A host `role:` keeps only its own name. It writes again after a Turbo morph.
+- **Lightbox.** `astryx_component_lightbox(media: [{ src:, alt:, caption:, type: }], index:, zoom:, auto_play:, open:) { |lightbox| ... }` is its own `<dialog>` opened with `showModal()`, because `poetry_dialog` cannot be a full-viewport transparent stage.
+  - Host buttons open it through `lightbox.trigger_attributes(index)`.
+  - It dispatches `community--astryx-component-lightbox:open-change` `{ open }` and `:index-change` `{ index }`.
+  - Previous and Next are `aria-disabled` at the ends and never wrap. Escape closes it even when zoomed.
+  - The chrome is dark in both schemes, as the original's `data-astryx-media="dark"`.
+  - The demo opens a gallery from plain image buttons until Thumbnail lands.
+- **Twins and skips of this batch.**
+  - `component-internationalization-provider` renders nothing: skip it. A host's locale is `I18n.locale`, its catalogs and overrides `config/locales`, its direction the `dir` attribute.
+  - `component-layer-provider` mounts the toast viewport and declares a viewport inset: skip it. The viewport is `poetry_toaster(position:, limit:)`; the inset is a Poetry gap.
+  - `component-input-group-text`, `component-list-item` and `component-link-provider` are skipped as libraries.md already says.
+- **Trap: the layout parts' docs previews** zero the layout's outer padding, so their headers sit flush with the rules. Take paddings from the source.
+- **Composites in this library are told apart from twins by their parent's docs.** A part is a twin only when its parent already draws it; the landed layout's docs named its parts as unported, and they were real components.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

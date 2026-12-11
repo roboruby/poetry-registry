@@ -1,0 +1,100 @@
+{
+  "name": "astryx-component-layout-footer",
+  "type": "registry:component",
+  "title": "Layout Footer",
+  "description": "Bottom bar for action bars, pagination, and status bars.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b41defa1067c",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-layout-footer",
+      "url": "https://astryx.atmeta.com/shadcn/component-layout-footer.json",
+      "sha256": "875f26a00e8bfe3ab8a05e80ebebd792d4e5fd1488e180118fbdf6d15a21b1ec",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-layout-header",
+      "astryx-component-h-stack"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-layout-footer.webp",
+      "width": 1344,
+      "height": 2790
+    },
+    "demo": "<div class=\"astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8\">\n  <%# The panel and content parts are ported on their own. Plain markup stands in for them here: padded 16px, as the parts are when nothing publishes the layout's inset, and ruled off with border-e where the panel draws its divider. The content stand-ins read --astryx-layout-flush-block-end, as the content part does, so their bottom padding drops over a footer without a rule. %>\n\n  <%# The original's showcase: an action bar with a rule, Cancel and Save at the end, under a header, a start panel and the content. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Actions, with a rule</p>\n    <%= poetry_card(class: \"h-64 w-full max-w-100\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-footer-showcase-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-footer-showcase\") do |layout| %>\n        <% layout.with_header do %>\n          <%= astryx_component_layout_header(divider: true) do %><div class=\"h-6 rounded-xl bg-muted\"></div><% end %>\n        <% end %>\n        <% layout.with_start do %>\n          <div class=\"w-35 shrink-0 border-e p-4\"><div class=\"h-full rounded-xl bg-muted\"></div></div>\n        <% end %>\n        <div class=\"h-full px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))]\"><div class=\"h-full rounded-xl bg-muted\"></div></div>\n        <% layout.with_footer do %>\n          <%= astryx_component_layout_footer(divider: true, id: \"astryx-component-layout-footer-showcase-footer\") do %>\n            <%= astryx_component_h_stack(gap: 2, h_align: :end) do %>\n              <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n              <%= poetry_button { \"Save\" } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The original's example: the content and an action bar ruled off from it. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Under the content</p>\n    <%= poetry_card(class: \"h-44 w-full max-w-100\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-layout-footer-actions-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-layout-footer-actions\") do |layout| %>\n        <div class=\"h-full px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))]\"><div class=\"h-full rounded-xl bg-muted\"></div></div>\n        <% layout.with_footer do %>\n          <%= astryx_component_layout_footer(divider: true, id: \"astryx-component-layout-footer-actions-footer\") do %>\n            <%= astryx_component_h_stack(gap: 2, h_align: :end) do %>\n              <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n              <%= poetry_button { \"Save\" } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# The footer holds its content to the layout's content_width:, centred, while its rule stays full width. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Held to a content width of 360px</p>\n    <%= poetry_card(class: \"w-full max-w-2xl\", id: \"astryx-component-layout-footer-width-card\") do %>\n      <%= astryx_component_layout(height: :auto, content_width: 360, id: \"astryx-component-layout-footer-width\") do |layout| %>\n        <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">The content and the footer's actions keep to one 360px column, centred, and the rule between them spans the card.</p>\n        <% layout.with_footer do %>\n          <%= astryx_component_layout_footer(divider: true, id: \"astryx-component-layout-footer-width-footer\") do %>\n            <%= astryx_component_h_stack(gap: 2, h_align: :end) do %>\n              <%= poetry_button(variant: :secondary) { \"Cancel\" } %>\n              <%= poetry_button { \"Submit\" } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# padding: 2 with height: 44 makes a compact pagination bar of a fixed height; without a rule, the content above it ends at the bar's own top padding. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Pagination 44px tall, padding: 2, no rule</p>\n    <%= poetry_card(class: \"w-full max-w-100\", id: \"astryx-component-layout-footer-pages-card\") do %>\n      <%= astryx_component_layout(height: :auto, id: \"astryx-component-layout-footer-pages\") do |layout| %>\n        <div class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))]\"><div class=\"h-16 rounded-xl bg-muted\"></div></div>\n        <% layout.with_footer do %>\n          <%= astryx_component_layout_footer(divider: false, padding: 2, height: 44, label: \"Pages\", role: \"navigation\", id: \"astryx-component-layout-footer-pages-footer\") do %>\n            <%= astryx_component_h_stack(gap: 2, v_align: :center, h_align: :between) do %>\n              <%= poetry_button(variant: :secondary, size: :sm) { \"Previous\" } %>\n              <span class=\"text-sm text-muted-foreground\">Page 2 of 8</span>\n              <%= poetry_button(variant: :secondary, size: :sm) { \"Next\" } %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# Where the rule comes from. A footer that does not pass divider: follows the nearest layout around it that sets default_has_dividers:, a nested layout without one included, and draws none when no layout sets it. Without a rule, the content above it drops its bottom padding. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">The rule follows the layout</p>\n    <div class=\"w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start\">\n      <div class=\"min-w-0 flex flex-col gap-1.5\">\n        <p class=\"text-xs text-muted-foreground\">Unset, under default_has_dividers: true</p>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: \"astryx-component-layout-footer-follows\") do |layout| %>\n            <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">12 unread messages</p>\n            <% layout.with_footer do %>\n              <%= astryx_component_layout_footer do %><p class=\"text-sm text-muted-foreground\">Synced a minute ago</p><% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n      <div class=\"min-w-0 flex flex-col gap-1.5\">\n        <p class=\"text-xs text-muted-foreground\">divider: false over that default</p>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: \"astryx-component-layout-footer-declines\") do |layout| %>\n            <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">3 drafts saved</p>\n            <% layout.with_footer do %>\n              <%= astryx_component_layout_footer(divider: false) do %><p class=\"text-sm text-muted-foreground\">Autosave is on</p><% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n      <div class=\"min-w-0 flex flex-col gap-1.5\">\n        <p class=\"text-xs text-muted-foreground\">Unset, in a layout nested in that one</p>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= astryx_component_layout(height: :auto, default_has_dividers: true, id: \"astryx-component-layout-footer-outer\") do %>\n            <%= astryx_component_layout(height: :auto, id: \"astryx-component-layout-footer-nested\") do |layout| %>\n              <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">5 starred threads</p>\n              <% layout.with_footer do %>\n                <%= astryx_component_layout_footer do %><p class=\"text-sm text-muted-foreground\">Starred by you</p><% end %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n      <div class=\"min-w-0 flex flex-col gap-1.5\">\n        <p class=\"text-xs text-muted-foreground\">Unset, under default_has_dividers: false</p>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= astryx_component_layout(height: :auto, default_has_dividers: false, id: \"astryx-component-layout-footer-false-default\") do |layout| %>\n            <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">Nothing archived this week</p>\n            <% layout.with_footer do %>\n              <%= astryx_component_layout_footer do %><p class=\"text-sm text-muted-foreground\">Archive kept for a year</p><% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n      <div class=\"min-w-0 flex flex-col gap-1.5\">\n        <p class=\"text-xs text-muted-foreground\">Unset, and no layout sets a default</p>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= astryx_component_layout(height: :auto, id: \"astryx-component-layout-footer-no-default\") do |layout| %>\n            <p class=\"px-4 pt-4 pb-[var(--astryx-layout-flush-block-end,calc(var(--spacing)*4))] text-sm\">Last sent yesterday</p>\n            <% layout.with_footer do %>\n              <%= astryx_component_layout_footer do %><p class=\"text-sm text-muted-foreground\">Sent from the web</p><% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_layout_footer",
+      "options": [
+        {
+          "name": "divider",
+          "type": null,
+          "variants": [
+            true,
+            false
+          ],
+          "description": "Whether the rule along the top edge is drawn. Unset, it follows the nearest layout around that sets default_has_dividers:, else none."
+        },
+        {
+          "name": "height",
+          "type": null,
+          "description": "The footer's height: a number of pixels or a CSS length (3rem)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The landmark's accessible name (aria-label), with role:."
+        },
+        {
+          "name": "padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The padding on every edge, a step of the spacing scale; it replaces the layout's inset, 0 is full bleed."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Put it in a layout's footer region (layout.with_footer); it pads itself with the layout's inset, so give its content no padding of its own.",
+        "divider: true draws the rule above it; leave it unset to follow the layout's default_has_dividers:.",
+        "padding: 0 for content that pads itself.",
+        "role: \"contentinfo\" only for the site-wide footer, never in a nested layout; label: names the landmark."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_layout_footer/component.rb",
+      "target": "app/components/community/astryx_component_layout_footer/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_footer/preview.rb",
+      "target": "app/components/community/astryx_component_layout_footer/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_layout_footer/style.rb",
+      "target": "app/components/community/astryx_component_layout_footer/style.rb"
+    }
+  ],
+  "docs": "astryx_component_layout_footer(divider: true) do ... end is the bottom bar of an astryx_component_layout, put in its footer region with layout.with_footer: an action bar, pagination, a status bar. It pads itself, so its content takes no padding: the top edge, facing the content, takes the layout's inner padding (--astryx-layout-padding-inner-y) and the bottom and the sides its outer padding (--astryx-layout-padding-own-outer-x and -y, which the layout's padding: step sets, then --astryx-layout-padding-outer-x and -y, which a container may publish); each is 16px when nothing publishes it, and no landed container publishes the outer or inner ones yet. padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) and replaces all four, 0 being full bleed for content that pads itself. The inner box holds the content to the layout's content_width: and centres it while the rule stays full width, and publishes the padding it applies as --astryx-container-padding-inline-start, -inline-end, -block-start and -block-end for what bleeds to its edges. divider: true draws a 1px border-coloured rule along the top edge and false withholds it; unset, the footer follows the nearest layout being rendered around it that sets default_has_dividers:, and draws none when none does. This is decided on the server while the layout renders its block, so a footer rendered outside a layout's block (a Turbo Stream that replaces the footer alone) passes divider: itself. The shell carries data-divider when the rule is drawn, which the layout reads to keep the content's padding above it; without a rule the content's padding on that side drops. height: takes a number of pixels or a CSS length, written as a rule in a <style> block carrying the page's Content Security Policy nonce; a value that is not a length (one with a semicolon, a brace, a quote, an angle bracket or a url) is refused, logged, and sets nothing. role: passes through (contentinfo only for the site-wide footer, never in a nested layout) and label: names the landmark as its aria-label. No JavaScript. From the original's packages/core/src/Layout/LayoutFooter.tsx at v0.7.22, its padding from Layout/padding.stylex.ts."
+}
