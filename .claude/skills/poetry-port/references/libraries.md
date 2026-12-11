@@ -207,6 +207,30 @@ screenshot is kept unless the item's look changed.
 - **A `<item>-demo-<variant>` sandbox** (dither-image-demo-upload): judge it by the `-demo` rule. Upload, URL loaders, GIF presets and live sliders over a landed CSS-only item are demo app logic. Skip it as the same UI when every option it tunes is already in the landed demo.
 - **traps.md, probes**: proving that a timer does not advance (under reduced motion) is the one place a probe waits a fixed time. Wait a little past the interval, then check that nothing moved.
 
+
+- **cult-ui gateway-* family** (endpoint, route, svg): copy `cult-ui-gateway-endpoint-illustration` and the "Gateway family shape" in its notes.
+  - One component and one SVG, with no JavaScript and no probe, `max-w-full`, `role="img"` and a `label:`.
+  - Options are `width: 264`, `height: 120`, `show_*:` toggles, then every colour prop of the original in snake_case.
+  - Greys map to tokens (`--border`, `--muted-foreground`, `--foreground`, `--card`). The coloured lines are the original's (`own-colors`).
+  - Every id comes from one memoized `poetry_instance_id`.
+  - Icon bubbles are `renders_one` slots driven by a table. A default glyph that the original draws at absolute coordinates sits in a counter-translate group, so slot markup draws in the bubble's own 32 px box.
+  - Dark follows the theme where the original keeps white bubbles. Route's `borderColor` is unused upstream, so it is left out.
+- **Labels anchored to a globe's places** (cult-ui-globe over poetry-motion's globe kernel):
+  - Compose `loadGlobe` as `magicui-globe` does. Chips anchor to the kernel's `--cobe-<id>` and `--cobe-arc-<id>` names through a nonce-carrying per-instance `<style>` block, with no `style=`. Ids are prefixed per instance, and chips are hidden where anchor positioning is missing.
+  - Spin is time-based, in radians a second measured on the live page, not per frame.
+- **A theme token read in a script** (globe's dark colours): paint the token into a 1x1 2D canvas and read it back with `getImageData`, which parses oklch. A regex on `rgb(...)` fails on the default theme, which is why cult-ui's live globe falls back to grey. Keep the code's intent and give the grey values in the notes ("The page over the code").
+- **A shared-layout move between siblings** (gradient-button-group's well):
+  - Each button holds its own well, shown by `aria-current` from the server.
+  - The controller FLIPs it from where the old well is drawn (its offset plus any running translate) with WAAPI on `translate`, on a `linear()` spring from `script/spring_easing`. A click mid-slide then starts from the drawn well.
+  - Under reduced motion it lands at once.
+- **halo-* fields and bars** (adds to the halo rule):
+  - halo-input puts Poetry's input or textarea in the item's frame with classes that drop its chrome (`border-0 bg-transparent shadow-none px-0 py-0 h-auto rounded-none`, the ring and the aria-invalid ring off, under `dark:` too). The frame draws the border, the focus-within ring and the invalid look. `class:` goes to the frame and the other keywords go to the field.
+  - halo-progress puts Poetry's progress in the pill frame. It restyles `progress-track` and `progress-indicator` by data-slot in unlayered item css, transitions the fill's width on a `linear()` spring, and replaces Poetry's indeterminate pulse with the original's strip.
+  - halo-search copies `cult-ui-prompt-composer`, with the deletion timing ported line for line.
+  - halo-notification renders every message on the server (`with_message`), and the page drives it with `--next`, `--show`, `--hide` and `--slide` commands.
+  - The x0.82 reduced-motion dimming goes only where the original has it. halo-search's original has none.
+- **traps.md, part states** (adds to it): `aria-current` breaks the host load like `role`. Once the pilot host's copy fails to load, `--refresh` cannot rebuild it, because `build_registry` reads the host. Reinstall it once with `bin/rails g poetry:add --force` from the corrected item JSON, then prove again.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages
