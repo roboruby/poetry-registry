@@ -357,6 +357,27 @@ screenshot is kept unless the item's look changed.
 - **A fixed-width card centred in a grid** (security-checkpoint's 300 px card in a `place-items-center` root): at a phone's width the auto track takes the card's width, and the card is cut off on the right. Put `grid-cols-[minmax(0,1fr)]` on the root so the card's `max-w-full` holds.
 - **A surface that stays light in the dark scheme** (shadow-card's white card on the demo's peach panel): there is no light-scheme scope class to pin tokens to, so write the original's white and greys as hex in the demo. Tokens would turn the card dark on a panel that stays peach.
 
+
+- **cult-ui svg-* family** (svg-shapes, svg-shapes-animated, svg-bands, and squiggle-arrow by the same idiom): copy `cult-ui-svg-shapes`.
+  - One helper. The drawing is chosen by styles (`shape:` and `flip:`, or `variant:` and `direction:`).
+  - A Ruby table in `shapes.rb`, `{ name => { title:, view_box:, extra:, draw: [[tag, attributes], ...] } }`, generated from the original's file with the paths verbatim. Computed shapes are Ruby builders, checked against the original's output.
+  - The original's class sets are kept. Each sibling carries its own table, with no registryDependencies.
+  - `role="img"`, with the `<title>` id from `poetry_instance_id`.
+  - An SVG with width and height attributes takes `max-w-full` without `h-auto`. `h-auto` re-derives the height from the viewBox and draws larger than the original's letterboxed box.
+  - Strokes in viewBox units read as hairlines, as on the page.
+- **A stroke draw on entering view** (svg-shapes-animated):
+  - Elements wear `pathLength="1"`, and the dash goes from `0 1` to `1 1` (0.72 s, `cubic-bezier(0.22,1,0.36,1)`, 9 ms apart).
+  - The server renders the shapes drawn. The controller arms them and draws them once 25% is in view, with one observer per SVG.
+  - Many instances replay through one document-level attribute.
+- **A long unbroken label in a tile** (svg-bands' `path: zigzag_sawtooth_band_path(10)`): `wrap-anywhere`, not `break-words`. `break-words` does not lower the label's min-content width, so a flex or grid tile overflows.
+- **`hsl(var(--token))` in cult-ui code** (stripe-bg-guides' glow): it is invalid over oklch tokens. It computes to nothing, on cult-ui.com too. Write `var(--token)`, and keep the effect visible as the code means it.
+- **Per-letter text entrances** (text-animate):
+  - The server renders the heading finished, in `data-state="playing"`, with the text once in an sr-only span and the letters aria-hidden.
+  - The controller writes `--i` and `--w` with `style.setProperty`, and the css delays each letter by `calc()`. Springs are `linear()` from spring_easing.
+  - Replay sets `data-state` to idle, forces a reflow, and sets it back.
+- **cult-ui illustration-* family, tab-like switchers** (tabs-illustration-vercel): when each description sits between the buttons, use plain buttons with `aria-expanded` and `aria-controls`, not Poetry's Tabs, because a tablist holds only tabs. An auto-advance drains a bar on a CSS keyframe whose `animationend` advances the feature, so the bar and the switch cannot drift.
+- **Tailwind classes carried in an original's data** (terminal-animation's line colours): a host's Tailwind build never sees them. Take CSS colours, write them into a nonce-carrying `<style>` block scoped to the instance, and raise on a class. A real `tablist` of tab buttons is Poetry's Tabs, restyled by data-slot.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

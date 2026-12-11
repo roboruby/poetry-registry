@@ -1,0 +1,258 @@
+name: cult-ui-sortable-list
+type: registry:component
+title: Sortable list
+description: A list of dark rows a person drags, or moves with the arrow keys, into a new order; a checked row slides out a trash button, and a row's settings open it in place.
+traits:
+  - animated
+  - own-colors
+demoDependencies:
+  - cult-ui-direction-aware-tabs
+docs: >-
+  cult_ui_sortable_list(id: "tasks", label: "Tasks", items: [...]) renders
+  the rows in order: each item is a hash of id: (unique), text: and checked:
+  (false when left out); any other keys ride along to the block. A row shows
+  Poetry's checkbox, its number and its title. Checking it narrows the row,
+  shows a red Delete in place of the title and slides a trash button out
+  beside it, which deletes the row; a checked row cannot be dragged. A row is
+  dragged by the pointer (the others slide out of its way) or, while it has
+  focus (every row is a tab stop named by its title and described by a hint),
+  moved one place by Up Arrow and Down Arrow; starting a move unchecks every
+  checked row. Given a block, each row also carries a settings button that
+  opens the row in place on the block's content, called with the row's item
+  (open: renders that row open), and a close button at its top right; one
+  row is open at a time. Inside the block, an input marked
+  data-cult-ui-sortable-list-field="title" retitles its row as it is typed in,
+  and an element marked data-cult-ui-sortable-list-echo="20" shows the title's
+  first 20 characters. Buttons on the page command the list with commandfor:
+  its id: --close closes the open row, --reset puts back the rows the server
+  rendered, and --add (with addable: true) appends a row titled "Item" and its
+  number, built from the block called with { id: "new", text: "" };
+  max_items: disables the --add buttons once the list holds that many. It
+  posts nothing: it dispatches community--cult-ui-sortable-list:check ({ id,
+  checked }), :reorder ({ id, from, to, order }), :remove ({ id, order }), :add
+  ({ id, order }) and :reset ({ order }), where order is the row ids in order;
+  a move, an addition and a deletion are announced in a polite live region.
+  The words are community.cult_ui_sortable_list.label, .hint, .moved (with
+  %{item}, %{position} and %{count}), .removed and .added (with %{item}),
+  .new_item (with %{number}), .mark, .delete, .open and .close. The rows keep
+  the original's near-black and white inks in both schemes and set the dark
+  scheme for what they hold; the colours are custom properties on the root
+  (--cult-ui-sortable-list-row, -ink, -number, -danger, -icon, -close, -pod
+  and others) that a class on the root can replace. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_sortable_list_controller.js;
+  reduced motion makes every change at once.
+source:
+  registry: "@cult-ui"
+  item: sortable-list
+  url: https://cult-ui.com/r/sortable-list.json
+  sha256: da63edc5fb8c73446a01d5f19559c6a4df5d34b7e98f674f90452ab8d4996e4f
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+css: |
+  /* Adapted from cult-ui's sortable-list (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The rows are the original's near-black with white inks, the same in
+     both schemes, and the pod beside a checked row is its #161716 with a
+     red edge. They are custom properties in the base layer, so a class on
+     the root replaces them. */
+  @layer base {
+    [data-slot="cult-ui-sortable-list"] {
+      --cult-ui-sortable-list-row: oklch(20.5% 0 0);
+      --cult-ui-sortable-list-ink: oklch(100% 0 0 / 0.7);
+      --cult-ui-sortable-list-number: oklch(100% 0 0 / 0.5);
+      --cult-ui-sortable-list-danger: oklch(70.4% 0.191 22.216);
+      --cult-ui-sortable-list-danger-fill: oklch(70.4% 0.191 22.216 / 0.6);
+      --cult-ui-sortable-list-danger-edge: oklch(80.8% 0.114 19.571 / 0.6);
+      --cult-ui-sortable-list-icon: oklch(100% 0 0 / 0.8);
+      --cult-ui-sortable-list-icon-hover: rgb(19 238 227 / 0.7);
+      --cult-ui-sortable-list-close: oklch(55.6% 0 0);
+      --cult-ui-sortable-list-check-border: oklch(100% 0 0 / 0.2);
+      --cult-ui-sortable-list-check-fill: oklch(0% 0 0 / 0.3);
+      --cult-ui-sortable-list-check-on: oklch(0% 0 0);
+      --cult-ui-sortable-list-check-mark: oklch(88.5% 0.062 18.334);
+      --cult-ui-sortable-list-pod: #161716;
+      --cult-ui-sortable-list-pod-fill: rgb(22 23 22 / 0.8);
+      --cult-ui-sortable-list-seam: oklch(100% 0 0 / 0.05);
+    }
+    :root.dark [data-slot="cult-ui-sortable-list"] {
+      --cult-ui-sortable-list-pod-fill: rgb(22 23 22 / 0.5);
+    }
+  }
+
+  /* A row: an inset hairline over a stacked drop shadow. It is dragged
+     from anywhere but its controls; while dragged it is raised above the
+     rest, and touch pans only sideways on it, so a vertical swipe drags. */
+  [data-slot="cult-ui-sortable-list-row"] {
+    box-shadow:
+      0 1px 0 0 hsla(0, 0%, 100%, 0.03) inset,
+      0 0 0 1px hsla(0, 0%, 100%, 0.03) inset,
+      0 0 0 1px rgba(0, 0, 0, 0.1),
+      0 2px 2px 0 rgba(0, 0, 0, 0.1),
+      0 4px 4px 0 rgba(0, 0, 0, 0.1),
+      0 8px 8px 0 rgba(0, 0, 0, 0.1);
+    transition: margin 450ms cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  [data-slot="cult-ui-sortable-list-item"] {
+    touch-action: pan-x;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:focus-visible > [data-slot="cult-ui-sortable-list-row"] {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-dragging] {
+    z-index: 20;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-dragging] > [data-slot="cult-ui-sortable-list-row"] {
+    cursor: grabbing;
+  }
+
+  /* A checked row (its own checkbox checked): it gives up 53 px on the
+     layout ease, is not dragged, and shows Delete in place of its title,
+     which leaves the flow (and the heading its floor) so a narrow
+     row is sized to Delete. The words leaving go at once; the words arriving come out of a 4 px
+     blur on a spring (bounce 0.2: 754 ms), 0.2 s late for Delete. */
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) {
+    touch-action: auto;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-row"] {
+    margin-inline-end: 53px;
+    cursor: not-allowed;
+  }
+  [data-slot="cult-ui-sortable-list-title"] {
+    transition:
+      opacity 754ms linear(0, 0.072, 0.227, 0.405, 0.572, 0.712, 0.82, 0.898, 0.951, 0.984, 1.002, 1.012, 1.015, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1),
+      filter 754ms linear(0, 0.072, 0.227, 0.405, 0.572, 0.712, 0.82, 0.898, 0.951, 0.984, 1.002, 1.012, 1.015, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1);
+  }
+  [data-slot="cult-ui-sortable-list-delete"] {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-heading"] > [data-slot="cult-ui-sortable-list-title"] {
+    position: absolute;
+    opacity: 0;
+    filter: blur(4px);
+    transition: none;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-heading"] {
+    min-width: 0;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-heading"] > [data-slot="cult-ui-sortable-list-delete"] {
+    opacity: 1;
+    filter: none;
+    transition:
+      opacity 754ms linear(0, 0.072, 0.227, 0.405, 0.572, 0.712, 0.82, 0.898, 0.951, 0.984, 1.002, 1.012, 1.015, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1) 200ms,
+      filter 754ms linear(0, 0.072, 0.227, 0.405, 0.572, 0.712, 0.82, 0.898, 0.951, 0.984, 1.002, 1.012, 1.015, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1) 200ms;
+  }
+
+  /* Beside a checked row: the seam slides in 10 px after 0.17 s on a
+     bouncy spring (bounce 0.6 over 0.17 s: 196 ms) and leaves at once; the
+     pod slides in 5 px out of a 4 px blur after 0.3 s (bounce 0.9 over
+     0.15 s: 219 ms) and leaves the same way in 0.12 s. */
+  [data-slot="cult-ui-sortable-list-connector"] {
+    visibility: hidden;
+    opacity: 0;
+    translate: -10px 0;
+  }
+  [data-slot="cult-ui-sortable-list-pod"] {
+    visibility: hidden;
+    opacity: 0;
+    translate: -5px 0;
+    filter: blur(4px);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+      0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+      0 0 0 1px rgba(0, 0, 0, 0.1),
+      0 2px 2px 0 rgba(0, 0, 0, 0.1),
+      0 4px 4px 0 rgba(0, 0, 0, 0.1),
+      0 8px 8px 0 rgba(0, 0, 0, 0.1);
+    transition: visibility 0s 120ms, opacity 120ms ease-out, translate 120ms ease-out, filter 120ms ease-out;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-connector"] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      visibility 0s 170ms,
+      opacity 196ms ease-out 170ms,
+      translate 196ms linear(0, 0.288, 0.799, 1.156, 1.253, 1.171, 1.042, 0.956, 0.936, 0.959, 0.992, 1.012, 1.016, 1.01, 1.002, 0.997, 0.996, 0.998, 1, 1.001, 1) 170ms;
+  }
+  [data-slot="cult-ui-sortable-list-item"]:has(> [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-check"] > [role="checkbox"][data-checked]) > [data-slot="cult-ui-sortable-list-pod"] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+    transition:
+      visibility 0s 300ms,
+      opacity 219ms ease-out 300ms,
+      filter 219ms ease-out 300ms,
+      translate 219ms linear(0, 1.715, 0.509, 1.322, 0.799, 1.117, 0.939, 1.026, 0.995, 0.994, 1.011, 0.988, 1.012, 0.99, 1.008, 0.994, 1.005, 0.997, 1.002, 0.999, 1) 300ms;
+  }
+
+  /* The settings icon takes the original's cyan on hover. */
+  @media (hover: hover) {
+    [data-slot="cult-ui-sortable-list-open"]:hover > svg {
+      stroke: var(--cult-ui-sortable-list-icon-hover);
+    }
+  }
+
+  /* An open row: 10 px further from its neighbours on the layout ease,
+     above them, its checkbox, number, title and settings button out, the
+     panel in, padded 4 px. */
+  [data-slot="cult-ui-sortable-list-item"][data-open] {
+    z-index: 10;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-open] > [data-slot="cult-ui-sortable-list-row"] {
+    margin-block: 10px;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-open] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"],
+  [data-slot="cult-ui-sortable-list-item"][data-open] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] > [data-slot="cult-ui-sortable-list-open"],
+  [data-slot="cult-ui-sortable-list-item"]:not([data-open]) > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] > [data-slot="cult-ui-sortable-list-panel"] {
+    display: none;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-open] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] {
+    padding: 0.25rem;
+  }
+
+  /* Entrances, while the controller marks a row opened or closed: the
+     panel's content comes out of a 4 px blur (no bounce over 0.55 s:
+     551 ms) and its close icon slower (a 1.95 s spring: 2039 ms); on
+     closing, the title does (754 ms) and the settings icon (a 0.95 s
+     spring: 993 ms). */
+  [data-slot="cult-ui-sortable-list-item"][data-opening] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] > [data-slot="cult-ui-sortable-list-panel"] > [data-slot="cult-ui-sortable-list-content"] {
+    animation: community-cult-ui-sortable-list-blur-in 551ms linear(0, 0.079, 0.236, 0.404, 0.552, 0.672, 0.764, 0.833, 0.884, 0.919, 0.945, 0.962, 0.974, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 0.998, 1) both;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-opening] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] > [data-slot="cult-ui-sortable-list-panel"] > [data-slot="cult-ui-sortable-list-close"] > svg {
+    animation: community-cult-ui-sortable-list-blur-in 2039ms linear(0, 0.103, 0.319, 0.55, 0.745, 0.887, 0.977, 1.025, 1.044, 1.045, 1.037, 1.026, 1.016, 1.008, 1.003, 1, 0.998, 0.998, 0.998, 0.999, 1) both;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-closing] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-lead"] > [data-slot="cult-ui-sortable-list-heading"] {
+    animation: community-cult-ui-sortable-list-blur-in 754ms linear(0, 0.072, 0.227, 0.405, 0.572, 0.712, 0.82, 0.898, 0.951, 0.984, 1.002, 1.012, 1.015, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1) both;
+  }
+  [data-slot="cult-ui-sortable-list-item"][data-closing] > [data-slot="cult-ui-sortable-list-row"] > [data-slot="cult-ui-sortable-list-body"] > [data-slot="cult-ui-sortable-list-extra"] > [data-slot="cult-ui-sortable-list-open"] > svg {
+    animation: community-cult-ui-sortable-list-blur-in 993ms linear(0, 0.103, 0.319, 0.55, 0.745, 0.887, 0.977, 1.025, 1.044, 1.045, 1.037, 1.026, 1.016, 1.008, 1.003, 1, 0.998, 0.998, 0.998, 0.999, 1) both;
+  }
+  @keyframes community-cult-ui-sortable-list-blur-in {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+    }
+  }
+
+  /* Reduced motion (the visitor's setting, or data-motion="reduce" on the
+     html element, unless data-motion="full"): every state is taken at once
+     and nothing enters; the controller moves, opens and deletes at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-sortable-list-row"], [data-slot="cult-ui-sortable-list-title"], [data-slot="cult-ui-sortable-list-delete"], [data-slot="cult-ui-sortable-list-connector"], [data-slot="cult-ui-sortable-list-pod"]) {
+      transition: none !important;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-sortable-list-item"] :is([data-slot="cult-ui-sortable-list-content"],[data-slot="cult-ui-sortable-list-heading"], [data-slot="cult-ui-sortable-list-open"] > svg, [data-slot="cult-ui-sortable-list-close"] > svg) {
+      animation: none !important;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-sortable-list-row"], [data-slot="cult-ui-sortable-list-title"], [data-slot="cult-ui-sortable-list-delete"], [data-slot="cult-ui-sortable-list-connector"], [data-slot="cult-ui-sortable-list-pod"]) {
+    transition: none !important;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-sortable-list-item"] :is([data-slot="cult-ui-sortable-list-content"],[data-slot="cult-ui-sortable-list-heading"], [data-slot="cult-ui-sortable-list-open"] > svg, [data-slot="cult-ui-sortable-list-close"] > svg) {
+    animation: none !important;
+  }

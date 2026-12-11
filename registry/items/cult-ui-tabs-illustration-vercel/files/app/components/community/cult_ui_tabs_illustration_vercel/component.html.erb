@@ -1,0 +1,122 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:layout)) do %>
+    <%= element_tag(:div, **element_attributes(:intro)) do %>
+      <%= element_tag(:h2, heading, **element_attributes(:title)) %>
+      <%= element_tag(:div, **element_attributes(:features)) do %>
+        <% feature_list.each_with_index do |feature, index| %>
+          <%= element_tag(:div, **element_attributes(:feature)) do %>
+            <%= element_tag(:button, **tab_attributes(index)) do %>
+              <%= element_tag(:span, **element_attributes(:tab_row)) do %>
+                <%= element_tag(:span, feature[:title], **element_attributes(:tab_title)) %>
+                <% if feature[:badge] %>
+                  <%= element_tag(:span, feature[:badge], **element_attributes(:badge)) %>
+                <% end %>
+              <% end %>
+              <%= element_tag(:span, **element_attributes(:track, { "aria-hidden" => "true" })) do %>
+                <%= element_tag(:span, "", **element_attributes(:drain)) %>
+              <% end %>
+            <% end %>
+            <%= element_tag(:div, **description_attributes(index)) do %>
+              <%= element_tag(:div, **element_attributes(:description_body)) do %>
+                <%= element_tag(:p, feature[:description], **element_attributes(:description_text)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, "", **element_attributes(:divider, { "aria-hidden" => "true" })) %>
+    <%= element_tag(:div, **element_attributes(:stage)) do %>
+      <% feature_list.each_with_index do |feature, index| %>
+        <% kind = panel_kind(feature) %>
+        <%= element_tag(:div, **panel_attributes(index)) do %>
+          <% if kind %>
+            <%= element_tag(:div, **element_attributes(:shell)) do %>
+              <%= element_tag(:div, avatar_icon(kind), **element_attributes(:avatar)) %>
+              <%= element_tag(:div, **element_attributes(:bubble)) do %>
+                <%= element_tag(:div, **element_attributes(:surface)) do %>
+                  <% if kind == :text %>
+                    <%= element_tag(:div, **element_attributes(:reply_frame)) do %>
+                      <%= element_tag(:div, **element_attributes(:reply_box)) do %>
+                        <%= element_tag(:p, **element_attributes(:reply)) do %><%= element_tag(:span, reply_text, **element_attributes(:words)) %><%= element_tag(:span, reply_text, **element_attributes(:stream, { "aria-hidden" => "true" })) %><%= element_tag(:span, "", **element_attributes(:caret, { "aria-hidden" => "true", "hidden" => true })) %><% end %>
+                      <% end %>
+                    <% end %>
+                  <% elsif kind == :image %>
+                    <%= element_tag(:div, **element_attributes(:canvas)) do %>
+                      <%= element_tag(:svg, **element_attributes(:globe, { "viewBox" => "-1 -1 802 402", "width" => "100%", "height" => "100%", "aria-hidden" => "true", "focusable" => "false" })) do %>
+                        <defs>
+                          <linearGradient gradientTransform="rotate(90)" id="<%= globe_fade_id(index) %>">
+                            <stop offset=".7" stop-color="white" stop-opacity="1"/>
+                            <stop offset="1" stop-color="white" stop-opacity="0"/>
+                          </linearGradient>
+                          <mask id="<%= globe_mask_id(index) %>">
+                            <rect fill="url(#<%= globe_fade_id(index) %>)" height="100%" width="100%"/>
+                          </mask>
+                        </defs>
+                        <g mask="url(#<%= globe_mask_id(index) %>)">
+                          <circle cx="400" cy="400" fill="var(--cult-ui-tabs-illustration-vercel-bg)" r="400"/>
+                          <% MERIDIANS.each do |radius| %>
+                            <path d="<%= meridian_d(radius) %>" fill="none" stroke="var(--cult-ui-tabs-illustration-vercel-grid)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                          <% end %>
+                          <% LATITUDES.each do |x, y, width| %>
+                            <path d="M<%= x %>,<%= y %> h<%= width %>" fill="none" stroke="var(--cult-ui-tabs-illustration-vercel-grid)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                          <% end %>
+                        </g>
+                        <% TRAILS.each_with_index do |trail, number| %>
+                          <g mask="url(#<%= globe_mask_id(index) %>)">
+                            <path d="<%= trail[:d] %>" fill="none" stroke="url(#<%= trail_id(index, number) %>)" stroke-linecap="round" stroke-width="2" vector-effect="non-scaling-stroke">
+                              <animate attributeName="opacity" dur="<%= trail[:dur] %>" keyTimes="<%= trail[:kt] %>" repeatCount="indefinite" values="<%= trail[:op] %>"/>
+                            </path>
+                            <defs>
+                              <radialGradient cx="100" cy="100" gradientUnits="userSpaceOnUse" id="<%= trail_id(index, number) %>" r="0">
+                                <stop offset="0" stop-color="<%= trail[:color] %>"/>
+                                <stop offset="0.4" stop-color="<%= trail[:color] %>"/>
+                                <stop offset="1" stop-color="<%= trail[:color] %>" stop-opacity="0"/>
+                                <animate attributeName="cx" dur="<%= trail[:dur] %>" keyTimes="<%= trail[:kt] %>" repeatCount="indefinite" values="<%= trail[:cx] %>"/>
+                                <animate attributeName="cy" dur="<%= trail[:dur] %>" keyTimes="<%= trail[:kt] %>" repeatCount="indefinite" values="<%= trail[:cy] %>"/>
+                                <animate attributeName="r" dur="<%= trail[:dur] %>" keyTimes="<%= trail[:kt] %>" repeatCount="indefinite" values="<%= trail[:r] %>"/>
+                              </radialGradient>
+                            </defs>
+                          </g>
+                        <% end %>
+                      <% end %>
+                    <% end %>
+                    <%= element_tag(:div, **element_attributes(:progress, { "aria-hidden" => "true" })) do %>
+                      <%= element_tag(:div, **element_attributes(:progress_track)) do %>
+                        <%= element_tag(:div, "", **element_attributes(:progress_fill)) %>
+                      <% end %>
+                    <% end %>
+                  <% else %>
+                    <%= element_tag(:div, **element_attributes(:screen)) do %>
+                      <%= element_tag(:svg, **element_attributes(:wave, { "viewBox" => "0 0 #{wave_width} #{WAVE_HEIGHT}", "width" => wave_width, "height" => WAVE_HEIGHT, "aria-hidden" => "true", "focusable" => "false" })) do %>
+                        <% bars.each do |bar| %>
+                          <%= element_tag(:rect, "", **element_attributes(:bar, { "x" => bar[:x], "y" => bar[:y], "width" => BAR_WIDTH, "height" => bar[:height], "rx" => BAR_WIDTH / 2, "fill" => bar[:fill], "opacity" => "0.85" })) %>
+                        <% end %>
+                      <% end %>
+                      <%= element_tag(:div, **element_attributes(:timeline, { "aria-hidden" => "true" })) do %>
+                        <%= element_tag(:span, "0:00", **element_attributes(:clock)) %>
+                        <%= element_tag(:div, **element_attributes(:timeline_track)) do %>
+                          <%= element_tag(:div, "", **element_attributes(:elapsed)) %>
+                        <% end %>
+                        <%= element_tag(:span, VIDEO_LENGTH, **element_attributes(:length)) %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                <%= element_tag(:svg, **element_attributes(:tail, { "viewBox" => "0 0 24 24", "width" => "24", "height" => "24", "fill" => "none", "aria-hidden" => "true", "focusable" => "false" })) do %>
+                  <mask height="24" id="<%= tail_id(index) %>" mask-type="alpha" maskUnits="userSpaceOnUse" width="24" x="0" y="0">
+                    <path d="M0 0h24v24H0V0z" fill="currentColor"/>
+                  </mask>
+                  <g mask="url(#<%= tail_id(index) %>)">
+                    <path clip-rule="evenodd" d="<%= TAIL_FILL %>" fill="var(--card)" fill-rule="evenodd"/>
+                    <path d="<%= TAIL_EDGE %>" fill="var(--border)"/>
+                  </g>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

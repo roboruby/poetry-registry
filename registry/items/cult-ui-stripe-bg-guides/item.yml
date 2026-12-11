@@ -1,0 +1,120 @@
+name: cult-ui-stripe-bg-guides
+type: registry:component
+title: Stripe bg guides
+description: Vertical guide lines for a page or a box, dashed or solid, with a soft glow that travels along some of them.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_stripe_bg_guides(contained: true, class: "h-[400px]") and
+  the guides fill that box with the block's content above them; without
+  contained: they are pinned to the viewport behind the page. The
+  original's options are here: column_count: (4), solid_lines: (a list of
+  line numbers from 1 drawn solid), animated:, animation_duration: (62
+  seconds a crossing) and animation_delay: (0.8 seconds more for each
+  column), glow_color: (any CSS colour, theme tokens included; var(--accent)
+  by default), glow_size: (10vh) and glow_opacity: (0.4), direction:
+  (top_to_bottom, bottom_to_top, both or random, which alternates by
+  column), easing: (linear, ease_in, ease_out, ease_in_out or spring),
+  responsive: with min_column_width: (as many columns as fit), dark_mode:
+  (the darker lines; the lines stay light otherwise, whatever the theme)
+  and, when randomize: is on, random_interval: milliseconds between one
+  dealing and the next with max_active_columns: (3) columns glowing at a
+  time, dealt in listed order. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_stripe_bg_guides_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The dealing runs
+  only while the box is on screen and the tab is visible; reduced motion
+  keeps every column on, with its glow at rest and no timer.
+css: |
+  /* Adapted from cult-ui's stripe-bg-guides (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The lines
+     are the original's: dashed, 1 px by 8 px with half drawn, in hsl(233
+     14% 93%), or solid in hsl(233 14.1% 96.1%); dark_mode draws them in
+     hsl(233 14% 20%) and hsl(233 14% 13%) and ends the glow in black
+     where it ends in white. The glow is a strip down a line, clear at its
+     head, in the glow colour, then white, that runs from -100% to 100% of
+     the line's height and back again forever (starting below the line
+     when the direction is both). The controller sets the options as
+     custom properties on the root and each column's place as its index. */
+  [data-slot="cult-ui-stripe-bg-guides-layer"] {
+    --community-cult-ui-stripe-bg-guides-dash: hsl(233 14% 93%);
+    --community-cult-ui-stripe-bg-guides-solid: hsl(233 14.1% 96.1%);
+    --community-cult-ui-stripe-bg-guides-tail: white;
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-layer"][data-dark="true"] {
+    --community-cult-ui-stripe-bg-guides-dash: hsl(233 14% 20%);
+    --community-cult-ui-stripe-bg-guides-solid: hsl(233 14% 13%);
+    --community-cult-ui-stripe-bg-guides-tail: black;
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-line"] {
+    background-image: linear-gradient(to bottom,
+      var(--community-cult-ui-stripe-bg-guides-dash) 50%, transparent 50%);
+    background-size: 1px 8px;
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-line"][data-solid="true"] {
+    background-image: none;
+    background-color: var(--community-cult-ui-stripe-bg-guides-solid);
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-glow"] {
+    top: 100%;
+    height: var(--community-cult-ui-stripe-bg-guides-size, 10vh);
+    opacity: var(--community-cult-ui-stripe-bg-guides-opacity, 0.4);
+    background: linear-gradient(to bottom, transparent,
+      var(--community-cult-ui-stripe-bg-guides-glow, var(--accent)),
+      var(--community-cult-ui-stripe-bg-guides-tail));
+    transition: top 1s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-glow"][data-direction="down"] {
+    top: -100%;
+  }
+
+  @keyframes community-cult-ui-stripe-bg-guides-down {
+    from { top: -100%; }
+    to { top: 100%; }
+  }
+
+  @keyframes community-cult-ui-stripe-bg-guides-up {
+    from { top: 100%; }
+    to { top: -100%; }
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-column"][data-active="true"] [data-slot="cult-ui-stripe-bg-guides-glow"] {
+    animation: community-cult-ui-stripe-bg-guides-down
+      var(--community-cult-ui-stripe-bg-guides-duration, 62s)
+      var(--community-cult-ui-stripe-bg-guides-ease, cubic-bezier(0.175, 0.885, 0.32, 1.275))
+      calc(var(--community-cult-ui-stripe-bg-guides-delay, 0.8s) * var(--community-cult-ui-stripe-bg-guides-index, 0))
+      infinite;
+  }
+
+  [data-slot="cult-ui-stripe-bg-guides-column"][data-active="true"] [data-slot="cult-ui-stripe-bg-guides-glow"][data-direction="up"] {
+    animation-name: community-cult-ui-stripe-bg-guides-up;
+  }
+
+  /* Reduced motion: no crossing, no slide. Each glow rests part way down
+     its line, a little lower in each column. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-stripe-bg-guides-column"] [data-slot="cult-ui-stripe-bg-guides-glow"] {
+      animation: none;
+      transition: none;
+      top: calc(10% + mod(var(--community-cult-ui-stripe-bg-guides-index, 0) * 27%, 70%));
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-stripe-bg-guides-column"] [data-slot="cult-ui-stripe-bg-guides-glow"] {
+    animation: none;
+    transition: none;
+    top: calc(10% + mod(var(--community-cult-ui-stripe-bg-guides-index, 0) * 27%, 70%));
+  }
+source:
+  registry: "@cult-ui"
+  item: stripe-bg-guides
+  url: https://cult-ui.com/r/stripe-bg-guides.json
+  sha256: ce02838907a7d1c83f8e2ef5e2b978b209c7b1893184cbd9ddb0d49c4f4866d1
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

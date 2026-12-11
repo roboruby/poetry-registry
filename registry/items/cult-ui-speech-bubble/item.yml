@@ -1,0 +1,45 @@
+name: cult-ui-speech-bubble
+type: registry:component
+title: Speech bubble
+description: "A speech bubble: a pill with a curved tail at its lower right edge, a line of text and a pulsing cursor block."
+traits:
+  - animated
+docs: >-
+  cult_ui_speech_bubble { "Hello, how are you?" } renders the bubble: the
+  block is its text, set in an h1, on a pill in the foreground colour with
+  the page's background colour for the words, and a curved tail at the
+  pill's lower right edge that turns down to the right. show_cursor: false
+  drops the muted block that pulses after the text (it shows from the
+  medium breakpoint up). class: merges onto the bubble's outer box, which
+  keeps a right margin of mr-12 for the tail. The tail is an SVG hidden
+  from assistive technology. It is all CSS, with no JavaScript, and the
+  colours follow the theme in light and dark. Under reduced motion (the
+  visitor's setting, or data-motion="reduce" on the html element, unless
+  data-motion="full") the cursor holds still.
+css: |
+  /* Adapted from cult-ui's speech-bubble (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The cursor's pulse: its opacity falls to half and returns every two
+     seconds, as the original's animate-pulse does. */
+  @keyframes community-cult-ui-speech-bubble-pulse {
+    50% { opacity: 0.5; }
+  }
+  [data-slot="cult-ui-speech-bubble-cursor"] {
+    animation: community-cult-ui-speech-bubble-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-speech-bubble-cursor"] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-speech-bubble-cursor"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: speech-bubble
+  url: https://cult-ui.com/r/speech-bubble.json
+  sha256: f49162e26e5fc573edf3d872571433821d1ecb3742cc79be39af451bfd57035c
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

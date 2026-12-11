@@ -1,0 +1,121 @@
+name: cult-ui-terminal-animation
+type: registry:component
+title: Terminal animation
+description: A terminal window that types a command and prints its output line by line, one scenario per tab.
+traits:
+  - animated
+  - gradient
+  - own-colors
+docs: >-
+  cult_ui_terminal_animation(tabs: [...]) renders a terminal window over a
+  backdrop with one tab per scenario: { label:, command:, lines: [ { text:,
+  color:, delay: } ] }. A line's color: is a CSS colour ("#22ff73",
+  "oklch(70.8% 0 0)", "var(--chart-2)"), not a class, since classes in a
+  host's data never reach its Tailwind build; it is written into a style
+  block that carries the page's Content Security Policy nonce, and a line
+  without one is muted. delay: is the ms before the line shows (100 when
+  omitted). Without tabs: it plays the original's six vite scenarios. The
+  server renders every tab finished, so the page reads whole without
+  JavaScript. The controller replays the chosen tab when it connects and
+  when the tab changes: the command typed one character every 42 ms after
+  300 ms, the output 250 ms later, each line after its delay, then a
+  trailing $ prompt, which goes 600 ms after the last line unless
+  hide_cursor_on_complete: false. The tabs are Poetry's Tabs (the arrow
+  keys, Home and End move along them, and each change dispatches
+  poetry:tabs:change with the tab's index). default_tab: is the index shown
+  at load; a button with commandfor: the root's id and command: "--refresh"
+  goes back to it and plays it again. always_dark: true puts the dark class
+  on the root, so the theme's dark tokens paint it in both schemes.
+  background_image: lays a picture over the backdrop (your own asset);
+  without one the original's violet gradient shows, unless gradient: false,
+  and a class on the root sets its colours through
+  --cult-ui-terminal-animation-from, -via and -to. animate_on_visible: false
+  keeps the window from sliding up from 16rem lower when it first comes into
+  view. The block is laid over the backdrop: a Refresh button at absolute
+  top-4 left-4 z-20, say. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_terminal_animation_controller.js;
+  reduced motion shows each tab finished at once and the window in place.
+source:
+  registry: "@cult-ui"
+  item: terminal-animation
+  url: https://cult-ui.com/r/terminal-animation.json
+  sha256: ae2c1c000dde4e7ad4efb332de43f7c6ba7badd80e48b2c7e64b34037f479c72
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+css: |
+  /* Adapted from cult-ui's terminal-animation (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     backdrop's gradient (violet 600 at 40%, fuchsia 600 at 30%, indigo
+     950, as oklch), Poetry's Tabs as the original's tab list, the
+     cursor's blink and the window's rise. */
+  .cult-ui-terminal-animation [data-slot="cult-ui-terminal-animation-gradient"] {
+    background-image: linear-gradient(to bottom right in oklab,
+      var(--cult-ui-terminal-animation-from, oklch(54.1% 0.281 293.009 / 0.4)) 0%,
+      var(--cult-ui-terminal-animation-via, oklch(59.1% 0.293 322.896 / 0.3)) 50%,
+      var(--cult-ui-terminal-animation-to, oklch(25.7% 0.09 281.288)) 100%);
+  }
+
+  /* The tab list sits under the panels, centred, a bordered capsule of
+     monospace tabs; the chosen one is filled with the primary colour. It
+     wraps where the window is narrower than its tabs. */
+  .cult-ui-terminal-animation [data-slot="tabs"] > [data-slot="tabs-list"] {
+    @apply order-last mb-6 h-auto max-w-full flex-wrap gap-0 self-center rounded-lg border border-border bg-muted/50 p-1;
+  }
+  .cult-ui-terminal-animation [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+    @apply h-auto flex-none cursor-pointer rounded-md border-0 px-3.5 py-1 font-mono text-sm font-normal text-muted-foreground shadow-none transition-all duration-150;
+  }
+  @media (hover: hover) {
+    .cult-ui-terminal-animation [data-slot="tabs-list"] > [data-slot="tabs-trigger"]:not([data-active]):hover {
+      @apply text-foreground;
+    }
+  }
+  .cult-ui-terminal-animation [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active] {
+    @apply bg-primary font-medium text-primary-foreground;
+  }
+
+  /* The block cursor blinks. */
+  .cult-ui-terminal-animation [data-slot="cult-ui-terminal-animation-cursor"] {
+    animation: community-cult-ui-terminal-animation-blink 1.25s ease-out infinite;
+  }
+  @keyframes community-cult-ui-terminal-animation-blink {
+    0%, 70%, 100% {
+      opacity: 1;
+    }
+    20%, 50% {
+      opacity: 0;
+    }
+  }
+
+  /* The window slides up from 16rem lower over 1 s as it is drawn; the
+     controller holds a window found off screen lowered until it shows. */
+  .cult-ui-terminal-animation [data-cult-ui-terminal-animation-rise] {
+    animation: community-cult-ui-terminal-animation-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cult-ui-terminal-animation [data-cult-ui-terminal-animation-rise="lowered"] {
+    animation: none;
+    translate: 0 16rem;
+  }
+  @keyframes community-cult-ui-terminal-animation-rise {
+    from {
+      translate: 0 16rem;
+    }
+  }
+
+  /* Reduced motion: no rise, a steady cursor, tabs that change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) .cult-ui-terminal-animation [data-cult-ui-terminal-animation-rise],
+    :root:not([data-motion="full"]) .cult-ui-terminal-animation [data-slot="cult-ui-terminal-animation-cursor"] {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) .cult-ui-terminal-animation [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] .cult-ui-terminal-animation [data-cult-ui-terminal-animation-rise],
+  :root[data-motion="reduce"] .cult-ui-terminal-animation [data-slot="cult-ui-terminal-animation-cursor"] {
+    animation: none;
+  }
+  :root[data-motion="reduce"] .cult-ui-terminal-animation [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+    transition: none;
+  }

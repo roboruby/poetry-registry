@@ -1,0 +1,29 @@
+<%# The original's grid: eight headings, one per type, each under its
+    label, and a dotted button at the top right (a second one at the
+    bottom left below md) that plays them all again. A button names the
+    grid by id (data-cult-ui-text-animate-for) and every heading in it
+    plays from its first frame. %>
+<% types = [ [ "Roll In", :roll_in ], [ "Whip In", :whip_in ], [ "fade In", :fade_in ], [ "Pop In", :pop_in ],
+             [ "Fade In Up", :fade_in_up ], [ "Shift In Up", :shift_in_up ], [ "Whip In Up", :whip_in_up ],
+             [ "Calm In Up", :calm_in_up ] ] %>
+<% replay = lambda do |position|
+     poetry_button(variant: :outline, size: :icon, type: "button", label: "Play the headings again",
+                   "data-cult-ui-text-animate-for": "text-animate-grid",
+                   class: "size-7 rounded-sm border-dotted p-1 #{position}") { poetry_icon(name: "refresh-cw", class: "size-4") }
+   end %>
+<div class="relative flex w-full min-w-0 flex-col">
+  <div class="mt-8">
+    <div id="text-animate-grid" class="grid grid-cols-1 py-4 md:grid-cols-2">
+      <% types.each do |label, type| %>
+        <div>
+          <p class="text-sm font-semibold"><%= label %></p>
+          <div class="md:mt-12">
+            <%= cult_ui_text_animate(text: label.sub("fade In", "Fade In"), type: type) %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <div class="absolute top-0 right-0 md:right-5"><%= replay.("") %></div>
+  <div class="absolute bottom-0 left-0 md:hidden"><%= replay.("") %></div>
+</div>

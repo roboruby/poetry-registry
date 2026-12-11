@@ -1,0 +1,31 @@
+<%# The backdrop (a picture or the gradient), what the block lays over it,
+    then the window: Poetry's Tabs, one panel per scenario, each finished,
+    the tab list under the panels. %>
+<%= element_tag(:div, **root_attributes) do %>
+  <%= palette_style %>
+  <% if background_image.present? %>
+    <%= element_tag(:img, **element_attributes(:image, { "src" => background_image, "alt" => "" })) %>
+  <% elsif gradient %>
+    <%= element_tag(:div, "", **element_attributes(:gradient, { "aria-hidden" => "true" })) %>
+  <% end %>
+  <%= content %>
+  <%= element_tag(:div, **element_attributes(:container)) do %>
+    <%= element_tag(:div, **window_attributes) do %>
+      <%= render(Poetry::Ui::Tabs::Component.new(label: tab_list_label, default: default_tab.to_s, class: css(:tabs))) do |tab_set| %>
+        <% terminal_tabs.each_with_index do |tab, index| %>
+          <% tab_set.with_tab(tab.label, value: index.to_s) do %>
+            <%= element_tag(:div, **element_attributes(:content)) do %>
+              <%= command_line(tab) %>
+              <%= element_tag(:div, **element_attributes(:output, { "role" => "log", "aria-live" => "polite", "aria-atomic" => "false" })) do %>
+                <% tab.lines.each do |line| %>
+                  <%= output_line(line) %>
+                <% end %>
+              <% end %>
+              <%= prompt %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

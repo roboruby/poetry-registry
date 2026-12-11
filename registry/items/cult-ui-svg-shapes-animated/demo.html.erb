@@ -1,0 +1,86 @@
+<%# The original's demo: titled sections of labelled tiles, and a Replay
+    animations button at the top and after every section but the
+    last (as the original has them). A button marked
+    data-cult-ui-svg-shapes-animated-replay draws every shape on the page
+    again; the shapes' controllers listen for its click. %>
+<%
+  sections = [
+    [ "Polygons and curves", false, [
+      [ "Triangle", :triangle ], [ "Circle", :circle ], [ "Ellipse", :ellipse ],
+      [ "Semicircle (D panel)", :semicircle ], [ "Right triangle", :right_triangle ], [ "Kite", :kite ],
+      [ "Pennant", :pennant ], [ "Quarter circle", :quarter_circle ]
+    ] ],
+    [ "Rounded and architectural", false, [
+      [ "Rounded square", :rounded_square ], [ "Rounded triangle", :rounded_triangle ], [ "Squircle", :squircle ],
+      [ "Gothic arch panel", :gothic_arch_panel ], [ "Inverted arch panel", :inverted_arch_panel ],
+      [ "Arrow pentagon", :arrow_pentagon ]
+    ] ],
+    [ "Primitives", false, [
+      [ "Diamond", :diamond ], [ "Trapezoid", :trapezoid ], [ "Octagon", :octagon ],
+      [ "Parallelogram", :parallelogram ], [ "Chevron", :chevron ], [ "Cross", :cross ], [ "Pill", :pill ]
+    ] ],
+    [ "Panels", false, [
+      [ "Ribbon banner", :ribbon_banner ], [ "Hourglass / bowtie", :hourglass_bowtie_panel ],
+      [ "Scalloped top", :scalloped_top_panel ], [ "Corner bite", :rounded_rect_corner_bite ],
+      [ "Double notch", :double_notch_tech ], [ "Ogee onion dome", :ogee_onion_dome_panel ]
+    ] ],
+    [ "Sacred geometry", true, [
+      [ "Vesica piscis", :vesica_piscis ], [ "Seed of life", :seed_of_life ], [ "Flower of life", :flower_of_life ],
+      [ "Metatron cube", :metatrons_cube ], [ "Sri Yantra", :sri_yantra ], [ "Golden spiral", :golden_spiral ],
+      [ "Torus tube", :torus_tube ]
+    ] ],
+    [ "Platonic solids (wireframe)", false, [
+      [ "Tetrahedron", :tetrahedron_wireframe ], [ "Cube", :cube_wireframe ], [ "Octahedron", :octahedron_wireframe ],
+      [ "Icosahedron", :icosahedron_wireframe ], [ "Dodecahedron", :dodecahedron_wireframe ]
+    ] ]
+  ]
+  flips = [ [ "none", :none ], [ "vertical", :vertical ], [ "horizontal", :horizontal ], [ "both axes", :both ] ]
+  replay = lambda do
+    poetry_button(variant: :outline, size: :sm, type: :button, "data-cult-ui-svg-shapes-animated-replay": "") { "Replay animations" }
+  end
+%>
+<div class="flex w-full min-w-0 flex-col items-center gap-12 rounded-md bg-background px-4 py-6 md:px-0">
+  <div class="max-w-2xl space-y-4 text-center">
+    <h2 class="text-2xl font-bold tracking-tight text-foreground">SVG shapes (animated)</h2>
+    <p class="text-sm text-muted-foreground">
+      Same wide viewBox geometry as the static set, with each outline drawn as the graphic scrolls into view.
+      Respects <code class="rounded bg-muted px-1 py-0.5 text-xs">prefers-reduced-motion</code>.
+    </p>
+    <div class="flex justify-center"><%= replay.call %></div>
+  </div>
+
+  <div class="flex w-full max-w-5xl flex-col gap-10">
+    <% sections.each_with_index do |(title, tall, tiles), index| %>
+      <section class="w-full space-y-4">
+        <h3 class="text-sm font-semibold tracking-tight text-foreground"><%= title %></h3>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-3">
+          <% tiles.each do |label, shape| %>
+            <div class="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3">
+              <p class="text-xs font-medium text-muted-foreground"><%= label %></p>
+              <div class="flex items-center justify-center <%= tall ? "min-h-28" : "min-h-20" %>">
+                <%= cult_ui_svg_shapes_animated(shape: shape, class: tall ? "max-h-28" : "max-h-20") %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </section>
+      <% if index < sections.size - 1 %>
+        <div class="flex justify-center"><%= replay.call %></div>
+      <% end %>
+    <% end %>
+
+    <section class="w-full space-y-4">
+      <h3 class="text-sm font-semibold tracking-tight text-foreground">Flip prop</h3>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <% flips.each do |label, flip| %>
+          <div class="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3">
+            <p class="text-xs font-medium text-muted-foreground"><%= label %></p>
+            <div class="flex min-h-20 items-center justify-center">
+              <%= cult_ui_svg_shapes_animated(shape: :pennant, flip: flip, class: "max-h-20") %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

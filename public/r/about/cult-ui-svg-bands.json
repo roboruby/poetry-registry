@@ -1,0 +1,130 @@
+{
+  "name": "cult-ui-svg-bands",
+  "type": "registry:component",
+  "title": "SVG bands",
+  "description": "Twenty-two wide SVG section bands (battlement and zigzag trims, steep hero edges, stepped panels, ornamental frames, pyramid steps) and a generic band for any path you draw.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "02fc94433eab",
+    "javascript": "none",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "svg-bands",
+      "url": "https://cult-ui.com/r/svg-bands.json",
+      "sha256": "a33af2947083e4dedb1edf5db1a7ddb2dac7b390b58d71706634a95ee1be0a1e",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "illustration"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-svg-bands.webp",
+      "width": 1344,
+      "height": 4016
+    },
+    "demo": "<%\n  castle = Community::CultUiSvgBands::Shapes.castle_wall_band_path(6)\n  sawtooth = Community::CultUiSvgBands::Shapes.zigzag_sawtooth_band_path(10)\n  sections = [\n    [ \"Profile bands\", false, [\n      [ \"Flat single angle\", { shape: :flat_single_angle_band } ],\n      [ \"Castle wall (12 merlons)\", { shape: :castle_wall_band } ],\n      [ \"Symmetric V\", { shape: :symmetric_v_band } ],\n      [ \"Twin top notches\", { shape: :notched_top_band } ],\n      [ \"Zigzag (12 teeth)\", { shape: :zigzag_sawtooth_band } ],\n      [ \"Zigzag (8 teeth)\", { shape: :zigzag_sawtooth_band, teeth: 8 } ],\n      [ \"Center tab\", { shape: :center_tab_band } ],\n      [ \"Diagonal slash\", { shape: :diagonal_slash_band } ],\n      [ \"Arrow chevron\", { shape: :arrow_chevron_band } ],\n      [ \"Staircase\", { shape: :staircase_band } ],\n      [ \"Stepped left, steep right\", { shape: :stepped_left_steep_right_band } ]\n    ] ],\n    [ \"Panels and frames\", true, [\n      [ \"Stepped inset frame\", { shape: :stepped_inset_frame } ],\n      [ \"Angled corner panel\", { shape: :angled_corner_panel } ],\n      [ \"Dual side notch frame\", { shape: :dual_side_notch_frame } ],\n      [ \"Tall angled hero\", { shape: :tall_angled_hero_panel } ]\n    ] ],\n    [ \"Steep tops, bottom trims\", false, [\n      [ \"Top steep right\", { shape: :top_band_steep_right } ],\n      [ \"Top steep both\", { shape: :top_band_steep_both } ],\n      [ \"Top steep left\", { shape: :top_band_steep_left } ],\n      [ \"Bottom steep right (mirrored)\", { shape: :bottom_band_steep_right } ],\n      [ \"Wavy bottom\", { shape: :wavy_bottom_edge } ],\n      [ \"Center tab top (wide grid)\", { shape: :center_tab_top_band } ]\n    ] ],\n    [ \"Pyramid steps\", false, [\n      [ \"Four steps\", { shape: :pyramid_step_band } ],\n      [ \"Twelve steps\", { shape: :pyramid_step_band_lots_of_steps } ]\n    ] ],\n    [ \"Generic band + path builders\", false, [\n      [ \"path: castle_wall_band_path(6)\",\n        { path: castle, view_box: \"0 0 2400 180\", title: \"Custom battlement from path helper\" } ],\n      [ \"path: zigzag_sawtooth_band_path(10)\",\n        { path: sawtooth, view_box: \"0 0 2400 200\", title: \"Custom sawtooth from path helper\" } ]\n    ] ]\n  ]\n%>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-12 rounded-md bg-background px-4 py-6 md:px-0\">\n  <div class=\"max-w-2xl space-y-2 text-center\">\n    <h2 class=\"text-2xl font-bold tracking-tight text-foreground\">SVG bands</h2>\n    <p class=\"text-sm text-muted-foreground\">\n      Wide (2400-based) section ornaments: battlement and zigzag trims, steep hero headers, and frame panels.\n      Styling follows <code class=\"rounded bg-muted px-1 py-0.5 text-xs\">currentColor</code> with light fill\n      tints — pair with your background and type color.\n    </p>\n  </div>\n\n  <div class=\"flex w-full max-w-5xl flex-col gap-10\">\n    <% sections.each do |title, tall, tiles| %>\n      <section class=\"w-full space-y-4\">\n        <h3 class=\"text-sm font-semibold tracking-tight text-foreground\"><%= title %></h3>\n        <div class=\"grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3\">\n          <% tiles.each do |label, options| %>\n            <div class=\"flex flex-col gap-2 rounded-lg border bg-muted/30 p-3\">\n              <p class=\"wrap-anywhere text-xs font-medium text-muted-foreground\"><%= label %></p>\n              <div class=\"flex items-center justify-center overflow-hidden <%= tall ? \"min-h-40 [&_svg]:max-h-56\" : \"min-h-16 [&_svg]:max-h-24\" %>\">\n                <%= cult_ui_svg_bands(**options) %>\n              </div>\n            </div>\n          <% end %>\n        </div>\n      </section>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_svg_bands",
+      "options": [
+        {
+          "name": "path",
+          "type": "string",
+          "description": "A closed path to draw in place of a named band, in the viewBox's units."
+        },
+        {
+          "name": "teeth",
+          "type": "integer",
+          "default": 12,
+          "description": "The zigzag band's tooth count (2 or more); other bands ignore it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The accessible name; a named band's own title, else \"Decorative section shape\"."
+        },
+        {
+          "name": "view_box",
+          "type": "string",
+          "description": "The viewBox of a custom path, such as \"0 0 2400 180\"; required with path:."
+        }
+      ],
+      "styles": [
+        {
+          "name": "flip",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "vertical",
+            "horizontal",
+            "both"
+          ],
+          "default": "none",
+          "description": "none, vertical, horizontal or both: mirrors the band about its centre."
+        },
+        {
+          "name": "shape",
+          "type": "symbol",
+          "variants": [
+            "flat_single_angle_band",
+            "castle_wall_band",
+            "symmetric_v_band",
+            "notched_top_band",
+            "zigzag_sawtooth_band",
+            "center_tab_band",
+            "diagonal_slash_band",
+            "arrow_chevron_band",
+            "staircase_band",
+            "stepped_left_steep_right_band",
+            "stepped_inset_frame",
+            "angled_corner_panel",
+            "dual_side_notch_frame",
+            "top_band_steep_right",
+            "top_band_steep_both",
+            "top_band_steep_left",
+            "bottom_band_steep_right",
+            "wavy_bottom_edge",
+            "center_tab_top_band",
+            "tall_angled_hero_panel",
+            "pyramid_step_band",
+            "pyramid_step_band_lots_of_steps"
+          ],
+          "default": "flat_single_angle_band",
+          "description": "Which named band to draw, the original's export in snake_case."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "shape: names one of 22 bands: flat_single_angle_band, castle_wall_band, symmetric_v_band, notched_top_band, zigzag_sawtooth_band, center_tab_band, diagonal_slash_band, arrow_chevron_band, staircase_band, stepped_left_steep_right_band, stepped_inset_frame, angled_corner_panel, dual_side_notch_frame, top_band_steep_right, top_band_steep_both, top_band_steep_left, bottom_band_steep_right, wavy_bottom_edge, center_tab_top_band, tall_angled_hero_panel, pyramid_step_band, pyramid_step_band_lots_of_steps.",
+        "path: and view_box: draw a custom closed path instead of a named band; build the path with Community::CultUiSvgBands::Shapes.castle_wall_band_path(teeth) or zigzag_sawtooth_band_path(teeth).",
+        "The SVG is w-full: its container sets the width and the viewBox sets the height. A max-h-* class holds it to a height, centred. The outline is one viewBox unit wide."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_svg_bands/component.html.erb",
+      "target": "app/components/community/cult_ui_svg_bands/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_bands/component.rb",
+      "target": "app/components/community/cult_ui_svg_bands/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_bands/preview.rb",
+      "target": "app/components/community/cult_ui_svg_bands/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_bands/shapes.rb",
+      "target": "app/components/community/cult_ui_svg_bands/shapes.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_bands/style.rb",
+      "target": "app/components/community/cult_ui_svg_bands/style.rb"
+    }
+  ],
+  "docs": "cult_ui_svg_bands(shape: :castle_wall_band) draws one band as an SVG that fills its container's width, its height set by the viewBox (2400 units wide, 172 to 1653 high). shape: is :flat_single_angle_band, :castle_wall_band, :symmetric_v_band, :notched_top_band, :zigzag_sawtooth_band, :center_tab_band, :diagonal_slash_band, :arrow_chevron_band, :staircase_band, :stepped_left_steep_right_band, :stepped_inset_frame, :angled_corner_panel, :dual_side_notch_frame, :top_band_steep_right, :top_band_steep_both, :top_band_steep_left, :bottom_band_steep_right, :wavy_bottom_edge, :center_tab_top_band, :tall_angled_hero_panel, :pyramid_step_band or :pyramid_step_band_lots_of_steps. teeth: sets the zigzag's count (12 by default, 2 or more). path: and view_box: draw a closed path of your own instead, titled by title: (default \"Decorative section shape\"); build one with Community::CultUiSvgBands::Shapes.castle_wall_band_path(6) or Shapes.zigzag_sawtooth_band_path(10), which raise below one or two teeth. flip: (:none, :vertical, :horizontal, :both) mirrors a band about its centre, a named one as well as a custom one. A band is filled with the background colour and outlined with a one-unit hairline in the text colour, so it blends into the section it sits on; class: wins over the classes it conflicts with (a fill, a text colour, a max-h-* height). The dual side notch frame, the wavy bottom edge and the centre tab top band stretch below the md breakpoint. Each SVG is named for assistive technology by its title."
+}

@@ -1,0 +1,40 @@
+/* cult-ui-svg-shapes-animated - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's svg-shapes-animated (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The controller arms a shape (data-draw="armed"): every outline's
+   dash is nothing of its length (the elements carry pathLength="1")
+   and the centre dot is clear. It then sets data-draw="drawn" when the
+   shape is in view, and each element's dash grows to the whole outline
+   over its duration, 0.72 s unless it carries its own, after its delay,
+   both custom properties the controller writes. The ease is the
+   original's cubic-bezier(0.22, 1, 0.36, 1). The dot fades in over
+   0.28 s. A shape with no data-draw, or "still", is drawn. */
+[data-slot="cult-ui-svg-shapes-animated"][data-draw="armed"] [data-draw-el="stroke"] {
+  stroke-dasharray: 0 1;
+}
+
+[data-slot="cult-ui-svg-shapes-animated"][data-draw="armed"] [data-draw-el="fade"] {
+  opacity: 0;
+}
+
+[data-slot="cult-ui-svg-shapes-animated"][data-draw="drawn"] [data-draw-el="stroke"] {
+  stroke-dasharray: 1 1;
+  transition: stroke-dasharray var(--community-cult-ui-svg-shapes-animated-duration, 0.72s)
+    cubic-bezier(0.22, 1, 0.36, 1) var(--community-cult-ui-svg-shapes-animated-delay, 0s);
+}
+
+[data-slot="cult-ui-svg-shapes-animated"][data-draw="drawn"] [data-draw-el="fade"] {
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) var(--community-cult-ui-svg-shapes-animated-delay, 0s);
+}
+
+/* Reduced motion draws at once, as Poetry's own motion does. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-svg-shapes-animated"] [data-draw-el] {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduce"] [data-slot="cult-ui-svg-shapes-animated"] [data-draw-el] {
+  transition: none;
+}
+

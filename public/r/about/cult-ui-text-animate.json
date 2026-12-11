@@ -1,0 +1,86 @@
+{
+  "name": "cult-ui-text-animate",
+  "type": "registry:component",
+  "title": "Text animate",
+  "description": "A heading that plays its letters in on load, in eight ways, and again on a button's word.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dccdaa538cfc",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "text-animate",
+      "url": "https://cult-ui.com/r/text-animate.json",
+      "sha256": "aff5363150130d8223ffdd2c67d193134e7b87915fb9183a1e0bb799f5d64d8f",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-text-animate.webp",
+      "width": 1344,
+      "height": 1568
+    },
+    "demo": "<%# The original's grid: eight headings, one per type, each under its\n    label, and a dotted button at the top right (a second one at the\n    bottom left below md) that plays them all again. A button names the\n    grid by id (data-cult-ui-text-animate-for) and every heading in it\n    plays from its first frame. %>\n<% types = [ [ \"Roll In\", :roll_in ], [ \"Whip In\", :whip_in ], [ \"fade In\", :fade_in ], [ \"Pop In\", :pop_in ],\n             [ \"Fade In Up\", :fade_in_up ], [ \"Shift In Up\", :shift_in_up ], [ \"Whip In Up\", :whip_in_up ],\n             [ \"Calm In Up\", :calm_in_up ] ] %>\n<% replay = lambda do |position|\n     poetry_button(variant: :outline, size: :icon, type: \"button\", label: \"Play the headings again\",\n                   \"data-cult-ui-text-animate-for\": \"text-animate-grid\",\n                   class: \"size-7 rounded-sm border-dotted p-1 #{position}\") { poetry_icon(name: \"refresh-cw\", class: \"size-4\") }\n   end %>\n<div class=\"relative flex w-full min-w-0 flex-col\">\n  <div class=\"mt-8\">\n    <div id=\"text-animate-grid\" class=\"grid grid-cols-1 py-4 md:grid-cols-2\">\n      <% types.each do |label, type| %>\n        <div>\n          <p class=\"text-sm font-semibold\"><%= label %></p>\n          <div class=\"md:mt-12\">\n            <%= cult_ui_text_animate(text: label.sub(\"fade In\", \"Fade In\"), type: type) %>\n          </div>\n        </div>\n      <% end %>\n    </div>\n  </div>\n  <div class=\"absolute top-0 right-0 md:right-5\"><%= replay.(\"\") %></div>\n  <div class=\"absolute bottom-0 left-0 md:hidden\"><%= replay.(\"\") %></div>\n</div>",
+    "component": {
+      "helper": "cult_ui_text_animate",
+      "options": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The heading's words."
+        }
+      ],
+      "styles": [
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "fade_in",
+            "fade_in_up",
+            "pop_in",
+            "shift_in_up",
+            "roll_in",
+            "whip_in",
+            "whip_in_up",
+            "calm_in_up"
+          ],
+          "default": "whip_in_up",
+          "description": "How the letters arrive: fade_in, fade_in_up, pop_in, shift_in_up, roll_in, whip_in, whip_in_up or calm_in_up."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "text: is the heading's words and type: how the letters arrive; class: styles the six letter-by-letter types and is ignored by :roll_in and :whip_in, as in the original.",
+        "To replay, give the heading an id: and a button commandfor: that id with command: \"--replay\", or data-cult-ui-text-animate-for: the id of the heading or of an element holding several."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_text_animate/component.rb",
+      "target": "app/components/community/cult_ui_text_animate/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_text_animate/preview.rb",
+      "target": "app/components/community/cult_ui_text_animate/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_text_animate/style.rb",
+      "target": "app/components/community/cult_ui_text_animate/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_text_animate_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_text_animate_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_text_animate(text: \"Whip In Up\", type: :whip_in_up) and the heading plays its letters in when the page loads. type: is :fade_in, :fade_in_up, :pop_in (the letters rest a tenth larger), :shift_in_up, :whip_in_up (the default), :calm_in_up, :roll_in or :whip_in (the last two rise a word at a time). The server renders the finished h2, its text once for screen readers and the letters aria-hidden. class: styles the six letter-by-letter types, as in the original; :roll_in and :whip_in keep their own size. To play it again, give it an id: and a button with commandfor: that id and command: \"--replay\", or any element with data-cult-ui-text-animate-for: the id of the heading or of an element holding several. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_text_animate_controller.js; poetry:add adds it to config/controllers_manifest.json. Reduced motion shows the plain heading."
+}

@@ -1,0 +1,74 @@
+<%# The original's demo: four scenarios (install, build, deploy, test),
+    build shown first, the window always dark over the violet gradient,
+    and the prompt kept after the last line. Refresh is a command to the
+    terminal, which goes back to build and plays it again, as the
+    original's demo remounts it. The original's colour classes are the
+    colours they name (slate 300, 400 and 500 as oklch). %>
+<% mint = "#6FF7CC" %>
+<% pink = "#ED42B5" %>
+<% lime = "#ADFA1F" %>
+<% slate300 = "oklch(86.9% 0.022 252.894)" %>
+<% slate400 = "oklch(70.4% 0.04 256.788)" %>
+<% slate500 = "oklch(55.4% 0.046 257.417)" %>
+<% tabs = [
+     { label: "install", command: "npm install", lines: [
+       { text: "", delay: 80 },
+       { text: "added 1,247 packages in 12s", color: mint, delay: 400 },
+       { text: "", delay: 80 },
+       { text: "  Cult UI is looking for funding", color: slate400, delay: 150 },
+       { text: "    run `npm fund cult-ui` for details", color: slate500, delay: 100 },
+       { text: "  +-----------------------+", color: pink, delay: 120 },
+       { text: "  |       CULT UI         |", color: pink, delay: 120 },
+       { text: "  |   Shadcn expanded    |", color: pink, delay: 120 },
+       { text: "  +-----------------------+", color: pink, delay: 160 },
+       { text: "", delay: 80 },
+       { text: "  found 0 vulnerabilities", color: lime, delay: 250 }
+     ] },
+     { label: "build", command: "npm run build", lines: [
+       { text: "", delay: 80 },
+       { text: "  ▲ Next.js 16.1.6", color: slate300, delay: 300 },
+       { text: "", delay: 80 },
+       { text: "  Creating an optimized production build...", color: slate400, delay: 250 },
+       { text: "  ✓ Compiled successfully", color: mint, delay: 200 },
+       { text: "  ✓ Linting and checking validity of types", color: mint, delay: 150 },
+       { text: "  ✓ Generating static pages (12/12)", color: mint, delay: 150 },
+       { text: "  Route (app)  /  142 kB  |  First Load JS 198 kB", color: slate500, delay: 150 },
+       { text: "  Route (app)  /blog 61 kB | First Load JS 57 kB", color: slate500, delay: 150 },
+       { text: "  Route (app)  /about 75 kB | First Load JS 92 kB", color: slate500, delay: 150 },
+       { text: "", delay: 80 },
+       { text: "  ✓ Build completed in 4.2s", color: mint, delay: 300 }
+     ] },
+     { label: "deploy", command: "vercel deploy --prod", lines: [
+       { text: "", delay: 80 },
+       { text: "  Vercel CLI 39.2.0", color: slate400, delay: 200 },
+       { text: "", delay: 80 },
+       { text: "  > Deploying to production...", color: pink, delay: 300 },
+       { text: "", delay: 80 },
+       { text: "  ✓ Building", color: mint, delay: 250 },
+       { text: "  ✓ Uploading", color: mint, delay: 200 },
+       { text: "  ✓ Finalizing", color: mint, delay: 200 },
+       { text: "", delay: 80 },
+       { text: "  Production: https://aisdkagents.vercel.app", color: pink, delay: 400 },
+       { text: "", delay: 80 },
+       { text: "  ✓ Deployment complete", color: mint, delay: 250 }
+     ] },
+     { label: "test", command: "npm test", lines: [
+       { text: "", delay: 80 },
+       { text: "  PASS  src/components/Button.test.tsx", color: slate400, delay: 200 },
+       { text: "    ✓ renders correctly", color: lime, delay: 100 },
+       { text: "    ✓ handles click events", color: lime, delay: 100 },
+       { text: "  PASS  src/utils/format.test.ts", color: slate400, delay: 150 },
+       { text: "    ✓ formats currency", color: lime, delay: 100 },
+       { text: "    ✓ formats dates", color: lime, delay: 100 },
+       { text: "", delay: 80 },
+       { text: "  Test Suites: 2 passed, 2 total", color: lime, delay: 200 },
+       { text: "  Tests:       4 passed, 4 total", color: lime, delay: 150 },
+       { text: "  Time:        1.234 s", color: slate500, delay: 100 }
+     ] }
+   ] %>
+<%= cult_ui_terminal_animation(id: "terminal-animation", tabs: tabs, default_tab: 1, always_dark: true,
+                               hide_cursor_on_complete: false) do %>
+  <%= poetry_button(variant: :outline, size: :xs, command: "--refresh", commandfor: "terminal-animation",
+                    class: "absolute top-4 left-4 z-20 border-foreground/25 bg-background/45 font-mono tracking-wide " \
+                           "text-foreground/90 uppercase hover:bg-background/65") { "Refresh" } %>
+<% end %>

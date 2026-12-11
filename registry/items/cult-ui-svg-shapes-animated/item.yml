@@ -1,0 +1,89 @@
+name: cult-ui-svg-shapes-animated
+type: registry:component
+title: SVG shapes animated
+description: Thirty-nine wide SVG shapes whose outlines draw themselves when they scroll into view, from polygons and arches to sacred geometry and Platonic wire projections.
+traits:
+  - animated
+  - illustration
+docs: >-
+  cult_ui_svg_shapes_animated(shape: :flower_of_life) draws one shape as
+  an SVG that fills its container's width, its height set by the shape's
+  viewBox (2400 units wide, 400 to 1200 high), and draws its outline once
+  when a quarter of it is on screen: every element's stroke grows over
+  0.72 s on an ease-out, each 9 ms after the one before it (Metatron's
+  cube, the golden spiral and the torus time their elements their own
+  way, and the Sri Yantra's centre dot fades in). shape: is :triangle,
+  :circle, :ellipse, :semicircle, :right_triangle, :kite, :pennant,
+  :rounded_square, :rounded_triangle, :squircle, :gothic_arch_panel,
+  :quarter_circle, :arrow_pentagon, :diamond, :trapezoid, :octagon,
+  :parallelogram, :ribbon_banner, :hourglass_bowtie_panel,
+  :scalloped_top_panel, :rounded_rect_corner_bite, :double_notch_tech,
+  :ogee_onion_dome_panel, :chevron, :cross, :pill, :inverted_arch_panel,
+  :vesica_piscis, :seed_of_life, :flower_of_life, :metatrons_cube,
+  :sri_yantra, :tetrahedron_wireframe, :cube_wireframe,
+  :octahedron_wireframe, :icosahedron_wireframe, :dodecahedron_wireframe,
+  :golden_spiral or :torus_tube. flip: (:none, :vertical, :horizontal,
+  :both) mirrors it about its centre. Strokes are currentColor at 70% and
+  stroke-2 in viewBox units, so a shape a few hundred pixels wide draws a
+  hairline; class: wins over the classes it conflicts with: a text colour
+  recolours the shape, a stroke-[24px] class thickens its line, a max-h-*
+  class holds it to a height, centred. Each SVG is named for assistive
+  technology by the shape's title. The shape renders drawn with no
+  JavaScript; a small Stimulus controller (app/javascript/controllers/community/cult_ui_svg_shapes_animated_controller.js,
+  added to config/controllers_manifest.json by poetry:add) undraws it when
+  it connects, then draws it when it comes into view. One observer
+  watches the whole SVG where the original watches each element. Under
+  reduced motion (the visitor's setting, or data-motion on the page) it
+  stays drawn. A button, link or any element with
+  data-cult-ui-svg-shapes-animated-replay (no id) makes every shape on
+  the page draw again when clicked, as a remount does in the original:
+  a shape out of view draws when it is next scrolled to. Each shape
+  dispatches community--cult-ui-svg-shapes-animated:replay on itself when
+  it is armed again.
+css: |
+  /* Adapted from cult-ui's svg-shapes-animated (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The controller arms a shape (data-draw="armed"): every outline's
+     dash is nothing of its length (the elements carry pathLength="1")
+     and the centre dot is clear. It then sets data-draw="drawn" when the
+     shape is in view, and each element's dash grows to the whole outline
+     over its duration, 0.72 s unless it carries its own, after its delay,
+     both custom properties the controller writes. The ease is the
+     original's cubic-bezier(0.22, 1, 0.36, 1). The dot fades in over
+     0.28 s. A shape with no data-draw, or "still", is drawn. */
+  [data-slot="cult-ui-svg-shapes-animated"][data-draw="armed"] [data-draw-el="stroke"] {
+    stroke-dasharray: 0 1;
+  }
+
+  [data-slot="cult-ui-svg-shapes-animated"][data-draw="armed"] [data-draw-el="fade"] {
+    opacity: 0;
+  }
+
+  [data-slot="cult-ui-svg-shapes-animated"][data-draw="drawn"] [data-draw-el="stroke"] {
+    stroke-dasharray: 1 1;
+    transition: stroke-dasharray var(--community-cult-ui-svg-shapes-animated-duration, 0.72s)
+      cubic-bezier(0.22, 1, 0.36, 1) var(--community-cult-ui-svg-shapes-animated-delay, 0s);
+  }
+
+  [data-slot="cult-ui-svg-shapes-animated"][data-draw="drawn"] [data-draw-el="fade"] {
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) var(--community-cult-ui-svg-shapes-animated-delay, 0s);
+  }
+
+  /* Reduced motion draws at once, as Poetry's own motion does. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-svg-shapes-animated"] [data-draw-el] {
+      transition: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-svg-shapes-animated"] [data-draw-el] {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: svg-shapes-animated
+  url: https://cult-ui.com/r/svg-shapes-animated.json
+  sha256: 07060196f88250b2e9fbbaf28b3946719ad3bee734807e1c9309c6200eccd989
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

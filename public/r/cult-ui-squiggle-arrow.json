@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cult-ui-squiggle-arrow",
+  "type": "registry:component",
+  "title": "Squiggle arrow",
+  "description": "A hand-drawn squiggly arrow with wavy, bouncy and smooth lines, four directions and a size.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_squiggle_arrow/component.html.erb",
+      "target": "app/components/community/cult_ui_squiggle_arrow/component.html.erb",
+      "content": "<%= element_tag(:svg, **svg_attributes) do %>\n  <title id=\"<%= title_id %>\"><%= label %></title>\n  <g transform=\"<%= rotation %>\">\n    <%= element_tag(:path, \"\", d: paths[:body], fill: \"none\", **stroke_attributes) %>\n    <%= element_tag(:path, \"\", d: paths[:head], **stroke_attributes) %>\n  </g>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_squiggle_arrow/component.rb",
+      "target": "app/components/community/cult_ui_squiggle_arrow/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiSquiggleArrow\n    # A hand-drawn squiggly arrow as an SVG: three line styles (wavy, bouncy,\n    # smooth), four directions and a size. The body and head are two stroked\n    # paths in a 220 by 120 viewBox, drawn in currentColor (text-foreground\n    # unless a text colour class says otherwise); the direction turns them\n    # about the viewBox's middle with a transform on the group, so a turned\n    # arrow draws whole. Width, height and stroke width are SVG attributes.\n    #\n    # Adapted from cult-ui's squiggle-arrow (MIT, Copyright (c) 2023\n    # Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.\n    #\n    # @example The default wavy arrow\n    #   <%= cult_ui_squiggle_arrow %>\n    #\n    # @example A bouncy arrow pointing down, in a colour\n    #   <%= cult_ui_squiggle_arrow(variant: :bouncy, direction: :down, class: \"text-primary\") %>\n    #\n    # @example A larger, heavier arrow\n    #   <%= cult_ui_squiggle_arrow(width: 300, height: 150, stroke_width: 4) %>\n    class Component < Poetry::Core::Component\n      helper :cult_ui_squiggle_arrow\n\n      # The original's paths, per variant: the squiggly body and the head.\n      PATHS = {\n        wavy: {\n          body: \"M 15 50 Q 35 35, 55 48 T 95 52 Q 115 48, 135 50 Q 145 52, 155 48\",\n          head: \"M 155 48 Q 147 44, 143 42 M 155 48 Q 148 53, 144 56\"\n        },\n        bouncy: {\n          body: \"M 15 50 Q 45 32, 65 50 Q 85 68, 105 50 Q 125 32, 145 50 Q 152 54, 158 50\",\n          head: \"M 158 50 Q 149 45, 145 43 M 158 50 Q 150 56, 146 59\"\n        },\n        smooth: {\n          body: \"M 15 50 Q 60 38, 100 48 Q 135 56, 158 50\",\n          head: \"M 158 50 Q 149 45, 145 43 M 158 50 Q 150 56, 146 59\"\n        }\n      }.freeze\n\n      # The original's turn of the group, per direction.\n      ROTATIONS = {\n        right: \"rotate(0)\",\n        left: \"rotate(180 100 50)\",\n        down: \"rotate(90 100 50)\",\n        up: \"rotate(-90 100 50)\"\n      }.freeze\n\n      AGENT_RULES = [\n        \"variant: is :wavy, :bouncy or :smooth; direction: is :right, :left, :down or :up.\",\n        \"width:, height: and stroke_width: are numbers written as SVG attributes (200, 100 and 2.5 by default); \" \\\n        \"the SVG is max-w-full so it shrinks inside a narrow container.\",\n        \"The arrow draws in currentColor: pass a text colour class (class: \\\"text-primary\\\") to recolour it.\"\n      ].freeze\n\n      style :variant, default: :wavy, variants: PATHS.keys, doc: \"The line's style: wavy, bouncy or smooth.\"\n      style :direction, default: :right, variants: ROTATIONS.keys, doc: \"Which way the arrow points.\"\n\n      option :width, :float, default: 200, doc: \"The SVG's width attribute, in pixels.\"\n      option :height, :float, default: 100, doc: \"The SVG's height attribute, in pixels.\"\n      option :stroke_width, :float, default: 2.5, doc: \"The stroke width, in viewBox units.\"\n      option :label, :string, default: \"Squiggly arrow\", doc: \"The title that names the arrow for assistive technology.\"\n\n      part \"cult-ui-squiggle-arrow\", \"The SVG\"\n\n      private\n\n      def title_id = @title_id ||= \"#{poetry_instance_id(\"cult-ui-squiggle-arrow\")}-title\"\n\n      def paths = PATHS.fetch(variant.to_sym)\n\n      def rotation = ROTATIONS.fetch(direction.to_sym)\n\n      def number(value) = (value.to_f % 1).zero? ? value.to_i : value\n\n      def svg_attributes\n        root_attributes(\n          width: number(width), height: number(height), viewBox: \"-10 -10 220 120\", fill: \"none\",\n          xmlns: \"http://www.w3.org/2000/svg\", role: \"img\", \"aria-labelledby\": title_id\n        )\n      end\n\n      def stroke_attributes = { stroke: \"currentColor\", \"stroke-width\": number(stroke_width), \"stroke-linecap\": \"round\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_squiggle_arrow/preview.rb",
+      "target": "app/components/community/cult_ui_squiggle_arrow/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiSquiggleArrow\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def bouncy = render_component(variant: :bouncy, class: \"text-primary\")\n      def smooth_down = render_component(variant: :smooth, direction: :down)\n      def large = render_component(width: 300, height: 150, stroke_width: 4)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_squiggle_arrow/style.rb",
+      "target": "app/components/community/cult_ui_squiggle_arrow/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiSquiggleArrow\n    # Style dictionary: the arrow draws in the foreground colour unless a\n    # text colour class overrides it, and never outgrows its container. The\n    # variant and direction change the drawing, not the classes.\n    class Style < Poetry::Core::Style\n      base \"max-w-full text-foreground\"\n\n      variant :variant, wavy: \"\", bouncy: \"\", smooth: \"\"\n      variant :direction, right: \"\", left: \"\", down: \"\", up: \"\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "cult_ui_squiggle_arrow(variant: :wavy, direction: :right) draws a hand-drawn arrow as an SVG. variant: is :wavy, :bouncy or :smooth; direction: is :right, :left, :down or :up. width:, height: and stroke_width: are numbers (200, 100 and 2.5 by default) written as SVG attributes, and label: is the title that names it (Squiggly arrow). The arrow draws in currentColor, text-foreground unless a class: text colour says otherwise, and shrinks inside a narrow container.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@cult-ui",
+      "item": "squiggle-arrow",
+      "url": "https://cult-ui.com/r/squiggle-arrow.json",
+      "sha256": "439c9a223911403f0e137565bdd148327fff040249e04ce507105e0e0671aa09",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam",
+      "notice": "MIT License\n\nCopyright (c) 2023 Jordan-Gilliam\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "f5322d00576e"
+  }
+}

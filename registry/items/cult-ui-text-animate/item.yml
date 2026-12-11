@@ -1,0 +1,81 @@
+name: cult-ui-text-animate
+type: registry:component
+title: Text animate
+description: A heading that plays its letters in on load, in eight ways, and again
+  on a button's word.
+docs: 'Render cult_ui_text_animate(text: "Whip In Up", type: :whip_in_up) and the
+  heading plays its letters in when the page loads.
+  type: is :fade_in, :fade_in_up, :pop_in (the letters rest a tenth larger), :shift_in_up,
+  :whip_in_up (the default), :calm_in_up, :roll_in or :whip_in (the last two rise
+  a word at a time). The server renders the finished h2, its text once for screen
+  readers and the letters aria-hidden. class: styles the six letter-by-letter types,
+  as in the original; :roll_in and :whip_in keep their own size. To play it again,
+  give it an id: and a button with commandfor: that id and command: "--replay", or
+  any element with data-cult-ui-text-animate-for: the id of the heading or of an element
+  holding several. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_text_animate_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Reduced motion shows the
+  plain heading.'
+traits:
+- animated
+css: |
+  /* Adapted from cult-ui's text-animate (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Each letter
+     plays one keyframe, held at its first frame through its delay (--i is
+     its place, --w its word's, numbered by the controller). The springs are
+     linear() easings from stiffness and damping (fade_in 100/12, pop_in
+     400/15, the heading's own scale 100/10). The playing state is the
+     server's; a replay takes it away and puts it back. */
+  @keyframes community-cult-ui-text-animate-fade-spring { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes community-cult-ui-text-animate-fade-up { from { opacity: 0; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes community-cult-ui-text-animate-pop { from { opacity: 0; scale: 0; } to { opacity: 1; scale: 1.1; } }
+  @keyframes community-cult-ui-text-animate-pop-heading { from { scale: 0; } to { scale: 1; } }
+  @keyframes community-cult-ui-text-animate-shift-100 { from { translate: 0 100%; } to { translate: 0 0; } }
+  @keyframes community-cult-ui-text-animate-shift-200 { from { translate: 0 200%; } to { translate: 0 0; } }
+  @keyframes community-cult-ui-text-animate-roll { from { opacity: 0; translate: 0 0.25em; } to { opacity: 1; translate: 0 0; } }
+  @keyframes community-cult-ui-text-animate-whip { from { opacity: 0; translate: 0 0.35em; } to { opacity: 1; translate: 0 0; } }
+
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="fade_in"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-fade-spring 1017ms linear(0, 0.075, 0.249, 0.457, 0.658, 0.826, 0.951, 1.033, 1.078, 1.094, 1.091, 1.076, 1.057, 1.037, 1.02, 1.007, 0.999, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1) calc(300ms + var(--i, 0) * 50ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="fade_in_up"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-fade-up 500ms cubic-bezier(0, 0, 0.58, 1) calc(200ms + var(--i, 0) * 100ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="pop_in"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-pop 903ms linear(0, 0.226, 0.674, 1.063, 1.258, 1.263, 1.157, 1.032, 0.948, 0.921, 0.939, 0.974, 1.005, 1.02, 1.021, 1.013, 1.003, 0.996, 0.994, 0.995, 0.998, 1, 1.002, 1.002, 1) calc(200ms + var(--i, 0) * 50ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="shift_in_up"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-shift-100 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i, 0) * 10ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="whip_in_up"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-shift-200 750ms cubic-bezier(0.5, -0.15, 0.25, 1.05) calc(200ms + var(--i, 0) * 10ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="calm_in_up"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-shift-200 750ms cubic-bezier(0.125, 0.92, 0.69, 0.975) calc(200ms + var(--i, 0) * 10ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="roll_in"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-roll 650ms cubic-bezier(0.65, 0, 0.75, 1) calc(var(--w, 0) * 130ms + var(--i, 0) * 25ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="whip_in"] [data-slot="cult-ui-text-animate-letter"] {
+    animation: community-cult-ui-text-animate-whip 450ms cubic-bezier(0.85, 0.1, 0.9, 1.2) calc(var(--w, 0) * 130ms + var(--i, 0) * 25ms) both;
+  }
+  [data-slot="cult-ui-text-animate"][data-state="playing"][data-type="pop_in"] {
+    animation: community-cult-ui-text-animate-pop-heading 1271ms linear(0, 0.116, 0.372, 0.656, 0.897, 1.06, 1.144, 1.163, 1.139, 1.096, 1.05, 1.012, 0.987, 0.976, 0.974, 0.978, 0.986, 0.993, 0.999, 1.002, 1.004, 1.004, 1.003, 1.002, 1) both;
+  }
+
+  /* Reduced motion shows the finished heading. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-text-animate"][data-state="playing"], [data-slot="cult-ui-text-animate"][data-state="playing"] [data-slot="cult-ui-text-animate-letter"]) {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-text-animate"][data-state="playing"], [data-slot="cult-ui-text-animate"][data-state="playing"] [data-slot="cult-ui-text-animate-letter"]) {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: text-animate
+  url: https://cult-ui.com/r/text-animate.json
+  sha256: aff5363150130d8223ffdd2c67d193134e7b87915fb9183a1e0bb799f5d64d8f
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

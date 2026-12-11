@@ -1,0 +1,133 @@
+{
+  "name": "cult-ui-svg-shapes-animated",
+  "type": "registry:component",
+  "title": "SVG shapes animated",
+  "description": "Thirty-nine wide SVG shapes whose outlines draw themselves when they scroll into view, from polygons and arches to sacred geometry and Platonic wire projections.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7425a10649c7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "svg-shapes-animated",
+      "url": "https://cult-ui.com/r/svg-shapes-animated.json",
+      "sha256": "07060196f88250b2e9fbbaf28b3946719ad3bee734807e1c9309c6200eccd989",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "illustration"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-svg-shapes-animated.webp",
+      "width": 1344,
+      "height": 6832
+    },
+    "demo": "<%# The original's demo: titled sections of labelled tiles, and a Replay\n    animations button at the top and after every section but the\n    last (as the original has them). A button marked\n    data-cult-ui-svg-shapes-animated-replay draws every shape on the page\n    again; the shapes' controllers listen for its click. %>\n<%\n  sections = [\n    [ \"Polygons and curves\", false, [\n      [ \"Triangle\", :triangle ], [ \"Circle\", :circle ], [ \"Ellipse\", :ellipse ],\n      [ \"Semicircle (D panel)\", :semicircle ], [ \"Right triangle\", :right_triangle ], [ \"Kite\", :kite ],\n      [ \"Pennant\", :pennant ], [ \"Quarter circle\", :quarter_circle ]\n    ] ],\n    [ \"Rounded and architectural\", false, [\n      [ \"Rounded square\", :rounded_square ], [ \"Rounded triangle\", :rounded_triangle ], [ \"Squircle\", :squircle ],\n      [ \"Gothic arch panel\", :gothic_arch_panel ], [ \"Inverted arch panel\", :inverted_arch_panel ],\n      [ \"Arrow pentagon\", :arrow_pentagon ]\n    ] ],\n    [ \"Primitives\", false, [\n      [ \"Diamond\", :diamond ], [ \"Trapezoid\", :trapezoid ], [ \"Octagon\", :octagon ],\n      [ \"Parallelogram\", :parallelogram ], [ \"Chevron\", :chevron ], [ \"Cross\", :cross ], [ \"Pill\", :pill ]\n    ] ],\n    [ \"Panels\", false, [\n      [ \"Ribbon banner\", :ribbon_banner ], [ \"Hourglass / bowtie\", :hourglass_bowtie_panel ],\n      [ \"Scalloped top\", :scalloped_top_panel ], [ \"Corner bite\", :rounded_rect_corner_bite ],\n      [ \"Double notch\", :double_notch_tech ], [ \"Ogee onion dome\", :ogee_onion_dome_panel ]\n    ] ],\n    [ \"Sacred geometry\", true, [\n      [ \"Vesica piscis\", :vesica_piscis ], [ \"Seed of life\", :seed_of_life ], [ \"Flower of life\", :flower_of_life ],\n      [ \"Metatron cube\", :metatrons_cube ], [ \"Sri Yantra\", :sri_yantra ], [ \"Golden spiral\", :golden_spiral ],\n      [ \"Torus tube\", :torus_tube ]\n    ] ],\n    [ \"Platonic solids (wireframe)\", false, [\n      [ \"Tetrahedron\", :tetrahedron_wireframe ], [ \"Cube\", :cube_wireframe ], [ \"Octahedron\", :octahedron_wireframe ],\n      [ \"Icosahedron\", :icosahedron_wireframe ], [ \"Dodecahedron\", :dodecahedron_wireframe ]\n    ] ]\n  ]\n  flips = [ [ \"none\", :none ], [ \"vertical\", :vertical ], [ \"horizontal\", :horizontal ], [ \"both axes\", :both ] ]\n  replay = lambda do\n    poetry_button(variant: :outline, size: :sm, type: :button, \"data-cult-ui-svg-shapes-animated-replay\": \"\") { \"Replay animations\" }\n  end\n%>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-12 rounded-md bg-background px-4 py-6 md:px-0\">\n  <div class=\"max-w-2xl space-y-4 text-center\">\n    <h2 class=\"text-2xl font-bold tracking-tight text-foreground\">SVG shapes (animated)</h2>\n    <p class=\"text-sm text-muted-foreground\">\n      Same wide viewBox geometry as the static set, with each outline drawn as the graphic scrolls into view.\n      Respects <code class=\"rounded bg-muted px-1 py-0.5 text-xs\">prefers-reduced-motion</code>.\n    </p>\n    <div class=\"flex justify-center\"><%= replay.call %></div>\n  </div>\n\n  <div class=\"flex w-full max-w-5xl flex-col gap-10\">\n    <% sections.each_with_index do |(title, tall, tiles), index| %>\n      <section class=\"w-full space-y-4\">\n        <h3 class=\"text-sm font-semibold tracking-tight text-foreground\"><%= title %></h3>\n        <div class=\"grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-3\">\n          <% tiles.each do |label, shape| %>\n            <div class=\"flex flex-col gap-2 rounded-lg border bg-muted/30 p-3\">\n              <p class=\"text-xs font-medium text-muted-foreground\"><%= label %></p>\n              <div class=\"flex items-center justify-center <%= tall ? \"min-h-28\" : \"min-h-20\" %>\">\n                <%= cult_ui_svg_shapes_animated(shape: shape, class: tall ? \"max-h-28\" : \"max-h-20\") %>\n              </div>\n            </div>\n          <% end %>\n        </div>\n      </section>\n      <% if index < sections.size - 1 %>\n        <div class=\"flex justify-center\"><%= replay.call %></div>\n      <% end %>\n    <% end %>\n\n    <section class=\"w-full space-y-4\">\n      <h3 class=\"text-sm font-semibold tracking-tight text-foreground\">Flip prop</h3>\n      <div class=\"grid grid-cols-2 gap-3 sm:grid-cols-4\">\n        <% flips.each do |label, flip| %>\n          <div class=\"flex flex-col gap-2 rounded-lg border bg-muted/30 p-3\">\n            <p class=\"text-xs font-medium text-muted-foreground\"><%= label %></p>\n            <div class=\"flex min-h-20 items-center justify-center\">\n              <%= cult_ui_svg_shapes_animated(shape: :pennant, flip: flip, class: \"max-h-20\") %>\n            </div>\n          </div>\n        <% end %>\n      </div>\n    </section>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_svg_shapes_animated",
+      "options": [],
+      "styles": [
+        {
+          "name": "flip",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "vertical",
+            "horizontal",
+            "both"
+          ],
+          "default": "none",
+          "description": "none, vertical, horizontal or both: mirrors the shape about its centre."
+        },
+        {
+          "name": "shape",
+          "type": "symbol",
+          "variants": [
+            "triangle",
+            "circle",
+            "ellipse",
+            "semicircle",
+            "right_triangle",
+            "kite",
+            "pennant",
+            "rounded_square",
+            "rounded_triangle",
+            "squircle",
+            "gothic_arch_panel",
+            "quarter_circle",
+            "arrow_pentagon",
+            "diamond",
+            "trapezoid",
+            "octagon",
+            "parallelogram",
+            "ribbon_banner",
+            "hourglass_bowtie_panel",
+            "scalloped_top_panel",
+            "rounded_rect_corner_bite",
+            "double_notch_tech",
+            "ogee_onion_dome_panel",
+            "chevron",
+            "cross",
+            "pill",
+            "inverted_arch_panel",
+            "vesica_piscis",
+            "seed_of_life",
+            "flower_of_life",
+            "metatrons_cube",
+            "sri_yantra",
+            "tetrahedron_wireframe",
+            "cube_wireframe",
+            "octahedron_wireframe",
+            "icosahedron_wireframe",
+            "dodecahedron_wireframe",
+            "golden_spiral",
+            "torus_tube"
+          ],
+          "default": "triangle",
+          "description": "Which shape to draw, the original's export in snake_case (:triangle ... :torus_tube)."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "shape: names one of 39 shapes: triangle, circle, ellipse, semicircle, right_triangle, kite, pennant, rounded_square, rounded_triangle, squircle, gothic_arch_panel, quarter_circle, arrow_pentagon, diamond, trapezoid, octagon, parallelogram, ribbon_banner, hourglass_bowtie_panel, scalloped_top_panel, rounded_rect_corner_bite, double_notch_tech, ogee_onion_dome_panel, chevron, cross, pill, inverted_arch_panel, vesica_piscis, seed_of_life, flower_of_life, metatrons_cube, sri_yantra, tetrahedron_wireframe, cube_wireframe, octahedron_wireframe, icosahedron_wireframe, dodecahedron_wireframe, golden_spiral, torus_tube.",
+        "The SVG is w-full: its container sets the width and the viewBox sets the height. A max-h-* class holds it to a height, centred.",
+        "The stroke is stroke-2 in viewBox units (2400 wide), a hairline at small sizes: pass a stroke-[Npx] class for a heavier line, a text colour class to recolour it.",
+        "The shape draws itself once when it scrolls into view. A button with data-cult-ui-svg-shapes-animated-replay (any element, no id) makes every shape on the page draw again."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_svg_shapes_animated/component.html.erb",
+      "target": "app/components/community/cult_ui_svg_shapes_animated/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_shapes_animated/component.rb",
+      "target": "app/components/community/cult_ui_svg_shapes_animated/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_shapes_animated/preview.rb",
+      "target": "app/components/community/cult_ui_svg_shapes_animated/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_shapes_animated/shapes.rb",
+      "target": "app/components/community/cult_ui_svg_shapes_animated/shapes.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_svg_shapes_animated/style.rb",
+      "target": "app/components/community/cult_ui_svg_shapes_animated/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_svg_shapes_animated_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_svg_shapes_animated_controller.js"
+    }
+  ],
+  "docs": "cult_ui_svg_shapes_animated(shape: :flower_of_life) draws one shape as an SVG that fills its container's width, its height set by the shape's viewBox (2400 units wide, 400 to 1200 high), and draws its outline once when a quarter of it is on screen: every element's stroke grows over 0.72 s on an ease-out, each 9 ms after the one before it (Metatron's cube, the golden spiral and the torus time their elements their own way, and the Sri Yantra's centre dot fades in). shape: is :triangle, :circle, :ellipse, :semicircle, :right_triangle, :kite, :pennant, :rounded_square, :rounded_triangle, :squircle, :gothic_arch_panel, :quarter_circle, :arrow_pentagon, :diamond, :trapezoid, :octagon, :parallelogram, :ribbon_banner, :hourglass_bowtie_panel, :scalloped_top_panel, :rounded_rect_corner_bite, :double_notch_tech, :ogee_onion_dome_panel, :chevron, :cross, :pill, :inverted_arch_panel, :vesica_piscis, :seed_of_life, :flower_of_life, :metatrons_cube, :sri_yantra, :tetrahedron_wireframe, :cube_wireframe, :octahedron_wireframe, :icosahedron_wireframe, :dodecahedron_wireframe, :golden_spiral or :torus_tube. flip: (:none, :vertical, :horizontal, :both) mirrors it about its centre. Strokes are currentColor at 70% and stroke-2 in viewBox units, so a shape a few hundred pixels wide draws a hairline; class: wins over the classes it conflicts with: a text colour recolours the shape, a stroke-[24px] class thickens its line, a max-h-* class holds it to a height, centred. Each SVG is named for assistive technology by the shape's title. The shape renders drawn with no JavaScript; a small Stimulus controller (app/javascript/controllers/community/cult_ui_svg_shapes_animated_controller.js, added to config/controllers_manifest.json by poetry:add) undraws it when it connects, then draws it when it comes into view. One observer watches the whole SVG where the original watches each element. Under reduced motion (the visitor's setting, or data-motion on the page) it stays drawn. A button, link or any element with data-cult-ui-svg-shapes-animated-replay (no id) makes every shape on the page draw again when clicked, as a remount does in the original: a shape out of view draws when it is next scrolled to. Each shape dispatches community--cult-ui-svg-shapes-animated:replay on itself when it is armed again."
+}

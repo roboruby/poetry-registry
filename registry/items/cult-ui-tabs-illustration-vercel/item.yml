@@ -1,0 +1,150 @@
+name: cult-ui-tabs-illustration-vercel
+type: registry:component
+title: Tabs illustration vercel
+description: A "Generate anything" section that cycles through Text, Image and Video every six seconds, each button's bar draining as its description opens beside a chat bubble that streams a reply, lights trails across a wireframe globe or plays a wall of colour bars.
+traits:
+  - animated
+  - illustration
+  - own-colors
+docs: >-
+  cult_ui_tabs_illustration_vercel renders a heading (title:, "Generate
+  anything") over a button per feature, the shown one's description open
+  under it, and beside them the feature's panel in a chat bubble. features:
+  is a list of { id:, title:, description:, badge: }, the original's three
+  by default; the id picks the panel: text streams reply: (the original's
+  words about Vercel) under a fading mask, image draws a wireframe globe
+  whose trails of light run on SVG animation elements over a bar that fills
+  in eight seconds, video plays 32 colour bars over a clock that loops from
+  0:00 to 0:11. A feature with another id shows an empty side. active: is
+  the id of the feature shown first. Every six seconds the shown button's
+  bar drains and the next feature comes in; a press shows a feature at once
+  and starts the six seconds again. The halves sit side by side in a box at
+  least 48rem wide and stack below that. The greys follow the theme; the
+  trails, the bars' hues and the badge's blue are the original's, the
+  custom properties --cult-ui-tabs-illustration-vercel-bg, -grid, -badge
+  and -shadow on the root. Every word has a locale key under
+  community.cult_ui_tabs_illustration_vercel. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_tabs_illustration_vercel_controller.js,
+  which dispatches community--cult-ui-tabs-illustration-vercel:change with
+  the index and id of each feature that comes in. Under reduced motion
+  nothing moves: the section stays on its feature until a press, the reply
+  shows whole, and the bars, the clock and the globe hold still.
+css: |
+  /* Adapted from cult-ui's tabs-illustration-vercel (MIT, Copyright (c)
+     2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     section's ground is the background with a touch of the foreground (the
+     original's #fafafa and #0a0a0a), the globe's wire the muted foreground
+     faded, and the shadow the original's, its ring in the foreground. The
+     badge's blues are the original's own. */
+  [data-slot="cult-ui-tabs-illustration-vercel"] {
+    --cult-ui-tabs-illustration-vercel-bg: color-mix(in oklab, var(--background) 98%, var(--foreground));
+    --cult-ui-tabs-illustration-vercel-grid: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+    --cult-ui-tabs-illustration-vercel-badge: #0070f3;
+    --cult-ui-tabs-illustration-vercel-shadow: 0 1px 3px rgb(0 0 0 / 0.08),
+      0 0 0 1px color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+  .dark [data-slot="cult-ui-tabs-illustration-vercel"] {
+    --cult-ui-tabs-illustration-vercel-badge: #3291ff;
+    --cult-ui-tabs-illustration-vercel-shadow: 0 1px 3px rgb(0 0 0 / 0.3),
+      0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+  /* A button: its title in the foreground when shown and muted when not,
+     its badge at 0.6 when not, and under the shown one a track whose fill
+     drains over six seconds. The drain's end is the controller's cue for
+     the next feature. */
+  [data-slot="cult-ui-tabs-illustration-vercel-tab-title"] {
+    color: var(--muted-foreground);
+    transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-tab"][data-state="active"] [data-slot="cult-ui-tabs-illustration-vercel-tab-title"] {
+    color: var(--foreground);
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-badge"] {
+    color: var(--cult-ui-tabs-illustration-vercel-badge);
+    transition: opacity 200ms ease;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-tab"]:not([data-state="active"]) [data-slot="cult-ui-tabs-illustration-vercel-badge"] {
+    opacity: 0.6;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-track"] {
+    transition: background-color 200ms ease;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-tab"][data-state="active"] [data-slot="cult-ui-tabs-illustration-vercel-track"] {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-drain"] {
+    width: 0%;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-tab"][data-state="active"] [data-slot="cult-ui-tabs-illustration-vercel-drain"] {
+    width: 100%;
+    animation: community-cult-ui-tabs-illustration-vercel-drain 6s linear forwards;
+  }
+  /* The shown description opens (its height over 350 ms, its opacity over
+     250 ms) and its words rise 4 px into place; the others close. */
+  [data-slot="cult-ui-tabs-illustration-vercel-description"] {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 350ms cubic-bezier(0.23, 1, 0.32, 1), opacity 250ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 350ms;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-description"]:not([data-state="open"]) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-description"][data-state="open"] [data-slot="cult-ui-tabs-illustration-vercel-description-text"] {
+    animation: community-cult-ui-tabs-illustration-vercel-rise 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  /* A panel that comes in grows from 0.97 and rises 6 px as it fades in.
+     The reply fades out towards its foot; the caret blinks while it
+     streams; the globe's bar fills over eight seconds. */
+  [data-slot="cult-ui-tabs-illustration-vercel-panel"] {
+    animation: community-cult-ui-tabs-illustration-vercel-panel-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-reply"] {
+    mask-image: linear-gradient(175deg, black 40%, transparent 90%);
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-caret"] {
+    animation: community-cult-ui-tabs-illustration-vercel-blink 1s step-end infinite;
+  }
+  [data-slot="cult-ui-tabs-illustration-vercel-progress-fill"] {
+    width: 100%;
+    animation: community-cult-ui-tabs-illustration-vercel-fill 8s linear both;
+  }
+  @keyframes community-cult-ui-tabs-illustration-vercel-drain {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+  @keyframes community-cult-ui-tabs-illustration-vercel-fill {
+    from { width: 0%; }
+  }
+  @keyframes community-cult-ui-tabs-illustration-vercel-rise {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  @keyframes community-cult-ui-tabs-illustration-vercel-panel-in {
+    from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  }
+  @keyframes community-cult-ui-tabs-illustration-vercel-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  /* Reduced motion: nothing moves or fades. The shown bar stays full, so
+     the six seconds never end, and the globe's bar is full. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-tabs-illustration-vercel"] * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-tabs-illustration-vercel"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+source:
+  registry: "@cult-ui"
+  item: tabs-illustration-vercel
+  url: https://cult-ui.com/r/tabs-illustration-vercel.json
+  sha256: 7ad17a092ba62ef2bce96ab03f7a9993f6249eced5b33c5e53e2d046296a1f27
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

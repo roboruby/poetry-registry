@@ -1,0 +1,514 @@
+{
+  "name": "cult-ui-terminal-animation",
+  "type": "registry:component",
+  "title": "Terminal animation",
+  "description": "A terminal window that types a command and prints its output line by line, one scenario per tab.",
+  "registryDependencies": [
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4d594571a333",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "terminal-animation",
+      "url": "https://cult-ui.com/r/terminal-animation.json",
+      "sha256": "ae2c1c000dde4e7ad4efb332de43f7c6ba7badd80e48b2c7e64b34037f479c72",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-terminal-animation.webp",
+      "width": 1344,
+      "height": 1276
+    },
+    "demo": "<%# The original's demo: four scenarios (install, build, deploy, test),\n    build shown first, the window always dark over the violet gradient,\n    and the prompt kept after the last line. Refresh is a command to the\n    terminal, which goes back to build and plays it again, as the\n    original's demo remounts it. The original's colour classes are the\n    colours they name (slate 300, 400 and 500 as oklch). %>\n<% mint = \"#6FF7CC\" %>\n<% pink = \"#ED42B5\" %>\n<% lime = \"#ADFA1F\" %>\n<% slate300 = \"oklch(86.9% 0.022 252.894)\" %>\n<% slate400 = \"oklch(70.4% 0.04 256.788)\" %>\n<% slate500 = \"oklch(55.4% 0.046 257.417)\" %>\n<% tabs = [\n     { label: \"install\", command: \"npm install\", lines: [\n       { text: \"\", delay: 80 },\n       { text: \"added 1,247 packages in 12s\", color: mint, delay: 400 },\n       { text: \"\", delay: 80 },\n       { text: \"  Cult UI is looking for funding\", color: slate400, delay: 150 },\n       { text: \"    run `npm fund cult-ui` for details\", color: slate500, delay: 100 },\n       { text: \"  +-----------------------+\", color: pink, delay: 120 },\n       { text: \"  |       CULT UI         |\", color: pink, delay: 120 },\n       { text: \"  |   Shadcn expanded    |\", color: pink, delay: 120 },\n       { text: \"  +-----------------------+\", color: pink, delay: 160 },\n       { text: \"\", delay: 80 },\n       { text: \"  found 0 vulnerabilities\", color: lime, delay: 250 }\n     ] },\n     { label: \"build\", command: \"npm run build\", lines: [\n       { text: \"\", delay: 80 },\n       { text: \"  ▲ Next.js 16.1.6\", color: slate300, delay: 300 },\n       { text: \"\", delay: 80 },\n       { text: \"  Creating an optimized production build...\", color: slate400, delay: 250 },\n       { text: \"  ✓ Compiled successfully\", color: mint, delay: 200 },\n       { text: \"  ✓ Linting and checking validity of types\", color: mint, delay: 150 },\n       { text: \"  ✓ Generating static pages (12/12)\", color: mint, delay: 150 },\n       { text: \"  Route (app)  /  142 kB  |  First Load JS 198 kB\", color: slate500, delay: 150 },\n       { text: \"  Route (app)  /blog 61 kB | First Load JS 57 kB\", color: slate500, delay: 150 },\n       { text: \"  Route (app)  /about 75 kB | First Load JS 92 kB\", color: slate500, delay: 150 },\n       { text: \"\", delay: 80 },\n       { text: \"  ✓ Build completed in 4.2s\", color: mint, delay: 300 }\n     ] },\n     { label: \"deploy\", command: \"vercel deploy --prod\", lines: [\n       { text: \"\", delay: 80 },\n       { text: \"  Vercel CLI 39.2.0\", color: slate400, delay: 200 },\n       { text: \"\", delay: 80 },\n       { text: \"  > Deploying to production...\", color: pink, delay: 300 },\n       { text: \"\", delay: 80 },\n       { text: \"  ✓ Building\", color: mint, delay: 250 },\n       { text: \"  ✓ Uploading\", color: mint, delay: 200 },\n       { text: \"  ✓ Finalizing\", color: mint, delay: 200 },\n       { text: \"\", delay: 80 },\n       { text: \"  Production: https://aisdkagents.vercel.app\", color: pink, delay: 400 },\n       { text: \"\", delay: 80 },\n       { text: \"  ✓ Deployment complete\", color: mint, delay: 250 }\n     ] },\n     { label: \"test\", command: \"npm test\", lines: [\n       { text: \"\", delay: 80 },\n       { text: \"  PASS  src/components/Button.test.tsx\", color: slate400, delay: 200 },\n       { text: \"    ✓ renders correctly\", color: lime, delay: 100 },\n       { text: \"    ✓ handles click events\", color: lime, delay: 100 },\n       { text: \"  PASS  src/utils/format.test.ts\", color: slate400, delay: 150 },\n       { text: \"    ✓ formats currency\", color: lime, delay: 100 },\n       { text: \"    ✓ formats dates\", color: lime, delay: 100 },\n       { text: \"\", delay: 80 },\n       { text: \"  Test Suites: 2 passed, 2 total\", color: lime, delay: 200 },\n       { text: \"  Tests:       4 passed, 4 total\", color: lime, delay: 150 },\n       { text: \"  Time:        1.234 s\", color: slate500, delay: 100 }\n     ] }\n   ] %>\n<%= cult_ui_terminal_animation(id: \"terminal-animation\", tabs: tabs, default_tab: 1, always_dark: true,\n                               hide_cursor_on_complete: false) do %>\n  <%= poetry_button(variant: :outline, size: :xs, command: \"--refresh\", commandfor: \"terminal-animation\",\n                    class: \"absolute top-4 left-4 z-20 border-foreground/25 bg-background/45 font-mono tracking-wide \" \\\n                           \"text-foreground/90 uppercase hover:bg-background/65\") { \"Refresh\" } %>\n<% end %>",
+    "component": {
+      "helper": "cult_ui_terminal_animation",
+      "options": [
+        {
+          "name": "animate_on_visible",
+          "type": "boolean",
+          "default": true,
+          "description": "Slide the window up from 16rem lower when it first comes into view."
+        },
+        {
+          "name": "background_image",
+          "type": "string",
+          "description": "The address of a picture laid over the backdrop, covering it."
+        },
+        {
+          "name": "default_tab",
+          "type": "integer",
+          "default": 0,
+          "description": "The index of the tab shown at load and after --refresh."
+        },
+        {
+          "name": "gradient",
+          "type": "boolean",
+          "default": true,
+          "description": "The violet to indigo gradient over the backdrop when no background_image: is given."
+        },
+        {
+          "name": "hide_cursor_on_complete",
+          "type": "boolean",
+          "default": true,
+          "description": "Hide the trailing $ prompt 600 ms after the last line; false keeps it, its block blinking."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The tab list's accessible name; \"Terminal commands\" when blank."
+        },
+        {
+          "name": "tabs",
+          "type": null,
+          "default": [
+            {
+              "label": "new",
+              "command": "vite new my-app",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Scaffolding project in ./my-app...",
+                  "color": "#b39aff",
+                  "delay": 400
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Select a framework:",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "    Vanilla",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "    Vue",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "  > React",
+                  "color": "#32f3e9",
+                  "delay": 80
+                },
+                {
+                  "text": "    Preact",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "    Svelte",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "",
+                  "delay": 200
+                },
+                {
+                  "text": "  Select a variant:",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "  > TypeScript",
+                  "color": "#32f3e9",
+                  "delay": 80
+                },
+                {
+                  "text": "",
+                  "delay": 200
+                },
+                {
+                  "text": "  Done. Now run:",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 300
+                },
+                {
+                  "text": "",
+                  "delay": 50
+                },
+                {
+                  "text": "    cd my-app",
+                  "color": "oklch(87% 0 0)",
+                  "delay": 100
+                },
+                {
+                  "text": "    vite dev",
+                  "color": "oklch(87% 0 0)",
+                  "delay": 100
+                }
+              ]
+            },
+            {
+              "label": "dev",
+              "command": "vite dev",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  VITE v6.3.0  ready in 124 ms",
+                  "color": "#b39aff",
+                  "delay": 400
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  >  Local:   http://localhost:5173/",
+                  "color": "#32f3e9",
+                  "delay": 200
+                },
+                {
+                  "text": "  >  Network: http://192.168.1.42:5173/",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 100
+                },
+                {
+                  "text": "  >  press h + enter to show help",
+                  "color": "oklch(43.9% 0 0)",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 300
+                },
+                {
+                  "text": "  hmr update /src/App.tsx 2ms",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 600
+                },
+                {
+                  "text": "  hmr update /src/App.tsx 1ms",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 400
+                }
+              ]
+            },
+            {
+              "label": "lint",
+              "command": "vite lint ./src",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Checked 42 files in 8ms",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 300
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  src/App.tsx:14:5",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 150
+                },
+                {
+                  "text": "    warning  Unexpected console statement       no-console",
+                  "color": "oklch(85.2% 0.199 91.936)",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  src/utils.ts:31:1",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 150
+                },
+                {
+                  "text": "    warning  Missing return type on function    return-type",
+                  "color": "oklch(85.2% 0.199 91.936)",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  src/api/client.ts:7:10",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 150
+                },
+                {
+                  "text": "    error    Unused variable 'baseUrl'          no-unused",
+                  "color": "oklch(70.4% 0.191 22.216)",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  3 problems (1 error, 2 warnings)  [8ms]",
+                  "color": "oklch(87% 0 0)",
+                  "delay": 300
+                }
+              ]
+            },
+            {
+              "label": "fmt",
+              "command": "vite fmt ./src",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Checked 42 files in 4ms",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Fixed  src/App.tsx",
+                  "color": "#22ff73",
+                  "delay": 150
+                },
+                {
+                  "text": "  Fixed  src/components/Header.tsx",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "  Fixed  src/utils/format.ts",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  3 files formatted",
+                  "color": "oklch(87% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "  39 files unchanged",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Done in 4ms",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                }
+              ]
+            },
+            {
+              "label": "test",
+              "command": "vite test",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  RUN  v6.3.0",
+                  "color": "#b39aff",
+                  "delay": 300
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  src/utils.test.ts",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "    ✓ formats currency correctly",
+                  "color": "#22ff73",
+                  "delay": 150
+                },
+                {
+                  "text": "    ✓ parses date strings",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "    ✓ handles edge cases",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "  src/App.test.tsx",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "    ✓ renders heading",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "    ✓ handles click events",
+                  "color": "#22ff73",
+                  "delay": 100
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  Tests  5 passed (5)",
+                  "color": "#22ff73",
+                  "delay": 200
+                },
+                {
+                  "text": "  Time   38ms",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 100
+                }
+              ]
+            },
+            {
+              "label": "build",
+              "command": "vite build",
+              "lines": [
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  vite v6.3.0 building for production...",
+                  "color": "#b39aff",
+                  "delay": 400
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  transforming...",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 300
+                },
+                {
+                  "text": "  ✓ 42 modules transformed.",
+                  "color": "#22ff73",
+                  "delay": 300
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  rendering chunks...",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "  computing gzip size...",
+                  "color": "oklch(55.6% 0 0)",
+                  "delay": 200
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  dist/index.html                 0.46 kB  |  gzip:  0.30 kB",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 100
+                },
+                {
+                  "text": "  dist/assets/index-Dk2a9f.css    1.28 kB  |  gzip:  0.65 kB",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "  dist/assets/index-Ba3x7q.js   143.36 kB  |  gzip: 46.12 kB",
+                  "color": "oklch(70.8% 0 0)",
+                  "delay": 80
+                },
+                {
+                  "text": "",
+                  "delay": 80
+                },
+                {
+                  "text": "  ✓ built in 218ms",
+                  "color": "#22ff73",
+                  "delay": 300
+                }
+              ]
+            }
+          ],
+          "description": "The scenarios, one per tab: { label:, command:, lines: [ { text:, color:, delay: } ] }; the original's six vite scenarios when omitted."
+        }
+      ],
+      "styles": [
+        {
+          "name": "always_dark",
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the terminal dark in the light scheme: the root carries the dark class."
+        }
+      ],
+      "slots": [],
+      "agent_rules": [
+        "tabs: is one { label:, command:, lines: } per tab; each line is { text:, color:, delay: }, text may be empty for a blank line, color: is a CSS colour (\"#22ff73\", \"oklch(70.8% 0 0)\", \"var(--chart-2)\"), never a class, and delay: is the ms before the line shows (100 when omitted).",
+        "default_tab: is the index of the tab shown at load and after a --refresh command (a button with commandfor: the root's id and command: \"--refresh\").",
+        "always_dark: true keeps the window dark in the light scheme; the block is laid over the window's backdrop (a Refresh button at absolute top-4 left-4 z-20)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_terminal_animation/component.html.erb",
+      "target": "app/components/community/cult_ui_terminal_animation/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_terminal_animation/component.rb",
+      "target": "app/components/community/cult_ui_terminal_animation/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_terminal_animation/preview.rb",
+      "target": "app/components/community/cult_ui_terminal_animation/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_terminal_animation/style.rb",
+      "target": "app/components/community/cult_ui_terminal_animation/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_terminal_animation_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_terminal_animation_controller.js"
+    }
+  ],
+  "docs": "cult_ui_terminal_animation(tabs: [...]) renders a terminal window over a backdrop with one tab per scenario: { label:, command:, lines: [ { text:, color:, delay: } ] }. A line's color: is a CSS colour (\"#22ff73\", \"oklch(70.8% 0 0)\", \"var(--chart-2)\"), not a class, since classes in a host's data never reach its Tailwind build; it is written into a style block that carries the page's Content Security Policy nonce, and a line without one is muted. delay: is the ms before the line shows (100 when omitted). Without tabs: it plays the original's six vite scenarios. The server renders every tab finished, so the page reads whole without JavaScript. The controller replays the chosen tab when it connects and when the tab changes: the command typed one character every 42 ms after 300 ms, the output 250 ms later, each line after its delay, then a trailing $ prompt, which goes 600 ms after the last line unless hide_cursor_on_complete: false. The tabs are Poetry's Tabs (the arrow keys, Home and End move along them, and each change dispatches poetry:tabs:change with the tab's index). default_tab: is the index shown at load; a button with commandfor: the root's id and command: \"--refresh\" goes back to it and plays it again. always_dark: true puts the dark class on the root, so the theme's dark tokens paint it in both schemes. background_image: lays a picture over the backdrop (your own asset); without one the original's violet gradient shows, unless gradient: false, and a class on the root sets its colours through --cult-ui-terminal-animation-from, -via and -to. animate_on_visible: false keeps the window from sliding up from 16rem lower when it first comes into view. The block is laid over the backdrop: a Refresh button at absolute top-4 left-4 z-20, say. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_terminal_animation_controller.js; reduced motion shows each tab finished at once and the window in place."
+}
