@@ -1,0 +1,136 @@
+name: astryx-component-chat-message-list
+type: registry:component
+title: Chat Message List
+description: "The transcript of a chat outside a chat layout: a focusable polite log of messages spaced by density, resting at the bottom while short, with an empty state and older messages loaded by a lazy Turbo frame at the top."
+source:
+  registry: "@astryx"
+  item: component-chat-message-list
+  url: https://astryx.atmeta.com/shadcn/component-chat-message-list.json
+  sha256: ad76917b50feb72e6c9b32da0f5247c5e2d65efbe83e4c181e43e63508a8da2a
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-chat-message
+  - astryx-component-spinner
+demoDependencies:
+  - astryx-component-chat-message-bubble
+  - astryx-component-chat-message-metadata
+  - astryx-component-chat-system-message
+  - astryx-component-avatar
+docs: >-
+  astryx_component_chat_message_list(id: "transcript", class: "h-96") {
+  |list| list.message(sender: :user) { ... } } renders the transcript of a
+  chat as a <div role="log" aria-live="polite" tabindex="0">: a tab stop
+  whose 2px ring in the ring colour sits inside its own box. Use it for a
+  transcript outside astryx_component_chat_layout; inside the layout the
+  rows go straight into its message scroller, which spaces them as this
+  list does, so no list is needed there. Give the list a height (a class
+  such as h-96, or a flex column with a height, which it fills): the rows
+  then rest at the bottom while they are short and the list scrolls once
+  they are not. It does not follow the newest message; the layout does.
+  list.message(sender:, name:, ...) renders astryx_component_chat_message
+  with the list's density (a density: of its own wins), so its bubbles and
+  metadata take the list's spacing; other rows (a date divider from
+  astryx_component_chat_system_message) go in as they are. density:
+  :compact, :balanced (the default) or :spacious spaces the rows 8, 16 or
+  24px and pads them 8px by 12px, 16px or 24px; gap: (0, 0.5, 1, 1.5, 2,
+  3, 4, 5, 6, 8 or 10 spacing steps) spaces the rows apart from the
+  density, which still sets the padding and the messages' own spacing.
+  align: :top starts a short list at the top. list.with_empty_state {
+  ... } shows centred while there are no rows, and gives way when a row
+  is appended to "<id>-messages" (the column, for a Turbo Stream).
+  streaming: true sets aria-busy="true" while a reply streams in, so a
+  screen reader announces the finished message once. older_url: puts a
+  <turbo-frame loading="lazy" target="_top"> above the rows holding a
+  centred spinner; once it scrolls into view Turbo fetches the address.
+  Answer that request with astryx_component_chat_message_list(frame:
+  turbo_frame_request_id, older_url: <the next older page, or nil at the
+  start>, density: <the list's>) { |list| <the older rows> }, which renders
+  only the frame, the next frame above the older rows; they take the
+  spinner's place. A browser that anchors scrolling (Chrome, Firefox) keeps
+  the reader's place unless they sit at the very top, where the older rows
+  come into view above. loading_older: true shows the spinner with no frame,
+  for older rows coming by another route. From the original's
+  packages/core/src/Chat/ChatMessageList.tsx and ChatContext.tsx at
+  v0.7.22.
+css: |
+  /* Adapted from Astryx's ChatMessageList (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatMessageList.tsx
+     at v0.7.22. The log fills a flex parent and scrolls its column; the
+     column is spaced and padded by density, rests at the bottom while
+     short, and holds the older frame, the spinner's row and the empty
+     state. Colours are Poetry tokens: the focus ring's accent -> ring. */
+  @layer base {
+    .astryx-component-chat-message-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    /* The log fills the area that scrolls it, so its ring sits inside. */
+    .astryx-component-chat-message-list:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+
+    .astryx-component-chat-message-list > [data-slot="astryx-component-chat-message-list-column"] {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+      gap: calc(var(--spacing) * 4);
+      padding: calc(var(--spacing) * 4);
+    }
+    .astryx-component-chat-message-list[data-density="compact"] > [data-slot="astryx-component-chat-message-list-column"] {
+      gap: calc(var(--spacing) * 2);
+      padding-block: calc(var(--spacing) * 2);
+      padding-inline: calc(var(--spacing) * 3);
+    }
+    .astryx-component-chat-message-list[data-density="spacious"] > [data-slot="astryx-component-chat-message-list-column"] {
+      gap: calc(var(--spacing) * 6);
+      padding: calc(var(--spacing) * 6);
+    }
+    /* A short list rests at the bottom; a full one scrolls the same. */
+    .astryx-component-chat-message-list[data-align="bottom"] > [data-slot="astryx-component-chat-message-list-column"] {
+      justify-content: flex-end;
+    }
+    /* gap: over the density's, written after it. */
+    .astryx-component-chat-message-list[data-gap="0"] > [data-slot="astryx-component-chat-message-list-column"] { gap: 0px; }
+    .astryx-component-chat-message-list[data-gap="0.5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 0.5); }
+    .astryx-component-chat-message-list[data-gap="1"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 1); }
+    .astryx-component-chat-message-list[data-gap="1.5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 1.5); }
+    .astryx-component-chat-message-list[data-gap="2"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 2); }
+    .astryx-component-chat-message-list[data-gap="3"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 3); }
+    .astryx-component-chat-message-list[data-gap="4"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 4); }
+    .astryx-component-chat-message-list[data-gap="5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 5); }
+    .astryx-component-chat-message-list[data-gap="6"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 6); }
+    .astryx-component-chat-message-list[data-gap="8"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 8); }
+    .astryx-component-chat-message-list[data-gap="10"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 10); }
+
+    /* The older frame has a box while it waits, so Turbo sees it scroll
+       into view; answered, its rows lay out in the column. */
+    [data-slot="astryx-component-chat-message-list-older"] {
+      display: block;
+    }
+    [data-slot="astryx-component-chat-message-list-older"][complete] {
+      display: contents;
+    }
+    [data-slot="astryx-component-chat-message-list-loading"] {
+      display: flex;
+      justify-content: center;
+      padding-block: calc(var(--spacing) * 3);
+    }
+
+    [data-slot="astryx-component-chat-message-list-empty"] {
+      display: flex;
+      flex: 1 1 0%;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    /* The empty state gives way once a row is in the column. */
+    [data-slot="astryx-component-chat-message-list-column"]:has(> :not([data-slot^="astryx-component-chat-message-list-"]), > [data-slot="astryx-component-chat-message-list-older"][complete] > :not([data-slot^="astryx-component-chat-message-list-"])) > [data-slot="astryx-component-chat-message-list-empty"] {
+      display: none;
+    }
+  }

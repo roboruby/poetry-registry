@@ -1,0 +1,61 @@
+<%# The original's ChatMessageBubble examples at v0.7.22: a user's run of bubbles with a time and an assistant's reply, a name and a metadata line, a ghost reply, a full-width ghost, and the three densities. %>
+<% time = ->(text) { astryx_component_text(type: :supporting) { text } } %>
+<div class="w-full max-w-xl min-w-0 flex flex-col gap-10 p-4">
+  <section id="astryx-component-chat-message-bubble-showcase" class="flex flex-col gap-4">
+    <%= astryx_component_chat_message(sender: :user) do %>
+      <%= astryx_component_chat_message_bubble(group: :first) { "I just pushed the latest changes to the feature branch." } %>
+      <%= astryx_component_chat_message_bubble(group: :last) do |bubble| %>
+        <% bubble.with_metadata { time.("Read · 9:15 AM") } %>
+        Can you review when you get a chance?
+      <% end %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :assistant) do %>
+      <%= astryx_component_chat_message_bubble(variant: :ghost) do |bubble| %>
+        <% bubble.with_metadata { time.("9:16 AM") } %>
+        The changes look great. Ship it!
+      <% end %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-bubble-groups" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Groups</h3>
+    <%= astryx_component_chat_message(sender: :user, id: "astryx-component-chat-message-bubble-user-group") do %>
+      <%= astryx_component_chat_message_bubble(group: :first) { "First of three." } %>
+      <%= astryx_component_chat_message_bubble(group: :middle) { "The middle one." } %>
+      <%= astryx_component_chat_message_bubble(group: :last) { "And the last." } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-bubble-assistant-group") do |message| %>
+      <% message.with_avatar { astryx_component_avatar(name: "Agent", size: :md) } %>
+      <%= astryx_component_chat_message_bubble(group: :first, name: "Agent") { "Cursor-based pagination with a limit parameter." } %>
+      <%= astryx_component_chat_message_bubble(group: :middle) { "The cursor is opaque, pass it back as given." } %>
+      <%= astryx_component_chat_message_bubble(group: :last) do |bubble| %>
+        <% bubble.with_metadata { time.("10:15 AM · Claude Opus 4.6") } %>
+        The rate limit is 100 requests per minute per API key.
+      <% end %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-bubble-ghost" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Ghost</h3>
+    <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-bubble-ghost-reply") do %>
+      <%= astryx_component_chat_message_bubble(variant: :ghost) { "A ghost bubble has no fill and no block padding, but keeps the text aligned with the bubbles above." } %>
+    <% end %>
+    <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-bubble-ghost-wide") do %>
+      <%= astryx_component_chat_message_bubble(variant: :ghost, width: "100%") do %>
+        <div class="rounded-xl border p-4">Custom content spans the whole message column with width 100%.</div>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section id="astryx-component-chat-message-bubble-density" class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Density</h3>
+    <% %i[compact balanced spacious].each do |density| %>
+      <div class="flex flex-col gap-2">
+        <%= time.(density.to_s.capitalize) %>
+        <%= astryx_component_chat_message(sender: :assistant, density:, id: "astryx-component-chat-message-bubble-#{density}") do %>
+          <%= astryx_component_chat_message_bubble { "Padding follows the message's density." } %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>

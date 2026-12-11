@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-check-indicator",
+  "type": "registry:component",
+  "title": "Check Indicator",
+  "description": "The mark on a chosen option: a checkmark by default, and nothing at all when unchosen, so a listbox shows no empty box beside every row. This is the indicator to replace to change what \"chosen\" looks like: mapping it to RadioIndicator gives every single-selection mark radio visuals, including an empty circle on unchosen rows. Unlike the checkbox and radio visuals it renders no chrome of its own (it IS the glyph), so a host's theme target lands on the same element as astryx-icon.",
+  "registryDependencies": [
+    "astryx-component-icon",
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_check_indicator/component.rb",
+      "target": "app/components/community/astryx_component_check_indicator/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCheckIndicator\n    # The mark on a chosen option: a checkmark when chosen and nothing at all\n    # when not, so a list shows no empty box beside every row. It is\n    # decorative (aria-hidden, no role, no focus): the row that hosts it keeps\n    # the state and the name. A block replaces the mark with a 16px slot that\n    # stands where the checkmark would, in whatever state the row is in, so\n    # swapping a dot or a spinner in does not move the row.\n    #\n    # Adapted from Astryx's CheckIndicator (MIT, Copyright (c) 2026 Meta\n    # Platforms, Inc.), https://github.com/meta/astryx,\n    # packages/core/src/Indicator/CheckIndicator.tsx and types.ts at v0.7.22.\n    #\n    # @example A chosen row's mark, and a custom one\n    #   <%= astryx_component_check_indicator(state: :checked) %>\n    #   <%= astryx_component_check_indicator(state: :checked, disabled: true) %>\n    #   <%= astryx_component_check_indicator { \"+\" } %>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_check_indicator\n\n      STATES = %i[unchecked checked].freeze\n      SIZES = %i[sm md].freeze\n\n      AGENT_RULES = [\n        \"Unchecked draws nothing, not even a box: reserve the 16px column in the row's own layout if labels must line up.\",\n        \"It is decorative: put the selected state (aria-selected, aria-checked) and the name on the row, never on the indicator.\",\n        \"A block replaces the mark with a 16px slot in the accent colour, whatever the state; use it for a spinner or a dot.\"\n      ].freeze\n\n      option :state, :symbol, default: :unchecked, doc: \"checked draws the checkmark; unchecked draws nothing.\"\n      option :size, :symbol, default: :md, doc: \"sm or md. Both draw the 16px glyph.\"\n      option :disabled, :boolean, default: false, doc: \"Dims the mark to the disabled look. Purely visual: the row owns the disabled state.\"\n\n      validates :state, inclusion: { in: STATES }\n      validates :size, inclusion: { in: SIZES }\n\n      part \"astryx-component-check-indicator\", \"The 16px box holding the checkmark or the block's content. Carries data-state, data-size and data-disabled\"\n\n      # The indicator: the mark in its box, or nothing when unchosen with no\n      # custom mark.\n      # @api private\n      def call\n        return if custom? ? false : state != :checked\n\n        element_tag(:span, custom? ? content : render(Poetry::Ui::Icon::Component.new(name: :check)),\n                    **root_attributes({}))\n      end\n\n      # The root's attributes: hidden from assistive tech, with the state the\n      # stylesheet reads.\n      # @api private\n      def root_attributes(attrs = {})\n        attrs = attrs.merge(\"aria-hidden\" => \"true\", \"data-state\" => state.to_s, \"data-size\" => size.to_s)\n        attrs = attrs.merge(\"data-disabled\" => \"true\") if disabled\n        super(attrs)\n      end\n\n      private\n\n      def custom? = content.present?\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_check_indicator/preview.rb",
+      "target": "app/components/community/astryx_component_check_indicator/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCheckIndicator\n    class Preview < Poetry::Core::Preview::Base\n      def checked = render_component(state: :checked)\n\n      def disabled = render_component(state: :checked, disabled: true)\n\n      def unchecked = render_component(state: :unchecked)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_check_indicator/style.rb",
+      "target": "app/components/community/astryx_component_check_indicator/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCheckIndicator\n    # The look is the item's stylesheet, keyed on the root's data attributes.\n    # The icon restyle's class on the root draws the glyph at its 1.5 stroke.\n    class Style < Poetry::Core::Style\n      base \"astryx-component-check-indicator astryx-component-icon\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "astryx_component_check_indicator(state: :checked, size: :md, disabled: false) is the mark on a chosen option: a 16px checkmark (the icon's sm at both sizes, drawn at the icon restyle's 1.5 stroke) in the theme's primary, hidden from assistive tech. state: :unchecked renders nothing at all, not an empty box, so a list marks only its chosen row; reserve a 16px column in the row's own layout where labels must line up. disabled: true paints the mark in the muted foreground at half strength, the original's disabled-icon colour. A block replaces the mark with a 16px inline-flex slot in the same colour, in whatever state the row is in, so a dot or a spinner stands where the checkmark would. It is decorative: the row keeps the selected state and the name. Left out of the original: the theme's indicator replacement (defineTheme indicators) and the focus ring an owner's scope marker can switch on. From the original's packages/core/src/Indicator/CheckIndicator.tsx and types.ts at v0.7.22.",
+  "css": "/* Adapted from Astryx's CheckIndicator (MIT, Copyright (c) 2026 Meta\n   Platforms, Inc.), meta/astryx: packages/core/src/Indicator/CheckIndicator.tsx\n   at v0.7.22. The mark is the accent (the theme's primary); disabled is the\n   original's disabled icon colour, here the muted foreground at 50%, the\n   icon restyle's own disabled role. The box is the icon's sm, 1rem. */\n@layer base {\n  [data-slot=\"astryx-component-check-indicator\"] {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    flex-shrink: 0;\n    width: 1rem;\n    height: 1rem;\n    color: var(--primary);\n  }\n  [data-slot=\"astryx-component-check-indicator\"][data-disabled] {\n    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);\n  }\n  [data-slot=\"astryx-component-check-indicator\"] svg[data-slot=\"icon\"] {\n    width: 1rem;\n    height: 1rem;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-check-indicator",
+      "url": "https://astryx.atmeta.com/shadcn/component-check-indicator.json",
+      "sha256": "ba4919ff8c835cc51dd62e74a15abd74b7c037f5991bce51482727be7b08be89",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "446e55e3a2f3"
+  }
+}

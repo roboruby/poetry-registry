@@ -1,0 +1,46 @@
+<%# The original's showcase (Fruit, Search fruits...), people with a role under each name and an avatar before it, a chosen value with its clear button, a search with a start icon that opens on focus, countries capped at three rows, the three heights, an error, and a disabled field with its reason. %>
+<%
+  fruits = %w[Apple Banana Cherry Date Elderberry Fig Grape Honeydew].map { |name| { id: name.downcase, label: name } }
+  people = [
+    { id: "alice", label: "Alice Johnson", role: "Engineer" },
+    { id: "bob", label: "Bob Smith", role: "Designer" },
+    { id: "carol", label: "Carol Williams", role: "Product Manager" },
+    { id: "david", label: "David Brown", role: "Engineer" },
+    { id: "eve", label: "Eve Davis", role: "Data Scientist" }
+  ]
+  assignees = people.map { |person| { id: person[:id], label: person[:label], description: person[:role], start: astryx_component_avatar(name: person[:label], size: :sm, tooltip: false) } }
+  members = people.map { |person| { id: person[:id], label: person[:label], description: person[:role], icon: :user } }
+  countries = ["Australia", "Brazil", "Canada", "France", "Germany", "India", "Japan", "Mexico", "Spain", "United Kingdom", "United States"].map { |name| { id: name.parameterize, label: name } }
+  departments = [
+    { id: "engineering", label: "Engineering", group: "Product" }, { id: "design", label: "Design", group: "Product" },
+    { id: "sales", label: "Sales", group: "Business" }, { id: "marketing", label: "Marketing", group: "Business" },
+    { id: "support", label: "Support" }
+  ]
+  offices = ["New York", "London", "Tokyo", "Singapore", "Menlo Park"].map { |name| { id: name.parameterize, label: name } }
+%>
+<div class="mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-typeahead-demo">
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-fruit", name: "fruit", label: "Fruit", placeholder: "Search fruits...", items: fruits) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-assignee", name: "assignee", label: "Assignee", placeholder: "Search people...", items: assignees, value: "carol") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-member", name: "member", label: "Team member", placeholder: "Search team members...", items: members, start_icon: :search, entries_on_focus: true) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-country", name: "country", label: "Country", placeholder: "Search countries...", items: countries, entries_on_focus: true, max_menu_items: 3) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-department", name: "department", label: "Department", description: "Choose the team that owns this budget.", placeholder: "Search departments...", items: departments, size: :lg) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-small", name: "small_fruit", label: "Small", items: fruits, value: "fig", size: :sm) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-office", name: "office", label: "Office", required: true, placeholder: "Search offices...", items: offices, status: :error, status_message: "Please select an office location") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_typeahead(id: "astryx-typeahead-demo-locked", name: "locked", label: "Reviewer", items: assignees, value: "bob", disabled: true, disabled_message: "Only the owner can change the reviewer") %>
+  </div>
+</div>

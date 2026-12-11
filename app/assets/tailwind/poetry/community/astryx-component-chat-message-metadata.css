@@ -1,0 +1,47 @@
+/* astryx-component-chat-message-metadata - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatMessageMetadata (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx:
+   packages/core/src/Chat/ChatMessageMetadata.tsx at v0.7.22. The row's
+   direction reads the enclosing chat message's data-sender. Colours are
+   Poetry tokens: text-secondary -> muted-foreground, text-error -> the
+   destructive token, darker in the light scheme. */
+@layer base {
+  .astryx-component-chat-message-metadata {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    margin-block-start: calc(var(--spacing) * 1);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-metadata {
+    flex-direction: row-reverse;
+  }
+  .astryx-component-chat-message-metadata-status {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+  .astryx-component-chat-message-metadata-status[data-status="error"] {
+    color: oklch(from var(--destructive) calc(l * 0.85) c h);
+  }
+  .dark .astryx-component-chat-message-metadata-status[data-status="error"] {
+    color: var(--destructive);
+  }
+}
+.astryx-component-chat-message-metadata-status[data-status="sending"] {
+  animation: community-astryx-component-chat-message-metadata-pulse 1.5s ease-in-out infinite;
+}
+@keyframes community-astryx-component-chat-message-metadata-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-chat-message-metadata-status[data-status="sending"] {
+    animation: none;
+  }
+}
+

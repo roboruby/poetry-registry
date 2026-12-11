@@ -1,0 +1,60 @@
+name: astryx-component-chat-tokenized-text
+type: registry:component
+title: Chat Tokenized Text
+description: "Renders a text string with token patterns replaced by inline token content. Wrap any message body inside ChatMessageBubble to turn raw @mentions, #tags, or /commands into styled content. When no non-empty token matches or none are provided, the text renders as-is, so you can use ChatTokenizedText unconditionally on every message."
+source:
+  registry: "@astryx"
+  item: component-chat-tokenized-text
+  url: https://astryx.atmeta.com/shadcn/component-chat-tokenized-text.json
+  sha256: e2c93ee906d6ef596ed344702c0bc3b38b665f46d1aeb7ba76383ad231529820
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-badge
+  - astryx-component-icon
+demoDependencies:
+  - astryx-component-chat-message
+  - astryx-component-chat-message-bubble
+docs: >-
+  astryx_component_chat_tokenized_text(text:, tokens: [...]) renders text as
+  an inline span with the serialized token values in it swapped for inline
+  badges: "@cindy filed #bug" with { value: "@cindy", label: "@Cindy",
+  variant: :blue } and { value: "#bug", label: "#bug", variant: :error }
+  reads as two badges among the words. Put it inside a chat bubble, as the
+  message body. Every token's value is matched literally, all in one pass in
+  the order given (a value that starts earlier wins; at one place, the
+  token listed first); an empty value is ignored, and text with no match, or
+  no tokens, is printed as it is, so it can be used on every message. The
+  text is always escaped, never trusted as markup. A badge token is { value:,
+  label:, variant:, icon: }: variant is neutral, info, success, warning or
+  error (Poetry's :secondary, :info, :success, :warning and :destructive) or
+  one of the nine hues blue, cyan, green, orange, pink, purple, red, teal and
+  yellow (the badge restyle's hue classes); icon: is a Lucide name drawn
+  before the label. A custom token is { value:, custom: true } and the
+  component's block draws it: astryx_component_chat_tokenized_text(text:,
+  tokens:) { |token| ... } is called with the token hash for each one marked
+  custom (the block's markup is the caller's own); { value:, render: proc }
+  draws it from the proc instead. Each token sits in an inline-flex box one
+  line tall, aligned to the top of the line, and the root carries
+  astryx-component-badge and astryx-component-icon so the badge and its icon
+  take the Astryx look. A token's own interaction and naming stay with the
+  caller; the words around a token carry the message's meaning. From the
+  original's packages/core/src/Chat/ChatTokenizedText.tsx and the
+  ChatComposerToken type in ChatComposerInput.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's ChatTokenizedText (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatTokenizedText.tsx
+     at v0.7.22. The root is inline; each token sits in an inline-flex box one
+     line tall (1lh) aligned to the top of the line. */
+  @layer base {
+    .astryx-component-chat-tokenized-text {
+      display: inline;
+    }
+    .astryx-component-chat-tokenized-text-token {
+      display: inline-flex;
+      align-items: center;
+      height: 1lh;
+      vertical-align: top;
+    }
+  }

@@ -410,6 +410,31 @@ docs pages default to dark under a sticky header).
 - **Dictation.**
   - Poetry's composer has `dictation: true`, `dictation_lang:` and `dictate_label:`. `astryx-component-chat-dictation-button` restyles its microphone (`composer-dictate`), with the ghost look written in, because the button restyle does not match that slot.
   - Poetry renders the microphone before the host's footer content. Push it beside Send only when it sits right before Send (`:has(+ [data-slot="composer-action"])`). Never use `order`, which splits drawn order from Tab order.
+- **Popover:** replace the trigger line. Once the button fix lands, the button restyle matches `popover-trigger`, so the trigger wears `astryx-component-button` beside `astryx-component-popover`.
+- **Alert dialog:** its Cancel and action take the look from `astryx-component-button`. A block that wraps an alert dialog wears both classes and names both under `registryDependencies`.
+- **Neutral on muted:**
+  - Add `:not([class*="astryx-component-badge-"])` to the badge branch. A hue badge is a secondary badge with a hue class, and the tint rule's higher specificity turns it grey.
+  - The filled chat bubble now carries this rule, so content that puts badges in a bubble adds nothing.
+- **Hover on disclosure rows:** "a disclosure row has no hover" yields to the source. ChatToolCalls' `callRowClickable` paints `--color-overlay-hover` under `(hover: hover)`.
+- **Dropdown menu:**
+  - The port is `restyles: dropdown-menu`, scoped to `.astryx-component-dropdown-menu`.
+  - Checkbox and radio rows draw the original's 24px CheckboxIndicator box and RadioIndicator circle, not the bare check.
+  - Until the button matches `dropdown-menu-trigger`, the restyle draws the trigger's four variants itself.
+  - Row descriptions are host markup that wears the restyle's classes.
+- **Typeahead:**
+  - `astryx_component_typeahead(id:, name:, label:, items: [...])` is the field port plus Poetry's autocomplete controller, wired onto the port's own rows, because autocomplete's rows take a label only.
+  - `component-typeahead-item` is a twin.
+  - It has no async source: `items:` is the whole list.
+- **Chat:**
+  - `astryx_component_chat_message_bubble(variant:, name:, group:, width:)` goes inside `astryx_component_chat_message`, and takes the sender and density from it. `width:` reaches Poetry's `w-fit` bubble only through a style block.
+  - `astryx_component_chat_message_metadata(timestamp:, status:) { footer }`.
+  - `astryx_component_chat_system_message(variant:) { text }`.
+  - `astryx_component_chat_message_list { |list| list.message(sender:, ...) }`. The builder passes the list's density to each message.
+    - `older_url:` is a lazy Turbo frame answered with `frame: turbo_frame_request_id`.
+    - Bottom alignment is `justify-content: flex-end` on an inner column that is `flex: 1 0 auto`.
+  - `astryx_component_chat_tool_calls(calls: [...])` is Poetry's collapsible with the port's own button (`compose: true`), not trace. Trace has no group header, counts or complete state.
+  - `astryx_component_chat_tokenized_text(text:, tokens: [...])` renders `poetry_badge` inside an `astryx-component-badge` root. A custom token is `custom: true` with a block, or a `render:` proc.
+- **Check indicator:** `astryx_component_check_indicator(state:, size:, disabled:)` draws both sizes at the icon's sm, and renders nothing when the state is unchecked. Disabled is the muted foreground at 50%.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

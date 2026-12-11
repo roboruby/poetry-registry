@@ -1,0 +1,134 @@
+{
+  "name": "astryx-component-chat-message-list",
+  "type": "registry:component",
+  "title": "Chat Message List",
+  "description": "The transcript of a chat outside a chat layout: a focusable polite log of messages spaced by density, resting at the bottom while short, with an empty state and older messages loaded by a lazy Turbo frame at the top.",
+  "registryDependencies": [
+    "astryx-component-chat-message",
+    "astryx-component-spinner",
+    "bubble"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "869827664782",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-message-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-message-list.json",
+      "sha256": "ad76917b50feb72e6c9b32da0f5247c5e2d65efbe83e4c181e43e63508a8da2a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-chat-message-bubble",
+      "astryx-component-chat-message-metadata",
+      "astryx-component-chat-system-message",
+      "astryx-component-avatar"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-message-list.webp",
+      "width": 1344,
+      "height": 4280
+    },
+    "demo": "<%# The original's ChatMessageList examples at v0.7.22: its showcase (a date divider, then user and assistant bubbles with metadata, resting at the bottom of a tall box), a short list aligned to the top, an empty list with its empty state, older messages loading at the top, and the three densities passed on to the messages. %>\n<% bubble = lambda do |text, time, status = nil|\n     astryx_component_chat_message_bubble do |b|\n       b.with_metadata { astryx_component_chat_message_metadata(timestamp: time, status: status) }\n       text\n     end\n   end %>\n<div class=\"w-full min-w-0 max-w-[600px] flex flex-col gap-8\">\n  <section class=\"flex flex-col gap-2\">\n    <div class=\"flex h-[30rem] flex-col rounded-xl border\">\n      <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-conversation\", aria: { label: \"Conversation\" }) do |list| %>\n        <%= astryx_component_chat_system_message(variant: :divider) { \"March 15, 2026\" } %>\n        <%= list.message(sender: :user) { bubble.(\"How should I structure a monorepo?\", \"2:30 PM\", :read) } %>\n        <%= list.message(sender: :assistant) { bubble.(\"Use workspaces with a shared packages directory. Keep each package focused on a single concern.\", \"2:30 PM\") } %>\n        <%= list.message(sender: :user) { bubble.(\"Should I use Yarn or pnpm for that?\", \"2:31 PM\", :delivered) } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Aligned to the top</h3>\n    <div class=\"flex h-56 flex-col rounded-xl border\">\n      <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-top\", align: :top, gap: 2, aria: { label: \"Build log\" }) do |list| %>\n        <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble(variant: :ghost) { \"Installed 214 packages.\" } } %>\n        <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble(variant: :ghost) { \"Built 12 workspaces in 8.4s.\" } } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">No messages yet</h3>\n    <div class=\"flex h-56 flex-col rounded-xl border\">\n      <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-empty\", aria: { label: \"New conversation\" }) do |list| %>\n        <% list.with_empty_state do %>\n          <%= poetry_empty do |empty| %>\n            <% empty.with_title { \"No messages yet\" } %>\n            <% empty.with_description { \"Ask a question to start the conversation.\" } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-2\">\n    <h3 class=\"text-sm font-medium\">Loading older messages</h3>\n    <div class=\"flex h-64 flex-col rounded-xl border\">\n      <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-loading\", loading_older: true, aria: { label: \"Earlier conversation\" }) do |list| %>\n        <%= list.message(sender: :assistant) { bubble.(\"pnpm. Its strict node_modules keeps each package honest about what it uses.\", \"2:32 PM\") } %>\n        <%= list.message(sender: :user) { bubble.(\"Thanks, switching now.\", \"2:33 PM\", :sent) } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Density</h3>\n    <% { compact: :sm, balanced: :md, spacious: :md }.each do |density, size| %>\n      <div class=\"flex flex-col gap-2\">\n        <%= astryx_component_text(type: :supporting) { density.to_s.capitalize } %>\n        <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-#{density}\", density:, aria: { label: \"#{density.to_s.capitalize} conversation\" }) do |list| %>\n          <%= list.message(sender: :user) { astryx_component_chat_message_bubble { \"How does density work?\" } } %>\n          <%= list.message(sender: :assistant) do |message| %>\n            <% message.with_avatar { astryx_component_avatar(name: \"Agent\", size:) } %>\n            <%= astryx_component_chat_message_bubble { \"Density sets the spacing at every level: the gap between messages, the bubble's padding and the gap between its parts.\" } %>\n          <% end %>\n        <% end %>\n      </div>\n    <% end %>\n  </section>\n</div>\n<%# Never shown, read by the probe: a list whose older rows come through a lazy Turbo frame, the answer to that frame's request, which holds the next frame above the older rows, and a list while a reply streams in. %>\n<template id=\"astryx-component-chat-message-list-frames\">\n  <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-paged\", older_url: \"/conversations/7/messages?before=41\") do |list| %>\n    <%= list.message(sender: :user) { astryx_component_chat_message_bubble { \"Where did we leave the release notes?\" } } %>\n  <% end %>\n  <%= astryx_component_chat_message_list(frame: \"astryx-component-chat-message-list-older-answered\", older_url: \"/conversations/7/messages?before=21\", density: :compact) do |list| %>\n    <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble { \"In the draft from Tuesday.\" } } %>\n  <% end %>\n  <%= astryx_component_chat_message_list(id: \"astryx-component-chat-message-list-streaming\", streaming: true) do |list| %>\n    <%= list.message(sender: :assistant, density: :spacious) { astryx_component_chat_message_bubble { \"Writing the summary\" } } %>\n  <% end %>\n</template>",
+    "component": {
+      "helper": "astryx_component_chat_message_list",
+      "options": [
+        {
+          "name": "frame",
+          "type": "string",
+          "description": "Answers an older frame's request: renders only <turbo-frame id=frame> with the next older frame and the rows. Pass turbo_frame_request_id."
+        },
+        {
+          "name": "gap",
+          "type": null,
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "The gap between rows in spacing steps (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 or 10) over the density's; the padding stays the density's."
+        },
+        {
+          "name": "loading_older",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the spinner at the top with no frame: older rows on their way by another route."
+        },
+        {
+          "name": "older_url",
+          "type": "string",
+          "description": "Where older rows come from: a lazy Turbo frame at the top of the rows, with a spinner, fetches it once it scrolls into view."
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "default": false,
+          "description": "Marks the log aria-busy while a reply streams in."
+        }
+      ],
+      "styles": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "bottom",
+            "top"
+          ],
+          "default": "bottom",
+          "description": "Where a short list rests: bottom (above a composer) or top. A full list scrolls the same."
+        },
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "compact spaces the rows 8px and pads them 8px by 12px; balanced 16px all round; spacious 24px. list.message passes it to each message."
+        }
+      ],
+      "slots": [
+        {
+          "name": "empty_state",
+          "many": false,
+          "description": "Shown centred in the list while it has no rows."
+        }
+      ],
+      "agent_rules": [
+        "Render each row with list.message(sender:, ...) so it takes the list's density; other rows (a date divider) go in as they are.",
+        "Give the list a height (class: \"h-96\", or a flex column with a height) for the rows to rest at the bottom and scroll; inside the Astryx chat layout port the rows go straight in, with no list.",
+        "older_url: loads older rows through a lazy Turbo frame; answer its request with frame: turbo_frame_request_id and the next older_url:.",
+        "streaming: true while a reply streams in; with_empty_state shows while there are no rows."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_message_list/component.rb",
+      "target": "app/components/community/astryx_component_chat_message_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message_list/preview.rb",
+      "target": "app/components/community/astryx_component_chat_message_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message_list/style.rb",
+      "target": "app/components/community/astryx_component_chat_message_list/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_message_list(id: \"transcript\", class: \"h-96\") { |list| list.message(sender: :user) { ... } } renders the transcript of a chat as a <div role=\"log\" aria-live=\"polite\" tabindex=\"0\">: a tab stop whose 2px ring in the ring colour sits inside its own box. Use it for a transcript outside astryx_component_chat_layout; inside the layout the rows go straight into its message scroller, which spaces them as this list does, so no list is needed there. Give the list a height (a class such as h-96, or a flex column with a height, which it fills): the rows then rest at the bottom while they are short and the list scrolls once they are not. It does not follow the newest message; the layout does. list.message(sender:, name:, ...) renders astryx_component_chat_message with the list's density (a density: of its own wins), so its bubbles and metadata take the list's spacing; other rows (a date divider from astryx_component_chat_system_message) go in as they are. density: :compact, :balanced (the default) or :spacious spaces the rows 8, 16 or 24px and pads them 8px by 12px, 16px or 24px; gap: (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8 or 10 spacing steps) spaces the rows apart from the density, which still sets the padding and the messages' own spacing. align: :top starts a short list at the top. list.with_empty_state { ... } shows centred while there are no rows, and gives way when a row is appended to \"<id>-messages\" (the column, for a Turbo Stream). streaming: true sets aria-busy=\"true\" while a reply streams in, so a screen reader announces the finished message once. older_url: puts a <turbo-frame loading=\"lazy\" target=\"_top\"> above the rows holding a centred spinner; once it scrolls into view Turbo fetches the address. Answer that request with astryx_component_chat_message_list(frame: turbo_frame_request_id, older_url: <the next older page, or nil at the start>, density: <the list's>) { |list| <the older rows> }, which renders only the frame, the next frame above the older rows; they take the spinner's place. A browser that anchors scrolling (Chrome, Firefox) keeps the reader's place unless they sit at the very top, where the older rows come into view above. loading_older: true shows the spinner with no frame, for older rows coming by another route. From the original's packages/core/src/Chat/ChatMessageList.tsx and ChatContext.tsx at v0.7.22."
+}

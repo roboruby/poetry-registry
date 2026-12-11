@@ -1,0 +1,489 @@
+name: astryx-component-typeahead
+type: registry:component
+title: Typeahead
+description: "Styled typeahead with label, description, validation, and all field features. Wraps BaseTypeahead with Field for the primary use case."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-token
+  - astryx-component-tooltip
+demoDependencies:
+  - astryx-component-avatar
+docs: >-
+  astryx_component_typeahead(id: "fruit", name: "fruit", label: "Fruit",
+  placeholder: "Search fruits...", items: [{ id: "apple", label: "Apple" },
+  ...]) renders a field for choosing one item by typing into it. items: is
+  the whole source, rendered by the server and filtered in the browser: each
+  hash takes id: and label:, and may take description: (a second line in
+  12/20 muted type), icon: (a Lucide name) or start: (rendered HTML such as
+  astryx_component_avatar(name:, size: :md, tooltip: false)) before the
+  label, group: (rows under a heading, after the rows with none), keywords:
+  (more words that match) and disabled:. Typing filters by label and
+  keywords, case-blind; the menu opens under the field, its first row
+  highlighted; the arrows, Home and End move the highlight, Enter or a click
+  chooses, Escape and Tab close. The chosen item shows in the field as an
+  astryx_component_token of the field's size with a clear button after it,
+  its row carries a check, and the token's button takes focus. A click (or
+  Enter) on the token puts the label back in the input, selected, with the
+  menu open on its matches; leaving the field, or Escape once the menu is
+  shut, puts the token back. Backspace or Delete on the token clears it and
+  says "Cleared Apple" politely (with clear: false it edits instead).
+  value: is the chosen item's id and name: posts it from a hidden field;
+  the typed text is never the value. Each choice and clear dispatches
+  community--astryx-component-typeahead:change with { value, label } (null
+  for both when cleared) and a change event on the hidden field.
+  entries_on_focus: true opens the menu on focus before any typing;
+  max_menu_items: (10) caps the rows; min_query_length: (1) keeps the menu
+  shut for a shorter query; empty_text: replaces "No results found", shown
+  when nothing matches. size: (:sm, :md, :lg) is 28, 32 or 36px, and the
+  rows tighten or loosen with it; start_icon: puts a 16px muted icon at the
+  field's start. disabled: dims the field to half, which keeps its tab stop
+  (aria-disabled, read only) and opens and chooses nothing;
+  disabled_message: adds a tooltip above the field on hover and focus, and
+  describes the input with it. status: (:error, :warning, :success) colours
+  the edge, with status_message: shown as astryx_component_field's status:
+  status_variant: :attached tucks it under the field and puts the status
+  glyph inside the field's end, :detached floats it below with no glyph in
+  the field, and :tooltip shows only the glyph as a button that shows the
+  message. label_hidden:, description:, required:, optional: and
+  label_tooltip: are the field's; aria-invalid follows an error and
+  aria-required a required field. The menu is a popover-coloured surface at
+  the container radius with the low shadow, opened in the browser's top
+  layer so no ancestor clips it, as wide as the field or its widest row.
+  Width is a class on a wrapper (w-80). The words are looked up under
+  community.astryx_component_typeahead (empty, clear, cleared with
+  %{label}, error, warning, success). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_typeahead_controller.js
+  beside Poetry's autocomplete controller, which filters and moves the
+  highlight. From the original's packages/core/src/Typeahead/ at v0.7.22
+  (Typeahead.tsx, BaseTypeahead.tsx, TypeaheadItem.tsx, createStaticSource.ts).
+css: |
+  /* Adapted from Astryx's Typeahead, BaseTypeahead and TypeaheadItem (MIT,
+     Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     packages/core/src/Typeahead/Typeahead.tsx, BaseTypeahead.tsx and
+     TypeaheadItem.tsx at v0.7.22, the field surface from
+     Field/inputStyles.stylex.ts, Field/inputDisabledFocus.ts and
+     Field/InputClearButton.tsx, the popup surface from
+     Popover/usePopover.tsx, the tokens from theme/tokens.stylex.ts.
+     Colours: the control edge -> the foreground at 45% over the
+     background, the accent -> ring, its muted tint -> ring at 20%, the
+     surface -> background, the popover -> popover, the hover overlay ->
+     the foreground at 5%, the secondary text -> muted-foreground, the
+     status borders -> destructive, warning and success. The look sits in
+     the base layer, scoped to the control's class and its parts' slots;
+     the two buttons inside the field are answered outside it, over
+     Poetry's button utilities. */
+  @layer base {
+    /* The control: its edge, height and focus colours by size and status. */
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"] {
+      --astryx-component-typeahead-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-typeahead-hover: color-mix(in oklab, var(--astryx-component-typeahead-edge) 30%, transparent);
+      --astryx-component-typeahead-focus: var(--ring);
+      --astryx-component-typeahead-height: calc(var(--spacing) * 8);
+      --astryx-component-typeahead-row: calc(var(--spacing) * 1.5);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"][data-size="sm"] {
+      --astryx-component-typeahead-height: calc(var(--spacing) * 7);
+      --astryx-component-typeahead-row: calc(var(--spacing) * 1);
+    }
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"][data-size="lg"] {
+      --astryx-component-typeahead-height: calc(var(--spacing) * 9);
+      --astryx-component-typeahead-row: calc(var(--spacing) * 2);
+    }
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"][data-status="error"] {
+      --astryx-component-typeahead-edge: var(--destructive);
+      --astryx-component-typeahead-focus: var(--destructive);
+      --astryx-component-typeahead-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"][data-status="warning"] {
+      --astryx-component-typeahead-edge: var(--warning);
+      --astryx-component-typeahead-focus: var(--warning);
+      --astryx-component-typeahead-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-typeahead[data-slot="astryx-component-typeahead"][data-status="success"] {
+      --astryx-component-typeahead-edge: var(--success);
+      --astryx-component-typeahead-focus: var(--success);
+      --astryx-component-typeahead-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: a row of the start icon, the lane and the end controls,
+       4px apart, 8px in from each side and 3px from the top and bottom,
+       so a token of the field's size fills its height. */
+    .astryx-component-typeahead .astryx-component-typeahead-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      min-height: var(--astryx-component-typeahead-height);
+      padding-block: calc(var(--spacing) * 1 - 1px);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-typeahead-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: text;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-typeahead:not([data-disabled]) .astryx-component-typeahead-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-typeahead-hover);
+      }
+    }
+    .astryx-component-typeahead:not([data-disabled]) .astryx-component-typeahead-box:focus-within {
+      border-color: var(--astryx-component-typeahead-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-typeahead .astryx-component-typeahead-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-typeahead .astryx-component-typeahead-box {
+        transition-duration: 0s;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the input has keyboard focus. */
+    .astryx-component-typeahead[data-disabled] .astryx-component-typeahead-box {
+      opacity: 0.5;
+      cursor: default;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-typeahead[data-disabled] .astryx-component-typeahead-box:has(input[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The start icon: 16px, muted, at the 1.5 stroke. */
+    [data-slot="astryx-component-typeahead-start"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-typeahead-start"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The lane: the free width, the input in it and the token over it. */
+    [data-slot="astryx-component-typeahead-lane"] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      align-self: stretch;
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+    input[data-slot="astryx-component-typeahead-input"] {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 60px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      outline: none;
+    }
+    input[data-slot="astryx-component-typeahead-input"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+    .astryx-component-typeahead[data-disabled] input[data-slot="astryx-component-typeahead-input"] {
+      cursor: default;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        input[data-slot="astryx-component-typeahead-input"] {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+
+    /* While an item is chosen the input keeps its place, unseen, and the
+       token is painted over the lane, 3px into the box's padding, cut with
+       an ellipsis at the lane's end. */
+    .astryx-component-typeahead[data-has-value]:not([data-editing]) input[data-slot="astryx-component-typeahead-input"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-typeahead-lane"] > [data-slot="astryx-component-token"] {
+      position: absolute;
+      top: 0;
+      inset-inline-start: calc(-1 * (var(--spacing) * 1 - 1px));
+      inset-inline-end: 0;
+      width: fit-content;
+      margin: 0;
+      margin-inline-end: auto;
+    }
+    .astryx-component-typeahead:not([data-has-value]) [data-slot="astryx-component-typeahead-lane"] > [data-slot="astryx-component-token"],
+    .astryx-component-typeahead[data-editing] [data-slot="astryx-component-typeahead-lane"] > [data-slot="astryx-component-token"] {
+      display: none;
+    }
+
+    /* The end: the clear button, then the status glyph, at the box's end. */
+    [data-slot="astryx-component-typeahead-end"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      margin-inline-start: auto;
+    }
+    .astryx-component-typeahead:not([data-has-value]) [data-slot="astryx-component-typeahead-end"]:not(:has([data-slot="astryx-component-typeahead-status"])) {
+      display: none;
+    }
+    [data-slot="astryx-component-typeahead-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-typeahead-status"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-typeahead-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-typeahead-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-typeahead-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The menu: a manual popover, placed by the popper under the box, as
+       wide as the box or its widest row; the popover fill at the
+       container corner with the low shadow, deeper in the dark scheme. */
+    [data-slot="astryx-component-typeahead-menu"] {
+      --astryx-component-typeahead-ink: rgb(0 0 0 / 0.1);
+      box-sizing: border-box;
+      inset: auto;
+      width: auto;
+      height: auto;
+      min-width: var(--anchor-width, 0px);
+      max-width: calc(100dvw - calc(var(--spacing) * 4));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 1px 1px var(--astryx-component-typeahead-ink), 0 2px 8px var(--astryx-component-typeahead-ink);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+    [data-slot="astryx-component-typeahead-menu"]:where(.dark *) {
+      --astryx-component-typeahead-ink: rgb(0 0 0 / 0.2);
+    }
+    [data-slot="astryx-component-typeahead-menu"][hidden] {
+      display: none;
+    }
+    [data-slot="astryx-component-typeahead-menu"][data-open] {
+      animation: community-astryx-component-typeahead-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+      transform-origin: 0 0;
+    }
+    [data-slot="astryx-component-typeahead-menu"][data-open][data-side="top"] {
+      --astryx-component-typeahead-from: 0 8px;
+      transform-origin: 0 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-typeahead-menu"][data-open] {
+        animation: none;
+      }
+    }
+
+    /* The list: 4px of padding, at most 300px (or the room there is). */
+    [data-slot="astryx-component-typeahead-list"] {
+      box-sizing: border-box;
+      max-height: min(300px, var(--available-height, 300px));
+      overflow-y: auto;
+      padding: calc(var(--spacing) * 1);
+    }
+    [data-slot="astryx-component-typeahead-empty"] {
+      padding: calc(var(--spacing) * 3);
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-typeahead-heading"] {
+      padding-inline: calc(var(--spacing) * 2);
+      padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+      user-select: none;
+    }
+
+    /* A row: 8px in from each side, 4, 6 or 8px from top and bottom by
+       size, at the element corner; the highlight is the hover overlay. */
+    .astryx-component-typeahead [role="option"][data-slot="autocomplete-item"] {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      width: 100%;
+      padding-block: var(--astryx-component-typeahead-row);
+      padding-inline: calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: start;
+      outline: none;
+    }
+    .astryx-component-typeahead [role="option"][data-slot="autocomplete-item"][data-highlighted] {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .astryx-component-typeahead [role="option"][data-slot="autocomplete-item"][data-disabled] {
+      cursor: default;
+    }
+    @media (forced-colors: active) {
+      .astryx-component-typeahead [role="option"][data-slot="autocomplete-item"][data-highlighted] {
+        outline: 1px solid Highlight;
+      }
+    }
+
+    /* The row's content: the start, then the label over the description,
+       each on one line and cut with an ellipsis. */
+    [data-slot="astryx-component-typeahead-item"] {
+      display: flex;
+      flex: 1 1 0%;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-width: 0;
+    }
+    [data-slot="autocomplete-item"][data-disabled] [data-slot="astryx-component-typeahead-item"] {
+      opacity: 0.5;
+    }
+    [data-slot="astryx-component-typeahead-item-start"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-typeahead-item-start"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-typeahead-item-text"] {
+      display: flex;
+      flex: 1 1 0%;
+      flex-direction: column;
+      min-width: 0;
+    }
+    [data-slot="astryx-component-typeahead-item-label"],
+    [data-slot="astryx-component-typeahead-item-description"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [data-slot="astryx-component-typeahead-item-label"] {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      color: var(--popover-foreground);
+    }
+    [data-slot="astryx-component-typeahead-item-description"] {
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+    }
+
+    /* The chosen row's check: 16px in the accent, at the row's end. */
+    [data-slot="astryx-component-typeahead-check"] {
+      display: none;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+    [data-slot="astryx-component-typeahead-check"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    [aria-selected="true"] > [data-slot="astryx-component-typeahead-check"] {
+      display: inline-flex;
+    }
+
+    /* The live region, for assistive technology only. */
+    [data-slot="astryx-component-typeahead-live"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The clear button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-typeahead [data-slot="astryx-component-typeahead-end"] :is(button[data-slot="astryx-component-typeahead-clear"], [data-slot="astryx-component-typeahead-status"] button) {
+    position: relative;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-typeahead [data-slot="astryx-component-typeahead-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-typeahead button[data-slot="astryx-component-typeahead-clear"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-typeahead:not([data-has-value]) button[data-slot="astryx-component-typeahead-clear"] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-typeahead button[data-slot="astryx-component-typeahead-clear"]:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-typeahead button[data-slot="astryx-component-typeahead-clear"]:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-typeahead :is(button[data-slot="astryx-component-typeahead-clear"], [data-slot="astryx-component-typeahead-status"] button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-typeahead button[data-slot="astryx-component-typeahead-clear"] {
+      transition-duration: 0s;
+    }
+  }
+
+  @keyframes community-astryx-component-typeahead-enter {
+    from {
+      opacity: 0;
+      translate: var(--astryx-component-typeahead-from, 0 -8px);
+      scale: 0.95;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-typeahead
+  url: https://astryx.atmeta.com/shadcn/component-typeahead.json
+  sha256: b9019ace376c0a40107911c7f4447303f8aaa76fbf42e6500c6a62d4ebaab061
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

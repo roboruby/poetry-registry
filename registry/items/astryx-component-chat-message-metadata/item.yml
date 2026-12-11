@@ -1,0 +1,82 @@
+name: astryx-component-chat-message-metadata
+type: registry:component
+title: Chat Message Metadata
+description: "Composable metadata row for chat messages. Renders timestamp, footer content, and delivery status in a single row. Direction reverses for user sender. Omits the row when both slots are omitted or non-rendering scalars and status is omitted."
+source:
+  registry: "@astryx"
+  item: component-chat-message-metadata
+  url: https://astryx.atmeta.com/shadcn/component-chat-message-metadata.json
+  sha256: d394d23a98e1bdc372f024456d8721a42bdb1c6e4b117ed1f750ed0920685f14
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-chat-message
+  - astryx-component-icon
+demoDependencies:
+  - astryx-component-chat-message-bubble
+docs: >-
+  astryx_component_chat_message_metadata(timestamp: nil, status: nil) {
+  footer } renders the metadata line of a chat message: the time, the
+  footer (the block: a model name, icon buttons that carry their own labels)
+  and the delivery status, in one row of 12/20 muted text with 4px between
+  parts and 4px above, and a "·" between the parts that are there. Put it in
+  a bubble's metadata slot (bubble.with_metadata { ... }) or a chat message's
+  metadata slot. The row runs from the start for an assistant's message and
+  from the end for a user's, read from the enclosing
+  astryx_component_chat_message's data-sender, so it takes no sender option;
+  it renders nothing without a timestamp, a footer and a status. status:
+  :sending, :sent, :delivered, :read or :error shows its 12px icon (clock,
+  check, double check, double check, circled x) and its word (Sending, Sent,
+  Delivered, Read, Failed) with a title of the word and the name "Message
+  <status>"; :error is in the destructive text colour and :sending pulses
+  its opacity (not under reduced motion). The words are translatable under
+  community.astryx_component_chat_message_metadata (sending, sent,
+  delivered, read, error, and message for the name, with %{status}). From
+  the original's packages/core/src/Chat/ChatMessageMetadata.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's ChatMessageMetadata (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx:
+     packages/core/src/Chat/ChatMessageMetadata.tsx at v0.7.22. The row's
+     direction reads the enclosing chat message's data-sender. Colours are
+     Poetry tokens: text-secondary -> muted-foreground, text-error -> the
+     destructive token, darker in the light scheme. */
+  @layer base {
+    .astryx-component-chat-message-metadata {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      margin-block-start: calc(var(--spacing) * 1);
+      font-size: var(--text-xs);
+      line-height: calc(var(--spacing) * 5);
+      font-weight: 400;
+      color: var(--muted-foreground);
+    }
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-metadata {
+      flex-direction: row-reverse;
+    }
+    .astryx-component-chat-message-metadata-status {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+    }
+    .astryx-component-chat-message-metadata-status[data-status="error"] {
+      color: oklch(from var(--destructive) calc(l * 0.85) c h);
+    }
+    .dark .astryx-component-chat-message-metadata-status[data-status="error"] {
+      color: var(--destructive);
+    }
+  }
+  .astryx-component-chat-message-metadata-status[data-status="sending"] {
+    animation: community-astryx-component-chat-message-metadata-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes community-astryx-component-chat-message-metadata-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-chat-message-metadata-status[data-status="sending"] {
+      animation: none;
+    }
+  }

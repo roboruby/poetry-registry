@@ -1,0 +1,81 @@
+<%# The original's ChatMessageList examples at v0.7.22: its showcase (a date divider, then user and assistant bubbles with metadata, resting at the bottom of a tall box), a short list aligned to the top, an empty list with its empty state, older messages loading at the top, and the three densities passed on to the messages. %>
+<% bubble = lambda do |text, time, status = nil|
+     astryx_component_chat_message_bubble do |b|
+       b.with_metadata { astryx_component_chat_message_metadata(timestamp: time, status: status) }
+       text
+     end
+   end %>
+<div class="w-full min-w-0 max-w-[600px] flex flex-col gap-8">
+  <section class="flex flex-col gap-2">
+    <div class="flex h-[30rem] flex-col rounded-xl border">
+      <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-conversation", aria: { label: "Conversation" }) do |list| %>
+        <%= astryx_component_chat_system_message(variant: :divider) { "March 15, 2026" } %>
+        <%= list.message(sender: :user) { bubble.("How should I structure a monorepo?", "2:30 PM", :read) } %>
+        <%= list.message(sender: :assistant) { bubble.("Use workspaces with a shared packages directory. Keep each package focused on a single concern.", "2:30 PM") } %>
+        <%= list.message(sender: :user) { bubble.("Should I use Yarn or pnpm for that?", "2:31 PM", :delivered) } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h3 class="text-sm font-medium">Aligned to the top</h3>
+    <div class="flex h-56 flex-col rounded-xl border">
+      <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-top", align: :top, gap: 2, aria: { label: "Build log" }) do |list| %>
+        <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble(variant: :ghost) { "Installed 214 packages." } } %>
+        <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble(variant: :ghost) { "Built 12 workspaces in 8.4s." } } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h3 class="text-sm font-medium">No messages yet</h3>
+    <div class="flex h-56 flex-col rounded-xl border">
+      <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-empty", aria: { label: "New conversation" }) do |list| %>
+        <% list.with_empty_state do %>
+          <%= poetry_empty do |empty| %>
+            <% empty.with_title { "No messages yet" } %>
+            <% empty.with_description { "Ask a question to start the conversation." } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h3 class="text-sm font-medium">Loading older messages</h3>
+    <div class="flex h-64 flex-col rounded-xl border">
+      <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-loading", loading_older: true, aria: { label: "Earlier conversation" }) do |list| %>
+        <%= list.message(sender: :assistant) { bubble.("pnpm. Its strict node_modules keeps each package honest about what it uses.", "2:32 PM") } %>
+        <%= list.message(sender: :user) { bubble.("Thanks, switching now.", "2:33 PM", :sent) } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h3 class="text-sm font-medium">Density</h3>
+    <% { compact: :sm, balanced: :md, spacious: :md }.each do |density, size| %>
+      <div class="flex flex-col gap-2">
+        <%= astryx_component_text(type: :supporting) { density.to_s.capitalize } %>
+        <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-#{density}", density:, aria: { label: "#{density.to_s.capitalize} conversation" }) do |list| %>
+          <%= list.message(sender: :user) { astryx_component_chat_message_bubble { "How does density work?" } } %>
+          <%= list.message(sender: :assistant) do |message| %>
+            <% message.with_avatar { astryx_component_avatar(name: "Agent", size:) } %>
+            <%= astryx_component_chat_message_bubble { "Density sets the spacing at every level: the gap between messages, the bubble's padding and the gap between its parts." } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>
+<%# Never shown, read by the probe: a list whose older rows come through a lazy Turbo frame, the answer to that frame's request, which holds the next frame above the older rows, and a list while a reply streams in. %>
+<template id="astryx-component-chat-message-list-frames">
+  <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-paged", older_url: "/conversations/7/messages?before=41") do |list| %>
+    <%= list.message(sender: :user) { astryx_component_chat_message_bubble { "Where did we leave the release notes?" } } %>
+  <% end %>
+  <%= astryx_component_chat_message_list(frame: "astryx-component-chat-message-list-older-answered", older_url: "/conversations/7/messages?before=21", density: :compact) do |list| %>
+    <%= list.message(sender: :assistant) { astryx_component_chat_message_bubble { "In the draft from Tuesday." } } %>
+  <% end %>
+  <%= astryx_component_chat_message_list(id: "astryx-component-chat-message-list-streaming", streaming: true) do |list| %>
+    <%= list.message(sender: :assistant, density: :spacious) { astryx_component_chat_message_bubble { "Writing the summary" } } %>
+  <% end %>
+</template>

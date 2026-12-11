@@ -1,0 +1,40 @@
+<%# The original's ChatMessageMetadata example at v0.7.22: a failed assistant message with a retry button in the footer, a read user message, and an assistant message with copy, retry and rating buttons and a model name. %>
+<% action = ->(icon, label) { poetry_button(variant: :ghost, size: :"icon-sm", label: label) { poetry_icon(name: icon) } } %>
+<div class="astryx-component-button astryx-component-icon w-full max-w-xl min-w-0 flex flex-col gap-6 p-4">
+  <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-metadata-failed") do %>
+    <%= astryx_component_chat_message_bubble do |bubble| %>
+      <% bubble.with_metadata do %>
+        <%= astryx_component_chat_message_metadata(timestamp: "2:30 PM", status: :error) { action.(:"refresh-cw", "Retry") } %>
+      <% end %>
+      Sorry, something went wrong on my end.
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_chat_message(sender: :user, id: "astryx-component-chat-message-metadata-read") do %>
+    <%= astryx_component_chat_message_bubble do |bubble| %>
+      <% bubble.with_metadata { astryx_component_chat_message_metadata(timestamp: "2:31 PM", status: :read) } %>
+      No worries — try again with just the last 24 hours of logs.
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-message-metadata-footer") do %>
+    <%= astryx_component_chat_message_bubble do |bubble| %>
+      <% bubble.with_metadata do %>
+        <%= astryx_component_chat_message_metadata(timestamp: "2:32 PM") do %>
+          <%= action.(:copy, "Copy") %>
+          <%= action.(:"refresh-cw", "Retry") %>
+          <%= action.(:"thumbs-up", "Good response") %>
+          <%= action.(:"thumbs-down", "Bad response") %>
+          <span>Claude Opus 4.6</span>
+        <% end %>
+      <% end %>
+      The canary at 11:42 AM caused a memory spike. Rolled back at 11:58 AM.
+    <% end %>
+  <% end %>
+
+  <section id="astryx-component-chat-message-metadata-statuses" class="flex flex-col gap-1">
+    <% %i[sending sent delivered read error].each do |status| %>
+      <%= astryx_component_chat_message_metadata(timestamp: "9:41 AM", status: status) %>
+    <% end %>
+  </section>
+</div>

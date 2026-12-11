@@ -5,10 +5,11 @@ module Community
     # The composer's classes: a column of the status bar, the drawer and
     # the body. The body's surface, shadows, padding and ring, the flat
     # composer inside it and Send/Stop are in the item's stylesheet. The
-    # root carries the button and icon restyles' scopes, so the buttons in
-    # its slots wear the original's button and the glyphs its stroke.
+    # root carries the button, icon and dictation restyles' scopes, so the
+    # buttons in its slots wear the original's button, the glyphs its stroke
+    # and the microphone (dictation: true) its look.
     class Style < Poetry::Core::Style
-      base "astryx-component-button astryx-component-icon relative isolate z-0 flex w-full min-w-0 flex-col"
+      base "astryx-component-button astryx-component-icon astryx-component-chat-dictation-button relative isolate z-0 flex w-full min-w-0 flex-col"
 
       variant :density, compact: "", balanced: "", spacious: ""
       variant :elevation, none: "", low: ""

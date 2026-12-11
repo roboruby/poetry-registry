@@ -96,6 +96,12 @@ module Community
       option :version, :integer, doc: "Stamped on the Send/Stop slot for a versioned replace."
       option :send_label, :string, doc: "Send's accessible name; Send by default."
       option :stop_label, :string, doc: "Stop's accessible name; Stop by default."
+      option :dictation, :boolean, default: false,
+                                   doc: "Shows Poetry's microphone beside Send, drawn by the dictation restyle; it writes what is said " \
+                                        "into the field through the browser's speech recognition, and only where the browser has one."
+      option :dictation_lang, :string,
+             doc: "The language to listen for, as a BCP 47 tag (\"en-US\"). Defaults to the page's lang, then the browser's."
+      option :dictate_label, :string, doc: "The microphone button's accessible name; Dictate by default."
       option :status_type, :symbol, doc: "Shows the status bar: :error or :warning."
       option :status_message, :string, doc: "The status bar's message."
       option :status_position, :symbol, default: :bottom, doc: "Where the status bar sits: :top or :bottom of the body."
@@ -160,6 +166,7 @@ module Community
       def composer
         Poetry::Ui::Composer::Component.new(
           id:, url:, name:, value:, disabled:, status:, stop_url:, version:,
+          dictation:, dictation_lang:, dictate_label:,
           placeholder: placeholder || t("community.astryx_component_chat_composer.placeholder", default: "Type a message…"),
           label: label.presence || t("community.astryx_component_chat_composer.label", default: "Message input"),
           send_label: send_label.presence || t("community.astryx_component_chat_composer.send", default: "Send"),

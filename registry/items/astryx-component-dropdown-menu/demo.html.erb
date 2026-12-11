@@ -1,0 +1,143 @@
+<%# The original's examples, each under its title: its actions menu (Delete in the destructive look, as its item's own example has it), a team menu with disabled rows, an icon-only menu with no chevron, a file menu in sections, a version menu in titled groups, a project menu with icons, a sub-menu, rows with descriptions, and its run settings (a radio group and two checkbox rows), open as the page arrives. The triggers are the original's secondary button with its chevron; File and the icon trigger are ghost, as their examples set. %>
+<% panel = "astryx-component-dropdown-menu" %>
+<% cell = "flex flex-col items-start gap-1.5" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="astryx-component-dropdown-menu flex w-full min-w-0 flex-col items-start gap-6 p-4 pb-80">
+  <div class="flex flex-wrap items-start gap-x-6 gap-y-4">
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Actions</span>
+      <%= poetry_dropdown_menu(id: "astryx-component-dropdown-menu-actions", align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Actions<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% menu.with_item { "Edit" } %>
+        <% menu.with_item { "Duplicate" } %>
+        <% menu.with_item { "Move to folder" } %>
+        <% menu.with_separator %>
+        <% menu.with_item { "Archive" } %>
+        <% menu.with_item(variant: :destructive) { "Delete" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Disabled rows</span>
+      <%= poetry_dropdown_menu(id: "astryx-component-dropdown-menu-team", align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Manage team<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% menu.with_item { "Invite member" } %>
+        <% menu.with_item { "Edit roles" } %>
+        <% menu.with_separator %>
+        <% menu.with_item(disabled: true) { "Transfer ownership" } %>
+        <% menu.with_item(disabled: true) { "Delete team" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Icon trigger</span>
+      <%= poetry_dropdown_menu(align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :ghost, size: :icon, label: "More actions") { poetry_icon(name: :ellipsis) } %>
+        <% menu.with_item { "Copy link" } %>
+        <% menu.with_item { "Download" } %>
+        <% menu.with_item { "Print" } %>
+        <% menu.with_separator %>
+        <% menu.with_item { "Report" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Sections</span>
+      <%= poetry_dropdown_menu(align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :ghost) do %>File<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Create" } %>
+          <% group.with_item { "New document" } %>
+          <% group.with_item { "New spreadsheet" } %>
+          <% group.with_item { "New folder" } %>
+        <% end %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Manage" } %>
+          <% group.with_item { "Share" } %>
+          <% group.with_item { "Move" } %>
+          <% group.with_item { "Archive" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Groups</span>
+      <%= poetry_dropdown_menu(align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Version<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Version history" } %>
+          <% group.with_item do %><%= poetry_icon(name: :"arrow-down") %>Restore this version<% end %>
+          <% group.with_item do %><%= poetry_icon(name: :copy) %>Compare with current<% end %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Add to message" } %>
+          <% group.with_item do %><%= poetry_icon(name: :"external-link") %>As a link<% end %>
+          <% group.with_item { "As a snippet" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Icons</span>
+      <%= poetry_dropdown_menu(align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Project actions<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% [ [ :pencil, "Edit project" ], [ :copy, "Duplicate project" ], [ :"share-2", "Share project" ], [ :archive, "Archive project" ] ].each do |icon, words| %>
+          <% menu.with_item do %><%= poetry_icon(name: icon) %><%= words %><% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Sub-menu</span>
+      <%= poetry_dropdown_menu(id: "astryx-component-dropdown-menu-submenu", align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Actions<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% menu.with_item do %><%= poetry_icon(name: :pencil) %>Rename<% end %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger do %><%= poetry_icon(name: :folder) %>Move to<% end %>
+          <% sub.with_item { "Projects" } %>
+          <% sub.with_item { "Archive" } %>
+          <% sub.with_item { "Trash" } %>
+        <% end %>
+        <% menu.with_item do %><%= poetry_icon(name: :trash) %>Delete<% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Descriptions</span>
+      <%= poetry_dropdown_menu(align: :start, content_class: panel) do |menu| %>
+        <% menu.with_trigger(variant: :secondary) do %>Actions<%= poetry_icon(name: :"chevron-down") %><% end %>
+        <% [ [ :"square-pen", "Edit", "Modify this item" ], [ :copy, "Duplicate", "Create a copy" ], [ :"share-2", "Share", nil ], [ :trash, "Delete", "This action cannot be undone" ] ].each do |icon, words, hint| %>
+          <% menu.with_item do %>
+            <%= poetry_icon(name: icon) %>
+            <span class="astryx-component-dropdown-menu-text">
+              <span><%= words %></span>
+              <% if hint %><span class="astryx-component-dropdown-menu-description"><%= hint %></span><% end %>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="<%= cell %>">
+    <span class="<%= caption %>">Selectable rows</span>
+    <%= poetry_dropdown_menu(id: "astryx-component-dropdown-menu-settings", open: true, align: :start, content_class: panel) do |menu| %>
+      <% menu.with_trigger(variant: :secondary) do %>Run settings<%= poetry_icon(name: :"chevron-down") %><% end %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "Model" } %>
+        <% group.with_radio_group(value: "balanced", aria: { label: "Model" }) do |radios| %>
+          <% radios.with_radio_item(value: "fast", close_on_select: false) { "Fast" } %>
+          <% radios.with_radio_item(value: "balanced", close_on_select: false) { "Balanced" } %>
+          <% radios.with_radio_item(value: "thorough", close_on_select: false) { "Thorough" } %>
+        <% end %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "On completion" } %>
+        <% group.with_checkbox_item(checked: true, close_on_select: false) { "Notify me" } %>
+        <% group.with_checkbox_item(close_on_select: false) { "Retry on failure" } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

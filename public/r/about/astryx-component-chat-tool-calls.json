@@ -1,0 +1,82 @@
+{
+  "name": "astryx-component-chat-tool-calls",
+  "type": "registry:component",
+  "title": "Chat Tool Calls",
+  "description": "The tool calls an agent made in one reply: a single call renders inline, and several collapse into a header with the latest call and a count over the list of every call.",
+  "registryDependencies": [
+    "astryx-component-badge",
+    "astryx-component-icon",
+    "astryx-component-spinner",
+    "astryx-component-visually-hidden",
+    "badge",
+    "code-block",
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0e0e5a92ec5c",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-tool-calls",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-tool-calls.json",
+      "sha256": "1351dcc60cf4530b5273bae861a2cbe72f031e8945bde505e0ba058f39b93cb3",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-tool-calls.webp",
+      "width": 1344,
+      "height": 1024
+    },
+    "demo": "<%\n  edit_diff = <<~DIFF.chomp\n    --- a/src/utils/formatDate.ts\n    +++ b/src/utils/formatDate.ts\n    @@ -8,7 +8,11 @@\n    -export function formatDate(date: Date): string {\n    -  return date.toLocaleDateString();\n    -}\n    +export function formatDate(\n    +  date: Date,\n    +  locale = 'en-US',\n    +  options?: Intl.DateTimeFormatOptions,\n    +): string {\n    +  return new Intl.DateTimeFormat(locale, options).format(date);\n    +}\n  DIFF\n  test_output = <<~OUTPUT.chomp\n    $ yarn test\n     PASS  src/utils/formatDate.test.ts\n     PASS  src/components/DatePicker.test.tsx\n\n    Test Suites: 2 passed, 2 total\n    Tests:       14 passed, 14 total\n    Time:        1.8s\n  OUTPUT\n%>\n<div class=\"flex w-full min-w-0 max-w-xl flex-col items-start gap-4\">\n  <%# One call renders inline, with no header. %>\n  <%= astryx_component_chat_tool_calls(id: \"astryx-component-chat-tool-calls-single\", calls: [\n        { name: \"bash\", target: \"git status\", status: :complete, duration: \"1.2s\" }\n      ]) %>\n\n  <%# Several calls, open: the wrench and the count over every row. %>\n  <%= astryx_component_chat_tool_calls(id: \"astryx-component-chat-tool-calls-edits\", expanded: true, calls: [\n        { name: \"read\", target: \"src/components/DataGrid.tsx\", status: :complete, duration: \"30ms\" },\n        { name: \"edit\", target: \"src/components/DataGrid.tsx\", status: :complete, duration: \"85ms\", additions: 24, deletions: 8 },\n        { name: \"edit\", target: \"src/components/DataGrid.test.tsx\", status: :complete, duration: \"60ms\", additions: 45 }\n      ]) %>\n\n  <%# Closed: the latest call and the count; open, its own label. %>\n  <%= astryx_component_chat_tool_calls(id: \"astryx-component-chat-tool-calls-closed\", label: \"Explored the repository\", calls: [\n        { name: \"bash\", target: \"git diff --stat\", status: :complete, duration: \"340ms\" },\n        { name: \"read\", target: \"src/utils/formatDate.ts\", status: :complete, duration: \"45ms\" },\n        { name: \"web_search\", target: \"Intl.DateTimeFormat locale options\", status: :running }\n      ]) %>\n\n  <%# Every status: pending and running spin, a failed call names its error. %>\n  <%= astryx_component_chat_tool_calls(id: \"astryx-component-chat-tool-calls-statuses\", expanded: true, calls: [\n        { name: \"bash\", target: \"yarn build\", status: :pending },\n        { name: \"bash\", target: \"yarn test\", status: :running },\n        { name: \"edit\", target: \"src/App.tsx\", status: :complete, duration: \"120ms\", additions: 8, deletions: 2 },\n        { name: \"bash\", target: \"yarn lint\", status: :error, duration: \"0.8s\", error_message: \"3 lint errors found\" }\n      ]) %>\n\n  <%# A call with result detail opens it under its row. %>\n  <%= astryx_component_chat_tool_calls(id: \"astryx-component-chat-tool-calls-detail\", expanded: true, calls: [\n        { name: \"edit\", target: \"src/utils/formatDate.ts\", status: :complete, duration: \"85ms\", node: \"cli:remote-server\",\n          additions: 6, deletions: 3,\n          result_detail: poetry_code_block(code: edit_diff, language: \"typescript\", size: :sm, content_class: \"max-h-[50vh]\") },\n        { name: \"bash\", target: \"yarn test\", status: :complete, duration: \"1.8s\", node: \"cli:remote-server\",\n          result_detail: poetry_code_block(code: test_output, language: \"bash\", size: :sm, content_class: \"max-h-[50vh]\") },\n        { name: \"web_search\", target: \"Intl.DateTimeFormat locale options\", status: :complete, duration: \"1.2s\" }\n      ]) %>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_tool_calls",
+      "options": [
+        {
+          "name": "calls",
+          "type": null,
+          "required": true,
+          "description": "The tool calls, an array of hashes: name:, status:, target:, duration:, node:, additions:, deletions:, stats:, error_message:, result_detail:."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": false,
+          "description": "Starts a group of several calls open."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The open group's header in place of \"N tool calls\"."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "calls: is an array of hashes, one per tool call: name:, status: (pending, running, complete - the default - or error), target:, duration: (shown once complete), node:, additions:, deletions:, stats:, error_message: and result_detail:.",
+        "One call renders inline; several collapse into a header with the latest call and the count. expanded: true starts the group open; label: replaces \"N tool calls\" in the open header.",
+        "result_detail: (a poetry_code_block of the diff or the output) makes the call's row a disclosure that shows it.",
+        "Always pass status: for a call still running or failed: without it a call reads as complete."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_tool_calls/component.rb",
+      "target": "app/components/community/astryx_component_chat_tool_calls/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_tool_calls/preview.rb",
+      "target": "app/components/community/astryx_component_chat_tool_calls/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_tool_calls/style.rb",
+      "target": "app/components/community/astryx_component_chat_tool_calls/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_tool_calls(calls: [...]) renders the tool calls of an assistant's message, one row each: a status icon, the tool's name in monospace, the node as a neutral badge, the target, +additions in green and -deletions in red, any stats, and the duration once the call is complete. Each call is a hash: name:, status: (:pending, :running, :complete, the default, or :error), target:, duration:, node:, additions:, deletions:, stats: (text or HTML shown after the counts), error_message: and result_detail:. Pending and running calls show a spinner, a complete call a check in a circle, a failed one a cross in a circle whose title is the message; the status is read out as Pending, Running, Complete, Failed or \"Error: <message>\". No calls render nothing and one renders its row inline. Several render a header button: closed, it shows the latest call and a wrench with the count; open, a wrench and \"N tool calls\", or label:. The list under it opens and closes over its height in 410ms. The original's group starts closed, as here; expanded: true starts it open. result_detail: (HTML, such as poetry_code_block(code: diff, language: \"typescript\", size: :sm)) makes the call's row a button that shows the detail under it, its chevron turning a half turn. The group and each row with detail are poetry_collapsible, so aria-expanded, Enter and Space are the button's own. Strings are translated under community.astryx_component_chat_tool_calls (group_label, status.pending, status.running, status.complete, status.error, error). From the original's packages/core/src/Chat/ChatToolCalls.tsx at v0.7.22."
+}

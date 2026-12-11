@@ -5,6 +5,7 @@ description: "Layout shell for a chat composer. Arranges named slots (drawer, he
 registryDependencies:
   - astryx-component-button
   - astryx-component-icon
+  - astryx-component-chat-dictation-button
 docs: >-
   astryx_component_chat_composer(id: "composer", url: messages_path) renders
   Poetry's composer (the form, the field, Send and Stop) inside the
@@ -35,8 +36,12 @@ docs: >-
   space puts the caret in the field, and focus that reaches the field from
   the keyboard rings the whole body. The root publishes
   --astryx-chat-composer-radius (12px, var(--radius-xl)) for the drawer, and
-  carries the astryx-component-button and astryx-component-icon scopes, so
-  the buttons in its slots wear the original's button. Includes a Stimulus
+  carries the astryx-component-button, astryx-component-icon and
+  astryx-component-chat-dictation-button scopes, so the buttons in its slots
+  wear the original's button. dictation: true shows Poetry's microphone just
+  before Send, drawn by the dictation restyle (dictation_lang: and
+  dictate_label: pass through as on poetry_composer, and the microphone stays
+  hidden where the browser cannot recognise speech). Includes a Stimulus
   controller at
   app/javascript/controllers/community/astryx_component_chat_composer_controller.js.
   From the original's packages/core/src/Chat/ChatComposer.tsx,
@@ -190,6 +195,13 @@ css: |
     color: inherit;
     font-weight: inherit;
   }
+  /* Poetry draws the microphone before the footer's own content. The host's
+     actions keep the start, and the microphone, the send actions and Send
+     close the row in that order. */
+  [data-slot="astryx-component-chat-composer-body"] [data-slot="composer-group"] > [data-slot="input-group-addon"][data-align="block-end"] > :is([data-slot="composer-dictate"], [data-slot="astryx-component-chat-composer-send-actions"], [data-slot="composer-action"]) {
+    order: 1;
+  }
+
   /* The 16px floor iOS needs, so focusing the field does not zoom the page. */
   @media (pointer: coarse) {
     @supports (-webkit-touch-callout: none) {

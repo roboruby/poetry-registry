@@ -1,0 +1,81 @@
+/* astryx-component-chat-message-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatMessageList (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatMessageList.tsx
+   at v0.7.22. The log fills a flex parent and scrolls its column; the
+   column is spaced and padded by density, rests at the bottom while
+   short, and holds the older frame, the spinner's row and the empty
+   state. Colours are Poetry tokens: the focus ring's accent -> ring. */
+@layer base {
+  .astryx-component-chat-message-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  /* The log fills the area that scrolls it, so its ring sits inside. */
+  .astryx-component-chat-message-list:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .astryx-component-chat-message-list > [data-slot="astryx-component-chat-message-list-column"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 4);
+  }
+  .astryx-component-chat-message-list[data-density="compact"] > [data-slot="astryx-component-chat-message-list-column"] {
+    gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .astryx-component-chat-message-list[data-density="spacious"] > [data-slot="astryx-component-chat-message-list-column"] {
+    gap: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 6);
+  }
+  /* A short list rests at the bottom; a full one scrolls the same. */
+  .astryx-component-chat-message-list[data-align="bottom"] > [data-slot="astryx-component-chat-message-list-column"] {
+    justify-content: flex-end;
+  }
+  /* gap: over the density's, written after it. */
+  .astryx-component-chat-message-list[data-gap="0"] > [data-slot="astryx-component-chat-message-list-column"] { gap: 0px; }
+  .astryx-component-chat-message-list[data-gap="0.5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 0.5); }
+  .astryx-component-chat-message-list[data-gap="1"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 1); }
+  .astryx-component-chat-message-list[data-gap="1.5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 1.5); }
+  .astryx-component-chat-message-list[data-gap="2"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 2); }
+  .astryx-component-chat-message-list[data-gap="3"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 3); }
+  .astryx-component-chat-message-list[data-gap="4"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 4); }
+  .astryx-component-chat-message-list[data-gap="5"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 5); }
+  .astryx-component-chat-message-list[data-gap="6"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 6); }
+  .astryx-component-chat-message-list[data-gap="8"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 8); }
+  .astryx-component-chat-message-list[data-gap="10"] > [data-slot="astryx-component-chat-message-list-column"] { gap: calc(var(--spacing) * 10); }
+
+  /* The older frame has a box while it waits, so Turbo sees it scroll
+     into view; answered, its rows lay out in the column. */
+  [data-slot="astryx-component-chat-message-list-older"] {
+    display: block;
+  }
+  [data-slot="astryx-component-chat-message-list-older"][complete] {
+    display: contents;
+  }
+  [data-slot="astryx-component-chat-message-list-loading"] {
+    display: flex;
+    justify-content: center;
+    padding-block: calc(var(--spacing) * 3);
+  }
+
+  [data-slot="astryx-component-chat-message-list-empty"] {
+    display: flex;
+    flex: 1 1 0%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  /* The empty state gives way once a row is in the column. */
+  [data-slot="astryx-component-chat-message-list-column"]:has(> :not([data-slot^="astryx-component-chat-message-list-"]), > [data-slot="astryx-component-chat-message-list-older"][complete] > :not([data-slot^="astryx-component-chat-message-list-"])) > [data-slot="astryx-component-chat-message-list-empty"] {
+    display: none;
+  }
+}
+

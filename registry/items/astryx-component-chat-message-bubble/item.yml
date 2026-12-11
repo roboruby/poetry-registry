@@ -1,0 +1,146 @@
+name: astryx-component-chat-message-bubble
+type: registry:component
+title: Chat Message Bubble
+description: "Styled content container for the chat \"bubble.\" Reads sender from parent ChatMessage context to auto-style the background. Use filled for standard messages and ghost when content needs alignment without a visible boundary. Supports name/metadata slots aligned with bubble padding, and multi-bubble grouping via the group prop for consecutive messages from the same sender."
+registryDependencies:
+  - astryx-component-chat-message
+demoDependencies:
+  - astryx-component-avatar
+  - astryx-component-text
+docs: >-
+  astryx_component_chat_message_bubble(variant: :filled, name: nil, group:
+  nil, width: nil) { "content" } renders the bubble of a chat message: the
+  content in Poetry's bubble with the sender's surface. Put it inside
+  astryx_component_chat_message: the message's sender (an assistant's bubble
+  at the start, a user's at the end) and density (padding 12px by 16px, 16px
+  by 20px when spacious) style it by CSS; outside a message it is an
+  assistant's at balanced density. variant: :filled is the default, the
+  secondary surface; :ghost has no fill and no block padding, for content
+  that needs the bubble's alignment without its boundary. name: puts the
+  sender's name in a 20px row above the bubble and metadata (b.with_metadata
+  { ... }) puts a line below it, both with the bubble's inline padding and
+  6px closer to it, end-aligned for a user; the name row carries
+  data-chat-name, so the message's avatar moves down to the bubble. group:
+  :first, :middle or :last turns the corners on the sender's side to the
+  inner radius for a run of bubbles from one sender (the lower corner of the
+  first, both of the middle, the upper of the last). width: sets the width
+  (a number of pixels, or "100%", "20rem", fit-content) and removes the cap
+  of max(80%, 280px); a value that is not a number or a length is ignored.
+  Width is written to a style block that carries the page's CSP nonce. The
+  name, bubble and metadata row are children of the message's body column,
+  inside a display: contents wrapper. From the original's
+  packages/core/src/Chat/ChatMessageBubble.tsx and ChatContext.tsx at
+  v0.7.22.
+css: |
+  /* Adapted from Astryx's ChatMessageBubble (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatMessageBubble.tsx
+     at v0.7.22. Poetry's bubble inside a display: contents wrapper. The
+     sender and density come from the enclosing chat message's data
+     attributes; outside one the bubble is an assistant's at balanced
+     density. Colours are Poetry tokens: color-neutral -> secondary with
+     secondary-foreground, text-primary -> foreground. Radii: the chat
+     radius follows the container radius (radius-xl), the tight corner is
+     the inner radius (radius-sm). */
+  @layer base {
+    .astryx-component-chat-message-bubble {
+      display: contents;
+      --astryx-component-chat-message-bubble-pad-block: calc(var(--spacing) * 3);
+      --astryx-component-chat-message-bubble-pad-inline: calc(var(--spacing) * 4);
+    }
+    .astryx-component-chat-message[data-density="spacious"] .astryx-component-chat-message-bubble {
+      --astryx-component-chat-message-bubble-pad-block: calc(var(--spacing) * 4);
+      --astryx-component-chat-message-bubble-pad-inline: calc(var(--spacing) * 5);
+    }
+
+    .astryx-component-chat-message-bubble > .astryx-component-chat-message-bubble-surface {
+      max-width: max(80%, 280px);
+    }
+    .astryx-component-chat-message-bubble > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      padding-block: var(--astryx-component-chat-message-bubble-pad-block);
+      padding-inline: var(--astryx-component-chat-message-bubble-pad-inline);
+      border-radius: var(--radius-chat, var(--radius-xl));
+      border: 0px;
+      box-shadow: none;
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      font-size: var(--text-sm);
+      line-height: calc(var(--spacing) * 5);
+      font-weight: 400;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .astryx-component-chat-message-bubble[data-variant="ghost"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      padding-block: 0px;
+      background-color: transparent;
+      color: var(--foreground);
+    }
+
+    /* A run of bubbles: the corners on the sender's side tighten. The
+       assistant's side is the inline start, the user's the inline end. */
+    .astryx-component-chat-message-bubble[data-group="first"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-end-start-radius: var(--radius-sm);
+    }
+    .astryx-component-chat-message-bubble[data-group="middle"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-start-start-radius: var(--radius-sm);
+      border-end-start-radius: var(--radius-sm);
+    }
+    .astryx-component-chat-message-bubble[data-group="last"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-start-start-radius: var(--radius-sm);
+    }
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-bubble[data-group="first"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-end-start-radius: var(--radius-chat, var(--radius-xl));
+      border-end-end-radius: var(--radius-sm);
+    }
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-bubble[data-group="middle"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-start-start-radius: var(--radius-chat, var(--radius-xl));
+      border-end-start-radius: var(--radius-chat, var(--radius-xl));
+      border-start-end-radius: var(--radius-sm);
+      border-end-end-radius: var(--radius-sm);
+    }
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-bubble[data-group="last"] > .astryx-component-chat-message-bubble-surface > [data-slot="bubble-content"] {
+      border-start-start-radius: var(--radius-chat, var(--radius-xl));
+      border-start-end-radius: var(--radius-sm);
+    }
+
+    /* The name row above and the metadata row below: the bubble's inline
+       padding, 6px closer to the bubble, end-aligned for a user. */
+    .astryx-component-chat-message-bubble-name,
+    .astryx-component-chat-message-bubble-metadata {
+      align-self: stretch;
+      padding-inline: var(--astryx-component-chat-message-bubble-pad-inline);
+    }
+    .astryx-component-chat-message-bubble-name {
+      display: flex;
+      align-items: center;
+      height: calc(var(--spacing) * 5);
+      margin-block-end: calc(var(--spacing) * -1.5);
+    }
+    .astryx-component-chat-message-bubble-metadata {
+      margin-block-start: calc(var(--spacing) * -1.5);
+    }
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-bubble-name,
+    .astryx-component-chat-message[data-sender="user"] .astryx-component-chat-message-bubble-metadata {
+      text-align: end;
+      justify-content: flex-end;
+    }
+
+    /* The original's neutral fill is a translucent tint that darkens what
+       it sits on. Poetry's --secondary is opaque and is the filled bubble's
+       own fill, so a neutral badge or token inside a filled bubble mixes 6%
+       of the foreground into it and still reads. A hue badge keeps its own
+       tint. */
+    .astryx-component-chat-message-bubble[data-variant="filled"] > .astryx-component-chat-message-bubble-surface :is(.astryx-component-token[data-color="default"], .astryx-component-badge [data-slot="badge"][data-variant="secondary"]:not([class*="astryx-component-badge-"])) {
+      background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-chat-message-bubble
+  url: https://astryx.atmeta.com/shadcn/component-chat-message-bubble.json
+  sha256: e070fb07c59d5895790848d5949e232d9ece6739dd7b7547ce1fcf7ff83316ab
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,84 @@
+{
+  "name": "astryx-component-check-indicator",
+  "type": "registry:component",
+  "title": "Check Indicator",
+  "description": "The mark on a chosen option: a checkmark by default, and nothing at all when unchosen, so a listbox shows no empty box beside every row. This is the indicator to replace to change what \"chosen\" looks like: mapping it to RadioIndicator gives every single-selection mark radio visuals, including an empty circle on unchosen rows. Unlike the checkbox and radio visuals it renders no chrome of its own (it IS the glyph), so a host's theme target lands on the same element as astryx-icon.",
+  "registryDependencies": [
+    "astryx-component-icon",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "446e55e3a2f3",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-check-indicator",
+      "url": "https://astryx.atmeta.com/shadcn/component-check-indicator.json",
+      "sha256": "ba4919ff8c835cc51dd62e74a15abd74b7c037f5991bce51482727be7b08be89",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-check-indicator.webp",
+      "width": 1344,
+      "height": 556
+    },
+    "demo": "<div class=\"flex w-full min-w-0 flex-col gap-6\">\n  <%# A listbox-like column: a fixed 16px mark column, so every label lines up. %>\n  <ul class=\"flex w-full max-w-72 flex-col gap-1 rounded-lg border bg-card p-1 text-sm\" aria-label=\"Sort by\" role=\"listbox\">\n    <% [ [ \"Recently opened\", true ], [ \"Name\", false ], [ \"Date created\", false ], [ \"Size\", false ] ].each do |label, chosen| %>\n      <li role=\"option\" aria-selected=\"<%= chosen %>\" class=\"flex items-center gap-2 rounded-md px-2 py-1.5\">\n        <span class=\"inline-flex size-4 shrink-0\"><%= astryx_component_check_indicator(state: chosen ? :checked : :unchecked) %></span>\n        <%= label %>\n      </li>\n    <% end %>\n    <li role=\"option\" aria-selected=\"true\" aria-disabled=\"true\" class=\"flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground\">\n      <span class=\"inline-flex size-4 shrink-0\"><%= astryx_component_check_indicator(state: :checked, disabled: true) %></span>\n      Archived (unavailable)\n    </li>\n  </ul>\n\n  <div class=\"flex flex-wrap items-center gap-6 text-sm\">\n    <span class=\"inline-flex items-center gap-2\">\n      <%= astryx_component_check_indicator(state: :checked, size: :sm) %> sm\n    </span>\n    <span class=\"inline-flex items-center gap-2\">\n      <%= astryx_component_check_indicator(state: :checked, size: :md) %> md\n    </span>\n    <span class=\"inline-flex items-center gap-2\">\n      <%# A custom mark stands where the glyph would, whatever the state. %>\n      <%= astryx_component_check_indicator(state: :unchecked) { tag.span(\"\", class: \"size-2 rounded-full bg-current\") } %> custom dot\n    </span>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_check_indicator",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the mark to the disabled look. Purely visual: the row owns the disabled state."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md"
+          ],
+          "default": "md",
+          "description": "sm or md. Both draw the 16px glyph."
+        },
+        {
+          "name": "state",
+          "type": "symbol",
+          "variants": [
+            "unchecked",
+            "checked"
+          ],
+          "default": "unchecked",
+          "description": "checked draws the checkmark; unchecked draws nothing."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Unchecked draws nothing, not even a box: reserve the 16px column in the row's own layout if labels must line up.",
+        "It is decorative: put the selected state (aria-selected, aria-checked) and the name on the row, never on the indicator.",
+        "A block replaces the mark with a 16px slot in the accent colour, whatever the state; use it for a spinner or a dot."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_check_indicator/component.rb",
+      "target": "app/components/community/astryx_component_check_indicator/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_check_indicator/preview.rb",
+      "target": "app/components/community/astryx_component_check_indicator/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_check_indicator/style.rb",
+      "target": "app/components/community/astryx_component_check_indicator/style.rb"
+    }
+  ],
+  "docs": "astryx_component_check_indicator(state: :checked, size: :md, disabled: false) is the mark on a chosen option: a 16px checkmark (the icon's sm at both sizes, drawn at the icon restyle's 1.5 stroke) in the theme's primary, hidden from assistive tech. state: :unchecked renders nothing at all, not an empty box, so a list marks only its chosen row; reserve a 16px column in the row's own layout where labels must line up. disabled: true paints the mark in the muted foreground at half strength, the original's disabled-icon colour. A block replaces the mark with a 16px inline-flex slot in the same colour, in whatever state the row is in, so a dot or a spinner stands where the checkmark would. It is decorative: the row keeps the selected state and the name. Left out of the original: the theme's indicator replacement (defineTheme indicators) and the focus ring an owner's scope marker can switch on. From the original's packages/core/src/Indicator/CheckIndicator.tsx and types.ts at v0.7.22."
+}

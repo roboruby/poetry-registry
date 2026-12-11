@@ -1,0 +1,28 @@
+<%# The original's ChatTokenizedText use at v0.7.22 inside chat bubbles: @mentions, #tags and /commands, a message with no tokens, a token with an icon, and a custom token. %>
+<% mentions = [ { value: "@cindy", label: "@Cindy", variant: :blue }, { value: "@sam", label: "@Sam", variant: :purple } ] %>
+<% tags = [ { value: "#bug", label: "#bug", variant: :red }, { value: "#feature", label: "#feature", variant: :green } ] %>
+<% commands = [ { value: "/deploy", label: "/deploy", variant: :neutral, icon: :rocket } ] %>
+<div class="w-full max-w-xl min-w-0 flex flex-col gap-4 p-4">
+  <%= astryx_component_chat_message(sender: :user, id: "astryx-component-chat-tokenized-text-mention") do %>
+    <%= astryx_component_chat_message_bubble do %>
+      <%= astryx_component_chat_tokenized_text(text: "@cindy filed #bug and #feature for the sprint", tokens: mentions + tags, id: "astryx-component-chat-tokenized-text-tags") %>
+    <% end %>
+  <% end %>
+  <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-tokenized-text-command") do %>
+    <%= astryx_component_chat_message_bubble do %>
+      <%= astryx_component_chat_tokenized_text(text: "Thanks @sam, run /deploy when the review is done.", tokens: mentions + commands, id: "astryx-component-chat-tokenized-text-icon") %>
+    <% end %>
+  <% end %>
+  <%= astryx_component_chat_message(sender: :user, id: "astryx-component-chat-tokenized-text-plain") do %>
+    <%= astryx_component_chat_message_bubble do %>
+      <%= astryx_component_chat_tokenized_text(text: "A message with no tokens reads as it is, even with @cindy in it.", id: "astryx-component-chat-tokenized-text-none") %>
+    <% end %>
+  <% end %>
+  <%= astryx_component_chat_message(sender: :assistant, id: "astryx-component-chat-tokenized-text-custom-message") do %>
+    <%= astryx_component_chat_message_bubble do %>
+      <%= astryx_component_chat_tokenized_text(text: "Ping @cindy about the <b>release</b>.", tokens: [ { value: "@cindy", custom: true } ], id: "astryx-component-chat-tokenized-text-custom") do |token| %>
+        <span class="font-semibold underline"><%= token[:value] %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,220 @@
+{
+  "name": "astryx-component-typeahead",
+  "type": "registry:component",
+  "title": "Typeahead",
+  "description": "Styled typeahead with label, description, validation, and all field features. Wraps BaseTypeahead with Field for the primary use case.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-token",
+    "astryx-component-tooltip",
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "417b4e00b44d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-typeahead",
+      "url": "https://astryx.atmeta.com/shadcn/component-typeahead.json",
+      "sha256": "b9019ace376c0a40107911c7f4447303f8aaa76fbf42e6500c6a62d4ebaab061",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-avatar"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-typeahead.webp",
+      "width": 1344,
+      "height": 872
+    },
+    "demo": "<%# The original's showcase (Fruit, Search fruits...), people with a role under each name and an avatar before it, a chosen value with its clear button, a search with a start icon that opens on focus, countries capped at three rows, the three heights, an error, and a disabled field with its reason. %>\n<%\n  fruits = %w[Apple Banana Cherry Date Elderberry Fig Grape Honeydew].map { |name| { id: name.downcase, label: name } }\n  people = [\n    { id: \"alice\", label: \"Alice Johnson\", role: \"Engineer\" },\n    { id: \"bob\", label: \"Bob Smith\", role: \"Designer\" },\n    { id: \"carol\", label: \"Carol Williams\", role: \"Product Manager\" },\n    { id: \"david\", label: \"David Brown\", role: \"Engineer\" },\n    { id: \"eve\", label: \"Eve Davis\", role: \"Data Scientist\" }\n  ]\n  assignees = people.map { |person| { id: person[:id], label: person[:label], description: person[:role], start: astryx_component_avatar(name: person[:label], size: :sm, tooltip: false) } }\n  members = people.map { |person| { id: person[:id], label: person[:label], description: person[:role], icon: :user } }\n  countries = [\"Australia\", \"Brazil\", \"Canada\", \"France\", \"Germany\", \"India\", \"Japan\", \"Mexico\", \"Spain\", \"United Kingdom\", \"United States\"].map { |name| { id: name.parameterize, label: name } }\n  departments = [\n    { id: \"engineering\", label: \"Engineering\", group: \"Product\" }, { id: \"design\", label: \"Design\", group: \"Product\" },\n    { id: \"sales\", label: \"Sales\", group: \"Business\" }, { id: \"marketing\", label: \"Marketing\", group: \"Business\" },\n    { id: \"support\", label: \"Support\" }\n  ]\n  offices = [\"New York\", \"London\", \"Tokyo\", \"Singapore\", \"Menlo Park\"].map { |name| { id: name.parameterize, label: name } }\n%>\n<div class=\"mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2\" id=\"astryx-typeahead-demo\">\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-fruit\", name: \"fruit\", label: \"Fruit\", placeholder: \"Search fruits...\", items: fruits) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-assignee\", name: \"assignee\", label: \"Assignee\", placeholder: \"Search people...\", items: assignees, value: \"carol\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-member\", name: \"member\", label: \"Team member\", placeholder: \"Search team members...\", items: members, start_icon: :search, entries_on_focus: true) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-country\", name: \"country\", label: \"Country\", placeholder: \"Search countries...\", items: countries, entries_on_focus: true, max_menu_items: 3) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-department\", name: \"department\", label: \"Department\", description: \"Choose the team that owns this budget.\", placeholder: \"Search departments...\", items: departments, size: :lg) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-small\", name: \"small_fruit\", label: \"Small\", items: fruits, value: \"fig\", size: :sm) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-office\", name: \"office\", label: \"Office\", required: true, placeholder: \"Search offices...\", items: offices, status: :error, status_message: \"Please select an office location\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_typeahead(id: \"astryx-typeahead-demo-locked\", name: \"locked\", label: \"Reviewer\", items: assignees, value: \"bob\", disabled: true, disabled_message: \"Only the owner can change the reviewer\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_typeahead",
+      "options": [
+        {
+          "name": "autofocus",
+          "type": "boolean",
+          "default": false,
+          "description": "Focuses the input when the page loads."
+        },
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the clear button while an item is chosen."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the field."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field, which keeps its tab stop, reads only and opens nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the field and the input's description."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "description": "What the menu says when nothing matches (\"No results found\")."
+        },
+        {
+          "name": "entries_on_focus",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the menu on focus, before anything is typed."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The input's DOM id: the label's for, and the start of every other id the typeahead renders."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The source: hashes of id:, label: and optionally description:, icon: (a Lucide name), start: (rendered HTML), group:, keywords: and disabled:."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The field's label, always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "max_menu_items",
+          "type": "integer",
+          "default": 10,
+          "description": "The most rows the menu shows."
+        },
+        {
+          "name": "min_query_length",
+          "type": "integer",
+          "default": 1,
+          "description": "The shortest query that opens the menu."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the chosen item's id posts under, from a hidden field."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The input's placeholder while nothing is chosen."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required on the input."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The field's height: sm 28px, md 32px, lg 36px; the menu's rows follow."
+        },
+        {
+          "name": "start_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon at the field's start, by its Lucide name."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the field's edge and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the field with a glyph inside it; detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen item's id; nothing is chosen without it."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is the whole source: [{ id:, label:, description:, icon:, start:, group:, keywords:, disabled: }]; the browser filters it, so render fewer items from the server for a large list.",
+        "value: is the chosen item's id, and name: posts it from a hidden field; the typed text is never the value.",
+        "Listen for community--astryx-component-typeahead:change (detail { value, label }) to act on a choice.",
+        "start: takes rendered HTML for a row's start (an avatar with its tooltip off); icon: takes a Lucide name."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_typeahead/component.rb",
+      "target": "app/components/community/astryx_component_typeahead/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_typeahead/preview.rb",
+      "target": "app/components/community/astryx_component_typeahead/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_typeahead/style.rb",
+      "target": "app/components/community/astryx_component_typeahead/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_typeahead_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_typeahead_controller.js"
+    }
+  ],
+  "docs": "astryx_component_typeahead(id: \"fruit\", name: \"fruit\", label: \"Fruit\", placeholder: \"Search fruits...\", items: [{ id: \"apple\", label: \"Apple\" }, ...]) renders a field for choosing one item by typing into it. items: is the whole source, rendered by the server and filtered in the browser: each hash takes id: and label:, and may take description: (a second line in 12/20 muted type), icon: (a Lucide name) or start: (rendered HTML such as astryx_component_avatar(name:, size: :md, tooltip: false)) before the label, group: (rows under a heading, after the rows with none), keywords: (more words that match) and disabled:. Typing filters by label and keywords, case-blind; the menu opens under the field, its first row highlighted; the arrows, Home and End move the highlight, Enter or a click chooses, Escape and Tab close. The chosen item shows in the field as an astryx_component_token of the field's size with a clear button after it, its row carries a check, and the token's button takes focus. A click (or Enter) on the token puts the label back in the input, selected, with the menu open on its matches; leaving the field, or Escape once the menu is shut, puts the token back. Backspace or Delete on the token clears it and says \"Cleared Apple\" politely (with clear: false it edits instead). value: is the chosen item's id and name: posts it from a hidden field; the typed text is never the value. Each choice and clear dispatches community--astryx-component-typeahead:change with { value, label } (null for both when cleared) and a change event on the hidden field. entries_on_focus: true opens the menu on focus before any typing; max_menu_items: (10) caps the rows; min_query_length: (1) keeps the menu shut for a shorter query; empty_text: replaces \"No results found\", shown when nothing matches. size: (:sm, :md, :lg) is 28, 32 or 36px, and the rows tighten or loosen with it; start_icon: puts a 16px muted icon at the field's start. disabled: dims the field to half, which keeps its tab stop (aria-disabled, read only) and opens and chooses nothing; disabled_message: adds a tooltip above the field on hover and focus, and describes the input with it. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field's status: status_variant: :attached tucks it under the field and puts the status glyph inside the field's end, :detached floats it below with no glyph in the field, and :tooltip shows only the glyph as a button that shows the message. label_hidden:, description:, required:, optional: and label_tooltip: are the field's; aria-invalid follows an error and aria-required a required field. The menu is a popover-coloured surface at the container radius with the low shadow, opened in the browser's top layer so no ancestor clips it, as wide as the field or its widest row. Width is a class on a wrapper (w-80). The words are looked up under community.astryx_component_typeahead (empty, clear, cleared with %{label}, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_typeahead_controller.js beside Poetry's autocomplete controller, which filters and moves the highlight. From the original's packages/core/src/Typeahead/ at v0.7.22 (Typeahead.tsx, BaseTypeahead.tsx, TypeaheadItem.tsx, createStaticSource.ts)."
+}

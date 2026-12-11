@@ -1,0 +1,99 @@
+{
+  "name": "astryx-component-chat-message-bubble",
+  "type": "registry:component",
+  "title": "Chat Message Bubble",
+  "description": "Styled content container for the chat \"bubble.\" Reads sender from parent ChatMessage context to auto-style the background. Use filled for standard messages and ghost when content needs alignment without a visible boundary. Supports name/metadata slots aligned with bubble padding, and multi-bubble grouping via the group prop for consecutive messages from the same sender.",
+  "registryDependencies": [
+    "astryx-component-chat-message",
+    "bubble"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "823c141dc0cd",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-message-bubble",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-message-bubble.json",
+      "sha256": "e070fb07c59d5895790848d5949e232d9ece6739dd7b7547ce1fcf7ff83316ab",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-avatar",
+      "astryx-component-text"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-message-bubble.webp",
+      "width": 1344,
+      "height": 2346
+    },
+    "demo": "<%# The original's ChatMessageBubble examples at v0.7.22: a user's run of bubbles with a time and an assistant's reply, a name and a metadata line, a ghost reply, a full-width ghost, and the three densities. %>\n<% time = ->(text) { astryx_component_text(type: :supporting) { text } } %>\n<div class=\"w-full max-w-xl min-w-0 flex flex-col gap-10 p-4\">\n  <section id=\"astryx-component-chat-message-bubble-showcase\" class=\"flex flex-col gap-4\">\n    <%= astryx_component_chat_message(sender: :user) do %>\n      <%= astryx_component_chat_message_bubble(group: :first) { \"I just pushed the latest changes to the feature branch.\" } %>\n      <%= astryx_component_chat_message_bubble(group: :last) do |bubble| %>\n        <% bubble.with_metadata { time.(\"Read · 9:15 AM\") } %>\n        Can you review when you get a chance?\n      <% end %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :assistant) do %>\n      <%= astryx_component_chat_message_bubble(variant: :ghost) do |bubble| %>\n        <% bubble.with_metadata { time.(\"9:16 AM\") } %>\n        The changes look great. Ship it!\n      <% end %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-bubble-groups\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Groups</h3>\n    <%= astryx_component_chat_message(sender: :user, id: \"astryx-component-chat-message-bubble-user-group\") do %>\n      <%= astryx_component_chat_message_bubble(group: :first) { \"First of three.\" } %>\n      <%= astryx_component_chat_message_bubble(group: :middle) { \"The middle one.\" } %>\n      <%= astryx_component_chat_message_bubble(group: :last) { \"And the last.\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :assistant, id: \"astryx-component-chat-message-bubble-assistant-group\") do |message| %>\n      <% message.with_avatar { astryx_component_avatar(name: \"Agent\", size: :md) } %>\n      <%= astryx_component_chat_message_bubble(group: :first, name: \"Agent\") { \"Cursor-based pagination with a limit parameter.\" } %>\n      <%= astryx_component_chat_message_bubble(group: :middle) { \"The cursor is opaque, pass it back as given.\" } %>\n      <%= astryx_component_chat_message_bubble(group: :last) do |bubble| %>\n        <% bubble.with_metadata { time.(\"10:15 AM · Claude Opus 4.6\") } %>\n        The rate limit is 100 requests per minute per API key.\n      <% end %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-bubble-ghost\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Ghost</h3>\n    <%= astryx_component_chat_message(sender: :assistant, id: \"astryx-component-chat-message-bubble-ghost-reply\") do %>\n      <%= astryx_component_chat_message_bubble(variant: :ghost) { \"A ghost bubble has no fill and no block padding, but keeps the text aligned with the bubbles above.\" } %>\n    <% end %>\n    <%= astryx_component_chat_message(sender: :assistant, id: \"astryx-component-chat-message-bubble-ghost-wide\") do %>\n      <%= astryx_component_chat_message_bubble(variant: :ghost, width: \"100%\") do %>\n        <div class=\"rounded-xl border p-4\">Custom content spans the whole message column with width 100%.</div>\n      <% end %>\n    <% end %>\n  </section>\n\n  <section id=\"astryx-component-chat-message-bubble-density\" class=\"flex flex-col gap-4\">\n    <h3 class=\"text-sm font-medium\">Density</h3>\n    <% %i[compact balanced spacious].each do |density| %>\n      <div class=\"flex flex-col gap-2\">\n        <%= time.(density.to_s.capitalize) %>\n        <%= astryx_component_chat_message(sender: :assistant, density:, id: \"astryx-component-chat-message-bubble-#{density}\") do %>\n          <%= astryx_component_chat_message_bubble { \"Padding follows the message's density.\" } %>\n        <% end %>\n      </div>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_message_bubble",
+      "options": [
+        {
+          "name": "group",
+          "type": "symbol",
+          "variants": [
+            "first",
+            "middle",
+            "last"
+          ],
+          "description": "Position in a run of bubbles from one sender: first, middle or last. Tightens the corners on the sender's side."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The sender's name above the bubble, aligned with its text. Moves a message's avatar down to line up with it."
+        },
+        {
+          "name": "width",
+          "type": null,
+          "description": "The bubble's width: a number of pixels, a length (\"100%\", \"20rem\") or a keyword. Replaces the default cap of max(80%, 280px)."
+        }
+      ],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "filled",
+            "ghost"
+          ],
+          "default": "filled",
+          "description": "filled paints the sender's surface; ghost has no fill and no block padding."
+        }
+      ],
+      "slots": [
+        {
+          "name": "metadata",
+          "many": false,
+          "description": "A line below the bubble, aligned with its text (a time, a status). Shown as given."
+        }
+      ],
+      "agent_rules": [
+        "Put it inside astryx_component_chat_message: the message's sender and density style it.",
+        "Put name: on the first bubble of a message and the metadata on its last.",
+        "variant: :ghost with width: \"100%\" lets custom content span the message column."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_message_bubble/component.rb",
+      "target": "app/components/community/astryx_component_chat_message_bubble/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message_bubble/preview.rb",
+      "target": "app/components/community/astryx_component_chat_message_bubble/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_message_bubble/style.rb",
+      "target": "app/components/community/astryx_component_chat_message_bubble/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_message_bubble(variant: :filled, name: nil, group: nil, width: nil) { \"content\" } renders the bubble of a chat message: the content in Poetry's bubble with the sender's surface. Put it inside astryx_component_chat_message: the message's sender (an assistant's bubble at the start, a user's at the end) and density (padding 12px by 16px, 16px by 20px when spacious) style it by CSS; outside a message it is an assistant's at balanced density. variant: :filled is the default, the secondary surface; :ghost has no fill and no block padding, for content that needs the bubble's alignment without its boundary. name: puts the sender's name in a 20px row above the bubble and metadata (b.with_metadata { ... }) puts a line below it, both with the bubble's inline padding and 6px closer to it, end-aligned for a user; the name row carries data-chat-name, so the message's avatar moves down to the bubble. group: :first, :middle or :last turns the corners on the sender's side to the inner radius for a run of bubbles from one sender (the lower corner of the first, both of the middle, the upper of the last). width: sets the width (a number of pixels, or \"100%\", \"20rem\", fit-content) and removes the cap of max(80%, 280px); a value that is not a number or a length is ignored. Width is written to a style block that carries the page's CSP nonce. The name, bubble and metadata row are children of the message's body column, inside a display: contents wrapper. From the original's packages/core/src/Chat/ChatMessageBubble.tsx and ChatContext.tsx at v0.7.22."
+}

@@ -1,0 +1,221 @@
+/* astryx-component-chat-tool-calls - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ChatToolCalls (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Chat/ChatToolCalls.tsx
+   at v0.7.22, its values from theme/tokens.stylex.ts. Colours are Poetry
+   tokens: text-secondary -> muted-foreground, the success text ->
+   --success-strong, the error text -> the destructive darkened in light,
+   text-disabled -> the muted foreground at half, the hover overlay -> the
+   foreground at 5%. The list opens over the collapsible's measured height
+   in the original's medium duration, 410ms, and the chevrons turn in
+   175ms, both on the standard ease and at once with motion reduced. */
+
+/* The badge restyle lets a badge shrink in a row; the node badge keeps
+   its width, as the original's does. */
+.astryx-component-chat-tool-calls [data-slot="badge"].astryx-component-chat-tool-calls-node {
+  flex-shrink: 0;
+}
+
+@layer base {
+  .astryx-component-chat-tool-calls {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    margin-block-start: calc(var(--spacing) * 2);
+  }
+  .astryx-component-chat-tool-calls-group,
+  .astryx-component-chat-tool-calls-call {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* A row and the header: 24px tall at least, 6px between the parts. */
+  .astryx-component-chat-tool-calls-row,
+  .astryx-component-chat-tool-calls-header {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    min-height: 24px;
+    padding-block: calc(var(--spacing) * 0.5);
+    text-align: start;
+  }
+  .astryx-component-chat-tool-calls-header,
+  .astryx-component-chat-tool-calls-toggle {
+    cursor: pointer;
+  }
+  /* A row with detail reaches 4px past the text on each side, so its
+     hover fill does too. */
+  .astryx-component-chat-tool-calls-toggle {
+    border-radius: var(--radius-md);
+    padding-inline: calc(var(--spacing) * 1);
+    margin-inline: calc(var(--spacing) * -1);
+  }
+  @media (hover: hover) {
+    .astryx-component-chat-tool-calls-toggle:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-chat-tool-calls-header:focus-visible,
+  .astryx-component-chat-tool-calls-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* The open list clips what runs past it, so a row's ring there is
+     drawn inside the row. */
+  .astryx-component-chat-tool-calls-list .astryx-component-chat-tool-calls-toggle:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* The header shows the face its aria-expanded names: the latest call
+     and the count while closed, the wrench and the label while open. */
+  .astryx-component-chat-tool-calls-header[aria-expanded="true"] > :is(.astryx-component-chat-tool-calls-status, .astryx-component-chat-tool-calls-name, .astryx-component-chat-tool-calls-target),
+  .astryx-component-chat-tool-calls-header[aria-expanded="true"] > .astryx-component-chat-tool-calls-count > *,
+  .astryx-component-chat-tool-calls-header:not([aria-expanded="true"]) > :is(.astryx-component-chat-tool-calls-group-icon, .astryx-component-chat-tool-calls-label) {
+    display: none;
+  }
+
+  /* The status: a 16px box tinted by the status, the glyph inheriting it. */
+  .astryx-component-chat-tool-calls-status {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    border-radius: 9999px;
+  }
+  .astryx-component-chat-tool-calls-status[data-status="pending"] {
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+  }
+  .astryx-component-chat-tool-calls-status[data-status="running"] {
+    color: var(--primary);
+  }
+  .astryx-component-chat-tool-calls-status[data-status="complete"],
+  .astryx-component-chat-tool-calls-additions {
+    color: var(--success-strong, var(--success));
+  }
+  .astryx-component-chat-tool-calls-status[data-status="error"],
+  .astryx-component-chat-tool-calls-deletions {
+    color: oklch(from var(--destructive) calc(l * 0.85) c h);
+  }
+  .astryx-component-chat-tool-calls-status[data-status="error"]:where(.dark *),
+  .astryx-component-chat-tool-calls-deletions:where(.dark *) {
+    color: var(--destructive);
+  }
+
+  /* The words: the supporting step, 12/20, in the secondary colour. */
+  .astryx-component-chat-tool-calls-name,
+  .astryx-component-chat-tool-calls-target,
+  .astryx-component-chat-tool-calls-duration,
+  .astryx-component-chat-tool-calls-stats,
+  .astryx-component-chat-tool-calls-label,
+  .astryx-component-chat-tool-calls-count {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .astryx-component-chat-tool-calls-name {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 4ch;
+  }
+  .astryx-component-chat-tool-calls-target {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 10;
+    min-width: 0;
+  }
+  /* Text set in its own direction keeps the page's alignment. */
+  .astryx-component-chat-tool-calls [data-directed] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+  .astryx-component-chat-tool-calls-duration {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .astryx-component-chat-tool-calls-stats {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    flex-shrink: 0;
+  }
+  .astryx-component-chat-tool-calls-label {
+    font-weight: 500;
+  }
+  .astryx-component-chat-tool-calls-count {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.5);
+    flex-shrink: 0;
+  }
+
+  /* The open header's 16px wrench, and the 14px chevron box. */
+  .astryx-component-chat-tool-calls-group-icon,
+  .astryx-component-chat-tool-calls-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  .astryx-component-chat-tool-calls-group-icon {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .astryx-component-chat-tool-calls-chevron {
+    width: 14px;
+    height: 14px;
+  }
+  .astryx-component-chat-tool-calls-toggle > .astryx-component-chat-tool-calls-chevron {
+    margin-inline-start: auto;
+  }
+  .astryx-component-chat-tool-calls-chevron > svg {
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  :is(.astryx-component-chat-tool-calls-header, .astryx-component-chat-tool-calls-toggle)[aria-expanded="true"] > .astryx-component-chat-tool-calls-chevron > svg {
+    transform: rotate(180deg);
+  }
+
+  /* The group's panel: its height runs from the collapsible's measure to
+     0 and back. It clips, so it reaches 4px past the column on each side
+     and the list's rows keep their full hover fill. */
+  .astryx-component-chat-tool-calls-panel {
+    height: var(--collapsible-panel-height, auto);
+    overflow: hidden;
+    padding-inline: calc(var(--spacing) * 1);
+    margin-inline: calc(var(--spacing) * -1);
+    transition: height 410ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-chat-tool-calls-panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+  .astryx-component-chat-tool-calls-list {
+    display: flex;
+    flex-direction: column;
+    padding-inline: calc(var(--spacing) * 1);
+    margin-inline: calc(var(--spacing) * -1);
+  }
+
+  /* A row's detail, under the row and in line with its name. */
+  .astryx-component-chat-tool-calls-detail {
+    min-width: 0;
+    padding-inline-start: calc(var(--spacing) * 5.5);
+    padding-block-end: calc(var(--spacing) * 2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-chat-tool-calls-panel,
+    .astryx-component-chat-tool-calls-chevron > svg {
+      transition-duration: 0s;
+    }
+  }
+}
+

@@ -1,0 +1,414 @@
+/* astryx-component-dropdown-menu - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's DropdownMenu (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx at v0.7.22: packages/core/src/DropdownMenu/
+   (DropdownMenu.tsx, DropdownMenuItem.tsx, DropdownMenuCheckboxItem.tsx,
+   DropdownMenuRadioItem.tsx, DropdownMenuRadioGroup.tsx,
+   DropdownMenuGroup.tsx, DropdownMenuDivider.tsx, DropdownMenuSubMenu.tsx,
+   menuRowCorners.stylex.ts), the row from Item/Item.tsx, the markers from
+   Indicator/CheckboxIndicator.tsx and RadioIndicator.tsx, the surface from
+   Popover/usePopover.tsx and the entrance from Layer/layerAnimations.stylex.ts.
+   A restyle of poetry_dropdown_menu through its data-slot seam, scoped to
+   .astryx-component-dropdown-menu. Colours are Poetry tokens:
+   background-popover -> popover, text-primary -> popover-foreground,
+   text-secondary -> muted-foreground, accent -> primary, on-accent ->
+   primary-foreground, error -> destructive, border -> border, the control
+   edge -> the foreground at 45% over the background, the hover and press
+   overlays -> the foreground at 5% and 10%. The shadow is the original's
+   own, deeper in the dark scheme. */
+
+/* The panel, the menu's and a sub-menu's. Its own utilities (its width,
+   its 8rem minimum, overflow and outline) and the theme's frosted,
+   bordered panel are answered outside the layer. Public variables:
+   --astryx-component-dropdown-menu-width (the panel's minimum width,
+   unset: the trigger's width, a flyout's 160px) and
+   --astryx-component-dropdown-menu-max-height (unset: 300px). */
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu) {
+  --astryx-component-dropdown-menu-ink: rgb(0 0 0 / 0.1);
+  --astryx-component-dropdown-menu-pad: var(--spacing);
+  --tw-ring-shadow: 0 0 #0000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+  width: max-content;
+  min-width: min(var(--astryx-component-dropdown-menu-width, var(--anchor-width, 0px)), calc(100dvw - calc(var(--spacing) * 4)));
+  max-width: calc(100dvw - calc(var(--spacing) * 4));
+  max-height: min(var(--astryx-component-dropdown-menu-max-height, 300px), var(--available-height, 100dvh));
+  padding: var(--astryx-component-dropdown-menu-pad);
+  border-width: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 1px 1px var(--astryx-component-dropdown-menu-ink), 0 2px 8px var(--astryx-component-dropdown-menu-ink);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+}
+:is(.astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].astryx-component-dropdown-menu) {
+  min-width: min(var(--astryx-component-dropdown-menu-width, 10rem), calc(100dvw - calc(var(--spacing) * 4)));
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu):where(.dark *) {
+  --astryx-component-dropdown-menu-ink: rgb(0 0 0 / 0.2);
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu)[hidden] {
+  display: none;
+}
+/* The theme's frosted layer under the panel: the original's is solid. */
+:is(.astryx-component-dropdown-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].astryx-component-dropdown-menu)::before {
+  display: none;
+}
+
+/* The entrance: from 8px toward the trigger and 95% size, faded out, to
+   rest, over 175ms on the standard ease, scaling about the trigger's edge.
+   Closing is immediate. The theme stops the panel's animations with an
+   important rule in the base layer, so the entrance is answered there. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+        :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu)[data-open] {
+      animation: community-astryx-component-dropdown-menu-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards !important;
+    }
+  }
+  :is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+      :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu):not([data-open]) {
+    animation: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+        :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu) {
+      animation: none !important;
+    }
+  }
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu) {
+  --astryx-component-dropdown-menu-from: 0 -8px;
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu)[data-side="top"] {
+  --astryx-component-dropdown-menu-from: 0 8px;
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu)[data-side="left"] {
+  --astryx-component-dropdown-menu-from: 8px 0;
+}
+:is(.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]),
+    :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).astryx-component-dropdown-menu)[data-side="right"] {
+  --astryx-component-dropdown-menu-from: -8px 0;
+}
+/* A flyout sits 4px out from its row, at the panel's edge, as the
+   original's offset puts it; Poetry places it against the row. */
+:is(.astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].astryx-component-dropdown-menu)[data-side="right"] {
+  --astryx-component-dropdown-menu-from: -4px 0;
+  translate: 4px 0;
+}
+:is(.astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-content"], [data-slot="dropdown-menu-sub-content"].astryx-component-dropdown-menu)[data-side="left"] {
+  --astryx-component-dropdown-menu-from: 4px 0;
+  translate: -4px 0;
+}
+
+/* The rows: an action row, a checkbox or radio row and a sub-menu's row.
+   Their corner is the panel's less its padding, never below 0. Focus is
+   the one highlight (the pointer moves it), so focus paints the hover
+   tint; a press paints the deeper one where the pointer can hover; the
+   keyboard's ring is drawn inside the row. */
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
+  box-sizing: border-box;
+  width: 100%;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border: 0 solid transparent;
+  border-radius: max(0px, calc(var(--radius-xl) - var(--spacing)));
+  background-color: transparent;
+  color: var(--popover-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: normal;
+  text-align: start;
+  text-decoration-line: none;
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: 130ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+/* A checkbox or radio row is the row at its balanced height: 8px round. */
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]) {
+  padding: calc(var(--spacing) * 2);
+}
+/* inset: lines a row's words up with the words of rows that have an icon. */
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"])[data-inset] {
+  padding-inline-start: calc(var(--spacing) * 8);
+}
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]):focus {
+  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+  color: var(--popover-foreground);
+}
+@media (hover: hover) {
+  .astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]):active:not([aria-disabled="true"]) {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+}
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"])[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+/* A destructive row's words, description and icon are the error colour;
+   its focus and press tints stay the shared ones. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-item"][data-variant="destructive"],
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-item"][data-variant="destructive"]:focus,
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-item"][data-variant="destructive"] .astryx-component-dropdown-menu-description {
+  color: var(--destructive);
+}
+/* The theme paints a focused destructive row and an open sub-menu's row
+   with important rules in the base layer; the shared tints answer there. */
+@layer base {
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-item"][data-variant="destructive"][data-variant="destructive"]:focus {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent) !important;
+  }
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-trigger"][data-slot="dropdown-menu-sub-trigger"][aria-expanded="true"] {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent) !important;
+  }
+}
+/* The row's icons: 16px in the muted colour at the original's 1.5
+   stroke. */
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) > svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  flex-shrink: 0;
+  stroke-width: 1.5px;
+}
+/* The sub-menu's row stays tinted while its flyout is open, and its
+   chevron points the reading way. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-trigger"][data-popup-open] {
+  color: var(--popover-foreground);
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-trigger"] > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.astryx-component-dropdown-menu [dir="rtl"] [data-slot="dropdown-menu-sub-trigger"] > svg:last-child,
+[dir="rtl"] .astryx-component-dropdown-menu [data-slot="dropdown-menu-sub-trigger"] > svg:last-child,
+[dir="rtl"][data-slot="dropdown-menu-sub-trigger"].astryx-component-dropdown-menu > svg:last-child {
+  scale: -1 1;
+}
+
+/* A row's label and description, stacked: body text over supporting text. */
+.astryx-component-dropdown-menu .astryx-component-dropdown-menu-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.astryx-component-dropdown-menu .astryx-component-dropdown-menu-description {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: calc(var(--spacing) * 5);
+}
+
+/* The markers: the original's 24px checkbox and radio drawn before the
+   words, empty and edged when unchecked, filled with the primary colour
+   when checked. They stay in the row when unchecked, and move to the
+   row's end under a coarse pointer. */
+.astryx-component-dropdown-menu :is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+  position: static;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  border: 1px solid color-mix(in oklab, var(--foreground) 45%, var(--background));
+  border-radius: var(--radius-sm);
+  background-color: var(--background);
+  color: var(--primary-foreground);
+  pointer-events: none;
+  transition-property: background-color, border-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-radio-item-indicator"] {
+  border-radius: 50%;
+}
+.astryx-component-dropdown-menu [data-checked] >:is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+/* The check: 14px, the original's 2.1px stroke on Lucide's 24-unit box. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-checkbox-item-indicator"] > svg {
+  display: block;
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  color: var(--primary-foreground);
+  stroke-width: 3.6px;
+}
+.astryx-component-dropdown-menu [data-unchecked] > [data-slot="dropdown-menu-checkbox-item-indicator"] > svg {
+  visibility: hidden;
+}
+/* The radio's dot: 10px of the on-primary colour inside the filled circle. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-radio-item-indicator"] > svg {
+  display: none;
+}
+.astryx-component-dropdown-menu [data-checked] > [data-slot="dropdown-menu-radio-item-indicator"]::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--primary-foreground);
+}
+.astryx-component-dropdown-menu [aria-disabled="true"] > :is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+  opacity: 0.5;
+}
+.astryx-component-dropdown-menu [aria-disabled="true"][data-unchecked] > :is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+  border-color: var(--border);
+  background-color: var(--muted);
+}
+@media (pointer: coarse) {
+  .astryx-component-dropdown-menu :is([data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+    order: 1;
+    margin-inline-start: auto;
+  }
+}
+
+/* A run of radio rows keeps the panel's 2px between rows. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-radio-group"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+}
+/* A group's heading: supporting text in the muted colour, 4px by 8px. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-label"] {
+  margin: 0;
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: calc(var(--spacing) * 5);
+  font-weight: var(--font-weight-normal);
+  user-select: none;
+}
+/* The rule: 1px of the border colour across the rows, 4px above and below. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-separator"] {
+  flex-shrink: 0;
+  height: 1px;
+  margin: var(--spacing) 0px;
+  background-color: var(--border);
+}
+/* The shortcut hint at the row's end, in the muted supporting type. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-shortcut"] {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: calc(var(--spacing) * 5);
+  letter-spacing: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-dropdown-menu :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item-indicator"], [data-slot="dropdown-menu-radio-item-indicator"]) {
+    transition-duration: 0s;
+  }
+}
+
+/* The trigger is a composed Button whose slot is dropdown-menu-trigger,
+   which the button restyle does not match yet, so it takes the same four
+   variants here. This block goes once the button restyle matches the
+   slot. While the menu is open the trigger keeps the pressed tint. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant] {
+  --astryx-component-dropdown-menu-fill: var(--secondary);
+  --astryx-component-dropdown-menu-ink-text: var(--secondary-foreground);
+  --astryx-component-dropdown-menu-ring: var(--ring);
+  --tw-ring-shadow: 0 0 #0000;
+  position: relative;
+  height: max(calc(var(--spacing) * 8), 1lh);
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-width: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background-color: var(--astryx-component-dropdown-menu-fill);
+  color: var(--astryx-component-dropdown-menu-ink-text);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-medium);
+  text-transform: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant="default"] {
+  --astryx-component-dropdown-menu-fill: var(--primary);
+  --astryx-component-dropdown-menu-ink-text: var(--primary-foreground);
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant="ghost"] {
+  --astryx-component-dropdown-menu-fill: transparent;
+  --astryx-component-dropdown-menu-ink-text: var(--foreground);
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant="destructive"] {
+  --astryx-component-dropdown-menu-fill: var(--destructive);
+  --astryx-component-dropdown-menu-ink-text: var(--background);
+  --astryx-component-dropdown-menu-ring: var(--destructive);
+}
+/* An icon-only trigger is a 32px square. */
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant][data-size="icon"] {
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 8);
+  padding: 0px;
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+@media (hover: hover) {
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant]:hover:not(:disabled, [aria-expanded="true"]) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+  }
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant]:active:not(:disabled),
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant][aria-expanded="true"] {
+  background-color: var(--astryx-component-dropdown-menu-fill);
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant]:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant]:focus-visible {
+  outline: 2px solid var(--astryx-component-dropdown-menu-ring);
+  outline-offset: 3px;
+}
+.astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-dropdown-menu [data-slot="dropdown-menu-trigger"][data-variant] {
+    transition-duration: 0s;
+  }
+}
+
+@keyframes community-astryx-component-dropdown-menu-enter {
+  from {
+    opacity: 0;
+    translate: var(--astryx-component-dropdown-menu-from);
+    scale: 0.95;
+  }
+}
+

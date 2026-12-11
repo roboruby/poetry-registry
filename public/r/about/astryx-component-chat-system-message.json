@@ -1,0 +1,75 @@
+{
+  "name": "astryx-component-chat-system-message",
+  "type": "registry:component",
+  "title": "Chat System Message",
+  "description": "Centered system message for non-sender content like date separators, membership changes, and status notices. It is not a chat bubble; it has no avatar, no alignment, and no sender context. Use the divider variant for temporal breaks and default for inline status updates.",
+  "registryDependencies": [
+    "astryx-component-divider",
+    "astryx-component-icon",
+    "field-separator",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "faea033a354f",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-chat-system-message",
+      "url": "https://astryx.atmeta.com/shadcn/component-chat-system-message.json",
+      "sha256": "6f5d8bfb21e426ddd249395f227018c5d7840a8fc251289a8278c62ca50c938d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-chat-system-message.webp",
+      "width": 1344,
+      "height": 584
+    },
+    "demo": "<%# The original's ChatSystemMessage page at v0.7.22: a date divider, a join notice, a status line, a \"Today\" divider and a resolved notice, plus a notice with an icon. %>\n<div class=\"w-full max-w-xl min-w-0 flex flex-col gap-3 p-4\">\n  <%= astryx_component_chat_system_message(variant: :divider, id: \"astryx-component-chat-system-message-date\") { \"March 15, 2026\" } %>\n  <%= astryx_component_chat_system_message { \"Alex joined the conversation\" } %>\n  <%= astryx_component_chat_system_message { \"Agent is thinking…\" } %>\n  <%= astryx_component_chat_system_message(variant: :divider) { \"Today\" } %>\n  <%= astryx_component_chat_system_message { \"Conversation marked as resolved\" } %>\n  <%= astryx_component_chat_system_message(id: \"astryx-component-chat-system-message-icon\") do |message| %>\n    <% message.with_icon { poetry_icon(name: :\"circle-check\", class: \"astryx-component-icon-sm\") } %>\n    Resolved by Sam\n  <% end %>\n</div>",
+    "component": {
+      "helper": "astryx_component_chat_system_message",
+      "options": [],
+      "styles": [
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "divider"
+          ],
+          "default": "default",
+          "description": "default is a centred notice; divider puts a rule either side of the words."
+        }
+      ],
+      "slots": [
+        {
+          "name": "icon",
+          "many": false,
+          "description": "An icon before the words of a default message, which shows it at the caller's size (class: \"astryx-component-icon-sm\"). Not shown in a divider."
+        }
+      ],
+      "agent_rules": [
+        "Use :divider for a date or a section break and :default for a factual notice; keep the text short.",
+        "An icon is set with message.with_icon and never carries the meaning alone; the divider variant shows none."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_chat_system_message/component.rb",
+      "target": "app/components/community/astryx_component_chat_system_message/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_system_message/preview.rb",
+      "target": "app/components/community/astryx_component_chat_system_message/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_chat_system_message/style.rb",
+      "target": "app/components/community/astryx_component_chat_system_message/style.rb"
+    }
+  ],
+  "docs": "astryx_component_chat_system_message(variant: :default) { \"text\" } renders a system line in a chat thread: a notice, a join, a status change or a date, centred in 12/20 muted text with 4px of block padding, no avatar, bubble or sender. variant: :default is the plain row (an icon, message.with_icon { poetry_icon(name: :\"user-plus\", class: \"astryx-component-icon-sm\") }, goes before the words in an inline row with a 6px gap and is not the only carrier of meaning); variant: :divider is a full-width row holding the divider restyle's labelled rule with the words as its label, for a date or a section break, and draws no icon. The row carries no live role: a list that announces what is added to it announces this. Its root carries astryx-component-divider and astryx-component-icon, so those restyles apply inside it. From the original's packages/core/src/Chat/ChatSystemMessage.tsx at v0.7.22."
+}

@@ -1,0 +1,64 @@
+<%
+  edit_diff = <<~DIFF.chomp
+    --- a/src/utils/formatDate.ts
+    +++ b/src/utils/formatDate.ts
+    @@ -8,7 +8,11 @@
+    -export function formatDate(date: Date): string {
+    -  return date.toLocaleDateString();
+    -}
+    +export function formatDate(
+    +  date: Date,
+    +  locale = 'en-US',
+    +  options?: Intl.DateTimeFormatOptions,
+    +): string {
+    +  return new Intl.DateTimeFormat(locale, options).format(date);
+    +}
+  DIFF
+  test_output = <<~OUTPUT.chomp
+    $ yarn test
+     PASS  src/utils/formatDate.test.ts
+     PASS  src/components/DatePicker.test.tsx
+
+    Test Suites: 2 passed, 2 total
+    Tests:       14 passed, 14 total
+    Time:        1.8s
+  OUTPUT
+%>
+<div class="flex w-full min-w-0 max-w-xl flex-col items-start gap-4">
+  <%# One call renders inline, with no header. %>
+  <%= astryx_component_chat_tool_calls(id: "astryx-component-chat-tool-calls-single", calls: [
+        { name: "bash", target: "git status", status: :complete, duration: "1.2s" }
+      ]) %>
+
+  <%# Several calls, open: the wrench and the count over every row. %>
+  <%= astryx_component_chat_tool_calls(id: "astryx-component-chat-tool-calls-edits", expanded: true, calls: [
+        { name: "read", target: "src/components/DataGrid.tsx", status: :complete, duration: "30ms" },
+        { name: "edit", target: "src/components/DataGrid.tsx", status: :complete, duration: "85ms", additions: 24, deletions: 8 },
+        { name: "edit", target: "src/components/DataGrid.test.tsx", status: :complete, duration: "60ms", additions: 45 }
+      ]) %>
+
+  <%# Closed: the latest call and the count; open, its own label. %>
+  <%= astryx_component_chat_tool_calls(id: "astryx-component-chat-tool-calls-closed", label: "Explored the repository", calls: [
+        { name: "bash", target: "git diff --stat", status: :complete, duration: "340ms" },
+        { name: "read", target: "src/utils/formatDate.ts", status: :complete, duration: "45ms" },
+        { name: "web_search", target: "Intl.DateTimeFormat locale options", status: :running }
+      ]) %>
+
+  <%# Every status: pending and running spin, a failed call names its error. %>
+  <%= astryx_component_chat_tool_calls(id: "astryx-component-chat-tool-calls-statuses", expanded: true, calls: [
+        { name: "bash", target: "yarn build", status: :pending },
+        { name: "bash", target: "yarn test", status: :running },
+        { name: "edit", target: "src/App.tsx", status: :complete, duration: "120ms", additions: 8, deletions: 2 },
+        { name: "bash", target: "yarn lint", status: :error, duration: "0.8s", error_message: "3 lint errors found" }
+      ]) %>
+
+  <%# A call with result detail opens it under its row. %>
+  <%= astryx_component_chat_tool_calls(id: "astryx-component-chat-tool-calls-detail", expanded: true, calls: [
+        { name: "edit", target: "src/utils/formatDate.ts", status: :complete, duration: "85ms", node: "cli:remote-server",
+          additions: 6, deletions: 3,
+          result_detail: poetry_code_block(code: edit_diff, language: "typescript", size: :sm, content_class: "max-h-[50vh]") },
+        { name: "bash", target: "yarn test", status: :complete, duration: "1.8s", node: "cli:remote-server",
+          result_detail: poetry_code_block(code: test_output, language: "bash", size: :sm, content_class: "max-h-[50vh]") },
+        { name: "web_search", target: "Intl.DateTimeFormat locale options", status: :complete, duration: "1.2s" }
+      ]) %>
+</div>
