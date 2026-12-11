@@ -1,0 +1,546 @@
+/* astryx-component-stepper - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Stepper and Step (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Stepper/Stepper.tsx
+   and Step.tsx at v0.7.22, the hover and press tints from
+   utils/interactionOverlay.stylex.ts, the focus ring from
+   utils/focusOutline.stylex.ts and the tokens from theme/tokens.stylex.ts.
+   Colours are Poetry tokens: accent -> primary (the fill, the reached
+   indicators, the focus ring is ring), border -> border (the unfilled
+   track), text-primary -> foreground, text-secondary -> muted-foreground,
+   background-muted -> muted (an upcoming number), background-surface ->
+   background (the check and a reached number), success, warning ->
+   their -strong text companions, error -> destructive, disabled -> the
+   muted foreground at half strength. The look sits in the base layer, so
+   a host's utilities on the stepper still win. */
+@layer base {
+  .astryx-component-stepper {
+    --step-connector-gap: 0px;
+    --astryx-component-stepper-fill-time: 410ms;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+  /* A horizontal stepper is the container its narrow form asks about. */
+  .astryx-component-stepper[data-orientation="horizontal"] {
+    container: astryx-component-stepper / inline-size;
+  }
+  .astryx-component-stepper > [data-slot="astryx-component-stepper-list"] {
+    display: flex;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: calc(var(--spacing) * 1);
+    list-style: none;
+  }
+  .astryx-component-stepper[data-orientation="horizontal"] > [data-slot="astryx-component-stepper-list"] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .astryx-component-stepper[data-orientation="vertical"] > [data-slot="astryx-component-stepper-list"] {
+    flex-direction: column;
+  }
+  /* On the track the steps abut, so their segments form one line. */
+  .astryx-component-stepper[data-indicator-position="on-track"] > [data-slot="astryx-component-stepper-list"] {
+    gap: 0px;
+  }
+
+  /* A step: its density's spaces, and the indent that lines a
+     description or content up with the label. */
+  [data-slot="astryx-component-stepper-step"] {
+    --astryx-component-stepper-space: calc(var(--spacing) * 2);
+    --astryx-component-stepper-inline: calc(var(--spacing) * 2);
+    --astryx-component-stepper-gutter: calc(var(--spacing) * 6);
+    position: relative;
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-step"][data-density="compact"] {
+    --astryx-component-stepper-space: calc(var(--spacing) * 1);
+  }
+  [data-slot="astryx-component-stepper-step"][data-density="spacious"] {
+    --astryx-component-stepper-space: calc(var(--spacing) * 3);
+    --astryx-component-stepper-inline: calc(var(--spacing) * 3);
+  }
+  [data-slot="astryx-component-stepper-step"][data-indicator="none"] {
+    --astryx-component-stepper-gutter: 0px;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-x"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-y"] {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: calc(var(--spacing) * 0.5);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-x"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-y"] > [data-slot="astryx-component-stepper-body"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* The track: each segment is the unfilled line, and its ::before the
+     fill, scaled along the line from where progress comes. */
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"]) {
+    position: relative;
+    flex-shrink: 0;
+    background-color: var(--border);
+  }
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--primary);
+    transition-property: transform;
+    transition-timing-function: linear;
+  }
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"])[data-axis="x"]::before {
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"])[data-axis="x"]:where([dir="rtl"] *)::before {
+    transform-origin: right center;
+  }
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"])[data-axis="y"]::before {
+    transform-origin: center top;
+    transform: scaleY(0);
+  }
+  /* A bar, and the segment before a bead, fill once the step is reached;
+     the segments after it once it is done. */
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"][data-role="lead"]):not([data-progress="not-started"])[data-axis="x"]::before,
+  [data-slot="astryx-component-stepper-connector"]:is([data-role="rail"], [data-role="content"])[data-progress="completed"][data-axis="x"]::before {
+    transform: scaleX(1);
+  }
+  :is([data-slot="astryx-component-stepper-bar"], [data-slot="astryx-component-stepper-connector"][data-role="lead"]):not([data-progress="not-started"])[data-axis="y"]::before,
+  [data-slot="astryx-component-stepper-connector"]:is([data-role="rail"], [data-role="content"])[data-progress="completed"][data-axis="y"]::before {
+    transform: scaleY(1);
+  }
+  [data-slot="astryx-component-stepper-bar"] {
+    border-radius: 9999px;
+  }
+  [data-slot="astryx-component-stepper-bar"][data-axis="x"] {
+    width: 100%;
+    height: calc(var(--spacing) * 1);
+    margin-block-end: calc(var(--spacing) * 0.5);
+  }
+  [data-slot="astryx-component-stepper-bar"][data-axis="y"] {
+    width: calc(var(--spacing) * 1);
+    align-self: stretch;
+  }
+  [data-slot="astryx-component-stepper-connector"] {
+    border-radius: 0px;
+  }
+  [data-slot="astryx-component-stepper-connector"][data-axis="x"] {
+    flex: 1 1 0%;
+    min-width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 1);
+  }
+  [data-slot="astryx-component-stepper-connector"][data-role="lead"][data-axis="y"] {
+    width: calc(var(--spacing) * 1);
+    height: var(--astryx-component-stepper-space);
+  }
+  [data-slot="astryx-component-stepper-connector"][data-role="rail"][data-axis="y"] {
+    flex: 1 1 0%;
+    width: calc(var(--spacing) * 1);
+    min-height: calc(var(--spacing) * 2);
+  }
+  /* The line down the side of a vertical on-track step's content, on the
+     rail the row's segments run down. */
+  [data-slot="astryx-component-stepper-connector"][data-role="content"] {
+    position: absolute;
+    inset-block: 0px;
+    inset-inline-start: calc(var(--astryx-component-stepper-space) + (var(--spacing) * 1.5));
+    width: calc(var(--spacing) * 1);
+  }
+  /* The line starts at the first bead and ends at the last. */
+  [data-slot="astryx-component-stepper-step"]:first-child > * > * > [data-slot="astryx-component-stepper-connector"][data-role="lead"],
+  [data-slot="astryx-component-stepper-step"]:last-child > * > * > [data-slot="astryx-component-stepper-connector"][data-role="rail"],
+  [data-slot="astryx-component-stepper-step"]:last-child > * > [data-slot="astryx-component-stepper-connector"][data-role="content"] {
+    visibility: hidden;
+  }
+  /* --step-connector-gap holds the line off the bead, clipped on the side
+     facing it, so the bead and the stepper never move. */
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"] {
+    --astryx-component-stepper-gap: max(0px, min(var(--step-connector-gap, 0px), calc(var(--spacing) * 2)));
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="lead"][data-axis="x"] {
+    clip-path: inset(0 var(--astryx-component-stepper-gap) 0 0);
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="rail"][data-axis="x"] {
+    clip-path: inset(0 0 0 var(--astryx-component-stepper-gap));
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="lead"][data-axis="x"]:where([dir="rtl"] *) {
+    clip-path: inset(0 0 0 var(--astryx-component-stepper-gap));
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="rail"][data-axis="x"]:where([dir="rtl"] *) {
+    clip-path: inset(0 var(--astryx-component-stepper-gap) 0 0);
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="lead"][data-axis="y"] {
+    clip-path: inset(0 0 var(--astryx-component-stepper-gap) 0);
+  }
+  [data-slot="astryx-component-stepper-step"]:not([data-indicator="none"]) > * > * > [data-slot="astryx-component-stepper-connector"][data-role="rail"][data-axis="y"] {
+    clip-path: inset(var(--astryx-component-stepper-gap) 0 0 0);
+  }
+
+  /* The press target: the label area, padded by the density. */
+  [data-slot="astryx-component-stepper-target"] {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    text-align: start;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-x"] > [data-slot="astryx-component-stepper-target"],
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-y"] > [data-slot="astryx-component-stepper-body"] > [data-slot="astryx-component-stepper-target"] {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-block: var(--astryx-component-stepper-space);
+    padding-inline: var(--astryx-component-stepper-inline);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-x"] > :is([data-slot="astryx-component-stepper-target"], [data-slot="astryx-component-stepper-compact-track"]) {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-block: var(--astryx-component-stepper-space);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"] > [data-slot="astryx-component-stepper-target"] {
+    flex-direction: row;
+    align-items: stretch;
+    gap: calc(var(--spacing) * 2);
+    width: 100%;
+    padding: var(--astryx-component-stepper-space);
+  }
+  :is(button, a)[data-slot="astryx-component-stepper-target"] {
+    margin: 0px;
+    border: 0px solid transparent;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    outline: 0px solid transparent;
+  }
+  :is(button, a)[data-slot="astryx-component-stepper-target"][aria-disabled="true"] {
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, a)[data-slot="astryx-component-stepper-target"] {
+      transition-property: background-color;
+      transition-duration: 130ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+  }
+  @media (hover: hover) {
+    :is(button, a)[data-slot="astryx-component-stepper-target"]:not([aria-disabled="true"]):hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  :is(button, a)[data-slot="astryx-component-stepper-target"]:not([aria-disabled="true"]):active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  :is(button, a)[data-slot="astryx-component-stepper-target"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Rows: the indicator and label, an on-track step's label line, its
+     label column, and the line its bead sits on. */
+  [data-slot="astryx-component-stepper-row"] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-line"] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-line"][data-align="center"] {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1);
+  }
+  [data-slot="astryx-component-stepper-labels"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-x"] > * > [data-slot="astryx-component-stepper-labels"] {
+    align-items: stretch;
+    margin-block-start: var(--astryx-component-stepper-space);
+    text-align: center;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"] > * > [data-slot="astryx-component-stepper-labels"] {
+    flex: 1 1 0%;
+    justify-content: flex-start;
+  }
+  [data-slot="astryx-component-stepper-track"] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+  }
+  [data-slot="astryx-component-stepper-rail"] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: stretch;
+    width: calc(var(--spacing) * 4);
+    margin-block: calc(-1 * var(--astryx-component-stepper-space));
+  }
+
+  /* The indicator: one 16px box for every form. */
+  [data-slot="astryx-component-stepper-indicator"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: var(--primary);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-progress="not-started"] {
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="custom"][data-status="accent"] {
+    color: var(--primary);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="custom"][data-status="success"],
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="auto"][data-status="success"]:not([data-progress="in-progress"]) {
+    color: var(--success-strong, var(--success));
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="custom"][data-status="warning"],
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="auto"][data-status="warning"]:not([data-progress="in-progress"]) {
+    color: var(--warning-strong, var(--warning));
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="custom"][data-status="error"],
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="auto"][data-status="error"]:not([data-progress="in-progress"]) {
+    color: var(--destructive);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-disabled] {
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    opacity: 0.5;
+  }
+  [data-slot="astryx-component-stepper-indicator"] svg {
+    display: block;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  [data-slot="astryx-component-stepper-indicator"] svg[data-slot="icon"] {
+    stroke-width: 1.5px;
+  }
+  /* :auto holds the number, the check (or the status glyph) and the
+     ring; the step's progress shows one. */
+  [data-slot="astryx-component-stepper-indicator"] > [data-form] {
+    display: none;
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-progress="completed"] > [data-form="check"],
+  [data-slot="astryx-component-stepper-indicator"][data-progress="in-progress"] > [data-form="current"],
+  [data-slot="astryx-component-stepper-indicator"][data-progress="not-started"] > [data-form="number"],
+  [data-slot="astryx-component-stepper-indicator"]:not([data-progress="in-progress"]) > [data-form="status"] {
+    display: block;
+  }
+  [data-slot="astryx-component-stepper-indicator"] > [data-form="check"] path {
+    stroke: var(--background);
+  }
+  /* The number badge, at the type step below the supporting size. */
+  [data-slot="astryx-component-stepper-indicator"] > [data-form="number"] {
+    place-items: center;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    border-radius: 9999px;
+    background-color: var(--primary);
+    color: var(--background);
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-semibold, 600);
+    line-height: 1;
+    text-align: center;
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-progress="not-started"] > [data-form="number"],
+  [data-slot="astryx-component-stepper-indicator"][data-progress="not-started"][data-indicator="number"] > [data-form="number"] {
+    display: grid;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-indicator="number"] > [data-form="number"] {
+    display: grid;
+  }
+  [data-slot="astryx-component-stepper-indicator"]:not([data-progress="not-started"])[data-status="accent"] > [data-form="number"] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  [data-slot="astryx-component-stepper-indicator"]:not([data-progress="not-started"])[data-status="success"] > [data-form="number"] {
+    background-color: var(--success-strong, var(--success));
+    color: var(--background);
+  }
+  [data-slot="astryx-component-stepper-indicator"]:not([data-progress="not-started"])[data-status="warning"] > [data-form="number"] {
+    background-color: var(--warning-strong, var(--warning));
+    color: var(--background);
+  }
+  [data-slot="astryx-component-stepper-indicator"]:not([data-progress="not-started"])[data-status="error"] > [data-form="number"] {
+    background-color: var(--destructive);
+    color: var(--background);
+  }
+  [data-slot="astryx-component-stepper-indicator"][data-disabled] > [data-form="number"] {
+    background-color: var(--muted);
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+  }
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-stepper-indicator"] > [data-form="number"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
+  /* The label stays on one line and is cut with an ellipsis, so a row of
+     steps keeps one height and its track stays straight. */
+  [data-slot="astryx-component-stepper-label"] {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-normal, 400);
+    line-height: calc(var(--spacing) * 5);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="astryx-component-stepper-label"][data-progress="in-progress"]:not([data-disabled]) {
+    font-weight: var(--font-weight-semibold, 600);
+  }
+  [data-slot="astryx-component-stepper-label"][data-progress="not-started"] {
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-stepper-label"][data-disabled] {
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+  }
+  [data-slot="astryx-component-stepper-optional"] {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+  }
+  [data-slot="astryx-component-stepper-description-row"] {
+    display: block;
+    padding-inline-start: var(--astryx-component-stepper-gutter);
+  }
+  [data-slot="astryx-component-stepper-description"] {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 4);
+  }
+
+  /* The content slot, lined up with the label. */
+  [data-slot="astryx-component-stepper-content"] {
+    padding-block-start: calc(var(--spacing) * 2);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-x"] > [data-slot="astryx-component-stepper-content"],
+  [data-slot="astryx-component-stepper-step"][data-layout="separated-y"] > [data-slot="astryx-component-stepper-body"] > [data-slot="astryx-component-stepper-content"] {
+    padding-inline: calc(var(--astryx-component-stepper-inline) + var(--astryx-component-stepper-gutter)) var(--astryx-component-stepper-inline);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"] > [data-slot="astryx-component-stepper-content-wrap"] {
+    position: relative;
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"] > [data-slot="astryx-component-stepper-content-wrap"] > [data-slot="astryx-component-stepper-content"] {
+    padding-inline: calc(var(--astryx-component-stepper-space) + (var(--spacing) * 6)) var(--astryx-component-stepper-space);
+  }
+
+  /* Words for a screen reader only: a status beside the label, and a
+     narrow step's name. A step's own "completed" shows once it is done. */
+  :is([data-slot="astryx-component-stepper-status-text"], [data-slot="astryx-component-stepper-name"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0px solid transparent;
+    white-space: nowrap;
+  }
+  [data-slot="astryx-component-stepper-status-text"][data-progress]:not([data-progress="completed"]) {
+    display: none;
+  }
+
+  /* The narrow form's parts, which its container query shows. */
+  :is([data-slot="astryx-component-stepper-name"], [data-slot="astryx-component-stepper-compact-track"], [data-slot="astryx-component-stepper-summary"]) {
+    display: none;
+  }
+  [data-slot="astryx-component-stepper-summary"] {
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-summary-body"] {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    text-align: center;
+  }
+  [data-slot="astryx-component-stepper-summary-entry"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.5);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-stepper-summary-entry"][hidden] {
+    display: none;
+  }
+}
+
+/* The fill of a one-step advance: the segment arriving at the new step
+   fills over the medium duration, linear; on the track the segment
+   leaving the old bead goes first and the one arriving at the new bead
+   follows, at one speed. Every other change is at once. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="astryx-component-stepper-step"][data-fill="arriving"] > [data-slot="astryx-component-stepper-bar"]::before {
+    transition-duration: var(--astryx-component-stepper-fill-time);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-x"][data-fill="leaving"] > * > [data-slot="astryx-component-stepper-track"] > [data-role="rail"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-x"][data-fill="arriving"] > * > [data-slot="astryx-component-stepper-track"] > [data-role="lead"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+    transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.5);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"] > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="rail"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.7);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"]:has(> [data-slot="astryx-component-stepper-content-wrap"]) > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="rail"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.175);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="leaving"] > [data-slot="astryx-component-stepper-content-wrap"] > [data-role="content"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.525);
+    transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.175);
+  }
+  [data-slot="astryx-component-stepper-step"][data-layout="track-y"][data-fill="arriving"] > [data-slot="astryx-component-stepper-target"] > [data-slot="astryx-component-stepper-rail"] > [data-role="lead"]::before {
+    transition-duration: calc(var(--astryx-component-stepper-fill-time) * 0.3);
+    transition-delay: calc(var(--astryx-component-stepper-fill-time) * 0.7);
+  }
+}
+

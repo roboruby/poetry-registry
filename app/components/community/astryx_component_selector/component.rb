@@ -14,7 +14,8 @@ module Community
     # with a check; a highlight set by a key is ringed.
     #
     # Rows are strings or hashes of value:, label:, description: (a second
-    # line), icon: (a Lucide name, shown in the trigger too once chosen),
+    # line), icon: (a Lucide name, shown in the trigger too once chosen,
+    # unless value_icon: false keeps it to the row),
     # layout: (:stacked puts the description under the label, :inline
     # beside it), end_content: (text at the row's end) and disabled:;
     # { type: :divider } draws a rule and { type: :section, title:,
@@ -78,8 +79,9 @@ module Community
       }.freeze
 
       AGENT_RULES = [
-        "options: are strings or hashes { value:, label:, description:, icon:, layout:, end_content:, disabled: }, " \
-        "with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique.",
+        "options: are strings or hashes { value:, label:, description:, icon:, value_icon:, layout:, end_content:, disabled: }, " \
+        "with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique. " \
+        "value_icon: false keeps a row's icon off the trigger when that option is chosen.",
         "value_layout: :stacked shows the chosen row's icon, label and description in the trigger (one line taller); " \
         ":inline puts the description beside the label; :label (the default) shows the icon and label only.",
         "value: is the chosen option's value and name: posts it from a hidden field; a disabled selector posts nothing.",
@@ -187,7 +189,7 @@ module Community
       option :optional, :boolean, default: false, doc: "Shows the Optional mark; it wins over required:."
       option :label_tooltip, :string, doc: "Help shown by an info tip after the label."
       option :options, ActiveModel::Type::Value.new, default: [].freeze,
-                       doc: "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name), layout: " \
+                       doc: "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name), value_icon: (false keeps the icon in the row only), layout: " \
                             "(stacked or inline), end_content: (text at the row's end) and disabled:; { type: :divider } " \
                             "draws a rule, { type: :section, title:, options: [...] } a group under a heading."
       option :value, :string, doc: "The chosen option's value; the placeholder shows without it."
@@ -275,7 +277,8 @@ module Community
              "data-label" => "always - the text that search and type-to-select match",
              "data-highlighted" => "the highlighted row (the controller moves it)",
              "data-keyboard" => "the highlight came from a key: the row is ringed",
-             "data-disabled" => "disabled: - never highlighted or chosen"
+             "data-disabled" => "disabled: - never highlighted or chosen",
+             "data-value-icon" => "false when value_icon: false - the trigger shows no icon for this row"
            }
       part "astryx-component-selector-option-content",
            "A row's content: the icon, then the label over (or beside) the description, then the end content",
@@ -290,7 +293,7 @@ module Community
 
       # One selectable option.
       # @api private
-      Entry = Struct.new(:value, :label, :description, :icon, :layout, :end_content, :disabled, keyword_init: true)
+      Entry = Struct.new(:value, :label, :description, :icon, :value_icon, :layout, :end_content, :disabled, keyword_init: true)
 
       # A group of options under a title.
       # @api private
@@ -398,8 +401,15 @@ module Community
         attrs = raw.respond_to?(:to_h) ? raw.to_h.symbolize_keys : { value: raw }
         value = attrs.fetch(:value).to_s
         Entry.new(value:, label: (attrs[:label].presence || value).to_s, description: attrs[:description].presence,
-                  icon: attrs[:icon].presence, layout: row_layout(attrs[:layout]), end_content: attrs[:end_content].presence,
+                  icon: attrs[:icon].presence, value_icon: value_icon_flag(attrs[:value_icon]), layout: row_layout(attrs[:layout]), end_content: attrs[:end_content].presence,
                   disabled: attrs[:disabled] ? true : false)
+      end
+
+      def value_icon_flag(raw)
+        return true if raw.nil?
+        raise ArgumentError, "astryx_component_selector option value_icon: is true or false" unless [ true, false ].include?(raw)
+
+        raw
       end
 
       def row_layout(raw)
@@ -491,7 +501,7 @@ module Community
       def value_icon
         return if start_icon
 
-        icon = render(Poetry::Ui::Icon::Component.new(name: chosen.icon)) if chosen&.icon
+        icon = render(Poetry::Ui::Icon::Component.new(name: chosen.icon)) if chosen&.icon && chosen.value_icon
         element_tag(:span, icon || "", **element_attributes(:value_icon, { "aria-hidden" => "true", "hidden" => (true unless icon) }.compact))
       end
 
@@ -641,7 +651,8 @@ module Community
         attrs = {
           "id" => "#{id}-option-#{index}", "role" => "option", "aria-selected" => selected.to_s,
           "data-value" => item.value, "data-label" => item.label,
-          "aria-disabled" => ("true" if item.disabled), "data-disabled" => ("" if item.disabled)
+          "aria-disabled" => ("true" if item.disabled), "data-disabled" => ("" if item.disabled),
+          "data-value-icon" => ("false" unless item.value_icon)
         }
         parts = [ option_content(item), mark(item) ]
         parts.reverse! if indicator_position.to_sym == :start

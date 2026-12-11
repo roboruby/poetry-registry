@@ -1,0 +1,74 @@
+name: astryx-component-selectable-card-group
+type: registry:component
+title: Selectable Card Group
+description: "Use it for a choice among a few rich options shown as cards: a plan, an appearance, a layout. One choice gives users the radio-group keyboard and the position they expect; use `multiple` when several cards can be on."
+source:
+  registry: "@astryx"
+  item: component-selectable-card-group
+  url: https://astryx.atmeta.com/shadcn/component-selectable-card-group.json
+  sha256: 59b68dbbd119a2ed5a06591b16990dcc0998ed82ef3ffafd9c6c8d389144b290
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-selectable-card
+demoDependencies:
+  - astryx-component-h-stack
+  - astryx-component-v-stack
+  - astryx-component-stack-item
+  - astryx-component-text
+docs: >-
+  astryx_component_selectable_card_group(label: "Plan", description:
+  "Billed monthly.", name: "plan", value: "pro") { |group| group.card(value:
+  "pro", label: "Pro", class: "w-45") { content } } renders
+  astryx_component_field (the label and the description) round the group: a
+  role="radiogroup" named by the label and described by the description, its
+  cards in a row 12px apart that wraps (orientation: :vertical stacks them in
+  a column). Each group.card is astryx_component_selectable_card with the
+  group's input type, name, selection and disabled state; its other options
+  (variant:, elevation:, padding:) and HTML attributes pass through, and the
+  original's width and maxWidth are classes on the card (w-45 for 180px,
+  max-w-105 for 420px). One choice (type: :single, the default) is native
+  radios sharing one name, so the group is one Tab stop at the chosen card,
+  the arrows move and choose, a click anywhere on a card chooses it, and
+  screen readers speak the position; value: is the chosen value, and with
+  none nothing is chosen and nothing posts. The chosen card posts its value
+  under name: (the group names itself when none is given). type: :multiple
+  is a role="group" of checkboxes: value: is the array of values that are on,
+  each card toggles on its own, and with name: they post name[] after a blank
+  name[], so a choice of none posts too. disabled: dims every card; the cards
+  stay focusable through aria-disabled, refuse clicks, Space, Enter and the
+  arrows, and post nothing (a chosen radio that must not post leaves the form
+  with form=""). A card's own disabled: holds that card alone. Every choice
+  dispatches community--astryx-component-selectable-card-group:change with {
+  value } from the group (an array for several, the newest choice last),
+  beside each card's own change event. From the original's
+  packages/core/src/SelectableCardGroup/SelectableCardGroup.tsx, the card's
+  side in SelectableCard/SelectableCard.tsx and selectableCardInput.ts, and
+  utils/radioGroupTabStop.ts at v0.7.22. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_selectable_card_group_controller.js.
+css: |
+  /* Adapted from Astryx's SelectableCardGroup (MIT, Copyright (c) 2026
+     Meta Platforms, Inc.), meta/astryx: packages/core/src/
+     SelectableCardGroup/SelectableCardGroup.tsx at v0.7.22. The cards are
+     the selectable card item, which brings their look; the group only
+     lays them out. */
+
+  /* In the base layer with Poetry's theme rules, which it outranks on
+     specificity; a host's utilities on the group still win. */
+  @layer base {
+    /* A row 12px apart that wraps. */
+    .astryx-component-selectable-card-group[data-slot="astryx-component-selectable-card-group"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--spacing) * 3);
+      min-width: 0;
+    }
+
+    /* Vertical: a column that never wraps. */
+    .astryx-component-selectable-card-group[data-slot="astryx-component-selectable-card-group"][data-orientation="vertical"] {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+  }

@@ -1,0 +1,39 @@
+<%# The original's compact showcase (One Dark Pro), its dark (Dracula) and light (GitHub Light) examples, then a theme of its own whose colours are [light, dark] pairs, and a block outside any theme for the default. %>
+<% save = "async function save() {\n  // Persist the change\n  await api.update(values);\n  toast.show('Saved');\n}" %>
+<% greet = "function greet(name: string) {\n  return `Hello, ${name}!`;\n}" %>
+<% status = "const status = response.ok ? 'success' : 'error';\nconsole.log({status});" %>
+<% paired = {
+     name: "paper",
+     tokens: {
+       keyword: [ "#7c3aed", "#c4b5fd" ], string: [ "#047857", "#6ee7b7" ], comment: [ "#6b7280", "#9ca3af" ],
+       number: [ "#b45309", "#fcd34d" ], function: [ "#1d4ed8", "#93c5fd" ], type: [ "#be185d", "#f9a8d4" ],
+       variable: [ "#1f2937", "#f3f4f6" ], operator: [ "#0e7490", "#67e8f9" ], constant: [ "#b45309", "#fcd34d" ],
+       tag: [ "#b91c1c", "#fca5a5" ], attribute: [ "#0f766e", "#5eead4" ], property: [ "#1d4ed8", "#93c5fd" ],
+       punctuation: [ "#4b5563", "#d1d5db" ], background: [ "#fffbeb", "#1c1917" ]
+     }
+   }.freeze %>
+<div class="astryx-component-code-block mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-6" id="astryx-component-syntax-theme-demo">
+  <% [ [ :one_dark_pro, "One Dark Pro preset", save, "tsx", nil ],
+       [ :dracula, "Dracula preset", greet, "tsx", "Dracula preset" ],
+       [ :github_light, "GitHub Light preset", status, "tsx", "GitHub Light preset" ],
+       [ paired, "A theme of its own, light and dark pairs", save, "tsx", nil ] ].each do |theme, caption, code, language, title| %>
+    <%= astryx_component_syntax_theme(theme: theme) do %>
+      <div class="flex min-w-0 flex-col gap-2">
+        <%= astryx_component_text(type: :supporting, weight: :bold, color: :secondary) { caption } %>
+        <%= poetry_code_block(code: code, language: language) do |block| %>
+          <% block.with_title { title } if title %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, weight: :bold, color: :secondary) { "No theme: the code block's own colours" } %>
+    <%= poetry_code_block(code: save, language: "tsx", id: "astryx-component-syntax-theme-plain") %>
+  </div>
+</div>
+<%# Never shown, read by the probe: a colour that carries a semicolon and a url() is refused, never written. %>
+<template id="astryx-component-syntax-theme-refused">
+  <%= astryx_component_syntax_theme(theme: { name: "refused", tokens: paired[:tokens].merge(keyword: "red; background-image: url(/refused.png)", string: "#123456") }) do %>
+    <p>Refused</p>
+  <% end %>
+</template>

@@ -1,0 +1,70 @@
+{
+  "name": "astryx-component-syntax-theme",
+  "type": "registry:component",
+  "title": "Syntax Theme",
+  "description": "Sets the syntax colours of every code block inside it from one of twelve presets or a theme of its own, with a [light, dark] pair for any colour.",
+  "registryDependencies": [
+    "astryx-component-code-block",
+    "code-block"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "170574a67689",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-syntax-theme",
+      "url": "https://astryx.atmeta.com/shadcn/component-syntax-theme.json",
+      "sha256": "148adc834403817087ef666adbb021cf64a918203ddc6e0d3b7415ed57b836b6",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "demoDependencies": [
+      "astryx-component-text"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-syntax-theme.webp",
+      "width": 1344,
+      "height": 1772
+    },
+    "demo": "<%# The original's compact showcase (One Dark Pro), its dark (Dracula) and light (GitHub Light) examples, then a theme of its own whose colours are [light, dark] pairs, and a block outside any theme for the default. %>\n<% save = \"async function save() {\\n  // Persist the change\\n  await api.update(values);\\n  toast.show('Saved');\\n}\" %>\n<% greet = \"function greet(name: string) {\\n  return `Hello, ${name}!`;\\n}\" %>\n<% status = \"const status = response.ok ? 'success' : 'error';\\nconsole.log({status});\" %>\n<% paired = {\n     name: \"paper\",\n     tokens: {\n       keyword: [ \"#7c3aed\", \"#c4b5fd\" ], string: [ \"#047857\", \"#6ee7b7\" ], comment: [ \"#6b7280\", \"#9ca3af\" ],\n       number: [ \"#b45309\", \"#fcd34d\" ], function: [ \"#1d4ed8\", \"#93c5fd\" ], type: [ \"#be185d\", \"#f9a8d4\" ],\n       variable: [ \"#1f2937\", \"#f3f4f6\" ], operator: [ \"#0e7490\", \"#67e8f9\" ], constant: [ \"#b45309\", \"#fcd34d\" ],\n       tag: [ \"#b91c1c\", \"#fca5a5\" ], attribute: [ \"#0f766e\", \"#5eead4\" ], property: [ \"#1d4ed8\", \"#93c5fd\" ],\n       punctuation: [ \"#4b5563\", \"#d1d5db\" ], background: [ \"#fffbeb\", \"#1c1917\" ]\n     }\n   }.freeze %>\n<div class=\"astryx-component-code-block mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-6\" id=\"astryx-component-syntax-theme-demo\">\n  <% [ [ :one_dark_pro, \"One Dark Pro preset\", save, \"tsx\", nil ],\n       [ :dracula, \"Dracula preset\", greet, \"tsx\", \"Dracula preset\" ],\n       [ :github_light, \"GitHub Light preset\", status, \"tsx\", \"GitHub Light preset\" ],\n       [ paired, \"A theme of its own, light and dark pairs\", save, \"tsx\", nil ] ].each do |theme, caption, code, language, title| %>\n    <%= astryx_component_syntax_theme(theme: theme) do %>\n      <div class=\"flex min-w-0 flex-col gap-2\">\n        <%= astryx_component_text(type: :supporting, weight: :bold, color: :secondary) { caption } %>\n        <%= poetry_code_block(code: code, language: language) do |block| %>\n          <% block.with_title { title } if title %>\n        <% end %>\n      </div>\n    <% end %>\n  <% end %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, weight: :bold, color: :secondary) { \"No theme: the code block's own colours\" } %>\n    <%= poetry_code_block(code: save, language: \"tsx\", id: \"astryx-component-syntax-theme-plain\") %>\n  </div>\n</div>\n<%# Never shown, read by the probe: a colour that carries a semicolon and a url() is refused, never written. %>\n<template id=\"astryx-component-syntax-theme-refused\">\n  <%= astryx_component_syntax_theme(theme: { name: \"refused\", tokens: paired[:tokens].merge(keyword: \"red; background-image: url(/refused.png)\", string: \"#123456\") }) do %>\n    <p>Refused</p>\n  <% end %>\n</template>",
+    "component": {
+      "helper": "astryx_component_syntax_theme",
+      "options": [
+        {
+          "name": "theme",
+          "type": null,
+          "default": "one_dark_pro",
+          "description": "A preset's name, or { name:, tokens: } with the 14 colours (each a value or a [light, dark] pair) and optional added, removed, added_marker, removed_marker."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "theme: is a preset's name (:one_dark_pro, :dracula, :github_light, ...) or { name:, tokens: } with all 14 colour tokens; a colour is one CSS value or a [light, dark] pair.",
+        "Put poetry_code_block inside it, under the astryx-component-code-block scope class: the colour properties mean nothing without that restyle.",
+        "A preset paints the block's own background and plain text, so a dark preset stays dark on a light page."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_syntax_theme/component.rb",
+      "target": "app/components/community/astryx_component_syntax_theme/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_syntax_theme/preview.rb",
+      "target": "app/components/community/astryx_component_syntax_theme/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_syntax_theme/style.rb",
+      "target": "app/components/community/astryx_component_syntax_theme/style.rb"
+    }
+  ],
+  "docs": "Wrap code blocks: astryx_component_syntax_theme(theme: :one_dark_pro) do ... end, with poetry_code_block inside, under the astryx-component-code-block scope class (the properties this writes mean nothing without that restyle). theme: is a preset (one_dark_pro, dracula, monokai, nord, tokyo_night, catppuccin_mocha, github_dark, github_light, solarized_light, one_light, catppuccin_latte, tokyo_night_light) or a theme of your own, { name: \"mine\", tokens: { keyword: \"#c678dd\", string: [\"#0a3069\", \"#a5d6ff\"], ... } }, which takes all 14 colours (keyword, string, comment, number, function, type, variable, operator, constant, tag, attribute, property, punctuation, background) and may add added, removed, added_marker and removed_marker for a diff; a colour is one CSS value or a [light, dark] pair, written as light-dark() so it follows the page's scheme. A value holding anything but a colour or a function of colours (a semicolon, a brace, an angle bracket, a quote, a backslash, url()) is refused and logged, and that slot keeps the code block's default. The wrapper has display: contents and carries data-astryx-syntax-theme with the theme's name. Each block inside takes the theme's background, plain text, comments, punctuation, gutter, copy button and highlighted line, so a dark preset paints the whole block dark on a light page. The theme is a <style> block scoped to the wrapper with the page's Content Security Policy nonce, which a policy with a nonce in style-src allows. The diff-header slot and the useSyntaxTheme hook (a canvas painter's colours) are not carried. From the original's packages/core/src/theme/syntax/ (SyntaxTheme.tsx, defineSyntaxTheme.ts, presets.ts, tokens.ts) at v0.7.22; the preset palettes are colour values from MIT-licensed themes named in the component's source."
+}

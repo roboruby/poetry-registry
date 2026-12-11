@@ -1,0 +1,128 @@
+{
+  "name": "astryx-component-selectable-card-group",
+  "type": "registry:component",
+  "title": "Selectable Card Group",
+  "description": "Use it for a choice among a few rich options shown as cards: a plan, an appearance, a layout. One choice gives users the radio-group keyboard and the position they expect; use `multiple` when several cards can be on.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-selectable-card"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "bf51edd94104",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-selectable-card-group",
+      "url": "https://astryx.atmeta.com/shadcn/component-selectable-card-group.json",
+      "sha256": "59b68dbbd119a2ed5a06591b16990dcc0998ed82ef3ffafd9c6c8d389144b290",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-h-stack",
+      "astryx-component-v-stack",
+      "astryx-component-stack-item",
+      "astryx-component-text"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-selectable-card-group.webp",
+      "width": 1344,
+      "height": 1656
+    },
+    "demo": "<%# The original's SelectableCardGroup examples at v0.7.22: its showcase (a plan picker with Pro chosen, in a form that posts it), the shipping speed example (a vertical group whose cards carry a price at their end), then several add-ons on at once and a disabled group, as in its stories. %>\n<div class=\"flex w-full min-w-0 max-w-3xl flex-col items-start gap-10\" id=\"astryx-selectable-card-group-demo\">\n  <%= form_with url: \"#\", id: \"astryx-selectable-card-group-demo-plan-form\", class: \"w-full min-w-0\" do %>\n    <%= astryx_component_selectable_card_group(id: \"astryx-selectable-card-group-demo-plan\", label: \"Plan\",\n                                               description: \"Billed monthly. You can change it at any time.\", name: \"plan\", value: \"pro\") do |group| %>\n      <% [ [ \"basic\", \"Basic\", \"$9 a month\", \"One project\" ], [ \"pro\", \"Pro\", \"$29 a month\", \"Unlimited projects\" ],\n           [ \"team\", \"Team\", \"$99 a month\", \"Shared workspaces\" ] ].each do |plan, name, price, detail| %>\n        <%= group.card(value: plan, label: name, class: \"w-45 max-w-full\", id: \"astryx-selectable-card-group-demo-plan-#{plan}\") do %>\n          <%= astryx_component_v_stack(gap: 1) do %>\n            <%= astryx_component_text(type: :body, weight: :bold) { name } %>\n            <%= astryx_component_text(type: :body) { price } %>\n            <%= astryx_component_text(type: :supporting, color: :secondary) { detail } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= form_with url: \"#\", id: \"astryx-selectable-card-group-demo-shipping-form\", class: \"w-full min-w-0\" do %>\n    <%= astryx_component_selectable_card_group(id: \"astryx-selectable-card-group-demo-shipping\", label: \"Shipping speed\", orientation: :vertical,\n                                               name: \"speed\", value: \"standard\") do |group| %>\n      <% [ [ \"standard\", \"Standard\", \"Arrives in 5 to 7 business days\", \"Free\" ], [ \"express\", \"Express\", \"Arrives in 2 to 3 business days\", \"$8\" ],\n           [ \"overnight\", \"Overnight\", \"Arrives the next business day\", \"$24\" ] ].each do |speed, name, detail, price| %>\n        <%= group.card(value: speed, label: name, class: \"max-w-105\", id: \"astryx-selectable-card-group-demo-shipping-#{speed}\") do %>\n          <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>\n            <%= astryx_component_stack_item(size: :fill) do %>\n              <%= astryx_component_v_stack(gap: 1) do %>\n                <%= astryx_component_text(type: :body, weight: :bold) { name } %>\n                <%= astryx_component_text(type: :supporting, color: :secondary) { detail } %>\n              <% end %>\n            <% end %>\n            <%= astryx_component_text(type: :body) { price } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= form_with url: \"#\", id: \"astryx-selectable-card-group-demo-addons-form\", class: \"w-full min-w-0\" do %>\n    <%= astryx_component_selectable_card_group(id: \"astryx-selectable-card-group-demo-addons\", label: \"Add-ons\", description: \"Pick as many as you need.\",\n                                               type: :multiple, name: \"addons\", value: %w[support]) do |group| %>\n      <% [ [ \"storage\", \"Extra storage\", \"+$5 a month\" ], [ \"support\", \"Priority support\", \"+$15 a month\" ],\n           [ \"backups\", \"Daily backups\", \"+$10 a month\" ] ].each do |addon, name, price| %>\n        <%= group.card(value: addon, label: name, class: \"w-40 max-w-full\", id: \"astryx-selectable-card-group-demo-addons-#{addon}\") do %>\n          <%= astryx_component_v_stack(gap: 1) do %>\n            <%= astryx_component_text(type: :body, weight: :bold) { name } %>\n            <%= astryx_component_text(type: :supporting, color: :secondary) { price } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n\n  <%= form_with url: \"#\", id: \"astryx-selectable-card-group-demo-managed-form\", class: \"w-full min-w-0\" do %>\n    <%= astryx_component_selectable_card_group(id: \"astryx-selectable-card-group-demo-managed\", label: \"Team plan\",\n                                               description: \"Your administrator manages billing.\", name: \"managed\", value: \"pro\", disabled: true) do |group| %>\n      <% [ [ \"basic\", \"Basic\", \"$9/mo\" ], [ \"pro\", \"Pro\", \"$29/mo\" ], [ \"team\", \"Team\", \"$99/mo\" ] ].each do |plan, name, price| %>\n        <%= group.card(value: plan, label: name, class: \"w-40 max-w-full\", id: \"astryx-selectable-card-group-demo-managed-#{plan}\") do %>\n          <%= astryx_component_v_stack(gap: 1) do %>\n            <%= astryx_component_text(type: :body, weight: :bold) { name } %>\n            <%= astryx_component_text(type: :supporting, color: :secondary) { price } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "astryx_component_selectable_card_group",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, which also describes the group."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims every card; they stay focusable through aria-disabled, refuse every change and post nothing."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The group's DOM id; the label's and description's ids start with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's label, which names it; always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form name: one choice posts its value under it, several post name[]."
+        },
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": "horizontal wraps the cards in rows 12px apart; vertical stacks them."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "single",
+            "multiple"
+          ],
+          "default": "single",
+          "description": "single: a radio group, one value. multiple: a group of checkboxes, any number of values."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The chosen value (single), or the array of chosen values (multiple); none leaves every card off."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render the cards in the block with group.card(value:, label:, ...) { content }; every card needs value: and a label: naming its option.",
+        "value: is the chosen value (one choice) or the array of chosen values (type: :multiple); leave it out for none.",
+        "Give the group name: to post it: one choice posts the value under name, several post name[].",
+        "The whole card is the radio or checkbox: never put buttons or links in a card's content.",
+        "Listen for community--astryx-component-selectable-card-group:change (detail: { value }) to follow the choice."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_selectable_card_group/component.rb",
+      "target": "app/components/community/astryx_component_selectable_card_group/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_selectable_card_group/preview.rb",
+      "target": "app/components/community/astryx_component_selectable_card_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_selectable_card_group/style.rb",
+      "target": "app/components/community/astryx_component_selectable_card_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_selectable_card_group_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_selectable_card_group_controller.js"
+    }
+  ],
+  "docs": "astryx_component_selectable_card_group(label: \"Plan\", description: \"Billed monthly.\", name: \"plan\", value: \"pro\") { |group| group.card(value: \"pro\", label: \"Pro\", class: \"w-45\") { content } } renders astryx_component_field (the label and the description) round the group: a role=\"radiogroup\" named by the label and described by the description, its cards in a row 12px apart that wraps (orientation: :vertical stacks them in a column). Each group.card is astryx_component_selectable_card with the group's input type, name, selection and disabled state; its other options (variant:, elevation:, padding:) and HTML attributes pass through, and the original's width and maxWidth are classes on the card (w-45 for 180px, max-w-105 for 420px). One choice (type: :single, the default) is native radios sharing one name, so the group is one Tab stop at the chosen card, the arrows move and choose, a click anywhere on a card chooses it, and screen readers speak the position; value: is the chosen value, and with none nothing is chosen and nothing posts. The chosen card posts its value under name: (the group names itself when none is given). type: :multiple is a role=\"group\" of checkboxes: value: is the array of values that are on, each card toggles on its own, and with name: they post name[] after a blank name[], so a choice of none posts too. disabled: dims every card; the cards stay focusable through aria-disabled, refuse clicks, Space, Enter and the arrows, and post nothing (a chosen radio that must not post leaves the form with form=\"\"). A card's own disabled: holds that card alone. Every choice dispatches community--astryx-component-selectable-card-group:change with { value } from the group (an array for several, the newest choice last), beside each card's own change event. From the original's packages/core/src/SelectableCardGroup/SelectableCardGroup.tsx, the card's side in SelectableCard/SelectableCard.tsx and selectableCardInput.ts, and utils/radioGroupTabStop.ts at v0.7.22. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_selectable_card_group_controller.js."
+}

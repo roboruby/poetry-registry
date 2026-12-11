@@ -417,3 +417,23 @@ end
 shot("roles")
 press("Escape")
 expect("Escape shuts the roles") { soon.call { !open.call("assign") } }
+
+# value_icon: false keeps the row's icon out of the trigger, at load and after a choice.
+value_icon = part.call("assign", "value-icon")
+expect("the role picker's trigger reads Editor with no icon at load") do
+  text(trigger.call("assign")) == "Editor" && count("#{value_icon} svg").zero? &&
+    js(%(document.querySelector(#{value_icon.to_json}).hidden)) == true
+end
+click(trigger.call("assign"))
+expect("the roles open again") { soon.call { open.call("assign") } }
+expect("the role rows keep their icons") { soon.call { count("##{id.call("assign")}-listbox [data-slot='astryx-component-selector-option-icon']") == 4 } }
+click("##{id.call("assign")}-option-2")
+expect("choosing Viewer shows Viewer and still no icon") do
+  soon.call do
+    !open.call("assign") && text(trigger.call("assign")) == "Viewer" && count("#{value_icon} svg").zero? &&
+      js(%(document.querySelector(#{value_icon.to_json}).hidden)) == true
+  end
+end
+expect("the visibility pair still shows the chosen icon in its trigger") do
+  count("#{part.call("visibility-default", "value-icon")} svg") == 1 && count("#{part.call("visibility-stacked", "value-icon")} svg") == 1
+end

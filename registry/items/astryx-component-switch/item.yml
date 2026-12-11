@@ -1,0 +1,330 @@
+name: astryx-component-switch
+type: registry:component
+title: Switch
+description: A toggle control for on/off states that take effect immediately, with
+  a label, a description, a status, a loading state and a disabled message.
+registryDependencies:
+- astryx-component-field
+- astryx-component-field-status
+- astryx-component-info-tip
+- astryx-component-spinner
+- astryx-component-tooltip
+demoDependencies:
+- astryx-component-v-stack
+docs: 'astryx_component_switch(label: "Enable notifications", checked: true, name:
+  "notifications") renders Poetry''s switch as a 40x24 track (size: :sm makes it 32x20)
+  beside its label, 8px apart, with the description under the label in 12/20 muted
+  type. Off, the track is the foreground at 20%; on, it fills with the primary colour.
+  The thumb is the page''s background, 16px off and 20px on (14 and 16px small), as
+  far from the track''s end as from its top and bottom, and it slides and grows over
+  175ms (at once under reduced motion, mirrored right to left). With name: it submits
+  Rails'' "1" when on and "0" when off, or value: and unchecked_value: (nil submits
+  nothing when off); the original''s value prop in packages/core/src/Switch/Switch.tsx
+  at v0.7.22 is the on state, which checked: is. A change applies at once, so a host
+  posts the form from the hidden input''s change event (a form with data: { action:
+  "change->form#requestSubmit" } does) or listens for poetry:switch:change on the
+  switch; the original''s changeAction, its async optimistic toggle, is left out.
+  id: sets the switch''s id, which the label points at, and a click on the description
+  toggles it too. label_position: :start puts the label before the switch and label_spacing:
+  :spread pushes the two to opposite ends of a field, as a settings row wants (give
+  it width: "100%"). Hovering the row tints the track, pressing it adds a 10% overlay,
+  and keyboard focus draws a 2px ring 3px out. disabled: dims the track and the label
+  to half, keeps the switch focusable through aria-disabled, stops it toggling and
+  drops its name, so it submits nothing; disabled_message: shows why in a tooltip
+  above the switch on hover anywhere on the row and on keyboard focus, and describes
+  the switch with it. loading: draws astryx_component_spinner in the thumb, sets aria-busy,
+  says "Loading" to assistive technology and refuses every toggle. required: and optional:
+  add the field item''s "∙ Required" or "∙ Optional" mark after the label (optional
+  wins; it hides inside an astryx_component_form_layout whose default_optionality:
+  is the same, and required: still sets aria-required). label_icon: puts a Lucide
+  icon before the label, label_tooltip: an info tip after it, and label_hidden: keeps
+  the label and the description for assistive technology only. status: (:error, :warning,
+  :success) with status_message: shows astryx_component_field_status detached under
+  the row; the description and the message describe the switch and an error sets aria-invalid.
+  width: 320 (or "20rem", "100%") sizes the whole field. labelled_by: names the switch
+  by another element''s id and renders no label column. switch_attributes: puts HTML
+  attributes on the switch itself. A Stimulus controller forwards the description''s
+  click and holds the clicks of a loading field. From the original''s packages/core/src/Switch/Switch.tsx
+  at v0.7.22; its touch presentation (the press lift, the drag to flip, the enlarged
+  coarse-pointer hit area and the touch cross-fade) is left out.'
+css: |
+  /* Adapted from Astryx's Switch (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Switch/Switch.tsx at v0.7.22. The
+     track is Poetry's switch (button[role=switch]) inside the item's box
+     wrapper. Colours are Poetry tokens: accent -> primary, surface ->
+     background, the gray background -> the foreground at 20% (12% in the dark
+     scheme, which lands on the original's translucent gray over the dark
+     page), the hover tint -> the foreground. The thumb sits as far from the
+     track's end as from its top and bottom, so its travel is worked out from
+     the track's and the thumb's sizes. The layout sits in the base layer,
+     above Poetry's theme rules; the track and thumb, which meet Poetry's own
+     utilities on the same element, sit outside it. */
+  @layer base {
+    .astryx-component-switch {
+      --astryx-component-switch-off: color-mix(in oklab, var(--foreground) 20%, transparent);
+      --astryx-component-switch-width: 40px;
+      --astryx-component-switch-height: 24px;
+      --astryx-component-switch-thumb-off: 16px;
+      --astryx-component-switch-thumb-on: 20px;
+      min-width: 0;
+    }
+    .dark .astryx-component-switch {
+      --astryx-component-switch-off: color-mix(in oklab, var(--foreground) 12%, transparent);
+    }
+    .astryx-component-switch[data-size="sm"] {
+      --astryx-component-switch-width: 32px;
+      --astryx-component-switch-height: 20px;
+      --astryx-component-switch-thumb-off: 14px;
+      --astryx-component-switch-thumb-on: 16px;
+    }
+
+    /* The row: the switch and the label column, 8px apart, centred; spread
+       pushes them to opposite ends. */
+    .astryx-component-switch .astryx-component-switch-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+    }
+    .astryx-component-switch[data-label-hidden] .astryx-component-switch-row {
+      gap: 0;
+    }
+    .astryx-component-switch[data-label-spacing="spread"] .astryx-component-switch-row {
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* The box wrapper: as big as the track, its own stacking context for the
+       spinner. Disabled, the track dims to half. */
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      isolation: isolate;
+    }
+    .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] {
+      opacity: 0.5;
+    }
+
+    /* The spinner takes the thumb's place and size and moves with it. */
+    .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--astryx-component-switch-thumb-off);
+      height: var(--astryx-component-switch-thumb-off);
+      margin-top: calc(var(--astryx-component-switch-thumb-off) / -2);
+      translate: calc((var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+      pointer-events: none;
+      transition-property: translate, width, height, margin-top;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-box"]:has(> [role="switch"][data-checked]) > [data-slot="astryx-component-switch-spinner"] {
+      width: var(--astryx-component-switch-thumb-on);
+      height: var(--astryx-component-switch-thumb-on);
+      margin-top: calc(var(--astryx-component-switch-thumb-on) / -2);
+      translate: calc(var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2) 0;
+    }
+    :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+      translate: calc(-1 * (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+    }
+    :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"]:has(> [role="switch"][data-checked]) > [data-slot="astryx-component-switch-spinner"] {
+      translate: calc(-1 * (var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2)) 0;
+    }
+
+    /* The label column: as tall as the track, the label in 14/20 medium, its
+       icon, mark and info tip 4px apart, the description right under it in
+       12/20 muted type. Both are click targets for the switch. */
+    .astryx-component-switch [data-slot="astryx-component-switch-text"] {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      min-height: var(--astryx-component-switch-height);
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-label-row"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      min-width: 0;
+    }
+    .astryx-component-switch label[data-slot="astryx-component-switch-label"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      color: var(--foreground);
+      cursor: pointer;
+    }
+    .astryx-component-switch label[data-slot="astryx-component-switch-label"] > [data-slot="icon"] {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      flex-shrink: 0;
+      stroke-width: 1.5px;
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-description"] {
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    .astryx-component-switch[data-disabled] label[data-slot="astryx-component-switch-label"] {
+      color: color-mix(in oklab, var(--foreground) 40%, transparent);
+      cursor: default;
+    }
+    .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-description"],
+    .astryx-component-switch[data-loading] label[data-slot="astryx-component-switch-label"],
+    .astryx-component-switch[data-loading] [data-slot="astryx-component-switch-description"] {
+      cursor: default;
+    }
+
+    /* A hidden label and description stay for assistive technology and take
+       no space. */
+    .astryx-component-switch[data-label-hidden] label[data-slot="astryx-component-switch-label"],
+    .astryx-component-switch[data-label-hidden] [data-slot="astryx-component-switch-description"] {
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-style: none;
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+
+  /* Outside the layer, over the switch's own utilities. The track: no
+     border, no shadow, a pill of the size's width and height, off in the
+     foreground at 20% and on in the primary colour; hovering the row tints it
+     on a device that hovers and never while disabled, and pressing the row
+     lays the 10% overlay over it. */
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: var(--astryx-component-switch-width);
+    height: var(--astryx-component-switch-height);
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--astryx-component-switch-off);
+    box-shadow: none;
+    outline: none;
+    cursor: pointer;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+    background-color: var(--primary);
+  }
+  .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+  .astryx-component-switch[data-loading] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+    cursor: default;
+  }
+  .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+    background-color: var(--astryx-component-switch-off);
+  }
+  .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+    background-color: var(--primary);
+  }
+  @media (hover: hover) {
+    .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:hover [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+      background-color: color-mix(in srgb, var(--astryx-component-switch-off), var(--foreground) 5%);
+    }
+    .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:hover [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+      background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+    }
+  }
+  .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:active [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+  .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:active [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+
+  /* Keyboard focus draws a ring 3px out, in place of Poetry's ring shadow; the
+     hit area is the track itself. */
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"]:focus-visible {
+    border: 0;
+    box-shadow: none;
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"]::after {
+    inset: 0;
+  }
+
+  /* The thumb: a circle in the page's background, 14px off and 16px on (16
+     and 20px at md), placed as far from the track's end as from its top and
+     bottom, sliding and growing over 175ms. */
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+    display: block;
+    flex: none;
+    width: var(--astryx-component-switch-thumb-off);
+    height: var(--astryx-component-switch-thumb-off);
+    border-radius: 50%;
+    background-color: var(--background);
+    box-shadow: none;
+    transform: none;
+    translate: calc((var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+    transition-property: translate, width, height;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+    width: var(--astryx-component-switch-thumb-on);
+    height: var(--astryx-component-switch-thumb-on);
+    background-color: var(--background);
+    translate: calc(var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2) 0;
+  }
+  :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+    translate: calc(-1 * (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+  }
+  :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+    translate: calc(-1 * (var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2)) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"],
+    .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+      background-color: Highlight;
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+      background-color: CanvasText;
+    }
+    .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+      background-color: HighlightText;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-switch
+  url: https://astryx.atmeta.com/shadcn/component-switch.json
+  sha256: 58e272bd378931ea47cff092e5cf069cb4540969505e7cd1a6e616a760ad3f8c
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

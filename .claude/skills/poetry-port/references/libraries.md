@@ -810,6 +810,27 @@ docs pages default to dark under a sticky header).
 - **A field with an end lane.** The box keeps the lane's room on every row. A token below the first row may use that room, and a token's value is cut with an ellipsis, never dropped. Probe this at 390px (power-search).
 - **Composite value editors.** Render each editor control with its own landed port on the server into `<template>`s, and have the controller copy them in, so the browser never builds a control (power-search).
 - **Roving focus and disabled items.** Poetry's toggle-group roving focus skips `data-disabled` items. A disabled item that must keep the Tab stop, or start an arrow move, needs the port's own controller (segmented-control).
+- **Stepper.** `astryx_component_stepper(active_step:, orientation:, label:, density:, indicator_position:, minimum_step_width:, collapsed_variant:, clickable:) { |stepper| stepper.step(label:, description:, status:, indicator:, icon:, disabled:, optional:, href:, end_content:, density:, index:) { content } }`. `component-step` is a twin of `stepper.step(...)`.
+  - The narrow form is a container query from the step count × `minimum_step_width` in a nonce'd `<style>`, with no measuring.
+  - `clickable: true` dispatches a cancelable `community--astryx-component-stepper:step-click` with `{ index }`.
+  - The unfilled bar is `--border`, because the source paints `--color-border` there, not `--color-track`.
+- **Tab list.** `astryx_component_tab_list(value:, size:, layout:, divider:, full_bleed:, role:, overflow:, label:) { |list| list.tab(value:, label:, label_hidden:, href:, panel_id:, icon:, selected_icon:, disabled:) { end content }; list.menu(label:, options:) }`. `component-tab` and `component-tab-menu` are twins of these calls.
+  - It is its own markup, because `poetry_tabs` takes a title string only.
+  - A disabled tab is not dimmed, as in the source.
+  - In `role: :tablist` the controller shows and hides the `aria-controls` panels.
+- **Stack item.** `astryx_component_stack_item(size: :static | :fill, cross_align_self:, scrollable:, as:, label:, role:)` is its own component and works in any stack. Its scroll region is the layout parts' (useScrollRegionProps). A caller `role:` gets no group and no stop.
+- **Selectable card group.** `astryx_component_selectable_card_group(id:, label:, name:, type: :single | :multiple, value:, description:, label_hidden:, disabled:, orientation:) { |group| group.card(value:, label:, ...) { } }`.
+  - It copies radio-list over the landed card.
+  - The chosen radio posts natively under `name:`, and a disabled group's radios carry `form=""`.
+- **Switch.** `astryx_component_switch(...)` is checkbox-input's shape around `poetry_switch`, the track and thumb restyled unlayered over its `cn-*` utilities.
+  - `--color-background-gray`, the off track, is the foreground at 20% in light and 12% in dark.
+  - Poetry's switch is a button, so Enter toggles it as well as Space.
+- **Syntax theme.** `astryx_component_syntax_theme(theme: :one_dark_pro | ... | { name:, tokens: { keyword: "#..", string: ["#light", "#dark"] } }) { code blocks }` writes the code-block restyle's `--astryx-component-code-block-*` properties.
+  - They go unlayered on `[data-slot="code-block"]` inside its wrapper. A theme over a restyle that declares its own properties on the element must target the element, because inherited values lose.
+- **Providers that render a wrapper.** A provider whose wrapper sets tokens that no landed port sets is a component (syntax-theme), not a skip. Only a provider that renders nothing, or whose tokens a landed port already writes (media-theme), is skipped.
+- **Table cell.** TableCell's `contextMenuActions` is filled by the table plugins (sortable, row expansion). The hook ports bring it, not the cell twin.
+- **Side nav.** An outside collapse button (`collapse_button_options(controls:)`) is hidden while its nav is not collapsible, and in an app shell's phone form (CSS per breakpoint, plus the nav's controller for a button outside the shell).
+- **Selector.** An option hash takes `value_icon: false`: the row keeps its icon and the trigger shows none, for the renderOption-only icons of SelectorOption examples.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

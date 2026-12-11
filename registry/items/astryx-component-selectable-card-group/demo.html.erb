@@ -1,0 +1,67 @@
+<%# The original's SelectableCardGroup examples at v0.7.22: its showcase (a plan picker with Pro chosen, in a form that posts it), the shipping speed example (a vertical group whose cards carry a price at their end), then several add-ons on at once and a disabled group, as in its stories. %>
+<div class="flex w-full min-w-0 max-w-3xl flex-col items-start gap-10" id="astryx-selectable-card-group-demo">
+  <%= form_with url: "#", id: "astryx-selectable-card-group-demo-plan-form", class: "w-full min-w-0" do %>
+    <%= astryx_component_selectable_card_group(id: "astryx-selectable-card-group-demo-plan", label: "Plan",
+                                               description: "Billed monthly. You can change it at any time.", name: "plan", value: "pro") do |group| %>
+      <% [ [ "basic", "Basic", "$9 a month", "One project" ], [ "pro", "Pro", "$29 a month", "Unlimited projects" ],
+           [ "team", "Team", "$99 a month", "Shared workspaces" ] ].each do |plan, name, price, detail| %>
+        <%= group.card(value: plan, label: name, class: "w-45 max-w-full", id: "astryx-selectable-card-group-demo-plan-#{plan}") do %>
+          <%= astryx_component_v_stack(gap: 1) do %>
+            <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+            <%= astryx_component_text(type: :body) { price } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary) { detail } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: "#", id: "astryx-selectable-card-group-demo-shipping-form", class: "w-full min-w-0" do %>
+    <%= astryx_component_selectable_card_group(id: "astryx-selectable-card-group-demo-shipping", label: "Shipping speed", orientation: :vertical,
+                                               name: "speed", value: "standard") do |group| %>
+      <% [ [ "standard", "Standard", "Arrives in 5 to 7 business days", "Free" ], [ "express", "Express", "Arrives in 2 to 3 business days", "$8" ],
+           [ "overnight", "Overnight", "Arrives the next business day", "$24" ] ].each do |speed, name, detail, price| %>
+        <%= group.card(value: speed, label: name, class: "max-w-105", id: "astryx-selectable-card-group-demo-shipping-#{speed}") do %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :center) do %>
+            <%= astryx_component_stack_item(size: :fill) do %>
+              <%= astryx_component_v_stack(gap: 1) do %>
+                <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+                <%= astryx_component_text(type: :supporting, color: :secondary) { detail } %>
+              <% end %>
+            <% end %>
+            <%= astryx_component_text(type: :body) { price } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: "#", id: "astryx-selectable-card-group-demo-addons-form", class: "w-full min-w-0" do %>
+    <%= astryx_component_selectable_card_group(id: "astryx-selectable-card-group-demo-addons", label: "Add-ons", description: "Pick as many as you need.",
+                                               type: :multiple, name: "addons", value: %w[support]) do |group| %>
+      <% [ [ "storage", "Extra storage", "+$5 a month" ], [ "support", "Priority support", "+$15 a month" ],
+           [ "backups", "Daily backups", "+$10 a month" ] ].each do |addon, name, price| %>
+        <%= group.card(value: addon, label: name, class: "w-40 max-w-full", id: "astryx-selectable-card-group-demo-addons-#{addon}") do %>
+          <%= astryx_component_v_stack(gap: 1) do %>
+            <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary) { price } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: "#", id: "astryx-selectable-card-group-demo-managed-form", class: "w-full min-w-0" do %>
+    <%= astryx_component_selectable_card_group(id: "astryx-selectable-card-group-demo-managed", label: "Team plan",
+                                               description: "Your administrator manages billing.", name: "managed", value: "pro", disabled: true) do |group| %>
+      <% [ [ "basic", "Basic", "$9/mo" ], [ "pro", "Pro", "$29/mo" ], [ "team", "Team", "$99/mo" ] ].each do |plan, name, price| %>
+        <%= group.card(value: plan, label: name, class: "w-40 max-w-full", id: "astryx-selectable-card-group-demo-managed-#{plan}") do %>
+          <%= astryx_component_v_stack(gap: 1) do %>
+            <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary) { price } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

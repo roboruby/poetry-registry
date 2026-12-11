@@ -1,0 +1,213 @@
+<%# The original's checkout showcase, its narrow collapsed example (and the other two narrow rows), its custom content, indicator modes, on-track horizontal and vertical and validation status examples, then its Step examples: a content slot, the indicators, the states and the default showcase. %>
+<% only_current = "[&_li:not([aria-current=step])_[data-slot=astryx-component-stepper-content]]:hidden" %>
+<div class="astryx-component-card astryx-component-badge astryx-component-button astryx-component-icon flex w-full min-w-0 flex-col gap-10 p-4" id="astryx-stepper-demo">
+  <%# A checkout: steps chosen in the browser. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Checkout progress</p>
+    <div class="w-full max-w-160">
+      <%= astryx_component_stepper(active_step: 2, clickable: true, id: "astryx-stepper-demo-checkout") do |stepper| %>
+        <% %w[Cart Shipping Payment Review Confirm].each { stepper.step(label: it) } %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# 320px holds less than 112px a step: the track, and the current step between Previous and Next. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Narrow, with label and controls</p>
+    <div class="w-80 max-w-full">
+      <%= astryx_component_stepper(active_step: 1, clickable: true, id: "astryx-stepper-demo-narrow") do |stepper| %>
+        <% stepper.step(label: "Cart") %>
+        <% stepper.step(label: "Shipping", description: "Where it goes") %>
+        <% stepper.step(label: "Delivery") %>
+        <% stepper.step(label: "Payment") %>
+      <% end %>
+    </div>
+    <div class="flex w-full min-w-0 flex-wrap gap-x-12 gap-y-6">
+      <div class="flex w-80 max-w-full flex-col gap-3">
+        <p class="text-xs text-muted-foreground">Narrow, with label</p>
+        <%= astryx_component_stepper(active_step: 1, clickable: true, collapsed_variant: :with_label, id: "astryx-stepper-demo-narrow-label") do |stepper| %>
+          <% stepper.step(label: "Cart") %>
+          <% stepper.step(label: "Shipping", description: "Where it goes") %>
+          <% stepper.step(label: "Delivery") %>
+          <% stepper.step(label: "Payment") %>
+        <% end %>
+      </div>
+      <div class="flex w-80 max-w-full flex-col gap-3">
+        <p class="text-xs text-muted-foreground">Narrow, track only</p>
+        <%= astryx_component_stepper(active_step: 1, collapsed_variant: :hidden_label, id: "astryx-stepper-demo-narrow-track") do |stepper| %>
+          <% %w[Cart Shipping Delivery Payment].each { stepper.step(label: it) } %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# Each step owns a slice of the page; only the current step's content shows, and its buttons move the stepper by command. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Custom content</p>
+    <div class="w-full max-w-170">
+      <%= astryx_component_stepper(active_step: 0, orientation: :vertical, clickable: true, id: "astryx-stepper-demo-project", class: only_current) do |stepper| %>
+        <% stepper.step(label: "Project details", description: "Name it and point us at the source", indicator: :number) do %>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-3">
+              <div class="min-w-0 flex-[1_1_220px]">
+                <%= astryx_component_text_input(id: "astryx-stepper-demo-project-name", name: "project_name", label: "Project name", placeholder: "My awesome project") %>
+              </div>
+              <div class="min-w-0 flex-[1_1_220px]">
+                <%= astryx_component_text_input(id: "astryx-stepper-demo-repository", name: "repository_url", label: "Repository URL", placeholder: "https://github.com/...") %>
+              </div>
+            </div>
+            <div>
+              <%= poetry_button(command: "--step", commandfor: "astryx-stepper-demo-project", value: 1) { "Continue" } %>
+            </div>
+          </div>
+        <% end %>
+        <% stepper.step(label: "Review the build", description: "What we detected from your default branch", indicator: :number) do %>
+          <div class="flex flex-col gap-3">
+            <%= poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-3") do %>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                  <%= astryx_component_text(type: :label) { "Next.js 15" } %>
+                  <%= poetry_badge(variant: :success) { "Detected" } %>
+                </div>
+                <%= astryx_component_text(type: :supporting) do %>Build command <code>next build</code> · Output <code>.next</code> · Node 20<% end %>
+              </div>
+            <% end %>
+            <div class="flex gap-2">
+              <%= poetry_button(variant: :secondary, command: "--step", commandfor: "astryx-stepper-demo-project", value: 0) { "Back" } %>
+              <%= poetry_button(command: "--step", commandfor: "astryx-stepper-demo-project", value: 2) { "Looks right" } %>
+            </div>
+          </div>
+        <% end %>
+        <% stepper.step(label: "Deploy", description: "Ships to production", indicator: :number) do %>
+          <div class="flex flex-col gap-3">
+            <%= astryx_component_banner(status: :info, title: "First deploy takes a few minutes",
+                                        description: "Later deploys reuse the build cache and finish in under a minute.") %>
+            <div class="flex gap-2">
+              <%= poetry_button(variant: :secondary, command: "--step", commandfor: "astryx-stepper-demo-project", value: 1) { "Back" } %>
+              <%= poetry_button(command: "--step", commandfor: "astryx-stepper-demo-project", value: 3) { "Deploy now" } %>
+            </div>
+          </div>
+        <% end %>
+        <% stepper.step(label: "Live", indicator: :number) %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# The indicator side by side: none, auto, number and a custom icon. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Indicator modes</p>
+    <div class="flex w-full min-w-0 flex-wrap gap-12">
+      <% [ [ "None", { indicator: :none } ], [ "Auto", {} ], [ "Number", { indicator: :number } ], [ "Custom icon", :icons ] ].each do |title, given| %>
+        <div class="flex w-55 max-w-full flex-col">
+          <%= astryx_component_text(type: :label) { title } %>
+          <%= astryx_component_stepper(active_step: 2, orientation: :vertical, clickable: true, id: "astryx-stepper-demo-indicator-#{title.parameterize}") do |stepper| %>
+            <% %w[Account Profile Settings Review].zip(%i[info search wrench check]).each do |label, icon| %>
+              <% stepper.step(label:, **(given == :icons ? { icon: } : given)) %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <%# On the track: numbered beads on one line, labels centred under them. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">On-track horizontal</p>
+    <div class="w-full max-w-140">
+      <%= astryx_component_stepper(active_step: 2, indicator_position: :on_track, clickable: true, id: "astryx-stepper-demo-track") do |stepper| %>
+        <% %w[Workspace Team Integrations Import Launch].each { stepper.step(label: it, indicator: :number) } %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">On-track vertical</p>
+    <div class="w-full max-w-100">
+      <%= astryx_component_stepper(active_step: 2, orientation: :vertical, indicator_position: :on_track, clickable: true, id: "astryx-stepper-demo-rail") do |stepper| %>
+        <% stepper.step(label: "Create workspace", description: "Name and configure your workspace") %>
+        <% stepper.step(label: "Invite team members", description: "Add collaborators by email") %>
+        <% stepper.step(label: "Set up integrations", description: "Connect Slack, GitHub, Jira") %>
+        <% stepper.step(label: "Import data", description: "Bring in existing projects") %>
+        <% stepper.step(label: "Launch", description: "Go live with your team") %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# A verification flow: success, error and accent per step, an optional one. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Validation status</p>
+    <div class="w-full max-w-100">
+      <%= astryx_component_stepper(active_step: 3, orientation: :vertical, clickable: true, id: "astryx-stepper-demo-status") do |stepper| %>
+        <% stepper.step(label: "Email verified", description: "you@example.com", status: :success) %>
+        <% stepper.step(label: "Phone verified", description: "+1 (555) 012-3456", status: :success) %>
+        <% stepper.step(label: "Identity document", description: "Passport upload failed", status: :error) %>
+        <% stepper.step(label: "Address verification", description: "Pending review", status: :accent) %>
+        <% stepper.step(label: "Background check", description: "Skipped", optional: true) %>
+        <% stepper.step(label: "Account activated") %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# A step's content slot, lined up with its label. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Step content</p>
+    <div class="w-100 max-w-full">
+      <%= astryx_component_stepper(active_step: 1, orientation: :vertical) do |stepper| %>
+        <% stepper.step(label: "Billing address", description: "Used for invoices and tax calculation", index: 1) do %>
+          <%= astryx_component_v_stack(gap: 3) do %>
+            <%= astryx_component_text_input(id: "astryx-stepper-demo-street", name: "street", label: "Street", placeholder: "1 Hacker Way") %>
+            <%= astryx_component_text_input(id: "astryx-stepper-demo-city", name: "city", label: "City", placeholder: "Menlo Park") %>
+            <div><%= poetry_button { "Save address" } %></div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <%# One completed step under each indicator, and a spinner on a step in progress. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Step indicators</p>
+    <%= astryx_component_h_stack(gap: 6, wrap: :wrap) do %>
+      <% [ [ "auto (default)", 1, {} ], [ "number", 1, { indicator: :number } ], [ "Custom node", 1, { icon: :wrench } ],
+           [ "none", 1, { indicator: :none } ],
+           [ "Spinner (in progress)", 0, { indicator: astryx_component_spinner(size: :sm, shade: :inherit) } ] ].each do |title, active, given| %>
+        <div class="w-47.5 max-w-full">
+          <%= astryx_component_text(type: :label) { title } %>
+          <%= astryx_component_stepper(active_step: active, orientation: :vertical) do |stepper| %>
+            <% stepper.step(label: "Verify email", **given) %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%# Completed, current, upcoming, disabled, and completed with a status. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Step states</p>
+    <%= astryx_component_h_stack(gap: 8, wrap: :wrap) do %>
+      <% [ [ "Completed", 1, { label: "Verify email" }, false ], [ "Current", 0, { label: "Verify email" }, false ],
+           [ "Upcoming", 0, { label: "Add a payment method", index: 1 }, false ],
+           [ "Disabled", 0, { label: "Add a payment method", index: 1, disabled: true }, true ],
+           [ "Completed, with a status", 1, { label: "Verify email", status: :warning }, false ] ].each do |title, active, given, clickable| %>
+        <div class="w-55 max-w-full">
+          <%= astryx_component_text(type: :label) { title } %>
+          <%= astryx_component_stepper(active_step: active, orientation: :vertical, clickable:, id: "astryx-stepper-demo-state-#{title.parameterize}") do |stepper| %>
+            <% stepper.step(**given) %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%# One step and every part it renders: indicator, label, optional mark, end content, description. %>
+  <section class="flex w-full min-w-0 flex-col gap-3">
+    <p class="text-xs text-muted-foreground">Step</p>
+    <div class="w-95 max-w-full">
+      <%= astryx_component_stepper(active_step: 1, orientation: :vertical) do |stepper| %>
+        <% stepper.step(label: "Connect a repository", index: 1, optional: true,
+                        description: "Astryx reads your build settings from the default branch",
+                        end_content: astryx_component_text(type: :supporting) { "2 min" }) %>
+      <% end %>
+    </div>
+  </section>
+</div>

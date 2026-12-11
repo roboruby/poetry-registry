@@ -1,0 +1,274 @@
+/* astryx-component-switch - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Switch (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Switch/Switch.tsx at v0.7.22. The
+   track is Poetry's switch (button[role=switch]) inside the item's box
+   wrapper. Colours are Poetry tokens: accent -> primary, surface ->
+   background, the gray background -> the foreground at 20% (12% in the dark
+   scheme, which lands on the original's translucent gray over the dark
+   page), the hover tint -> the foreground. The thumb sits as far from the
+   track's end as from its top and bottom, so its travel is worked out from
+   the track's and the thumb's sizes. The layout sits in the base layer,
+   above Poetry's theme rules; the track and thumb, which meet Poetry's own
+   utilities on the same element, sit outside it. */
+@layer base {
+  .astryx-component-switch {
+    --astryx-component-switch-off: color-mix(in oklab, var(--foreground) 20%, transparent);
+    --astryx-component-switch-width: 40px;
+    --astryx-component-switch-height: 24px;
+    --astryx-component-switch-thumb-off: 16px;
+    --astryx-component-switch-thumb-on: 20px;
+    min-width: 0;
+  }
+  .dark .astryx-component-switch {
+    --astryx-component-switch-off: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+  .astryx-component-switch[data-size="sm"] {
+    --astryx-component-switch-width: 32px;
+    --astryx-component-switch-height: 20px;
+    --astryx-component-switch-thumb-off: 14px;
+    --astryx-component-switch-thumb-on: 16px;
+  }
+
+  /* The row: the switch and the label column, 8px apart, centred; spread
+     pushes them to opposite ends. */
+  .astryx-component-switch .astryx-component-switch-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-component-switch[data-label-hidden] .astryx-component-switch-row {
+    gap: 0;
+  }
+  .astryx-component-switch[data-label-spacing="spread"] .astryx-component-switch-row {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* The box wrapper: as big as the track, its own stacking context for the
+     spinner. Disabled, the track dims to half. */
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    isolation: isolate;
+  }
+  .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] {
+    opacity: 0.5;
+  }
+
+  /* The spinner takes the thumb's place and size and moves with it. */
+  .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--astryx-component-switch-thumb-off);
+    height: var(--astryx-component-switch-thumb-off);
+    margin-top: calc(var(--astryx-component-switch-thumb-off) / -2);
+    translate: calc((var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+    pointer-events: none;
+    transition-property: translate, width, height, margin-top;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"]:has(> [role="switch"][data-checked]) > [data-slot="astryx-component-switch-spinner"] {
+    width: var(--astryx-component-switch-thumb-on);
+    height: var(--astryx-component-switch-thumb-on);
+    margin-top: calc(var(--astryx-component-switch-thumb-on) / -2);
+    translate: calc(var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2) 0;
+  }
+  :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+    translate: calc(-1 * (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+  }
+  :is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"]:has(> [role="switch"][data-checked]) > [data-slot="astryx-component-switch-spinner"] {
+    translate: calc(-1 * (var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2)) 0;
+  }
+
+  /* The label column: as tall as the track, the label in 14/20 medium, its
+     icon, mark and info tip 4px apart, the description right under it in
+     12/20 muted type. Both are click targets for the switch. */
+  .astryx-component-switch [data-slot="astryx-component-switch-text"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: var(--astryx-component-switch-height);
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-label-row"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+  }
+  .astryx-component-switch label[data-slot="astryx-component-switch-label"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .astryx-component-switch label[data-slot="astryx-component-switch-label"] > [data-slot="icon"] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    stroke-width: 1.5px;
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-description"] {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .astryx-component-switch[data-disabled] label[data-slot="astryx-component-switch-label"] {
+    color: color-mix(in oklab, var(--foreground) 40%, transparent);
+    cursor: default;
+  }
+  .astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-description"],
+  .astryx-component-switch[data-loading] label[data-slot="astryx-component-switch-label"],
+  .astryx-component-switch[data-loading] [data-slot="astryx-component-switch-description"] {
+    cursor: default;
+  }
+
+  /* A hidden label and description stay for assistive technology and take
+     no space. */
+  .astryx-component-switch[data-label-hidden] label[data-slot="astryx-component-switch-label"],
+  .astryx-component-switch[data-label-hidden] [data-slot="astryx-component-switch-description"] {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-style: none;
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+/* Outside the layer, over the switch's own utilities. The track: no
+   border, no shadow, a pill of the size's width and height, off in the
+   foreground at 20% and on in the primary colour; hovering the row tints it
+   on a device that hovers and never while disabled, and pressing the row
+   lays the 10% overlay over it. */
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: var(--astryx-component-switch-width);
+  height: var(--astryx-component-switch-height);
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--astryx-component-switch-off);
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+  background-color: var(--primary);
+}
+.astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+.astryx-component-switch[data-loading] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+  cursor: default;
+}
+.astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+  background-color: var(--astryx-component-switch-off);
+}
+.astryx-component-switch[data-disabled] [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+  background-color: var(--primary);
+}
+@media (hover: hover) {
+  .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:hover [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+    background-color: color-mix(in srgb, var(--astryx-component-switch-off), var(--foreground) 5%);
+  }
+  .astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:hover [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+    background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+  }
+}
+.astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:active [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+.astryx-component-switch:not([data-disabled]) .astryx-component-switch-row:active [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+}
+
+/* Keyboard focus draws a ring 3px out, in place of Poetry's ring shadow; the
+   hit area is the track itself. */
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"]:focus-visible {
+  border: 0;
+  box-shadow: none;
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"]::after {
+  inset: 0;
+}
+
+/* The thumb: a circle in the page's background, 14px off and 16px on (16
+   and 20px at md), placed as far from the track's end as from its top and
+   bottom, sliding and growing over 175ms. */
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+  display: block;
+  flex: none;
+  width: var(--astryx-component-switch-thumb-off);
+  height: var(--astryx-component-switch-thumb-off);
+  border-radius: 50%;
+  background-color: var(--background);
+  box-shadow: none;
+  transform: none;
+  translate: calc((var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+  transition-property: translate, width, height;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+  width: var(--astryx-component-switch-thumb-on);
+  height: var(--astryx-component-switch-thumb-on);
+  background-color: var(--background);
+  translate: calc(var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2) 0;
+}
+:is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+  translate: calc(-1 * (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-off)) / 2) 0;
+}
+:is([dir="rtl"]) .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+  translate: calc(-1 * (var(--astryx-component-switch-width) - var(--astryx-component-switch-thumb-on) - (var(--astryx-component-switch-height) - var(--astryx-component-switch-thumb-on)) / 2)) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"],
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"],
+  .astryx-component-switch [data-slot="astryx-component-switch-spinner"] {
+    transition-duration: 0s;
+  }
+}
+@media (forced-colors: active) {
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"][data-checked] {
+    background-color: Highlight;
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"] {
+    background-color: CanvasText;
+  }
+  .astryx-component-switch [data-slot="astryx-component-switch-box"] > button[data-slot="switch"][role="switch"] > [data-slot="switch-thumb"][data-checked] {
+    background-color: HighlightText;
+  }
+}
+

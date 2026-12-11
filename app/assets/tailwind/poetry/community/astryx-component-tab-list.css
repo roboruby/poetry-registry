@@ -1,0 +1,391 @@
+/* astryx-component-tab-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TabList, Tab and TabMenu (MIT, Copyright (c) 2026
+   Meta Platforms, Inc.), meta/astryx: packages/core/src/TabList/
+   TabList.tsx, Tab.tsx, TabMenu.tsx, tab.markers.stylex.ts and
+   tabFocusRing.stylex.ts at v0.7.22, the hover and press from
+   utils/interactionOverlay.stylex.ts, the ring from
+   utils/focusOutline.stylex.ts and the tokens from theme/tokens.stylex.ts.
+   Every rule reads the strip's class and the data-slot names inside it.
+   Colours are Poetry tokens: text-primary -> foreground, text-secondary
+   -> muted-foreground, accent -> primary (the bar, the check) and ring
+   (focus), icon-primary -> foreground (the menu trigger's bar), border ->
+   border, background-popover -> popover (the arrows), the hover and press
+   overlays -> the foreground at 5% and 10%. The element sizes are 7, 8
+   and 9 spacing steps, the element radius radius-md. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities on the strip still win. */
+@layer base {
+  /* The row: the strip and, while it scrolls, its arrows, 2px between
+     tabs, never wider than its container. */
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"] {
+    --astryx-component-tab-list-element: calc(var(--spacing) * 8);
+    --astryx-component-tab-list-icon: 16px;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: calc(var(--spacing) * 0.5);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"][data-size="sm"] {
+    --astryx-component-tab-list-element: calc(var(--spacing) * 7);
+    --astryx-component-tab-list-icon: 14px;
+  }
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"][data-size="lg"] {
+    --astryx-component-tab-list-element: calc(var(--spacing) * 9);
+    --astryx-component-tab-list-icon: 18px;
+  }
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"][data-layout="fill"] {
+    width: 100%;
+  }
+  /* The divider: a 1px rule 4px under the tabs; the bar drops onto it. */
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"][data-divider] {
+    --astryx-component-tab-list-indicator-bottom: calc(-1 * (var(--spacing) + 1px));
+    padding-block-end: var(--spacing);
+    border-bottom: 1px solid var(--border);
+  }
+  /* Full bleed: out through the container's inline padding to its edges. */
+  .astryx-component-tab-list[data-slot="astryx-component-tab-list"][data-full-bleed] {
+    width: calc(100% + var(--astryx-container-padding-inline-start, 0px) + var(--astryx-container-padding-inline-end, 0px));
+    max-width: none;
+    margin-inline-start: calc(-1 * var(--astryx-container-padding-inline-start, 0px));
+    margin-inline-end: calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+  }
+
+  /* The strip: as tall as its tabs, the rest of the row's width. */
+  .astryx-component-tab-list > [data-slot="astryx-component-tab-list-strip"] {
+    display: flex;
+    flex: 1 1 auto;
+    align-self: flex-start;
+    align-items: stretch;
+    gap: inherit;
+    min-width: 0;
+  }
+  /* A strip that scrolls: no scrollbar, a 32px fade kept clear when a tab
+     is scrolled into view, and room round the tabs (taken straight back
+     by a negative margin) for the bar under them and, while a control
+     that is not a tab shows its ring, for that ring. */
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"] {
+    --astryx-component-tab-list-bleed: 0px;
+    --astryx-component-tab-list-block-end: max(var(--astryx-component-tab-list-bleed), calc(-1 * var(--astryx-component-tab-list-indicator-bottom, -1px)));
+    --astryx-component-tab-list-inset: calc(var(--astryx-component-tab-list-bleed) + calc(var(--spacing) * 8));
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--astryx-component-tab-list-inset);
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    margin-block: calc(-1 * var(--astryx-component-tab-list-bleed)) calc(-1 * var(--astryx-component-tab-list-block-end));
+    margin-inline: calc(-1 * var(--astryx-component-tab-list-bleed));
+    padding-block: var(--astryx-component-tab-list-bleed) var(--astryx-component-tab-list-block-end);
+    padding-inline: var(--astryx-component-tab-list-bleed);
+    mask-image: none;
+    transition: mask-image 410ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"]::-webkit-scrollbar {
+    display: none;
+  }
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"]:has(:focus-visible:not([data-slot="astryx-component-tab-list-tab"], [data-astryx-component-tab-list-menu])) {
+    --astryx-component-tab-list-bleed: 5px;
+  }
+  /* Full bleed pads the strip back by what the container's padding
+     exceeds a tab's own 12px, so the edge labels land on its content. */
+  .astryx-component-tab-list[data-full-bleed] > [data-slot="astryx-component-tab-list-strip"] {
+    padding-inline-start: calc(var(--astryx-component-tab-list-bleed, 0px) + max(var(--astryx-container-padding-inline-start, 0px) - calc(var(--spacing) * 3), 0px));
+    padding-inline-end: calc(var(--astryx-component-tab-list-bleed, 0px) + max(var(--astryx-container-padding-inline-end, 0px) - calc(var(--spacing) * 3), 0px));
+  }
+  /* The fades: an edge that hides tabs turns transparent over 32px,
+     starting at the strip's own edge. */
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"][data-overflow-start] {
+    mask-image: linear-gradient(to right, transparent var(--astryx-component-tab-list-bleed), black var(--astryx-component-tab-list-inset));
+  }
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"][data-overflow-end] {
+    mask-image: linear-gradient(to left, transparent var(--astryx-component-tab-list-bleed), black var(--astryx-component-tab-list-inset));
+  }
+  [dir="rtl"] .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"][data-overflow-start] {
+    mask-image: linear-gradient(to left, transparent var(--astryx-component-tab-list-bleed), black var(--astryx-component-tab-list-inset));
+  }
+  [dir="rtl"] .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"][data-overflow-end] {
+    mask-image: linear-gradient(to right, transparent var(--astryx-component-tab-list-bleed), black var(--astryx-component-tab-list-inset));
+  }
+  .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"][data-overflow-start][data-overflow-end][data-overflow-end] {
+    mask-image: linear-gradient(to right, transparent var(--astryx-component-tab-list-bleed), black var(--astryx-component-tab-list-inset), black calc(100% - var(--astryx-component-tab-list-inset)), transparent calc(100% - var(--astryx-component-tab-list-bleed)));
+  }
+
+  /* The arrows: round, the element's size, on the popover surface with
+     the low shadow, over the strip's ends; only where the pointer can
+     hover, since the keyboard reaches every tab with the arrow keys. */
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"]) {
+    position: absolute;
+    inset-block-start: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--astryx-component-tab-list-element);
+    height: var(--astryx-component-tab-list-element);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--popover);
+    box-shadow: 0 2px 4px oklch(0 0 0 / 0.05), 0 4px 8px oklch(0 0 0 / 0.1);
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-scroll-start"] {
+    inset-inline-start: 0;
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-scroll-end"] {
+    inset-inline-end: 0;
+  }
+  @media (hover: hover) {
+    .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"]) {
+      display: flex;
+    }
+    .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"]):hover {
+      color: var(--foreground);
+    }
+  }
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"])[hidden] {
+    display: none;
+  }
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"]) > svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5px;
+  }
+  [dir="rtl"] .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-scroll-start"], [data-slot="astryx-component-tab-list-scroll-end"]) > svg {
+    scale: -1 1;
+  }
+
+  /* A tab, and a menu's trigger: 14/20 label text in the muted colour,
+     12px in from each side, at least the element's height, keeping its
+     label's width in a strip that scrolls. */
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab"], .astryx-component-tab-list-menu-trigger) {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing);
+    box-sizing: border-box;
+    min-height: var(--astryx-component-tab-list-element);
+    margin: 0;
+    padding: 0 calc(var(--spacing) * 3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: normal;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+    outline-offset: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-tab-list[data-layout="fill"] [data-slot="astryx-component-tab-list-tab"] {
+    flex: 1 1 0%;
+  }
+  /* Selected: the foreground, semibold. */
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab"], .astryx-component-tab-list-menu-trigger)[data-selected] {
+    color: var(--foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab"][aria-disabled="true"] {
+    cursor: default;
+  }
+  /* Keyboard focus: the 2px ring drawn inside the tab, clear of the bar. */
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab"], .astryx-component-tab-list-menu-trigger):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -4px;
+  }
+
+  /* The hover and press layer under the tab's content: 5% of the
+     foreground where the pointer hovers, 10% while pressed; never on a
+     disabled tab. The menu's trigger takes the hover only. */
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-hover"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    min-height: var(--astryx-component-tab-list-element);
+    margin: auto;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    pointer-events: none;
+    transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab"]:not([aria-disabled="true"]), .astryx-component-tab-list-menu-trigger):hover > [data-slot="astryx-component-tab-list-tab-hover"] {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab"]:not([aria-disabled="true"]):active > [data-slot="astryx-component-tab-list-tab-hover"] {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  /* The bar: 2px, 12px in from each side, on the tab's bottom edge (on
+     the divider when there is one), in the primary colour on a selected
+     tab and the foreground on a menu trigger holding the selection. */
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-indicator"] {
+    position: absolute;
+    inset-inline: calc(var(--spacing) * 3);
+    bottom: var(--astryx-component-tab-list-indicator-bottom, -1px);
+    height: 2px;
+    border-radius: 9999px;
+    background-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity, background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab"][data-selected] > [data-slot="astryx-component-tab-list-tab-indicator"] {
+    background-color: var(--primary);
+    opacity: 1;
+  }
+  .astryx-component-tab-list .astryx-component-tab-list-menu-trigger[data-selected] > [data-slot="astryx-component-tab-list-tab-indicator"] {
+    background-color: var(--foreground);
+    opacity: 1;
+  }
+
+  /* The icon: 14, 16 or 18px by size at the 1.5 stroke; with a
+     selected icon, one of the pair shows. */
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-icon"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--astryx-component-tab-list-icon);
+    height: var(--astryx-component-tab-list-icon);
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-icon"] > svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.5px;
+  }
+  .astryx-component-tab-list [data-selected] > [data-slot="astryx-component-tab-list-tab-icon"][data-icon-state="rest"],
+  .astryx-component-tab-list :not([data-selected]) > [data-slot="astryx-component-tab-list-tab-icon"][data-icon-state="selected"] {
+    display: none;
+  }
+
+  /* The label and its hidden semibold copy share one cell, centred. */
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-label"] {
+    display: inline-grid;
+    text-align: center;
+  }
+  .astryx-component-tab-list .astryx-component-tab-list-menu-trigger > [data-slot="astryx-component-tab-list-tab-label"] {
+    position: relative;
+    align-items: center;
+    align-self: stretch;
+    text-align: start;
+  }
+  .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab-label-text"], [data-slot="astryx-component-tab-list-tab-label-sizer"]) {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-label-sizer"] {
+    visibility: hidden;
+    font-weight: var(--font-weight-semibold);
+    pointer-events: none;
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-tab-end"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  /* The menu trigger's 16px chevron, turned up while the menu is open. */
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-menu-chevron"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+  }
+  .astryx-component-tab-list [data-slot="astryx-component-tab-list-menu-chevron"] > svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5px;
+    transition: rotate 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-tab-list .astryx-component-tab-list-menu-trigger[aria-expanded="true"] [data-slot="astryx-component-tab-list-menu-chevron"] > svg {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-tab-list[data-overflow="scroll"] > [data-slot="astryx-component-tab-list-strip"] {
+      scroll-behavior: auto;
+      transition-duration: 0s;
+    }
+    .astryx-component-tab-list :is([data-slot="astryx-component-tab-list-tab"], .astryx-component-tab-list-menu-trigger, [data-slot="astryx-component-tab-list-tab-hover"], [data-slot="astryx-component-tab-list-tab-indicator"]),
+    .astryx-component-tab-list [data-slot="astryx-component-tab-list-menu-chevron"] > svg {
+      transition-duration: 0s;
+    }
+  }
+}
+
+/* Outside the layer, over the dropdown restyle's panel and rows, which
+   sit outside it too. Poetry moves the open panel to body, so these read
+   the panel's own classes. The panel is as wide as its rows, with the
+   original popover's low shadow; the heading is 12px semibold muted
+   text 4px by 12px; each option is a 36px radio row with no marker
+   before it and, on the chosen row, medium words and a 16px check at its
+   end in the primary colour. */
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu[data-slot="dropdown-menu-content"] {
+  --astryx-component-dropdown-menu-width: 0px;
+  box-shadow: 0 2px 4px oklch(0 0 0 / 0.05), 0 4px 8px oklch(0 0 0 / 0.1);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="dropdown-menu-label"] {
+  padding: var(--spacing) calc(var(--spacing) * 3);
+  font-weight: var(--font-weight-semibold);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="dropdown-menu-radio-item"] {
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-md);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="dropdown-menu-radio-item"][aria-checked="true"] {
+  font-weight: var(--font-weight-medium);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="dropdown-menu-radio-item-indicator"] {
+  display: none;
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="astryx-component-tab-list-menu-option"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu :is([data-slot="astryx-component-tab-list-menu-icon"], [data-slot="astryx-component-tab-list-menu-check"]) {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu :is([data-slot="astryx-component-tab-list-menu-icon"], [data-slot="astryx-component-tab-list-menu-check"]) > svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5px;
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="astryx-component-tab-list-menu-icon"] {
+  color: var(--muted-foreground);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="astryx-component-tab-list-menu-check"] {
+  color: var(--primary);
+}
+.astryx-component-dropdown-menu.astryx-component-tab-list-menu [data-slot="dropdown-menu-radio-item"]:not([aria-checked="true"]) [data-slot="astryx-component-tab-list-menu-check"] {
+  display: none;
+}
+

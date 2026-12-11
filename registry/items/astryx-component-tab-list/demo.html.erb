@@ -1,0 +1,153 @@
+<%# The original's examples: the showcase strip, fill with a divider, actions at the end, counts, status dots, icons, a selected icon, a menu of more tabs (idle, then holding the selection), the tabs pattern over its panels, a full-bleed strip in a card, and a strip too narrow for its tabs, which scrolls and shows the selected one. %>
+<div class="flex w-full min-w-0 flex-col gap-7 py-2" id="astryx-component-tab-list-demo">
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Views</p>
+    <div class="flex min-w-0">
+      <%= astryx_component_tab_list(value: "home", id: "astryx-component-tab-list-demo-default") do |list| %>
+        <%= list.tab(value: "home", label: "Home") %>
+        <%= list.tab(value: "projects", label: "Projects") %>
+        <%= list.tab(value: "settings", label: "Settings") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Fill, with a divider</p>
+    <div class="w-[500px] max-w-full">
+      <%= astryx_component_tab_list(value: "home", layout: :fill, divider: true, label: "Sections") do |list| %>
+        <%= list.tab(value: "home", label: "Home") %>
+        <%= list.tab(value: "projects", label: "Projects") %>
+        <%= list.tab(value: "settings", label: "Settings") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Actions at the end</p>
+    <div class="flex min-w-0">
+      <%= astryx_component_tab_list(value: "all", size: :lg, divider: true, label: "Item filters", id: "astryx-component-tab-list-demo-actions") do |list| %>
+        <%= list.tab(value: "all", label: "All items") %>
+        <%= list.tab(value: "active", label: "Active") %>
+        <%= list.tab(value: "archived", label: "Archived") %>
+        <div class="astryx-component-button ms-auto flex shrink-0 items-center gap-1">
+          <%= poetry_button(variant: :ghost, size: :"icon-lg", label: "Filter") { poetry_icon(name: :funnel) } %>
+          <%= poetry_button(size: :lg) { safe_join([ poetry_icon(name: :plus), "New item" ]) } %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Counts</p>
+    <div class="astryx-component-badge flex min-w-0">
+      <%= astryx_component_tab_list(value: "inbox", label: "Mail", id: "astryx-component-tab-list-demo-counts") do |list| %>
+        <%= list.tab(value: "inbox", label: "Inbox") do %>
+          <%= poetry_badge(variant: :destructive) { tag.span("5", class: "astryx-component-badge-label") } %>
+        <% end %>
+        <%= list.tab(value: "sent", label: "Sent") %>
+        <%= list.tab(value: "drafts", label: "Drafts") do %>
+          <%= poetry_badge(variant: :secondary) { tag.span("2", class: "astryx-component-badge-label") } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Status</p>
+    <div class="flex min-w-0">
+      <%= astryx_component_tab_list(value: "production", label: "Environments") do |list| %>
+        <%= list.tab(value: "production", label: "Production") do %>
+          <%= astryx_component_status_dot(variant: :success, label: "Healthy") %>
+        <% end %>
+        <%= list.tab(value: "staging", label: "Staging") do %>
+          <%= astryx_component_status_dot(variant: :warning, label: "Degraded") %>
+        <% end %>
+        <%= list.tab(value: "development", label: "Development") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Icons, and an icon for the selected tab</p>
+    <div class="flex min-w-0 flex-wrap gap-x-8 gap-y-3">
+      <%= astryx_component_tab_list(value: "home", label: "Places") do |list| %>
+        <%= list.tab(value: "home", label: "Home", icon: :house) %>
+        <%= list.tab(value: "settings", label: "Settings", icon: :settings) %>
+        <%= list.tab(value: "search", label: "Search", icon: :search, label_hidden: true) %>
+      <% end %>
+      <%= astryx_component_tab_list(value: "favorites", label: "Collections", id: "astryx-component-tab-list-demo-icons") do |list| %>
+        <%= list.tab(value: "favorites", label: "Favorites", icon: :star, selected_icon: poetry_icon(name: :star, class: "fill-current")) %>
+        <%= list.tab(value: "recent", label: "Recent", icon: :clock) %>
+        <%= list.tab(value: "shared", label: "Shared", icon: :users, disabled: true) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A menu of more tabs</p>
+    <div class="flex min-w-0 flex-wrap gap-x-8 gap-y-3">
+      <%= astryx_component_tab_list(value: "home", label: "Workspace", id: "astryx-component-tab-list-demo-menu") do |list| %>
+        <%= list.tab(value: "home", label: "Home") %>
+        <%= list.tab(value: "projects", label: "Projects") %>
+        <%= list.menu(label: "More",
+                      options: [ { value: "analytics", label: "Analytics" }, { value: "reports", label: "Reports" },
+                                 { value: "billing", label: "Billing" } ]) %>
+      <% end %>
+      <%= astryx_component_tab_list(value: "settings", label: "Account") do |list| %>
+        <%= list.tab(value: "overview", label: "Overview") %>
+        <%= list.tab(value: "activity", label: "Activity") %>
+        <%= list.menu(label: "More", options: [ { value: "settings", label: "Settings", icon: :settings },
+                                                { value: "integrations", label: "Integrations", icon: :blocks },
+                                                { value: "billing", label: "Billing", icon: :"credit-card" } ]) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Tabs over panels</p>
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex min-w-0">
+        <%= astryx_component_tab_list(value: "general", role: :tablist, label: "Workspace settings", id: "astryx-component-tab-list-demo-panels") do |list| %>
+          <%= list.tab(value: "general", label: "General", panel_id: "astryx-component-tab-list-demo-general", id: "astryx-component-tab-list-demo-general-tab") %>
+          <%= list.tab(value: "members", label: "Members", panel_id: "astryx-component-tab-list-demo-members", id: "astryx-component-tab-list-demo-members-tab") %>
+          <%= list.tab(value: "advanced", label: "Advanced", panel_id: "astryx-component-tab-list-demo-advanced", id: "astryx-component-tab-list-demo-advanced-tab") %>
+        <% end %>
+      </div>
+      <div id="astryx-component-tab-list-demo-general" role="tabpanel" aria-labelledby="astryx-component-tab-list-demo-general-tab" tabindex="0" class="max-w-md text-sm">
+        Name, language, and time zone for this workspace.
+      </div>
+      <div id="astryx-component-tab-list-demo-members" role="tabpanel" aria-labelledby="astryx-component-tab-list-demo-members-tab" tabindex="0" class="max-w-md text-sm" hidden>
+        Twelve people can see and edit this workspace.
+      </div>
+      <div id="astryx-component-tab-list-demo-advanced" role="tabpanel" aria-labelledby="astryx-component-tab-list-demo-advanced-tab" tabindex="0" class="max-w-md text-sm" hidden>
+        Export the workspace, or move it to another account.
+      </div>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Full bleed in a card</p>
+    <div class="astryx-component-card flex min-w-0">
+      <%= poetry_card(class: "w-96 max-w-full", id: "astryx-component-tab-list-demo-card") do %>
+        <%= astryx_component_tab_list(value: "overview", divider: true, full_bleed: true, label: "Project", id: "astryx-component-tab-list-demo-bleed") do |list| %>
+          <%= list.tab(value: "overview", label: "Overview") %>
+          <%= list.tab(value: "activity", label: "Activity") %>
+          <%= list.tab(value: "files", label: "Files") %>
+        <% end %>
+        <p class="text-sm text-muted-foreground">The plan for the onboarding redesign, its milestones and the people on it.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Too narrow for its tabs</p>
+    <div class="flex w-full min-w-0 max-w-72">
+      <%= astryx_component_tab_list(value: "insights", label: "Repository", id: "astryx-component-tab-list-demo-scroll") do |list| %>
+        <% [ %w[code Code], %w[issues Issues], %w[pulls Pull\ requests], %w[actions Actions], %w[wiki Wiki],
+             %w[security Security], %w[insights Insights], %w[settings Settings] ].each do |value, label| %>
+          <%= list.tab(value:, label:) %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</div>

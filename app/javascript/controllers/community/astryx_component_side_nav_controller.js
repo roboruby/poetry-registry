@@ -17,9 +17,39 @@ import { Controller } from "@hotwired/stimulus"
 const TOOLTIP = "poetry--core--tooltip"
 const TOOLTIP_ROOT = '[data-slot="tooltip"]'
 const COLLAPSE_BUTTON = "[data-astryx-component-side-nav-collapse-button]"
+const SHELL = ".astryx-component-app-shell[data-breakpoint]"
+const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 }
 
 export default class extends Controller {
   static values = { collapsed: Boolean }
+
+  /**
+   * A collapse button outside the nav is hidden while the nav is not
+   * collapsible, and while the app shell holding the nav shows its phone
+   * form (a shell's own buttons are hidden by its stylesheet; this covers
+   * a button the shell does not contain).
+   */
+  connect() {
+    this.phone = false
+    this.#showOutsideButtons()
+
+    const shell = this.element.closest(SHELL)
+    const width = shell && BREAKPOINTS[shell.dataset.breakpoint]
+    if (!width || !this.element.hasAttribute("data-collapsible") || typeof window.matchMedia !== "function") return
+
+    this.query = window.matchMedia(`(width < ${width}px)`)
+    this.queryListener = () => {
+      this.phone = this.query.matches
+      this.#showOutsideButtons()
+    }
+    this.query.addEventListener("change", this.queryListener)
+    this.queryListener()
+  }
+
+  disconnect() {
+    this.query?.removeEventListener("change", this.queryListener)
+    this.query = null
+  }
 
   /**
    * Writes the state on the root and every collapse button; a rail that
@@ -117,6 +147,13 @@ export default class extends Controller {
 
     const outside = document.querySelectorAll(`${COLLAPSE_BUTTON}[commandfor="${CSS.escape(this.element.id)}"]`)
     return buttons.concat([...outside].filter((button) => !this.element.contains(button)))
+  }
+
+  #showOutsideButtons() {
+    const hidden = !this.element.hasAttribute("data-collapsible") || this.phone
+    for (const button of this.#collapseButtons()) {
+      if (!this.element.contains(button) && button.hidden !== hidden) button.hidden = hidden
+    }
   }
 
   #tooltip(trigger) {

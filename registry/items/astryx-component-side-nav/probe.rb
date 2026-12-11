@@ -269,3 +269,42 @@ click remote
 expect("a second press widens it again and names the button for collapsing") do
   soon.call { width.(outside) == 260 && attr(remote, "aria-expanded") == "true" && attr(remote, "aria-label") == "Collapse sidebar" }
 end
+
+# An outside collapse button is shown beside a collapsible nav and hidden
+# beside one that is not; in an app shell's phone form it is hidden too.
+fixed_button = "[commandfor='astryx-component-side-nav-fixed']"
+expect("the outside button beside a collapsible nav is shown") { visible?(remote) && js(%(!document.querySelector(#{remote.to_json}).hidden)) }
+expect("the outside button of a nav that is not collapsible is hidden") do
+  soon.call { js(%(document.querySelector(#{fixed_button.to_json}).hidden)) && !visible?(fixed_button) }
+end
+expect("and the nav itself shows no collapse button") { count("#astryx-component-side-nav-fixed [data-astryx-component-side-nav-collapse-button]").zero? }
+
+# Phone form: the nav sits in a shell with breakpoint md while the query
+# (width < 768px) matches; the query is answered by hand, so the check
+# does not depend on the window's width.
+js(<<~JS)
+  void (() => {
+    const panel = document.querySelector("#astryx-component-side-nav-outside").closest(".flex-col")
+    panel.classList.add("astryx-component-app-shell")
+    panel.dataset.breakpoint = "md"
+    const listeners = new Set()
+    const query = { matches: true, media: "(width < 768px)",
+      addEventListener: (type, listener) => listeners.add(listener), removeEventListener: (type, listener) => listeners.delete(listener) }
+    window.sideNavPhone = { query, listeners, set(matches) { query.matches = matches; for (const listener of [...listeners]) listener({ matches }) } }
+    window.matchMedia = () => query
+    const nav = document.querySelector("#astryx-component-side-nav-outside")
+    const parent = nav.parentNode
+    const next = nav.nextSibling
+    nav.remove()
+    parent.insertBefore(nav, next)
+  })()
+JS
+expect("in the phone form the outside collapse button is hidden") do
+  soon.call { js(%(document.querySelector(#{remote.to_json}).hidden)) && !visible?(remote) }
+end
+js("window.sideNavPhone.set(false)")
+expect("and shown again when the query stops matching") do
+  soon.call { js(%(!document.querySelector(#{remote.to_json}).hidden)) && visible?(remote) }
+end
+js("window.sideNavPhone.set(true)")
+expect("and hidden when it matches again") { soon.call { js(%(document.querySelector(#{remote.to_json}).hidden)) } }

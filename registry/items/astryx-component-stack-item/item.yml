@@ -1,0 +1,62 @@
+name: astryx-component-stack-item
+type: registry:component
+title: Stack Item
+description: Stack item for controlling individual item behavior within a stack. Supports polymorphic rendering.
+source:
+  registry: "@astryx"
+  item: component-stack-item
+  url: https://astryx.atmeta.com/shadcn/component-stack-item.json
+  sha256: 1ec454239d05ca455ed8c76da3eb8fd755ff6236a6820fab58dba3ca6646f782
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+docs: >-
+  astryx_component_stack_item(size: :fill, cross_align_self: :center,
+  scrollable: true, as: :section, label: "Notes") { ... } is one child of
+  any flex row or column: an Astryx stack or a
+  host's own flex classes. It is optional: stack children work without it.
+  size: :static (the default) keeps the item's own size and neither grows nor
+  shrinks; size: :fill grows to take the space the others leave, shared
+  evenly with other fill items. Every item may shrink below its content
+  (min-width and min-height 0). cross_align_self: (start, center, end,
+  stretch) overrides the stack's cross-axis alignment for this item alone.
+  scrollable: true is overflow: auto, so size: :fill with scrollable: true is
+  a complete scroll region. While its content overflows, a div or span item
+  with no role is a group named by label: or "Content", and a keyboard stop
+  when nothing inside takes focus; a role: keeps only its own name, and
+  another element (as: :ul) keeps its own role. Without overflow it carries
+  no role and no name. as: picks the element. The rules sit in the base layer,
+  so a host's utilities (w-40, self-end) on the element win. The original's
+  xstyle is the host's classes. Needs the item's small Stimulus controller
+  for the scroll region only. From the original's
+  packages/core/src/Stack/StackItem.tsx, stackItem.stylex.ts,
+  hooks/StackItemScrollRegion.tsx and hooks/useScrollRegionProps.ts at
+  v0.7.22.
+demoDependencies:
+  - astryx-component-h-stack
+  - astryx-component-text
+css: |
+  /* Adapted from Astryx's StackItem (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Stack/StackItem.tsx and
+     stackItem.stylex.ts at v0.7.22. The rules sit in the base layer, so a
+     host's utilities on the item win. */
+  @layer base {
+    [data-slot="astryx-component-stack-item"] {
+      min-width: 0;
+      min-height: 0;
+    }
+    [data-slot="astryx-component-stack-item"][data-size="static"] {
+      flex-grow: 0;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-stack-item"][data-size="fill"] {
+      flex-grow: 1;
+    }
+    [data-slot="astryx-component-stack-item"][data-cross-align-self="start"] { align-self: flex-start; }
+    [data-slot="astryx-component-stack-item"][data-cross-align-self="center"] { align-self: center; }
+    [data-slot="astryx-component-stack-item"][data-cross-align-self="end"] { align-self: flex-end; }
+    [data-slot="astryx-component-stack-item"][data-cross-align-self="stretch"] { align-self: stretch; }
+    [data-slot="astryx-component-stack-item"][data-scrollable] {
+      overflow: auto;
+    }
+  }

@@ -622,7 +622,7 @@ export default class extends Controller {
     }
     if (!this.hasValueIconTarget) return
 
-    const icon = row?.querySelector(ROW_ICON)
+    const icon = row?.dataset.valueIcon === "false" ? null : row?.querySelector(ROW_ICON)
     this.valueIconTarget.replaceChildren(...(icon ? [...icon.cloneNode(true).childNodes] : []))
     this.valueIconTarget.hidden = !icon
   }
