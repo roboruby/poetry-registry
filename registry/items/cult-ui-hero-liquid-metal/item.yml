@@ -1,0 +1,92 @@
+name: cult-ui-hero-liquid-metal
+type: registry:component
+title: Hero liquid metal
+description: A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall column in which Paper's Liquid Metal shader turns an image's shapes into flowing chrome, with the chrome behind the hero's foot on a phone.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_hero_liquid_metal(image: image_url("logo.svg")) for the
+  original's hero: "AI SDK Agents / Copy and Paste", its paragraph, a large
+  button and two badges, beside a column (from lg: up) in which the image's
+  shapes turn to liquid chrome straight on the page, its stripes flowing
+  with red and blue fringes; below lg: the chrome sits behind the hero's
+  foot instead. image: is required: a logo whose shapes stand on a clear
+  ground (the shader reads its transparency, so an image with no clear
+  pixels is one block), and it must answer CORS for the shader to read it
+  (an asset of the app's own does); the plain image shows until it is
+  read, and wherever WebGL2 is missing. sr_title: (a hidden h1), title:,
+  subtitle: and description: replace the words, and
+  hero.with_description { ... } takes markup for the paragraph. show_cta:
+  false drops the button; cta: { label:, href:, target:, rel: } goes over
+  the original's (Check it out today, https://aisdkagents.com, a new tab;
+  nil drops target or rel). show_badges: false drops the badges;
+  tech_stack: is a list of { name:, version:, logo: } where logo: :nextjs
+  or :ai_sdk draws the original's logo. The shader's settings, width:,
+  height:, color_back: (clear), color_tint: (#2c5d72, any CSS colour),
+  repetition:, softness:, shift_red:, shift_blue:, distortion:, contour:,
+  angle:, speed: and scale:, go at the root for both visuals, or in
+  desktop_shader: { ... } and mobile_shader: { ... } for one, merged over
+  each visual's own defaults as the original merges them; width: and
+  height: (1280 by 720) are the desktop column's box, whose middle the
+  column shows. Paper's sizing (fit contain, no rotation, offset or origin,
+  frame 0, its pixel ratio and pixel cap) is fixed at the original's
+  values. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_hero_liquid_metal_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Only the visual
+  the breakpoint shows takes a WebGL context; it runs while on screen and
+  the tab is visible, and draws one still frame under reduced motion. The
+  image is prepared once per address on the page, on the main thread (an
+  SVG at 4096 pixels). The section isolates its layers, so the phone's
+  visual draws behind the copy.
+css: |
+  /* Adapted from cult-ui's hero-liquid-metal (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Under each
+     visual's canvas, until the shader has drawn: the shader's back colour
+     (clear on both visuals) and the plain image, fitted into its visual
+     scaled by the shader's scale, where the shader draws it. The component
+     sets either custom property on a visual only where its value is not
+     that visual's default. */
+  [data-slot="cult-ui-hero-liquid-metal-desktop"] {
+    --community-cult-ui-hero-liquid-metal-back: transparent;
+    --community-cult-ui-hero-liquid-metal-scale: 0.6;
+  }
+
+  [data-slot="cult-ui-hero-liquid-metal-mobile"] {
+    --community-cult-ui-hero-liquid-metal-back: transparent;
+    --community-cult-ui-hero-liquid-metal-scale: 0.68;
+  }
+
+  [data-slot="cult-ui-hero-liquid-metal-fallback"] {
+    container-type: size;
+    background-color: var(--community-cult-ui-hero-liquid-metal-back);
+  }
+
+  [data-slot="cult-ui-hero-liquid-metal-image"] {
+    width: calc(100cqw * var(--community-cult-ui-hero-liquid-metal-scale));
+    height: calc(100cqh * var(--community-cult-ui-hero-liquid-metal-scale));
+  }
+source:
+  registry: "@cult-ui"
+  item: hero-liquid-metal
+  url: https://cult-ui.com/r/hero-liquid-metal.json
+  sha256: f8eaad16ffb64288d397c3797f8a63729f11e03815a80ea3dee99c72443e9302
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: hero-liquid-metal
+    url: https://cult-ui.com/r/hero-liquid-metal.json
+    sha256: f8eaad16ffb64288d397c3797f8a63729f11e03815a80ea3dee99c72443e9302
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

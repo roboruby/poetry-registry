@@ -1,0 +1,220 @@
+name: cult-ui-halo-toast
+type: registry:component
+title: Halo toast
+description: >-
+  A toast for Poetry's toaster on an animated gradient rim with a frosted surface, in default, success and
+  destructive palettes, whose title and description fade in glyph by glyph, with an optional round close
+  button.
+traits:
+- animated
+- gradient
+- glass
+- own-colors
+docs: >-
+  Render cult_ui_halo_toast(title:, description:) where Poetry's toaster can take it: inside a <template>
+  that poetry_toast_trigger(template:) stamps into the toaster when it is pressed, or in a Turbo Stream
+  appended to the toaster (turbo_stream.append("poetry-toaster") { cult_ui_halo_toast(...) }); the page
+  renders poetry_toaster once. It is Poetry's toast with a halo card as its content, so the toaster stacks
+  it and holds it past its limit, and it leaves after duration: milliseconds (4000 by default, paused while
+  it is hovered or focused; 0 keeps it), on Escape, or from its X. Its title and then its description fade
+  in glyph by glyph as it arrives; the toast announces them once, and a screen reader reads each line whole.
+  politeness: :status (the default) announces it politely and names the card Notification, :alert announces
+  it assertively and names the card Alert; rim_variant: :success or :destructive swaps the rim's default
+  pink, violet and blue for greens or reds; close_button: false leaves out the X (Dismiss notification);
+  translucent: false paints the surface solid. The card lights while the pointer is over it or focus is
+  inside it, and a light runs along its rim. The rim's gradients are the original's fixed colours in every
+  theme; the surface, borders and text follow the theme. Under reduced motion (the visitor's setting, or
+  data-motion="reduce" on the html element, unless data-motion="full") its words show at once, the blobs
+  hold still, the rim is a little dimmer and the light along the rim is not drawn.
+css: |
+  /* Adapted from cult-ui's halo-toast (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The card sits inside Poetry's toast. Each card carries its own state:
+     its rim palette, its surface's kind, and at rest or lit while the
+     pointer is over it or focus is inside it. Each sets the custom
+     properties its own layers read. */
+  @keyframes community-cult-ui-halo-toast-primary {
+    0%, 100% { left: -5%; }
+    50% { left: 75%; }
+  }
+  @keyframes community-cult-ui-halo-toast-secondary {
+    0%, 100% { left: 65%; }
+    50% { left: 10%; }
+  }
+  @keyframes community-cult-ui-halo-toast-tertiary {
+    0%, 100% { left: 25%; }
+    50% { left: 55%; }
+  }
+  @keyframes community-cult-ui-halo-toast-trail {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  @keyframes community-cult-ui-halo-toast-glyph {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* The toast's own title and description hold the words its
+     announcement and a screen reader read: out of sight, and out of the
+     layout, since the card draws them. */
+  [data-slot="toast"]:has([data-slot="cult-ui-halo-toast"]) :is([data-slot="toast-title"], [data-slot="toast-description"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* The words: each glyph fades in over 0.16s after its own delay, when
+     the toast arrives. */
+  [data-slot="cult-ui-halo-toast-glyph"] {
+    animation: community-cult-ui-halo-toast-glyph 0.16s cubic-bezier(0, 0, 0.58, 1) both;
+  }
+
+  /* A card at rest, in the default palette. */
+  [data-slot="cult-ui-halo-toast"] {
+    --cult-ui-halo-toast-glow: 0.72;
+    --cult-ui-halo-toast-calm: 1;
+    --cult-ui-halo-toast-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+    --cult-ui-halo-toast-trail-play: paused;
+    --cult-ui-halo-toast-trail-shown: hidden;
+    --cult-ui-halo-toast-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+    --cult-ui-halo-toast-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 2px rgba(0, 0, 0, 0.09), 0 4px 14px rgba(0, 0, 0, 0.11);
+    --cult-ui-halo-toast-blob-primary: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+    --cult-ui-halo-toast-blob-secondary: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+    --cult-ui-halo-toast-blob-tertiary: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+    --cult-ui-halo-toast-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0) 6%, rgba(255, 0, 128, 0.38) 24%, rgba(121, 40, 202, 0.5) 50%, rgba(0, 212, 255, 0.42) 76%, rgba(0, 212, 255, 0) 94%, transparent 100%);
+    --cult-ui-halo-toast-trail-ambient-glow: 0 0 22px rgba(121, 40, 202, 0.28), 0 0 44px rgba(0, 212, 255, 0.18), 0 0 2px rgba(255, 255, 255, 0.12);
+    --cult-ui-halo-toast-trail-core: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.72) 20%, rgba(200, 140, 255, 0.92) 50%, rgba(0, 212, 255, 0.78) 80%, transparent 100%);
+    --cult-ui-halo-toast-trail-core-glow: 0 0 14px rgba(255, 0, 128, 0.35), 0 0 28px rgba(0, 212, 255, 0.32), inset 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+  [data-slot="cult-ui-halo-toast"]:where(.dark, .dark *) {
+    --cult-ui-halo-toast-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+    --cult-ui-halo-toast-shadow-lit: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 20px rgba(0, 0, 0, 0.48);
+  }
+  [data-slot="cult-ui-halo-toast"][data-rim-variant="success"] {
+    --cult-ui-halo-toast-blob-primary: linear-gradient(90deg, #047857, #059669, #10b981, #14b8a6, #0d9488);
+    --cult-ui-halo-toast-blob-secondary: linear-gradient(90deg, #34d399, #6ee7b7, #2dd4bf, #5eead4);
+    --cult-ui-halo-toast-blob-tertiary: linear-gradient(90deg, #065f46, #047857, #0f766e);
+    --cult-ui-halo-toast-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(5, 150, 105, 0) 6%, rgba(16, 185, 129, 0.36) 24%, rgba(20, 184, 166, 0.48) 50%, rgba(13, 148, 136, 0.4) 76%, rgba(13, 148, 136, 0) 94%, transparent 100%);
+    --cult-ui-halo-toast-trail-ambient-glow: 0 0 22px rgba(16, 185, 129, 0.32), 0 0 44px rgba(13, 148, 136, 0.22), 0 0 2px rgba(255, 255, 255, 0.1);
+    --cult-ui-halo-toast-trail-core: linear-gradient(90deg, transparent 0%, rgba(5, 150, 105, 0.68) 20%, rgba(52, 211, 153, 0.88) 50%, rgba(20, 184, 166, 0.8) 80%, transparent 100%);
+    --cult-ui-halo-toast-trail-core-glow: 0 0 14px rgba(5, 150, 105, 0.42), 0 0 28px rgba(20, 184, 166, 0.4), inset 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+  [data-slot="cult-ui-halo-toast"][data-rim-variant="destructive"] {
+    --cult-ui-halo-toast-blob-primary: linear-gradient(90deg, #991b1b, #dc2626, #e11d48, #f43f5e, #be123c);
+    --cult-ui-halo-toast-blob-secondary: linear-gradient(90deg, #fb7185, #fda4af, #f87171, #fecdd3);
+    --cult-ui-halo-toast-blob-tertiary: linear-gradient(90deg, #7f1d1d, #b91c1c, #dc2626);
+    --cult-ui-halo-toast-trail-ambient: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0) 6%, rgba(220, 38, 38, 0.4) 24%, rgba(244, 63, 94, 0.52) 50%, rgba(190, 18, 60, 0.44) 76%, rgba(190, 18, 60, 0) 94%, transparent 100%);
+    --cult-ui-halo-toast-trail-ambient-glow: 0 0 22px rgba(220, 38, 38, 0.35), 0 0 44px rgba(244, 63, 94, 0.24), 0 0 2px rgba(255, 255, 255, 0.08);
+    --cult-ui-halo-toast-trail-core: linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.75) 20%, rgba(251, 113, 133, 0.9) 50%, rgba(244, 63, 94, 0.82) 80%, transparent 100%);
+    --cult-ui-halo-toast-trail-core-glow: 0 0 14px rgba(220, 38, 38, 0.48), 0 0 28px rgba(244, 63, 94, 0.4), inset 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  /* Lit: while the pointer is over the card or focus is inside it; a
+     solid card glows less. */
+  [data-slot="cult-ui-halo-toast"]:is(:hover, :focus-within) {
+    --cult-ui-halo-toast-glow: 0.92;
+    --cult-ui-halo-toast-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent) 0%, color-mix(in oklch, var(--card) 74%, transparent) 100%);
+    --cult-ui-halo-toast-trail-play: running;
+    --cult-ui-halo-toast-trail-shown: visible;
+  }
+  [data-slot="cult-ui-halo-toast"][data-translucent="false"] {
+    --cult-ui-halo-toast-glow: 0.5;
+    --cult-ui-halo-toast-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+  }
+  [data-slot="cult-ui-halo-toast"][data-translucent="false"]:is(:hover, :focus-within) {
+    --cult-ui-halo-toast-glow: 0.78;
+    --cult-ui-halo-toast-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 90%, var(--muted)) 100%);
+  }
+
+  [data-slot="cult-ui-halo-toast-surface"] {
+    background: var(--cult-ui-halo-toast-fill);
+  }
+
+  /* The rim: the blob layer's opacity, and three blobs in the card's
+     palette, each travelling on its own loop. */
+  [data-slot="cult-ui-halo-toast-glow"] {
+    opacity: calc(var(--cult-ui-halo-toast-glow) * var(--cult-ui-halo-toast-calm));
+    transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+  }
+  [data-slot="cult-ui-halo-toast-blob-primary"] {
+    left: -5%;
+    background: var(--cult-ui-halo-toast-blob-primary);
+    animation: community-cult-ui-halo-toast-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  [data-slot="cult-ui-halo-toast-blob-secondary"] {
+    left: 65%;
+    background: var(--cult-ui-halo-toast-blob-secondary);
+    animation: community-cult-ui-halo-toast-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  [data-slot="cult-ui-halo-toast-blob-tertiary"] {
+    left: 25%;
+    background: var(--cult-ui-halo-toast-blob-tertiary);
+    animation: community-cult-ui-halo-toast-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  /* The light along the rim: shown and running while the card is lit,
+     hidden and paused where it is when it is left. Both parts ride one
+     path round the frame, so they stay together. */
+  [data-slot="cult-ui-halo-toast-trail-band"] {
+    visibility: var(--cult-ui-halo-toast-trail-shown);
+  }
+  [data-slot="cult-ui-halo-toast-trail-bloom"],
+  [data-slot="cult-ui-halo-toast-trail-core"] {
+    width: 184px;
+    height: 32px;
+    offset-path: rect(0 auto auto 0 round 16px);
+    animation: community-cult-ui-halo-toast-trail 5.25s linear infinite;
+    animation-play-state: var(--cult-ui-halo-toast-trail-play);
+  }
+  [data-slot="cult-ui-halo-toast-trail-bloom"] {
+    filter: blur(12px);
+  }
+  [data-slot="cult-ui-halo-toast-trail-core"] {
+    filter: blur(4px);
+  }
+  [data-slot="cult-ui-halo-toast-trail-bloom-fill"] {
+    background: var(--cult-ui-halo-toast-trail-ambient);
+    box-shadow: var(--cult-ui-halo-toast-trail-ambient-glow);
+  }
+  [data-slot="cult-ui-halo-toast-trail-core-fill"] {
+    background: var(--cult-ui-halo-toast-trail-core);
+    box-shadow: var(--cult-ui-halo-toast-trail-core-glow);
+  }
+
+  /* Reduced motion: the words show at once, the blobs hold at their
+     first place, the rim is dimmed to 0.82 of itself and the light is not
+     drawn. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-toast"] {
+      --cult-ui-halo-toast-calm: 0.82;
+    }
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-toast-blob-primary"], [data-slot="cult-ui-halo-toast-blob-secondary"], [data-slot="cult-ui-halo-toast-blob-tertiary"], [data-slot="cult-ui-halo-toast-glyph"]) {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) [data-slot="cult-ui-halo-toast-trail"] {
+      display: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-toast"] {
+    --cult-ui-halo-toast-calm: 0.82;
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-halo-toast-blob-primary"], [data-slot="cult-ui-halo-toast-blob-secondary"], [data-slot="cult-ui-halo-toast-blob-tertiary"], [data-slot="cult-ui-halo-toast-glyph"]) {
+    animation: none;
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-halo-toast-trail"] {
+    display: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: halo-toast
+  url: https://cult-ui.com/r/halo-toast.json
+  sha256: ee2cc395ca38ff7f781aee8c38270a3301b46efd09ad1b0e251498cd7c8b6e90
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

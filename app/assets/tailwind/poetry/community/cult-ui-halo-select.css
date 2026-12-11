@@ -1,0 +1,220 @@
+/* cult-ui-halo-select - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-select (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The root carries data-translucent and data-trailing; it sets the custom
+   properties its layers read, and lights while Poetry's trigger inside it
+   has focus or its list is open. */
+@keyframes community-cult-ui-halo-select-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-select-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+@keyframes community-cult-ui-halo-select-tertiary {
+  0%, 100% { left: 25%; }
+  50% { left: 55%; }
+}
+@keyframes community-cult-ui-halo-select-spin {
+  to { rotate: 360deg; }
+}
+@keyframes community-cult-ui-halo-select-enter {
+  from { opacity: 0; filter: blur(4px); translate: 0 4px; }
+}
+
+[data-slot="cult-ui-halo-select"] {
+  --cult-ui-halo-select-glow: 0.58;
+  --cult-ui-halo-select-layer: 0.5;
+  --cult-ui-halo-select-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 95%, oklch(0.97 0.02 315)) 0%, color-mix(in oklch, var(--card) 93%, oklch(0.96 0.025 280)) 100%);
+  --cult-ui-halo-select-border: color-mix(in oklch, var(--border) 72%, oklch(0.88 0.06 300));
+  --cult-ui-halo-select-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 18px rgba(0, 0, 0, 0.04);
+  --cult-ui-halo-select-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 22px rgba(0, 0, 0, 0.06);
+  --cult-ui-halo-select-thumb-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 1px 2px rgba(0, 0, 0, 0.07), 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+[data-slot="cult-ui-halo-select"]:where(.dark, .dark *) {
+  --cult-ui-halo-select-border: color-mix(in oklab, var(--border) 80%, transparent);
+  --cult-ui-halo-select-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 22px rgba(0, 0, 0, 0.32);
+  --cult-ui-halo-select-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 4px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.42);
+  --cult-ui-halo-select-thumb-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 3px rgba(0, 0, 0, 0.45), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+[data-slot="cult-ui-halo-select"][data-translucent="true"] {
+  --cult-ui-halo-select-glow: calc(0.76 * 0.72);
+  --cult-ui-halo-select-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, oklch(0.92 0.04 330)) 0%, color-mix(in oklch, var(--card) 78%, oklch(0.88 0.06 285)) 50%, color-mix(in oklch, var(--card) 76%, oklch(0.9 0.05 245)) 100%);
+}
+
+/* Active: the trigger has focus or its list is open. */
+[data-slot="cult-ui-halo-select"]:has([data-slot="select-trigger"]:is(:focus, [data-popup-open])) {
+  --cult-ui-halo-select-glow: 0.82;
+  --cult-ui-halo-select-border: color-mix(in oklab, var(--ring) 70%, transparent);
+  --cult-ui-halo-select-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 1px 2px rgba(0, 0, 0, 0.09), 0 4px 14px rgba(0, 0, 0, 0.11);
+}
+[data-slot="cult-ui-halo-select"]:where(.dark, .dark *):has([data-slot="select-trigger"]:is(:focus, [data-popup-open])) {
+  --cult-ui-halo-select-border: color-mix(in oklab, var(--ring) 55%, transparent);
+  --cult-ui-halo-select-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 20px rgba(0, 0, 0, 0.48);
+}
+[data-slot="cult-ui-halo-select"][data-translucent="true"]:has([data-slot="select-trigger"]:is(:focus, [data-popup-open])) {
+  --cult-ui-halo-select-glow: calc(0.92 * 0.72);
+}
+
+/* The rim: the soft glows, then the blob layer and its three blobs in
+   the original's fixed gradients, each on its own loop. */
+[data-slot="cult-ui-halo-select-glows"] {
+  opacity: var(--cult-ui-halo-select-layer);
+}
+[data-slot="cult-ui-halo-select-glow-warm"] {
+  background: radial-gradient(90% 70% at 50% 100%, rgba(255, 0, 128, 0.28), rgba(121, 40, 202, 0.12) 48%, transparent 62%);
+}
+[data-slot="cult-ui-halo-select-glow-cool"] {
+  background: radial-gradient(70% 55% at 30% 0%, rgba(0, 212, 255, 0.22), rgba(0, 112, 243, 0.08) 45%, transparent 58%);
+}
+[data-slot="cult-ui-halo-select-glow"] {
+  opacity: var(--cult-ui-halo-select-glow);
+  transition: opacity 0.25s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-select-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-select-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-select-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-select-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-select-blob-tertiary"] {
+  left: 25%;
+  background: linear-gradient(90deg, #0070f3, #00d4ff, #7928ca);
+  animation: community-cult-ui-halo-select-tertiary 4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+/* Poetry's trigger: the fill, and its value as the original's. */
+[data-slot="cult-ui-halo-select"] [data-slot="select-trigger"] {
+  background: var(--cult-ui-halo-select-fill);
+}
+[data-slot="cult-ui-halo-select"] [data-slot="select-trigger"] > [data-slot="select-value"] {
+  display: block;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--foreground);
+  line-height: 1.625;
+}
+
+/* A pick's label, spelled in over the value, which is clear meanwhile. */
+[data-slot="cult-ui-halo-select-overlay"] {
+  display: none;
+}
+[data-slot="cult-ui-halo-select"][data-staggering] [data-slot="cult-ui-halo-select-overlay"] {
+  display: flex;
+}
+[data-slot="cult-ui-halo-select"][data-staggering] [data-slot="select-trigger"] > [data-slot="select-value"] {
+  color: transparent;
+}
+[data-slot="cult-ui-halo-select-glyph"] {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* The thumb: the glyph data-trailing names shows, the other two are
+   shrunk, blurred and clear, and each change crossfades. */
+:is([data-slot="cult-ui-halo-select-spinner"], [data-slot="cult-ui-halo-select-check"], [data-slot="cult-ui-halo-select-chevron"]) {
+  transition: opacity 0.2s cubic-bezier(0, 0, 0.58, 1), scale 0.2s cubic-bezier(0, 0, 0.58, 1), filter 0.2s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-select"]:not([data-trailing="spinner"]) [data-slot="cult-ui-halo-select-spinner"],
+[data-slot="cult-ui-halo-select"]:not([data-trailing="check"]) [data-slot="cult-ui-halo-select-check"],
+[data-slot="cult-ui-halo-select"]:not([data-trailing="chevron"]) [data-slot="cult-ui-halo-select-chevron"] {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+[data-slot="cult-ui-halo-select-check"] svg {
+  stroke-width: 2.5;
+}
+[data-slot="cult-ui-halo-select-spinner-turn"] {
+  animation: community-cult-ui-halo-select-spin 1s linear infinite;
+}
+[data-slot="cult-ui-halo-select-chevron-turn"] {
+  transition: rotate 0.2s cubic-bezier(0, 0, 0.58, 1);
+}
+[data-slot="cult-ui-halo-select"] [data-slot="select-trigger"][data-popup-open] [data-slot="cult-ui-halo-select-chevron-turn"] {
+  rotate: 180deg;
+}
+
+/* The list, which Poetry moves to the body while open: the original's
+   border and shadow, its check, and its options blurring in one after
+   another, 55ms apart and no later than the tenth. */
+.cult-ui-halo-select-content {
+  --cult-ui-halo-select-menu-border: color-mix(in oklch, var(--border) 72%, oklch(0.88 0.06 300));
+  --cult-ui-halo-select-menu-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+.cult-ui-halo-select-content:where(.dark, .dark *) {
+  --cult-ui-halo-select-menu-border: color-mix(in oklab, var(--border) 80%, transparent);
+  --cult-ui-halo-select-menu-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+.cult-ui-halo-select-content [data-slot="select-item-indicator"] {
+  right: 0.625rem;
+}
+.cult-ui-halo-select-content [data-slot="select-item-indicator"] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--foreground);
+  opacity: 0.9;
+  stroke-width: 2.5;
+}
+.cult-ui-halo-select-content [data-slot="select-item"]:has([data-slot="cult-ui-halo-select-empty"]) {
+  opacity: 1;
+}
+.cult-ui-halo-select-content [data-slot="select-item"] > [data-slot="select-item-indicator"],
+.cult-ui-halo-select-content [data-slot="cult-ui-halo-select-item-label"] {
+  animation: community-cult-ui-halo-select-enter 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(var(--cult-ui-halo-select-index, 0) * 55ms);
+}
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(2) { --cult-ui-halo-select-index: 1; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(3) { --cult-ui-halo-select-index: 2; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(4) { --cult-ui-halo-select-index: 3; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(5) { --cult-ui-halo-select-index: 4; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(6) { --cult-ui-halo-select-index: 5; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(7) { --cult-ui-halo-select-index: 6; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(8) { --cult-ui-halo-select-index: 7; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(9) { --cult-ui-halo-select-index: 8; }
+.cult-ui-halo-select-content [data-slot="select-item"]:nth-child(n + 10) { --cult-ui-halo-select-index: 9; }
+
+/* Reduced motion: the blobs hold still, the glows are dimmer, the
+   spinner holds, the thumb swaps at once, the chevron does not turn and
+   the options are there when the list opens. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-select"] {
+    --cult-ui-halo-select-layer: 0.38;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-select-blob-primary"], [data-slot="cult-ui-halo-select-blob-secondary"], [data-slot="cult-ui-halo-select-blob-tertiary"], [data-slot="cult-ui-halo-select-spinner-turn"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-select-spinner"], [data-slot="cult-ui-halo-select-check"], [data-slot="cult-ui-halo-select-chevron"], [data-slot="cult-ui-halo-select-chevron-turn"]) {
+    transition: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-select"] [data-slot="select-trigger"][data-popup-open] [data-slot="cult-ui-halo-select-chevron-turn"] {
+    rotate: 0deg;
+  }
+  :root:not([data-motion="full"]) .cult-ui-halo-select-content :is([data-slot="select-item"] > [data-slot="select-item-indicator"], [data-slot="cult-ui-halo-select-item-label"]) {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-select"] {
+  --cult-ui-halo-select-layer: 0.38;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-select-blob-primary"], [data-slot="cult-ui-halo-select-blob-secondary"], [data-slot="cult-ui-halo-select-blob-tertiary"], [data-slot="cult-ui-halo-select-spinner-turn"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-select-spinner"], [data-slot="cult-ui-halo-select-check"], [data-slot="cult-ui-halo-select-chevron"], [data-slot="cult-ui-halo-select-chevron-turn"]) {
+  transition: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-select"] [data-slot="select-trigger"][data-popup-open] [data-slot="cult-ui-halo-select-chevron-turn"] {
+  rotate: 0deg;
+}
+:root[data-motion="reduce"] .cult-ui-halo-select-content :is([data-slot="select-item"] > [data-slot="select-item-indicator"], [data-slot="cult-ui-halo-select-item-label"]) {
+  animation: none;
+}
+

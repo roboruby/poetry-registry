@@ -1,0 +1,14 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= render(Poetry::Ui::Tabs::Component.new(label: label.presence, default: default.presence, variant: tabs_variant)) do |tab_set| %>
+    <% tab_defs.each do |tab| %>
+      <% tab_set.with_tab(tab.label, value: tab.value, disabled: tab.disabled) do %><%= capture(&tab.panel) if tab.panel %><% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:span, **indicator_attributes) do %>
+    <% if pill? %>
+      <%= element_tag(:span, "", class: css(:layer), data: { slot: "cult-ui-halo-tabs-fill" }, aria: { hidden: "true" }) %>
+      <%= element_tag(:span, "", class: css(:layer), data: { slot: "cult-ui-halo-tabs-tint" }, aria: { hidden: "true" }) %>
+      <%= element_tag(:span, "", class: css(:layer), data: { slot: "cult-ui-halo-tabs-glow" }, aria: { hidden: "true" }) %>
+    <% end %>
+  <% end %>
+<% end %>

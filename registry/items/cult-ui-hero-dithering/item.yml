@@ -1,0 +1,85 @@
+name: cult-ui-hero-dithering
+type: registry:component
+title: Hero dithering
+description: A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall pill in which Paper's Dithering shader turns a swirl in coarse two-colour cells, with a wide band of it behind the hero on a phone.
+traits:
+  - animated
+  - pixel
+  - own-colors
+docs: >-
+  Render cult_ui_hero_dithering for the original's hero: "AI SDK Agents /
+  Copy and Paste", its paragraph, a large button and two badges, beside a
+  pill (from lg: up) in which a blue swirl turns on black, drawn in 2 px
+  cells through a 4x4 ordered dither; below lg: the swirl sits behind the
+  hero's foot instead, on the page. sr_title: (a hidden h1), title:,
+  subtitle: and description: replace the words, and hero.with_description
+  { ... } takes markup for the paragraph. show_cta: false drops the
+  button; cta: { label:, href:, target:, rel: } goes over the original's
+  (Check it out today, https://aisdkagents.com, a new tab; nil drops
+  target or rel). show_badges: false drops the badges; tech_stack: is a
+  list of { name:, version:, logo: } where logo: :nextjs or :ai_sdk draws
+  the original's logo. The shader's settings go in desktop_shader: { ... }
+  and mobile_shader: { ... }, merged over each visual's own defaults as
+  the original merges them: color_front: and color_back: (any CSS colours;
+  the phone's back is clear), shape: (:simplex, :warp, :dots, :wave,
+  :ripple, :swirl or :sphere), type: ("random", "2x2", "4x4" or "8x8"),
+  size: (the cell in CSS pixels, 2), speed: (1 on the pill, 0.85 on the
+  phone; 0 holds it), scale: (0.6 and 0.52), and for the pill width: and
+  height:, its box (1280 by 720), whose middle the pill shows. The heading
+  wears the original's pixel faces, font-pixel-circle and on the default
+  title and the button font-pixel-square: define --font-pixel-circle and
+  --font-pixel-square in the app's Tailwind theme (the original loads
+  Geist Pixel's Circle and Square faces) to get them; without them the
+  theme's own font shows. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_hero_dithering_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Only the visual
+  the breakpoint shows takes a WebGL context; it runs while on screen and
+  the tab is visible, and draws one still frame under reduced motion. The
+  section isolates its layers, so the phone's swirl draws behind the copy.
+css: |
+  /* Adapted from cult-ui's hero-dithering (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Under each
+     visual's canvas, until the shader has drawn: the shader's back colour
+     (black on the desktop pill, clear on the phone) washed outward with
+     its front colour, about as much as the swirl's cells cover. The
+     component sets either custom property on a visual only where its
+     value is not that visual's default. */
+  [data-slot="cult-ui-hero-dithering-desktop"] {
+    --community-cult-ui-hero-dithering-back: #000000;
+    --community-cult-ui-hero-dithering-front: #00b3ff;
+  }
+
+  [data-slot="cult-ui-hero-dithering-mobile"] {
+    --community-cult-ui-hero-dithering-back: transparent;
+    --community-cult-ui-hero-dithering-front: #00b3ff;
+  }
+
+  [data-slot="cult-ui-hero-dithering-fallback"] {
+    background-image: radial-gradient(circle closest-side, var(--community-cult-ui-hero-dithering-back),
+      color-mix(in srgb, var(--community-cult-ui-hero-dithering-front) 45%, var(--community-cult-ui-hero-dithering-back)));
+    background-color: var(--community-cult-ui-hero-dithering-back);
+  }
+source:
+  registry: "@cult-ui"
+  item: hero-dithering
+  url: https://cult-ui.com/r/hero-dithering.json
+  sha256: 0af3c49f249433578f4a57bc2a8f0c51edd0e06bf8c69af1496bbb0f1b8221ff
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: hero-dithering
+    url: https://cult-ui.com/r/hero-dithering.json
+    sha256: 0af3c49f249433578f4a57bc2a8f0c51edd0e06bf8c69af1496bbb0f1b8221ff
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

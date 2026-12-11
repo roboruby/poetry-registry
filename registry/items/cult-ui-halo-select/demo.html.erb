@@ -1,0 +1,40 @@
+<%# The original's demo: a translucent select of five environments
+    (Preview cannot be picked), an empty select whose list says so, and the
+    page's two buttons, which command the first select by its id: Simulate
+    load shows the spinner and holds the trigger busy for two seconds,
+    Clear selection brings the placeholder back. %>
+<main class="flex w-full min-w-0 flex-col items-center justify-center">
+  <div class="w-full min-w-0 max-w-2xl space-y-10">
+    <section aria-labelledby="halo-select-demo-heading" class="space-y-3">
+      <h2 id="halo-select-demo-heading" class="font-medium text-foreground text-sm tracking-tight">Select</h2>
+      <p class="text-muted-foreground text-sm">
+        Opens a frosted listbox from a trigger: pick one option, show a loading state on the trigger, and flash the
+        selection when it changes.
+      </p>
+      <%= cult_ui_halo_select(
+            id: "halo-select-demo", placeholder: "Choose environment", translucent: true, "aria-label": "Environment",
+            items: [
+              { value: "prod", label: "Production" },
+              { value: "staging", label: "Staging" },
+              { value: "dev", label: "Development" },
+              { value: "preview", label: "Preview", disabled: true },
+              { value: "edge", label: "Edge" }
+            ]
+          ) %>
+    </section>
+
+    <section aria-labelledby="halo-select-empty-heading" class="space-y-3">
+      <h2 id="halo-select-empty-heading" class="font-medium text-foreground text-sm tracking-tight">Empty list</h2>
+      <p class="text-muted-foreground text-sm">
+        When the list is empty, show placeholder copy in the dropdown panel instead of options.
+      </p>
+      <%= cult_ui_halo_select(id: "halo-select-empty", placeholder: "No data", items: [], empty_text: "No options.",
+                              aria: { labelledby: "halo-select-empty-heading" }) %>
+    </section>
+
+    <div class="flex flex-wrap gap-3 border-border border-t pt-8">
+      <%= poetry_button(variant: :secondary, command: "--load", commandfor: "halo-select-demo", value: 2000) { "Simulate load" } %>
+      <%= poetry_button(variant: :outline, command: "--clear", commandfor: "halo-select-demo") { "Clear selection" } %>
+    </div>
+  </div>
+</main>

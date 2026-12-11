@@ -1,0 +1,101 @@
+{
+  "name": "cult-ui-halo-tabs",
+  "type": "registry:component",
+  "title": "Halo tabs",
+  "description": "Tabs whose gradient indicator glides to the chosen tab, as an underline or a frosted pill in the Halo card's magenta, violet and cyan.",
+  "registryDependencies": [
+    "tabs"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "7e14284419f2",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-tabs",
+      "url": "https://cult-ui.com/r/halo-tabs.json",
+      "sha256": "7335751dfe9c268adee8d31259aa84fa08d11abffb8f43d92f98403a7ab824f8",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-tabs.webp",
+      "width": 1344,
+      "height": 674
+    },
+    "demo": "<%# The original's demo: an underline set and a pill set, each three tabs over a short panel. %>\n<div class=\"flex w-full min-w-0 flex-col gap-3\">\n  <h2 class=\"text-lg font-semibold tracking-tight text-foreground\">Tabs — underline</h2>\n  <%= cult_ui_halo_tabs(label: \"Workspace\", class: \"max-w-96\") do |tabs| %>\n    <% tabs.with_tab(\"Overview\", value: \"overview\") do %>Project summary, health metrics, and rollouts for the current workspace.<% end %>\n    <% tabs.with_tab(\"Usage\", value: \"usage\") do %>API volume, seat counts, and rate limits for the billing period in view.<% end %>\n    <% tabs.with_tab(\"Billing\", value: \"billing\") do %>Invoices, payment methods, and tax details for this account and billing.<% end %>\n  <% end %>\n\n  <h2 class=\"text-lg font-semibold tracking-tight text-foreground\">Tabs — pill</h2>\n  <%= cult_ui_halo_tabs(variant: :pill, label: \"Surface\", class: \"max-w-96\") do |tabs| %>\n    <% tabs.with_tab(\"Design\", value: \"design\") do %>Tokens, spacing, and motion aligned with the polished surfaces.<% end %>\n    <% tabs.with_tab(\"Code\", value: \"code\") do %>Implementation notes and props for each primitive.<% end %>\n    <% tabs.with_tab(\"Preview\", value: \"preview\") do %>Live preview of the active variant.<% end %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_halo_tabs",
+      "options": [
+        {
+          "name": "default",
+          "type": "string",
+          "description": "The value of the tab shown at load; the first enabled tab when blank."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The tab list's accessible name."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "underline",
+            "pill"
+          ],
+          "default": "underline",
+          "description": "underline is a ruled list with a two pixel gradient line; pill is a frosted capsule with a lit pill."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "tabs",
+          "many": true,
+          "description": "One tab: the label on its trigger, an optional value: and disabled:, and its panel as the block.",
+          "setter_args": {
+            "tab": 1
+          },
+          "yieldless": [
+            "tab"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Declare each tab with with_tab(label, value:) and its panel as the block; value: defaults to the tab's position and default: names the tab shown at load.",
+        "variant: is :underline (a ruled list) or :pill (a frosted capsule); the gradient indicator is the original's colours in both schemes."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_tabs/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_tabs/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_tabs/component.rb",
+      "target": "app/components/community/cult_ui_halo_tabs/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_tabs/preview.rb",
+      "target": "app/components/community/cult_ui_halo_tabs/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_tabs/style.rb",
+      "target": "app/components/community/cult_ui_halo_tabs/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_halo_tabs_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_halo_tabs_controller.js"
+    }
+  ],
+  "docs": "cult_ui_halo_tabs(label: \"Account\") do |tabs| ... end, with one tabs.with_tab(\"Usage\") do ... end per tab: the label is the trigger's words and the block is its panel. value: names a tab (its position otherwise) and default: the one shown at load, which needs no JavaScript. disabled: on a tab turns it off. variant: :underline (the default) is a ruled list with a two pixel gradient line under the chosen tab; variant: :pill is a frosted capsule whose chosen tab sits on a lit pill with a soft glow. The tabs are Poetry's Tabs: the arrow keys, Home and End move along them, and each change dispatches poetry:tabs:change with the tab's value. A small Stimulus controller (app/javascript/controllers/community/cult_ui_halo_tabs_controller.js; poetry:add adds it to config/controllers_manifest.json) measures the chosen trigger and the indicator glides to it over 300 ms; under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") it lands at once. Before the controller connects the chosen trigger draws the same look itself. The indicator's gradient is the original's magenta, violet and cyan in every theme; the list, the text and the lit pill follow the theme's border, muted, card and foreground colours. The tabs lay out horizontally only."
+}

@@ -1,0 +1,86 @@
+name: cult-ui-hero-heatmap
+type: registry:component
+title: Hero heatmap
+description: A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall pill in which Paper's Heatmap shader makes an image glow, with a wide glow behind the hero on a phone.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_hero_heatmap(image: image_url("logo.svg")) for the
+  original's hero: "AI SDK Agents / Copy and Paste", its paragraph, a large
+  button and two badges, beside a black pill (from lg: up) in which the
+  image glows in a heat palette; below lg: the glow sits behind the hero's
+  foot instead. image: is required: best a dark logo on a light or clear
+  ground, and it must answer CORS for the shader to read it (an asset of
+  the app's own does); the plain image shows on the back colour until it
+  is read, and wherever WebGL2 is missing. sr_title: (a hidden h1),
+  title:, subtitle: and description: replace the words, and
+  hero.with_description { ... } takes markup for the paragraph. show_cta:
+  false drops the button; cta: { label:, href:, target:, rel: } goes over
+  the original's (Check it out today, https://aisdkagents.com, a new tab;
+  nil drops target or rel). show_badges: false drops the badges;
+  tech_stack: is a list of { name:, version:, logo: } where logo: :nextjs
+  or :ai_sdk draws the original's logo. The shader's settings, width:,
+  height:, colors: (one to ten CSS colours, cold to hot), color_back:,
+  contour:, angle:, noise:, inner_glow:, outer_glow:, speed: and scale:,
+  go at the root for both visuals, or in desktop_shader: { ... } and
+  mobile_shader: { ... } for one, merged over each visual's own defaults
+  as the original merges them; width: and height: (1280 by 720) are the
+  desktop pill's box, whose middle the pill shows. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_hero_heatmap_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Only the visual
+  the breakpoint shows takes a WebGL context; it runs while on screen and
+  the tab is visible, and draws one still frame under reduced motion. The
+  section isolates its layers, so the phone's glow draws behind the copy.
+css: |
+  /* Adapted from cult-ui's hero-heatmap (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Under each
+     visual's canvas, until the shader has drawn: the shader's back colour
+     (black on the desktop pill, clear on the phone) and the plain image,
+     centred at about the size the shader draws it. The component sets
+     either custom property on a visual only where its value is not that
+     visual's default. */
+  [data-slot="cult-ui-hero-heatmap-desktop"] {
+    --community-cult-ui-hero-heatmap-back: #000000;
+    --community-cult-ui-hero-heatmap-scale: 0.55;
+  }
+
+  [data-slot="cult-ui-hero-heatmap-mobile"] {
+    --community-cult-ui-hero-heatmap-back: transparent;
+    --community-cult-ui-hero-heatmap-scale: 0.68;
+  }
+
+  [data-slot="cult-ui-hero-heatmap-fallback"] {
+    container-type: size;
+    background-color: var(--community-cult-ui-hero-heatmap-back);
+  }
+
+  [data-slot="cult-ui-hero-heatmap-image"] {
+    width: calc(min(100cqw, 100cqh) * var(--community-cult-ui-hero-heatmap-scale));
+    height: calc(min(100cqw, 100cqh) * var(--community-cult-ui-hero-heatmap-scale));
+  }
+source:
+  registry: "@cult-ui"
+  item: hero-heatmap
+  url: https://cult-ui.com/r/hero-heatmap.json
+  sha256: 9c3cf3030b716c40a842174edc69180e6d41bd2587ed8b34cc4591f27e97a34b
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: hero-heatmap
+    url: https://cult-ui.com/r/hero-heatmap.json
+    sha256: 9c3cf3030b716c40a842174edc69180e6d41bd2587ed8b34cc4591f27e97a34b
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

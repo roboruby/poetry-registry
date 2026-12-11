@@ -1,0 +1,221 @@
+{
+  "name": "cult-ui-hero-heatmap",
+  "type": "registry:component",
+  "title": "Hero heatmap",
+  "description": "A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall pill in which Paper's Heatmap shader makes an image glow, with a wide glow behind the hero on a phone.",
+  "registryDependencies": [
+    "badge",
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b8ab8adaa03e",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "hero-heatmap",
+      "url": "https://cult-ui.com/r/hero-heatmap.json",
+      "sha256": "9c3cf3030b716c40a842174edc69180e6d41bd2587ed8b34cc4591f27e97a34b",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-hero-heatmap.webp",
+      "width": 1344,
+      "height": 4504
+    },
+    "sources": [
+      {
+        "registry": "@cult-ui",
+        "item": "hero-heatmap",
+        "url": "https://cult-ui.com/r/hero-heatmap.json",
+        "sha256": "9c3cf3030b716c40a842174edc69180e6d41bd2587ed8b34cc4591f27e97a34b",
+        "repository": "https://github.com/nolly-studio/cult-ui",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+      },
+      {
+        "registry": "npm",
+        "item": "@paper-design/shaders",
+        "url": "https://registry.npmjs.org/@paper-design/shaders/0.0.81",
+        "sha256": "32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488",
+        "repository": "https://github.com/paper-design/shaders",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2026 Paper"
+      }
+    ],
+    "demo": "<%# The original's demo: three heroes, each under its heading. Default is\n    the hero as it comes, lighting the original's own icon (its default\n    image). Root-level shader props passes the shader's settings at the\n    root, so both visuals take them, and lights Paper's diamond. Configured\n    via props gives the words, the button and each visual's own settings;\n    its badges are the two with logos, which its demo's badges part shows\n    in place of the root's three. The pill shows from lg: up; below it the\n    glow sits behind each hero's foot. %>\n<% icon = \"https://www.cult-ui.com/cult-icon.svg\" %>\n<% diamond = \"https://shaders.paper.design/images/logos/diamond.svg\" %>\n<% heading = \"flex items-center justify-center text-lg font-medium\" %>\n<div class=\"w-full min-w-0 space-y-16\">\n  <div class=\"space-y-4\">\n    <h3 class=\"<%= heading %>\">Default</h3>\n    <%= cult_ui_hero_heatmap(id: \"hero-heatmap-default\", image: icon) %>\n  </div>\n\n  <div class=\"space-y-4\">\n    <h3 class=\"<%= heading %>\">Root-level shader props</h3>\n    <%= cult_ui_hero_heatmap(id: \"hero-heatmap-root\", image: diamond, angle: 45, color_back: \"#0a0a0a\",\n                             colors: %w[#112069 #1f3ca3 #367c66 #adfa1e #ffe77a #ff9a1f #ed40b3],\n                             contour: 0.6, inner_glow: 0.6, noise: 0.1, outer_glow: 0.4, scale: 0.8, speed: 1.2,\n                             width: 1280, height: 720) %>\n  </div>\n\n  <div class=\"space-y-4\">\n    <h3 class=\"<%= heading %>\">Configured via props</h3>\n    <%= cult_ui_hero_heatmap(id: \"hero-heatmap-configured\", image: diamond, sr_title: \"Composable hero\",\n                             title: \"Cursor for\", subtitle: \"Marketing\",\n                             description: \"Human-in-the-loop marketing copy software that helps teams draft, \" \\\n                                          \"review, and ship high-converting campaigns with confidence.\",\n                             cta: { href: \"#\", label: \"Try NewCopy for marketing\" },\n                             tech_stack: [ { name: \"Next.js\", version: \"v16\", logo: :nextjs },\n                                           { name: \"AI SDK\", version: \"v6\", logo: :ai_sdk } ],\n                             desktop_shader: { scale: 0.8, speed: 0.7, inner_glow: 0.6, outer_glow: 0.4 },\n                             mobile_shader: { speed: 0.65 }) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_hero_heatmap",
+      "options": [
+        {
+          "name": "angle",
+          "type": "float",
+          "description": "The direction the heat sweeps, in degrees (0)."
+        },
+        {
+          "name": "color_back",
+          "type": "string",
+          "description": "The colour round the image: black on the desktop pill, clear on the phone."
+        },
+        {
+          "name": "colors",
+          "type": null,
+          "description": "The heat palette, one to ten CSS colours from cold to hot."
+        },
+        {
+          "name": "contour",
+          "type": "float",
+          "description": "How bright the image's own edges glow, 0 to 1 (0.5)."
+        },
+        {
+          "name": "cta",
+          "type": null,
+          "default": {},
+          "description": "The call to action over the original's: label:, href:, target: and rel: (nil drops target or rel)."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "The paragraph under the heading; the original's words when blank, and with_description for markup."
+        },
+        {
+          "name": "desktop_shader",
+          "type": null,
+          "default": {},
+          "description": "The desktop pill's settings, over the root's."
+        },
+        {
+          "name": "height",
+          "type": "integer",
+          "description": "The height of the desktop shader's box in pixels (720), centred on the pill."
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "required": true,
+          "description": "The picture the shader lights, best a dark logo on a light or clear ground; it must answer CORS for the shader to read it, and shows plain until then."
+        },
+        {
+          "name": "inner_glow",
+          "type": "float",
+          "description": "How far the heat fills the image's shapes, 0 to 1."
+        },
+        {
+          "name": "mobile_shader",
+          "type": null,
+          "default": {},
+          "description": "The phone's visual's settings, over the root's."
+        },
+        {
+          "name": "noise",
+          "type": "float",
+          "description": "Grain over the heat, 0 to 1 (0)."
+        },
+        {
+          "name": "outer_glow",
+          "type": "float",
+          "description": "How far the heat spills round the image, 0 to 1."
+        },
+        {
+          "name": "scale",
+          "type": "float",
+          "description": "The image's size in its box: 0.55 on the desktop pill, 0.68 on the phone."
+        },
+        {
+          "name": "show_badges",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the tech-stack badges show (from the desktop breakpoint up)."
+        },
+        {
+          "name": "show_cta",
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the call to action shows."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "description": "How fast the heat moves: 1 on the desktop pill, 0.85 on the phone; 0 holds it."
+        },
+        {
+          "name": "sr_title",
+          "type": "string",
+          "default": "AI SDK Agents",
+          "description": "The page heading for assistive technology (a hidden h1)."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "default": "Copy and Paste",
+          "description": "The heading's second line."
+        },
+        {
+          "name": "tech_stack",
+          "type": null,
+          "default": [
+            {
+              "name": "Next.js",
+              "version": "v16",
+              "logo": "nextjs"
+            },
+            {
+              "name": "AI SDK",
+              "version": "v6",
+              "logo": "ai_sdk"
+            }
+          ],
+          "description": "The badges: name:, an optional version:, and logo: :nextjs or :ai_sdk for the original's logos."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "AI SDK Agents",
+          "description": "The heading's first line."
+        },
+        {
+          "name": "width",
+          "type": "integer",
+          "description": "The width of the desktop shader's box in pixels (1280), never more than the pill."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "A split hero: image: (required) is the picture the shader lights, a dark logo on a light or clear ground, and it must answer CORS for the shader to read it (an asset of the app's own does).",
+        "Words: sr_title:, title:, subtitle:, description: (or a with_description block for markup); show_cta: and cta: { label:, href:, target:, rel: } over the original's; show_badges: and tech_stack: [{ name:, version:, logo: :nextjs or :ai_sdk }].",
+        "The shader's settings (width, height, image, colors, color_back, contour, angle, noise, inner_glow, outer_glow, speed, scale) go at the root for both visuals, or in desktop_shader: / mobile_shader: for one; each visual's own defaults come first. width: and height: size only the desktop pill's box."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_hero_heatmap/component.html.erb",
+      "target": "app/components/community/cult_ui_hero_heatmap/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hero_heatmap/component.rb",
+      "target": "app/components/community/cult_ui_hero_heatmap/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hero_heatmap/preview.rb",
+      "target": "app/components/community/cult_ui_hero_heatmap/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hero_heatmap/style.rb",
+      "target": "app/components/community/cult_ui_hero_heatmap/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_hero_heatmap_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_hero_heatmap_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_hero_heatmap(image: image_url(\"logo.svg\")) for the original's hero: \"AI SDK Agents / Copy and Paste\", its paragraph, a large button and two badges, beside a black pill (from lg: up) in which the image glows in a heat palette; below lg: the glow sits behind the hero's foot instead. image: is required: best a dark logo on a light or clear ground, and it must answer CORS for the shader to read it (an asset of the app's own does); the plain image shows on the back colour until it is read, and wherever WebGL2 is missing. sr_title: (a hidden h1), title:, subtitle: and description: replace the words, and hero.with_description { ... } takes markup for the paragraph. show_cta: false drops the button; cta: { label:, href:, target:, rel: } goes over the original's (Check it out today, https://aisdkagents.com, a new tab; nil drops target or rel). show_badges: false drops the badges; tech_stack: is a list of { name:, version:, logo: } where logo: :nextjs or :ai_sdk draws the original's logo. The shader's settings, width:, height:, colors: (one to ten CSS colours, cold to hot), color_back:, contour:, angle:, noise:, inner_glow:, outer_glow:, speed: and scale:, go at the root for both visuals, or in desktop_shader: { ... } and mobile_shader: { ... } for one, merged over each visual's own defaults as the original merges them; width: and height: (1280 by 720) are the desktop pill's box, whose middle the pill shows. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_hero_heatmap_controller.js; poetry:add adds it to config/controllers_manifest.json. Only the visual the breakpoint shows takes a WebGL context; it runs while on screen and the tab is visible, and draws one still frame under reduced motion. The section isolates its layers, so the phone's glow draws behind the copy."
+}

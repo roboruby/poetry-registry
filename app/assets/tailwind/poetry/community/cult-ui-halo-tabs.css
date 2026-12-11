@@ -1,0 +1,226 @@
+/* cult-ui-halo-tabs - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-tabs (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Poetry's Tabs
+   inside .cult-ui-halo-tabs, restyled by data-slot. One indicator, a
+   sibling of the tabs, is placed from the custom properties the controller
+   writes on the root; the list's own background is drawn on a pseudo
+   element behind it, and the triggers sit above it. */
+.cult-ui-halo-tabs {
+  --cult-ui-halo-tabs-left: 0px;
+  --cult-ui-halo-tabs-top: 0px;
+  --cult-ui-halo-tabs-width: 0px;
+  --cult-ui-halo-tabs-height: 0px;
+  --cult-ui-halo-tabs-line: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.85) 18%, rgba(121, 40, 202, 0.92) 50%, rgba(0, 212, 255, 0.88) 82%, transparent 100%);
+  --cult-ui-halo-tabs-line-glow: 0 0 12px rgba(121, 40, 202, 0.35), 0 0 24px rgba(0, 212, 255, 0.2);
+  --cult-ui-halo-tabs-glow: linear-gradient(90deg, transparent 0%, rgba(255, 0, 128, 0.35) 22%, rgba(121, 40, 202, 0.45) 50%, rgba(0, 212, 255, 0.38) 78%, transparent 100%);
+  --cult-ui-halo-tabs-glow-opacity: 0.55;
+  --cult-ui-halo-tabs-pill-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 88%, transparent), color-mix(in oklch, var(--card) 72%, transparent));
+  --cult-ui-halo-tabs-pill-tint: linear-gradient(90deg, rgba(255, 0, 128, 0.2), rgba(121, 40, 202, 0.28), rgba(0, 212, 255, 0.22));
+  --cult-ui-halo-tabs-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.045);
+  --cult-ui-halo-tabs-list-border: color-mix(in oklab, var(--border) 80%, transparent);
+  --cult-ui-halo-tabs-list-fill: color-mix(in oklab, var(--muted) 35%, transparent);
+  --cult-ui-halo-tabs-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+.dark .cult-ui-halo-tabs {
+  --cult-ui-halo-tabs-glow-opacity: 0.75;
+  --cult-ui-halo-tabs-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --cult-ui-halo-tabs-list-border: var(--border);
+  --cult-ui-halo-tabs-list-fill: color-mix(in oklab, var(--muted) 25%, transparent);
+}
+
+/* Poetry's Tabs root keeps its column; the panel sits 12 px under the list. */
+.cult-ui-halo-tabs > [data-slot="tabs"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.cult-ui-halo-tabs[data-variant="underline"] > [data-slot="tabs"] > [data-slot="tabs-list"] {
+  width: 100%;
+  gap: 1.5rem;
+  padding-bottom: 1px;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 50%, transparent);
+}
+.cult-ui-halo-tabs[data-variant="pill"] > [data-slot="tabs"] > [data-slot="tabs-list"] {
+  gap: 0;
+  padding: 0.25rem;
+}
+/* The capsule is drawn behind the indicator, so the list makes no stacking
+   context of its own. */
+.cult-ui-halo-tabs[data-variant="pill"] > [data-slot="tabs"] > [data-slot="tabs-list"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--cult-ui-halo-tabs-list-border);
+  border-radius: 9999px;
+  background-color: var(--cult-ui-halo-tabs-list-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: auto;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  -webkit-font-smoothing: antialiased;
+  transition: color 200ms ease-out;
+}
+.cult-ui-halo-tabs[data-variant="pill"] > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"] {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+}
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active],
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active]:hover {
+  background: transparent;
+  color: var(--foreground);
+}
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--ring) 35%, transparent);
+}
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"]:not([data-active]):hover {
+  color: var(--muted-foreground);
+}
+
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-content"] {
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.625;
+  text-wrap: pretty;
+  outline: none;
+}
+
+/* The indicator, placed from the controller's measurements. */
+.cult-ui-halo-tabs > [data-slot="cult-ui-halo-tabs-indicator"] {
+  visibility: hidden;
+  left: var(--cult-ui-halo-tabs-left);
+  top: var(--cult-ui-halo-tabs-top);
+  width: var(--cult-ui-halo-tabs-width);
+  height: var(--cult-ui-halo-tabs-height);
+}
+.cult-ui-halo-tabs[data-placed] > [data-slot="cult-ui-halo-tabs-indicator"] {
+  visibility: visible;
+  transition: left 300ms var(--cult-ui-halo-tabs-ease), width 300ms var(--cult-ui-halo-tabs-ease),
+    top 300ms var(--cult-ui-halo-tabs-ease), height 300ms var(--cult-ui-halo-tabs-ease);
+}
+.cult-ui-halo-tabs[data-snap] > [data-slot="cult-ui-halo-tabs-indicator"] {
+  transition: none;
+}
+.cult-ui-halo-tabs[data-variant="underline"] > [data-slot="cult-ui-halo-tabs-indicator"] {
+  top: calc(var(--cult-ui-halo-tabs-top) + var(--cult-ui-halo-tabs-height));
+  height: 2px;
+  border-radius: 0;
+  background: var(--cult-ui-halo-tabs-line);
+  box-shadow: var(--cult-ui-halo-tabs-line-glow);
+}
+.cult-ui-halo-tabs[data-variant="pill"] > [data-slot="cult-ui-halo-tabs-indicator"] {
+  border-radius: 9999px;
+}
+.cult-ui-halo-tabs [data-slot="cult-ui-halo-tabs-fill"] {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--cult-ui-halo-tabs-pill-fill);
+  box-shadow: var(--cult-ui-halo-tabs-pill-shadow);
+}
+.cult-ui-halo-tabs [data-slot="cult-ui-halo-tabs-tint"] {
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0.9;
+  background: var(--cult-ui-halo-tabs-pill-tint);
+  mix-blend-mode: multiply;
+}
+.cult-ui-halo-tabs [data-slot="cult-ui-halo-tabs-glow"] {
+  inset: auto 0 -1px 0;
+  height: 50%;
+  border-radius: 0 0 9999px 9999px;
+  opacity: var(--cult-ui-halo-tabs-glow-opacity);
+  background: var(--cult-ui-halo-tabs-glow);
+  filter: blur(8px);
+}
+
+/* Before the controller has placed the indicator, the chosen trigger draws
+   the indicator's look itself. */
+.cult-ui-halo-tabs > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"]::after {
+  display: none;
+}
+.cult-ui-halo-tabs:not([data-placed]) > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.cult-ui-halo-tabs[data-variant="underline"]:not([data-placed]) > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active]::before {
+  inset: 100% 0 auto 0;
+  height: 2px;
+  background: var(--cult-ui-halo-tabs-line);
+  box-shadow: var(--cult-ui-halo-tabs-line-glow);
+}
+.cult-ui-halo-tabs[data-variant="pill"]:not([data-placed]) > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active]::before {
+  inset: 0;
+  border-radius: 9999px;
+  background-image: linear-gradient(90deg, rgba(255, 0, 128, 0.18), rgba(121, 40, 202, 0.252), rgba(0, 212, 255, 0.198)), var(--cult-ui-halo-tabs-pill-fill);
+  background-blend-mode: multiply, normal;
+  box-shadow: var(--cult-ui-halo-tabs-pill-shadow);
+}
+.cult-ui-halo-tabs[data-variant="pill"]:not([data-placed]) > [data-slot="tabs"] > [data-slot="tabs-list"] > [data-slot="tabs-trigger"][data-active]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: auto 0 -1px 0;
+  height: 50%;
+  border-radius: 0 0 9999px 9999px;
+  opacity: var(--cult-ui-halo-tabs-glow-opacity);
+  background: var(--cult-ui-halo-tabs-glow);
+  filter: blur(8px);
+}
+
+/* Reduced motion: the indicator lands at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .cult-ui-halo-tabs[data-placed] > [data-slot="cult-ui-halo-tabs-indicator"] {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] .cult-ui-halo-tabs[data-placed] > [data-slot="cult-ui-halo-tabs-indicator"] {
+  transition: none;
+}
+

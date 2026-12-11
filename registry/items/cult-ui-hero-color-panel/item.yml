@@ -1,0 +1,86 @@
+name: cult-ui-hero-color-panel
+type: registry:component
+title: Hero color panel
+description: A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall pill in which Paper's Color Panels shader stacks translucent panels of colour into a moving chevron, with a band of panels behind the hero on a phone.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_hero_color_panel for the original's hero: "AI SDK Agents /
+  Copy and Paste", its paragraph, a large button and two badges, beside a
+  pill (from lg: up) in which panels of pink, mint, lime and violet stack
+  into a chevron that keeps opening and folding, straight on the page's
+  background; below lg: a band of panels sits behind the hero's foot
+  instead. sr_title: (a hidden h1), title:, subtitle: and description:
+  replace the words, and hero.with_description { ... } takes markup for
+  the paragraph. show_cta: false drops the button; cta: { label:, href:,
+  target:, rel: } goes over the original's (Check it out today,
+  https://aisdkagents.com, a new tab; nil drops target or rel).
+  show_badges: false drops the badges; tech_stack: is a list of { name:,
+  version:, logo: } where logo: :nextjs or :ai_sdk draws the original's
+  logo. The shader's settings go in desktop_shader: { ... } for the pill
+  and mobile_shader: { ... } for the phone's band, each merged over that
+  visual's defaults as the original merges them: colors: (one to seven CSS
+  colours), color_back: (clear), density: (5.03), angle1: (0.68), angle2:
+  (0.28), length: (1.13), edges: (true), blur: (0.25), fade_in: (0.85),
+  fade_out: (0.3), gradient: (0.56), speed: (4), scale: (0.96) and
+  rotation: (180, in degrees); desktop_shader: also takes width: and
+  height: (1280 by 720), the pill's box, whose middle the pill shows.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_hero_color_panel_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Only the visual
+  the breakpoint shows takes a WebGL context; it runs while on screen and
+  the tab is visible, and draws one still frame under reduced motion.
+  Without WebGL2 a soft chevron of the palette shows. The section isolates
+  its layers, so the phone's band draws behind the copy.
+css: |
+  /* Adapted from cult-ui's hero-color-panel (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Under each
+     visual's canvas, until the shader has drawn: the shader's back colour
+     (clear on both visuals) and a soft chevron of the palette pointing
+     right, about the size the shader draws its panels at the default
+     scale. The component sets each custom property on a visual only where
+     its value is not the default. */
+  [data-slot="cult-ui-hero-color-panel-desktop"],
+  [data-slot="cult-ui-hero-color-panel-mobile"] {
+    --community-cult-ui-hero-color-panel-back: transparent;
+    --community-cult-ui-hero-color-panel-scale: 0.96;
+  }
+
+  [data-slot="cult-ui-hero-color-panel-fallback"] {
+    container-type: size;
+    background-color: var(--community-cult-ui-hero-color-panel-back);
+  }
+
+  [data-slot="cult-ui-hero-color-panel-panels"] {
+    width: calc(min(100cqw, 100cqh) * 0.7 / var(--community-cult-ui-hero-color-panel-scale));
+    height: calc(min(100cqw, 100cqh) * 0.54 / var(--community-cult-ui-hero-color-panel-scale));
+    background-image: linear-gradient(180deg,
+      var(--community-cult-ui-hero-color-panel-colors, #ed40b3, #6ef7cc, #adfa1e, #b054de));
+    clip-path: polygon(0 0, 62% 0, 100% 50%, 62% 100%, 0 100%);
+    opacity: 0.8;
+  }
+source:
+  registry: "@cult-ui"
+  item: hero-color-panel
+  url: https://cult-ui.com/r/hero-color-panel.json
+  sha256: cc6bc75f1219aaa816c496e7bc2150a965e8f050a2dc38a1922e0ca620273110
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: hero-color-panel
+    url: https://cult-ui.com/r/hero-color-panel.json
+    sha256: cc6bc75f1219aaa816c496e7bc2150a965e8f050a2dc38a1922e0ca620273110
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

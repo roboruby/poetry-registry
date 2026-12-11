@@ -1,0 +1,64 @@
+<%# The original's demo: four buttons, each stamping its own halo toast
+    from a <template> into Poetry's toaster at the bottom right. Under
+    them, three of those toasts at rest, as the toaster holds them (the
+    toaster is fixed to the corner and starts empty), one in each rim. %>
+<% toaster = "cult-ui-halo-toast-toaster"
+   press = "transition-[background-color,border-color,box-shadow,transform,color] duration-200 ease-out " \
+           "motion-reduce:transition-none active:scale-[0.96] motion-reduce:active:scale-100 " \
+           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 " \
+           "focus-visible:ring-offset-background"
+   face = "inline-flex h-auto min-h-10 items-center justify-center rounded-[14px] px-4 font-medium text-sm antialiased"
+   frosted = "border text-foreground backdrop-blur-xl backdrop-saturate-150 bg-transparent bg-linear-to-b"
+   samples = {
+     saved: { title: "Saved to workspace",
+              description: "Your changes are synced. You can continue editing or invite collaborators from the share menu.",
+              close_button: false },
+     copied: { title: "Copied to clipboard", description: "The snippet is ready to paste wherever you need it.",
+               close_button: false },
+     close: { title: "Toast with close button", description: "Use the dismiss control on this card to close it." },
+     success: { title: "Saved to workspace", rim_variant: :success,
+                description: "Your changes are synced. You can continue editing or invite collaborators." },
+     error: { title: "Something went wrong", politeness: :alert, rim_variant: :destructive,
+              description: "We could not complete that action. Try again or contact support if it keeps happening." }
+   } %>
+<div class="flex w-full min-w-0 flex-col items-center justify-center">
+  <div class="flex w-full max-w-lg flex-col items-center gap-12">
+    <section class="flex w-full flex-col items-center gap-6">
+      <div class="text-center">
+        <h2 class="font-semibold text-foreground text-xl">Animated toast</h2>
+        <p class="mt-2 max-w-md text-pretty text-muted-foreground text-sm">
+          Stackable notifications with a gradient rim, frosted panel, and optional status or semantic rim colors.
+          Dismiss with Escape or use an in-card close control when enabled.
+        </p>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <span class="inline-flex rounded-[15px] bg-[linear-gradient(135deg,#ff0080_0%,#7928ca_42%,#00d4ff_100%)] p-px shadow-[0_4px_18px_rgba(121,40,202,0.22),0_1px_0_rgba(255,255,255,0.12)_inset] dark:shadow-[0_4px_22px_rgba(0,0,0,0.45),0_1px_0_rgba(255,255,255,0.06)_inset]">
+            <%= poetry_toast_trigger(template: "cult-ui-halo-toast-saved", toaster: toaster, variant: :default,
+                                     class: "#{face} #{press} border-0 bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary/92 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]") { "Push toast (default rim)" } %>
+          </span>
+          <%= poetry_toast_trigger(template: "cult-ui-halo-toast-close", toaster: toaster, variant: :ghost,
+                                   class: "#{face} #{press} #{frosted} border-border/90 from-card/92 to-card/78 shadow-[0_1px_0_rgba(255,255,255,0.1)_inset,0_1px_2px_rgba(0,0,0,0.04),0_4px_14px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_1px_2px_rgba(0,0,0,0.35),0_4px_20px_rgba(0,0,0,0.35)] hover:border-ring/45 hover:from-card hover:to-card/90 hover:shadow-[0_1px_0_rgba(255,255,255,0.14)_inset,0_1px_2px_rgba(0,0,0,0.09),0_4px_14px_rgba(0,0,0,0.11)] dark:hover:border-ring/55 dark:hover:shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_1px_2px_rgba(0,0,0,0.42),0_4px_20px_rgba(0,0,0,0.48)]") { "Push toast (with close)" } %>
+        </div>
+        <p class="text-center text-muted-foreground text-xs">Success and error rim treatments</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <%= poetry_toast_trigger(template: "cult-ui-halo-toast-success", toaster: toaster, variant: :ghost,
+                                   class: "#{face} #{press} #{frosted} border-emerald-600/30 from-emerald-500/12 via-emerald-600/8 to-teal-800/10 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_1px_2px_rgba(0,0,0,0.04),0_4px_14px_rgba(5,150,105,0.1)] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_4px_18px_rgba(5,150,105,0.12)] hover:border-emerald-500/45 hover:from-emerald-500/18 hover:via-emerald-600/12 hover:to-teal-800/14 hover:shadow-[0_1px_0_rgba(255,255,255,0.1)_inset,0_4px_16px_rgba(16,185,129,0.14)]") { "Success rim" } %>
+          <%= poetry_toast_trigger(template: "cult-ui-halo-toast-error", toaster: toaster, variant: :ghost,
+                                   class: "#{face} #{press} #{frosted} border-rose-600/35 from-red-500/10 via-rose-600/8 to-red-950/12 shadow-[0_1px_0_rgba(255,255,255,0.07)_inset,0_1px_2px_rgba(0,0,0,0.04),0_4px_14px_rgba(220,38,38,0.12)] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_4px_18px_rgba(220,38,38,0.14)] hover:border-rose-500/50 hover:from-red-500/16 hover:via-rose-600/12 hover:to-red-950/16 hover:shadow-[0_1px_0_rgba(255,255,255,0.09)_inset,0_4px_16px_rgba(244,63,94,0.16)]") { "Error rim" } %>
+        </div>
+      </div>
+    </section>
+
+    <%# A toast is a status, not a list item, so the list holds them without a list's role. %>
+    <ol role="presentation" class="m-0 flex w-full max-w-97 list-none flex-col gap-2 p-0">
+      <%= cult_ui_halo_toast(**samples[:copied], duration: 0) %>
+      <%= cult_ui_halo_toast(**samples[:success], duration: 0) %>
+      <%= cult_ui_halo_toast(**samples[:error], duration: 0) %>
+    </ol>
+  </div>
+</div>
+<% samples.except(:copied).each do |key, sample| %>
+  <template id="cult-ui-halo-toast-<%= key %>"><%= cult_ui_halo_toast(**sample) %></template>
+<% end %>
+<%= poetry_toaster(id: toaster) %>

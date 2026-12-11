@@ -1,0 +1,98 @@
+/* cult-ui-halo-segmented - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's halo-segmented (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The root carries data-translucent, and data-placed once the controller
+   has placed the thumb; it sets the custom properties the layers read. */
+@keyframes community-cult-ui-halo-segmented-primary {
+  0%, 100% { left: -5%; }
+  50% { left: 75%; }
+}
+@keyframes community-cult-ui-halo-segmented-secondary {
+  0%, 100% { left: 65%; }
+  50% { left: 10%; }
+}
+
+[data-slot="cult-ui-halo-segmented"] {
+  --cult-ui-halo-segmented-glow: 0.72;
+  --cult-ui-halo-segmented-fill: linear-gradient(to bottom, color-mix(in oklch, var(--card) 82%, transparent) 0%, color-mix(in oklch, var(--card) 70%, transparent) 100%);
+  --cult-ui-halo-segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --cult-ui-halo-segmented-thumb-border: color-mix(in oklab, var(--border) 70%, transparent);
+  --cult-ui-halo-segmented-thumb-fill: linear-gradient(to bottom, color-mix(in oklab, var(--background) 95%, transparent), color-mix(in oklab, var(--muted) 40%, transparent));
+  --cult-ui-halo-segmented-thumb-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 2px 8px rgba(0, 0, 0, 0.06);
+  --cult-ui-halo-segmented-spring: linear(0, 0.053, 0.175, 0.322, 0.468, 0.601, 0.712, 0.801, 0.869, 0.92, 0.955, 0.979, 0.994, 1.003, 1.007, 1.009, 1.009, 1.008, 1.007, 1.006, 1.004, 1.003, 1.002, 1.002, 1);
+}
+[data-slot="cult-ui-halo-segmented"]:where(.dark, .dark *) {
+  --cult-ui-halo-segmented-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 20px rgba(0, 0, 0, 0.35);
+  --cult-ui-halo-segmented-thumb-border: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --cult-ui-halo-segmented-thumb-fill: linear-gradient(to bottom, color-mix(in oklab, var(--card) 95%, transparent), color-mix(in oklab, var(--muted) 25%, transparent));
+  --cult-ui-halo-segmented-thumb-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+[data-slot="cult-ui-halo-segmented"][data-translucent="false"] {
+  --cult-ui-halo-segmented-glow: 0.5;
+  --cult-ui-halo-segmented-fill: linear-gradient(to bottom, var(--card) 0%, color-mix(in oklch, var(--card) 94%, var(--muted)) 100%);
+}
+
+/* The rim: the blob layer's opacity, and two blobs in the original's
+   fixed gradients, each travelling on its own loop. */
+[data-slot="cult-ui-halo-segmented-glow"] {
+  opacity: var(--cult-ui-halo-segmented-glow);
+}
+[data-slot="cult-ui-halo-segmented-blob-primary"] {
+  left: -5%;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00d4ff, #0070f3);
+  animation: community-cult-ui-halo-segmented-primary 6s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+[data-slot="cult-ui-halo-segmented-blob-secondary"] {
+  left: 65%;
+  background: linear-gradient(90deg, #ff4d4d, #f9cb28, #ff0080);
+  animation: community-cult-ui-halo-segmented-secondary 5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+[data-slot="cult-ui-halo-segmented-surface"] {
+  background: var(--cult-ui-halo-segmented-fill);
+}
+
+/* The thumb, and until the controller has placed it, the same look on
+   the chosen segment itself, so the first paint shows the choice. */
+[data-slot="cult-ui-halo-segmented-thumb"],
+[data-slot="cult-ui-halo-segmented"]:not([data-placed]) [data-slot="cult-ui-halo-segmented-track"] > [data-slot="toggle-group"] > [data-slot="toggle-group-item"][data-pressed]::before {
+  border: 1px solid var(--cult-ui-halo-segmented-thumb-border);
+  background: var(--cult-ui-halo-segmented-thumb-fill);
+  box-shadow: var(--cult-ui-halo-segmented-thumb-shadow);
+}
+[data-slot="cult-ui-halo-segmented"]:not([data-placed]) [data-slot="cult-ui-halo-segmented-track"] > [data-slot="toggle-group"] > [data-slot="toggle-group-item"][data-pressed]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-slot="cult-ui-halo-segmented-thumb"] {
+  width: var(--cult-ui-halo-segmented-thumb-width, 0px);
+  translate: var(--cult-ui-halo-segmented-thumb-x, 0px) 0;
+}
+[data-slot="cult-ui-halo-segmented"]:not([data-placed]) [data-slot="cult-ui-halo-segmented-thumb"] {
+  visibility: hidden;
+}
+[data-slot="cult-ui-halo-segmented"][data-placed] [data-slot="cult-ui-halo-segmented-thumb"] {
+  transition: translate 424ms var(--cult-ui-halo-segmented-spring), width 424ms var(--cult-ui-halo-segmented-spring);
+}
+
+/* Reduced motion: the blobs hold at their first place and the thumb
+   lands at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-halo-segmented-blob-primary"], [data-slot="cult-ui-halo-segmented-blob-secondary"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) [data-slot="cult-ui-halo-segmented"][data-placed] [data-slot="cult-ui-halo-segmented-thumb"] {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-halo-segmented-blob-primary"], [data-slot="cult-ui-halo-segmented-blob-secondary"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-halo-segmented"][data-placed] [data-slot="cult-ui-halo-segmented-thumb"] {
+  transition: none;
+}
+

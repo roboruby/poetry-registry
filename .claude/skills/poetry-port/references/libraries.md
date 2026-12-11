@@ -231,6 +231,28 @@ screenshot is kept unless the item's look changed.
   - The x0.82 reduced-motion dimming goes only where the original has it. halo-search's original has none.
 - **traps.md, part states** (adds to it): `aria-current` breaks the host load like `role`. Once the pilot host's copy fails to load, `--refresh` cannot rebuild it, because `build_registry` reads the host. Reinstall it once with `bin/rails g poetry:add --force` from the corrected item JSON, then prove again.
 
+
+- **cult-ui hero-* family** (heatmap, liquid-metal, dithering, color-panel): copy `cult-ui-hero-heatmap` and the "Hero family shape" in its notes. Change only the parts it marks "Per shader".
+  - It uses Poetry's button and badges, with brand logos drawn inline by `logo:` (`:nextjs`, `:ai_sdk`) in `tech_stack:`. The badge's `gap-0` keeps "Next.jsv16" as the original draws it. The CTA's default link is the original's sample content.
+  - It has one controller instance per visual. Only the visual the breakpoint shows takes a WebGL context, and it pauses off screen, in a hidden tab and under reduced motion.
+  - The settings merge as defaults, then root, then per visual. Root-level shader options exist only where the original has them (heatmap, liquid-metal). Dithering and color-panel take only `desktop_shader:` and `mobile_shader:`.
+  - The 1280x720 box shrinks to the pill's width. A shader that reads `gl_FragCoord` (dithering) has its canvas sized to the box from the controller through `element.style`, and restored after a morph.
+  - Image heroes run the preparation once per address and cache it. Heroes with no image set `data-drawn` on their first draw.
+  - `isolate` on the root keeps the code's intent, so the phone visual draws behind the copy. The docs page hides it under its panel.
+  - Pixel faces (dithering) are never bundled. The docs tell the host to define `--font-pixel-circle` and `--font-pixel-square`.
+- **halo-* over Poetry's form parts** (adds to the halo rule):
+  - **halo-select:** Poetry's select with `align_item_with_trigger: true`. Its chrome is dropped by `trigger_class:` and its list styled through `content_class:`. CSS does the crossfades, and a controller on `poetry:select:change` only flashes and spells the label.
+  - **halo-toast:** the halo card as the content of Poetry's toast, with the toast's chrome dropped by `class:`. The words sit in the toast's own title and description, hidden by one scoped `:has()` rule. The glyph lines are aria-hidden. There is no controller, because delivery is Poetry's toaster.
+  - **halo-segmented:** Poetry's single toggle group with a measured thumb. The pressed item's `::before` shows the thumb's look until `data-placed`, and the first placement has no transition. A re-press is pressed again through the group's `setValue`.
+  - **halo-switch:** Poetry's switch restyled by data-slot in unlayered item css, CSS only, with the thumb on a `linear()` spring. The `::after` insets give a 44 px hit area.
+  - **halo-tabs:** Poetry's tabs inside a `relative isolate` root. `:underline` sits over `:line`, with Poetry's `::after` line off. `:pill` sits over `:default`, with the capsule drawn on the list's own `::before` at z -1.
+    - One aria-hidden indicator follows the tabs. It is placed from `--<prefix>-left`, `-top`, `-width` and `-height`, which a controller writes on connect, on `poetry:tabs:change`, on a ResizeObserver and on a morph.
+    - Until `data-placed`, the chosen trigger's `::before` and `::after` draw the indicator's look.
+    - It uses the same measure-and-place recipe as halo-segmented.
+- **Sample text in demos keeps the original's characters.** An em dash in a `-demo` heading stays an em dash.
+- **cult-ui halo-toggle-group** is halo-segmented's source line for line. Skip it with no worker as "same UI as cult-ui-halo-segmented".
+- **Plural docs and demo names:** hero-color-panel's page is `hero-color-panels`, and its demo source is `hero-color-panels-demo.json`, which items.json does not list under the item. Look for the plural before calling a demo missing.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

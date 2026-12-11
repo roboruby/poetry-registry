@@ -1,0 +1,30 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:frame)) do %>
+    <%= element_tag(:div, **element_attributes(:rim, { "aria-hidden" => "true" })) do %>
+      <%= glows if translucent %>
+      <%= element_tag(:div, **element_attributes(:glow)) do %>
+        <%= element_tag(:div, "", **element_attributes(:blob_primary)) %>
+        <%= element_tag(:div, "", **element_attributes(:blob_secondary)) %>
+        <%= element_tag(:div, "", **element_attributes(:blob_tertiary)) %>
+      <% end %>
+    <% end %>
+    <%= render(Poetry::Ui::Select::Component.new(**select_options)) do |select| %>
+      <% select.with_trigger do %>
+        <%= element_tag(:span, "", **element_attributes(:overlay, { "aria-hidden" => "true" })) %>
+        <%= element_tag(:span, **element_attributes(:indicator, { "aria-hidden" => "true" })) do %>
+          <%= element_tag(:span, "", **element_attributes(:thumb)) %>
+          <%= element_tag(:span, element_tag(:span, spinner_svg, **element_attributes(:spinner_turn)), **element_attributes(:spinner)) %>
+          <%= element_tag(:span, icon(:check), **element_attributes(:check)) %>
+          <%= element_tag(:span, element_tag(:span, icon(:"chevron-down"), **element_attributes(:chevron_turn)), **element_attributes(:chevron)) %>
+        <% end %>
+      <% end %>
+      <% if entries.any? %>
+        <% entries.each do |entry| %>
+          <% select.with_item(value: entry[:value], disabled: entry[:disabled], class: css(:item)) { element_tag(:span, entry[:label], **element_attributes(:item_label)) } %>
+        <% end %>
+      <% else %>
+        <% select.with_item(value: EMPTY_VALUE, disabled: true, class: css(:empty_item)) { element_tag(:span, empty_text, **element_attributes(:empty)) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

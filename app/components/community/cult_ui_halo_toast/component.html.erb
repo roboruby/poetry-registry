@@ -1,0 +1,22 @@
+<%# Poetry's toast carries the words for its announcement and for screen
+    readers; the card inside it draws them. The rim sits behind the
+    surface and the light along it in front. %>
+<%= render(Poetry::Ui::Toast::Component.new(**toast_options)) do |toast| %>
+  <% toast.with_title { title } %>
+  <% toast.with_description { description } if description.present? %>
+  <%= element_tag(:div, **root_attributes) do %>
+    <%= element_tag(:div, **element_attributes(:frame)) do %>
+      <%= rim %>
+      <%= element_tag(:div, **surface_attributes) do %>
+        <%= element_tag(:div, **element_attributes(:row)) do %>
+          <%= element_tag(:div, **element_attributes(:text, { "aria-hidden" => "true" })) do %>
+            <%= line(:title, title) %>
+            <% if description.present? %><%= line(:description, description, description_start) %><% end %>
+          <% end %>
+          <% if close_button %><%= close_control(toast) %><% end %>
+        <% end %>
+      <% end %>
+      <%= trail %>
+    <% end %>
+  <% end %>
+<% end %>

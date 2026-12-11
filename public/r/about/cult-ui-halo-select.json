@@ -1,0 +1,132 @@
+{
+  "name": "cult-ui-halo-select",
+  "type": "registry:component",
+  "title": "Halo select",
+  "description": "A select whose trigger sits on a drifting gradient rim, with a list that opens over the trigger, options that blur in one by one, and a label that spells itself in after a pick.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "label",
+    "select"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "07d8deac552f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "halo-select",
+      "url": "https://cult-ui.com/r/halo-select.json",
+      "sha256": "05d8b94bab04a4ad040e5a86cde42bd28db7a41f9f0c5eb33476938c7c96a3ab",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "gradient",
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-halo-select.webp",
+      "width": 1344,
+      "height": 898
+    },
+    "demo": "<%# The original's demo: a translucent select of five environments\n    (Preview cannot be picked), an empty select whose list says so, and the\n    page's two buttons, which command the first select by its id: Simulate\n    load shows the spinner and holds the trigger busy for two seconds,\n    Clear selection brings the placeholder back. %>\n<main class=\"flex w-full min-w-0 flex-col items-center justify-center\">\n  <div class=\"w-full min-w-0 max-w-2xl space-y-10\">\n    <section aria-labelledby=\"halo-select-demo-heading\" class=\"space-y-3\">\n      <h2 id=\"halo-select-demo-heading\" class=\"font-medium text-foreground text-sm tracking-tight\">Select</h2>\n      <p class=\"text-muted-foreground text-sm\">\n        Opens a frosted listbox from a trigger: pick one option, show a loading state on the trigger, and flash the\n        selection when it changes.\n      </p>\n      <%= cult_ui_halo_select(\n            id: \"halo-select-demo\", placeholder: \"Choose environment\", translucent: true, \"aria-label\": \"Environment\",\n            items: [\n              { value: \"prod\", label: \"Production\" },\n              { value: \"staging\", label: \"Staging\" },\n              { value: \"dev\", label: \"Development\" },\n              { value: \"preview\", label: \"Preview\", disabled: true },\n              { value: \"edge\", label: \"Edge\" }\n            ]\n          ) %>\n    </section>\n\n    <section aria-labelledby=\"halo-select-empty-heading\" class=\"space-y-3\">\n      <h2 id=\"halo-select-empty-heading\" class=\"font-medium text-foreground text-sm tracking-tight\">Empty list</h2>\n      <p class=\"text-muted-foreground text-sm\">\n        When the list is empty, show placeholder copy in the dropdown panel instead of options.\n      </p>\n      <%= cult_ui_halo_select(id: \"halo-select-empty\", placeholder: \"No data\", items: [], empty_text: \"No options.\",\n                              aria: { labelledby: \"halo-select-empty-heading\" }) %>\n    </section>\n\n    <div class=\"flex flex-wrap gap-3 border-border border-t pt-8\">\n      <%= poetry_button(variant: :secondary, command: \"--load\", commandfor: \"halo-select-demo\", value: 2000) { \"Simulate load\" } %>\n      <%= poetry_button(variant: :outline, command: \"--clear\", commandfor: \"halo-select-demo\") { \"Clear selection\" } %>\n    </div>\n  </div>\n</main>",
+    "component": {
+      "helper": "cult_ui_halo_select",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Disables the trigger and the hidden native select."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "default": "No options.",
+          "description": "The message the open list shows when items: is empty."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The trigger's id: a label's for_id points at it, and buttons command the select through it."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The options, in order: hashes of value:, label: and disabled: (true for one that cannot be picked)."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the spinner in the thumb and holds the trigger disabled and busy."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form field name, carried by Poetry's hidden native select."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": "Select an option",
+          "description": "Shown on the trigger until an option is chosen."
+        },
+        {
+          "name": "selection_flash",
+          "type": "boolean",
+          "default": true,
+          "description": "A pick shows a check in the thumb for 560ms before the chevron returns."
+        },
+        {
+          "name": "translucent",
+          "type": "boolean",
+          "default": false,
+          "description": "A frosted trigger over two soft glows; false is a solid fill."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen option's value; its label shows on the trigger."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "items: is a list of hashes with value:, label: and disabled:; an empty list shows empty_text: in the open list. value: is the chosen option's value.",
+        "Name it: id: with a poetry_label whose for_id is the id, or aria-label:. id: is the trigger's id, and the id buttons command it through (commandfor:, command: \"--load\", \"--ready\" or \"--clear\").",
+        "loading: true is the busy state the server renders: the spinner, the trigger disabled and aria-busy.",
+        "name:, required: and every other keyword go to Poetry's select underneath; class: goes to the root."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_halo_select/component.html.erb",
+      "target": "app/components/community/cult_ui_halo_select/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_select/component.rb",
+      "target": "app/components/community/cult_ui_halo_select/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_select/preview.rb",
+      "target": "app/components/community/cult_ui_halo_select/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_halo_select/style.rb",
+      "target": "app/components/community/cult_ui_halo_select/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_halo_select_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_halo_select_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_halo_select(id: \"environment\", placeholder: \"Choose environment\", \"aria-label\": \"Environment\", items: [{ value: \"prod\", label: \"Production\" }, { value: \"preview\", label: \"Preview\", disabled: true }]) for Poetry's select in a 1px frame whose bottom rim glows with three drifting gradient blobs. The list opens over the trigger with the chosen option on the trigger's text (Poetry's align_item_with_trigger), its options blurring in one after another, and the chevron in the trigger's thumb turns while it is open. A pick spells the label in glyph by glyph and shows a check in the thumb for 560ms (selection_flash: false leaves it out). value: is the chosen option, placeholder: the text until one is chosen, and empty_text: (\"No options.\") what the list shows when items: is empty. translucent: true frosts the trigger over two soft glows. loading: true shows a spinner and holds the trigger disabled and aria-busy; disabled: disables it. id: is the trigger's id (a poetry_label's for_id points at it), name:, required: and other keywords go to Poetry's select, and class: goes to the root. Buttons command it by the id: poetry_button(command: \"--load\", commandfor: \"environment\", value: 2000) loads for two seconds (no value: loads until \"--ready\"), and \"--clear\" brings the placeholder back. The rim's gradients and the check's green are fixed colours in every theme; the trigger, the list and the text follow the theme. The rim brightens while the trigger has focus or the list is open. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") the blobs hold still, the glows are dimmer, nothing crossfades or turns, and a pick neither spells nor flashes."
+}
