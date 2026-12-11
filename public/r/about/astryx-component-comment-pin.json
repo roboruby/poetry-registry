@@ -1,0 +1,110 @@
+{
+  "name": "astryx-component-comment-pin",
+  "type": "registry:component",
+  "title": "Comment Pin",
+  "description": "Use CommentPin as the interactive anchor for comments attached to images, documents, canvases, table regions, or content margins. Pass the distinct participants (lead first), the total number of threads the host grouped at that anchor, and how many of them are unread. The component intentionally has no coordinates, anchor IDs, thread IDs, clustering algorithm, resolved state, or popover: those stay with the product so the same marker can sit over transformed media or in normal document layout. Render a pin only for discussion that should show; to hide resolved threads, stop rendering their pins. Participant Avatars and the overflow circle suppress their own tooltips and interaction; the pin is the only button and its label is the complete action name.",
+  "registryDependencies": [
+    "astryx-component-avatar",
+    "astryx-component-avatar-group",
+    "astryx-component-status-dot",
+    "astryx-component-tooltip",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4644fe457ea9",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-comment-pin",
+      "url": "https://astryx.atmeta.com/shadcn/component-comment-pin.json",
+      "sha256": "0c34feda20858e56a6f59e3e00080992e09fa3733bac1f4e47e8a22faf5ed30c",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-comment-pin.webp",
+      "width": 1344,
+      "height": 1752
+    },
+    "demo": "<%# The original's photo with two pins its host places (a group with its total and unread dot, and a single face), each opening its thread in a native popover; the pin in a document's margin; the three sizes; and the highlighted and disabled states. %>\n<% photo = ->(number) { \"https://i.pravatar.cc/256?img=#{number}\" } %>\n<% people = [\n     { id: \"ami\", name: \"Ami Pena\", src: photo.(5) },\n     { id: \"drew\", name: \"Drew Young\", src: photo.(12) },\n     { id: \"nam\", name: \"Nam Tran\", src: photo.(15) },\n     { id: \"jihoo\", name: \"Jihoo Song\", src: photo.(33) }\n   ] %>\n<% thread_class = \"m-0 w-64 rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-md [position-area:bottom_span-right] [inset:auto]\" %>\n<div class=\"flex w-full min-w-0 max-w-2xl flex-col gap-8 px-2 py-4\" id=\"astryx-component-comment-pin-demo\">\n  <section class=\"flex flex-col gap-3\">\n    <h3 class=\"text-xl font-bold\">Spring campaign photo</h3>\n    <div class=\"relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border bg-muted text-muted-foreground\" id=\"astryx-component-comment-pin-stage\">\n      <%= poetry_icon(name: :image, class: \"size-16 opacity-60\") %>\n      <%= astryx_component_comment_pin(\n            label: \"Open 5 comments from Ami, Drew, and 2 others, 2 unread\",\n            participants: people, thread_count: 5, unread_count: 2,\n            \"data-pin\": \"group\", highlighted: false,\n            command: \"toggle-popover\", commandfor: \"astryx-component-comment-pin-group-thread\",\n            class: \"absolute left-[34%] top-[38%] -translate-y-full rtl:-translate-x-full [anchor-name:--astryx-pin-group]\") %>\n      <div popover id=\"astryx-component-comment-pin-group-thread\" class=\"<%= thread_class %> [position-anchor:--astryx-pin-group]\">Ami, Drew and 2 others left 5 comments on the lighting.</div>\n      <%= astryx_component_comment_pin(\n            label: \"Open comment from Nam\",\n            participants: people.slice(2, 1),\n            \"data-pin\": \"single\",\n            command: \"toggle-popover\", commandfor: \"astryx-component-comment-pin-single-thread\",\n            class: \"absolute left-[68%] top-[70%] -translate-y-full rtl:-translate-x-full [anchor-name:--astryx-pin-single]\") %>\n      <div popover id=\"astryx-component-comment-pin-single-thread\" class=\"<%= thread_class %> [position-anchor:--astryx-pin-single]\">Nam: crop the right edge a little.</div>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\">\n    <h3 class=\"text-xl font-bold\">Launch checklist</h3>\n    <div class=\"flex items-start gap-5 rounded-xl border bg-card p-5 text-card-foreground\">\n      <p class=\"min-w-0 flex-1 text-sm\">Move the pricing page to the new plans before Thursday, and keep the old plans available to customers who are mid-renewal.</p>\n      <%= astryx_component_comment_pin(\n            label: \"Open comment from Maya Chen\",\n            participants: [ { id: \"maya\", name: \"Maya Chen\" } ],\n            \"data-pin\": \"margin\", \"aria-expanded\": \"false\") %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\" id=\"astryx-component-comment-pin-sizes\">\n    <span class=\"text-xs/5 text-muted-foreground\">Sizes, single and grouped</span>\n    <div class=\"flex flex-wrap items-center gap-4\">\n      <% %i[sm md lg].each do |size| %>\n        <%= astryx_component_comment_pin(label: \"Open comment, #{size}\", size: size, participants: people.first(1), \"data-pin\": \"#{size}\") %>\n        <%= astryx_component_comment_pin(label: \"Open 3 comments, #{size}\", size: size, participants: people.first(2), thread_count: 3, \"data-pin\": \"#{size}-grouped\") %>\n        <%= astryx_component_comment_pin(label: \"Open 2 comments, 1 unread, #{size}\", size: size, participants: people.first(1), thread_count: 2, unread_count: 1, \"data-pin\": \"#{size}-unread\") %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex flex-col gap-3\" id=\"astryx-component-comment-pin-states\">\n    <span class=\"text-xs/5 text-muted-foreground\">Highlighted and disabled</span>\n    <div class=\"flex flex-wrap items-center gap-6 p-2\">\n      <%= astryx_component_comment_pin(label: \"Open comment from Ami, highlighted\", participants: people.first(1), highlighted: true, \"data-pin\": \"highlighted\") %>\n      <%= astryx_component_comment_pin(label: \"Open comment from Drew, unavailable\", participants: people.slice(1, 1), disabled: true, \"data-pin\": \"disabled\",\n            command: \"toggle-popover\", commandfor: \"astryx-component-comment-pin-disabled-thread\") %>\n      <div popover id=\"astryx-component-comment-pin-disabled-thread\" class=\"<%= thread_class %>\">This thread never opens.</div>\n      <%= astryx_component_comment_pin(label: \"Open 6 comments, highlighted and disabled\", participants: people, thread_count: 6, unread_count: 3, highlighted: true, disabled: true, \"data-pin\": \"both\") %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_comment_pin",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Half opacity, aria-disabled, no tooltip, and none of the host's actions."
+        },
+        {
+          "name": "highlighted",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws a 2px ring in the primary colour: the pin whose thread is open."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The action's name, read by assistive tech and shown in the tooltip above the pin."
+        },
+        {
+          "name": "participants",
+          "type": null,
+          "default": [],
+          "description": "Distinct people, lead first, as hashes with id:, name: and optional src:."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "sm",
+          "description": "sm, md or lg: a 28, 32 or 36px pin with 20, 24 or 28px circles."
+        },
+        {
+          "name": "thread_count",
+          "type": "integer",
+          "default": 1,
+          "description": "Threads this pin stands for. Above 1 the group form shows the total."
+        },
+        {
+          "name": "unread_count",
+          "type": "integer",
+          "default": 0,
+          "description": "Threads with unread activity, capped at thread_count. Above 0 shows the unread dot."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "label: is the pin's accessible name and its tooltip: say what it opens (Open comment from Maya Chen) and add grouped or unread context.",
+        "Pass every distinct participant, lead first: the pin shows the first for one thread, and up to three circles for a group, an ellipsis circle in place of the rest.",
+        "The pin has no coordinates and opens nothing. Place it with classes on the pin and give it the host's data action, or command and commandfor.",
+        "highlighted: is visual only. Pass it while the area the pin opens is open, and put aria-expanded on the pin yourself."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_comment_pin/component.rb",
+      "target": "app/components/community/astryx_component_comment_pin/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_comment_pin/preview.rb",
+      "target": "app/components/community/astryx_component_comment_pin/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_comment_pin/style.rb",
+      "target": "app/components/community/astryx_component_comment_pin/style.rb"
+    }
+  ],
+  "docs": "astryx_component_comment_pin(label: \"Open comment from Maya Chen\", participants: [{ id: \"maya\", name: \"Maya Chen\", src: url }]) renders one button, type button, named by label:, that keeps no state: the host places it, opens what it annotates and says whether it is open. participants: are the distinct people, lead first, as hashes with id:, name: and an optional src: photo (initials without one); pass every one, because the pin shows the first for a single thread. thread_count: above 1 is a group: up to three circles (every person when three or fewer, otherwise the first two and an ellipsis circle), then the total in tabular numbers. unread_count: above 0 adds the primary-coloured dot after the face or the total, capped at thread_count; faces, total and dot are hidden from assistive tech, so put the grouped and unread context in the label. size: sm, md or lg is a 28, 32 or 36px pin with 20, 24 or 28px circles. highlighted: true draws a 2px ring in the primary colour (visual only: set aria-expanded yourself while its area is open). disabled: true is aria-disabled at half opacity with the pin still a tab stop, no tooltip and none of the host's actions (data-action, command, commandfor, onclick are withheld). Host attributes reach the button, except id: on an enabled pin, which the tooltip owns (use a data attribute to find it). The label shows in a tooltip above the pin, after a 200ms rest on hover and at once on keyboard focus, in Poetry's tooltip and the astryx-component-tooltip restyle; the tooltip's root has no box of its own (display contents), so a class that places the pin (absolute, with -translate-y-full so its bottom-start corner sits on the anchor, and rtl:-translate-x-full) works as on the original's. Coordinates, clustering, resolved state and the opened thread stay with the host: a native popover with command: \"toggle-popover\", commandfor: its id, is one way to open it. From the original's packages/core/src/CommentPin/CommentPin.tsx at v0.7.22. Left out: the original's touch-press release fade."
+}

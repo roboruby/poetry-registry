@@ -1,0 +1,117 @@
+<%# The original's examples, each behind its trigger: the details drawer, the start edge, an edit form with footer actions that a scrim click does not close, a modal and a non-modal drawer, a host header with a subtitle and a badge, and the width budgets. The buttons wear the button restyle. %>
+<%
+  close = { action: "poetry--core--drawer#close" }
+  close_button = lambda do
+    poetry_button(variant: :ghost, size: :"icon-sm", label: "Close", class: "astryx-component-drawer-close", data: close) { poetry_icon(name: :x) }
+  end
+  widths = [["320px", "[--astryx-component-drawer-width:320px]"], ["32rem", "[--astryx-component-drawer-width:32rem]"], ["50%", "[--astryx-component-drawer-width:50%]"]]
+%>
+<div class="astryx-component-button astryx-component-drawer flex w-full min-w-0 flex-col gap-3">
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Details</p>
+      <p class="text-xs/5 text-muted-foreground">Escape, the scrim or the close button closes it.</p>
+    </div>
+    <%= poetry_drawer(direction: :right, class: "[--astryx-component-drawer-width:360px]") do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Open drawer" } %>
+      <% drawer.with_title { "Details" } %>
+      <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+      <p>Close with Escape, the scrim, or the close button.</p>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Start edge</p>
+      <p class="text-xs/5 text-muted-foreground">The panel slides in from the left and wears its hairline on the right.</p>
+    </div>
+    <%= poetry_drawer(direction: :left) do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Open start drawer" } %>
+      <% drawer.with_title { "Navigation" } %>
+      <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+      <p>The start edge follows the page's writing direction.</p>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Form</p>
+      <p class="text-xs/5 text-muted-foreground">Footer actions; a click on the scrim does not close it, Escape does.</p>
+    </div>
+    <%= poetry_drawer(direction: :right, dismissible: false) do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Edit host" } %>
+      <% drawer.with_title { "Edit host" } %>
+      <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+      <div class="flex flex-col gap-4">
+        <%= poetry_field(id: "astryx-drawer-name", label_text: "Name") do |field| %>
+          <%= poetry_input(name: "name", value: "web-prod-04", **field.control_attributes) %>
+        <% end %>
+        <%= poetry_field(id: "astryx-drawer-owner", label_text: "Owner") do |field| %>
+          <%= poetry_input(name: "owner", value: "Platform team", **field.control_attributes) %>
+        <% end %>
+      </div>
+      <% drawer.with_footer do %>
+        <%= poetry_button(variant: :secondary, data: close) { "Cancel" } %>
+        <%= poetry_button(data: close) { "Save" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Scrim</p>
+      <p class="text-xs/5 text-muted-foreground">The modal drawer blocks the page; the non-modal one leaves it live.</p>
+      <%= poetry_field(id: "astryx-drawer-live", label_text: "Reachable behind the non-modal drawer", orientation: :horizontal, class: "mt-2") do |field| %>
+        <%= poetry_checkbox(name: "live", **field.control_attributes) %>
+      <% end %>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= poetry_drawer(direction: :right) do |drawer| %>
+        <% drawer.with_trigger(variant: :secondary) { "Open modal drawer" } %>
+        <% drawer.with_title { "Edit details" } %>
+        <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+        <p>The scrim blocks the page behind this modal drawer.</p>
+      <% end %>
+      <%= poetry_drawer(direction: :right, modal: false) do |drawer| %>
+        <% drawer.with_trigger(variant: :secondary) { "Open non-modal drawer" } %>
+        <% drawer.with_title { "Inspector" } %>
+        <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+        <p>The page behind this non-modal drawer stays interactive.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Header</p>
+      <p class="text-xs/5 text-muted-foreground">A subtitle under the title and a badge before the close button.</p>
+    </div>
+    <%= poetry_drawer(direction: :right, class: "[--astryx-component-drawer-width:360px] [--astryx-component-drawer-end-space:76px]") do |drawer| %>
+      <% drawer.with_trigger(variant: :secondary) { "Open host details" } %>
+      <% drawer.with_title { "web-prod-04" } %>
+      <% drawer.with_description { "us-east-1" } %>
+      <div class="astryx-component-drawer-end">
+        <%= poetry_badge(variant: :secondary) { "Healthy" } %>
+        <%= close_button.call %>
+      </div>
+      <p>All 6 instances are passing readiness checks.</p>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Width budget</p>
+      <p class="text-xs/5 text-muted-foreground">Pixels or any CSS length; a phone keeps a 56px reveal of the page.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <% widths.each do |label, width_class| %>
+        <%= poetry_drawer(direction: :right, class: width_class) do |drawer| %>
+          <% drawer.with_trigger(variant: :secondary) { label } %>
+          <% drawer.with_title { "Width budget" } %>
+          <div class="astryx-component-drawer-end"><%= close_button.call %></div>
+          <p>Width: <%= label %></p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

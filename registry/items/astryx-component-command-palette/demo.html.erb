@@ -1,0 +1,44 @@
+<%# The original's previews drawn in the page (the showcase, its grouped commands, and a search row with a shortcut over a custom footer), then the palette as a dialog: its trigger opens grouped commands with their shortcut keys. The trigger wears the button restyle. %>
+<div class="astryx-component-button flex w-full min-w-0 flex-col gap-8">
+  <%= astryx_component_command_palette(inline: true, id: "astryx-command-palette-showcase") do |palette| %>
+    <% %w[Home Settings Profile Dashboard Help].each do |name| %>
+      <% palette.with_item(value: name.downcase) { name } %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_command_palette(inline: true, id: "astryx-command-palette-grouped") do |palette| %>
+    <% palette.with_group(heading: "Navigation") do |group| %>
+      <% group.with_item(value: "home") { "Home" } %>
+      <% group.with_item(value: "settings") { "Settings" } %>
+    <% end %>
+    <% palette.with_group(heading: "Actions") do |group| %>
+      <% group.with_item(value: "new-file") { "New File" } %>
+      <% group.with_item(value: "save") { "Save" } %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_command_palette(inline: true, id: "astryx-command-palette-footer", placeholder: "Search commands, files, or actions...") do |palette| %>
+    <% palette.with_input_end { astryx_component_kbd(keys: "mod+k") } %>
+    <% palette.with_item(value: "home") { "Home" } %>
+    <% palette.with_item(value: "settings") { "Settings" } %>
+    <% palette.with_footer { "Pro tip: use ⌘K to open anywhere" } %>
+  <% end %>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">As a dialog</p>
+      <p class="text-xs/5 text-muted-foreground">Picking a command, Escape or a click outside closes it.</p>
+    </div>
+    <%= astryx_component_command_palette(id: "astryx-command-palette-dialog") do |palette| %>
+      <% palette.with_trigger(variant: :secondary) { "Open command palette" } %>
+      <% palette.with_group(heading: "Navigation") do |group| %>
+        <% group.with_item(value: "settings", shortcut: astryx_component_kbd(keys: "mod+,")) { "Open Settings" } %>
+        <% group.with_item(value: "profile") { "View Profile" } %>
+      <% end %>
+      <% palette.with_group(heading: "Actions") do |group| %>
+        <% group.with_item(value: "new-file", shortcut: astryx_component_kbd(keys: "mod+n")) { "Create New File" } %>
+        <% group.with_item(value: "search", shortcut: astryx_component_kbd(keys: "mod+p")) { "Search Files" } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

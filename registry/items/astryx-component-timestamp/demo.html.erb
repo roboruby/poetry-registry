@@ -1,0 +1,110 @@
+<%# The original's Timestamp examples at v0.7.22: its page's showcase, relative and auto, the formats, zones, colours, cards with rows in several zones and a copy column, and a timestamp that links to its comment. now: pins the instant relative words measure from, and every absolute time names its zone, so the text is the same on every load. %>
+<% now = Time.utc(2026, 3, 1, 15) %>
+<% date = "2026-02-19T17:00:00Z" %>
+<% label = ->(words) { astryx_component_text(type: :supporting, color: :secondary, display: :block) { words } } %>
+<div class="flex w-full min-w-0 flex-col gap-8">
+  <div class="flex justify-center rounded-xl bg-muted px-4 py-10">
+    <%= astryx_component_timestamp(value: "2026-03-25T12:00:00Z", color: :primary, timezone_id: "America/New_York", now:) %>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <%= label.("Relative timestamps (hover for full date)") %>
+    <div id="astryx-component-timestamp-relative" class="flex flex-col items-start gap-2">
+      <% [ 5, 120, 3600, 86_400, 259_200, 90 * 86_400 ].each do |ago| %>
+        <%= astryx_component_timestamp(value: now - ago, time_format: :relative, color: :primary, now:) %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <%= label.("Recent, renders as relative") %>
+      <div class="flex flex-wrap items-center gap-4">
+        <% [ 300, 7200, 86_400 ].each do |ago| %>
+          <%= astryx_component_timestamp(value: now - ago, color: :primary, now:) %>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("Compact relative, for tight rows") %>
+      <div class="flex flex-wrap items-center gap-4">
+        <% [ 300, 7200, 86_400 ].each do |ago| %>
+          <%= astryx_component_timestamp(value: now - ago, time_format: :relative_short, color: :primary, now:) %>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("Older than 7 days, renders as date_time") %>
+      <div class="flex flex-wrap items-center gap-4">
+        <%= astryx_component_timestamp(value: "2025-01-15T09:30:00Z", color: :primary, timezone_id: "America/New_York", now:) %>
+        <%= astryx_component_timestamp(value: "2024-06-01T14:00:00Z", color: :primary, timezone_id: "America/New_York", now:) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <%= label.("User-facing formats") %>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <% %i[date date_long date_weekday date_time time].each do |shown| %>
+          <%= astryx_component_timestamp(value: date, time_format: shown, color: :primary, timezone_id: "America/New_York") %>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("System formats (logs and dev tools)") %>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <% %i[system_date system_date_time system_time unix_seconds].each do |shown| %>
+          <%= astryx_component_timestamp(value: date, time_format: shown, type: :code, color: :primary, timezone_id: "America/New_York") %>
+        <% end %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("User-facing with timezone") %>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <%= astryx_component_timestamp(value: date, time_format: :date_time, timezone_shown: true, color: :primary, timezone_id: "America/New_York") %>
+        <%= astryx_component_timestamp(value: date, time_format: :time, timezone_shown: true, color: :primary, timezone_id: "America/New_York") %>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
+    <% %i[primary secondary disabled accent].each do |shade| %>
+      <div class="flex flex-col gap-1">
+        <%= label.(shade.to_s.capitalize) %>
+        <%= astryx_component_timestamp(value: date, time_format: :date, color: shade, timezone_id: "America/New_York") %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1">
+      <%= label.("Local + UTC, hover to compare") %>
+      <div id="astryx-component-timestamp-zones" class="flex">
+        <%= astryx_component_timestamp(value: date, time_format: :relative, color: :primary, timezone_id: "America/New_York", now:,
+                                       tooltip_entries: [ { time_format: :date_time, label: "Local" }, { timezone_id: "UTC", time_format: :date_time, label: "UTC" } ]) %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("Incident origin zone alongside the reader's") %>
+      <div class="flex">
+        <%= astryx_component_timestamp(value: date, time_format: :date_time, color: :primary, timezone_id: "America/New_York",
+                                       tooltip_entries: [ { time_format: :date_time, label: "Local" }, { timezone_id: "America/Los_Angeles", time_format: :date_time, label: "Origin" } ]) %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <%= label.("A deploy record: copy the UTC time or the Unix seconds") %>
+      <div id="astryx-component-timestamp-copyable" class="flex">
+        <%= astryx_component_timestamp(value: date, time_format: :date_time, color: :primary, timezone_id: "America/New_York",
+                                       tooltip_entries: [ { label: "Your time" }, { timezone_id: "UTC", time_format: :system_date_time, label: "UTC", copyable: true },
+                                                          { time_format: :unix_seconds, label: "Unix", copyable: true } ]) %>
+      </div>
+    </div>
+  </div>
+
+  <%= astryx_component_text(as: :div, display: :block, color: :secondary) do %>Ana replied <%= astryx_component_timestamp(value: now - 7200, color: :inherit, type: :inherit, href: "#comment-42", now:) %> in the design review thread.<% end %>
+</div>
+<%# Never shown, read by the probe: a live relative timestamp. %>
+<template id="astryx-component-timestamp-live">
+  <div id="astryx-component-timestamp-live-copy"><%= astryx_component_timestamp(value: now - 30, time_format: :relative, color: :primary, live: true, now:) %></div>
+</template>

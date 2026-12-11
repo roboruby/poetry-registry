@@ -1,0 +1,77 @@
+name: astryx-component-timestamp
+type: registry:component
+title: Timestamp
+description: "A date and time written out for people as a semantic time element: relative words, dates and times, system shapes or Unix seconds, with a hover card that shows the full time in several zones with copy buttons, an optional link, and relative words that stay live."
+registryDependencies:
+  - astryx-component-text
+  - astryx-component-link
+  - astryx-component-hover-card
+  - astryx-component-button
+  - astryx-component-visually-hidden
+docs: >-
+  astryx_component_timestamp(value: comment.created_at) renders the Text
+  item's span (supporting, secondary, as the original defaults; type:,
+  size:, color: and weight: are the Text item's) round a <time> with an ISO
+  8601 datetime. value: is a Time, a Date, Unix seconds (milliseconds from
+  1e12) or an ISO 8601 string; a value that is not a date renders nothing
+  and logs. time_format: (the original's format, renamed because format
+  would shadow Kernel#format) is auto by default: relative words within
+  auto_threshold: seconds (a week) and date_time beyond. The others are
+  relative ("2 hours ago", "yesterday", "now"), relative_short ("2h ago"),
+  date ("Feb 19, 2026"), date_long, date_weekday ("Thu, Feb 19, 2026"),
+  date_time ("Feb 19, 2026, 12:00 PM"), time, system_date ("2026-02-19"),
+  system_date_time, system_time and unix_seconds. The server writes the
+  text in English: an absolute format in timezone_id: (an IANA zone, or the
+  app's Time.zone when blank or "local"; an unknown one logs), and relative
+  words against now: (the time of the render when blank; pass a fixed now:
+  where a page must read the same on every load). timezone_shown: true adds
+  the zone's abbreviation to date_time and time. A relative timestamp is a
+  tab stop named by its words and the full date with its zone spelled out,
+  and hovering it (after 300ms) or keyboard focus opens poetry_hover_card
+  above it, in the astryx-component-hover-card restyle, with the full time
+  in the app's zone and a copy button; Escape, leaving it or blurring it
+  closes it (after 200ms for the pointer). tooltip: false drops the card.
+  tooltip_entries: [{ label:, timezone_id:, time_format:, copyable: }] gives
+  the card its rows in order, each in its own zone (else timezone_id:,
+  else the app's) and format (full by default, or any absolute one), and
+  gives an absolute format a card too; copyable: true puts a ghost copy
+  button in a column of its own, which turns to a check and "Copied" for
+  1.5s and says so in the card's status line. Without a label a row is
+  named by its zone, out of sight. Zone names are English: US, UTC and GMT
+  abbreviations as a browser writes them, other zones as GMT offsets
+  (GMT+9), and long names from a fixed table of common zones. href: makes
+  it astryx_component_link in the surrounding colour, underlined on hover,
+  which is then the tab stop and the card's trigger (target: and rel: are
+  its). live: true rewrites relative words as the clock moves (every second
+  under a minute, up to every 5 minutes), holding while the time has focus,
+  and an auto timestamp that passes its threshold turns to its date and
+  time. With a card the timestamp sits in the hover card's root, a display:
+  contents div, so put it in a div or a span, never inside a <p>. Host
+  classes and attributes land on the span. The copy, copied, failure,
+  "now", "yesterday" and name words translate through
+  community.astryx_component_timestamp. Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_timestamp_controller.js
+  for live words and copying. From the original's
+  packages/core/src/Timestamp/ at v0.7.22.
+css: |
+  /* Adapted from Astryx's Timestamp (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Timestamp/Timestamp.tsx
+     and TimestampHoverCard.tsx at v0.7.22. A copy button holds three
+     glyphs and shows one: the copy glyph at rest, a check for 1.5s after a
+     copy and an x after a failed one. */
+  [data-astryx-component-timestamp-copy] [data-astryx-component-timestamp-glyph]:not([data-astryx-component-timestamp-glyph="copy"]),
+  [data-astryx-component-timestamp-copy][data-copied] [data-astryx-component-timestamp-glyph="copy"] {
+    display: none;
+  }
+  [data-astryx-component-timestamp-copy][data-copied="true"] [data-astryx-component-timestamp-glyph="check"],
+  [data-astryx-component-timestamp-copy][data-copied="false"] [data-astryx-component-timestamp-glyph="x"] {
+    display: block;
+  }
+source:
+  registry: "@astryx"
+  item: component-timestamp
+  url: https://astryx.atmeta.com/shadcn/component-timestamp.json
+  sha256: 1f53e114a8c05af6b7a296904323ca02193e472b14218d5c90b5162b15945844
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

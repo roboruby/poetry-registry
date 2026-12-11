@@ -1,0 +1,210 @@
+{
+  "name": "astryx-component-timestamp",
+  "type": "registry:component",
+  "title": "Timestamp",
+  "description": "A date and time written out for people as a semantic time element: relative words, dates and times, system shapes or Unix seconds, with a hover card that shows the full time in several zones with copy buttons, an optional link, and relative words that stay live.",
+  "registryDependencies": [
+    "astryx-component-text",
+    "astryx-component-link",
+    "astryx-component-hover-card",
+    "astryx-component-button",
+    "astryx-component-visually-hidden",
+    "button",
+    "hover-card",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "dab12ce743c7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-timestamp",
+      "url": "https://astryx.atmeta.com/shadcn/component-timestamp.json",
+      "sha256": "1f53e114a8c05af6b7a296904323ca02193e472b14218d5c90b5162b15945844",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-timestamp.webp",
+      "width": 1344,
+      "height": 2176
+    },
+    "demo": "<%# The original's Timestamp examples at v0.7.22: its page's showcase, relative and auto, the formats, zones, colours, cards with rows in several zones and a copy column, and a timestamp that links to its comment. now: pins the instant relative words measure from, and every absolute time names its zone, so the text is the same on every load. %>\n<% now = Time.utc(2026, 3, 1, 15) %>\n<% date = \"2026-02-19T17:00:00Z\" %>\n<% label = ->(words) { astryx_component_text(type: :supporting, color: :secondary, display: :block) { words } } %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex justify-center rounded-xl bg-muted px-4 py-10\">\n    <%= astryx_component_timestamp(value: \"2026-03-25T12:00:00Z\", color: :primary, timezone_id: \"America/New_York\", now:) %>\n  </div>\n\n  <div class=\"flex flex-col gap-3\">\n    <%= label.(\"Relative timestamps (hover for full date)\") %>\n    <div id=\"astryx-component-timestamp-relative\" class=\"flex flex-col items-start gap-2\">\n      <% [ 5, 120, 3600, 86_400, 259_200, 90 * 86_400 ].each do |ago| %>\n        <%= astryx_component_timestamp(value: now - ago, time_format: :relative, color: :primary, now:) %>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"flex flex-col gap-4\">\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"Recent, renders as relative\") %>\n      <div class=\"flex flex-wrap items-center gap-4\">\n        <% [ 300, 7200, 86_400 ].each do |ago| %>\n          <%= astryx_component_timestamp(value: now - ago, color: :primary, now:) %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"Compact relative, for tight rows\") %>\n      <div class=\"flex flex-wrap items-center gap-4\">\n        <% [ 300, 7200, 86_400 ].each do |ago| %>\n          <%= astryx_component_timestamp(value: now - ago, time_format: :relative_short, color: :primary, now:) %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"Older than 7 days, renders as date_time\") %>\n      <div class=\"flex flex-wrap items-center gap-4\">\n        <%= astryx_component_timestamp(value: \"2025-01-15T09:30:00Z\", color: :primary, timezone_id: \"America/New_York\", now:) %>\n        <%= astryx_component_timestamp(value: \"2024-06-01T14:00:00Z\", color: :primary, timezone_id: \"America/New_York\", now:) %>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"flex flex-col gap-4\">\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"User-facing formats\") %>\n      <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1\">\n        <% %i[date date_long date_weekday date_time time].each do |shown| %>\n          <%= astryx_component_timestamp(value: date, time_format: shown, color: :primary, timezone_id: \"America/New_York\") %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"System formats (logs and dev tools)\") %>\n      <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1\">\n        <% %i[system_date system_date_time system_time unix_seconds].each do |shown| %>\n          <%= astryx_component_timestamp(value: date, time_format: shown, type: :code, color: :primary, timezone_id: \"America/New_York\") %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"User-facing with timezone\") %>\n      <div class=\"flex flex-wrap items-center gap-x-4 gap-y-1\">\n        <%= astryx_component_timestamp(value: date, time_format: :date_time, timezone_shown: true, color: :primary, timezone_id: \"America/New_York\") %>\n        <%= astryx_component_timestamp(value: date, time_format: :time, timezone_shown: true, color: :primary, timezone_id: \"America/New_York\") %>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"grid grid-cols-2 items-start gap-4 sm:grid-cols-4\">\n    <% %i[primary secondary disabled accent].each do |shade| %>\n      <div class=\"flex flex-col gap-1\">\n        <%= label.(shade.to_s.capitalize) %>\n        <%= astryx_component_timestamp(value: date, time_format: :date, color: shade, timezone_id: \"America/New_York\") %>\n      </div>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-4\">\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"Local + UTC, hover to compare\") %>\n      <div id=\"astryx-component-timestamp-zones\" class=\"flex\">\n        <%= astryx_component_timestamp(value: date, time_format: :relative, color: :primary, timezone_id: \"America/New_York\", now:,\n                                       tooltip_entries: [ { time_format: :date_time, label: \"Local\" }, { timezone_id: \"UTC\", time_format: :date_time, label: \"UTC\" } ]) %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"Incident origin zone alongside the reader's\") %>\n      <div class=\"flex\">\n        <%= astryx_component_timestamp(value: date, time_format: :date_time, color: :primary, timezone_id: \"America/New_York\",\n                                       tooltip_entries: [ { time_format: :date_time, label: \"Local\" }, { timezone_id: \"America/Los_Angeles\", time_format: :date_time, label: \"Origin\" } ]) %>\n      </div>\n    </div>\n    <div class=\"flex flex-col gap-1\">\n      <%= label.(\"A deploy record: copy the UTC time or the Unix seconds\") %>\n      <div id=\"astryx-component-timestamp-copyable\" class=\"flex\">\n        <%= astryx_component_timestamp(value: date, time_format: :date_time, color: :primary, timezone_id: \"America/New_York\",\n                                       tooltip_entries: [ { label: \"Your time\" }, { timezone_id: \"UTC\", time_format: :system_date_time, label: \"UTC\", copyable: true },\n                                                          { time_format: :unix_seconds, label: \"Unix\", copyable: true } ]) %>\n      </div>\n    </div>\n  </div>\n\n  <%= astryx_component_text(as: :div, display: :block, color: :secondary) do %>Ana replied <%= astryx_component_timestamp(value: now - 7200, color: :inherit, type: :inherit, href: \"#comment-42\", now:) %> in the design review thread.<% end %>\n</div>\n<%# Never shown, read by the probe: a live relative timestamp. %>\n<template id=\"astryx-component-timestamp-live\">\n  <div id=\"astryx-component-timestamp-live-copy\"><%= astryx_component_timestamp(value: now - 30, time_format: :relative, color: :primary, live: true, now:) %></div>\n</template>",
+    "component": {
+      "helper": "astryx_component_timestamp",
+      "options": [
+        {
+          "name": "auto_threshold",
+          "type": "integer",
+          "default": 604800,
+          "description": "Seconds within which auto writes relative words; beyond them, the date and time."
+        },
+        {
+          "name": "color",
+          "type": "symbol",
+          "variants": [
+            "primary",
+            "secondary",
+            "disabled",
+            "placeholder",
+            "accent",
+            "inherit"
+          ],
+          "default": "secondary",
+          "description": "The colour role: primary, secondary, disabled, placeholder, accent or inherit."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Makes the timestamp a link to this address; the link is the tab stop and the card's trigger."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "default": false,
+          "description": "Rewrites relative words as the clock moves."
+        },
+        {
+          "name": "now",
+          "type": null,
+          "description": "The instant relative and auto measure from; the time of the render when blank."
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "description": "The link's rel."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "4xs",
+            "3xs",
+            "2xs",
+            "xsm",
+            "sm",
+            "base",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "4xl"
+          ],
+          "description": "A size of the Text scale over the type's."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "description": "The link's target; _blank adds noopener noreferrer to rel."
+        },
+        {
+          "name": "time_format",
+          "type": "symbol",
+          "variants": [
+            "relative",
+            "relative_short",
+            "auto",
+            "date",
+            "date_long",
+            "date_weekday",
+            "date_time",
+            "time",
+            "system_date",
+            "system_date_time",
+            "system_time",
+            "unix_seconds"
+          ],
+          "default": "auto",
+          "description": "The words: relative, relative_short, auto, date, date_long, date_weekday, date_time, time, system_date, system_date_time, system_time or unix_seconds."
+        },
+        {
+          "name": "timezone_id",
+          "type": "string",
+          "description": "The IANA zone the absolute formats are written in (\"UTC\", \"America/Los_Angeles\"); the app's zone when blank or \"local\"."
+        },
+        {
+          "name": "timezone_shown",
+          "type": "boolean",
+          "default": false,
+          "description": "Writes the zone's abbreviation after date_time and time."
+        },
+        {
+          "name": "tooltip",
+          "type": "boolean",
+          "default": true,
+          "description": "Opens the hover card with the full time on hover and on keyboard focus (relative words, or any format with tooltip_entries)."
+        },
+        {
+          "name": "tooltip_entries",
+          "type": null,
+          "default": [],
+          "description": "The card's rows: hashes of label:, timezone_id:, time_format: (full by default) and copyable:."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "body",
+            "large",
+            "label",
+            "supporting",
+            "code",
+            "display_1",
+            "display_2",
+            "display_3",
+            "inherit"
+          ],
+          "default": "supporting",
+          "description": "The Text type: body, large, label, supporting, code, display_1-3 or inherit."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "required": true,
+          "description": "The instant: a Time, a Date, Unix seconds (milliseconds from 1e12) or an ISO 8601 string."
+        },
+        {
+          "name": "weight",
+          "type": "symbol",
+          "variants": [
+            "normal",
+            "medium",
+            "semibold",
+            "bold"
+          ],
+          "description": "A weight over the type's: normal, medium, semibold, bold."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "time_format: (never format:) picks the words: auto (the default) shows \"2 hours ago\" inside a week and the date and time beyond it.",
+        "Pass timezone_id: for an absolute time that must read the same for everyone (a log, an incident); else it is the app's zone.",
+        "tooltip_entries: [{ label:, timezone_id:, time_format:, copyable: }] gives the hover card its rows, and gives an absolute format a card.",
+        "With a hover card the root sits in Poetry's hover card, whose root is a div: put it in a div or a span, never inside a <p>."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_timestamp/component.rb",
+      "target": "app/components/community/astryx_component_timestamp/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_timestamp/preview.rb",
+      "target": "app/components/community/astryx_component_timestamp/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_timestamp/style.rb",
+      "target": "app/components/community/astryx_component_timestamp/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_timestamp_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_timestamp_controller.js"
+    }
+  ],
+  "docs": "astryx_component_timestamp(value: comment.created_at) renders the Text item's span (supporting, secondary, as the original defaults; type:, size:, color: and weight: are the Text item's) round a <time> with an ISO 8601 datetime. value: is a Time, a Date, Unix seconds (milliseconds from 1e12) or an ISO 8601 string; a value that is not a date renders nothing and logs. time_format: (the original's format, renamed because format would shadow Kernel#format) is auto by default: relative words within auto_threshold: seconds (a week) and date_time beyond. The others are relative (\"2 hours ago\", \"yesterday\", \"now\"), relative_short (\"2h ago\"), date (\"Feb 19, 2026\"), date_long, date_weekday (\"Thu, Feb 19, 2026\"), date_time (\"Feb 19, 2026, 12:00 PM\"), time, system_date (\"2026-02-19\"), system_date_time, system_time and unix_seconds. The server writes the text in English: an absolute format in timezone_id: (an IANA zone, or the app's Time.zone when blank or \"local\"; an unknown one logs), and relative words against now: (the time of the render when blank; pass a fixed now: where a page must read the same on every load). timezone_shown: true adds the zone's abbreviation to date_time and time. A relative timestamp is a tab stop named by its words and the full date with its zone spelled out, and hovering it (after 300ms) or keyboard focus opens poetry_hover_card above it, in the astryx-component-hover-card restyle, with the full time in the app's zone and a copy button; Escape, leaving it or blurring it closes it (after 200ms for the pointer). tooltip: false drops the card. tooltip_entries: [{ label:, timezone_id:, time_format:, copyable: }] gives the card its rows in order, each in its own zone (else timezone_id:, else the app's) and format (full by default, or any absolute one), and gives an absolute format a card too; copyable: true puts a ghost copy button in a column of its own, which turns to a check and \"Copied\" for 1.5s and says so in the card's status line. Without a label a row is named by its zone, out of sight. Zone names are English: US, UTC and GMT abbreviations as a browser writes them, other zones as GMT offsets (GMT+9), and long names from a fixed table of common zones. href: makes it astryx_component_link in the surrounding colour, underlined on hover, which is then the tab stop and the card's trigger (target: and rel: are its). live: true rewrites relative words as the clock moves (every second under a minute, up to every 5 minutes), holding while the time has focus, and an auto timestamp that passes its threshold turns to its date and time. With a card the timestamp sits in the hover card's root, a display: contents div, so put it in a div or a span, never inside a <p>. Host classes and attributes land on the span. The copy, copied, failure, \"now\", \"yesterday\" and name words translate through community.astryx_component_timestamp. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_timestamp_controller.js for live words and copying. From the original's packages/core/src/Timestamp/ at v0.7.22."
+}

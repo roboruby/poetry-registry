@@ -1,0 +1,307 @@
+name: astryx-component-command-palette
+type: registry:component
+title: Command Palette
+description: "Root component. Manages open state, search, keyboard navigation, and composition slots."
+registryDependencies:
+  - astryx-component-kbd
+docs: >-
+  astryx_component_command_palette do |palette| ... end renders a search row
+  over the commands it filters and a footer of key hints, in one 640px panel
+  (at most 480px tall, and never wider than the window less 16px a side)
+  that opens as a dialog from palette.with_trigger(variant: :secondary) {
+  "Open command palette" }. The commands are poetry_command's:
+  palette.with_item(value: "home") { "Home" }, with disabled:, keywords:,
+  filter_value: and shortcut: (shortcut: astryx_component_kbd(keys:
+  "mod+n") puts the keys at the end of the row, out of the filter's text),
+  and palette.with_group(heading: "Navigation") { |group| group.with_item(...)
+  }. Filtering, the highlight in the input's aria-activedescendant, the
+  arrow keys (stopping at the ends) and Enter are Poetry's command; picking
+  a command (Enter or a click) dispatches poetry:command:select with
+  detail.value, so act on it in a listener, and closes the palette. The
+  trigger opens it with focus in the search; Escape and a click outside
+  close it, and focus goes back to the trigger. The original's
+  CommandPaletteInput, List, Item, Group, Empty and Footer are its parts:
+  placeholder: ("Search…"), input_label: ("Search commands", the input's
+  name) and palette.with_input_end { astryx_component_kbd(keys: "mod+k") }
+  for the end of the search row; list_label: ("Commands"); with_item;
+  with_group; palette.with_empty { "No files found" } for a query that
+  matches nothing ("No results"); and palette.with_footer { ... } in place
+  of the hints (the up and down keys Navigate, Enter Select, Esc Close).
+  label: names the dialog ("Command palette"); value: seats the first
+  highlight on that command; open: true opens it as the page arrives;
+  content_class: takes a width (w-120) or a max height for the panel;
+  inline: true draws the panel in the page with no dialog, for
+  documentation previews; id: is the embedded palette's base id. filter:
+  false stops the client filter for a search the host runs: re-render the
+  palette's items for the query (a Turbo frame) and show
+  palette.with_loading { astryx_component_spinner(size: :sm) } while it
+  waits by removing hidden from its command-loading part. Every string is
+  looked up under community.astryx_component_command_palette (label,
+  input_label, placeholder, list_label, empty, navigate, select, close) with
+  the original's English as the default. The panel is the background
+  surface at the container corner with the original's high shadow; the
+  search row is 44px, a 16px search glyph and 14px text over a rule; rows
+  are 36px, 12px in from the list's 4px inset with 2px between, the
+  highlight the foreground at 5% (10% pressed); group headings and the
+  footer are 12px in the muted colour. Put astryx-component-button beside
+  it so the trigger takes the original's button look. From the original's
+  packages/core/src/CommandPalette/ at v0.7.22.
+css: |
+  /* Adapted from Astryx's CommandPalette (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/CommandPalette/
+     CommandPalette.tsx, CommandPaletteInput.tsx, CommandPaletteList.tsx,
+     CommandPaletteItem.tsx, CommandPaletteGroup.tsx, CommandPaletteEmpty.tsx
+     and CommandPaletteFooter.tsx at v0.7.22, the panel from Dialog/Dialog.tsx,
+     the tokens from theme/tokens.stylex.ts. Colours are Poetry tokens:
+     background-surface -> background, text-primary -> foreground,
+     text-secondary and icon-secondary -> muted-foreground, border -> border,
+     the hover and press overlays -> the foreground at 5% and 10%. The panel
+     is Poetry's dialog (or, inline, a div of the same look) holding
+     poetry_command over the footer; the rules reach the command through its
+     data-slots. The shadow and the overlay are the original's own, deeper in
+     the dark scheme. */
+  @layer base {
+    /* The panel: 640px wide, at most 480px tall, the background surface at
+       the container corner with the high shadow and no padding. The dialog
+       form names three attributes so it outranks the dialog restyle. */
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel,
+    .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+      --astryx-component-command-palette-ink: rgb(0 0 0 / 0.1);
+      --astryx-component-command-palette-ink-far: rgb(0 0 0 / 0.1);
+      --tw-ring-shadow: 0 0 #0000;
+      box-sizing: border-box;
+      width: 640px;
+      max-width: min(100%, calc(100dvw - calc(var(--spacing) * 8)));
+      max-height: 480px;
+      gap: 0;
+      padding: 0;
+      border-width: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--background);
+      color: var(--foreground);
+      box-shadow: 0 2px 2px var(--astryx-component-command-palette-ink), 0 8px 24px var(--astryx-component-command-palette-ink-far);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-normal);
+      text-align: start;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      animation: none;
+    }
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel:where(.dark *),
+    .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"]:where(.dark *) {
+      --astryx-component-command-palette-ink: rgb(0 0 0 / 0.2);
+      --astryx-component-command-palette-ink-far: rgb(0 0 0 / 0.3);
+    }
+    .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+      display: flex;
+      flex-direction: column;
+    }
+    /* The overlay does not blur the page. */
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel::backdrop {
+      background-color: rgb(1 18 40 / 0.4);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel:where(.dark *)::backdrop {
+      background-color: rgb(17 17 18 / 0.6);
+    }
+    /* The entrance: from 16px below and 95% size, faded out, to rest, over
+       550ms on the standard ease. Closing is immediate. */
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[data-open] {
+      animation: community-astryx-component-command-palette-enter 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[data-open] {
+        animation: none;
+      }
+    }
+    /* The dialog's title names it for assistive technology only. */
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel > [data-slot="dialog-header"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border-width: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The column inside the panel: the palette takes the room left by the
+       footer, and its list scrolls when the panel reaches its height. */
+    .astryx-component-command-palette [data-slot="astryx-component-command-palette-body"] {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .astryx-component-command-palette [data-slot="astryx-component-command-palette-body"] > [data-slot="command"] {
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 0;
+      background-color: transparent;
+      color: inherit;
+    }
+
+    /* The search row: 12px by 16px round a 20px line, a 16px glyph in the
+       secondary colour 8px from the text, and a rule under it. */
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-input-wrapper"] {
+      flex-shrink: 0;
+      height: auto;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      border-bottom: 1px solid var(--border);
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-search-icon"] {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-search-icon"] svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      color: inherit;
+      opacity: 1;
+      stroke-width: 1.5px;
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-input"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: auto;
+      padding: 0;
+      border-radius: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-input"]::placeholder {
+      color: var(--muted-foreground);
+    }
+    .astryx-component-command-palette [data-slot="astryx-component-command-palette-input-end"] {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: var(--spacing);
+    }
+
+    /* The list: a 4px inset, 2px between rows, scrolling inside the panel. */
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-list"] {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      gap: calc(var(--spacing) * 0.5);
+      min-height: 0;
+      max-height: none;
+      padding: var(--spacing);
+      scroll-padding-block: var(--spacing);
+    }
+    /* No match: the message in 12px secondary text, 32px above and below. */
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-empty"] {
+      padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+      color: var(--muted-foreground);
+      font-size: var(--text-xs);
+      line-height: 1.6667;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-group"] {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 0.5);
+      padding: var(--spacing) 0;
+      color: inherit;
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-group-heading"] {
+      padding: var(--spacing) calc(var(--spacing) * 3);
+      color: var(--muted-foreground);
+      font-size: var(--text-xs);
+      line-height: 1.6667;
+      font-weight: var(--font-weight-normal);
+      user-select: none;
+    }
+    /* A row: 8px by 12px round a 20px line, the inner corner. */
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"] {
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+    }
+    /* The highlight is the foreground at 5% over the row, 10% pressed. */
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"][data-highlighted] {
+      background-color: transparent;
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      color: var(--foreground);
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"]:not([data-disabled]):active {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+    .astryx-component-command-palette [data-slot="command"] [data-slot="command-shortcut"] {
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted-foreground);
+      letter-spacing: normal;
+    }
+
+    /* The footer: 8px by 16px, the hints 16px apart in 12px secondary
+       text, each hint's keys 4px from its word, and a rule above it. */
+    .astryx-component-command-palette [data-slot="astryx-component-command-palette-footer"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      flex-shrink: 0;
+      gap: calc(var(--spacing) * 4);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+      border-top: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: var(--text-xs);
+      line-height: 1.6667;
+    }
+    .astryx-component-command-palette [data-slot="astryx-component-command-palette-hint"] {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing);
+    }
+
+    /* Forced colours drop the shadow: a 1px border keeps the panel apart
+       from the page. */
+    @media (forced-colors: active) {
+      .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel,
+      .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+
+  /* Outside the layers: what Poetry's dialog and command set with their own
+     utility classes. The open dialog is a column (Poetry's is a grid), and
+     a row that can be picked shows the pointer. */
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"]:not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  @keyframes community-astryx-component-command-palette-enter {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+      scale: 0.95;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-command-palette
+  url: https://astryx.atmeta.com/shadcn/component-command-palette.json
+  sha256: 1a8c08c054fb754dc5d7dff42d17fe5fe44ed81f1dbbd9d295c59076e5a997a0
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

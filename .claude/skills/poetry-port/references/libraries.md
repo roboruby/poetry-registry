@@ -603,6 +603,25 @@ docs pages default to dark under a sticky header).
 - **Checkbox input:**
   - `value:` and `unchecked_value:` reach Poetry's checkbox, so boxes sharing `name: "topics[]"` with `unchecked_value: nil` post one entry for each checked box.
   - `labelled_by:` renders the box alone, named by another element. Checkbox-list's rows call it that way.
+- **Twins of this batch.** `component-dropdown-menu-checkbox-item` and `component-dropdown-menu-divider` re-export DropdownMenu: skip them as twins of `astryx-component-dropdown-menu` (`with_checkbox_item` and `with_separator`). `component-command-palette-input`, `-list`, `-item`, `-group`, `-empty` and `-footer` re-export CommandPalette: skip them as twins of `astryx-component-command-palette`. `component-drawer-header` re-exports Drawer: skip it as a twin of `astryx-component-drawer`.
+- **Code block:**
+  - `restyles: code-block`. The fill is `--muted` (the source's default `--color-syntax-background`); the docs site's white is its own theme.
+  - Syntax hues stay the original's defaults under `own-colors`, as host-settable `--astryx-component-code-block-*` properties on the block. Keywords are the default theme's accent blue, not `--primary`: "accent text is `--primary`" holds for links, not syntax.
+  - Copy is drawn by the restyle (its `code-block-copy-button` slot is not the button restyle's).
+  - The language label is text in `with_title`; maxHeight is a `content_class:` max height; `-fit` and `-section` classes give the fit width and the section container.
+- **Command palette:**
+  - `astryx_component_command_palette(inline:, open:, label:, input_label:, placeholder:, list_label:, value:, filter:, content_class:, id:) { |palette| ... }` is a thin component: `poetry_dialog` (or a div with `inline: true`) around `poetry_command`, plus the key-hint footer in kbd keys.
+  - Items, groups, empty and loading are the command's own slots; `with_input_end` and `with_footer` are the port's.
+  - The panel is `--background`, as the dialog restyle's. It is not a `command` restyle, because Poetry's command dialog has no footer seat.
+- **Timestamp:**
+  - `astryx_component_timestamp(value:, time_format:, timezone_id:, auto_threshold:, now:, tooltip:, tooltip_entries:, timezone_shown:, live:, type:, size:, color:, weight:, href:, target:, rel:)` writes the finished English text on the server.
+  - `time_format:` replaces `format:` (`Kernel#format`). `now:` fixes the clock relative words are reckoned against, so a demo's hidden card rows read the same on every render.
+  - A relative time, or one with entries, sits in the hover-card restyle as its trigger.
+- **Comment pin.** `astryx_component_comment_pin(label:, participants: [{ id:, name:, src: }], size:, thread_count:, unread_count:, highlighted:, disabled:)` is one stateless button in Poetry's tooltip, whose wrapper is `display: contents` so host placement classes reach the pin. A disabled pin withholds the host's actions. A host finds an enabled pin by a data attribute, since the tooltip owns its id.
+- **Drawer:**
+  - `restyles: drawer` on `[data-swipe-direction="left"]` and `"right"` only, beside the bottom sheet's down edge. `direction: :right` is the original's `side: end`, and `modal: false` is `hasScrim={false}`.
+  - The close button and DrawerHeader's end content are host markup in an `astryx-component-drawer-end` corner wrapper in the body, because Poetry's drawer renders neither.
+- **Trap: hover cards on the docs site.** The site's lazy hover cards paint the whole page blank in headless Chrome (timestamp), so a card's look comes from the source, and the port's card is checked in a `script/probe --steps` picture.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

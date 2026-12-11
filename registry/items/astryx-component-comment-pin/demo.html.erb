@@ -1,0 +1,64 @@
+<%# The original's photo with two pins its host places (a group with its total and unread dot, and a single face), each opening its thread in a native popover; the pin in a document's margin; the three sizes; and the highlighted and disabled states. %>
+<% photo = ->(number) { "https://i.pravatar.cc/256?img=#{number}" } %>
+<% people = [
+     { id: "ami", name: "Ami Pena", src: photo.(5) },
+     { id: "drew", name: "Drew Young", src: photo.(12) },
+     { id: "nam", name: "Nam Tran", src: photo.(15) },
+     { id: "jihoo", name: "Jihoo Song", src: photo.(33) }
+   ] %>
+<% thread_class = "m-0 w-64 rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-md [position-area:bottom_span-right] [inset:auto]" %>
+<div class="flex w-full min-w-0 max-w-2xl flex-col gap-8 px-2 py-4" id="astryx-component-comment-pin-demo">
+  <section class="flex flex-col gap-3">
+    <h3 class="text-xl font-bold">Spring campaign photo</h3>
+    <div class="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border bg-muted text-muted-foreground" id="astryx-component-comment-pin-stage">
+      <%= poetry_icon(name: :image, class: "size-16 opacity-60") %>
+      <%= astryx_component_comment_pin(
+            label: "Open 5 comments from Ami, Drew, and 2 others, 2 unread",
+            participants: people, thread_count: 5, unread_count: 2,
+            "data-pin": "group", highlighted: false,
+            command: "toggle-popover", commandfor: "astryx-component-comment-pin-group-thread",
+            class: "absolute left-[34%] top-[38%] -translate-y-full rtl:-translate-x-full [anchor-name:--astryx-pin-group]") %>
+      <div popover id="astryx-component-comment-pin-group-thread" class="<%= thread_class %> [position-anchor:--astryx-pin-group]">Ami, Drew and 2 others left 5 comments on the lighting.</div>
+      <%= astryx_component_comment_pin(
+            label: "Open comment from Nam",
+            participants: people.slice(2, 1),
+            "data-pin": "single",
+            command: "toggle-popover", commandfor: "astryx-component-comment-pin-single-thread",
+            class: "absolute left-[68%] top-[70%] -translate-y-full rtl:-translate-x-full [anchor-name:--astryx-pin-single]") %>
+      <div popover id="astryx-component-comment-pin-single-thread" class="<%= thread_class %> [position-anchor:--astryx-pin-single]">Nam: crop the right edge a little.</div>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h3 class="text-xl font-bold">Launch checklist</h3>
+    <div class="flex items-start gap-5 rounded-xl border bg-card p-5 text-card-foreground">
+      <p class="min-w-0 flex-1 text-sm">Move the pricing page to the new plans before Thursday, and keep the old plans available to customers who are mid-renewal.</p>
+      <%= astryx_component_comment_pin(
+            label: "Open comment from Maya Chen",
+            participants: [ { id: "maya", name: "Maya Chen" } ],
+            "data-pin": "margin", "aria-expanded": "false") %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3" id="astryx-component-comment-pin-sizes">
+    <span class="text-xs/5 text-muted-foreground">Sizes, single and grouped</span>
+    <div class="flex flex-wrap items-center gap-4">
+      <% %i[sm md lg].each do |size| %>
+        <%= astryx_component_comment_pin(label: "Open comment, #{size}", size: size, participants: people.first(1), "data-pin": "#{size}") %>
+        <%= astryx_component_comment_pin(label: "Open 3 comments, #{size}", size: size, participants: people.first(2), thread_count: 3, "data-pin": "#{size}-grouped") %>
+        <%= astryx_component_comment_pin(label: "Open 2 comments, 1 unread, #{size}", size: size, participants: people.first(1), thread_count: 2, unread_count: 1, "data-pin": "#{size}-unread") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3" id="astryx-component-comment-pin-states">
+    <span class="text-xs/5 text-muted-foreground">Highlighted and disabled</span>
+    <div class="flex flex-wrap items-center gap-6 p-2">
+      <%= astryx_component_comment_pin(label: "Open comment from Ami, highlighted", participants: people.first(1), highlighted: true, "data-pin": "highlighted") %>
+      <%= astryx_component_comment_pin(label: "Open comment from Drew, unavailable", participants: people.slice(1, 1), disabled: true, "data-pin": "disabled",
+            command: "toggle-popover", commandfor: "astryx-component-comment-pin-disabled-thread") %>
+      <div popover id="astryx-component-comment-pin-disabled-thread" class="<%= thread_class %>">This thread never opens.</div>
+      <%= astryx_component_comment_pin(label: "Open 6 comments, highlighted and disabled", participants: people, thread_count: 6, unread_count: 3, highlighted: true, disabled: true, "data-pin": "both") %>
+    </div>
+  </section>
+</div>

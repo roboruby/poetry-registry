@@ -1,0 +1,348 @@
+/* astryx-component-code-block - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's CodeBlock (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/CodeBlock/CodeBlock.tsx at v0.7.22,
+   its syntax colours from theme/syntax/tokens.ts and theme/tokens.stylex.ts,
+   its copy button's hover and press from utils/interactionOverlay.stylex.ts
+   and its rings from utils/focusOutline.stylex.ts. A restyle of
+   poetry_code_block through its data-slot seams, scoped to
+   .astryx-component-code-block. Surfaces, borders, the gutter, comments,
+   punctuation and plain text are Poetry tokens (background-muted -> muted,
+   border -> border, text-secondary -> muted-foreground, text-primary ->
+   foreground, accent-muted -> primary at 20%); the other syntax hues are
+   the original's defaults, light then dark, as custom properties a host
+   can set on the block. Values a minifier would drop as initial (a 0 or
+   transparent) go through those properties. */
+@layer base {
+  /* The palette, the radius and the fill, on the block itself so a block
+     inside a dark surface takes the dark values. */
+  .astryx-component-code-block [data-slot="code-block"] {
+    --astryx-component-code-block-keyword: #0064E0;
+    --astryx-component-code-block-string: #09441F;
+    --astryx-component-code-block-number: #6B2203;
+    --astryx-component-code-block-constant: #6B2203;
+    --astryx-component-code-block-function: #042F97;
+    --astryx-component-code-block-type: #3E0697;
+    --astryx-component-code-block-operator: #014975;
+    --astryx-component-code-block-property: #014975;
+    --astryx-component-code-block-tag: #7B0210;
+    --astryx-component-code-block-attribute: #083943;
+    --astryx-component-code-block-comment: var(--muted-foreground);
+    --astryx-component-code-block-punctuation: var(--muted-foreground);
+    --astryx-component-code-block-variable: var(--foreground);
+    --astryx-component-code-block-background: var(--muted);
+    --astryx-component-code-block-radius: var(--radius-md);
+    --astryx-component-code-block-highlight: color-mix(in oklab, var(--primary) 20%, transparent);
+    --astryx-component-code-block-added: color-mix(in oklab, var(--success) 5%, transparent);
+    --astryx-component-code-block-removed: color-mix(in oklab, var(--destructive) 5%, transparent);
+    --astryx-component-code-block-added-marker: var(--success-strong, var(--success));
+    --astryx-component-code-block-removed-marker: oklch(from var(--destructive) calc(l * 0.85) c h);
+    --astryx-component-code-block-clear: transparent;
+    --astryx-component-code-block-none: 0px;
+    border-radius: var(--astryx-component-code-block-radius);
+    box-shadow: 0 0 #0000;
+  }
+  .astryx-component-code-block [data-slot="code-block"]:where(.dark, .dark *) {
+    --astryx-component-code-block-keyword: #3E9EFB;
+    --astryx-component-code-block-string: #A5F690;
+    --astryx-component-code-block-number: #FDB876;
+    --astryx-component-code-block-constant: #FDB876;
+    --astryx-component-code-block-function: #AFD7FF;
+    --astryx-component-code-block-type: #B3B0FE;
+    --astryx-component-code-block-operator: #A1EEF9;
+    --astryx-component-code-block-property: #A1EEF9;
+    --astryx-component-code-block-tag: #FFB2B8;
+    --astryx-component-code-block-attribute: #40DCCD;
+    --astryx-component-code-block-highlight: color-mix(in oklab, var(--primary) 25%, transparent);
+    --astryx-component-code-block-added: color-mix(in oklab, var(--success) 6%, transparent);
+    --astryx-component-code-block-removed: color-mix(in oklab, var(--destructive) 6%, transparent);
+    --astryx-component-code-block-removed-marker: var(--destructive);
+  }
+  /* The card: a 1px border at the element radius on the muted fill, the
+     code in the plain-text colour. */
+  .astryx-component-code-block [data-slot="code-block"][data-variant="default"] {
+    border: 1px solid var(--border);
+    background-color: var(--astryx-component-code-block-background);
+    color: var(--astryx-component-code-block-variable);
+  }
+  /* The section container: no border, no corners, no fill of its own. */
+  .astryx-component-code-block [data-slot="code-block"].astryx-component-code-block-section {
+    --astryx-component-code-block-background: var(--astryx-component-code-block-clear);
+    --astryx-component-code-block-radius: var(--astryx-component-code-block-none);
+    border-width: var(--astryx-component-code-block-none);
+  }
+  /* Keyboard focus rings the scroll area inside the card, not the card. */
+  .astryx-component-code-block [data-slot="code-block"]:has(> [data-slot="code-block-content"]:focus-visible) {
+    box-shadow: 0 0 #0000;
+    border-color: var(--border);
+  }
+
+  /* The header: 8px by 16px round the title and the controls, ruled off
+     from the code when the lines are numbered. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-header"] {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    color: var(--astryx-component-code-block-comment);
+  }
+  .astryx-component-code-block [data-slot="code-block"]:has(> [data-numbered]) > [data-slot="code-block-header"] {
+    border-bottom: 1px solid var(--border);
+  }
+  /* The title is the supporting size, 12px on a 20px line, mono, medium,
+     in the comment colour. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-title"] {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: var(--font-weight-medium);
+    color: var(--astryx-component-code-block-comment);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-header"] > [data-slot="code-block-actions"] {
+    margin: var(--astryx-component-code-block-none);
+    gap: var(--spacing);
+  }
+
+  /* The code: 12px by 16px of padding, 14px type (12px small) on a 20px
+     line, tabs two wide. Under a header without numbers the code starts
+     4px below it; with numbers the header's rule keeps the full 12px. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-content"] {
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+    tab-size: 2;
+  }
+  .astryx-component-code-block [data-slot="code-block"][data-size="sm"] [data-slot="code-block-content"] {
+    font-size: var(--text-xs);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-header"] + [data-slot="code-block-content"]:not([data-numbered]) {
+    padding-top: var(--spacing);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-header"] + [data-slot="code-block-content"][data-numbered] {
+    padding-top: calc(var(--spacing) * 3);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-content"][data-wrap] {
+    word-break: break-all;
+  }
+
+  /* Every row reaches the card's edges, so a band spans the whole width. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-line"] {
+    margin-inline: calc(var(--spacing) * -4);
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  /* The gutter: numbers as wide as the widest, right-aligned in the
+     punctuation colour, 12px before a 1px rule, 16px after it. The first
+     and last numbers reach into the code's padding, so the rule runs from
+     edge to edge as the original's does. */
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"] {
+    column-gap: calc(var(--spacing) * 4);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"]::before {
+    min-width: 1ch;
+    padding-inline-end: calc(var(--spacing) * 3);
+    border-inline-end: 1px solid var(--border);
+    text-align: end;
+    color: var(--astryx-component-code-block-punctuation);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"]:first-child::before {
+    margin-block-start: calc(var(--spacing) * -3);
+    padding-block-start: calc(var(--spacing) * 3);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"]:last-child::before {
+    margin-block-end: calc(var(--spacing) * -3);
+    padding-block-end: calc(var(--spacing) * 3);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-line"][data-variant="highlighted"] {
+    background-color: var(--astryx-component-code-block-highlight);
+  }
+
+  /* A diff: added and removed rows take a faint status tint, and the
+     glyph sits in its own 1ch column 8px before the code, in the row's
+     marker colour, as does a changed row's number. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-line"][data-variant="added"] {
+    background-color: var(--astryx-component-code-block-added);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-line"][data-variant="removed"] {
+    background-color: var(--astryx-component-code-block-removed);
+  }
+  /* Poetry's after: utilities read --tw-content, which the theme sets to
+     its marker; emptying it drops the marker the theme draws in the row's
+     padding. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-line"]:is([data-variant="added"], [data-variant="removed"])::after {
+    --tw-content: none;
+    content: none;
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"]:has(> [data-variant="added"], > [data-variant="removed"]) [data-slot="code-block-line-content"]::before {
+    content: "";
+    display: inline-block;
+    width: 1ch;
+    margin-inline-end: calc(var(--spacing) * 2);
+    color: var(--astryx-component-code-block-punctuation);
+    user-select: none;
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] > [data-variant="added"] > [data-slot="code-block-line-content"]::before {
+    content: "+";
+    color: var(--astryx-component-code-block-added-marker);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] > [data-variant="removed"] > [data-slot="code-block-line-content"]::before {
+    content: "-";
+    color: var(--astryx-component-code-block-removed-marker);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"][data-variant="added"]::before {
+    color: var(--astryx-component-code-block-added-marker);
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-numbered] [data-slot="code-block-line"][data-variant="removed"]::before {
+    color: var(--astryx-component-code-block-removed-marker);
+  }
+
+  /* Copy: the original's ghost IconButton at its small size, 28px square
+     at the element radius, a 16px glyph at stroke 1.5 in the comment
+     colour, no fill, ring or border at rest. The button restyle does not
+     match its code-block-copy-button slot, so the look is drawn here. */
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] {
+    --astryx-component-code-block-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --astryx-component-code-block-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+    border-width: var(--astryx-component-code-block-none);
+    border-radius: var(--radius-md);
+    background-color: var(--astryx-component-code-block-clear);
+    box-shadow: 0 0 #0000;
+    color: var(--astryx-component-code-block-comment);
+    cursor: pointer;
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  @media (hover: hover) {
+    .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"]:hover {
+      background-image: linear-gradient(var(--astryx-component-code-block-hover), var(--astryx-component-code-block-hover));
+    }
+  }
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"]:active {
+    background-image: linear-gradient(var(--astryx-component-code-block-pressed), var(--astryx-component-code-block-pressed));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"]:active {
+      transform: scale(0.98);
+    }
+  }
+}
+
+/* Outside the layers: what Poetry sets with utility classes on the same
+   elements (the root's flex column and full width, the floating actions'
+   position and fade, the title's truncation, the token colours, the
+   copy button's transition-all and outline-none, the scroll area's
+   outline-none) is answered here, where it is outranked. */
+
+/* With no header, the controls take their own column beside the code,
+   never over it, always shown: a box as tall as the first row, its
+   controls centred in it, 8px in from either side. */
+.astryx-component-code-block [data-slot="code-block"]:has(> [data-slot="code-block-actions"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+.astryx-component-code-block [data-slot="code-block"]:has(> [data-slot="code-block-actions"]) > [data-slot="code-block-content"] {
+  grid-column: 1;
+  grid-row: 1;
+}
+.astryx-component-code-block [data-slot="code-block"]:has(> [data-slot="code-block-actions"]) > [data-slot="code-block-footer"] {
+  grid-column: 1 / -1;
+}
+.astryx-component-code-block [data-slot="code-block"] > [data-slot="code-block-actions"] {
+  position: relative;
+  inset: 0;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  height: calc(var(--spacing) * 6 + var(--text-sm) * 1.4286);
+  margin-inline: calc(var(--spacing) * 2);
+  gap: var(--spacing);
+  opacity: var(--astryx-component-code-block-shown, 1);
+}
+.astryx-component-code-block [data-slot="code-block"][data-size="sm"] > [data-slot="code-block-actions"] {
+  height: calc(var(--spacing) * 6 + var(--text-xs) * 1.4286);
+}
+/* A long title wraps rather than running under the controls. */
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-title"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The syntax colours, keyed on the highlighter's token classes. */
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.k, .kd, .kn, .kp, .kr, .kv, .bp) {
+  color: var(--astryx-component-code-block-keyword);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.kt, .nc, .nn) {
+  color: var(--astryx-component-code-block-type);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) {
+  color: var(--astryx-component-code-block-string);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .mx) {
+  color: var(--astryx-component-code-block-number);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.kc, .no, .nd) {
+  color: var(--astryx-component-code-block-constant);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.nf, .fm) {
+  color: var(--astryx-component-code-block-function);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.o, .ow) {
+  color: var(--astryx-component-code-block-operator);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.py, .nl) {
+  color: var(--astryx-component-code-block-property);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] .nt {
+  color: var(--astryx-component-code-block-tag);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] .na {
+  color: var(--astryx-component-code-block-attribute);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.c, .ch, .cd, .cm, .cp, .cpf, .c1, .cs) {
+  color: var(--astryx-component-code-block-comment);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] .p {
+  color: var(--astryx-component-code-block-punctuation);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-code"] :is(.nv, .vc, .vg, .vi, .vm, .nb) {
+  color: var(--astryx-component-code-block-variable);
+}
+/* In a script, true, false and null are keywords, as the original's
+   script grammar has them. */
+.astryx-component-code-block [data-slot="code-block"]:is([data-language="typescript"], [data-language="javascript"], [data-language="ts"], [data-language="js"], [data-language="tsx"], [data-language="jsx"]) [data-slot="code-block-code"] .kc {
+  color: var(--astryx-component-code-block-keyword);
+}
+/* In a shell, flags and commands stay plain text, as the original's
+   shell grammar leaves them. */
+.astryx-component-code-block [data-slot="code-block"]:is([data-language="bash"], [data-language="sh"], [data-language="shell"], [data-language="zsh"], [data-language="console"]) [data-slot="code-block-code"] :is(.nt, .nb, .na) {
+  color: var(--astryx-component-code-block-variable);
+}
+/* Copy eases its fill and its press, at once with motion reduced, and
+   takes the 2px ring 3px off on keyboard focus. */
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] {
+  transition-property: background-color, background-image, color, opacity, transform;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+/* The scroll area's ring sits inside its own box, since the card clips. */
+.astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-content"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+/* The original shrinks to its longest line, at least 400px or the whole
+   width, at most the whole width. */
+.astryx-component-code-block [data-slot="code-block"].astryx-component-code-block-fit {
+  width: fit-content;
+  min-width: min(100%, 400px);
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-code-block [data-slot="code-block"] [data-slot="code-block-copy-button"] {
+    transition-duration: 0s;
+  }
+}
+

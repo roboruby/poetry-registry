@@ -1,0 +1,252 @@
+/* astryx-component-command-palette - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's CommandPalette (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/CommandPalette/
+   CommandPalette.tsx, CommandPaletteInput.tsx, CommandPaletteList.tsx,
+   CommandPaletteItem.tsx, CommandPaletteGroup.tsx, CommandPaletteEmpty.tsx
+   and CommandPaletteFooter.tsx at v0.7.22, the panel from Dialog/Dialog.tsx,
+   the tokens from theme/tokens.stylex.ts. Colours are Poetry tokens:
+   background-surface -> background, text-primary -> foreground,
+   text-secondary and icon-secondary -> muted-foreground, border -> border,
+   the hover and press overlays -> the foreground at 5% and 10%. The panel
+   is Poetry's dialog (or, inline, a div of the same look) holding
+   poetry_command over the footer; the rules reach the command through its
+   data-slots. The shadow and the overlay are the original's own, deeper in
+   the dark scheme. */
+@layer base {
+  /* The panel: 640px wide, at most 480px tall, the background surface at
+     the container corner with the high shadow and no padding. The dialog
+     form names three attributes so it outranks the dialog restyle. */
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel,
+  .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+    --astryx-component-command-palette-ink: rgb(0 0 0 / 0.1);
+    --astryx-component-command-palette-ink-far: rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+    box-sizing: border-box;
+    width: 640px;
+    max-width: min(100%, calc(100dvw - calc(var(--spacing) * 8)));
+    max-height: 480px;
+    gap: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: var(--radius-xl);
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 2px 2px var(--astryx-component-command-palette-ink), 0 8px 24px var(--astryx-component-command-palette-ink-far);
+    font-size: var(--text-sm);
+    line-height: 1.4286;
+    font-weight: var(--font-weight-normal);
+    text-align: start;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    animation: none;
+  }
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel:where(.dark *),
+  .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"]:where(.dark *) {
+    --astryx-component-command-palette-ink: rgb(0 0 0 / 0.2);
+    --astryx-component-command-palette-ink-far: rgb(0 0 0 / 0.3);
+  }
+  .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+    display: flex;
+    flex-direction: column;
+  }
+  /* The overlay does not blur the page. */
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel::backdrop {
+    background-color: rgb(1 18 40 / 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel:where(.dark *)::backdrop {
+    background-color: rgb(17 17 18 / 0.6);
+  }
+  /* The entrance: from 16px below and 95% size, faded out, to rest, over
+     550ms on the standard ease. Closing is immediate. */
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[data-open] {
+    animation: community-astryx-component-command-palette-enter 550ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[data-open] {
+      animation: none;
+    }
+  }
+  /* The dialog's title names it for assistive technology only. */
+  .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel > [data-slot="dialog-header"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The column inside the panel: the palette takes the room left by the
+     footer, and its list scrolls when the panel reaches its height. */
+  .astryx-component-command-palette [data-slot="astryx-component-command-palette-body"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .astryx-component-command-palette [data-slot="astryx-component-command-palette-body"] > [data-slot="command"] {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+  }
+
+  /* The search row: 12px by 16px round a 20px line, a 16px glyph in the
+     secondary colour 8px from the text, and a rule under it. */
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-input-wrapper"] {
+    flex-shrink: 0;
+    height: auto;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    border-bottom: 1px solid var(--border);
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-search-icon"] {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-search-icon"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: inherit;
+    opacity: 1;
+    stroke-width: 1.5px;
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-input"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: 1.4286;
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-input"]::placeholder {
+    color: var(--muted-foreground);
+  }
+  .astryx-component-command-palette [data-slot="astryx-component-command-palette-input-end"] {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--spacing);
+  }
+
+  /* The list: a 4px inset, 2px between rows, scrolling inside the panel. */
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-list"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: calc(var(--spacing) * 0.5);
+    min-height: 0;
+    max-height: none;
+    padding: var(--spacing);
+    scroll-padding-block: var(--spacing);
+  }
+  /* No match: the message in 12px secondary text, 32px above and below. */
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-empty"] {
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.6667;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-group"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    padding: var(--spacing) 0;
+    color: inherit;
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-group-heading"] {
+    padding: var(--spacing) calc(var(--spacing) * 3);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.6667;
+    font-weight: var(--font-weight-normal);
+    user-select: none;
+  }
+  /* A row: 8px by 12px round a 20px line, the inner corner. */
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"] {
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: 1.4286;
+  }
+  /* The highlight is the foreground at 5% over the row, 10% pressed. */
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"][data-highlighted] {
+    background-color: transparent;
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    color: var(--foreground);
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-item"]:not([data-disabled]):active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  .astryx-component-command-palette [data-slot="command"] [data-slot="command-shortcut"] {
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted-foreground);
+    letter-spacing: normal;
+  }
+
+  /* The footer: 8px by 16px, the hints 16px apart in 12px secondary
+     text, each hint's keys 4px from its word, and a rule above it. */
+  .astryx-component-command-palette [data-slot="astryx-component-command-palette-footer"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-shrink: 0;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.6667;
+  }
+  .astryx-component-command-palette [data-slot="astryx-component-command-palette-hint"] {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+  }
+
+  /* Forced colours drop the shadow: a 1px border keeps the panel apart
+     from the page. */
+  @media (forced-colors: active) {
+    .astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel,
+    .astryx-component-command-palette > [data-slot="astryx-component-command-palette-panel"] {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+/* Outside the layers: what Poetry's dialog and command set with their own
+   utility classes. The open dialog is a column (Poetry's is a grid), and
+   a row that can be picked shows the pointer. */
+.astryx-component-command-palette > [data-slot="dialog"] > [data-slot="dialog-content"].astryx-component-command-palette-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.astryx-component-command-palette [data-slot="command"] [data-slot="command-item"]:not([data-disabled]) {
+  cursor: pointer;
+}
+
+@keyframes community-astryx-component-command-palette-enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.95;
+  }
+}
+

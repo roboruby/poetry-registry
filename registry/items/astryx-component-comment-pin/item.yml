@@ -1,0 +1,172 @@
+name: astryx-component-comment-pin
+type: registry:component
+title: Comment Pin
+description: "Use CommentPin as the interactive anchor for comments attached to images, documents, canvases, table regions, or content margins. Pass the distinct participants (lead first), the total number of threads the host grouped at that anchor, and how many of them are unread. The component intentionally has no coordinates, anchor IDs, thread IDs, clustering algorithm, resolved state, or popover: those stay with the product so the same marker can sit over transformed media or in normal document layout. Render a pin only for discussion that should show; to hide resolved threads, stop rendering their pins. Participant Avatars and the overflow circle suppress their own tooltips and interaction; the pin is the only button and its label is the complete action name."
+source:
+  registry: "@astryx"
+  item: component-comment-pin
+  url: https://astryx.atmeta.com/shadcn/component-comment-pin.json
+  sha256: 0c34feda20858e56a6f59e3e00080992e09fa3733bac1f4e47e8a22faf5ed30c
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-avatar
+  - astryx-component-avatar-group
+  - astryx-component-status-dot
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_comment_pin(label: "Open comment from Maya Chen",
+  participants: [{ id: "maya", name: "Maya Chen", src: url }]) renders one
+  button, type button, named by label:, that keeps no state: the host places
+  it, opens what it annotates and says whether it is open. participants: are
+  the distinct people, lead first, as hashes with id:, name: and an optional
+  src: photo (initials without one); pass every one, because the pin shows
+  the first for a single thread. thread_count: above 1 is a group: up to
+  three circles (every person when three or fewer, otherwise the first two and
+  an ellipsis circle), then the total in tabular numbers. unread_count:
+  above 0 adds the primary-coloured dot after the face or the total, capped
+  at thread_count; faces, total and dot are hidden from assistive tech, so
+  put the grouped and unread context in the label. size: sm, md or lg is a
+  28, 32 or 36px pin with 20, 24 or 28px circles. highlighted: true draws a
+  2px ring in the primary colour (visual only: set aria-expanded yourself
+  while its area is open). disabled: true is aria-disabled at half opacity
+  with the pin still a tab stop, no tooltip and none of the host's actions
+  (data-action, command, commandfor, onclick are withheld). Host attributes
+  reach the button, except id: on an enabled pin, which the tooltip owns (use a data attribute to find it). The label shows in a tooltip above the pin, after a 200ms
+  rest on hover and at once on keyboard focus, in Poetry's tooltip and the
+  astryx-component-tooltip restyle; the tooltip's root has no box
+  of its own (display contents), so a class that places the pin (absolute,
+  with -translate-y-full so its bottom-start corner sits on the anchor, and
+  rtl:-translate-x-full) works as on the original's. Coordinates, clustering,
+  resolved state and the opened thread stay with the host: a native popover
+  with command: "toggle-popover", commandfor: its id, is one way to open it.
+  From the original's packages/core/src/CommentPin/CommentPin.tsx at
+  v0.7.22. Left out: the original's touch-press release fade.
+css: |
+  /* Adapted from Astryx's CommentPin (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/CommentPin/CommentPin.tsx
+     at v0.7.22, with the hover and press tint from
+     utils/interactionOverlay.stylex.ts and the ring from
+     utils/focusOutline.stylex.ts. Colours are Poetry tokens: background-popover
+     -> popover, text-secondary -> muted-foreground, accent -> primary and
+     ring. The pin is a plain button: heights are calc(var(--spacing) * 7/8/9),
+     the padding centres the circle in the height less the 1px transparent
+     border, three corners are half the height (not the 9999px radius, which
+     would shrink the 2px corner to nothing) and the logical bottom-start
+     corner is 2px, so it mirrors under rtl. Every rule sits in the base
+     layer, where a host's utilities on the pin still win. */
+  @layer base {
+    .astryx-component-comment-pin {
+      --astryx-component-comment-pin-height: calc(var(--spacing) * 7);
+      --astryx-component-comment-pin-face: 20px;
+      --astryx-component-comment-pin-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 12px rgb(0 0 0 / 0.1);
+      --astryx-component-comment-pin-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+      --astryx-component-comment-pin-press: color-mix(in oklab, var(--foreground) 10%, transparent);
+      appearance: none;
+      box-sizing: border-box;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+      transform-origin: left bottom;
+      margin: 0;
+      min-width: var(--astryx-component-comment-pin-height);
+      height: var(--astryx-component-comment-pin-height);
+      padding: calc((var(--astryx-component-comment-pin-height) - var(--astryx-component-comment-pin-face)) / 2 - 1px);
+      border: 1px solid transparent;
+      border-start-start-radius: calc(var(--astryx-component-comment-pin-height) / 2);
+      border-start-end-radius: calc(var(--astryx-component-comment-pin-height) / 2);
+      border-end-end-radius: calc(var(--astryx-component-comment-pin-height) / 2);
+      border-end-start-radius: 2px;
+      background-color: var(--popover);
+      background-image: none;
+      box-shadow: var(--astryx-component-comment-pin-shadow);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      font-weight: 600;
+      white-space: nowrap;
+      user-select: none;
+      outline: 0 none;
+    }
+    .dark .astryx-component-comment-pin {
+      --astryx-component-comment-pin-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 12px rgb(0 0 0 / 0.2);
+    }
+    [dir="rtl"] .astryx-component-comment-pin { transform-origin: right bottom; }
+    .astryx-component-comment-pin[data-size="md"] { --astryx-component-comment-pin-height: calc(var(--spacing) * 8); --astryx-component-comment-pin-face: 24px; }
+    .astryx-component-comment-pin[data-size="lg"] { --astryx-component-comment-pin-height: calc(var(--spacing) * 9); --astryx-component-comment-pin-face: 28px; }
+    .astryx-component-comment-pin:is([data-grouped], [data-unread]) {
+      justify-content: flex-start;
+      gap: calc(var(--spacing) * 1);
+    }
+    .astryx-component-comment-pin[data-highlighted] {
+      box-shadow: 0 0 0 2px var(--primary), var(--astryx-component-comment-pin-shadow);
+    }
+    .astryx-component-comment-pin[data-disabled] {
+      cursor: default;
+      opacity: 0.5;
+    }
+    @media (hover: hover) {
+      .astryx-component-comment-pin:hover:not([data-disabled]) {
+        background-image: linear-gradient(var(--astryx-component-comment-pin-hover), var(--astryx-component-comment-pin-hover));
+      }
+    }
+    .astryx-component-comment-pin:active:not([data-disabled]) {
+      background-image: linear-gradient(var(--astryx-component-comment-pin-press), var(--astryx-component-comment-pin-press));
+    }
+    .astryx-component-comment-pin:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    .astryx-component-comment-pin-faces {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    /* A group draws every face inside a 2px ring; the first ring sits in
+       the start padding so the faces keep their distance from the edge. */
+    .astryx-component-comment-pin[data-grouped] .astryx-component-comment-pin-faces {
+      margin-inline-start: -2px;
+    }
+    .astryx-component-comment-pin .astryx-component-comment-pin-overflow {
+      padding-inline: 0;
+    }
+    .astryx-component-comment-pin-ellipsis {
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.5px;
+    }
+    .astryx-component-comment-pin[data-size="lg"] .astryx-component-comment-pin-ellipsis { width: 20px; height: 20px; }
+    .astryx-component-comment-pin-trailing {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      padding-inline-end: calc(var(--spacing) * 1);
+    }
+    .astryx-component-comment-pin-count {
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (forced-colors: active) {
+      .astryx-component-comment-pin[data-highlighted] {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background-color: Highlight;
+        color: HighlightText;
+        box-shadow: none;
+      }
+      .astryx-component-comment-pin[data-disabled]:not([data-highlighted]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+      .astryx-component-comment-pin[data-disabled] { opacity: 1; }
+      .astryx-component-comment-pin-trailing .astryx-component-status-dot {
+        forced-color-adjust: none;
+        background-color: currentColor;
+      }
+    }
+  }
