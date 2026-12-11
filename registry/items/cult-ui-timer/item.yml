@@ -1,0 +1,66 @@
+name: cult-ui-timer
+type: registry:component
+title: Timer
+description: A pill with a clock and a time that counts up from zero in three formats, or shows a fixed time, in four surfaces and three sizes.
+traits:
+  - animated
+docs: >-
+  Give it an id: and it counts up from zero, formatted as format: (ss_ms
+  reads 00.00, mm_ss 00:00, hh_mm_ss 00:00:00). loading: true starts it on
+  load and spins the clock; with motion reduced it keeps the saved value
+  and the clock holds still. Buttons anywhere on the page move it with
+  commandfor: its id and command: "--start" (keeps the elapsed time),
+  "--stop", "--reset" (zero, running or not) or "--toggle"; a start from a
+  button always counts. A toggle button that carries data-label-idle and
+  data-label-running gets that name for the state it is in, and
+  data-running while the timer runs, so it can swap its icon. time: shows
+  a fixed text and never counts (the compound form); loading: then only
+  spins the clock. variant: (default, outline, ghost, destructive), size:
+  (sm, md, lg) and label: (the accessible name, "Timer" by default) shape
+  it. It is announced as a timer and its changes are not read out. Includes
+  a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_timer_controller.js.
+css: |
+  /* Adapted from cult-ui's timer (MIT, Copyright (c) 2023 Jordan-Gilliam),
+     https://github.com/nolly-studio/cult-ui. */
+  [data-slot="cult-ui-timer"][data-variant="default"] {
+    box-shadow: inset 0 -2.10843px 0 0 var(--muted), 0 1.20482px 6.3253px 0 var(--muted);
+  }
+
+  [data-slot="cult-ui-timer"][data-variant="outline"] {
+    box-shadow: inset 0 1px 0 0 hsla(0, 0%, 0%, 0.02), inset 0 0 0 1px hsla(0, 0%, 0%, 0.02),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+
+  /* The clock turns once every two seconds while the timer runs. */
+  @keyframes community-cult-ui-timer-spin {
+    to { rotate: 360deg; }
+  }
+
+  [data-slot="cult-ui-timer"][data-running] [data-slot="cult-ui-timer-icon"] {
+    animation: community-cult-ui-timer-spin 2s linear infinite;
+  }
+
+  /* Reduced motion holds the clock still. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-timer"] [data-slot="cult-ui-timer-icon"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-timer"] [data-slot="cult-ui-timer-icon"] {
+    animation: none;
+  }
+
+  /* A toggle button shows play until the timer runs, then pause. */
+  [data-cult-ui-timer-pause] { display: none; }
+  [data-running] [data-cult-ui-timer-play] { display: none; }
+  [data-running] [data-cult-ui-timer-pause] { display: inline-flex; }
+source:
+  registry: "@cult-ui"
+  item: timer
+  url: https://cult-ui.com/r/timer.json
+  sha256: 714bdbea9817c36ead98d849d6e536977edc04eaa2a837fb3ff276d73e21127d
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

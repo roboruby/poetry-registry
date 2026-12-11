@@ -1,0 +1,78 @@
+{
+  "name": "cult-ui-three-d-carousel",
+  "type": "registry:component",
+  "title": "3D carousel",
+  "description": "A ring of pictures on a cylinder seen in perspective, turned by dragging it, that opens a pressed picture in a black panel over the page.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "9f4b802d7f79",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "three-d-carousel",
+      "url": "https://cult-ui.com/r/three-d-carousel.json",
+      "sha256": "6785fe2929c2db51921e06f1db0a4544d5f4116d60973d67b8842b06f54658a8",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "3d"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-three-d-carousel.webp",
+      "width": 1344,
+      "height": 1132
+    },
+    "demo": "<%# The original's demo: the carousel inside a dashed frame at least 500 px tall, with the original's fourteen pictures, each an address built from a keyword that answers with a photograph. %>\n<% keywords = %w[night city sky sunset sunrise winter skyscraper building cityscape architecture street lights downtown bridge] %>\n<div class=\"w-full min-w-0 max-w-4xl\">\n  <div class=\"flex min-h-[500px] flex-col justify-center space-y-4 rounded-lg border border-dashed\">\n    <div class=\"p-2\">\n      <%= cult_ui_three_d_carousel(id: \"three-d-carousel\",\n                                   images: keywords.map { |keyword| { src: \"https://picsum.photos/200/300?#{keyword}\", alt: keyword } }) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_three_d_carousel",
+      "options": [
+        {
+          "name": "images",
+          "type": null,
+          "required": true,
+          "description": "The pictures, each { src:, alt: }: the picture's address and its alternative text, which names its face."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The carousel's name for screen readers; \"Photo carousel\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "images: is a list of { src:, alt: } hashes: src is the picture's address (never bundled), alt the words a screen reader says for it, which also name its face. The original shows fourteen; the ring's size stays the same, so fewer pictures make wider faces.",
+        "The box is 500 px tall and as wide as its container; class: changes the height (h-96).",
+        "Dragging turns it; pressing a picture opens it in a modal panel that Escape or a press closes. label: names the carousel for screen readers."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_three_d_carousel/component.html.erb",
+      "target": "app/components/community/cult_ui_three_d_carousel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_three_d_carousel/component.rb",
+      "target": "app/components/community/cult_ui_three_d_carousel/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_three_d_carousel/preview.rb",
+      "target": "app/components/community/cult_ui_three_d_carousel/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_three_d_carousel/style.rb",
+      "target": "app/components/community/cult_ui_three_d_carousel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_three_d_carousel_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_three_d_carousel_controller.js"
+    }
+  ],
+  "docs": "cult_ui_three_d_carousel(images: [{ src: \"https://...\", alt: \"night\" }, ...]) draws the pictures round a cylinder in a box 500 px tall and as wide as its container (class: changes the height). images: is the list, each a picture's address (never bundled) and its alternative text, which names its face; the ring keeps the original's size (1800 px round, 1100 px in a window 640 px wide or less), so fewer pictures make wider faces. Dragging it sideways turns it, faster the further the pointer is held from where the drag began, and letting go coasts it on a spring. Pressing a picture opens it in a black rounded panel, a modal dialog that grows from the middle of the window, the picture easing up to its own size; pressing the panel or Escape closes it, and focus goes back to the picture's face. Each face is a button named by its picture's alt; a face focused from the keyboard turns to the front, and ArrowLeft and ArrowRight move to the face beside it. label: names the carousel for screen readers (\"Photo carousel\"). Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_three_d_carousel_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Each face's place is set by a <style> block that carries the page's Content Security Policy nonce. Reduced motion stops the cylinder where it is let go and opens and closes the panel at once."
+}

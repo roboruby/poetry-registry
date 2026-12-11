@@ -1,0 +1,85 @@
+name: cult-ui-texture-card
+type: registry:component
+title: Texture card
+description: Card drawn as a material, five nested hairline borders alternating light and dark round a soft gradient, with header, title, description, body, footer and separator parts
+traits:
+- gradient
+- own-colors
+demoDependencies:
+- cult-ui-texture-button
+docs: >-
+  Render cult_ui_texture_card(styled: true) do |card| ... end: a card drawn as five nested one pixel borders, each a pixel
+  tighter in its corner and alternating light and dark, round a top-to-bottom gradient, with the card's own neutral grey
+  text. styled: true is the 24px card with a pale grey to white gradient behind the borders (dark grey in the dark scheme);
+  the default follows the theme's --radius and puts a card to secondary gradient inside the borders. The block yields the
+  card, and its parts render where they are written: card.header (24px clear of the card's top edge when it comes first,
+  or its bottom edge when last; give it its own padding and layout with class:), card.title (an h3; tag: :h2 or another
+  heading to fit the page outline), card.description (a small line), card.body (the padded content), card.footer (a padded
+  row, its items spread apart) and card.separator (a two pixel line, light over dark). Each part takes words or a block,
+  class: (merged after its own) and any other attribute; class: on the helper lands on the outer border. Anything else in
+  the block (a strip under the footer, say) sits inside the innermost border as written. The colours are the item's own,
+  light and dark: a host recolours the card by setting its custom properties in a class (--cult-ui-texture-card-edge-0 to
+  -edge-4 for the five borders, -surface and -inner-surface for the two gradients, -fg, -title, -description,
+  -separator-top, -separator-bottom, and -radius for the outer corner).
+css: |
+  /* Adapted from cult-ui's texture-card (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The card's material, in the light and the dark scheme: the five
+     borders from the outside in, the corner of each (a pixel tighter than
+     the one round it), the gradient behind the outer border (styled) or
+     inside the inner one (the default), the text, the title, the
+     description and the separator's two lines. Neutral greys are the
+     original's own; the default card's gradient and its dark outer border
+     follow the theme. In the base layer, so a host's class can set any of
+     them. */
+  @layer base {
+    [data-slot="cult-ui-texture-card"] {
+      --cult-ui-texture-card-radius: var(--radius);
+      --cult-ui-texture-card-radius-1: calc(var(--cult-ui-texture-card-radius) - 1px);
+      --cult-ui-texture-card-radius-2: calc(var(--cult-ui-texture-card-radius) - 2px);
+      --cult-ui-texture-card-radius-3: calc(var(--cult-ui-texture-card-radius) - 3px);
+      --cult-ui-texture-card-radius-4: calc(var(--cult-ui-texture-card-radius) - 4px);
+      --cult-ui-texture-card-edge-0: oklch(100% 0 0 / 0.6);
+      --cult-ui-texture-card-edge-1: oklch(0% 0 0 / 0.1);
+      --cult-ui-texture-card-edge-2: oklch(100% 0 0 / 0.5);
+      --cult-ui-texture-card-edge-3: oklch(14.5% 0 0 / 0.2);
+      --cult-ui-texture-card-edge-4: oklch(100% 0 0 / 0.5);
+      --cult-ui-texture-card-surface: none;
+      --cult-ui-texture-card-inner-surface: linear-gradient(to bottom, color-mix(in oklab, var(--card) 70%, transparent), color-mix(in oklab, var(--secondary) 50%, transparent));
+      --cult-ui-texture-card-fg: oklch(55.6% 0 0);
+      --cult-ui-texture-card-title: oklch(20.5% 0 0);
+      --cult-ui-texture-card-description: oklch(43.9% 0 0);
+      --cult-ui-texture-card-separator-top: oklch(98.5% 0 0);
+      --cult-ui-texture-card-separator-bottom: oklch(87% 0 0 / 0.5);
+    }
+    [data-slot="cult-ui-texture-card"]:is(.dark *, .dark) {
+      --cult-ui-texture-card-edge-0: color-mix(in oklab, var(--border) 30%, transparent);
+      --cult-ui-texture-card-edge-1: oklch(20.5% 0 0 / 0.8);
+      --cult-ui-texture-card-edge-2: oklch(14.5% 0 0);
+      --cult-ui-texture-card-edge-3: oklch(20.5% 0 0 / 0.7);
+      --cult-ui-texture-card-edge-4: oklch(37.1% 0 0 / 0.5);
+      --cult-ui-texture-card-title: oklch(97% 0 0);
+      --cult-ui-texture-card-description: oklch(70.8% 0 0);
+      --cult-ui-texture-card-separator-top: oklch(14.5% 0 0);
+      --cult-ui-texture-card-separator-bottom: oklch(37.1% 0 0 / 0.5);
+    }
+
+    /* styled: a 24px corner and its own gradient behind the borders. */
+    [data-slot="cult-ui-texture-card"][data-styled] {
+      --cult-ui-texture-card-radius: 24px;
+      --cult-ui-texture-card-surface: linear-gradient(to bottom, oklch(97% 0 0), oklch(100% 0 0 / 0.7));
+      --cult-ui-texture-card-inner-surface: none;
+    }
+    [data-slot="cult-ui-texture-card"][data-styled]:is(.dark *, .dark) {
+      --cult-ui-texture-card-edge-0: oklch(14.7% 0.004 49.25 / 0.6);
+      --cult-ui-texture-card-surface: linear-gradient(to bottom, oklch(26.9% 0 0), oklch(20.5% 0 0));
+    }
+  }
+source:
+  registry: "@cult-ui"
+  item: texture-card
+  url: https://cult-ui.com/r/texture-card.json
+  sha256: 4278bbbd9e0721da9c0ad3c5ab5112ba05ab0dc50ae5cbbc0d1da4ec9644b21f
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

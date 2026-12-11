@@ -1,0 +1,100 @@
+name: cult-ui-three-d-carousel
+type: registry:component
+title: 3D carousel
+description: A ring of pictures on a cylinder seen in perspective, turned by dragging it, that opens a pressed picture in a black panel over the page.
+traits:
+  - animated
+  - 3d
+docs: >-
+  cult_ui_three_d_carousel(images: [{ src: "https://...", alt: "night" }, ...])
+  draws the pictures round a cylinder in a box 500 px tall and as wide as its
+  container (class: changes the height). images: is the list, each a picture's
+  address (never bundled) and its alternative text, which names its face; the
+  ring keeps the original's size (1800 px round, 1100 px in a window 640 px
+  wide or less), so fewer pictures make wider faces. Dragging it sideways
+  turns it, faster the further the pointer is held from where the drag
+  began, and letting go coasts it on a spring. Pressing a picture opens it in
+  a black rounded panel, a modal dialog that grows from the middle of the
+  window, the picture easing up to its own size; pressing the panel or
+  Escape closes it, and focus goes back to the picture's face. Each face is a
+  button named by its picture's alt; a face focused from the keyboard turns to
+  the front, and ArrowLeft and ArrowRight move to the face beside it. label:
+  names the carousel for screen readers ("Photo carousel"). Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_three_d_carousel_controller.js;
+  poetry:add adds it to config/controllers_manifest.json, and a running
+  server restarts. Each face's place is set by a <style> block that carries
+  the page's Content Security Policy nonce. Reduced motion stops the cylinder
+  where it is let go and opens and closes the panel at once.
+css: |
+  /* Adapted from cult-ui's three-d-carousel (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     cylinder is 1800 px round (1100 px in a window 640 px wide or less),
+     seen through a perspective of 1000 px; each of its faces is a slice of
+     that round, turned by its index and pushed out by the radius. The
+     controller writes the turn. The panel grows from nothing in 0.5 s and
+     shrinks back the same way, its picture easing up from half its size
+     after 0.5 s, and each picture on the ring clears from a 4 px blur in
+     0.15 s. */
+  [data-slot="cult-ui-three-d-carousel"] {
+    --cult-ui-three-d-carousel-round: 1800px;
+  }
+  @media (max-width: 640px) {
+    [data-slot="cult-ui-three-d-carousel"] {
+      --cult-ui-three-d-carousel-round: 1100px;
+    }
+  }
+  [data-slot="cult-ui-three-d-carousel-stage"] {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  [data-slot="cult-ui-three-d-carousel-cylinder"] {
+    width: var(--cult-ui-three-d-carousel-round);
+    transform-style: preserve-3d;
+    transform: rotate3d(0, 1, 0, var(--cult-ui-three-d-carousel-rotation, 0deg));
+  }
+  [data-slot="cult-ui-three-d-carousel-face"] {
+    width: calc(var(--cult-ui-three-d-carousel-round) / var(--cult-ui-three-d-carousel-count, 1));
+    transform: rotateY(calc(var(--cult-ui-three-d-carousel-index, 0) * 360deg / var(--cult-ui-three-d-carousel-count, 1))) translateZ(calc(var(--cult-ui-three-d-carousel-round) / 6.283185307));
+  }
+  @keyframes community-cult-ui-three-d-carousel-clear {
+    from { filter: blur(4px); }
+  }
+  @keyframes community-cult-ui-three-d-carousel-grow {
+    from { opacity: 0; scale: 0; }
+  }
+  @keyframes community-cult-ui-three-d-carousel-shrink {
+    to { opacity: 0; scale: 0; }
+  }
+  @keyframes community-cult-ui-three-d-carousel-zoom {
+    from { scale: 0.5; }
+  }
+  [data-slot="cult-ui-three-d-carousel-image"] {
+    animation: community-cult-ui-three-d-carousel-clear 150ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  [data-slot="cult-ui-three-d-carousel-overlay"][open] {
+    animation: community-cult-ui-three-d-carousel-grow 500ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  [data-slot="cult-ui-three-d-carousel-overlay"][open][data-closing] {
+    animation: community-cult-ui-three-d-carousel-shrink 500ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+  [data-slot="cult-ui-three-d-carousel-picture"] {
+    animation: community-cult-ui-three-d-carousel-zoom 500ms cubic-bezier(0.25, 0.1, 0.25, 1) 500ms backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-three-d-carousel-image"], [data-slot="cult-ui-three-d-carousel-overlay"], [data-slot="cult-ui-three-d-carousel-picture"]) {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-three-d-carousel-image"], [data-slot="cult-ui-three-d-carousel-overlay"], [data-slot="cult-ui-three-d-carousel-picture"]) {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: three-d-carousel
+  url: https://cult-ui.com/r/three-d-carousel.json
+  sha256: 6785fe2929c2db51921e06f1db0a4544d5f4116d60973d67b8842b06f54658a8
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

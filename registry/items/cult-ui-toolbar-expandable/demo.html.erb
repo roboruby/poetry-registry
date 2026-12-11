@@ -1,0 +1,228 @@
+<%# The original's demo page: a controlled toolbar whose page buttons
+    command it (Expand/Collapse, Configuration, Deploy, Reset) above a
+    status line that follows its change event, then the five-step
+    deployment workflow and the two-step download configuration. The
+    deployment steps render in two toolbars, so their fields take ids
+    under each toolbar's own prefix. The swatches, the green deploy box and
+    its button are the original's own colours. %>
+<% bind = ->(toolbar, attributes) { { "data-cult-ui-toolbar-expandable-for": toolbar }.merge(attributes) } %>
+<% deployment_steps = lambda do |toolbar, prefix| %>
+  <% toolbar.with_step(value: "setup", title: "Project Setup",
+                       description: "Initialize your project with the required dependencies and configuration.") do %>
+    <div class="space-y-4">
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-project-name") { "Project Name" } %>
+        <%= poetry_input(id: "#{prefix}-project-name", placeholder: "my-awesome-app") %>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-framework") { "Framework" } %>
+        <%= poetry_native_select(id: "#{prefix}-framework", options: [ "Next.js", "React", "Vue.js" ], class: "w-full") %>
+      </div>
+      <%= poetry_button(class: "w-full") do %>
+        <%= poetry_icon(name: :code, class: "mr-2 size-4") %>
+        Initialize Project
+      <% end %>
+    </div>
+  <% end %>
+  <% toolbar.with_step(value: "configure", title: "Configuration",
+                       description: "Set up environment variables and project settings for optimal performance.") do %>
+    <div class="space-y-4">
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-api-key") { "API Key" } %>
+        <%= poetry_input(id: "#{prefix}-api-key", type: "password", placeholder: "Enter your API key") %>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-database-url") { "Database URL" } %>
+        <%= poetry_input(id: "#{prefix}-database-url", placeholder: "postgresql://...") %>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-environment") { "Environment" } %>
+        <%= poetry_native_select(id: "#{prefix}-environment", options: [ "Development", "Staging", "Production" ],
+                                 class: "w-full") %>
+      </div>
+      <%= poetry_button(variant: :outline, class: "w-full bg-transparent") do %>
+        <%= poetry_icon(name: :settings, class: "mr-2 size-4") %>
+        Save Configuration
+      <% end %>
+    </div>
+  <% end %>
+  <% toolbar.with_step(value: "customize", title: "Customize Design",
+                       description: "Personalize your application's appearance and branding elements.") do %>
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="space-y-2">
+          <%= poetry_label { "Primary Color" } %>
+          <div class="flex gap-2">
+            <div class="size-8 rounded-md border-2 border-blue-600 bg-blue-500"></div>
+            <div class="size-8 rounded-md bg-green-500"></div>
+            <div class="size-8 rounded-md bg-purple-500"></div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <%= poetry_label(for_id: "#{prefix}-theme") { "Theme" } %>
+          <%= poetry_native_select(id: "#{prefix}-theme", options: [ "Light", "Dark", "Auto" ], class: "w-full") %>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-logo") { "Logo Upload" } %>
+        <%= poetry_input(id: "#{prefix}-logo", type: "file", accept: "image/*") %>
+      </div>
+      <%= poetry_button(variant: :outline, class: "w-full bg-transparent") do %>
+        <%= poetry_icon(name: :palette, class: "mr-2 size-4") %>
+        Apply Theme
+      <% end %>
+    </div>
+  <% end %>
+  <% toolbar.with_step(value: "upload", title: "Upload Assets",
+                       description: "Upload your project files, images, and other assets to the platform.") do %>
+    <div class="space-y-4">
+      <div class="rounded-lg border-2 border-input border-dashed p-6 text-center">
+        <%= poetry_icon(name: :upload, class: "mx-auto mb-2 size-8 text-muted-foreground") %>
+        <p class="mb-2 text-muted-foreground text-sm">Drag and drop files here</p>
+        <%= poetry_button(variant: :outline, size: :sm) { "Choose Files" } %>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-description") { "Asset Description" } %>
+        <%= poetry_textarea(id: "#{prefix}-description", placeholder: "Describe your assets...", rows: 3) %>
+      </div>
+      <%= poetry_button(class: "w-full") do %>
+        <%= poetry_icon(name: :upload, class: "mr-2 size-4") %>
+        Upload Assets
+      <% end %>
+    </div>
+  <% end %>
+  <% toolbar.with_step(value: "deploy", title: "Deploy",
+                       description: "Deploy your application to production with automatic scaling and monitoring.") do %>
+    <div class="space-y-4">
+      <div class="rounded-lg border border-green-200 bg-green-50 p-4">
+        <div class="mb-2 flex items-center gap-2">
+          <%= poetry_icon(name: :"circle-check", class: "size-5 text-green-600") %>
+          <span class="font-medium text-green-800">Ready to Deploy</span>
+        </div>
+        <p class="text-green-700 text-sm">
+          All checks passed. Your application is ready for production deployment.
+        </p>
+      </div>
+      <div class="space-y-2">
+        <%= poetry_label(for_id: "#{prefix}-region") { "Deployment Region" } %>
+        <%= poetry_native_select(id: "#{prefix}-region",
+                                 options: [ "US East (Virginia)", "US West (California)", "Europe (Frankfurt)",
+                                            "Asia Pacific (Singapore)" ],
+                                 class: "w-full") %>
+      </div>
+      <%= poetry_button(class: "w-full bg-green-600 hover:bg-green-700") do %>
+        <%= poetry_icon(name: :rocket, class: "mr-2 size-4") %>
+        Deploy to Production
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+<% download_steps = lambda do |toolbar| %>
+  <% toolbar.with_step(value: "format", title: "Choose Format",
+                       description: "Select the download format that best suits your needs.") do %>
+    <div class="space-y-4">
+      <div class="grid gap-3">
+        <label class="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-muted/50">
+          <input type="radio" name="format" value="zip" checked>
+          <div>
+            <div class="font-medium">ZIP Archive</div>
+            <div class="text-muted-foreground text-sm">Complete project as compressed file</div>
+          </div>
+        </label>
+        <label class="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-muted/50">
+          <input type="radio" name="format" value="git">
+          <div>
+            <div class="font-medium">Git Repository</div>
+            <div class="text-muted-foreground text-sm">Clone-ready repository with history</div>
+          </div>
+        </label>
+      </div>
+    </div>
+  <% end %>
+  <% toolbar.with_step(value: "options", title: "Download Options",
+                       description: "Configure additional options for your download.") do %>
+    <div class="space-y-4">
+      <div class="space-y-3">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" checked>
+          <span class="text-sm">Include dependencies</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" checked>
+          <span class="text-sm">Include documentation</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox">
+          <span class="text-sm">Include example files</span>
+        </label>
+      </div>
+      <%= poetry_button(variant: :outline, class: "w-full bg-transparent") do %>
+        <%= poetry_icon(name: :settings, class: "mr-2 size-4") %>
+        Configure Options
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+<div class="w-full min-w-0 pb-8">
+  <div class="mx-auto max-w-sm sm:max-w-5xl">
+    <div class="px-4 pt-8 pb-8 text-center sm:px-6 sm:pt-16 sm:pb-12">
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border bg-muted px-3 py-1 font-medium text-muted-foreground text-xs">
+        Component Demo
+      </div>
+      <h1 class="mb-3 text-balance font-semibold text-2xl text-foreground sm:text-3xl">Dynamic Toolbar Expandable</h1>
+      <p class="mx-auto max-w-lg text-balance text-muted-foreground text-sm leading-relaxed sm:text-base">
+        Sophisticated expandable toolbar with smooth animations and step-based navigation for complex workflows.
+      </p>
+    </div>
+
+    <div class="mx-auto max-w-2xl space-y-12 px-4 sm:space-y-16 sm:px-0">
+      <section class="rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8">
+        <div class="mb-8">
+          <h2 class="mb-2 font-medium text-foreground text-lg">Controlled Usage</h2>
+          <p class="text-muted-foreground text-sm">External state management for programmatic control</p>
+        </div>
+        <div class="mb-6 p-3 sm:p-4">
+          <div class="mb-3 flex flex-wrap gap-2">
+            <%= poetry_button(variant: :outline, size: :sm, class: "text-xs sm:text-sm",
+                              command: "--toggle", commandfor: "toolbar-controlled") do %>
+              <%= tag.span("Expand", **bind.("toolbar-controlled", "data-cult-ui-toolbar-expandable-when": "collapsed")) %>
+              <%= tag.span("Collapse", hidden: true, **bind.("toolbar-controlled", "data-cult-ui-toolbar-expandable-when": "expanded")) %>
+            <% end %>
+            <%= poetry_button(variant: :outline, size: :sm, class: "text-xs sm:text-sm",
+                              command: "--open", commandfor: "toolbar-controlled", value: "configure") { "Configuration" } %>
+            <%= poetry_button(variant: :outline, size: :sm, class: "text-xs sm:text-sm",
+                              command: "--open", commandfor: "toolbar-controlled", value: "deploy") { "Deploy" } %>
+            <%= poetry_button(variant: :ghost, size: :sm, class: "text-xs sm:text-sm",
+                              command: "--reset", commandfor: "toolbar-controlled") { "Reset" } %>
+          </div>
+          <div class="font-mono text-muted-foreground text-xs">
+            expanded: <%= tag.span("true", hidden: true, **bind.("toolbar-controlled", "data-cult-ui-toolbar-expandable-when": "expanded")) %><%= tag.span("false", **bind.("toolbar-controlled", "data-cult-ui-toolbar-expandable-when": "collapsed")) %> • active: <%= tag.span("null", **bind.("toolbar-controlled", "data-cult-ui-toolbar-expandable-active": "null")) %>
+          </div>
+        </div>
+        <%= cult_ui_toolbar_expandable(id: "toolbar-controlled", badge: "CONTROLLED") do |toolbar| %>
+          <% deployment_steps.(toolbar, "controlled") %>
+        <% end %>
+      </section>
+
+      <section class="rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8">
+        <div class="mb-8">
+          <h2 class="mb-2 font-medium text-foreground text-lg">Deployment Workflow</h2>
+          <p class="text-muted-foreground text-sm">5-step process with internal state management</p>
+        </div>
+        <%= cult_ui_toolbar_expandable(id: "toolbar-deployment", badge: "DEPLOYMENT") do |toolbar| %>
+          <% deployment_steps.(toolbar, "deployment") %>
+        <% end %>
+      </section>
+
+      <section class="rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8">
+        <div class="mb-8">
+          <h2 class="mb-2 font-medium text-foreground text-lg">Download Configuration</h2>
+          <p class="text-muted-foreground text-sm">2-step process for download preferences</p>
+        </div>
+        <%= cult_ui_toolbar_expandable(id: "toolbar-download", badge: "DOWNLOAD") do |toolbar| %>
+          <% download_steps.(toolbar) %>
+        <% end %>
+      </section>
+    </div>
+  </div>
+</div>

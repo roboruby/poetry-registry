@@ -1,0 +1,111 @@
+name: cult-ui-shift-card
+type: registry:component
+title: Shift card
+description: A card that shifts while it is open, its middle picture moving to the top corner and its bottom panel rising over it.
+traits:
+  - animated
+demoDependencies:
+  - cult-ui-texture-button
+docs: >-
+  cult_ui_shift_card { |card| ... } renders a 300 px card (280 px below the
+  md breakpoint, class: changes it) with four slots, after the original's
+  props: with_top_content is always shown at the top; with_middle_content
+  shows at rest; with_top_animate_content shows over the top while the
+  card is open, laid out against the 46 px header, so its elements take
+  absolute positions; with_bottom_content is the panel anchored at the
+  foot, where only its first line or so peeks in at rest, and which grows
+  to 194 px after 0.1 s over 0.3 s while open. The card opens while a
+  mouse rests on it, after a tap or a click, and, added in this port, while
+  keyboard focus is inside it, so the panel's buttons and links can be
+  reached by Tab. An element in two slots with the same
+  data-cult-ui-shift-card-layout-id (the original's layoutId) is one thing
+  in two places: the one that appears travels from where the other was
+  drawn, by translate and scale, so give it no translate or scale of its
+  own. An element with the class cult-ui-shift-card-reveal in the
+  top-animate slot pops in once that move lands (from 1.6 times its size
+  and a 4 px blur, over 0.15 s after 0.35 s). The card wears the
+  original's layered shadow, per scheme, as --cult-ui-shift-card-shadow;
+  content takes the same with shadow-(--cult-ui-shift-card-shadow). It
+  scales to 1.02 under a hovering mouse and rises into place on load.
+  Under reduced motion (the visitor's setting, or data-motion="reduce" on
+  the html element, unless data-motion="full") every change happens at
+  once. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_shift_card_controller.js.
+css: |
+  /* Adapted from cult-ui's shift-card (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. */
+
+  /* The original's layered shadow, light and dark. In the base layer, so a
+     host's class can set it. */
+  @layer base {
+    [data-slot="cult-ui-shift-card"] {
+      --cult-ui-shift-card-shadow: 0 1px 1px 0 rgb(0 0 0 / 0.05), inset 0 1px 1px 0 rgb(255 252 240 / 0.5),
+        inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 1px 0 rgb(28 27 26 / 0.5);
+    }
+    [data-slot="cult-ui-shift-card"]:is(.dark *, .dark) {
+      --cult-ui-shift-card-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.03), inset 0 0 0 1px rgb(255 255 255 / 0.03),
+        0 0 0 1px rgb(0 0 0 / 0.1), 0 2px 2px 0 rgb(0 0 0 / 0.1), 0 4px 4px 0 rgb(0 0 0 / 0.1),
+        0 8px 8px 0 rgb(0 0 0 / 0.1);
+    }
+  }
+
+  /* The card rises 20 px and fades in on load (a spring of stiffness 500
+     and damping 25, and 0.3 s), and scales under a hovering mouse on a
+     spring of stiffness 550 and damping 30, which ends where it is near
+     enough, at 100 ms. */
+  [data-slot="cult-ui-shift-card"] {
+    transition: scale 100ms linear(0, 0.025 10%, 0.089 20%, 0.18 30%, 0.286 40%, 0.399 50%, 0.51 60%, 0.616 70%, 0.713 80%, 0.798 90%, 1);
+    animation: community-cult-ui-shift-card-rise 562ms linear(0, 0.111, 0.353, 0.619, 0.844, 1.001, 1.089, 1.119, 1.112, 1.086, 1.053, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1),
+      community-cult-ui-shift-card-fade 300ms cubic-bezier(0.25, 0.1, 0.35, 1);
+  }
+  @keyframes community-cult-ui-shift-card-rise {
+    from { translate: 0 20px; }
+  }
+  @keyframes community-cult-ui-shift-card-fade {
+    from { opacity: 0; }
+  }
+
+  /* The bottom panel grows and shrinks 0.1 s after the change, over 0.3 s
+     on a circular ease-in (1 - sqrt(1 - t * t)), and opens from nothing on
+     load on the same timing. */
+  [data-slot="cult-ui-shift-card-panel"] {
+    transition: height 300ms linear(0, 0.005 10%, 0.02 20%, 0.046 30%, 0.083 40%, 0.134 50%, 0.2 60%, 0.286 70%, 0.4 80%, 0.473 85%, 0.564 90%, 0.659 94%, 0.757 97%, 0.859 99%, 1) 100ms;
+    animation: community-cult-ui-shift-card-panel-in 300ms linear(0, 0.005 10%, 0.02 20%, 0.046 30%, 0.083 40%, 0.134 50%, 0.2 60%, 0.286 70%, 0.4 80%, 0.473 85%, 0.564 90%, 0.659 94%, 0.757 97%, 0.859 99%, 1) 100ms backwards;
+  }
+  @keyframes community-cult-ui-shift-card-panel-in {
+    from { height: 0; opacity: 0; }
+  }
+
+  /* What pops in once the move lands, each time the card opens. */
+  [data-slot="cult-ui-shift-card-top-animate"] .cult-ui-shift-card-reveal {
+    animation: community-cult-ui-shift-card-reveal-scale 150ms cubic-bezier(0.42, 0, 0.58, 1) 350ms backwards,
+      community-cult-ui-shift-card-reveal-fade 150ms cubic-bezier(0, 0, 0.58, 1) 350ms backwards;
+  }
+  @keyframes community-cult-ui-shift-card-reveal-scale {
+    from { scale: 1.6; }
+  }
+  @keyframes community-cult-ui-shift-card-reveal-fade {
+    from { opacity: 0; filter: blur(4px); }
+  }
+
+  /* Reduced motion: every change at once, at its rest layout. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-shift-card"], [data-slot="cult-ui-shift-card-panel"],
+      [data-slot="cult-ui-shift-card-top-animate"] .cult-ui-shift-card-reveal) {
+      transition: none;
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-shift-card"], [data-slot="cult-ui-shift-card-panel"],
+    [data-slot="cult-ui-shift-card-top-animate"] .cult-ui-shift-card-reveal) {
+    transition: none;
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: shift-card
+  url: https://cult-ui.com/r/shift-card.json
+  sha256: 09c5c1b88b4d28b09e554c6a5b5c1ece8fec7a6905333da382cfde1bcfeac1f9
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

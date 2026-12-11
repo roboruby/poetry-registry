@@ -1,0 +1,50 @@
+<%# The original's configurator: a preview over four controls (Text, GIF
+    Background, Text Size, Font Weight), then two examples. Each control
+    names the preview (data-cult-ui-text-gif-for: its id) and an option, and
+    the preview's controller takes the setting at once. The surfaces are the
+    theme's muted and background tokens. %>
+<% preview = "text-gif-preview" %>
+<% gifs = %w[3zvbrvbRe7wxBofOBI fnglNFjBGiyAFtm6ke 9Pmfazv34l7aNIKK05 4bhs1boql4XVJgmm4H].map { |id| "https://media.giphy.com/media/#{id}/giphy.gif" } %>
+<% names = ->(option) { { "data-cult-ui-text-gif-for": preview, "data-cult-ui-text-gif-option": option.to_s } } %>
+<% select = lambda do |option, label, items, value|
+     tag.div(class: "grid gap-2") do
+       safe_join([ poetry_label(for_id: "text-gif-#{option}", class: "text-sm font-medium") { label },
+                   poetry_select(id: "text-gif-#{option}", value: value, trigger_class: "w-full", **names.(option)) do |field|
+                     items.each { |item_value, item_label| field.with_item(value: item_value) { item_label } }
+                   end ])
+     end
+   end %>
+<div class="mx-auto w-full min-w-0 max-w-3xl space-y-8 rounded-xl bg-muted p-6">
+  <div class="flex items-center justify-center rounded-xl bg-background p-12">
+    <%= cult_ui_text_gif(id: preview, text: "TextGif", gif_url: gifs.first, size: :xl, weight: :bold) %>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid min-w-0 gap-2">
+      <%= poetry_label(for_id: "text-gif-text", class: "text-sm font-medium") { "Text" } %>
+      <%= poetry_input(id: "text-gif-text", value: "TextGif", placeholder: "Enter text", **names.(:text)) %>
+    </div>
+    <div class="min-w-0">
+      <%= select.(:gif_url, "GIF Background", gifs.each_with_index.map { |url, index| [ url, "GIF #{index + 1}" ] }, gifs.first) %>
+    </div>
+    <div class="min-w-0">
+      <%= select.(:size, "Text Size", %w[sm md lg xl xxl].map { |size| [ size, size ] }, "xl") %>
+    </div>
+    <div class="min-w-0">
+      <%= select.(:weight, "Font Weight", %w[normal medium semi bold].map { |weight| [ weight, weight ] }, "bold") %>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="text-xl font-semibold">Examples</h2>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="flex min-w-0 flex-col items-center justify-center rounded-xl bg-background p-6">
+        <%= cult_ui_text_gif(text: "Headings", gif_url: gifs[1], size: :xl, weight: :bold) %>
+      </div>
+      <div class="flex min-w-0 flex-col items-center justify-center rounded-xl bg-background p-6">
+        <%= cult_ui_text_gif(text: "$49", gif_url: gifs[2], size: :xxl, weight: :bold) %>
+        <p class="mt-2 text-sm">per month</p>
+      </div>
+    </div>
+  </div>
+</div>

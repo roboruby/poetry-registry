@@ -1,0 +1,54 @@
+name: cult-ui-typewriter
+type: registry:component
+title: Typewriter
+description: Typewriter effect component with customizable typing speed and cursor animation
+source:
+  registry: "@cult-ui"
+  item: typewriter
+  url: https://cult-ui.com/r/typewriter.json
+  sha256: 256006d1ac163ac7d9af0e0e1af31ecb3c0af876d2ea98eb416c4ed272c9d02c
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+traits:
+  - animated
+dependencies:
+  - poetry-motion
+docs: >-
+  Render it with base_text: and texts:. The base text types once after
+  delay: seconds (one second, eased in and out); then, delay + 1 seconds
+  later, the texts loop: each types in over a second, holds a second, deletes
+  over a second and holds a second, so one text every four seconds, wrapping
+  at the end. A bar blinks after the text. texts: blank loops the original's
+  seven texts. The server renders the base text and the first text, finished
+  and still, for a screen reader to read once; the typing runs in an
+  aria-hidden copy. With reduced motion (the visitor's setting, or
+  data-motion="reduce" on the html element) nothing types and the finished
+  text stays. The bar is dark in both schemes, as the original's is, so
+  place it on a light or coloured surface. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_typewriter_controller.js,
+  driven by the clock.
+css: |
+  /* Adapted from cult-ui's typewriter (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The bar
+     blinks as a step: hidden for the first half of each second, shown for
+     the second half. */
+  @keyframes community-cult-ui-typewriter-blink {
+    0%, 49.999% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+  }
+
+  [data-slot="cult-ui-typewriter-cursor"] {
+    animation: community-cult-ui-typewriter-blink 1s linear infinite;
+  }
+
+  /* Reduced motion shows the bar still. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-typewriter-cursor"] {
+      animation: none;
+    }
+  }
+
+  :root[data-motion="reduce"] [data-slot="cult-ui-typewriter-cursor"] {
+    animation: none;
+  }

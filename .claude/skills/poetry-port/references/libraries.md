@@ -378,6 +378,17 @@ screenshot is kept unless the item's look changed.
 - **cult-ui illustration-* family, tab-like switchers** (tabs-illustration-vercel): when each description sits between the buttons, use plain buttons with `aria-expanded` and `aria-controls`, not Poetry's Tabs, because a tablist holds only tabs. An auto-advance drains a bar on a CSS keyframe whose `animationend` advances the feature, so the bar and the switch cannot drift.
 - **Tailwind classes carried in an original's data** (terminal-animation's line colours): a host's Tailwind build never sees them. Take CSS colours, write them into a nonce-carrying `<style>` block scoped to the instance, and raise on a class. A real `tablist` of tab buttons is Poetry's Tabs, restyled by data-slot.
 
+
+- **cult-ui texture-* family** (texture-button, texture-card): copy `cult-ui-texture-button` and the "Texture family shape" in its notes. A card that holds the buttons composes the port through `demoDependencies`. Give every inline SVG in a button a size class (`size-[1em]` for `width="1em"` logos, `size-5` for the card's), and turn a `div` inside a button into a `span`. texture-overlay is not in this family: it copies `cult-ui-bg-image-texture`.
+- **cult-ui.com shots in light**: the site keeps its dark theme whatever scheme is emulated, because the theme is stored. Set `localStorage.theme = "light"` and reload (`bundle exec ruby orch/n10-cult-ui-14/bin/look.rb ITEM --width=390` from a checkout's bundle; `--dark` for the site's default). Its dark shot is the plain default.
+- **A cult-ui demo card with `mx-auto max-w-*` and no width** (typewriter's message card): the docs preview centres it in a flex row, so it is as wide as its content (320 px from `md:min-w-80`, 212 on a phone). In the port, give the demo root `flex w-full min-w-0 justify-center`, or the card fills its max width.
+- **The site's `shadow-inner-shadow`** (in cult-ui demos, not in any registry item): it computes to `0 1px 0 0 rgb(0 0 0/0.02) inset, 0 0 0 1px rgb(0 0 0/0.02) inset, 0 0 0 1px rgb(255 255 255/0.25)`, a 1 px white ring that shows on a dark page. Write it as that arbitrary shadow.
+- **cult-ui's indigo**: cult-ui.com redefines Tailwind's indigo scale at hue 264, so an `indigo-*` the page shows is not Tailwind's default. Use the page's value (texture-button's accent).
+- **cult-ui vote-tally**: skip with no worker as "same UI as cult-ui-feature-voting" (the same primitive renamed). Its demo's compact example is a layout the landed port lacks (see "Fixes for landed ports" in batch 14).
+- **shadcn's Label in a cult-ui demo** (texture-card): it is inline there and sits in its parent's 24 px line; Poetry's label is a 14 px box. Pass `class: "inline"` to keep the form's rows; without it the card came out 40 px shorter.
+- **A picsum.photos demo** (three-d-carousel): the photos are random on every load, as on the page. The saved step passes, since the text holds, but `screenshot.webp` changes from run to run.
+- **Poetry's ScrollArea with no visible bar** (toolbar-expandable): it cannot hide its scrollbar or hand over its viewport. Scope `scrollbar-width: none` to the port's root and find the viewport by `data-slot`. Gap.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

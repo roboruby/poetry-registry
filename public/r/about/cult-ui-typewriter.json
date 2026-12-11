@@ -1,0 +1,81 @@
+{
+  "name": "cult-ui-typewriter",
+  "type": "registry:component",
+  "title": "Typewriter",
+  "description": "Typewriter effect component with customizable typing speed and cursor animation",
+  "registryDependencies": [],
+  "dependencies": [
+    "poetry-motion"
+  ],
+  "meta": {
+    "community": true,
+    "version": "d4ef84cf4e56",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "typewriter",
+      "url": "https://cult-ui.com/r/typewriter.json",
+      "sha256": "256006d1ac163ac7d9af0e0e1af31ecb3c0af876d2ea98eb416c4ed272c9d02c",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-typewriter.webp",
+      "width": 1344,
+      "height": 758
+    },
+    "demo": "<%# The original's message card, always dark: its colours are written as the\n    original has them, because the card stays dark in the light scheme too.\n    The row centres the card, so it is as wide as its messages (320 px from\n    md), and a 1 px light ring edges it on a dark page.\n    The typing bubble holds the typewriter, the base text \"Yo \" first and\n    then the four texts in turn. %>\n<div class=\"flex w-full min-w-0 justify-center py-6\">\n  <div class=\"mx-auto flex max-w-xs flex-col rounded-lg bg-neutral-900 px-px pb-px shadow-[0_1px_0_0_rgb(0_0_0/0.02)_inset,0_0_0_1px_rgb(0_0_0/0.02)_inset,0_0_0_1px_rgb(255_255_255/0.25)] md:max-w-xl md:min-w-80\">\n    <div class=\"flex flex-col p-4 md:px-5\">\n      <div class=\"mb-2 text-sm text-neutral-500\">iMessage</div>\n      <div class=\"mb-3 text-xs text-neutral-500 md:text-sm\">Today 11:29</div>\n      <div class=\"mb-3 ml-auto rounded-2xl bg-blue-500 px-4 py-2 text-white\">\n        <span>Hey!</span>\n      </div>\n      <div class=\"mr-auto mb-3 rounded-2xl bg-neutral-700 px-4 py-2 text-white\">\n        <span>Whats up bretheren?!</span>\n      </div>\n      <div class=\"mb-3 ml-auto rounded-2xl bg-blue-500 px-4 py-2 text-white\">\n        <p class=\"truncate text-sm font-semibold md:text-base\">\n          <%= cult_ui_typewriter(base_text: \"Yo \", delay: 1, texts: [ \"Testing 124\", \"Look at newcult.co\", \"and check gnow.io\", \"Sick af\" ]) %>\n        </p>\n      </div>\n      <div class=\"mt-3 text-xs text-neutral-500 md:text-sm\">Delivered</div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_typewriter",
+      "options": [
+        {
+          "name": "base_text",
+          "type": "string",
+          "default": "",
+          "description": "The text typed once, before the loop; it stays on the line."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "default": 1,
+          "description": "Seconds before the base text starts to type; the loop starts that many seconds plus one after it ends."
+        },
+        {
+          "name": "texts",
+          "type": null,
+          "default": [],
+          "description": "The texts that loop after the base text; blank loops the original's seven."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "texts: is the list that loops after base_text; blank gives the original's seven texts. The server renders base_text and the first text, finished; the controller types them from nothing when motion is on.",
+        "delay: is seconds. The base text types after delay, the loop starts delay + 1 seconds after that, and each text takes four seconds (type, hold, delete, hold)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_typewriter/component.rb",
+      "target": "app/components/community/cult_ui_typewriter/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_typewriter/preview.rb",
+      "target": "app/components/community/cult_ui_typewriter/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_typewriter/style.rb",
+      "target": "app/components/community/cult_ui_typewriter/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_typewriter_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_typewriter_controller.js"
+    }
+  ],
+  "docs": "Render it with base_text: and texts:. The base text types once after delay: seconds (one second, eased in and out); then, delay + 1 seconds later, the texts loop: each types in over a second, holds a second, deletes over a second and holds a second, so one text every four seconds, wrapping at the end. A bar blinks after the text. texts: blank loops the original's seven texts. The server renders the base text and the first text, finished and still, for a screen reader to read once; the typing runs in an aria-hidden copy. With reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element) nothing types and the finished text stays. The bar is dark in both schemes, as the original's is, so place it on a light or coloured surface. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_typewriter_controller.js, driven by the clock."
+}

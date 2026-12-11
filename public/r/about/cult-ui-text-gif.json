@@ -1,0 +1,127 @@
+{
+  "name": "cult-ui-text-gif",
+  "type": "registry:component",
+  "title": "Text gif",
+  "description": "Text that shows an animated image through its letters, in the theme's foreground until the image has loaded.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c30c800d436d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "text-gif",
+      "url": "https://cult-ui.com/r/text-gif.json",
+      "sha256": "45e395dab6d3c4ee894eacb84a888b7a55bf3aa520ced7ebba276bbeef80fd89",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-text-gif.webp",
+      "width": 1344,
+      "height": 1408
+    },
+    "demo": "<%# The original's configurator: a preview over four controls (Text, GIF\n    Background, Text Size, Font Weight), then two examples. Each control\n    names the preview (data-cult-ui-text-gif-for: its id) and an option, and\n    the preview's controller takes the setting at once. The surfaces are the\n    theme's muted and background tokens. %>\n<% preview = \"text-gif-preview\" %>\n<% gifs = %w[3zvbrvbRe7wxBofOBI fnglNFjBGiyAFtm6ke 9Pmfazv34l7aNIKK05 4bhs1boql4XVJgmm4H].map { |id| \"https://media.giphy.com/media/#{id}/giphy.gif\" } %>\n<% names = ->(option) { { \"data-cult-ui-text-gif-for\": preview, \"data-cult-ui-text-gif-option\": option.to_s } } %>\n<% select = lambda do |option, label, items, value|\n     tag.div(class: \"grid gap-2\") do\n       safe_join([ poetry_label(for_id: \"text-gif-#{option}\", class: \"text-sm font-medium\") { label },\n                   poetry_select(id: \"text-gif-#{option}\", value: value, trigger_class: \"w-full\", **names.(option)) do |field|\n                     items.each { |item_value, item_label| field.with_item(value: item_value) { item_label } }\n                   end ])\n     end\n   end %>\n<div class=\"mx-auto w-full min-w-0 max-w-3xl space-y-8 rounded-xl bg-muted p-6\">\n  <div class=\"flex items-center justify-center rounded-xl bg-background p-12\">\n    <%= cult_ui_text_gif(id: preview, text: \"TextGif\", gif_url: gifs.first, size: :xl, weight: :bold) %>\n  </div>\n\n  <div class=\"grid gap-6 md:grid-cols-2\">\n    <div class=\"grid min-w-0 gap-2\">\n      <%= poetry_label(for_id: \"text-gif-text\", class: \"text-sm font-medium\") { \"Text\" } %>\n      <%= poetry_input(id: \"text-gif-text\", value: \"TextGif\", placeholder: \"Enter text\", **names.(:text)) %>\n    </div>\n    <div class=\"min-w-0\">\n      <%= select.(:gif_url, \"GIF Background\", gifs.each_with_index.map { |url, index| [ url, \"GIF #{index + 1}\" ] }, gifs.first) %>\n    </div>\n    <div class=\"min-w-0\">\n      <%= select.(:size, \"Text Size\", %w[sm md lg xl xxl].map { |size| [ size, size ] }, \"xl\") %>\n    </div>\n    <div class=\"min-w-0\">\n      <%= select.(:weight, \"Font Weight\", %w[normal medium semi bold].map { |weight| [ weight, weight ] }, \"bold\") %>\n    </div>\n  </div>\n\n  <div class=\"space-y-4\">\n    <h2 class=\"text-xl font-semibold\">Examples</h2>\n    <div class=\"grid grid-cols-1 gap-6 md:grid-cols-2\">\n      <div class=\"flex min-w-0 flex-col items-center justify-center rounded-xl bg-background p-6\">\n        <%= cult_ui_text_gif(text: \"Headings\", gif_url: gifs[1], size: :xl, weight: :bold) %>\n      </div>\n      <div class=\"flex min-w-0 flex-col items-center justify-center rounded-xl bg-background p-6\">\n        <%= cult_ui_text_gif(text: \"$49\", gif_url: gifs[2], size: :xxl, weight: :bold) %>\n        <p class=\"mt-2 text-sm\">per month</p>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_text_gif",
+      "options": [
+        {
+          "name": "fallback_color",
+          "type": "string",
+          "default": "var(--foreground)",
+          "description": "The words' colour until the image has loaded, and when it fails: any CSS colour."
+        },
+        {
+          "name": "font",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "serif",
+            "mono"
+          ],
+          "default": "default",
+          "description": "The font: :default is the page's sans, :serif or :mono."
+        },
+        {
+          "name": "gif_url",
+          "type": "string",
+          "required": true,
+          "description": "The address of the image shown through the words."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "xxs",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "xxl",
+            "xll",
+            "xxxl"
+          ],
+          "default": "default",
+          "description": "The type step, :xxs to :xxxl; :default matches :md."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The words to draw."
+        },
+        {
+          "name": "transition_duration",
+          "type": "integer",
+          "default": 300,
+          "description": "Milliseconds the colour change takes."
+        },
+        {
+          "name": "weight",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "thin",
+            "base",
+            "normal",
+            "medium",
+            "semi",
+            "bold",
+            "black"
+          ],
+          "default": "default",
+          "description": "The weight: :thin, :semi, :bold or :black; :default is bold."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "text: is the words and gif_url: the image they are cut from; both are required. Pick size: for the look.",
+        "fallback_color: takes any CSS colour, theme tokens such as var(--chart-1) included, and defaults to the foreground. With an id:, a control on the page changes the text at once: data-cult-ui-text-gif-for: the id and data-cult-ui-text-gif-option: text, gif_url, size, weight or font."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_text_gif/component.rb",
+      "target": "app/components/community/cult_ui_text_gif/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_text_gif/preview.rb",
+      "target": "app/components/community/cult_ui_text_gif/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_text_gif/style.rb",
+      "target": "app/components/community/cult_ui_text_gif/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_text_gif_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_text_gif_controller.js"
+    }
+  ],
+  "docs": "cult_ui_text_gif(text: \"Headings\", gif_url: url, size: :xl). size: steps from :xxs to :xxxl and grows at the sm and lg breakpoints, weight: is :thin, :semi, :bold (the default) or :black, font: is :serif or :mono (the default is the page's sans). The words are drawn in fallback_color: (a theme token by default) until the image has loaded, then the image is clipped to them; a failed image leaves the fallback colour. transition_duration: eases the change in milliseconds. With an id:, a control on the page changes the text, image, size, weight or font at once: data-cult-ui-text-gif-for: the id and data-cult-ui-text-gif-option: text, gif_url, size, weight or font. The image is never bundled."
+}

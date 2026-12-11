@@ -1,0 +1,84 @@
+/* cult-ui-toolbar-expandable - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's toolbar-expandable (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The box's hairline is the foreground at 8 %, its drop shadows the
+   original's; the card and the number chips keep the original's inset
+   highlights, one set per scheme, keyed on a .dark ancestor. They are
+   custom properties in the base layer, so a class on the root replaces
+   them. */
+@layer base {
+  [data-slot="cult-ui-toolbar-expandable"] {
+    --cult-ui-toolbar-expandable-box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+    --cult-ui-toolbar-expandable-card-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.05), 0 1px 1px 0 rgba(255, 252, 240, 0.5) inset, 0 0 0 1px hsla(0, 0%, 100%, 0.1) inset, 0 0 1px 0 rgba(28, 27, 26, 0.5);
+    --cult-ui-toolbar-expandable-number-shadow: 0 1px 1px 0 hsla(0, 0%, 0%, 0.02) inset, 0 1px 1px 0 hsla(0, 0%, 0%, 0.02) inset, 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+  [data-slot="cult-ui-toolbar-expandable"]:where(.dark, .dark *) {
+    --cult-ui-toolbar-expandable-box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 2px 2px rgba(0, 0, 0, 0.2), 0 8px 16px -4px rgba(0, 0, 0, 0.3);
+    --cult-ui-toolbar-expandable-card-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(255, 255, 255, 0.05) inset, 0 0 0 1px hsla(0, 0%, 100%, 0.05) inset, 0 0 1px 0 rgba(0, 0, 0, 0.8);
+    --cult-ui-toolbar-expandable-number-shadow: 0 1px 1px 0 hsla(0, 0%, 100%, 0.02) inset, 0 1px 1px 0 rgba(255, 255, 255, 0.05) inset, 0 0 0 1px hsla(0, 0%, 100%, 0.05) inset, 0 0 1px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+[data-slot="cult-ui-toolbar-expandable-box"] {
+  box-shadow: var(--cult-ui-toolbar-expandable-box-shadow);
+}
+[data-slot="cult-ui-toolbar-expandable-card"] {
+  box-shadow: var(--cult-ui-toolbar-expandable-card-shadow);
+}
+[data-slot="cult-ui-toolbar-expandable-number"] {
+  box-shadow: var(--cult-ui-toolbar-expandable-number-shadow);
+}
+
+/* The panel's height springs (bounce 0.1, 0.25 s: stiffness 1150.8,
+   damping 61.06) from the pixel value the controller writes. */
+[data-slot="cult-ui-toolbar-expandable-panel"] {
+  transition: height 247ms linear(0, 0.049, 0.161, 0.296, 0.431, 0.554, 0.659, 0.746, 0.815, 0.869, 0.909, 0.938, 0.96, 0.975, 0.985, 0.992, 0.996, 0.999, 1, 1.001, 1.001, 1.002, 1.001, 1.001, 1);
+}
+
+/* The bar scrolls with no scrollbar drawn. */
+[data-slot="cult-ui-toolbar-expandable-bar"] [data-slot="scroll-area-viewport"] {
+  scrollbar-width: none;
+}
+[data-slot="cult-ui-toolbar-expandable-bar"] [data-slot="scroll-area-viewport"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* The bar's edges fade 16 px from the background on a side that has
+   more steps to scroll to. */
+[data-slot="cult-ui-toolbar-expandable-fade"]::before,
+[data-slot="cult-ui-toolbar-expandable-fade"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  opacity: 0;
+  transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-slot="cult-ui-toolbar-expandable-fade"]::before {
+  left: 0;
+  background-image: linear-gradient(to right, var(--background), transparent);
+}
+[data-slot="cult-ui-toolbar-expandable-fade"]::after {
+  right: 0;
+  background-image: linear-gradient(to left, var(--background), transparent);
+}
+[data-slot="cult-ui-toolbar-expandable-bar"][data-fade-left] > [data-slot="cult-ui-toolbar-expandable-fade"]::before,
+[data-slot="cult-ui-toolbar-expandable-bar"][data-fade-right] > [data-slot="cult-ui-toolbar-expandable-fade"]::after {
+  width: 16px;
+  opacity: 1;
+}
+
+/* Reduced motion: the height and the fades change at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-toolbar-expandable-panel"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-toolbar-expandable-fade"]::before,
+  :root:not([data-motion="full"]) [data-slot="cult-ui-toolbar-expandable-fade"]::after {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-toolbar-expandable-panel"],
+:root[data-motion="reduce"] [data-slot="cult-ui-toolbar-expandable-fade"]::before,
+:root[data-motion="reduce"] [data-slot="cult-ui-toolbar-expandable-fade"]::after {
+  transition: none;
+}
+

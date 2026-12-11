@@ -1,0 +1,195 @@
+name: cult-ui-texture-button
+type: registry:component
+title: Texture button
+description: Button with a gradient rim round a gradient face, in six variants and four sizes
+traits:
+- gradient
+- own-colors
+docs: >-
+  Render cult_ui_texture_button(variant: :accent) { "Continue" }: Poetry's button drawn as a thin outer rim round an inner
+  face, each with its own gradient. variant: is :primary (the default: a black face, near-white in the dark scheme), :accent
+  (indigo), :destructive (red), :secondary, :minimal or :icon (pale faces with the theme's muted text). size: is :sm (28px
+  tall), :default (40px), :lg (16px text) or :icon (a 36px circle, icon-only, so label: is required as its accessible name).
+  Every variant but :icon spans its container, as the original does. The block is the content, laid out in a centred row on
+  the face: text, or a glyph and text (primary, accent and destructive put an 8px gap between them; the others none, so space
+  a glyph yourself). Give a glyph a size class (size-4, h-5 w-5): Poetry's button sizes an unsized svg to 16px. href: makes
+  it a real link, type: is :button by default (:submit for a form), disabled: disables it, and every other keyword (class:,
+  id:, data:, aria:) lands on the outer button. In the dark scheme the border is two pixels, except the icon variant's. The
+  colours are the item's own, light and dark: a host recolours a variant by setting its custom properties in a class (--cult-ui-texture-button-border,
+  -rim, -rim-hover, -rim-bg, -rim-bg-active, -face-from, -face-to and their -hover and -active forms, -face-bg-active, -fg).
+  Hovering and pressing shift the face's gradient over 300 ms; under reduced motion (the visitor's setting, or data-motion="reduce"
+  on the html element, unless data-motion="full") the change is immediate.
+css: |
+  /* Adapted from cult-ui's texture-button (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     Each variant's palette, in the light and the dark scheme: the outer
+     border, the rim (a background image under the border, and a colour
+     under it), the face's gradient stops at rest, hovered and pressed, a
+     colour under the pressed face, and the text. The indigo is the
+     original page's own (hue 264), not the default palette's. In the base
+     layer, so a host's class can set any of them. */
+  @layer base {
+    [data-slot="cult-ui-texture-button"] {
+      --cult-ui-texture-button-border: oklch(0% 0 0 / 0.1);
+      --cult-ui-texture-button-rim: none;
+      --cult-ui-texture-button-rim-hover: var(--cult-ui-texture-button-rim);
+      --cult-ui-texture-button-rim-bg: transparent;
+      --cult-ui-texture-button-rim-bg-active: var(--cult-ui-texture-button-rim-bg);
+      --cult-ui-texture-button-face-from-hover: var(--cult-ui-texture-button-face-from);
+      --cult-ui-texture-button-face-to-hover: var(--cult-ui-texture-button-face-to);
+      --cult-ui-texture-button-face-from-active: var(--cult-ui-texture-button-face-from-hover);
+      --cult-ui-texture-button-face-to-active: var(--cult-ui-texture-button-face-to-hover);
+      --cult-ui-texture-button-face-bg-active: transparent;
+      --cult-ui-texture-button-fg: oklch(100% 0 0 / 0.9);
+    }
+
+    /* primary: a black face on a dark rim; near-white in the dark scheme. */
+    [data-slot="cult-ui-texture-button"][data-variant="primary"] {
+      --cult-ui-texture-button-rim: linear-gradient(to bottom, oklch(0% 0 0 / 0.7), oklch(0% 0 0));
+      --cult-ui-texture-button-face-from: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to: oklch(0% 0 0);
+      --cult-ui-texture-button-face-from-hover: oklch(26.8% 0.007 34.298);
+      --cult-ui-texture-button-face-to-hover: oklch(26.9% 0 0 / 0.7);
+      --cult-ui-texture-button-face-from-active: oklch(0% 0 0);
+      --cult-ui-texture-button-face-to-active: oklch(0% 0 0);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="primary"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(0% 0 0);
+      --cult-ui-texture-button-rim: linear-gradient(to bottom, oklch(100% 0 0), oklch(100% 0 0 / 0.8));
+      --cult-ui-texture-button-face-from: oklch(92.2% 0 0);
+      --cult-ui-texture-button-face-to: oklch(98.5% 0 0);
+      --cult-ui-texture-button-face-from-hover: oklch(92.3% 0.003 48.717);
+      --cult-ui-texture-button-face-to-hover: oklch(92.2% 0 0);
+      --cult-ui-texture-button-face-from-active: oklch(86.9% 0.005 56.366);
+      --cult-ui-texture-button-face-to-active: oklch(87% 0 0);
+      --cult-ui-texture-button-fg: oklch(0% 0 0 / 0.8);
+    }
+
+    /* accent: indigo. */
+    [data-slot="cult-ui-texture-button"][data-variant="accent"] {
+      --cult-ui-texture-button-rim: linear-gradient(to bottom, oklch(85% 0.08 264 / 0.9), oklch(67% 0.16 264));
+      --cult-ui-texture-button-face-from: oklch(76% 0.12 264);
+      --cult-ui-texture-button-face-to: oklch(58% 0.2 264);
+      --cult-ui-texture-button-face-from-hover: oklch(76% 0.12 264 / 0.7);
+      --cult-ui-texture-button-face-to-hover: oklch(58% 0.2 264 / 0.7);
+      --cult-ui-texture-button-face-from-active: oklch(76% 0.12 264 / 0.8);
+      --cult-ui-texture-button-face-to-active: oklch(58% 0.2 264 / 0.8);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="accent"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(14.5% 0 0);
+      --cult-ui-texture-button-rim: linear-gradient(to bottom, oklch(92% 0.04 264 / 0.7), oklch(67% 0.16 264));
+      --cult-ui-texture-button-face-from-active: oklch(76% 0.12 264);
+      --cult-ui-texture-button-face-to-active: oklch(58% 0.2 264);
+    }
+
+    /* destructive: red. */
+    [data-slot="cult-ui-texture-button"][data-variant="destructive"] {
+      --cult-ui-texture-button-rim: linear-gradient(to bottom, oklch(80.8% 0.114 19.571 / 0.9), oklch(63.7% 0.237 25.331));
+      --cult-ui-texture-button-face-from: oklch(70.4% 0.191 22.216 / 0.6);
+      --cult-ui-texture-button-face-to: oklch(63.7% 0.237 25.331 / 0.6);
+      --cult-ui-texture-button-face-from-hover: oklch(70.4% 0.191 22.216 / 0.7);
+      --cult-ui-texture-button-face-to-hover: oklch(57.7% 0.245 27.325 / 0.7);
+      --cult-ui-texture-button-face-from-active: oklch(70.4% 0.191 22.216 / 0.8);
+      --cult-ui-texture-button-face-to-active: oklch(57.7% 0.245 27.325 / 0.8);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="destructive"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(14.5% 0 0);
+      --cult-ui-texture-button-face-to-hover: oklch(63.7% 0.237 25.331 / 0.8);
+      --cult-ui-texture-button-face-from-active: oklch(70.4% 0.191 22.216);
+      --cult-ui-texture-button-face-to-active: oklch(63.7% 0.237 25.331);
+    }
+
+    /* secondary: a pale face on a white wash; dark grey in the dark scheme. */
+    [data-slot="cult-ui-texture-button"][data-variant="secondary"] {
+      --cult-ui-texture-button-border: oklch(0% 0 0 / 0.2);
+      --cult-ui-texture-button-rim-bg: oklch(100% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from: oklch(97% 0 0 / 0.8);
+      --cult-ui-texture-button-face-to: oklch(92.2% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from-hover: oklch(92.2% 0 0 / 0.4);
+      --cult-ui-texture-button-face-to-hover: oklch(87% 0 0 / 0.6);
+      --cult-ui-texture-button-face-from-active: oklch(92.2% 0 0 / 0.6);
+      --cult-ui-texture-button-face-to-active: oklch(87% 0 0 / 0.7);
+      --cult-ui-texture-button-fg: var(--muted-foreground);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="secondary"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(14.5% 0 0);
+      --cult-ui-texture-button-rim-bg: oklch(43.9% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to: oklch(37.1% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from-hover: oklch(37.1% 0 0);
+      --cult-ui-texture-button-face-to-hover: oklch(37.1% 0 0 / 0.6);
+      --cult-ui-texture-button-face-from-active: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to-active: oklch(37.1% 0 0);
+    }
+
+    /* minimal: a white face whose rim lights from below when hovered and
+       darkens when pressed. */
+    [data-slot="cult-ui-texture-button"][data-variant="minimal"] {
+      --cult-ui-texture-button-border: oklch(0% 0 0 / 0.2);
+      --cult-ui-texture-button-rim-hover: linear-gradient(to top, oklch(97% 0 0), oklch(100% 0 0));
+      --cult-ui-texture-button-rim-bg: oklch(100% 0 0 / 0.5);
+      --cult-ui-texture-button-rim-bg-active: oklch(92.2% 0 0);
+      --cult-ui-texture-button-face-from: oklch(100% 0 0);
+      --cult-ui-texture-button-face-to: oklch(98.5% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from-hover: oklch(98.5% 0 0 / 0.5);
+      --cult-ui-texture-button-face-to-hover: oklch(97% 0 0 / 0.6);
+      --cult-ui-texture-button-face-from-active: oklch(97% 0 0 / 0.6);
+      --cult-ui-texture-button-face-to-active: oklch(97% 0 0 / 0.9);
+      --cult-ui-texture-button-fg: var(--muted-foreground);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="minimal"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(14.5% 0 0);
+      --cult-ui-texture-button-rim-hover: linear-gradient(to top, oklch(43.9% 0 0 / 0.5), oklch(43.9% 0 0 / 0.7));
+      --cult-ui-texture-button-rim-bg: oklch(43.9% 0 0 / 0.8);
+      --cult-ui-texture-button-rim-bg-active: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-from: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to: oklch(37.1% 0 0 / 0.5);
+      --cult-ui-texture-button-face-from-hover: oklch(37.1% 0 0);
+      --cult-ui-texture-button-face-to-hover: oklch(37.1% 0 0 / 0.6);
+      --cult-ui-texture-button-face-from-active: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to-active: oklch(37.1% 0 0);
+    }
+
+    /* icon: a round white button whose rim lights when hovered; pressing
+       greys the rim and the face. */
+    [data-slot="cult-ui-texture-button"][data-variant="icon"] {
+      --cult-ui-texture-button-rim-hover: linear-gradient(to top, oklch(97% 0 0), oklch(100% 0 0));
+      --cult-ui-texture-button-rim-bg: oklch(100% 0 0 / 0.5);
+      --cult-ui-texture-button-rim-bg-active: oklch(92.2% 0 0);
+      --cult-ui-texture-button-face-from: oklch(100% 0 0);
+      --cult-ui-texture-button-face-to: oklch(98.5% 0 0 / 0.5);
+      --cult-ui-texture-button-face-bg-active: oklch(92.2% 0 0);
+      --cult-ui-texture-button-fg: var(--muted-foreground);
+    }
+    [data-slot="cult-ui-texture-button"][data-variant="icon"]:is(.dark *, .dark) {
+      --cult-ui-texture-button-border: oklch(14.5% 0 0);
+      --cult-ui-texture-button-rim-hover: linear-gradient(to top, oklch(37.1% 0 0), oklch(43.9% 0 0));
+      --cult-ui-texture-button-rim-bg: oklch(43.9% 0 0 / 0.5);
+      --cult-ui-texture-button-rim-bg-active: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-from: oklch(26.9% 0 0);
+      --cult-ui-texture-button-face-to: oklch(37.1% 0 0 / 0.5);
+      --cult-ui-texture-button-face-bg-active: oklch(26.9% 0 0);
+    }
+  }
+
+  /* Under reduced motion (the visitor's setting, or data-motion="reduce"
+     on the html element, unless data-motion="full") the rim and the face
+     change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-texture-button"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-texture-button-face"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-texture-button"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-texture-button-face"] {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: texture-button
+  url: https://cult-ui.com/r/texture-button.json
+  sha256: 12a1f5e7c346753cee333a2f49194d3469b344b8752bcd61171a60659360e6f7
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

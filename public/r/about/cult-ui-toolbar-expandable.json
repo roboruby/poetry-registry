@@ -1,0 +1,105 @@
+{
+  "name": "cult-ui-toolbar-expandable",
+  "type": "registry:component",
+  "title": "Toolbar expandable",
+  "description": "A bar of numbered step buttons that scrolls sideways, with a panel that springs up out of it to the pressed step's title, description and content.",
+  "registryDependencies": [
+    "badge",
+    "button",
+    "scroll-area"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "16c49e18d137",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "toolbar-expandable",
+      "url": "https://cult-ui.com/r/toolbar-expandable.json",
+      "sha256": "268a7f904b08c1c74d0d229a3bf55e7bbf39d3e25bd0a53c35b751d835e8fe4c",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-toolbar-expandable.webp",
+      "width": 1344,
+      "height": 2572
+    },
+    "demo": "<%# The original's demo page: a controlled toolbar whose page buttons\n    command it (Expand/Collapse, Configuration, Deploy, Reset) above a\n    status line that follows its change event, then the five-step\n    deployment workflow and the two-step download configuration. The\n    deployment steps render in two toolbars, so their fields take ids\n    under each toolbar's own prefix. The swatches, the green deploy box and\n    its button are the original's own colours. %>\n<% bind = ->(toolbar, attributes) { { \"data-cult-ui-toolbar-expandable-for\": toolbar }.merge(attributes) } %>\n<% deployment_steps = lambda do |toolbar, prefix| %>\n  <% toolbar.with_step(value: \"setup\", title: \"Project Setup\",\n                       description: \"Initialize your project with the required dependencies and configuration.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-project-name\") { \"Project Name\" } %>\n        <%= poetry_input(id: \"#{prefix}-project-name\", placeholder: \"my-awesome-app\") %>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-framework\") { \"Framework\" } %>\n        <%= poetry_native_select(id: \"#{prefix}-framework\", options: [ \"Next.js\", \"React\", \"Vue.js\" ], class: \"w-full\") %>\n      </div>\n      <%= poetry_button(class: \"w-full\") do %>\n        <%= poetry_icon(name: :code, class: \"mr-2 size-4\") %>\n        Initialize Project\n      <% end %>\n    </div>\n  <% end %>\n  <% toolbar.with_step(value: \"configure\", title: \"Configuration\",\n                       description: \"Set up environment variables and project settings for optimal performance.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-api-key\") { \"API Key\" } %>\n        <%= poetry_input(id: \"#{prefix}-api-key\", type: \"password\", placeholder: \"Enter your API key\") %>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-database-url\") { \"Database URL\" } %>\n        <%= poetry_input(id: \"#{prefix}-database-url\", placeholder: \"postgresql://...\") %>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-environment\") { \"Environment\" } %>\n        <%= poetry_native_select(id: \"#{prefix}-environment\", options: [ \"Development\", \"Staging\", \"Production\" ],\n                                 class: \"w-full\") %>\n      </div>\n      <%= poetry_button(variant: :outline, class: \"w-full bg-transparent\") do %>\n        <%= poetry_icon(name: :settings, class: \"mr-2 size-4\") %>\n        Save Configuration\n      <% end %>\n    </div>\n  <% end %>\n  <% toolbar.with_step(value: \"customize\", title: \"Customize Design\",\n                       description: \"Personalize your application's appearance and branding elements.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"grid grid-cols-1 gap-4 sm:grid-cols-2\">\n        <div class=\"space-y-2\">\n          <%= poetry_label { \"Primary Color\" } %>\n          <div class=\"flex gap-2\">\n            <div class=\"size-8 rounded-md border-2 border-blue-600 bg-blue-500\"></div>\n            <div class=\"size-8 rounded-md bg-green-500\"></div>\n            <div class=\"size-8 rounded-md bg-purple-500\"></div>\n          </div>\n        </div>\n        <div class=\"space-y-2\">\n          <%= poetry_label(for_id: \"#{prefix}-theme\") { \"Theme\" } %>\n          <%= poetry_native_select(id: \"#{prefix}-theme\", options: [ \"Light\", \"Dark\", \"Auto\" ], class: \"w-full\") %>\n        </div>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-logo\") { \"Logo Upload\" } %>\n        <%= poetry_input(id: \"#{prefix}-logo\", type: \"file\", accept: \"image/*\") %>\n      </div>\n      <%= poetry_button(variant: :outline, class: \"w-full bg-transparent\") do %>\n        <%= poetry_icon(name: :palette, class: \"mr-2 size-4\") %>\n        Apply Theme\n      <% end %>\n    </div>\n  <% end %>\n  <% toolbar.with_step(value: \"upload\", title: \"Upload Assets\",\n                       description: \"Upload your project files, images, and other assets to the platform.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"rounded-lg border-2 border-input border-dashed p-6 text-center\">\n        <%= poetry_icon(name: :upload, class: \"mx-auto mb-2 size-8 text-muted-foreground\") %>\n        <p class=\"mb-2 text-muted-foreground text-sm\">Drag and drop files here</p>\n        <%= poetry_button(variant: :outline, size: :sm) { \"Choose Files\" } %>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-description\") { \"Asset Description\" } %>\n        <%= poetry_textarea(id: \"#{prefix}-description\", placeholder: \"Describe your assets...\", rows: 3) %>\n      </div>\n      <%= poetry_button(class: \"w-full\") do %>\n        <%= poetry_icon(name: :upload, class: \"mr-2 size-4\") %>\n        Upload Assets\n      <% end %>\n    </div>\n  <% end %>\n  <% toolbar.with_step(value: \"deploy\", title: \"Deploy\",\n                       description: \"Deploy your application to production with automatic scaling and monitoring.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"rounded-lg border border-green-200 bg-green-50 p-4\">\n        <div class=\"mb-2 flex items-center gap-2\">\n          <%= poetry_icon(name: :\"circle-check\", class: \"size-5 text-green-600\") %>\n          <span class=\"font-medium text-green-800\">Ready to Deploy</span>\n        </div>\n        <p class=\"text-green-700 text-sm\">\n          All checks passed. Your application is ready for production deployment.\n        </p>\n      </div>\n      <div class=\"space-y-2\">\n        <%= poetry_label(for_id: \"#{prefix}-region\") { \"Deployment Region\" } %>\n        <%= poetry_native_select(id: \"#{prefix}-region\",\n                                 options: [ \"US East (Virginia)\", \"US West (California)\", \"Europe (Frankfurt)\",\n                                            \"Asia Pacific (Singapore)\" ],\n                                 class: \"w-full\") %>\n      </div>\n      <%= poetry_button(class: \"w-full bg-green-600 hover:bg-green-700\") do %>\n        <%= poetry_icon(name: :rocket, class: \"mr-2 size-4\") %>\n        Deploy to Production\n      <% end %>\n    </div>\n  <% end %>\n<% end %>\n<% download_steps = lambda do |toolbar| %>\n  <% toolbar.with_step(value: \"format\", title: \"Choose Format\",\n                       description: \"Select the download format that best suits your needs.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"grid gap-3\">\n        <label class=\"flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-muted/50\">\n          <input type=\"radio\" name=\"format\" value=\"zip\" checked>\n          <div>\n            <div class=\"font-medium\">ZIP Archive</div>\n            <div class=\"text-muted-foreground text-sm\">Complete project as compressed file</div>\n          </div>\n        </label>\n        <label class=\"flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-muted/50\">\n          <input type=\"radio\" name=\"format\" value=\"git\">\n          <div>\n            <div class=\"font-medium\">Git Repository</div>\n            <div class=\"text-muted-foreground text-sm\">Clone-ready repository with history</div>\n          </div>\n        </label>\n      </div>\n    </div>\n  <% end %>\n  <% toolbar.with_step(value: \"options\", title: \"Download Options\",\n                       description: \"Configure additional options for your download.\") do %>\n    <div class=\"space-y-4\">\n      <div class=\"space-y-3\">\n        <label class=\"flex items-center gap-2\">\n          <input type=\"checkbox\" checked>\n          <span class=\"text-sm\">Include dependencies</span>\n        </label>\n        <label class=\"flex items-center gap-2\">\n          <input type=\"checkbox\" checked>\n          <span class=\"text-sm\">Include documentation</span>\n        </label>\n        <label class=\"flex items-center gap-2\">\n          <input type=\"checkbox\">\n          <span class=\"text-sm\">Include example files</span>\n        </label>\n      </div>\n      <%= poetry_button(variant: :outline, class: \"w-full bg-transparent\") do %>\n        <%= poetry_icon(name: :settings, class: \"mr-2 size-4\") %>\n        Configure Options\n      <% end %>\n    </div>\n  <% end %>\n<% end %>\n<div class=\"w-full min-w-0 pb-8\">\n  <div class=\"mx-auto max-w-sm sm:max-w-5xl\">\n    <div class=\"px-4 pt-8 pb-8 text-center sm:px-6 sm:pt-16 sm:pb-12\">\n      <div class=\"mb-6 inline-flex items-center gap-2 rounded-full border bg-muted px-3 py-1 font-medium text-muted-foreground text-xs\">\n        Component Demo\n      </div>\n      <h1 class=\"mb-3 text-balance font-semibold text-2xl text-foreground sm:text-3xl\">Dynamic Toolbar Expandable</h1>\n      <p class=\"mx-auto max-w-lg text-balance text-muted-foreground text-sm leading-relaxed sm:text-base\">\n        Sophisticated expandable toolbar with smooth animations and step-based navigation for complex workflows.\n      </p>\n    </div>\n\n    <div class=\"mx-auto max-w-2xl space-y-12 px-4 sm:space-y-16 sm:px-0\">\n      <section class=\"rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8\">\n        <div class=\"mb-8\">\n          <h2 class=\"mb-2 font-medium text-foreground text-lg\">Controlled Usage</h2>\n          <p class=\"text-muted-foreground text-sm\">External state management for programmatic control</p>\n        </div>\n        <div class=\"mb-6 p-3 sm:p-4\">\n          <div class=\"mb-3 flex flex-wrap gap-2\">\n            <%= poetry_button(variant: :outline, size: :sm, class: \"text-xs sm:text-sm\",\n                              command: \"--toggle\", commandfor: \"toolbar-controlled\") do %>\n              <%= tag.span(\"Expand\", **bind.(\"toolbar-controlled\", \"data-cult-ui-toolbar-expandable-when\": \"collapsed\")) %>\n              <%= tag.span(\"Collapse\", hidden: true, **bind.(\"toolbar-controlled\", \"data-cult-ui-toolbar-expandable-when\": \"expanded\")) %>\n            <% end %>\n            <%= poetry_button(variant: :outline, size: :sm, class: \"text-xs sm:text-sm\",\n                              command: \"--open\", commandfor: \"toolbar-controlled\", value: \"configure\") { \"Configuration\" } %>\n            <%= poetry_button(variant: :outline, size: :sm, class: \"text-xs sm:text-sm\",\n                              command: \"--open\", commandfor: \"toolbar-controlled\", value: \"deploy\") { \"Deploy\" } %>\n            <%= poetry_button(variant: :ghost, size: :sm, class: \"text-xs sm:text-sm\",\n                              command: \"--reset\", commandfor: \"toolbar-controlled\") { \"Reset\" } %>\n          </div>\n          <div class=\"font-mono text-muted-foreground text-xs\">\n            expanded: <%= tag.span(\"true\", hidden: true, **bind.(\"toolbar-controlled\", \"data-cult-ui-toolbar-expandable-when\": \"expanded\")) %><%= tag.span(\"false\", **bind.(\"toolbar-controlled\", \"data-cult-ui-toolbar-expandable-when\": \"collapsed\")) %> • active: <%= tag.span(\"null\", **bind.(\"toolbar-controlled\", \"data-cult-ui-toolbar-expandable-active\": \"null\")) %>\n          </div>\n        </div>\n        <%= cult_ui_toolbar_expandable(id: \"toolbar-controlled\", badge: \"CONTROLLED\") do |toolbar| %>\n          <% deployment_steps.(toolbar, \"controlled\") %>\n        <% end %>\n      </section>\n\n      <section class=\"rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8\">\n        <div class=\"mb-8\">\n          <h2 class=\"mb-2 font-medium text-foreground text-lg\">Deployment Workflow</h2>\n          <p class=\"text-muted-foreground text-sm\">5-step process with internal state management</p>\n        </div>\n        <%= cult_ui_toolbar_expandable(id: \"toolbar-deployment\", badge: \"DEPLOYMENT\") do |toolbar| %>\n          <% deployment_steps.(toolbar, \"deployment\") %>\n        <% end %>\n      </section>\n\n      <section class=\"rounded-xl p-4 pb-6 sm:border sm:bg-muted/50 sm:p-6 sm:pb-8\">\n        <div class=\"mb-8\">\n          <h2 class=\"mb-2 font-medium text-foreground text-lg\">Download Configuration</h2>\n          <p class=\"text-muted-foreground text-sm\">2-step process for download preferences</p>\n        </div>\n        <%= cult_ui_toolbar_expandable(id: \"toolbar-download\", badge: \"DOWNLOAD\") do |toolbar| %>\n          <% download_steps.(toolbar) %>\n        <% end %>\n      </section>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_toolbar_expandable",
+      "options": [
+        {
+          "name": "active",
+          "type": "string",
+          "description": "The value of the step rendered open; blank renders the toolbar closed."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "description": "The words of the outline badge above the toolbar; none when blank."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The step bar's accessible name; \"Steps\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "steps",
+          "many": true,
+          "description": "One step: value: (its key), title:, description:; the block is the content under the description in the step's card.",
+          "setter_args": {
+            "step": 0
+          },
+          "setter_kwargs": {
+            "step": [
+              "value",
+              "title",
+              "description"
+            ]
+          },
+          "yieldless": [
+            "step"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_step takes value: (the step's key, what active: and the change event name), title: (the bar's label and the card's heading), description: and a block, the content under the description.",
+        "active: names the step (its value) the server renders open; the toolbar is closed otherwise. badge: puts an outline badge above the toolbar.",
+        "Page buttons drive it with command: and commandfor: its id: --toggle, --open (value: a step's value) and --reset. An element with data-cult-ui-toolbar-expandable-for: its id and data-cult-ui-toolbar-expandable-when: expanded or collapsed shows only in that state; one with data-cult-ui-toolbar-expandable-active: a word shows the open step's value, or that word when none is open.",
+        "The toolbar is as wide as its container up to 24rem, 32rem from the sm breakpoint; the bar scrolls sideways when its steps are wider."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_toolbar_expandable/component.html.erb",
+      "target": "app/components/community/cult_ui_toolbar_expandable/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_toolbar_expandable/component.rb",
+      "target": "app/components/community/cult_ui_toolbar_expandable/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_toolbar_expandable/preview.rb",
+      "target": "app/components/community/cult_ui_toolbar_expandable/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_toolbar_expandable/style.rb",
+      "target": "app/components/community/cult_ui_toolbar_expandable/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_toolbar_expandable_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_toolbar_expandable_controller.js"
+    }
+  ],
+  "docs": "cult_ui_toolbar_expandable(id: \"deploy\", badge: \"DEPLOYMENT\") do |toolbar| toolbar.with_step(value: \"setup\", title: \"Project Setup\", description: \"...\") { ...content... } end. Each with_step is one numbered button in the bar (title: is its label) and the card it opens: the title, the description, then the block. active: \"setup\" renders that step open; badge: puts an outline badge above the toolbar; label: names the bar (\"Steps\"). Pressing the open step, Escape inside the toolbar or a press outside closes it. Page buttons drive it by its id: poetry_button(command: \"--toggle\", commandfor: \"deploy\") expands it on the step it last showed (the first when none) or collapses it, command: \"--open\" with value: \"configure\" opens that step, \"--reset\" closes it and clears the step. Every change dispatches community--cult-ui-toolbar-expandable:change with { expanded, active }. A page element with data-cult-ui-toolbar-expandable-for=\"deploy\" and data-cult-ui-toolbar-expandable-when=\"expanded\" (or \"collapsed\") shows only then; one with data-cult-ui-toolbar-expandable-active=\"null\" shows the open step's value, or \"null\" when none is open. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_toolbar_expandable_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion opens, switches and closes at once."
+}

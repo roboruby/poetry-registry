@@ -1,0 +1,55 @@
+<%# The original's demo: the loading timers count from load when motion is
+    allowed, the compound timer shows a fixed time, and the custom timer
+    starts stopped; its buttons command it by id, as the original's
+    buttons call start, stop and reset. %>
+<div class="w-full min-w-0 space-y-8 p-6">
+  <div class="space-y-4">
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold">Basic Timer</h3>
+      <%= cult_ui_timer(loading: true) %>
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold">Variants</h3>
+      <div class="flex flex-wrap gap-4">
+        <% %i[default outline ghost destructive].each do |variant| %>
+          <%= cult_ui_timer(variant: variant, loading: true) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold">Sizes</h3>
+      <div class="flex flex-wrap items-center gap-4">
+        <% %i[sm md lg].each do |size| %>
+          <%= cult_ui_timer(size: size, loading: true) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold">Compound Components</h3>
+      <%= cult_ui_timer(variant: :outline, size: :lg, loading: true, time: "01:23") %>
+    </div>
+
+    <div class="space-y-2">
+      <h3 class="text-lg font-semibold">Custom Timer with Controls</h3>
+      <div class="flex flex-wrap items-center gap-4">
+        <%= cult_ui_timer(id: "timer-custom", variant: :outline, size: :lg, format: :mm_ss) %>
+        <div class="flex gap-2">
+          <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--toggle", commandfor: "timer-custom",
+                            label: t("community.cult_ui_timer.start", default: "Start"),
+                            data: { label_idle: t("community.cult_ui_timer.start", default: "Start"),
+                                    label_running: t("community.cult_ui_timer.pause", default: "Pause") }) do %>
+            <span data-cult-ui-timer-play class="inline-flex"><%= poetry_icon(name: :play, class: "size-4") %></span>
+            <span data-cult-ui-timer-pause><%= poetry_icon(name: :pause, class: "size-4") %></span>
+          <% end %>
+          <%= poetry_button(variant: :outline, size: :sm, type: "button", command: "--reset", commandfor: "timer-custom",
+                            label: t("community.cult_ui_timer.reset", default: "Reset")) do %>
+            <%= poetry_icon(name: :"rotate-ccw", class: "size-4") %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
