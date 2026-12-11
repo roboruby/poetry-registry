@@ -62,3 +62,12 @@ expect("a drawer that starts collapsed shows its count and keeps its content ine
   style.("#{start} [data-slot=\"astryx-component-chat-composer-drawer-summary\"]", "opacity") == "1" &&
     !attr("#{start} [data-slot=\"astryx-component-chat-composer-drawer-content-grid\"]", "inert").nil?
 end
+
+bg = ->(id) { js(%(getComputedStyle(document.querySelector("##{id} [data-slot=badge]")).backgroundColor)) }
+expect("a hue badge in the drawer keeps its hue and a plain secondary badge keeps the neutral tint") do
+  hue = bg.("chat-composer-drawer-demo-hue-badge")
+  neutral = bg.("chat-composer-drawer-demo-neutral-badge")
+  note("hue badge background", hue)
+  note("neutral badge background", neutral)
+  hue.include?("1, 113, 227") && hue != neutral && neutral != "rgba(0, 0, 0, 0)"
+end

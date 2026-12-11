@@ -1,0 +1,164 @@
+{
+  "name": "astryx-component-checkbox-list",
+  "type": "registry:component",
+  "title": "Checkbox List",
+  "description": "Checkbox group container with field integration for label, description, and status.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-list",
+    "astryx-component-item",
+    "astryx-component-checkbox-input",
+    "astryx-component-spinner",
+    "astryx-component-tooltip",
+    "badge",
+    "checkbox",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4bbbda473f12",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-checkbox-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-checkbox-list.json",
+      "sha256": "73b8d0eb6e074acd041bf8251d3412a07e1491e5464bbf18eb3c6bd411d9a883",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-checkbox-list.webp",
+      "width": 1344,
+      "height": 2106
+    },
+    "demo": "<%# The original's CheckboxList and CheckboxListItem examples at v0.7.22: its showcase (notification preferences in a form that posts them), the item showcase with a disabled row, end content (badges), the select-all example's rows with the indeterminate state its API takes (no fan-out: the component has none), then a required group with its error, a disabled group that says why, a read-only group and a compact one with a loading row. Badges wear astryx-component-badge. %>\n<div class=\"astryx-component-badge grid w-full min-w-0 max-w-3xl items-start gap-x-10 gap-y-8 sm:grid-cols-2\" id=\"astryx-checkbox-list-demo\">\n  <%= form_with url: \"#\", id: \"astryx-checkbox-list-demo-form\", class: \"min-w-0\" do %>\n    <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-notifications\", label: \"Notification preferences\",\n                                       description: \"Choose how you would like to be notified\", name: \"notifications\",\n                                       value: %w[email], dividers: true) do |list| %>\n      <%= list.item(label: \"Email\", value: \"email\", description: \"Weekly digest every Monday\") %>\n      <%= list.item(label: \"Push notification\", value: \"push\", description: \"Instant alerts on your device\") %>\n      <%= list.item(label: \"SMS\", value: \"sms\", description: \"Standard messaging rates apply\") %>\n    <% end %>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-email\", label: \"Email preferences\", name: \"email_preferences\",\n                                     value: %w[updates security], dividers: true) do |list| %>\n    <%= list.item(label: \"Product updates\", value: \"updates\", description: \"New features and improvements\") %>\n    <%= list.item(label: \"Security alerts\", value: \"security\", description: \"Important account security notifications\") %>\n    <%= list.item(label: \"Marketing\", value: \"marketing\", description: \"Tips, offers, and promotions\") %>\n    <%= list.item(label: \"Beta program\", value: \"beta\", description: \"Currently closed to new members\", disabled: true) %>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-packages\", label: \"Add-on packages\", name: \"packages\",\n                                     value: %w[free], dividers: true) do |list| %>\n    <%= list.item(label: \"Free tier\", value: \"free\", description: \"Basic features included\") do |row| %>\n      <% row.with_end_content { poetry_badge(variant: :success) { tag.span(\"$0/mo\", class: \"astryx-component-badge-label\") } } %>\n    <% end %>\n    <%= list.item(label: \"Pro tier\", value: \"pro\", description: \"Advanced analytics and integrations\") do |row| %>\n      <% row.with_end_content { poetry_badge(variant: :info) { tag.span(\"$9/mo\", class: \"astryx-component-badge-label\") } } %>\n    <% end %>\n    <%= list.item(label: \"Enterprise\", value: \"enterprise\", description: \"Custom solutions and dedicated support\") do |row| %>\n      <% row.with_end_content { poetry_badge(variant: :secondary, class: \"astryx-component-badge-purple\") { tag.span(\"Custom\", class: \"astryx-component-badge-label\") } } %>\n    <% end %>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-export\", label: \"Include in export\", dividers: true) do |list| %>\n    <%= list.item(label: \"Select all\", checked: :indeterminate) %>\n    <%= list.item(label: \"Transaction history\", checked: true) %>\n    <%= list.item(label: \"Account statements\") %>\n    <%= list.item(label: \"Tax documents\") %>\n    <%= list.item(label: \"Invoices\") %>\n  <% end %>\n\n  <%= form_with url: \"#\", id: \"astryx-checkbox-list-demo-topics-form\", class: \"flex min-w-0 flex-col gap-4\" do %>\n    <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-topics\", label: \"Topics to follow\", name: \"topics\", value: [],\n                                       required: true, status: :error, status_message: \"Choose at least one topic\") do |list| %>\n      <%= list.item(label: \"Design\", value: \"design\", description: \"Systems, typography and color\") %>\n      <%= list.item(label: \"Engineering\", value: \"engineering\", description: \"Releases and deep dives\") %>\n      <%= list.item(label: \"Research\", value: \"research\", description: \"Studies and interviews\") %>\n    <% end %>\n    <div><%= poetry_button(type: \"submit\", variant: :secondary) { \"Save topics\" } %></div>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-sync\", label: \"Sync settings\", description: \"What this device keeps in step\",\n                                     name: \"sync\", value: %w[contacts], disabled: true,\n                                     disabled_message: \"Sync is managed by your administrator\") do |list| %>\n    <%= list.item(label: \"Contacts\", value: \"contacts\") %>\n    <%= list.item(label: \"Calendar\", value: \"calendar\") %>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-calendars\", label: \"Shared calendars\", optional: true,\n                                     value: %w[team], read_only: true) do |list| %>\n    <%= list.item(label: \"Team\", value: \"team\", description: \"Shared by Ada Lovelace\") %>\n    <%= list.item(label: \"Holidays\", value: \"holidays\", description: \"Shared by Grace Hopper\") %>\n  <% end %>\n\n  <%= astryx_component_checkbox_list(id: \"astryx-checkbox-list-demo-labels\", label: \"Labels\", density: :compact, value: %w[bug]) do |list| %>\n    <%= list.item(label: \"Bug\", value: \"bug\") %>\n    <%= list.item(label: \"Feature\", value: \"feature\", loading: true) %>\n    <%= list.item(label: \"Documentation\", value: \"docs\") %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "astryx_component_checkbox_list",
+      "options": [
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "The rows' block padding: compact 4px (with 20px boxes), balanced 8px, spacious 12px."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, which also describes the group."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Holds and dims every row; the checkboxes stay focusable and post nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the group on hover and on keyboard focus."
+        },
+        {
+          "name": "dividers",
+          "type": "boolean",
+          "default": false,
+          "description": "Rules a line between the rows, which are then square."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The group's DOM id; the label's, description's, status's and rows' ids start with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's label, which names it; always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form name: each checked row posts its value as name[], after a blank name[]."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "The \"∙ Optional\" mark; it wins over required:."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows every row at full strength and refuses every toggle."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "At least one box must be checked: the \"∙ Required\" mark, and the browser blocks a submit while none is (with name:)."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success; error sets aria-invalid on every checkbox."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message, under the group with its glyph."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The checked values (an array); every row then needs value:. Without it each row takes checked:."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render the rows in the block with list.item(label:, value:, ...); never put another element straight inside the list.",
+        "value: is the array of checked values and every row then needs value:; without value: each row takes checked:.",
+        "Give it name: to post the checked values as name[]; required: blocks a submit only with name:.",
+        "Explain a disabled group with disabled_message:, never by wrapping it in a tooltip.",
+        "A row's whole surface toggles its checkbox; put a link or a button in with_end_content, never in the label."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_checkbox_list/component.rb",
+      "target": "app/components/community/astryx_component_checkbox_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_checkbox_list/preview.rb",
+      "target": "app/components/community/astryx_component_checkbox_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_checkbox_list/style.rb",
+      "target": "app/components/community/astryx_component_checkbox_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_checkbox_list_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_checkbox_list_controller.js"
+    }
+  ],
+  "docs": "astryx_component_checkbox_list(label: \"Notification preferences\", description: \"Choose how you would like to be notified\", name: \"channels\", value: %w[email], dividers: true) { |list| list.item(label: \"Email\", value: \"email\", description: \"Weekly digest every Monday\") } renders astryx_component_field (the label, the description, the Required or Optional mark and a detached status) round a role=\"group\" named by the label, holding astryx_component_list's rows. Each list.item is an <li> that is astryx_component_item: the checkbox (astryx_component_checkbox_input's 24px box over Poetry's checkbox, 20px at density: :compact) in its start content, the label and the description (12/20 muted) beside it, and the host's row.with_end_content { poetry_badge(...) } in the block. The row's label is a <label> for the checkbox whose hit area covers the whole row, so a click on the label, the description or the padding toggles it, Space on the focused checkbox toggles it, and the checkbox is the row's one tab stop, named by the label and described by the description. A checked row is filled with the primary at 20% (25% in dark), read from the checkbox's live state; a row a person can toggle tints on hover, darkens while pressed, and rings with its box when the checkbox has keyboard focus. value: is the array of checked values, and every row then needs value:; without it each row takes checked: (true, false or :indeterminate, a select-all row's partial state: wire a select-all's fan-out yourself). With name: each checked row posts its value as name[], after a blank name[] as Rails' collection_check_boxes posts, so an empty choice reaches the server. density: (compact, balanced or spacious) and dividers: are the list's; align: on a row (center, start, first_line) places its box and end content. disabled: on a row or the whole list dims it and refuses every toggle; its checkboxes stay focusable through aria-disabled and post nothing. disabled_message: with disabled: shows why in a tooltip above the group on hover and on keyboard focus, and describes the group and every checkbox. read_only: keeps every row at full strength, untinted, and refuses every toggle. loading: true on a row puts astryx_component_spinner over its box and refuses its toggles (aria-busy). required: shows the Required mark and, with name:, keeps native required on the first box a person can check while none is checked, so the browser blocks the submit and that box takes focus; show the reason with status: :error and status_message: (error also sets aria-invalid on every checkbox). optional: shows the Optional mark and wins. The rows carry data-astryx-component-checkbox-list-row (interactive, read-only or disabled). A Stimulus controller runs only for a required group; the checkbox input item's controller holds a read-only or loading row's clicks. From the original's packages/core/src/CheckboxList/CheckboxList.tsx, CheckboxListItem.tsx, CheckboxListContext.tsx and requiredGroup.ts at v0.7.22; its changeAction (an optimistic toggle with a spinner while a promise runs), its width and its touch press release are not ported."
+}

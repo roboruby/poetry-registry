@@ -1,0 +1,103 @@
+/* astryx-component-clickable-card - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ClickableCard (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/ClickableCard/
+   ClickableCard.tsx and hooks/useClickableContainer.ts at v0.7.22; the
+   overlay colours from utils/interactionOverlay.stylex.ts. The card's own
+   look is the card restyle's. Here the card's one control is laid over it:
+   its ::after covers the card, and a control in the content sits above. */
+
+@layer base {
+  .astryx-component-clickable-card [data-slot="card"].astryx-component-clickable-card-surface {
+    --astryx-component-clickable-card-overlay: transparent;
+    position: relative;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition-property: border-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+
+  /* The overlay: a tint over the whole card, content included. */
+  .astryx-component-clickable-card [data-slot="card"].astryx-component-clickable-card-surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-color: var(--astryx-component-clickable-card-overlay);
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+
+  /* The control: an empty anchor or button with no box of its own, so it
+     takes no room in the content; its ::after is the card-wide hit area. */
+  .astryx-component-clickable-card-cover {
+    display: block;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+    cursor: inherit;
+  }
+  .astryx-component-clickable-card-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  /* A control in the content sits above the layer, so it acts on its own. */
+  .astryx-component-clickable-card [data-slot="card"] :is(a, button, input, select, textarea, summary, [tabindex], [role="button"], [role="link"]):not(.astryx-component-clickable-card-cover) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hover paints only where a pointer can hover, and the press paints only
+     when the card's own control is pressed (a press on a nested control
+     paints nothing). A touch press is not tinted. */
+  @media (hover: hover) {
+    .astryx-component-clickable-card:not([data-disabled]) [data-slot="card"].astryx-component-clickable-card-surface:hover {
+      --astryx-component-clickable-card-overlay: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .astryx-component-clickable-card[data-variant="default"]:not([data-disabled]) [data-slot="card"].astryx-component-clickable-card-surface:hover {
+      border-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    }
+  }
+  .astryx-component-clickable-card:not([data-disabled]) [data-slot="card"].astryx-component-clickable-card-surface:has(.astryx-component-clickable-card-cover:active) {
+    --astryx-component-clickable-card-overlay: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  @media (pointer: coarse) {
+    .astryx-component-clickable-card:not([data-disabled]) [data-slot="card"].astryx-component-clickable-card-surface:has(.astryx-component-clickable-card-cover:active) {
+      --astryx-component-clickable-card-overlay: transparent;
+    }
+  }
+
+  /* The ring is the card's, drawn when its control has keyboard focus. */
+  .astryx-component-clickable-card [data-slot="card"].astryx-component-clickable-card-surface:has(.astryx-component-clickable-card-cover:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Disabled: half strength, the default cursor, no tint. */
+  .astryx-component-clickable-card[data-disabled] [data-slot="card"].astryx-component-clickable-card-surface {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-clickable-card [data-slot="card"].astryx-component-clickable-card-surface,
+  .astryx-component-clickable-card [data-slot="card"].astryx-component-clickable-card-surface::after {
+    transition-duration: 0s;
+  }
+}
+

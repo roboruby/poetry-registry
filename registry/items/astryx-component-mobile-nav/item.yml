@@ -1,0 +1,315 @@
+name: astryx-component-mobile-nav
+type: registry:style
+title: Astryx mobile nav
+description: A restyle of Poetry's sheet after Astryx's MobileNav, a full-height 320px drawer on the surface fill with a hairline on its inner edge, a 48px header row with its title and a ghost close button, a scrolling navigation body, and a slide over the medium duration.
+traits:
+restyles: sheet
+docs: >-
+  A restyle of poetry_sheet, worn by the panel through content_class:
+  "astryx-component-mobile-nav", so no other sheet takes the look. Adapted
+  from Astryx's MobileNav (MIT, Copyright (c) 2026 Meta Platforms, Inc.),
+  meta/astryx, packages/core/src/MobileNav/MobileNav.tsx at v0.7.22. The
+  panel is the full height on the background surface, 320px wide and never
+  over 85% of the window, with a 1px border rule on the edge that faces the
+  page, over the original's scrim with no blur. It slides in over the medium
+  duration (410ms) on the standard ease, and appears at once with motion reduced.
+  side: :left is the original's start and side: :right its end; the
+  original's automatic side and its right-to-left flip are left out. The
+  header is a row at least 48px tall, 8px in, with a rule under it: with_title
+  is the heading (20px semibold) and Poetry's close button is the ghost
+  icon button at the end. A sheet with no visible title adds the class
+  astryx-component-mobile-nav-untitled beside the scope class and still gives
+  with_title a name, "Navigation" by default; the heading is then out of sight.
+  The body is the element that follows the header, written as a nav with an
+  aria-label (the original's drawer is a navigation landmark): it scrolls, 8px
+  in on each side. astryx-component-mobile-nav-section, -heading and -item
+  (a link, aria-current="page" for the selected row) draw the original's
+  navigation rows, 32px high and 2px apart. The toggle is the sheet's trigger:
+  sheet.with_trigger(variant: :ghost, size: :icon, label: "Open navigation")
+  holding poetry_icon(name: :menu), inside an astryx-component-button
+  element. A host that decides the drawer is open on the server passes open: true to
+  poetry_sheet, as Poetry's sheet has it; a click on the scrim, Escape or the
+  close button closes it and focus returns to the toggle. The original's touch
+  entrance hold and its app-shell context are left out.
+css: |
+  /* Adapted from Astryx's MobileNav (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/MobileNav/MobileNav.tsx at v0.7.22,
+     the tokens from theme/tokens.stylex.ts. A restyle of poetry_sheet through
+     its data-slot seam, scoped to a panel that carries the
+     astryx-component-mobile-nav class (content_class:). Colours are Poetry
+     tokens: background-surface -> background, text-primary -> foreground,
+     border -> border; the overlay is the original's own. */
+
+  @layer base {
+    .astryx-component-mobile-nav[data-slot="sheet-content"] {
+      --tw-ring-shadow: 0 0 #0000;
+      box-sizing: border-box;
+      width: 320px;
+      max-width: 85vw;
+      height: 100dvh;
+      max-height: none;
+      margin-block: 0;
+      padding: 0;
+      gap: 0;
+      border-width: 0;
+      border-style: solid;
+      border-color: var(--border);
+      border-radius: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      box-shadow: none;
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-normal);
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: pinch-zoom;
+      outline: none;
+    }
+    /* The hairline sits on the inner edge, the side facing the page. */
+    .astryx-component-mobile-nav[data-slot="sheet-content"][data-side="left"] {
+      margin-inline: 0 auto;
+      border-inline-end-width: 1px;
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"][data-side="right"] {
+      margin-inline: auto 0;
+      border-inline-start-width: 1px;
+    }
+
+    /* The overlay: the original's scrim, with no blur, fading with the slide. */
+    .astryx-component-mobile-nav[data-slot="sheet-content"]::backdrop {
+      background-color: rgb(1 18 40 / 0.4);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      opacity: 0;
+      transition: opacity var(--duration-medium, 410ms) cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"]:where(.dark *)::backdrop {
+      background-color: rgb(17 17 18 / 0.6);
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"][data-open]::backdrop {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    /* The header row: one bar high at least, 8px in on both sides, a rule
+       under it. The title is the original's level-2 heading, 20px semibold,
+       4px in from the row's padding. */
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-header"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      min-height: calc(var(--spacing) * 12);
+      gap: 0;
+      padding: 0;
+      padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 12);
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-header"] > [data-slot="sheet-title"] {
+      margin: 0;
+      margin-inline-start: var(--spacing);
+      color: var(--foreground);
+      font-size: var(--text-xl);
+      line-height: 1.4;
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-header"] > [data-slot="sheet-description"] {
+      display: none;
+    }
+
+    /* No visible title: the heading stays as the panel's name, out of sight,
+       and the close button is alone at the end. */
+    .astryx-component-mobile-nav-untitled[data-slot="sheet-content"] > [data-slot="sheet-header"] > [data-slot="sheet-title"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The body: whatever follows the header and is no sheet part (a nav
+       element) scrolls, 8px in on every side. */
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > :not([data-slot]) {
+      flex: 1 1 0%;
+      min-height: 0;
+      padding: calc(var(--spacing) * 2);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    /* A navigation row, as the original's side navigation item: 32px high,
+       8px in, 8px between its icon and label, the container's inner corner,
+       the selected row on the neutral fill and medium weight. Rows sit 2px
+       apart. A section's heading is small secondary text. */
+    .astryx-component-mobile-nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-block-end: calc(var(--spacing) * 2);
+    }
+    .astryx-component-mobile-nav-heading {
+      margin: 0;
+      padding: var(--spacing) calc(var(--spacing) * 2);
+      color: var(--muted-foreground);
+      font-size: var(--text-xs);
+      line-height: 1.6667;
+      font-weight: var(--font-weight-medium);
+    }
+    .astryx-component-mobile-nav-item {
+      display: flex;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: calc(var(--spacing) * 8);
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      padding-inline: calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      font-weight: var(--font-weight-normal);
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+      transition-property: background-color, background-image;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-mobile-nav-item[aria-current="page"] {
+      background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+      font-weight: var(--font-weight-medium);
+    }
+    .astryx-component-mobile-nav-item svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      flex-shrink: 0;
+      stroke-width: 1.5px;
+    }
+    @media (hover: hover) {
+      .astryx-component-mobile-nav-item:hover {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      }
+    }
+    .astryx-component-mobile-nav-item:active {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+    .astryx-component-mobile-nav-item:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+  }
+
+  /* Outside the layer: what Poetry's panel and close button set with their
+     own utility classes (the transition, the slide's duration, the close
+     button's corner and fill) is answered here, where it is outranked. */
+
+  /* The slide: the medium duration on the standard ease, over the theme's
+     own slide-in and slide-out, and almost at once with motion reduced. */
+  .astryx-component-mobile-nav[data-slot="sheet-content"] {
+    transition: none;
+  }
+  .astryx-component-mobile-nav[data-slot="sheet-content"][data-open],
+  .astryx-component-mobile-nav[data-slot="sheet-content"][data-closed] {
+    --tw-ease: cubic-bezier(0.24, 1, 0.4, 1);
+    --tw-animation-duration: var(--duration-medium, 410ms);
+    animation-duration: var(--duration-medium, 410ms);
+    animation-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-mobile-nav[data-slot="sheet-content"][data-open],
+    .astryx-component-mobile-nav[data-slot="sheet-content"][data-closed] {
+      animation: none;
+    }
+    .astryx-component-mobile-nav[data-slot="sheet-content"]::backdrop {
+      transition-duration: 0.01s;
+    }
+  }
+
+  /* The header is a row (Poetry sets a column with a utility class). */
+  .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-header"] {
+    flex-direction: row;
+  }
+
+  /* The panel is a column whose body takes the rest of the height. */
+  .astryx-component-mobile-nav[data-slot="sheet-content"][open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The close button is the original's ghost icon button: 32px square at the
+     header's end, centred in its 48px, no fill at rest, a 16px glyph at
+     stroke 1.5 in the text colour. */
+  .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"] {
+    position: absolute;
+    inset: auto;
+    inset-block-start: calc(var(--spacing) * 2);
+    inset-inline-end: calc(var(--spacing) * 2);
+    display: inline-flex;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--foreground);
+    opacity: 1;
+    text-transform: none;
+    cursor: pointer;
+    transition-property: background-color, background-image, color, opacity, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  @media (hover: hover) {
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"]:hover {
+      background-color: transparent;
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      color: var(--foreground);
+    }
+  }
+  .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"]:active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    translate: 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"]:active {
+      transform: scale(0.98);
+    }
+  }
+  .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-mobile-nav[data-slot="sheet-content"] > [data-slot="sheet-close"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-mobile-nav
+  url: https://astryx.atmeta.com/shadcn/component-mobile-nav.json
+  sha256: 720dd8acc7193056e7ece38d7324bc3eb5451d93b68f0bf6aedf5ad33a45fa25
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

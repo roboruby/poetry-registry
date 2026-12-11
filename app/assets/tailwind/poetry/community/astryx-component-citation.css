@@ -1,0 +1,119 @@
+/* astryx-component-citation - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Citation (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Citation/Citation.tsx at v0.7.22.
+   The label is a 20px pill (1lh when the line is taller), 12/20 muted
+   text, the 1px border and the element corner, 8px inline padding (2px at
+   the start when an icon leads), 2px before it, at most 15em wide, with
+   the icon circle (16px, the page background, a 1px border) and a
+   truncating title. The number variant restyles Poetry's citation to a
+   20px circle tinted with the accent (20%, 25% in dark), raised like a
+   superscript. Hover is under (hover: hover) only: a 5% foreground
+   overlay, and the foreground colour on a label. The label's rules sit in
+   the base layer; the number's must beat the Badge's own utilities. */
+@layer base {
+  .astryx-component-citation[data-variant="label"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing);
+    box-sizing: border-box;
+    vertical-align: middle;
+    height: max(calc(var(--spacing) * 5), 1lh);
+    max-width: 15em;
+    margin-inline-start: calc(var(--spacing) * 0.5);
+    padding-inline: calc(var(--spacing) * 2);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    line-height: 1.6667;
+    text-decoration: none;
+    transition-property: background-color, background-image, border-color, color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-citation[data-variant="label"]:has(> .astryx-component-citation-icon-wrap) {
+    padding-inline-start: calc(var(--spacing) * 0.5);
+  }
+  a.astryx-component-citation[data-variant="label"] {
+    cursor: pointer;
+  }
+  .astryx-component-citation-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  .astryx-component-citation-image {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    object-fit: cover;
+  }
+  .astryx-component-citation-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .astryx-component-citation[data-variant="number"] {
+    display: contents;
+  }
+}
+.astryx-component-citation[data-variant="number"] > [data-slot="citation"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  vertical-align: super;
+  min-width: calc(var(--spacing) * 5);
+  height: max(calc(var(--spacing) * 5), min(1lh, 1.5em));
+  padding-inline: var(--spacing);
+  border: 0;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.6667;
+  text-decoration: none;
+  transition-property: background-color, background-image;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.dark .astryx-component-citation[data-variant="number"] > [data-slot="citation"] {
+  background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.astryx-component-citation[data-variant="number"] > a[data-slot="citation"] {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  a.astryx-component-citation[data-variant="label"]:hover {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    color: var(--foreground);
+  }
+  .astryx-component-citation[data-variant="number"] > a[data-slot="citation"]:hover {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+  }
+}
+a.astryx-component-citation[data-variant="label"]:focus-visible,
+.astryx-component-citation[data-variant="number"] > a[data-slot="citation"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-citation[data-variant="label"],
+  .astryx-component-citation[data-variant="number"] > [data-slot="citation"] {
+    transition-duration: 0s;
+  }
+}
+

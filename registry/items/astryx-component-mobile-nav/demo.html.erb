@@ -1,0 +1,56 @@
+<%# The original's examples, each behind its toggle: the basic drawer from the start, the same drawer from the end, and a drawer with no title. The toggles wear the button restyle; the rows are plain links in the original's navigation-row look. %>
+<%
+  main = [["Dashboard", :house, "#dashboard", true], ["Projects", :folder, "#projects", false], ["Analytics", :"chart-column", "#analytics", false]]
+  settings = [["General", :settings, "#settings", false], ["Team", :users, "#team", false]]
+  nav_rows = lambda do |sections, icons: true|
+    safe_join(sections.map do |heading, rows|
+      content_tag(:div, class: "astryx-component-mobile-nav-section") do
+        safe_join([
+          content_tag(:p, heading, class: "astryx-component-mobile-nav-heading"),
+          *rows.map do |label, icon, href, current|
+            link_attributes = { href: href, class: "astryx-component-mobile-nav-item" }
+            link_attributes[:"aria-current"] = "page" if current
+            content_tag(:a, **link_attributes) { safe_join([(poetry_icon(name: icon) if icons), label].compact) }
+          end
+        ])
+      end
+    end)
+  end
+%>
+<div class="astryx-component-button w-full min-w-0 flex flex-col gap-3">
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Basic drawer</p>
+      <p class="text-xs/5 text-muted-foreground">From the start edge. Escape, the close button or the scrim closes it.</p>
+    </div>
+    <%= poetry_sheet(side: :left, content_class: "astryx-component-mobile-nav") do |sheet| %>
+      <% sheet.with_trigger(variant: :ghost, size: :icon, label: "Open navigation", id: "astryx-mobile-nav-basic-toggle") { poetry_icon(name: :menu) } %>
+      <% sheet.with_title { "Navigation" } %>
+      <%= tag.nav("aria-label": "Navigation") { nav_rows.call([["Main", main], ["Settings", settings]]) } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">From the end</p>
+      <p class="text-xs/5 text-muted-foreground">A titled drawer on the end edge.</p>
+    </div>
+    <%= poetry_sheet(side: :right, content_class: "astryx-component-mobile-nav") do |sheet| %>
+      <% sheet.with_trigger(variant: :secondary, id: "astryx-mobile-nav-end-toggle") { "Open from Right" } %>
+      <% sheet.with_title { "Settings" } %>
+      <%= tag.nav("aria-label": "Settings") { nav_rows.call([["Settings", settings]]) } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-sm font-medium">Without a title</p>
+      <p class="text-xs/5 text-muted-foreground">The close button alone in the header; the drawer is still named Navigation.</p>
+    </div>
+    <%= poetry_sheet(side: :left, content_class: "astryx-component-mobile-nav astryx-component-mobile-nav-untitled") do |sheet| %>
+      <% sheet.with_trigger(variant: :ghost, size: :icon, label: "Open navigation", id: "astryx-mobile-nav-untitled-toggle") { poetry_icon(name: :menu) } %>
+      <% sheet.with_title { "Navigation" } %>
+      <%= tag.nav("aria-label": "Navigation") { nav_rows.call([["Main", main.first(2)]]) } %>
+    <% end %>
+  </div>
+</div>

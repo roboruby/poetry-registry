@@ -1,0 +1,82 @@
+<%# Three columns, each in a framed panel of its own height. The original's showcase: a heading, sections Main and Documents, and a footer section Support with its header hidden. An app's column: a heading with an account menu, a create button, rows with end content and actions, nested rows behind the row itself and behind a chevron beside a link, a footer icon, and the collapse button. And a column that starts as the rail: a linked heading icon, rows whose names show in tooltips, and a row whose nested rows open in a flyout. %>
+<% frame = "h-[520px] shrink-0 overflow-hidden rounded-xl border bg-background" %>
+<div class="astryx-component-dropdown-menu astryx-component-badge flex w-full min-w-0 flex-wrap items-start justify-center gap-6 p-4">
+  <div class="<%= frame %>">
+    <%= astryx_component_side_nav(id: "astryx-component-side-nav-showcase") do |nav| %>
+      <% nav.with_header { nav.heading(heading: "My App", href: "#my-app") } %>
+      <% nav.with_footer do %>
+        <%= nav.section(title: "Support", header_hidden: true) do %>
+          <%= nav.item(label: "Help & docs", icon: :"circle-question-mark", href: "#help") %>
+          <%= nav.item(label: "Settings", icon: :settings, href: "#settings") %>
+        <% end %>
+      <% end %>
+      <%= nav.section(title: "Main") do %>
+        <%= nav.item(label: "Dashboard", icon: :house, href: "#dashboard", selected: true) %>
+        <%= nav.item(label: "Projects", icon: :folder, href: "#projects") %>
+        <%= nav.item(label: "Analytics", icon: :"chart-no-axes-column-increasing", href: "#analytics") %>
+      <% end %>
+      <%= nav.section(title: "Documents") do %>
+        <%= nav.item(label: "All Documents", icon: :"file-text", href: "#documents") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="<%= frame %>">
+    <%= astryx_component_side_nav(id: "astryx-component-side-nav-app", collapsible: true) do |nav| %>
+      <% nav.with_header do %>
+        <%= nav.heading(heading: "Product Name", subheading: "Business Account", nav_icon: :box) do |menu| %>
+          <% menu.with_item(href: "#personal") { "Personal Account" } %>
+          <% menu.with_item(href: "#acme") { "Acme Corp" } %>
+          <% menu.with_separator %>
+          <% menu.with_item(href: "#add-account") { "Add account" } %>
+          <% menu.with_item(href: "#sign-out") { "Sign out" } %>
+        <% end %>
+      <% end %>
+      <% nav.with_top_content do %>
+        <%= poetry_button(variant: :default, class: "astryx-component-side-nav-when-expanded") { "Create new" } %>
+        <%= poetry_button(variant: :default, size: :icon, label: "Create new", class: "astryx-component-side-nav-when-collapsed") { poetry_icon(name: :plus) } %>
+      <% end %>
+      <% nav.with_footer_icons do %>
+        <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Notifications") { poetry_icon(name: :bell) } %>
+      <% end %>
+      <%= nav.section(title: "Navigation") do %>
+        <% more = poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu") do |menu|
+             menu.with_trigger(variant: :ghost, size: :"icon-sm", label: "Dashboard actions") { poetry_icon(name: :ellipsis) }
+             menu.with_item { "Pin to top" }
+             menu.with_item { "Rename" }
+           end %>
+        <%= nav.item(label: "Dashboard", icon: :house, href: "#dashboard", selected: true, actions: more) %>
+        <%= nav.item(label: "Inbox", icon: :inbox, href: "#inbox", end_content: poetry_badge(variant: :secondary) { "12" }) %>
+        <%= nav.item(label: "Analytics", icon: :"chart-no-axes-column-increasing", href: "#analytics", end_content: poetry_badge(variant: :secondary) { "New" }) %>
+        <%= nav.item(label: "Team", icon: :users, href: "#team", end_content: astryx_component_text(type: :supporting) { "8 members" }) %>
+        <%= nav.item(label: "Settings", icon: :settings) do %>
+          <%= nav.item(label: "General", href: "#general") %>
+          <%= nav.item(label: "Security", href: "#security") %>
+          <%= nav.item(label: "Notifications", href: "#notifications") %>
+        <% end %>
+        <%= nav.item(label: "Projects", icon: :folder, href: "#projects", open: false) do %>
+          <%= nav.item(label: "Alpha", href: "#alpha") %>
+          <%= nav.item(label: "Beta", href: "#beta") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="<%= frame %>">
+    <%= astryx_component_side_nav(id: "astryx-component-side-nav-rail", collapsible: true, collapsed: true) do |nav| %>
+      <% nav.with_header { nav.heading(heading: "Analytics", icon: :"layout-grid", href: "#analytics-home") } %>
+      <%= nav.section(title: "Overview") do %>
+        <%= nav.item(label: "Home", icon: :house, href: "#home", selected: true) %>
+        <%= nav.item(label: "Projects", icon: :folder, href: "#projects") %>
+        <%= nav.item(label: "Settings", icon: :settings) do %>
+          <%= nav.item(label: "General", href: "#general") %>
+          <%= nav.item(label: "Security", href: "#security") %>
+        <% end %>
+      <% end %>
+      <%= nav.section(title: "Account") do %>
+        <%= nav.item(label: "Profile", icon: :user, href: "#profile") %>
+        <%= nav.item(label: "Archive", href: "#archive") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

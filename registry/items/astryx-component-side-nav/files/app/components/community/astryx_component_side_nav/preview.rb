@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module Community
+  module AstryxComponentSideNav
+    class Preview < Poetry::Core::Preview::Base
+      def default
+        render_component do |nav|
+          nav.with_header { nav.heading(heading: "My App", href: "#") }
+          safe_join([ nav.section(title: "Main") do
+            safe_join([ nav.item(label: "Dashboard", icon: :house, href: "#", selected: true),
+                        nav.item(label: "Projects", icon: :folder, href: "#") ])
+          end ])
+        end
+      end
+
+      def nested
+        render_component do |nav|
+          nav.item(label: "Settings", icon: :settings) do
+            safe_join([ nav.item(label: "General", href: "#"), nav.item(label: "Security", href: "#") ])
+          end
+        end
+      end
+
+      def rail
+        render_component(collapsible: true, collapsed: true) do |nav|
+          safe_join([ nav.item(label: "Home", icon: :house, href: "#", selected: true),
+                      nav.item(label: "Projects", icon: :folder, href: "#") ])
+        end
+      end
+    end
+  end
+end

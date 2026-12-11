@@ -1,0 +1,162 @@
+name: astryx-component-checkbox-list
+type: registry:component
+title: Checkbox List
+description: "Checkbox group container with field integration for label, description, and status."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-list
+  - astryx-component-item
+  - astryx-component-checkbox-input
+  - astryx-component-spinner
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_checkbox_list(label: "Notification preferences",
+  description: "Choose how you would like to be notified", name: "channels",
+  value: %w[email], dividers: true) { |list| list.item(label: "Email", value:
+  "email", description: "Weekly digest every Monday") } renders
+  astryx_component_field (the label, the description, the Required or
+  Optional mark and a detached status) round a role="group" named by the
+  label, holding astryx_component_list's rows. Each list.item is an <li>
+  that is astryx_component_item: the checkbox (astryx_component_checkbox_input's
+  24px box over Poetry's checkbox, 20px at density: :compact) in its start
+  content, the label and the description (12/20 muted) beside it, and the
+  host's row.with_end_content { poetry_badge(...) } in the block. The
+  row's label is a <label> for the checkbox whose hit area covers the whole
+  row, so a click on the label, the description or the padding toggles it,
+  Space on the focused checkbox toggles it, and the checkbox is the row's
+  one tab stop, named by the label and described by the description. A
+  checked row is filled with the primary at 20% (25% in dark), read from
+  the checkbox's live state; a row a person can toggle tints on hover,
+  darkens while pressed, and rings with its box when the checkbox has
+  keyboard focus. value: is the array of checked values, and every row then
+  needs value:; without it each row takes checked: (true, false or
+  :indeterminate, a select-all row's partial state: wire a select-all's
+  fan-out yourself). With name: each checked row posts its value as
+  name[], after a blank name[] as Rails' collection_check_boxes posts, so
+  an empty choice reaches the server. density: (compact, balanced or
+  spacious) and dividers: are the list's; align: on a row (center,
+  start, first_line) places its box and end content. disabled: on a row or
+  the whole list dims it and refuses every toggle; its checkboxes stay
+  focusable through aria-disabled and post nothing. disabled_message: with
+  disabled: shows why in a tooltip above the group on hover and on keyboard
+  focus, and describes the group and every checkbox. read_only: keeps every
+  row at full strength, untinted, and refuses every toggle. loading: true
+  on a row puts astryx_component_spinner over its box and refuses its
+  toggles (aria-busy). required: shows the Required mark and, with name:,
+  keeps native required on the first box a person can check while none is
+  checked, so the browser blocks the submit and that box takes focus; show
+  the reason with status: :error and status_message: (error also sets
+  aria-invalid on every checkbox). optional: shows the Optional mark and
+  wins. The rows carry data-astryx-component-checkbox-list-row
+  (interactive, read-only or disabled). A Stimulus controller runs only for
+  a required group; the checkbox input item's controller holds a read-only
+  or loading row's clicks. From the original's
+  packages/core/src/CheckboxList/CheckboxList.tsx, CheckboxListItem.tsx,
+  CheckboxListContext.tsx and requiredGroup.ts at v0.7.22; its
+  changeAction (an optimistic toggle with a spinner while a promise runs),
+  its width and its touch press release are not ported.
+css: |
+  /* Adapted from Astryx's CheckboxList and CheckboxListItem (MIT,
+     Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+     packages/core/src/CheckboxList/CheckboxList.tsx, CheckboxListItem.tsx,
+     CheckboxListContext.tsx and requiredGroup.ts at v0.7.22, the row's
+     hover and press from utils/interactionOverlay.stylex.ts and
+     privateAttributes/press.stylex.ts, its ring from
+     utils/focusOutline.stylex.ts. The rows are astryx-component-item's
+     <li> rows in astryx-component-list's list; every rule reads the
+     group's class and the state each row carries. Colours are Poetry
+     tokens: accent-muted -> primary at 20% (25% in dark), the hover and
+     press overlays -> the foreground at 5% and 10%, the focus ring ->
+     ring. */
+
+  /* The look sits in the base layer with Poetry's theme rules, which it
+     outranks on specificity; a host's utilities still win. */
+  @layer base {
+    /* The group: a column as wide as the field. */
+    .astryx-component-checkbox-list[data-slot="astryx-component-checkbox-list"] {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* A row's label is the item's label text, and its ::after is the
+       row's hit area: a press on the description, the padding or a badge
+       presses the checkbox. */
+    .astryx-component-checkbox-list label[data-slot="astryx-component-checkbox-list-label"] {
+      cursor: inherit;
+    }
+    .astryx-component-checkbox-list label[data-slot="astryx-component-checkbox-list-label"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    /* The box, and the end content's own controls, sit above it. */
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row] > [data-slot="item-media"] {
+      position: relative;
+      z-index: 1;
+    }
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row] > [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"], [tabindex]) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* A row a person can toggle takes the pointer; a read-only or
+       disabled row keeps the default cursor. */
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+      cursor: pointer;
+    }
+
+    /* A checked row: the primary at 20%, deeper in dark, from the
+       checkbox's live state, so it follows every toggle. Never on a
+       read-only or disabled row. */
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]) {
+      background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+    }
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+    }
+
+    /* Hover tints the row where the pointer hovers, and a press darkens
+       it; over the checked fill both paint as an image layer, so the fill
+       stays. A press on a control in the end content is that control's. */
+    @media (hover: hover) {
+      .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:not(:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"])):hover {
+        background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      }
+      .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):hover {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      }
+    }
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:not(:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"])):active:not(:has(> [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"]):active)) {
+      background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):active:not(:has(> [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"]):active)) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+  }
+
+  /* Outside the layer, over the item's resting transition and Poetry's
+     outline-none on the row: a row a person can toggle eases its fill,
+     and keyboard focus on its checkbox rings the row as well as the box. */
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+    transition-duration: 130ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row]:has(> [data-slot="item-media"] [role="checkbox"]:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-checkbox-list
+  url: https://astryx.atmeta.com/shadcn/component-checkbox-list.json
+  sha256: 73b8d0eb6e074acd041bf8251d3412a07e1491e5464bbf18eb3c6bd411d9a883
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

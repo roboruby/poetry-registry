@@ -1,0 +1,229 @@
+/* astryx-component-top-nav - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TopNav, TopNavItem and TopNavHeading (MIT,
+   Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/TopNav/TopNav.tsx, TopNavItem.tsx and
+   TopNavHeading.tsx at v0.7.22, the item's hover and press from
+   utils/interactionOverlay.stylex.ts, its ring from
+   utils/focusOutline.stylex.ts and its disabled text from
+   NavItem/navItemStyles.stylex.ts. Every rule reads the bar's class and
+   the data-slot names inside it. Colours are Poetry tokens:
+   text-primary -> foreground, text-secondary -> muted-foreground,
+   neutral -> secondary, the hover and press overlays -> the foreground at
+   5% and 10%, text-disabled -> the muted foreground at half strength. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities on the bar still win. */
+@layer base {
+  /* The bar: one row that wraps, 8px of padding. */
+  .astryx-component-top-nav[data-slot="astryx-component-top-nav"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding: calc(var(--spacing) * 2);
+  }
+
+  /* The left section: the heading, then the start content 16px after
+     it. It and the end section share the free width, and neither is
+     narrower than its content up to the bar's width. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-left"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+    min-width: fit-content;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading"] {
+    display: flex;
+    flex-shrink: 1;
+    align-items: center;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-start"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing);
+  }
+
+  /* The center claims its content's narrowest width when the bar wraps,
+     then grows first, up to its full width, centred. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-center"] {
+    display: flex;
+    flex: 1000 1 min-content;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing);
+    min-width: 0;
+    max-width: max-content;
+  }
+
+  /* The end: pushed to the bar's end and never squeezed; beside a
+     center it is the right section, sharing the free width with the
+     left one so the center stays in the middle. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-end"] {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing);
+    min-width: fit-content;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+  .astryx-component-top-nav[data-center] [data-slot="astryx-component-top-nav-end"] {
+    flex: 1 1 0%;
+    max-width: none;
+    margin-inline-start: 0;
+  }
+
+  /* The heading: a logo column and a text column that can shrink to
+     nothing; with links in it the text keeps its longest word. 32px
+     tall at least, 8px in from each side. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"] {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: calc(var(--spacing) * 8);
+    padding-block: 0;
+    padding-inline: calc(var(--spacing) * 2);
+    color: var(--foreground);
+    text-decoration: none;
+    cursor: default;
+  }
+  /* A logo that is the nav icon item's circle sits on the bar's edge. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"]:has([data-slot="astryx-component-nav-icon"]) {
+    padding-inline-start: 0;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="logo-text"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="text"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="logo-links"] {
+    grid-template-columns: auto minmax(min-content, 1fr);
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="links"] {
+    grid-template-columns: minmax(min-content, 1fr);
+  }
+  /* The whole heading as one link: the pointer and the element's corner;
+     no hover of its own, as the original has none. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-link] {
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-normal);
+    text-align: start;
+    cursor: pointer;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-logo"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    text-decoration: none;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-text"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* The name in the large type, the lines around it in supporting
+     type; each ends in an ellipsis on one line. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-title"] {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: var(--font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .astryx-component-top-nav :is([data-slot="astryx-component-top-nav-heading-superheading"], [data-slot="astryx-component-top-nav-heading-subheading"]) {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A linked line is clipped on its own box, so its ring is not cut. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-text"] > [data-slot="astryx-component-link"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* An item: 14px medium label text in the muted foreground, 6px by
+     12px of padding (32px tall), the element's corner. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    box-sizing: border-box;
+    margin: 0;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"][data-icon-only] {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  /* Hover tints only where the pointer hovers, the press deeper; the
+     current page and a disabled item paint neither. */
+  @media (hover: hover) {
+    .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"]:not([data-selected], [aria-disabled="true"]):hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"]:not([data-selected], [aria-disabled="true"]):active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  /* The current page: the foreground, semibold, on the neutral fill. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"][data-selected] {
+    background-color: var(--secondary);
+    color: var(--foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+  /* Disabled: greyed text, the default cursor, no pointer. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"][aria-disabled="true"] {
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* The item's colours move on the fast duration and the standard ease,
+     at once with motion reduced. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"] {
+    transition-property: background-color, color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-top-nav [data-slot="astryx-component-top-nav-item"] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* Keyboard focus: a 2px ring in the ring colour, 3px out, on the items,
+     the heading's link and the logo's link. */
+  .astryx-component-top-nav :is([data-slot="astryx-component-top-nav-item"], a[data-slot="astryx-component-top-nav-heading-content"], a[data-slot="astryx-component-top-nav-heading-logo"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+

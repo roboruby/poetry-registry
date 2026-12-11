@@ -1,0 +1,115 @@
+name: astryx-component-checkbox-indicator
+type: registry:component
+title: Checkbox Indicator
+description: "The checkbox visual: a square box with a checkmark or an indeterminate bar. Decorative (aria-hidden); the owning control keeps the input, role, accessible name, focus, and keyboard behavior."
+source:
+  registry: "@astryx"
+  item: component-checkbox-indicator
+  url: https://astryx.atmeta.com/shadcn/component-checkbox-indicator.json
+  sha256: 0277f4f745d79c90c000630fc95f61ef0486bdecebcf7e2bbc99f446f1f1d98e
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+docs: >-
+  astryx_component_checkbox_indicator(state: :checked, size: :md, disabled: false)
+  draws the checkbox box and nothing else, hidden from assistive tech: state
+  is :unchecked, :checked (a check) or :indeterminate (a 2px bar half the
+  box wide). size: :md is 24px (the default) and :sm is 20px; the check is
+  14px and 12px, drawn at a 1.5 stroke. The corner is 4px and the 1px edge
+  is the foreground at 45% over the background, as the checkbox input's
+  box has it; checked and indeterminate fill with the theme's primary.
+  disabled: true dims the box to half with the plain border, and an
+  unchecked one takes the muted fill. A block replaces the mark inside the
+  box (a spinner), and the box keeps its colours. The owning control keeps
+  the input, role, name and focus. Put data-astryx-indicator-scope on the
+  row whose hover should tint the box (an enabled row only). Left out of
+  the original: the theme's indicator replacement (defineTheme indicators)
+  and the focus ring an owner paints onto the box. From the original's
+  packages/core/src/Indicator/CheckboxIndicator.tsx and types.ts at v0.7.22.
+css: |
+  /* Adapted from Astryx's CheckboxIndicator (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Indicator/CheckboxIndicator.tsx
+     at v0.7.22. The edge is the foreground at 45% over the background, the
+     3:1 control edge; the accent is the theme's primary. The marks keep
+     their share of the box: the check is 12/20 of it and the bar half. */
+  @layer base {
+    [data-slot="astryx-component-checkbox-indicator"] {
+      --astryx-component-checkbox-indicator-box: 1.5rem;
+      --astryx-component-checkbox-indicator-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: var(--astryx-component-checkbox-indicator-box);
+      height: var(--astryx-component-checkbox-indicator-box);
+      border: 1px solid var(--astryx-component-checkbox-indicator-edge);
+      border-radius: var(--radius-sm);
+      background-color: var(--background);
+      color: var(--primary);
+      transition-property: background-color, border-color;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-size="sm"] {
+      --astryx-component-checkbox-indicator-box: 1.25rem;
+    }
+    [data-slot="astryx-component-checkbox-indicator"]:is([data-state="checked"], [data-state="indeterminate"]) {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-disabled] {
+      opacity: 0.5;
+      border-color: var(--border);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-disabled][data-state="unchecked"] {
+      background-color: var(--muted);
+    }
+    @media (hover: hover) {
+      [data-astryx-indicator-scope]:hover [data-slot="astryx-component-checkbox-indicator"]:not([data-disabled])[data-state="unchecked"] {
+        border-color: color-mix(in srgb, var(--astryx-component-checkbox-indicator-edge), var(--foreground) 20%);
+        background-color: color-mix(in srgb, var(--background), var(--foreground) 5%);
+      }
+      [data-astryx-indicator-scope]:hover [data-slot="astryx-component-checkbox-indicator"]:not([data-disabled]):is([data-state="checked"], [data-state="indeterminate"]) {
+        border-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+        background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+      }
+    }
+    [data-slot="astryx-component-checkbox-indicator"] > [data-slot="astryx-component-checkbox-indicator-check"] {
+      display: none;
+      width: calc((100% + 2px) * 14 / 24);
+      height: calc((100% + 2px) * 14 / 24);
+      color: var(--primary-foreground);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-size="sm"] > [data-slot="astryx-component-checkbox-indicator-check"] {
+      width: calc((100% + 2px) * 12 / 20);
+      height: calc((100% + 2px) * 12 / 20);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-state="checked"] > [data-slot="astryx-component-checkbox-indicator-check"] {
+      display: block;
+    }
+    [data-slot="astryx-component-checkbox-indicator"] > [data-slot="astryx-component-checkbox-indicator-dash"] {
+      display: none;
+      width: calc((100% + 2px) / 2);
+      height: 2px;
+      border-radius: 9999px;
+      background-color: var(--primary-foreground);
+    }
+    [data-slot="astryx-component-checkbox-indicator"][data-state="indeterminate"] > [data-slot="astryx-component-checkbox-indicator-dash"] {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-checkbox-indicator"] {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-checkbox-indicator"] > [data-slot="astryx-component-checkbox-indicator-check"] {
+      color: CanvasText;
+    }
+    [data-slot="astryx-component-checkbox-indicator"] > [data-slot="astryx-component-checkbox-indicator-dash"] {
+      background-color: CanvasText;
+    }
+  }

@@ -1,0 +1,29 @@
+<div class="flex w-full min-w-0 flex-col gap-6 text-sm">
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+    <% %i[md sm].each do |size| %>
+      <div class="flex items-center gap-3">
+        <span class="w-6 text-muted-foreground"><%= size %></span>
+        <% %i[unchecked checked indeterminate].each do |state| %>
+          <%= astryx_component_checkbox_indicator(state: state, size: size) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+    <span class="text-muted-foreground">Disabled</span>
+    <% %i[unchecked checked indeterminate].each do |state| %>
+      <%= astryx_component_checkbox_indicator(state: state, disabled: true) %>
+    <% end %>
+  </div>
+
+  <%# Rows a host owns: the row carries the scope marker, so hover tints the box; the indicator is wired to nothing. %>
+  <ul class="flex w-full max-w-72 flex-col gap-1 rounded-lg border bg-card p-1" aria-label="Files">
+    <% [ [ "All files", :indeterminate, false ], [ "Report.pdf", :checked, false ], [ "Notes.txt", :unchecked, false ], [ "Locked.txt", :checked, true ] ].each do |label, state, disabled| %>
+      <%= tag.li(class: "flex items-center gap-2 rounded-md px-2 py-1.5", data: { astryx_indicator_scope: (true unless disabled) }) do %>
+        <%= astryx_component_checkbox_indicator(state: state, disabled: disabled) %>
+        <span class="<%= "text-muted-foreground" if disabled %>"><%= label %></span>
+      <% end %>
+    <% end %>
+  </ul>
+</div>

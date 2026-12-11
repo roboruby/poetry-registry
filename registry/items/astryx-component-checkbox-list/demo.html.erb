@@ -1,0 +1,70 @@
+<%# The original's CheckboxList and CheckboxListItem examples at v0.7.22: its showcase (notification preferences in a form that posts them), the item showcase with a disabled row, end content (badges), the select-all example's rows with the indeterminate state its API takes (no fan-out: the component has none), then a required group with its error, a disabled group that says why, a read-only group and a compact one with a loading row. Badges wear astryx-component-badge. %>
+<div class="astryx-component-badge grid w-full min-w-0 max-w-3xl items-start gap-x-10 gap-y-8 sm:grid-cols-2" id="astryx-checkbox-list-demo">
+  <%= form_with url: "#", id: "astryx-checkbox-list-demo-form", class: "min-w-0" do %>
+    <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-notifications", label: "Notification preferences",
+                                       description: "Choose how you would like to be notified", name: "notifications",
+                                       value: %w[email], dividers: true) do |list| %>
+      <%= list.item(label: "Email", value: "email", description: "Weekly digest every Monday") %>
+      <%= list.item(label: "Push notification", value: "push", description: "Instant alerts on your device") %>
+      <%= list.item(label: "SMS", value: "sms", description: "Standard messaging rates apply") %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-email", label: "Email preferences", name: "email_preferences",
+                                     value: %w[updates security], dividers: true) do |list| %>
+    <%= list.item(label: "Product updates", value: "updates", description: "New features and improvements") %>
+    <%= list.item(label: "Security alerts", value: "security", description: "Important account security notifications") %>
+    <%= list.item(label: "Marketing", value: "marketing", description: "Tips, offers, and promotions") %>
+    <%= list.item(label: "Beta program", value: "beta", description: "Currently closed to new members", disabled: true) %>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-packages", label: "Add-on packages", name: "packages",
+                                     value: %w[free], dividers: true) do |list| %>
+    <%= list.item(label: "Free tier", value: "free", description: "Basic features included") do |row| %>
+      <% row.with_end_content { poetry_badge(variant: :success) { tag.span("$0/mo", class: "astryx-component-badge-label") } } %>
+    <% end %>
+    <%= list.item(label: "Pro tier", value: "pro", description: "Advanced analytics and integrations") do |row| %>
+      <% row.with_end_content { poetry_badge(variant: :info) { tag.span("$9/mo", class: "astryx-component-badge-label") } } %>
+    <% end %>
+    <%= list.item(label: "Enterprise", value: "enterprise", description: "Custom solutions and dedicated support") do |row| %>
+      <% row.with_end_content { poetry_badge(variant: :secondary, class: "astryx-component-badge-purple") { tag.span("Custom", class: "astryx-component-badge-label") } } %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-export", label: "Include in export", dividers: true) do |list| %>
+    <%= list.item(label: "Select all", checked: :indeterminate) %>
+    <%= list.item(label: "Transaction history", checked: true) %>
+    <%= list.item(label: "Account statements") %>
+    <%= list.item(label: "Tax documents") %>
+    <%= list.item(label: "Invoices") %>
+  <% end %>
+
+  <%= form_with url: "#", id: "astryx-checkbox-list-demo-topics-form", class: "flex min-w-0 flex-col gap-4" do %>
+    <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-topics", label: "Topics to follow", name: "topics", value: [],
+                                       required: true, status: :error, status_message: "Choose at least one topic") do |list| %>
+      <%= list.item(label: "Design", value: "design", description: "Systems, typography and color") %>
+      <%= list.item(label: "Engineering", value: "engineering", description: "Releases and deep dives") %>
+      <%= list.item(label: "Research", value: "research", description: "Studies and interviews") %>
+    <% end %>
+    <div><%= poetry_button(type: "submit", variant: :secondary) { "Save topics" } %></div>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-sync", label: "Sync settings", description: "What this device keeps in step",
+                                     name: "sync", value: %w[contacts], disabled: true,
+                                     disabled_message: "Sync is managed by your administrator") do |list| %>
+    <%= list.item(label: "Contacts", value: "contacts") %>
+    <%= list.item(label: "Calendar", value: "calendar") %>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-calendars", label: "Shared calendars", optional: true,
+                                     value: %w[team], read_only: true) do |list| %>
+    <%= list.item(label: "Team", value: "team", description: "Shared by Ada Lovelace") %>
+    <%= list.item(label: "Holidays", value: "holidays", description: "Shared by Grace Hopper") %>
+  <% end %>
+
+  <%= astryx_component_checkbox_list(id: "astryx-checkbox-list-demo-labels", label: "Labels", density: :compact, value: %w[bug]) do |list| %>
+    <%= list.item(label: "Bug", value: "bug") %>
+    <%= list.item(label: "Feature", value: "feature", loading: true) %>
+    <%= list.item(label: "Documentation", value: "docs") %>
+  <% end %>
+</div>

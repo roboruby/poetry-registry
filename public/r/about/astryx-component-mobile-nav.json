@@ -1,0 +1,33 @@
+{
+  "name": "astryx-component-mobile-nav",
+  "type": "registry:style",
+  "title": "Astryx mobile nav",
+  "description": "A restyle of Poetry's sheet after Astryx's MobileNav, a full-height 320px drawer on the surface fill with a hairline on its inner edge, a 48px header row with its title and a ghost close button, a scrolling navigation body, and a slide over the medium duration.",
+  "registryDependencies": [
+    "sheet"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "058cf3244fea",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-mobile-nav",
+      "url": "https://astryx.atmeta.com/shadcn/component-mobile-nav.json",
+      "sha256": "720dd8acc7193056e7ece38d7324bc3eb5451d93b68f0bf6aedf5ad33a45fa25",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "restyles": "sheet",
+    "screenshot": {
+      "path": "screenshots/astryx-component-mobile-nav.webp",
+      "width": 2304,
+      "height": 600
+    },
+    "demo": "<%# The original's examples, each behind its toggle: the basic drawer from the start, the same drawer from the end, and a drawer with no title. The toggles wear the button restyle; the rows are plain links in the original's navigation-row look. %>\n<%\n  main = [[\"Dashboard\", :house, \"#dashboard\", true], [\"Projects\", :folder, \"#projects\", false], [\"Analytics\", :\"chart-column\", \"#analytics\", false]]\n  settings = [[\"General\", :settings, \"#settings\", false], [\"Team\", :users, \"#team\", false]]\n  nav_rows = lambda do |sections, icons: true|\n    safe_join(sections.map do |heading, rows|\n      content_tag(:div, class: \"astryx-component-mobile-nav-section\") do\n        safe_join([\n          content_tag(:p, heading, class: \"astryx-component-mobile-nav-heading\"),\n          *rows.map do |label, icon, href, current|\n            link_attributes = { href: href, class: \"astryx-component-mobile-nav-item\" }\n            link_attributes[:\"aria-current\"] = \"page\" if current\n            content_tag(:a, **link_attributes) { safe_join([(poetry_icon(name: icon) if icons), label].compact) }\n          end\n        ])\n      end\n    end)\n  end\n%>\n<div class=\"astryx-component-button w-full min-w-0 flex flex-col gap-3\">\n  <div class=\"flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between\">\n    <div class=\"flex min-w-0 flex-col gap-0.5\">\n      <p class=\"text-sm font-medium\">Basic drawer</p>\n      <p class=\"text-xs/5 text-muted-foreground\">From the start edge. Escape, the close button or the scrim closes it.</p>\n    </div>\n    <%= poetry_sheet(side: :left, content_class: \"astryx-component-mobile-nav\") do |sheet| %>\n      <% sheet.with_trigger(variant: :ghost, size: :icon, label: \"Open navigation\", id: \"astryx-mobile-nav-basic-toggle\") { poetry_icon(name: :menu) } %>\n      <% sheet.with_title { \"Navigation\" } %>\n      <%= tag.nav(\"aria-label\": \"Navigation\") { nav_rows.call([[\"Main\", main], [\"Settings\", settings]]) } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between\">\n    <div class=\"flex min-w-0 flex-col gap-0.5\">\n      <p class=\"text-sm font-medium\">From the end</p>\n      <p class=\"text-xs/5 text-muted-foreground\">A titled drawer on the end edge.</p>\n    </div>\n    <%= poetry_sheet(side: :right, content_class: \"astryx-component-mobile-nav\") do |sheet| %>\n      <% sheet.with_trigger(variant: :secondary, id: \"astryx-mobile-nav-end-toggle\") { \"Open from Right\" } %>\n      <% sheet.with_title { \"Settings\" } %>\n      <%= tag.nav(\"aria-label\": \"Settings\") { nav_rows.call([[\"Settings\", settings]]) } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between\">\n    <div class=\"flex min-w-0 flex-col gap-0.5\">\n      <p class=\"text-sm font-medium\">Without a title</p>\n      <p class=\"text-xs/5 text-muted-foreground\">The close button alone in the header; the drawer is still named Navigation.</p>\n    </div>\n    <%= poetry_sheet(side: :left, content_class: \"astryx-component-mobile-nav astryx-component-mobile-nav-untitled\") do |sheet| %>\n      <% sheet.with_trigger(variant: :ghost, size: :icon, label: \"Open navigation\", id: \"astryx-mobile-nav-untitled-toggle\") { poetry_icon(name: :menu) } %>\n      <% sheet.with_title { \"Navigation\" } %>\n      <%= tag.nav(\"aria-label\": \"Navigation\") { nav_rows.call([[\"Main\", main.first(2)]]) } %>\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_sheet, worn by the panel through content_class: \"astryx-component-mobile-nav\", so no other sheet takes the look. Adapted from Astryx's MobileNav (MIT, Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx, packages/core/src/MobileNav/MobileNav.tsx at v0.7.22. The panel is the full height on the background surface, 320px wide and never over 85% of the window, with a 1px border rule on the edge that faces the page, over the original's scrim with no blur. It slides in over the medium duration (410ms) on the standard ease, and appears at once with motion reduced. side: :left is the original's start and side: :right its end; the original's automatic side and its right-to-left flip are left out. The header is a row at least 48px tall, 8px in, with a rule under it: with_title is the heading (20px semibold) and Poetry's close button is the ghost icon button at the end. A sheet with no visible title adds the class astryx-component-mobile-nav-untitled beside the scope class and still gives with_title a name, \"Navigation\" by default; the heading is then out of sight. The body is the element that follows the header, written as a nav with an aria-label (the original's drawer is a navigation landmark): it scrolls, 8px in on each side. astryx-component-mobile-nav-section, -heading and -item (a link, aria-current=\"page\" for the selected row) draw the original's navigation rows, 32px high and 2px apart. The toggle is the sheet's trigger: sheet.with_trigger(variant: :ghost, size: :icon, label: \"Open navigation\") holding poetry_icon(name: :menu), inside an astryx-component-button element. A host that decides the drawer is open on the server passes open: true to poetry_sheet, as Poetry's sheet has it; a click on the scrim, Escape or the close button closes it and focus returns to the toggle. The original's touch entrance hold and its app-shell context are left out."
+}

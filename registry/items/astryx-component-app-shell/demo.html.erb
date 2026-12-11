@@ -1,0 +1,118 @@
+<%# The original's AppShell examples at v0.7.22, each in a bounded box with the shell held to it (h-full min-h-0, as the original's examples pass height 100%): its showcase (a side navigation only, elevated), a top bar with a side navigation (the rounded corner), the same under a banner, a top bar only, content only, then the section and wash variants. Below 768px each shows its phone form: the menu toggle opens the drawer. The logos are plain icons where the original draws its nav icon's circle. %>
+<%
+  lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+  page = lambda do
+    safe_join([ tag.h3("Page Content", class: "text-[1.0625rem]/6 font-semibold"), tag.p(lorem, class: "mt-4 text-sm") ])
+  end
+  top_nav = lambda do |label|
+    astryx_component_top_nav(label: label) do |nav|
+      nav.with_heading(heading: "App Shell") { poetry_icon(name: :package) }
+      nav.with_start_content do
+        safe_join([ nav.item(label: "Home", href: "#", selected: true), nav.item(label: "Products", href: "#"), nav.item(label: "Docs", href: "#") ])
+      end
+    end
+  end
+  side_nav = lambda do |label|
+    astryx_component_side_nav(label: label) do |nav|
+      safe_join([
+        nav.section(title: "Main", header_hidden: true) do
+          safe_join([ nav.item(label: "Dashboard", icon: :house, href: "#", selected: true),
+                      nav.item(label: "Analytics", icon: :"chart-column", href: "#"),
+                      nav.item(label: "Projects", icon: :folder, href: "#") ])
+        end,
+        nav.section(title: "Organization") do
+          safe_join([ nav.item(label: "Team", icon: :users, href: "#"), nav.item(label: "Settings", icon: :settings, href: "#") ])
+        end
+      ])
+    end
+  end
+  box = "w-full overflow-hidden rounded-xl border"
+%>
+<div class="astryx-component-icon w-full min-w-0 max-w-4xl flex flex-col gap-6">
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Side navigation only (the showcase)</p>
+    <div class="<%= box %> h-80" id="astryx-app-shell-showcase">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_side_nav do %>
+          <%= astryx_component_side_nav(label: "Showcase navigation") do |nav| %>
+            <% nav.with_header { nav.heading(heading: "App Shell", href: "#", nav_icon: :package) } %>
+            <%= nav.section(title: "Main", header_hidden: true) do %>
+              <%= nav.item(label: "Home", icon: :house, href: "#", selected: true) %>
+              <%= nav.item(label: "Reports", icon: :"chart-column", href: "#") %>
+              <%= nav.item(label: "Documents", icon: :"file-text", href: "#") %>
+              <%= nav.item(label: "Team", icon: :users, href: "#") %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Top bar with a side navigation</p>
+    <div class="<%= box %> h-96" id="astryx-app-shell-both">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_top_nav { top_nav.call("Main navigation") } %>
+        <% shell.with_side_nav { side_nav.call("Workspace navigation") } %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">With a banner</p>
+    <div class="<%= box %> h-[28rem]" id="astryx-app-shell-banner">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_banner do %>
+          <%= astryx_component_banner(status: :info, container: :section, title: "System maintenance scheduled",
+                                      description: "The system will undergo maintenance tonight at 10pm UTC.", dismissible: true) %>
+        <% end %>
+        <% shell.with_top_nav { top_nav.call("Banner example navigation") } %>
+        <% shell.with_side_nav { side_nav.call("Banner example sections") } %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Top bar only</p>
+    <div class="<%= box %> h-72" id="astryx-app-shell-top">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_top_nav { top_nav.call("Top bar example navigation") } %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Content only</p>
+    <div class="<%= box %> h-56" id="astryx-app-shell-content">
+      <%= astryx_component_app_shell(content_padding: 6, class: "h-full min-h-0") do %>
+        <%= page.call %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">variant: :section</p>
+    <div class="<%= box %> h-72" id="astryx-app-shell-section">
+      <%= astryx_component_app_shell(variant: :section, content_padding: 4, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_top_nav { top_nav.call("Section example navigation") } %>
+        <% shell.with_side_nav { side_nav.call("Section example sections") } %>
+        <p class="text-sm">Rules part the navigation from the content.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">variant: :wash</p>
+    <div class="<%= box %> h-72" id="astryx-app-shell-wash">
+      <%= astryx_component_app_shell(variant: :wash, content_padding: 4, class: "h-full min-h-0") do |shell| %>
+        <% shell.with_top_nav { top_nav.call("Wash example navigation") } %>
+        <% shell.with_side_nav { side_nav.call("Wash example sections") } %>
+        <p class="text-sm">Every region shares the wash.</p>
+      <% end %>
+    </div>
+  </section>
+</div>

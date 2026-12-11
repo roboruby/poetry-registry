@@ -1,0 +1,716 @@
+/* astryx-component-app-shell - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's AppShell (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/AppShell/AppShell.tsx at v0.7.22,
+   the phone bar and drawer from TopNav/TopNav.tsx, SideNav/SideNav.tsx and
+   NavItem/navItemStyles.stylex.ts, the breakpoints from theme/breakpoints.ts.
+   Colours are Poetry tokens. The wash (background-body) is --muted in light
+   and --background in dark, and the surface (background-surface) is
+   --background in light and --card in dark, so the surface stays the
+   lighter of the two in both schemes. text-primary -> foreground, accent ->
+   primary and ring, border -> border, neutral -> secondary. The original's
+   page corner (28px) is the scale's largest step, --radius-4xl. Each part
+   rule reads the shell's own data-slot names; inside the drawer and the
+   phone bar the rules read the top and side navigation's parts by their
+   data-slot names and classes. */
+
+/* The look sits in the base layer, so a host's utilities on the shell (a
+   height, h-full in a bounded box) win over it. */
+@layer base {
+  .astryx-component-app-shell {
+    --astryx-component-app-shell-wash: var(--muted);
+    --astryx-component-app-shell-surface: var(--background);
+    --astryx-component-app-shell-corner: var(--radius-4xl);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    background-color: var(--astryx-component-app-shell-wash);
+    color: var(--foreground);
+  }
+  .astryx-component-app-shell:where(.dark *) {
+    --astryx-component-app-shell-wash: var(--background);
+    --astryx-component-app-shell-surface: var(--card);
+  }
+  .astryx-component-app-shell:is([data-variant="surface"], [data-variant="section"]) {
+    background-color: var(--astryx-component-app-shell-surface);
+  }
+
+  /* Fill is the viewport's height, auto at least that; the layout takes
+     what the skip link leaves (all of it). */
+  .astryx-component-app-shell[data-height="fill"] {
+    height: 100dvh;
+  }
+  .astryx-component-app-shell[data-height="auto"] {
+    min-height: 100dvh;
+  }
+  .astryx-component-app-shell > [data-slot="astryx-component-layout"] {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* The skip link: out of sight until focused, then a chip at the top
+     start of the viewport. */
+  [data-slot="astryx-component-app-shell-skip-link"] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border-width: 0;
+    white-space: nowrap;
+  }
+  [data-slot="astryx-component-app-shell-skip-link"]:focus {
+    position: fixed;
+    inset-block-start: calc(var(--spacing) * 2);
+    inset-inline-start: calc(var(--spacing) * 2);
+    z-index: 9999;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    overflow: visible;
+    clip-path: none;
+    background-color: var(--astryx-component-app-shell-surface);
+    color: var(--primary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    white-space: normal;
+  }
+  [data-slot="astryx-component-app-shell-skip-link"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The header region: the banner, then the bar. The navigation areas
+     take the wash (elevated, wash) or the surface (surface); section
+     paints none, but its auto header, held over the page, is the surface. */
+  [data-slot="astryx-component-app-shell-header"] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-app-shell-banner"] {
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-app-shell-bar"] {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  [data-slot="astryx-component-app-shell-bar"] > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .astryx-component-app-shell:is([data-variant="elevated"], [data-variant="wash"]) :is([data-slot="astryx-component-app-shell-header"], [data-slot="astryx-component-app-shell-side"]) {
+    background-color: var(--astryx-component-app-shell-wash);
+  }
+  .astryx-component-app-shell[data-variant="surface"] :is([data-slot="astryx-component-app-shell-header"], [data-slot="astryx-component-app-shell-side"]),
+  .astryx-component-app-shell[data-variant="section"][data-height="auto"] :is([data-slot="astryx-component-app-shell-header"], [data-slot="astryx-component-app-shell-side"]) {
+    background-color: var(--astryx-component-app-shell-surface);
+  }
+  .astryx-component-app-shell[data-variant="section"][data-has-top-nav] [data-slot="astryx-component-app-shell-header"] {
+    border-block-end: 1px solid var(--border);
+  }
+  .astryx-component-app-shell[data-height="auto"] [data-slot="astryx-component-app-shell-header"] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  /* The start panel: no padding of its own, the side navigation filling
+     it; it scrolls on its own with fill, and with auto it is held under
+     the header at the viewport's height less the header's. */
+  [data-slot="astryx-component-app-shell-side"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    min-height: 0;
+    overflow: clip;
+  }
+  .astryx-component-app-shell[data-height="fill"] [data-slot="astryx-component-app-shell-side"] {
+    overflow: auto;
+  }
+  .astryx-component-app-shell[data-height="auto"] [data-slot="astryx-component-app-shell-side"] {
+    position: sticky;
+    top: var(--astryx-component-app-shell-header-height, 0px);
+    height: calc(100dvh - var(--astryx-component-app-shell-header-height, 0px));
+  }
+  .astryx-component-app-shell[data-variant="section"] [data-slot="astryx-component-app-shell-side"] {
+    border-inline-end: 1px solid var(--border);
+  }
+
+  /* The content: the surface (elevated, surface), the wash (wash), or
+     nothing (section). Elevated with both navigations shows a rounded
+     top-start corner: the box is clear and the surface is drawn under it,
+     so main scrolls inside the corner without clipping it. */
+  [data-slot="astryx-component-app-shell-content"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+  }
+  .astryx-component-app-shell:is([data-variant="elevated"], [data-variant="surface"]) [data-slot="astryx-component-app-shell-content"] {
+    background-color: var(--astryx-component-app-shell-surface);
+  }
+  .astryx-component-app-shell[data-variant="wash"] [data-slot="astryx-component-app-shell-content"] {
+    background-color: var(--astryx-component-app-shell-wash);
+  }
+  .astryx-component-app-shell[data-variant="elevated"][data-has-top-nav][data-has-side-nav] [data-slot="astryx-component-app-shell-content"] {
+    isolation: isolate;
+    background-color: transparent;
+  }
+  .astryx-component-app-shell[data-variant="elevated"][data-has-top-nav][data-has-side-nav] [data-slot="astryx-component-app-shell-content"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-start-start-radius: var(--astryx-component-app-shell-corner);
+    background-color: var(--astryx-component-app-shell-surface);
+    pointer-events: none;
+  }
+
+  /* Main: fills the content and, with fill, scrolls on its own. Focus
+     from the skip link draws no ring around the page. */
+  [data-slot="astryx-component-app-shell-main"] {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .astryx-component-app-shell[data-height="fill"] [data-slot="astryx-component-app-shell-main"] {
+    overflow: auto;
+  }
+  [data-slot="astryx-component-app-shell-main"]:focus {
+    outline: none;
+  }
+
+  /* On the wash, the current page's row takes the original's neutral
+     fill there, a step darker than the secondary fill the navigation
+     items paint (which equals the wash in light). The drawer, which
+     sits in the bar or the panel, is the surface and keeps theirs. */
+  .astryx-component-app-shell:is([data-variant="elevated"], [data-variant="wash"]) [data-slot="astryx-component-app-shell-bar"] > [data-slot="astryx-component-top-nav"] [data-slot="astryx-component-top-nav-item"][data-selected],
+  .astryx-component-app-shell:is([data-variant="elevated"], [data-variant="wash"]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav .astryx-component-side-nav-row[data-selected] {
+    background-color: color-mix(in oklab, var(--secondary), var(--foreground) 6%);
+  }
+
+  /* The drawer's heading lies over its header row, beside the close
+     button; the body is a column that scrolls, 8px in. */
+  .astryx-component-app-shell-panel > [data-slot="astryx-component-app-shell-drawer-heading"] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0 calc(var(--spacing) * 12);
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: calc(var(--spacing) * 12);
+    min-width: 0;
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .astryx-component-app-shell-panel > [data-slot="astryx-component-app-shell-drawer"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: calc(var(--spacing) * 2);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  [data-slot="astryx-component-app-shell-drawer-side"] {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  :is([data-slot="astryx-component-app-shell-drawer-items"], [data-slot="astryx-component-app-shell-drawer-side"]):empty {
+    display: none;
+  }
+  /* The rule shows only between the bar's links and the side navigation. */
+  [data-slot="astryx-component-app-shell-drawer-divider"] {
+    display: none;
+    flex-shrink: 0;
+    height: 1px;
+    margin-block: calc(var(--spacing) * 2);
+    background-color: var(--border);
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"]:not(:empty) + [data-slot="astryx-component-app-shell-drawer-divider"]:has(+ [data-slot="astryx-component-app-shell-drawer-side"]:not(:empty)) {
+    display: block;
+  }
+
+  /* The bar's links in the drawer: the original's navigation row, 32px
+     high, 8px in, label text in the foreground; the current page on the
+     neutral fill in medium weight. */
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(var(--spacing) * 8);
+    margin: 0;
+    padding: 0 calc(var(--spacing) * 2);
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: background-color, background-image;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"][data-selected] {
+    background-color: var(--secondary);
+    font-weight: var(--font-weight-medium);
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"][aria-disabled="true"] {
+    color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    cursor: default;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"]:not([aria-disabled="true"]):hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"]:active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-app-shell-drawer-items"] > [data-slot="astryx-component-top-nav-item"] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The side navigation in the drawer: its top content, its rows, then
+     its footer and footer icons pushed to the bottom, 8px under the rows;
+     no column width, no held zones, no fill of its own. The header is the
+     drawer's (the bar's heading, or the side navigation's own header,
+     moved over the header row). */
+  [data-slot="astryx-component-app-shell-drawer-side"] > .astryx-component-side-nav {
+    flex: 1 0 auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background-color: transparent;
+  }
+  [data-slot="astryx-component-app-shell-drawer-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-content, .astryx-component-side-nav-sticky-bottom) {
+    position: static;
+    padding: 0;
+    overflow: visible;
+    background-color: transparent;
+  }
+  [data-slot="astryx-component-app-shell-drawer-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content {
+    flex: 0 0 auto;
+  }
+  [data-slot="astryx-component-app-shell-drawer-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+    margin-block-start: auto;
+    padding-block-start: calc(var(--spacing) * 2);
+  }
+  [data-slot="astryx-component-app-shell-drawer-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-top > .astryx-component-side-nav-header {
+    display: none;
+  }
+}
+
+/* Outside the layer: the toggle is a Poetry button, whose own display
+   utility the layer cannot outrank. It shows only below the breakpoint;
+   its glyph draws at stroke 1.5, and it ends 8px in from the bar's end,
+   4px after the bar's end content. */
+.astryx-component-app-shell .astryx-component-app-shell-toggle {
+  display: none;
+  flex-shrink: 0;
+  margin-inline: calc(var(--spacing) * -1) calc(var(--spacing) * 2);
+}
+.astryx-component-app-shell .astryx-component-app-shell-toggle svg {
+  stroke-width: 1.5px;
+}
+/* The side navigation's collapse button has no place in the drawer. */
+[data-slot="astryx-component-app-shell-drawer-side"] [data-astryx-component-side-nav-collapse-button] {
+  display: none;
+}
+
+/* The phone form: the same rules at each breakpoint. */
+/* Below the breakpoint (sm, 640px). */
+@media (width < 640px) {
+  @layer base {
+    /* The corner goes with the inline side navigation. */
+    .astryx-component-app-shell[data-breakpoint="sm"] {
+      --astryx-component-app-shell-corner: 0px;
+    }
+    /* Under a bar, the side panel and the bar's start and center regions
+       wait in the drawer. */
+    .astryx-component-app-shell[data-breakpoint="sm"][data-has-top-nav] [data-slot="astryx-component-app-shell-side"],
+    .astryx-component-app-shell[data-breakpoint="sm"] [data-slot="astryx-component-app-shell-bar"] :is([data-slot="astryx-component-top-nav-start"], [data-slot="astryx-component-top-nav-center"]) {
+      display: none;
+    }
+    /* With no bar, the side navigation's header and footer icons are the
+       bar above main (the row turns to a column, below): 48px high, 8px
+       in, the toggle after them. */
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      height: auto;
+      min-height: calc(var(--spacing) * 12);
+      padding-inline: calc(var(--spacing) * 2);
+      overflow: visible;
+      border-inline-end: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="sm"][data-variant="section"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav {
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--spacing) * 12);
+    }
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-sticky-bottom) {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+      margin-inline-start: auto;
+    }
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content,
+    .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > * > :is(.astryx-component-side-nav-top, .astryx-component-side-nav-footer) {
+      display: none;
+    }
+  }
+  /* With no bar the layout's row, a flex-row utility, turns to a column. */
+  .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  /* The toggle, when the drawer has something to hold; with no bar it
+     sits flush after the side navigation's icons. */
+  .astryx-component-app-shell[data-breakpoint="sm"]:is([data-has-side-nav], :has([data-slot="astryx-component-top-nav-start"] > *, [data-slot="astryx-component-top-nav-center"] > *, [data-slot="astryx-component-app-shell-drawer-items"] > *)) .astryx-component-app-shell-toggle {
+    display: inline-flex;
+  }
+  .astryx-component-app-shell[data-breakpoint="sm"]:not([data-has-top-nav]) .astryx-component-app-shell-toggle {
+    margin-inline: 0;
+  }
+  .astryx-component-app-shell[data-breakpoint="sm"] [data-slot="astryx-component-app-shell-side"] [data-astryx-component-side-nav-collapse-button] {
+    display: none;
+  }
+}
+
+/* Below the breakpoint (md, 768px). */
+@media (width < 768px) {
+  @layer base {
+    /* The corner goes with the inline side navigation. */
+    .astryx-component-app-shell[data-breakpoint="md"] {
+      --astryx-component-app-shell-corner: 0px;
+    }
+    /* Under a bar, the side panel and the bar's start and center regions
+       wait in the drawer. */
+    .astryx-component-app-shell[data-breakpoint="md"][data-has-top-nav] [data-slot="astryx-component-app-shell-side"],
+    .astryx-component-app-shell[data-breakpoint="md"] [data-slot="astryx-component-app-shell-bar"] :is([data-slot="astryx-component-top-nav-start"], [data-slot="astryx-component-top-nav-center"]) {
+      display: none;
+    }
+    /* With no bar, the side navigation's header and footer icons are the
+       bar above main (the row turns to a column, below): 48px high, 8px
+       in, the toggle after them. */
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      height: auto;
+      min-height: calc(var(--spacing) * 12);
+      padding-inline: calc(var(--spacing) * 2);
+      overflow: visible;
+      border-inline-end: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="md"][data-variant="section"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav {
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--spacing) * 12);
+    }
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-sticky-bottom) {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+      margin-inline-start: auto;
+    }
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content,
+    .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > * > :is(.astryx-component-side-nav-top, .astryx-component-side-nav-footer) {
+      display: none;
+    }
+  }
+  /* With no bar the layout's row, a flex-row utility, turns to a column. */
+  .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  /* The toggle, when the drawer has something to hold; with no bar it
+     sits flush after the side navigation's icons. */
+  .astryx-component-app-shell[data-breakpoint="md"]:is([data-has-side-nav], :has([data-slot="astryx-component-top-nav-start"] > *, [data-slot="astryx-component-top-nav-center"] > *, [data-slot="astryx-component-app-shell-drawer-items"] > *)) .astryx-component-app-shell-toggle {
+    display: inline-flex;
+  }
+  .astryx-component-app-shell[data-breakpoint="md"]:not([data-has-top-nav]) .astryx-component-app-shell-toggle {
+    margin-inline: 0;
+  }
+  .astryx-component-app-shell[data-breakpoint="md"] [data-slot="astryx-component-app-shell-side"] [data-astryx-component-side-nav-collapse-button] {
+    display: none;
+  }
+}
+
+/* Below the breakpoint (lg, 1024px). */
+@media (width < 1024px) {
+  @layer base {
+    /* The corner goes with the inline side navigation. */
+    .astryx-component-app-shell[data-breakpoint="lg"] {
+      --astryx-component-app-shell-corner: 0px;
+    }
+    /* Under a bar, the side panel and the bar's start and center regions
+       wait in the drawer. */
+    .astryx-component-app-shell[data-breakpoint="lg"][data-has-top-nav] [data-slot="astryx-component-app-shell-side"],
+    .astryx-component-app-shell[data-breakpoint="lg"] [data-slot="astryx-component-app-shell-bar"] :is([data-slot="astryx-component-top-nav-start"], [data-slot="astryx-component-top-nav-center"]) {
+      display: none;
+    }
+    /* With no bar, the side navigation's header and footer icons are the
+       bar above main (the row turns to a column, below): 48px high, 8px
+       in, the toggle after them. */
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      height: auto;
+      min-height: calc(var(--spacing) * 12);
+      padding-inline: calc(var(--spacing) * 2);
+      overflow: visible;
+      border-inline-end: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="lg"][data-variant="section"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav {
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--spacing) * 12);
+    }
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-sticky-bottom) {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+      margin-inline-start: auto;
+    }
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content,
+    .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > * > :is(.astryx-component-side-nav-top, .astryx-component-side-nav-footer) {
+      display: none;
+    }
+  }
+  /* With no bar the layout's row, a flex-row utility, turns to a column. */
+  .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  /* The toggle, when the drawer has something to hold; with no bar it
+     sits flush after the side navigation's icons. */
+  .astryx-component-app-shell[data-breakpoint="lg"]:is([data-has-side-nav], :has([data-slot="astryx-component-top-nav-start"] > *, [data-slot="astryx-component-top-nav-center"] > *, [data-slot="astryx-component-app-shell-drawer-items"] > *)) .astryx-component-app-shell-toggle {
+    display: inline-flex;
+  }
+  .astryx-component-app-shell[data-breakpoint="lg"]:not([data-has-top-nav]) .astryx-component-app-shell-toggle {
+    margin-inline: 0;
+  }
+  .astryx-component-app-shell[data-breakpoint="lg"] [data-slot="astryx-component-app-shell-side"] [data-astryx-component-side-nav-collapse-button] {
+    display: none;
+  }
+}
+
+/* Below the breakpoint (xl, 1280px). */
+@media (width < 1280px) {
+  @layer base {
+    /* The corner goes with the inline side navigation. */
+    .astryx-component-app-shell[data-breakpoint="xl"] {
+      --astryx-component-app-shell-corner: 0px;
+    }
+    /* Under a bar, the side panel and the bar's start and center regions
+       wait in the drawer. */
+    .astryx-component-app-shell[data-breakpoint="xl"][data-has-top-nav] [data-slot="astryx-component-app-shell-side"],
+    .astryx-component-app-shell[data-breakpoint="xl"] [data-slot="astryx-component-app-shell-bar"] :is([data-slot="astryx-component-top-nav-start"], [data-slot="astryx-component-top-nav-center"]) {
+      display: none;
+    }
+    /* With no bar, the side navigation's header and footer icons are the
+       bar above main (the row turns to a column, below): 48px high, 8px
+       in, the toggle after them. */
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      height: auto;
+      min-height: calc(var(--spacing) * 12);
+      padding-inline: calc(var(--spacing) * 2);
+      overflow: visible;
+      border-inline-end: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="xl"][data-variant="section"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav {
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--spacing) * 12);
+    }
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-sticky-bottom) {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+      margin-inline-start: auto;
+    }
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content,
+    .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > * > :is(.astryx-component-side-nav-top, .astryx-component-side-nav-footer) {
+      display: none;
+    }
+  }
+  /* With no bar the layout's row, a flex-row utility, turns to a column. */
+  .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  /* The toggle, when the drawer has something to hold; with no bar it
+     sits flush after the side navigation's icons. */
+  .astryx-component-app-shell[data-breakpoint="xl"]:is([data-has-side-nav], :has([data-slot="astryx-component-top-nav-start"] > *, [data-slot="astryx-component-top-nav-center"] > *, [data-slot="astryx-component-app-shell-drawer-items"] > *)) .astryx-component-app-shell-toggle {
+    display: inline-flex;
+  }
+  .astryx-component-app-shell[data-breakpoint="xl"]:not([data-has-top-nav]) .astryx-component-app-shell-toggle {
+    margin-inline: 0;
+  }
+  .astryx-component-app-shell[data-breakpoint="xl"] [data-slot="astryx-component-app-shell-side"] [data-astryx-component-side-nav-collapse-button] {
+    display: none;
+  }
+}
+
+/* Below the breakpoint (2xl, 1536px). */
+@media (width < 1536px) {
+  @layer base {
+    /* The corner goes with the inline side navigation. */
+    .astryx-component-app-shell[data-breakpoint="2xl"] {
+      --astryx-component-app-shell-corner: 0px;
+    }
+    /* Under a bar, the side panel and the bar's start and center regions
+       wait in the drawer. */
+    .astryx-component-app-shell[data-breakpoint="2xl"][data-has-top-nav] [data-slot="astryx-component-app-shell-side"],
+    .astryx-component-app-shell[data-breakpoint="2xl"] [data-slot="astryx-component-app-shell-bar"] :is([data-slot="astryx-component-top-nav-start"], [data-slot="astryx-component-top-nav-center"]) {
+      display: none;
+    }
+    /* With no bar, the side navigation's header and footer icons are the
+       bar above main (the row turns to a column, below): 48px high, 8px
+       in, the toggle after them. */
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      height: auto;
+      min-height: calc(var(--spacing) * 12);
+      padding-inline: calc(var(--spacing) * 2);
+      overflow: visible;
+      border-inline-end: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="2xl"][data-variant="section"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] {
+      border-block-end: 1px solid var(--border);
+    }
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav {
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--spacing) * 12);
+    }
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > :is(.astryx-component-side-nav-sticky-top, .astryx-component-side-nav-sticky-bottom) {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-sticky-bottom {
+      margin-inline-start: auto;
+    }
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > .astryx-component-side-nav-content,
+    .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-app-shell-side"] > .astryx-component-side-nav > * > :is(.astryx-component-side-nav-top, .astryx-component-side-nav-footer) {
+      display: none;
+    }
+  }
+  /* With no bar the layout's row, a flex-row utility, turns to a column. */
+  .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) [data-slot="astryx-component-layout-middle"] {
+    flex-direction: column;
+  }
+  /* The toggle, when the drawer has something to hold; with no bar it
+     sits flush after the side navigation's icons. */
+  .astryx-component-app-shell[data-breakpoint="2xl"]:is([data-has-side-nav], :has([data-slot="astryx-component-top-nav-start"] > *, [data-slot="astryx-component-top-nav-center"] > *, [data-slot="astryx-component-app-shell-drawer-items"] > *)) .astryx-component-app-shell-toggle {
+    display: inline-flex;
+  }
+  .astryx-component-app-shell[data-breakpoint="2xl"]:not([data-has-top-nav]) .astryx-component-app-shell-toggle {
+    margin-inline: 0;
+  }
+  .astryx-component-app-shell[data-breakpoint="2xl"] [data-slot="astryx-component-app-shell-side"] [data-astryx-component-side-nav-collapse-button] {
+    display: none;
+  }
+}
+

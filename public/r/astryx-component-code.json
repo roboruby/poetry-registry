@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-code",
+  "type": "registry:component",
+  "title": "Code",
+  "description": "Code marks short inline references such as function names, variables, file paths, and command-line flags. Use CodeBlock for standalone or multi-line snippets.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_code/component.rb",
+      "target": "app/components/community/astryx_component_code/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCode\n    # Inline code: a <code> in the theme's mono font at 14px with the\n    # surrounding line height, on the muted fill, 4px of padding inline and\n    # the inner corner. color: is primary (the foreground, the default),\n    # secondary (the muted foreground) or inherit; size: :inherit takes the\n    # surrounding text's size and line height, for code inside larger or\n    # smaller text. The element reads left to right inside right-to-left\n    # text, and a caller's dir: still wins. For several lines, use Poetry's\n    # code block.\n    #\n    # Adapted from Astryx's Code (MIT, Copyright (c) 2026 Meta Platforms,\n    # Inc.), https://github.com/meta/astryx, packages/core/src/Code/Code.tsx\n    # at v0.7.22.\n    #\n    # @example In a sentence\n    #   <p>Run <%= astryx_component_code { \"npm install\" } %> to add the package.</p>\n    # @example Inside smaller text\n    #   <small>Set <%= astryx_component_code(size: :inherit) { \"variant\" } %> first.</small>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_code\n\n      AGENT_RULES = [\n        \"The content is the code, as text; it renders a <code> and stays inline.\",\n        \"Inside text of another size, pass size: :inherit so the code takes that size and line height.\",\n        \"For a block of code on several lines, use Poetry's code block.\"\n      ].freeze\n\n      COLORS = %i[primary secondary inherit].freeze\n      SIZES = %i[inherit].freeze\n\n      option :color, :symbol, default: :primary, doc: \"The text colour: primary (the foreground), secondary (the muted foreground) or inherit.\"\n      option :size, :symbol, doc: \"Pass inherit to take the surrounding font size and line height; unset is the type scale's 14px.\"\n\n      validates :color, inclusion: { in: COLORS }\n      validates :size, inclusion: { in: SIZES }, allow_nil: true\n\n      part \"astryx-component-code\", \"The code element\",\n           states: {\n             \"data-color\" => { condition: \"always - the colour role\", values: COLORS.map(&:to_s) },\n             \"data-size\" => { condition: \"set when size: is\", values: SIZES.map(&:to_s) }\n           }\n\n      # Enforces the code.\n      # @api private\n      def before_render\n        ensure_content!\n      end\n\n      # The code element.\n      # @api private\n      def call\n        element_tag(:code, content, **root_attributes)\n      end\n\n      # The root's attributes: left to right, the colour and the size as\n      # data attributes the stylesheet reads.\n      def root_attributes\n        attrs = { \"dir\" => \"ltr\", \"data-color\" => color.to_s }\n        attrs[\"data-size\"] = size.to_s if size\n        super(attrs)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_code/preview.rb",
+      "target": "app/components/community/astryx_component_code/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCode\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component { \"npm install @astryxdesign/core\" }\n      def secondary = render_component(color: :secondary) { \"variant\" }\n      def inherit_size = render_component(size: :inherit) { \"inline code\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_code/style.rb",
+      "target": "app/components/community/astryx_component_code/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentCode\n    # The class the item's stylesheet reads: the look is a rule on it and\n    # the data attributes beside it, in the base layer.\n    class Style < Poetry::Core::Style\n      base \"astryx-component-code\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "astryx_component_code { \"npm install\" } renders an inline code element in the theme's mono font at 14px, the line height of the surrounding text, on the muted fill with 4px of padding inline and the inner corner. color: is primary (the foreground, the default), secondary (the muted foreground) or inherit; size: :inherit takes the surrounding font size and line height, so code in a heading or in small text matches it. A long word wraps rather than widening its parent, and the element reads left to right inside right-to-left text unless dir: says otherwise. It is inline: for several lines use Poetry's code block. From the original's packages/core/src/Code/Code.tsx at v0.7.22.",
+  "css": "/* Adapted from Astryx's Code (MIT, Copyright (c) 2026 Meta Platforms, Inc.),\n   meta/astryx: packages/core/src/Code/Code.tsx at v0.7.22. Inline code in\n   the theme's mono font at the code size (14px), the line height inherited,\n   on the muted fill with 4px of padding inline, none block, the inner\n   corner, and long words wrapping. The rules sit in the base layer so a\n   host's utilities still win. */\n@layer base {\n  .astryx-component-code {\n    font-family: var(--font-mono);\n    font-size: var(--text-sm);\n    line-height: inherit;\n    background-color: var(--muted);\n    padding-inline: var(--spacing);\n    padding-block: 0;\n    border-radius: var(--radius-sm);\n    overflow-wrap: break-word;\n    word-break: break-word;\n  }\n  .astryx-component-code[data-color=\"primary\"] { color: var(--foreground); }\n  .astryx-component-code[data-color=\"secondary\"] { color: var(--muted-foreground); }\n  .astryx-component-code[data-color=\"inherit\"] { color: inherit; }\n  .astryx-component-code[data-size=\"inherit\"] {\n    font-size: inherit;\n    line-height: inherit;\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-code",
+      "url": "https://astryx.atmeta.com/shadcn/component-code.json",
+      "sha256": "5f4baebe2a4c01ec8f809d0231df465f31a549c19aa901cdbf1feaf8115ddde5",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "6a2bcb2ad29c"
+  }
+}

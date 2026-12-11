@@ -1,0 +1,148 @@
+{
+  "name": "astryx-component-app-shell",
+  "type": "registry:component",
+  "title": "App Shell",
+  "description": "AppShell is the page shell for an application. It provides slots for top navigation, side navigation, banners, and main content. Use it as the root wrapper for every page. It handles responsive mobile navigation and skip-to-content automatically. Configure side nav collapse on SideNav with its collapsible prop.",
+  "registryDependencies": [
+    "astryx-component-layout",
+    "astryx-component-mobile-nav",
+    "astryx-component-button",
+    "button",
+    "icon",
+    "sheet"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "a9f187049a01",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-app-shell",
+      "url": "https://astryx.atmeta.com/shadcn/component-app-shell.json",
+      "sha256": "b5854aa16ee00d16546fd0685d423f8e3b21597d6e67285ca12e20d5f9cc9422",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-top-nav",
+      "astryx-component-side-nav",
+      "astryx-component-banner"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-app-shell.webp",
+      "width": 1344,
+      "height": 5200
+    },
+    "demo": "<%# The original's AppShell examples at v0.7.22, each in a bounded box with the shell held to it (h-full min-h-0, as the original's examples pass height 100%): its showcase (a side navigation only, elevated), a top bar with a side navigation (the rounded corner), the same under a banner, a top bar only, content only, then the section and wash variants. Below 768px each shows its phone form: the menu toggle opens the drawer. The logos are plain icons where the original draws its nav icon's circle. %>\n<%\n  lorem = \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.\"\n  page = lambda do\n    safe_join([ tag.h3(\"Page Content\", class: \"text-[1.0625rem]/6 font-semibold\"), tag.p(lorem, class: \"mt-4 text-sm\") ])\n  end\n  top_nav = lambda do |label|\n    astryx_component_top_nav(label: label) do |nav|\n      nav.with_heading(heading: \"App Shell\") { poetry_icon(name: :package) }\n      nav.with_start_content do\n        safe_join([ nav.item(label: \"Home\", href: \"#\", selected: true), nav.item(label: \"Products\", href: \"#\"), nav.item(label: \"Docs\", href: \"#\") ])\n      end\n    end\n  end\n  side_nav = lambda do |label|\n    astryx_component_side_nav(label: label) do |nav|\n      safe_join([\n        nav.section(title: \"Main\", header_hidden: true) do\n          safe_join([ nav.item(label: \"Dashboard\", icon: :house, href: \"#\", selected: true),\n                      nav.item(label: \"Analytics\", icon: :\"chart-column\", href: \"#\"),\n                      nav.item(label: \"Projects\", icon: :folder, href: \"#\") ])\n        end,\n        nav.section(title: \"Organization\") do\n          safe_join([ nav.item(label: \"Team\", icon: :users, href: \"#\"), nav.item(label: \"Settings\", icon: :settings, href: \"#\") ])\n        end\n      ])\n    end\n  end\n  box = \"w-full overflow-hidden rounded-xl border\"\n%>\n<div class=\"astryx-component-icon w-full min-w-0 max-w-4xl flex flex-col gap-6\">\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Side navigation only (the showcase)</p>\n    <div class=\"<%= box %> h-80\" id=\"astryx-app-shell-showcase\">\n      <%= astryx_component_app_shell(content_padding: 6, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_side_nav do %>\n          <%= astryx_component_side_nav(label: \"Showcase navigation\") do |nav| %>\n            <% nav.with_header { nav.heading(heading: \"App Shell\", href: \"#\", nav_icon: :package) } %>\n            <%= nav.section(title: \"Main\", header_hidden: true) do %>\n              <%= nav.item(label: \"Home\", icon: :house, href: \"#\", selected: true) %>\n              <%= nav.item(label: \"Reports\", icon: :\"chart-column\", href: \"#\") %>\n              <%= nav.item(label: \"Documents\", icon: :\"file-text\", href: \"#\") %>\n              <%= nav.item(label: \"Team\", icon: :users, href: \"#\") %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <%= page.call %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Top bar with a side navigation</p>\n    <div class=\"<%= box %> h-96\" id=\"astryx-app-shell-both\">\n      <%= astryx_component_app_shell(content_padding: 6, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_top_nav { top_nav.call(\"Main navigation\") } %>\n        <% shell.with_side_nav { side_nav.call(\"Workspace navigation\") } %>\n        <%= page.call %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">With a banner</p>\n    <div class=\"<%= box %> h-[28rem]\" id=\"astryx-app-shell-banner\">\n      <%= astryx_component_app_shell(content_padding: 6, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_banner do %>\n          <%= astryx_component_banner(status: :info, container: :section, title: \"System maintenance scheduled\",\n                                      description: \"The system will undergo maintenance tonight at 10pm UTC.\", dismissible: true) %>\n        <% end %>\n        <% shell.with_top_nav { top_nav.call(\"Banner example navigation\") } %>\n        <% shell.with_side_nav { side_nav.call(\"Banner example sections\") } %>\n        <%= page.call %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Top bar only</p>\n    <div class=\"<%= box %> h-72\" id=\"astryx-app-shell-top\">\n      <%= astryx_component_app_shell(content_padding: 6, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_top_nav { top_nav.call(\"Top bar example navigation\") } %>\n        <%= page.call %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Content only</p>\n    <div class=\"<%= box %> h-56\" id=\"astryx-app-shell-content\">\n      <%= astryx_component_app_shell(content_padding: 6, class: \"h-full min-h-0\") do %>\n        <%= page.call %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">variant: :section</p>\n    <div class=\"<%= box %> h-72\" id=\"astryx-app-shell-section\">\n      <%= astryx_component_app_shell(variant: :section, content_padding: 4, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_top_nav { top_nav.call(\"Section example navigation\") } %>\n        <% shell.with_side_nav { side_nav.call(\"Section example sections\") } %>\n        <p class=\"text-sm\">Rules part the navigation from the content.</p>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">variant: :wash</p>\n    <div class=\"<%= box %> h-72\" id=\"astryx-app-shell-wash\">\n      <%= astryx_component_app_shell(variant: :wash, content_padding: 4, class: \"h-full min-h-0\") do |shell| %>\n        <% shell.with_top_nav { top_nav.call(\"Wash example navigation\") } %>\n        <% shell.with_side_nav { side_nav.call(\"Wash example sections\") } %>\n        <p class=\"text-sm\">Every region shares the wash.</p>\n      <% end %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_app_shell",
+      "options": [
+        {
+          "name": "breakpoint",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl"
+          ],
+          "default": "md",
+          "description": "The width below which the phone form shows: sm (640px), md (768px), lg (1024px), xl (1280px) or 2xl (1536px)."
+        },
+        {
+          "name": "content_padding",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "description": "main's padding, a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10); 0 when unset."
+        },
+        {
+          "name": "height",
+          "type": "symbol",
+          "variants": [
+            "fill",
+            "auto"
+          ],
+          "default": "fill",
+          "description": "fill: the viewport's height, main and the side panel scrolling on their own; auto: at least the viewport's height, growing with the page."
+        },
+        {
+          "name": "mobile_nav",
+          "type": "boolean",
+          "default": true,
+          "description": "false keeps the wide layout at every width: no toggle and no drawer."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "elevated",
+            "wash",
+            "surface",
+            "section"
+          ],
+          "default": "elevated",
+          "description": "elevated: wash navigation round a surface for the content, rounded at its top-start corner when both navigations show; wash: all wash; surface: all surface; section: no fill, rules between the navigation and the content."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "banner",
+          "many": false,
+          "description": "Above the top bar, full width: the astryx-component-banner item's banner, container: :section."
+        },
+        {
+          "name": "top_nav",
+          "many": false,
+          "description": "The bar across the top: the astryx-component-top-nav item's bar."
+        },
+        {
+          "name": "side_nav",
+          "many": false,
+          "description": "The start panel beside main: the astryx-component-side-nav item's column."
+        }
+      ],
+      "agent_rules": [
+        "Use one app shell as the page's root: with_top_nav holds the astryx-component-top-nav item's bar, with_side_nav the astryx-component-side-nav item's column, with_banner a full-width banner; the block is the page's main content.",
+        "The shell renders the <main> landmark and the skip link; never add another <main> inside it.",
+        "height: :fill (the default) is the viewport's height with main scrolling on its own; inside a bounded box, pass class: \"h-full min-h-0\".",
+        "content_padding: takes a step of the spacing scale (6 is 24px); unset, main has no padding.",
+        "Below breakpoint: (md by default) the side navigation and the bar's page links move into a drawer behind a menu toggle; mobile_nav: false keeps the wide layout at every width."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_app_shell/component.rb",
+      "target": "app/components/community/astryx_component_app_shell/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_app_shell/preview.rb",
+      "target": "app/components/community/astryx_component_app_shell/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_app_shell/style.rb",
+      "target": "app/components/community/astryx_component_app_shell/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_app_shell_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_app_shell_controller.js"
+    }
+  ],
+  "docs": "astryx_component_app_shell(content_padding: 6) do |shell| ... end is the page shell of an application, the root a layout renders once. The block is the page's main content, in a <main> landmark the shell renders (id ending -main, tabindex=-1); shell.with_top_nav holds an astryx_component_top_nav, shell.with_side_nav an astryx_component_side_nav, and shell.with_banner a banner across the top (astryx_component_banner with container: :section). A skip link comes first in the page, out of sight until focused; followed, it focuses main. The shell is a layout (astryx_component_layout): the header region (role=banner) holds the banner and then the bar, the start panel the side navigation, and the content main. variant: :elevated (the default) paints the navigation areas with the wash and the content with the surface, and with both navigations rounds the content's top-start corner to the scale's largest radius (--radius-4xl, the original's page corner); :wash paints everything the wash, :surface everything the surface, and :section paints nothing, with rules between the navigation and the content. The wash is --muted in light and --background in dark, the surface --background in light and --card in dark, so the content stays the lighter of the two; a host may set --astryx-component-app-shell-wash, -surface and -corner on the shell. height: :fill (the default) is the viewport's height (100dvh), main and the side panel scrolling on their own; in a bounded box pass class: \"h-full min-h-0\". height: :auto is at least the viewport's height and grows with the page, the header held at the top and the side panel held under it at the viewport's height less the header's (the controller measures the header). content_padding: takes a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10) for main's padding; unset, main has none, as the original's. Below breakpoint: (sm 640px, md 768px, the default, lg 1024px, xl 1280px or 2xl 1536px; a width equal to it is wide) a media query gives the phone form, with no script and no flash: the side panel and the top bar's start and center regions hide, and a ghost icon-only Open navigation toggle shows after the bar's end content. It opens Poetry's sheet from the end edge in the astryx-component-mobile-nav look, named Navigation: the bar's heading lies over its header row, then the bar's start and center links as rows, a rule, and the side navigation (its top content, rows, footer and footer icons). With a side navigation and no top bar, the side navigation's header and footer icons are the bar above main, the toggle after them, and its header becomes the drawer's heading. The toggle shows only when the drawer has something to hold. The controller moves the real nodes into the drawer as it opens and back when it closes, leaving an inert, aria-hidden copy of what the bar showed, so no id or landmark is in the page twice and the side navigation's own controller keeps working. A navigation row followed in the drawer closes it: a top bar item, or a side navigation row or link; a disclosure, a disabled row, a modified or non-primary click on a link, and the footer icons do not. Crossing to the wide form closes the drawer. mobile_nav: false keeps the wide layout at every width. The original is packages/core/src/AppShell/AppShell.tsx in meta/astryx at v0.7.22, with the mobile bar and drawer modes of TopNav/TopNav.tsx and SideNav/SideNav.tsx."
+}

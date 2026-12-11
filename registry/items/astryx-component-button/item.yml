@@ -23,17 +23,20 @@ docs: >-
   colour, undimmed. The look sits in the base layer beside Poetry's theme, so
   a caller's own classes still win: elevation is a shadow class (shadow-sm,
   shadow-md, shadow-lg), a full-width button is class: "w-full", and a tooltip
-  is poetry_tooltip with the button as its trigger, which keeps the look, as does a poetry_popover trigger (wear the class beside astryx-component-popover), as do the Cancel and action of poetry_alert_dialog. Options and markup stay
-  Poetry's.
+  is poetry_tooltip with the button as its trigger, which keeps the look, as does a poetry_popover trigger (wear the class beside astryx-component-popover), as do the Cancel and action of poetry_alert_dialog. The trigger of a poetry_dropdown_menu,
+  a poetry_collapsible, a poetry_hover_card (given variant: or size:) and a poetry_date_picker
+  keeps the look too, as do the triggers of poetry_dialog, poetry_sheet and poetry_drawer,
+  which are plain buttons. Options and markup stay Poetry's.
 css: |
   /* Adapted from Astryx's Button (MIT, Copyright (c) 2026 Meta Platforms,
      Inc.), meta/astryx: packages/core/src/Button/Button.tsx at v0.7.22, its
      hover and press from utils/interactionOverlay.stylex.ts and its ring from
      utils/focusOutline.stylex.ts. A restyle of poetry_button through its
-     data-slot seam, scoped to .astryx-component-button. A button that is a tooltip's or a popover's trigger keeps
-     data-variant and data-size but its data-slot becomes tooltip-trigger or popover-trigger, and an alert dialog's Cancel
+     data-slot seam, scoped to .astryx-component-button. A button that is a tooltip's, popover's, dropdown menu's, collapsible's,
+     hover card's or date picker's trigger keeps data-variant and data-size but
+     its data-slot becomes that component's trigger slot, and an alert dialog's Cancel
      and action carry the alert-dialog-cancel and alert-dialog-action slots, so every selector matches
-     all four; the :where() keeps each rule's specificity. Colours are Poetry
+     all of them; the :where() keeps each rule's specificity. Colours are Poetry
      tokens: accent -> primary and ring, neutral -> secondary, text-primary ->
      foreground, error -> destructive; the hover and press overlays are the
      foreground at 5% and 10%, so they darken in light and lighten in dark. */
@@ -43,7 +46,7 @@ css: |
      height) still win over it, as they win over the theme. */
   @layer base {
     /* The variant axis: the four variants the original has. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
       --astryx-component-button-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
       --astryx-component-button-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
       --astryx-component-button-ring: var(--ring);
@@ -56,21 +59,21 @@ css: |
       color: var(--astryx-component-button-ink);
       cursor: pointer;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="default"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="default"] {
       --astryx-component-button-fill: var(--primary);
       --astryx-component-button-ink: var(--primary-foreground);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="secondary"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="secondary"] {
       --astryx-component-button-fill: var(--secondary);
       --astryx-component-button-ink: var(--secondary-foreground);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="ghost"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="ghost"] {
       --astryx-component-button-fill: transparent;
       --astryx-component-button-ink: var(--foreground);
     }
     /* White on the red in light, the page's dark on it in dark, as the
        original's on-error pair has it; the ring takes the red too. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="destructive"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="destructive"] {
       --astryx-component-button-fill: var(--destructive);
       --astryx-component-button-ink: var(--background);
       --astryx-component-button-ring: var(--destructive);
@@ -80,66 +83,66 @@ css: |
        Hover only where the pointer can hover, never on a disabled or busy
        button; the press scales the button unless motion is reduced. */
     @media (hover: hover) {
-      .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):hover:not(:disabled, [aria-disabled="true"]) {
+      .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):hover:not(:disabled, [aria-disabled="true"]) {
         background-image: linear-gradient(var(--astryx-component-button-hover), var(--astryx-component-button-hover));
       }
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled, [aria-disabled="true"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled, [aria-disabled="true"]) {
       background-image: linear-gradient(var(--astryx-component-button-pressed), var(--astryx-component-button-pressed));
     }
     @media (prefers-reduced-motion: no-preference) {
-      .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled, [aria-disabled="true"]) {
+      .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled, [aria-disabled="true"]) {
         transform: scale(0.98);
       }
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):is(:disabled, [aria-disabled="true"]) {
       cursor: default;
     }
     /* The link form is disabled by aria-disabled, not the native attribute. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[aria-disabled="true"]:not([data-loading]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[aria-disabled="true"]:not([data-loading]) {
       opacity: 0.5;
     }
 
     /* The size axis: the label's 14px on a 20px line, medium, at the six
        sizes the original has (Poetry's :xs and :icon-xs keep their own). */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="sm"], [data-size="default"], [data-size="lg"], [data-size="icon-sm"], [data-size="icon"], [data-size="icon-lg"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="sm"], [data-size="default"], [data-size="lg"], [data-size="icon-sm"], [data-size="icon"], [data-size="icon-lg"]) {
       font-size: var(--text-sm);
       line-height: var(--text-sm--line-height);
       font-weight: var(--font-weight-medium);
     }
     /* 28, 32 and 36px, 8px by 12px of padding and an 8px gap at every size;
        a larger text size grows the button with its line. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="sm"], [data-size="default"], [data-size="lg"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="sm"], [data-size="default"], [data-size="lg"]) {
       gap: calc(var(--spacing) * 2);
       padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="sm"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="sm"] {
       height: max(calc(var(--spacing) * 7), 1lh);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="default"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="default"] {
       height: max(calc(var(--spacing) * 8), 1lh);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="lg"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="lg"] {
       height: max(calc(var(--spacing) * 9), 1lh);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="icon-sm"], [data-size="icon"], [data-size="icon-lg"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-size="icon-sm"], [data-size="icon"], [data-size="icon-lg"]) {
       padding: 0;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-sm"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-sm"] {
       width: calc(var(--spacing) * 7);
       height: calc(var(--spacing) * 7);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon"] {
       width: calc(var(--spacing) * 8);
       height: calc(var(--spacing) * 8);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-lg"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-lg"] {
       width: calc(var(--spacing) * 9);
       height: calc(var(--spacing) * 9);
     }
     /* The icon box is 16px (Poetry's own) at sm and md, 20px at lg. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="lg"] > [data-slot="icon"] > svg,
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-lg"] > svg {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="lg"] > [data-slot="icon"] > svg,
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-size="icon-lg"] > svg {
       width: calc(var(--spacing) * 5);
       height: calc(var(--spacing) * 5);
     }
@@ -150,16 +153,16 @@ css: |
        2px arc of three eighths of the circle, 14px across. Poetry's loader
        arc (radius 9 on a 24 box) drawn 16px wide runs down the track's
        middle at a stroke of 3, cut to three eighths by its dashes. */
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-loading] :is([data-slot="label"], [data-slot="icon"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-loading] :is([data-slot="label"], [data-slot="icon"]) {
       color: transparent;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] {
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"]::before {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"]::before {
       content: "";
       grid-area: 1 / 1;
       width: calc(var(--spacing) * 3.5);
@@ -167,13 +170,13 @@ css: |
       border-radius: 9999px;
       box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 30%, transparent);
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
       grid-area: 1 / 1;
       width: calc(var(--spacing) * 4);
       height: calc(var(--spacing) * 4);
       stroke-width: 3;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg path {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg path {
       stroke-dasharray: 21.21 100;
     }
   }
@@ -181,28 +184,28 @@ css: |
   /* Outside the layers: what Poetry's button sets with its own utility
      classes (transition-all, outline-none, disabled:opacity-50 on a busy
      button, the spinner's turn) is answered here, where it is outranked. */
-  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
     transition-property: background-color, background-image, color, opacity, transform;
     transition-duration: 175ms;
     transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
   }
-  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):focus-visible {
+  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):focus-visible {
     outline: 2px solid var(--astryx-component-button-ring);
     outline-offset: 3px;
   }
   /* A busy button is not dimmed: its spinner shows at full strength. */
-  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-loading] {
+  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-loading] {
     opacity: 1;
   }
   /* The ring turns once in 730ms, and once in 3s with motion reduced. */
-  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
+  .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
     animation-duration: 730ms;
   }
   @media (prefers-reduced-motion: reduce) {
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
       transition-duration: 0s;
     }
-    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
+    .astryx-component-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) [data-slot="spinner"] svg {
       animation-duration: 3s;
     }
   }

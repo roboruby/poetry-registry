@@ -1,0 +1,98 @@
+/* astryx-component-checkbox-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's CheckboxList and CheckboxListItem (MIT,
+   Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/CheckboxList/CheckboxList.tsx, CheckboxListItem.tsx,
+   CheckboxListContext.tsx and requiredGroup.ts at v0.7.22, the row's
+   hover and press from utils/interactionOverlay.stylex.ts and
+   privateAttributes/press.stylex.ts, its ring from
+   utils/focusOutline.stylex.ts. The rows are astryx-component-item's
+   <li> rows in astryx-component-list's list; every rule reads the
+   group's class and the state each row carries. Colours are Poetry
+   tokens: accent-muted -> primary at 20% (25% in dark), the hover and
+   press overlays -> the foreground at 5% and 10%, the focus ring ->
+   ring. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities still win. */
+@layer base {
+  /* The group: a column as wide as the field. */
+  .astryx-component-checkbox-list[data-slot="astryx-component-checkbox-list"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* A row's label is the item's label text, and its ::after is the
+     row's hit area: a press on the description, the padding or a badge
+     presses the checkbox. */
+  .astryx-component-checkbox-list label[data-slot="astryx-component-checkbox-list-label"] {
+    cursor: inherit;
+  }
+  .astryx-component-checkbox-list label[data-slot="astryx-component-checkbox-list-label"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The box, and the end content's own controls, sit above it. */
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row] > [data-slot="item-media"] {
+    position: relative;
+    z-index: 1;
+  }
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row] > [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"], [tabindex]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* A row a person can toggle takes the pointer; a read-only or
+     disabled row keeps the default cursor. */
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+    cursor: pointer;
+  }
+
+  /* A checked row: the primary at 20%, deeper in dark, from the
+     checkbox's live state, so it follows every toggle. Never on a
+     read-only or disabled row. */
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]) {
+    background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  /* Hover tints the row where the pointer hovers, and a press darkens
+     it; over the checked fill both paint as an image layer, so the fill
+     stays. A press on a control in the end content is that control's. */
+  @media (hover: hover) {
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:not(:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"])):hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:not(:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"])):active:not(:has(> [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"]):active)) {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"]:has(> [data-slot="item-media"] [role="checkbox"][aria-checked="true"]):active:not(:has(> [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"]):active)) {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+}
+
+/* Outside the layer, over the item's resting transition and Poetry's
+   outline-none on the row: a row a person can toggle eases its fill,
+   and keyboard focus on its checkbox rings the row as well as the box. */
+.astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+  transition-duration: 130ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row]:has(> [data-slot="item-media"] [role="checkbox"]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-checkbox-list .astryx-component-item[data-astryx-component-checkbox-list-row="interactive"] {
+    transition-duration: 0s;
+  }
+}
+

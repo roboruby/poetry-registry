@@ -459,6 +459,26 @@ docs pages default to dark under a sticky header).
   - `astryx_component_chat_tool_calls(calls: [...])` is Poetry's collapsible with the port's own button (`compose: true`), not trace. Trace has no group header, counts or complete state.
   - `astryx_component_chat_tokenized_text(text:, tokens: [...])` renders `poetry_badge` inside an `astryx-component-badge` root. A custom token is `custom: true` with a block, or a `render:` proc.
 - **Check indicator:** `astryx_component_check_indicator(state:, size:, disabled:)` draws both sizes at the icon's sm, and renders nothing when the state is unchecked. Disabled is the muted foreground at 50%.
+- **Navigation set.** AppShell, SideNav, TopNav and MobileNav share React context in the original. The ports cut the cycle:
+  - `astryx_component_side_nav` with `header`, `top_content`, `footer` and `footer_icons` slots, and `nav.section`, `nav.item` (a block nests rows), `nav.heading` (a block gives it a menu) and `nav.collapse_button`. Its zones carry `-header`, `-top`, `-content`, `-footer` and `-footer-icons` data-slots. A component, not a sidebar restyle: Poetry's sidebar is a whole page frame. `component-side-nav-item`, `-section`, `-heading` and `-collapse-button` are twins.
+  - `astryx_component_top_nav(label:)` with `with_heading(heading:, heading_href:, superheading:, subheading:) { logo }`, `with_start_content`, `with_center_content`, `with_end_content`, and `nav.item(label:, href:, selected:, disabled:, icon_only:) { icon }`. A component, not a navigation_menu restyle: Poetry's navigation menu is a menu list. `component-top-nav-item` and `component-top-nav-heading` are twins.
+  - `astryx-component-mobile-nav` is `restyles: sheet`, put on through `content_class: "astryx-component-mobile-nav"`: the 320px panel and the 48px header. The toggle is the sheet's trigger.
+  - `astryx_component_app_shell(variant:, height:, content_padding:, breakpoint:, mobile_nav:) { main }` with `shell.with_top_nav`, `shell.with_side_nav` and `shell.with_banner`. It is the layout port.
+    - Below the breakpoint, media queries give the phone form, with no flash.
+    - The controller moves the real nav nodes into the drawer on open and back on close. It leaves an inert copy in the bar with ids and wiring scrubbed, so the side nav's controller keeps finding its groups.
+    - The token map sends body and surface both to `--background`. The wash is `--muted` and the surface `--background` in light, `--background` and `--card` in dark.
+    - The phone CSS repeats once per breakpoint, because a media query cannot read a variable.
+- **Side nav's flyout.** A rail parent's children render a second time inside its flyout, so a host `id:` on a nested row repeats.
+- **Button triggers.** `astryx-component-button` now matches the dropdown-menu, collapsible, hover-card and date-picker triggers, as well as the tooltip and popover ones. A dropdown trigger takes its look from the button restyle alone, so a wrapper of one wears both classes. The dialog, sheet and drawer triggers are plain `data-slot="button"` and always matched.
+- **Page radius.** The original's `--radius-page` (28px) is `var(--radius-4xl)` (26px), the scale's nearest step.
+- **Probe steps.** A `href="#"` row in a steps file triggers a full Turbo visit, so the steps cancel that link's navigation before the next action.
+- **Accent-muted** is `--primary` at 20% (25% in dark): the checked checkbox-list row, as in the calendar and item ports.
+- **Twins of this batch.** `component-base-typeahead` re-exports the Typeahead module: skip it as a twin of `astryx-component-typeahead`. `component-checkbox-list-item` re-exports CheckboxList: skip it as a twin of `astryx-component-checkbox-list`, whose rows are `list.item(...)`.
+- **Checkbox indicator.** `astryx_component_checkbox_indicator(state:, size: :sm | :md, disabled:)`: sm is 20px and md 24px, as in the source; the box is the checkbox-input port's. A row tints the box on hover through a `data-astryx-indicator-scope` marker on the owner.
+- **Checkbox list.** `astryx_component_checkbox_list(id:, label:, name:, value: [...], ...) { |list| list.item(label:, value:, description:, ...) }`. Each row's `<label for>` covers the row, so a click anywhere toggles it with no controller, and `name:` posts `name[]` after a blank `name[]`, as `collection_check_boxes` does.
+- **Citation.** `astryx_component_citation(number:, source: { title:, url:, src:, icon: }, variant: :label | :number)`. The number variant is `poetry_citation` in a `display: contents` wrapper, restyled to the 20px circle unlayered; the label pill is the port's own markup.
+- **Clickable card.** `astryx_component_clickable_card(label:, href:, ...)`: a wrapper wearing `astryx-component-card` around `poetry_card`, and one empty cover `<a>` or `<button>` named by `label:`, whose `::after` covers the card. Nested controls sit at `z-index: 1`.
+- **Code.** `astryx_component_code(color:, size:) { text }` is inline `<code>`; `--text-code-size` is the base 14px. The original's docs panel is the muted token, so its fill does not show there.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.
