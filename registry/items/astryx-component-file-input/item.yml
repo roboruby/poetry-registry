@@ -1,0 +1,367 @@
+name: astryx-component-file-input
+type: registry:component
+title: File Input
+description: "FileInput provides file upload with optional drag-and-drop support. Use it for single or multiple file selection with built-in validation for file type, size, and count. Pair with validation status for upload feedback."
+source:
+  registry: "@astryx"
+  item: component-file-input
+  url: https://astryx.atmeta.com/shadcn/component-file-input.json
+  sha256: ce52e669ea17096d82b88e278bfdef6303652518d352976db844611080629be1
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-field-status
+  - astryx-component-tooltip
+  - astryx-component-spinner
+docs: >-
+  astryx_component_file_input(id: "resume", name: "resume", label: "Resume",
+  accept: ".pdf,.docx", max_size: 5 * 1024 * 1024, description: "PDF or Word
+  document, up to 5 MB") renders a field for choosing files that shows one
+  line: a 16px upload glyph and the placeholder ("Choose file", "Choose files"
+  with multiple: true, or placeholder:) in a box the height of a text input,
+  then the chosen names joined by ", " with a clear button at the end. A press
+  anywhere on the box or on the label opens the browser's picker; the box's
+  tab stop is a visually hidden button named by the label (then "Resume,
+  cv.pdf"), and the box's edge takes the focus colour while it has focus.
+  mode: :dropzone is a taller dashed area (24px above and below, a 20px glyph,
+  the words centred) that also takes files dragged onto it: it takes the
+  accent and says "Drop files here" while they are over it; the names then
+  show alone, wrapping, with the clear button under them. The chosen files
+  stay in the native file input, a dropped file included, so a multipart form
+  posts them under name: (name[] with multiple: true). accept: (the native
+  grammar: ".pdf,.docx", "image/*", "image/png"), max_size: (bytes) and
+  max_files: (with multiple: true) are checked as each choice arrives, in the
+  original's order: a file of another type, a file over the size and the files
+  past the count are left out, and every rejection is said in one error status
+  ("\"photo.png\" is not an accepted file type", "\"big.pdf\" exceeds 5.0 MB
+  limit", "Maximum 3 files allowed", joined by ", "), with the error edge and,
+  in the input mode, the error glyph in the box; the next good choice or the
+  clear takes it away. A choice is announced ("1 file selected: cv.pdf", "3
+  files selected"), a rejection assertively. The clear button (named "Clear
+  <label>", with a "Clear" tooltip) empties the input and gives focus back to
+  the box. Each choice and clear dispatches
+  community--astryx-component-file-input:change with { files, names }, the
+  File objects kept and their names, and a change event on the native input
+  when the controller changed its files. status: (:error, :warning,
+  :success) colours the edge, with status_message: shown as
+  astryx_component_field's status; a host's status wins over a rejection, as
+  in the original. status_variant: :attached (the input mode's default) tucks
+  it under the box with the status glyph inside the box, :detached (the
+  dropzone's default) floats it below, and :tooltip shows only the glyph as a
+  button that shows the message. disabled: dims the box to half; its button
+  keeps its tab stop (aria-disabled), nothing opens the picker or takes a
+  drop, and the native input is disabled, so it posts nothing; with
+  disabled_message: a tooltip above the box says why on hover and focus and
+  describes the button. loading: shows astryx_component_spinner (beside the
+  placeholder in the input mode, alone in a dropzone), sets aria-busy and
+  holds picking and dropping. required: marks the label and describes the
+  button with a hidden "Required"; optional:, label_hidden:, label_tooltip:
+  and description: are the field's. width: (350, "100%", "20rem") sizes the
+  whole field and never outgrows its container. The words are looked up under
+  community.astryx_component_file_input (placeholder, placeholder_multiple,
+  drop_hint, clear with %{label}, clear_tip, required, invalid_type with
+  %{file_name}, max_size with %{file_name} and %{max_size}, max_files,
+  file_selected, files_selected, trigger_with_files, bytes, kilobytes,
+  megabytes, error, warning, success). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_file_input_controller.js,
+  which reads Poetry's accept matcher. From the original's
+  packages/core/src/FileInput/FileInput.tsx at v0.7.22.
+css: |
+  /* Adapted from Astryx's FileInput (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/FileInput/FileInput.tsx at
+     v0.7.22, the clear button from Field/InputClearButton.tsx, the status
+     glyph from hooks/useInputStatusIcon.tsx, the tokens from
+     theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+     45% over the background, the accent -> ring for focus and the hover
+     ring, primary for a drag, the accent-muted tint -> primary at 20% (25%
+     in dark), the surface -> background, the secondary text and icons ->
+     muted-foreground, the hover overlay -> the foreground at 5%, the press
+     overlay -> the foreground at 10%, the status borders -> destructive,
+     warning and success. The look sits in the base layer, scoped to the
+     control's class and its parts' slots; the buttons inside the box are
+     answered outside it, over Poetry's button utilities. */
+  @layer base {
+    /* The control: its edge and focus colours. A state later in the list
+       wins: disabled, then a drag, then a status or a rejection. */
+    .astryx-component-file-input[data-slot="astryx-component-file-input"] {
+      --astryx-component-file-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-file-input-focus: var(--ring);
+      --astryx-component-file-input-hover: color-mix(in oklab, var(--ring) 20%, transparent);
+      position: relative;
+      min-width: 0;
+    }
+    /* The field is a grid whose column grows to its content: the attached
+       column holding the control may shrink, so a long name ends in an
+       ellipsis instead of widening the field. */
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-file-input[data-slot="astryx-component-file-input"]) {
+      min-width: 0;
+    }
+    .astryx-component-file-input[data-slot="astryx-component-file-input"][data-dragging]:not([data-disabled], [data-loading]) {
+      --astryx-component-file-input-edge: var(--primary);
+      --astryx-component-file-input-focus: var(--primary);
+    }
+    .astryx-component-file-input[data-slot="astryx-component-file-input"]:is([data-status="error"], [data-rejected]) {
+      --astryx-component-file-input-edge: var(--destructive);
+      --astryx-component-file-input-focus: var(--destructive);
+    }
+    .astryx-component-file-input[data-slot="astryx-component-file-input"][data-status="warning"] {
+      --astryx-component-file-input-edge: var(--warning);
+      --astryx-component-file-input-focus: var(--warning);
+    }
+    .astryx-component-file-input[data-slot="astryx-component-file-input"][data-status="success"] {
+      --astryx-component-file-input-edge: var(--success);
+      --astryx-component-file-input-focus: var(--success);
+    }
+
+    /* The box: one row, 8px apart and 8px in from the sides, 32px tall
+       with one line of the prompt; a longer prompt wraps and grows it. */
+    .astryx-component-file-input .astryx-component-file-input-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-height: calc(var(--spacing) * 8);
+      padding-block: max(0px, calc((calc(var(--spacing) * 8) - 1.25rem - 2px) / 2));
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-file-input-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: pointer;
+      outline: none;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    /* The dropzone: a dashed column, 24px above and below, 16px at the
+       sides. */
+    .astryx-component-file-input[data-mode="dropzone"] .astryx-component-file-input-box {
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      padding-block: calc(var(--spacing) * 6);
+      padding-inline: calc(var(--spacing) * 4);
+      border-style: dashed;
+      transition-property: border-color, box-shadow, background-color;
+    }
+    .astryx-component-file-input .astryx-component-file-input-box:focus-within {
+      border-color: var(--astryx-component-file-input-focus);
+    }
+    @media (hover: hover) {
+      .astryx-component-file-input[data-mode="input"]:not([data-disabled], [data-loading]) .astryx-component-file-input-box:hover:not(:focus-within),
+      .astryx-component-file-input[data-mode="dropzone"]:not([data-disabled], [data-loading]) .astryx-component-file-input-box:hover {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-file-input-hover);
+      }
+    }
+    .astryx-component-file-input[data-dragging]:not([data-disabled], [data-loading]) .astryx-component-file-input-box {
+      background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+    }
+    :where(.dark) .astryx-component-file-input[data-dragging]:not([data-disabled], [data-loading]) .astryx-component-file-input-box {
+      background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+    }
+    /* Disabled: half strength and the default cursor; the focus colour
+       still shows while its button has focus. Busy: the default cursor
+       and no hover. */
+    .astryx-component-file-input[data-disabled] .astryx-component-file-input-box {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .astryx-component-file-input[data-loading] .astryx-component-file-input-box {
+      cursor: default;
+      box-shadow: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-file-input .astryx-component-file-input-box {
+        transition-duration: 0s;
+      }
+    }
+
+    /* The button and the native input: there for the keyboard, assistive
+       technology and the form, and never seen. */
+    :is([data-slot="astryx-component-file-input-trigger"], [data-slot="astryx-component-file-input-input"]) {
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      pointer-events: none;
+    }
+
+    /* The upload glyph: 16px in the box, 20px in a dropzone, in the
+       secondary colour at the 1.5 stroke. */
+    [data-slot="astryx-component-file-input-glyph"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-file-input-glyph"] svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    .astryx-component-file-input[data-mode="dropzone"] [data-slot="astryx-component-file-input-glyph"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+    }
+
+    /* The words: 14/20, the prompt and the hint in the secondary colour,
+       the names in the text colour on one line with an ellipsis (wrapping
+       and centred in a dropzone). */
+    :is([data-slot="astryx-component-file-input-prompt"], [data-slot="astryx-component-file-input-hint"], [data-slot="astryx-component-file-input-names"]) {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+    :is([data-slot="astryx-component-file-input-prompt"], [data-slot="astryx-component-file-input-hint"]) {
+      color: var(--muted-foreground);
+      text-align: center;
+      user-select: none;
+    }
+    [data-slot="astryx-component-file-input-names"] {
+      flex: 1 1 0%;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--foreground);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .astryx-component-file-input[data-mode="input"] :is([data-slot="astryx-component-file-input-prompt"], [data-slot="astryx-component-file-input-names"]) {
+      flex: 1 1 0%;
+      min-width: 0;
+      text-align: start;
+      overflow-wrap: break-word;
+    }
+    /* Busy, the box's words read as the names do: the text colour, one
+       line. */
+    .astryx-component-file-input[data-mode="input"][data-loading] [data-slot="astryx-component-file-input-prompt"] {
+      overflow: hidden;
+      color: var(--foreground);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: auto;
+    }
+    .astryx-component-file-input[data-mode="dropzone"] [data-slot="astryx-component-file-input-names"] {
+      max-width: 100%;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        :is([data-slot="astryx-component-file-input-prompt"], [data-slot="astryx-component-file-input-hint"], [data-slot="astryx-component-file-input-names"]) {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+
+    /* What shows when: the names once chosen, in place of the prompt; a
+       dropzone's hint while files are dragged over it with none chosen; a
+       dropzone with files shows their names alone. */
+    .astryx-component-file-input:not([data-has-files]) :is([data-slot="astryx-component-file-input-names"], [data-slot="astryx-component-file-input-clear"]),
+    .astryx-component-file-input[data-has-files] :is([data-slot="astryx-component-file-input-prompt"], [data-slot="astryx-component-file-input-hint"]),
+    .astryx-component-file-input[data-mode="dropzone"][data-has-files] [data-slot="astryx-component-file-input-glyph"],
+    .astryx-component-file-input:not([data-dragging]) [data-slot="astryx-component-file-input-hint"],
+    .astryx-component-file-input[data-dragging] [data-slot="astryx-component-file-input-prompt"] {
+      display: none;
+    }
+
+    /* The end: the spinner, the status glyph (a rejection's error glyph
+       in its place), and the clear button while files are chosen. */
+    :is([data-slot="astryx-component-file-input-clear"], [data-slot="astryx-component-file-input-spinner"],
+        [data-slot="astryx-component-file-input-status"], [data-slot="astryx-component-file-input-rejection-glyph"]) {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    /* A tooltip round a button there lays it out as a flex item, off the
+       text baseline. */
+    :is([data-slot="astryx-component-file-input-clear"], [data-slot="astryx-component-file-input-status"]) > [data-slot="tooltip"] {
+      display: flex;
+    }
+    :is([data-slot="astryx-component-file-input-status"], [data-slot="astryx-component-file-input-rejection-glyph"]) svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-file-input-status"][data-status="error"],
+    [data-slot="astryx-component-file-input-rejection-glyph"] { color: var(--destructive); }
+    [data-slot="astryx-component-file-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-file-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+    .astryx-component-file-input:not([data-rejected]) [data-slot="astryx-component-file-input-rejection-glyph"] {
+      display: none;
+    }
+
+    /* The tooltip variant's rejection, for assistive technology only. */
+    [data-slot="astryx-component-file-input-rejection"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The clear button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-file-input :is([data-slot="astryx-component-file-input-clear"], [data-slot="astryx-component-file-input-status"]) button {
+    position: relative;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-file-input [data-slot="astryx-component-file-input-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-file-input [data-slot="astryx-component-file-input-clear"] button svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-file-input [data-slot="astryx-component-file-input-status"] button svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  @media (hover: hover) {
+    .astryx-component-file-input [data-slot="astryx-component-file-input-clear"] button:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-file-input [data-slot="astryx-component-file-input-clear"] button:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-file-input :is([data-slot="astryx-component-file-input-clear"], [data-slot="astryx-component-file-input-status"]) button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-file-input [data-slot="astryx-component-file-input-clear"] button {
+      transition-duration: 0s;
+    }
+  }

@@ -670,6 +670,20 @@ docs pages default to dark under a sticky header).
 - **A composite in the same batch as its parts.** Port the parts in two checkouts side by side, then move the first one finished into the other's checkout (its item folder, `tmp/ports/<name>` and `tmp/upstream/<name>`), remove its pilot install from the checkout it left, and prove it in its new checkout before the composite's worker starts there.
 - **Trap: the TimeInput docs page in headless Chrome** scrolls the preview out of the window after an invalid entry is committed, so a picture of that state must scroll the field back into view first.
 - **Shooting a typed state.** `orch/n10-astryx-10/bin/shoot_state.rb` adds `type:`, `key:` (tab, enter, escape, up, down), `wait:` and `dump:` steps to the earlier batch's click, hover and focus steps.
+- **Twins of this batch.** `component-dropdown-menu-group`, `-item`, `-radio-group`, `-radio-item` and `-sub-menu` re-export DropdownMenu: skip them as twins of `astryx-component-dropdown-menu` (`with_group` + `with_label`, `with_item`, `with_radio_group(value:, aria: { label: })`, `with_radio_item`, `with_sub(content_class:)`). SubMenu's `hasSpinner` (lazy children) and `onOpenChange` have no server meaning.
+- **Empty state.** `restyles: empty`, scoped to `.astryx-component-empty-state`; the compact look is `astryx-component-empty-state-compact` on the `poetry_empty` itself. Poetry's header holds media, title and description, so the header's gap is 0 and the media takes a 16px (compact 8px) bottom margin; the text block is 360px. `title_tag:` is headingLevel.
+- **File input:**
+  - `astryx_component_file_input(id:, name:, label:, mode: :input | :dropzone, accept:, multiple:, max_size:, max_files:, placeholder:, disabled:, disabled_message:, loading:, status:, status_message:, status_variant:, width:, ...)` is the field port around its own one-line box, not `poetry_file_input`, whose input variant is the browser's control and whose dropzone draws chips.
+  - A visually hidden button is the Tab stop and the name; the native input inside the box posts (`name[]` when multiple). Dropped files are written into it.
+  - Rejections follow the original's order (type, size, count) and words as the error status; a host `status:` wins.
+  - The controller imports `acceptMatcher` from `@poetry/controllers/behaviors/file_drop` and the announce helper, not the file-drop behaviour whole: that behaviour takes drops in input mode and appends.
+  - Change and clear dispatch `community--astryx-component-file-input:change` with `{ files, names }`.
+- **Date range input:**
+  - `astryx_component_date_range_input(id:, name:, label:, value:, presets: [{ label:, start:, end: }], min:, max:, min_range_span:, max_range_span:, number_of_months:, clear:, size:, status:, ...)` is date-input's box with a `<button>` trigger. The trigger text follows formatRangeDisplay: no years within today's year.
+  - The dialog holds the preset column beside two `poetry_calendar` months in range mode, linked by the port's controller, which writes each calendar's month and range value attributes and calls `monthValueChanged()`. A change to Poetry's calendar can break the linking, and the probe catches it.
+  - `name:` posts `name[start]` and `name[end]`. The seat is date-input's: `labelled_by:`, `described_by:` and `calendar_label:`; `:change` carries `{ value: { start, end } | null }`; a host's script writes the value attribute ("start/end"). There is no `:entry-error`.
+  - A demo pins today with `today:` and reckons its presets from it.
+- **Trap: lazy popovers on the docs site.** DateRangeInput's popover, like the hover cards, paints the docs page blank in headless Chrome once open. Take its structure from `shoot_state.rb`'s `dump:` step and its look from the source.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

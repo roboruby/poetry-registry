@@ -1,0 +1,248 @@
+{
+  "name": "astryx-component-date-range-input",
+  "type": "registry:component",
+  "title": "Date Range Input",
+  "description": "DateRangeInput lets users select a start and end date from a dual-month calendar popover, with preset ranges beside it. Use it for filtering data by time period, report generation, analytics dashboards, and booking flows.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-field-status",
+    "astryx-component-popover",
+    "astryx-component-calendar",
+    "astryx-component-button",
+    "astryx-component-tooltip",
+    "astryx-component-spinner",
+    "button",
+    "calendar",
+    "icon",
+    "popover",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "2c9b1829f9c9",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-date-range-input",
+      "url": "https://astryx.atmeta.com/shadcn/component-date-range-input.json",
+      "sha256": "69e6770bf69d290364fd345ceb127925de1fb4371c33e693d665a1e5849b00a9",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-date-range-input.webp",
+      "width": 1344,
+      "height": 1928
+    },
+    "demo": "<%# The original's showcase (two presets), its presets example and its validation example, then a field held to a week inside two months, a disabled field with its reason, a busy one, and the control alone, named and described by other elements. Today is pinned, and the presets are reckoned from it, so every load opens on the same months; a host passes Date.current. %>\n<% today = Date.new(2026, 3, 11) %>\n<% last = ->(days) { { label: \"Last #{days} days\", start: today - (days - 1), end: today } } %>\n<div class=\"flex w-full min-w-0 flex-col gap-8 p-4\" id=\"astryx-date-range-input-demo\">\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-4\">\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-showcase\", name: \"showcase\", label: \"Date range\",\n          presets: [ last.(7), last.(30) ], today:) %>\n  </div>\n\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-4\">\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-report\", name: \"report\", label: \"Report period\",\n          description: \"Use a preset or pick a custom range\", presets: [ last.(7), last.(14), last.(30), last.(90) ], today:) %>\n  </div>\n\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-4\">\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-booking\", label: \"Booking period\",\n          value: { start: \"2026-01-01\", end: \"2026-01-31\" }, status: :error,\n          status_message: \"Selected dates are no longer available\", today:) %>\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-preferred\", label: \"Preferred period\",\n          value: { start: \"2026-06-01\", end: \"2026-06-30\" }, status: :warning,\n          status_message: \"High demand — limited availability\", today:) %>\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-confirmed\", label: \"Confirmed period\",\n          value: { start: \"2026-03-01\", end: \"2026-03-31\" }, status: :success,\n          status_message: \"Dates confirmed and available\", today:) %>\n  </div>\n\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-4\">\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-stay\", name: \"stay\", label: \"Stay\",\n          description: \"Up to a week, from Mar 8 to Apr 30, 2026\", min: \"2026-03-08\", max: \"2026-04-30\", max_range_span: 7,\n          presets: [ { label: \"This weekend\", start: \"2026-03-14\", end: \"2026-03-15\" },\n                     { label: \"Two weeks\", start: \"2026-03-16\", end: \"2026-03-29\" } ], today:) %>\n  </div>\n\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-4\">\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-locked\", label: \"Reporting period\",\n          value: { start: \"2026-05-01\", end: \"2026-05-31\" }, disabled: true,\n          disabled_message: \"You need the Editor role to change this\", today:) %>\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-busy\", label: \"Billing period\",\n          value: { start: \"2026-02-01\", end: \"2026-02-28\" }, loading: true, today:) %>\n  </div>\n\n  <div class=\"flex w-full max-w-[400px] min-w-0 flex-col gap-1.5\">\n    <span id=\"astryx-date-range-input-alone-name\" class=\"text-sm font-medium\">Trip</span>\n    <%= astryx_component_date_range_input(id: \"astryx-date-range-input-alone\", labelled_by: \"astryx-date-range-input-alone-name\",\n          described_by: \"astryx-date-range-input-alone-hint\", name: \"trip\", value: { start: \"2026-03-16\", end: \"2026-03-20\" },\n          number_of_months: 1, size: :sm, today:) %>\n    <span id=\"astryx-date-range-input-alone-hint\" class=\"text-xs/5 text-muted-foreground\">Trains leave on weekdays</span>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_date_range_input",
+      "options": [
+        {
+          "name": "calendar_label",
+          "type": "string",
+          "description": "The calendar dialog's accessible name (\"Choose date range\")."
+        },
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows a clear button at the box's end while a range is set."
+        },
+        {
+          "name": "described_by",
+          "type": "string",
+          "description": "More ids that describe the trigger, after the field's own."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the field."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field, which keeps its tab stop (aria-disabled) and opens nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the field and the trigger's description."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The trigger's DOM id: the label's for, and the start of every other id the field renders."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The field's label, always rendered for assistive technology (required without labelled_by:)."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "labelled_by",
+          "type": "string",
+          "description": "The id of an element that names the trigger: renders the control alone, with no field."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field, shows a spinner, sets aria-busy and opens nothing."
+        },
+        {
+          "name": "max",
+          "type": null,
+          "description": "The latest date that can be picked."
+        },
+        {
+          "name": "max_range_span",
+          "type": "integer",
+          "description": "The most days a range may span, both ends counted: days farther from a marked start are disabled."
+        },
+        {
+          "name": "min",
+          "type": null,
+          "description": "The earliest date that can be picked."
+        },
+        {
+          "name": "min_range_span",
+          "type": "integer",
+          "description": "The fewest days a range may span, both ends counted: days nearer a marked start are disabled."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the range posts under, as name[start] and name[end] (ISO dates)."
+        },
+        {
+          "name": "number_of_months",
+          "type": "integer",
+          "variants": [
+            1,
+            2
+          ],
+          "default": 2,
+          "description": "The months the calendar shows side by side: 1 or 2."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "What the trigger shows without a range (\"Select date range\")."
+        },
+        {
+          "name": "presets",
+          "type": null,
+          "description": "Quick ranges beside the calendar: [{ label:, start:, end: }], the dates ISO strings or Dates."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and describes the trigger as required."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The field's height: sm 28px, md 32px, lg 36px."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the field's edge and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the field with a glyph inside it; detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "today",
+          "type": null,
+          "description": "The day the calendar rings as today, opens on without a range and reads the year against (Date.current by default)."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The range: { start:, end: } of ISO strings or Dates, [start, end], or a Date range. Unset, none."
+        },
+        {
+          "name": "week_start",
+          "type": "integer",
+          "default": 0,
+          "description": "The calendar's first weekday column, 0 for Sunday to 6 for Saturday."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is { start:, end: } (ISO dates or Date objects), [start, end] or a Date range; name: posts name[start] and name[end].",
+        "presets: is [{ label:, start:, end: }] with dates the host computes (Date.current - 6 .. Date.current for the last 7 days).",
+        "Listen for community--astryx-component-date-range-input:change (detail { value }, { start, end } or null) to act on a range.",
+        "Inside another control, render it alone with labelled_by: the id of the element that names it; described_by: adds the ids that describe it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_date_range_input/component.rb",
+      "target": "app/components/community/astryx_component_date_range_input/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_date_range_input/preview.rb",
+      "target": "app/components/community/astryx_component_date_range_input/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_date_range_input/style.rb",
+      "target": "app/components/community/astryx_component_date_range_input/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_date_range_input_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_date_range_input_controller.js"
+    }
+  ],
+  "docs": "astryx_component_date_range_input(id: \"period\", name: \"period\", label: \"Date range\", presets: [{ label: \"Last 7 days\", start: Date.current - 6, end: Date.current }]) renders a field for a start and an end date: a button showing the range (\"Mar 1 – Mar 10\", with the years when the range leaves today's year: \"Dec 28, 2026 – Jan 3, 2027\") or the placeholder (\"Select date range\"), with a calendar button at its start, opening a dialog under the field, start-aligned, 4px below. The trigger is named \"<label>: <range>\". The dialog (\"Choose date range\", or calendar_label:) holds the presets in a column named \"Preset date ranges\" beside a header (previous month, the months' names, next month) over number_of_months: months (2 by default, or 1) of poetry_calendar in range mode, outside days disabled; when the two do not fit side by side the presets stack above the calendar and the months stack too. The first day picked marks a start; the second ends the range in date order, commits it, closes the dialog and gives focus back to the trigger. While a start is marked, a hovered day previews the range, and Escape clears the start, the dialog kept open; Escape again, or a press outside, closes it. The arrow keys, PageUp, PageDown, Home and End move across both months, turning them when a key leaves them. value: is { start:, end: } (ISO dates or Dates), [start, end], a Date range or \"start/end\"; name: posts name[start] and name[end] as ISO dates from hidden fields, with or without JavaScript. presets: is [{ label:, start:, end: }] with dates the host computes; a preset commits its range and closes the dialog, wears aria-current while it is the range, and is shown dimmed and refused (aria-disabled, still focusable) when it breaks a bound. min: and max: disable the days outside them; min_range_span: and max_range_span: (days, both ends counted) disable the days too near or too far from a marked start. today: pins the day the calendar rings as today, opens on without a range and reads the year against (Date.current by default); week_start: is its first column. The dialog opens on the range's months, else today's, kept so the last month shown does not pass max:. clear: (true by default) adds a clear button at the box's end while a range is set, named \"Clear <label>\" with a \"Clear\" tooltip, which empties the range and focuses the trigger. Each commit and clear dispatches community--astryx-component-date-range-input:change with { value }, { start, end } as ISO dates or null, and a change event on each hidden field; each pick is said in a polite live region. A host's script sets the range by writing the control's data-community--astryx-component-date-range-input-value-value attribute (on [data-slot=\"astryx-component-date-range-input\"]) to \"2026-03-01/2026-03-31\", or to \"\" for none: the trigger, the hidden fields, the presets and the calendar follow it, and no change event fires. size: (:sm, :md, :lg) is 28, 32 or 36px. disabled: dims the field to half, which keeps the trigger's tab stop (aria-disabled) and opens nothing; disabled_message: adds a tooltip above the field on hover and focus, and describes the trigger with it. loading: dims the field the same way, shows astryx_component_spinner at its end and sets aria-busy. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field's status: status_variant: :attached tucks it under the field and puts the status glyph inside the field's end, :detached floats it below with no glyph in the field, and :tooltip shows only the glyph as a button that shows the message. label_hidden:, description:, required:, optional: and label_tooltip: are the field's; required: describes the trigger as required. To put the control inside another one, pass labelled_by: the id of the element that names it in place of label:: it renders the box alone, with no label, description or status round it, the trigger named by that element and its own text; described_by: adds ids to the trigger's aria-describedby. Width is a class on a wrapper (max-w-[400px]); the box is at least 180px wide. The words are looked up under community.astryx_component_date_range_input (placeholder, dialog, open, close, clear with %{label}, clear_tip, trigger with %{label} and %{value}, range with %{start} and %{end}, months with %{first} and %{second}, presets, previous, next, required, start_picked, range_picked, start_cleared, error, warning, success); month names are Rails's date.month_names and date.abbr_month_names. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_date_range_input_controller.js beside Poetry's popover and calendar controllers. From the original's packages/core/src/DateRangeInput/ at v0.7.22 (DateRangeInput.tsx, DateRangePresetList.tsx) and Calendar/ (calendarPicking.ts, getInitialFocusDate.ts, Calendar.tsx)."
+}

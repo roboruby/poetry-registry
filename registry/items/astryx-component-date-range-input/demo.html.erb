@@ -1,0 +1,49 @@
+<%# The original's showcase (two presets), its presets example and its validation example, then a field held to a week inside two months, a disabled field with its reason, a busy one, and the control alone, named and described by other elements. Today is pinned, and the presets are reckoned from it, so every load opens on the same months; a host passes Date.current. %>
+<% today = Date.new(2026, 3, 11) %>
+<% last = ->(days) { { label: "Last #{days} days", start: today - (days - 1), end: today } } %>
+<div class="flex w-full min-w-0 flex-col gap-8 p-4" id="astryx-date-range-input-demo">
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-4">
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-showcase", name: "showcase", label: "Date range",
+          presets: [ last.(7), last.(30) ], today:) %>
+  </div>
+
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-4">
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-report", name: "report", label: "Report period",
+          description: "Use a preset or pick a custom range", presets: [ last.(7), last.(14), last.(30), last.(90) ], today:) %>
+  </div>
+
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-4">
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-booking", label: "Booking period",
+          value: { start: "2026-01-01", end: "2026-01-31" }, status: :error,
+          status_message: "Selected dates are no longer available", today:) %>
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-preferred", label: "Preferred period",
+          value: { start: "2026-06-01", end: "2026-06-30" }, status: :warning,
+          status_message: "High demand — limited availability", today:) %>
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-confirmed", label: "Confirmed period",
+          value: { start: "2026-03-01", end: "2026-03-31" }, status: :success,
+          status_message: "Dates confirmed and available", today:) %>
+  </div>
+
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-4">
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-stay", name: "stay", label: "Stay",
+          description: "Up to a week, from Mar 8 to Apr 30, 2026", min: "2026-03-08", max: "2026-04-30", max_range_span: 7,
+          presets: [ { label: "This weekend", start: "2026-03-14", end: "2026-03-15" },
+                     { label: "Two weeks", start: "2026-03-16", end: "2026-03-29" } ], today:) %>
+  </div>
+
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-4">
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-locked", label: "Reporting period",
+          value: { start: "2026-05-01", end: "2026-05-31" }, disabled: true,
+          disabled_message: "You need the Editor role to change this", today:) %>
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-busy", label: "Billing period",
+          value: { start: "2026-02-01", end: "2026-02-28" }, loading: true, today:) %>
+  </div>
+
+  <div class="flex w-full max-w-[400px] min-w-0 flex-col gap-1.5">
+    <span id="astryx-date-range-input-alone-name" class="text-sm font-medium">Trip</span>
+    <%= astryx_component_date_range_input(id: "astryx-date-range-input-alone", labelled_by: "astryx-date-range-input-alone-name",
+          described_by: "astryx-date-range-input-alone-hint", name: "trip", value: { start: "2026-03-16", end: "2026-03-20" },
+          number_of_months: 1, size: :sm, today:) %>
+    <span id="astryx-date-range-input-alone-hint" class="text-xs/5 text-muted-foreground">Trains leave on weekdays</span>
+  </div>
+</div>

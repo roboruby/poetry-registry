@@ -1,0 +1,501 @@
+name: astryx-component-date-range-input
+type: registry:component
+title: Date Range Input
+description: "DateRangeInput lets users select a start and end date from a dual-month calendar popover, with preset ranges beside it. Use it for filtering data by time period, report generation, analytics dashboards, and booking flows."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-field-status
+  - astryx-component-popover
+  - astryx-component-calendar
+  - astryx-component-button
+  - astryx-component-tooltip
+  - astryx-component-spinner
+docs: >-
+  astryx_component_date_range_input(id: "period", name: "period", label: "Date
+  range", presets: [{ label: "Last 7 days", start: Date.current - 6, end:
+  Date.current }]) renders a field for a start and an end date: a button
+  showing the range ("Mar 1 – Mar 10", with the years when the range leaves
+  today's year: "Dec 28, 2026 – Jan 3, 2027") or the placeholder ("Select
+  date range"), with a calendar button at its start, opening a dialog under
+  the field, start-aligned, 4px below. The trigger is named "<label>:
+  <range>". The dialog ("Choose date range", or calendar_label:) holds the
+  presets in a column named "Preset date ranges" beside a header (previous
+  month, the months' names, next month) over number_of_months: months (2 by
+  default, or 1) of poetry_calendar in range mode, outside days disabled;
+  when the two do not fit side by side the presets stack above the calendar
+  and the months stack too. The first day picked marks a start; the second
+  ends the range in date order, commits it, closes the dialog and gives
+  focus back to the trigger. While a start is marked, a hovered day
+  previews the range, and Escape clears the start, the dialog kept open;
+  Escape again, or a press outside, closes it. The arrow keys, PageUp,
+  PageDown, Home and End move across both months, turning them when a key
+  leaves them. value: is { start:, end: } (ISO dates or Dates), [start,
+  end], a Date range or "start/end"; name: posts name[start] and name[end] as
+  ISO dates from hidden fields, with or without JavaScript. presets: is [{
+  label:, start:, end: }] with dates the host computes; a preset commits its
+  range and closes the dialog, wears aria-current while it is the range, and
+  is shown dimmed and refused (aria-disabled, still focusable) when it breaks
+  a bound. min: and max: disable the days outside them; min_range_span: and
+  max_range_span: (days, both ends counted) disable the days too near or too
+  far from a marked start. today: pins the day the calendar rings as today,
+  opens on without a range and reads the year against (Date.current by
+  default); week_start: is its first column. The dialog opens on the range's
+  months, else today's, kept so the last month shown does not pass max:.
+  clear: (true by default) adds a clear button at the box's end while a
+  range is set, named "Clear <label>" with a "Clear" tooltip, which empties
+  the range and focuses the trigger. Each commit and clear dispatches
+  community--astryx-component-date-range-input:change with { value }, {
+  start, end } as ISO dates or null, and a change event on each hidden
+  field; each pick is said in a polite live region. A host's script sets the
+  range by writing the control's
+  data-community--astryx-component-date-range-input-value-value attribute
+  (on [data-slot="astryx-component-date-range-input"]) to "2026-03-01/2026-03-31",
+  or to "" for none: the trigger, the hidden fields, the presets and the
+  calendar follow it, and no change event fires. size: (:sm, :md, :lg) is 28,
+  32 or 36px. disabled: dims the field to half, which keeps the trigger's tab
+  stop (aria-disabled) and opens nothing; disabled_message: adds a tooltip
+  above the field on hover and focus, and describes the trigger with it.
+  loading: dims the field the same way, shows astryx_component_spinner at its
+  end and sets aria-busy. status: (:error, :warning, :success) colours the
+  edge, with status_message: shown as astryx_component_field's status:
+  status_variant: :attached tucks it under the field and puts the status
+  glyph inside the field's end, :detached floats it below with no glyph in
+  the field, and :tooltip shows only the glyph as a button that shows the
+  message. label_hidden:, description:, required:, optional: and
+  label_tooltip: are the field's; required: describes the trigger as
+  required. To put the control inside another one, pass labelled_by: the id
+  of the element that names it in place of label:: it renders the box alone,
+  with no label, description or status round it, the trigger named by that
+  element and its own text; described_by: adds ids to the trigger's
+  aria-describedby. Width is a class on a wrapper (max-w-[400px]); the box is
+  at least 180px wide. The words are looked up under
+  community.astryx_component_date_range_input (placeholder, dialog, open,
+  close, clear with %{label}, clear_tip, trigger with %{label} and %{value},
+  range with %{start} and %{end}, months with %{first} and %{second},
+  presets, previous, next, required, start_picked, range_picked,
+  start_cleared, error, warning, success); month names are Rails's
+  date.month_names and date.abbr_month_names. Includes a Stimulus controller
+  at
+  app/javascript/controllers/community/astryx_component_date_range_input_controller.js
+  beside Poetry's popover and calendar controllers. From the original's
+  packages/core/src/DateRangeInput/ at v0.7.22 (DateRangeInput.tsx,
+  DateRangePresetList.tsx) and Calendar/ (calendarPicking.ts,
+  getInitialFocusDate.ts, Calendar.tsx).
+css: |
+  /* Adapted from Astryx's DateRangeInput (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/DateRangeInput/
+     DateRangeInput.tsx and DateRangePresetList.tsx at v0.7.22, the header
+     and months from Calendar/styles.ts, the field surface from
+     Field/inputStyles.stylex.ts and Field/InputClearButton.tsx, the status
+     glyph from hooks/useInputStatusIcon.tsx, the focus ring from
+     utils/focusOutline.stylex.ts, the tokens from theme/tokens.stylex.ts.
+     Colours: the control edge -> the foreground at 45% over the
+     background, the accent -> ring and primary, its muted tint -> primary
+     at 20% (25% in dark), the strong line -> the foreground at 20%, the
+     surface -> background, the secondary text and icons ->
+     muted-foreground, the disabled text -> muted-foreground at 50%, the
+     hover overlay -> the foreground at 5%, the press overlay -> the
+     foreground at 10%, the status borders -> destructive, warning and
+     success. The look sits in the base layer, scoped to the control's
+     class and its parts' slots; the buttons inside the field and the
+     calendar's geometry are answered outside it, over Poetry's utilities. */
+  @layer base {
+    /* The control: its edge, height and focus colours by size and status. */
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"] {
+      --astryx-component-date-range-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-date-range-input-hover: color-mix(in oklab, var(--astryx-component-date-range-input-edge) 30%, transparent);
+      --astryx-component-date-range-input-focus: var(--ring);
+      --astryx-component-date-range-input-height: calc(var(--spacing) * 8);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"][data-size="sm"] {
+      --astryx-component-date-range-input-height: calc(var(--spacing) * 7);
+    }
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"][data-size="lg"] {
+      --astryx-component-date-range-input-height: calc(var(--spacing) * 9);
+    }
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"][data-status="error"] {
+      --astryx-component-date-range-input-edge: var(--destructive);
+      --astryx-component-date-range-input-focus: var(--destructive);
+      --astryx-component-date-range-input-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"][data-status="warning"] {
+      --astryx-component-date-range-input-edge: var(--warning);
+      --astryx-component-date-range-input-focus: var(--warning);
+      --astryx-component-date-range-input-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-date-range-input[data-slot="astryx-component-date-range-input"][data-status="success"] {
+      --astryx-component-date-range-input-edge: var(--success);
+      --astryx-component-date-range-input-focus: var(--success);
+      --astryx-component-date-range-input-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: the calendar button, the trigger and the end controls, 8px
+       apart, 8px in from each side and 4px from the top and bottom. */
+    .astryx-component-date-range-input .astryx-component-date-range-input-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-width: 180px;
+      height: var(--astryx-component-date-range-input-height);
+      padding-block: calc(var(--spacing) * 1);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-date-range-input-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-date-range-input:not([data-disabled], [data-loading]) .astryx-component-date-range-input-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-date-range-input-hover);
+      }
+    }
+    .astryx-component-date-range-input:not([data-disabled], [data-loading]) .astryx-component-date-range-input-box:focus-within {
+      border-color: var(--astryx-component-date-range-input-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-date-range-input .astryx-component-date-range-input-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-date-range-input .astryx-component-date-range-input-box {
+        transition-duration: 0s;
+      }
+    }
+
+    /* Disabled or busy: half strength, the resting edge; the focus look
+       comes back while the trigger has keyboard focus. */
+    .astryx-component-date-range-input:is([data-disabled], [data-loading]) .astryx-component-date-range-input-box {
+      opacity: 0.5;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-date-range-input:is([data-disabled], [data-loading]) .astryx-component-date-range-input-box:has(button[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The calendar button: the bare 16px glyph in the secondary colour, at
+       the 1.5 stroke, out of the tab order. */
+    button[data-slot="astryx-component-date-range-input-toggle"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      outline: none;
+    }
+    button[data-slot="astryx-component-date-range-input-toggle"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    button[data-slot="astryx-component-date-range-input-toggle"][aria-disabled="true"] {
+      cursor: default;
+    }
+    button[data-slot="astryx-component-date-range-input-toggle"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The trigger: the free width, 14/20 in the text colour, one line cut
+       with an ellipsis; the placeholder in the secondary colour. */
+    .astryx-component-date-range-input-box > button.astryx-component-date-range-input-trigger {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      outline: none;
+    }
+    .astryx-component-date-range-input:not([data-has-value]) .astryx-component-date-range-input-box > button.astryx-component-date-range-input-trigger {
+      color: var(--muted-foreground);
+    }
+    .astryx-component-date-range-input-box > button.astryx-component-date-range-input-trigger[aria-disabled="true"] {
+      cursor: default;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        .astryx-component-date-range-input-box > button.astryx-component-date-range-input-trigger {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+
+    /* The end: the clear button while a range is set, the spinner, then
+       the status glyph. */
+    :is([data-slot="astryx-component-date-range-input-clear"], [data-slot="astryx-component-date-range-input-spinner"]) {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .astryx-component-date-range-input:not([data-has-value]) [data-slot="astryx-component-date-range-input-clear"] {
+      display: none;
+    }
+    [data-slot="astryx-component-date-range-input-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    /* A tooltip round a button there lays it out as a flex item, off the
+       text baseline. */
+    :is([data-slot="astryx-component-date-range-input-clear"], [data-slot="astryx-component-date-range-input-status"]) > [data-slot="tooltip"] {
+      display: flex;
+    }
+    [data-slot="astryx-component-date-range-input-status"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-date-range-input-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-date-range-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-date-range-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The live region, for assistive technology only. */
+    [data-slot="astryx-component-date-range-input-announcer"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* The dialog scrolls when it is taller than the window, less 8px each
+       side; shorter, it keeps its height, so it turns above the field when
+       there is no room under it. */
+    [data-slot="astryx-component-date-range-input-scroller"] {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      max-height: calc(100dvh - calc(var(--spacing) * 4));
+    }
+    /* The presets beside the calendar; when they do not fit, the presets
+       stack above it. Each part's divider overhangs by its width and the
+       row clips it, so only the line between the two shows. */
+    [data-slot="astryx-component-date-range-input-layout"] {
+      display: flex;
+      flex-wrap: wrap;
+      overflow: clip;
+    }
+    [data-slot="astryx-component-date-range-input-presets"] {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      gap: calc(var(--spacing) * 1);
+      min-width: 140px;
+      padding: calc(var(--spacing) * 3);
+      border-inline-end: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+      border-block-end: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+      margin-inline-end: -1px;
+      margin-block-end: -1px;
+    }
+    /* A preset: 14/20 in the text colour, 4px by 8px, the hover overlay;
+       the current one in the muted accent, a refused one in the disabled
+       text colour. */
+    button[data-slot="astryx-component-date-range-input-preset"] {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      text-align: start;
+      cursor: pointer;
+      outline: none;
+    }
+    @media (hover: hover) {
+      button[data-slot="astryx-component-date-range-input-preset"]:hover:not([aria-disabled="true"]) {
+        background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      }
+    }
+    button[data-slot="astryx-component-date-range-input-preset"][aria-current="true"],
+    button[data-slot="astryx-component-date-range-input-preset"][aria-current="true"]:hover {
+      background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+      color: var(--primary);
+    }
+    button[data-slot="astryx-component-date-range-input-preset"][aria-current="true"]:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+    }
+    button[data-slot="astryx-component-date-range-input-preset"][aria-disabled="true"] {
+      background-color: transparent;
+      color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+      cursor: default;
+    }
+    button[data-slot="astryx-component-date-range-input-preset"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    /* The calendar: 12px in, at least 220px; beside the presets it takes
+       the free width, and wraps under them on its one-month width. */
+    [data-slot="astryx-component-date-range-input-pane"] {
+      box-sizing: border-box;
+      min-width: 220px;
+      padding: calc(var(--spacing) * 3);
+    }
+    [data-slot="astryx-component-date-range-input-presets"] + [data-slot="astryx-component-date-range-input-pane"] {
+      margin-inline-start: 1px;
+      flex-basis: min-content;
+      flex-grow: 1000000;
+    }
+    /* The header: the month buttons either side of the months' names,
+       14/20 semibold and centred, 8px over the months. */
+    [data-slot="astryx-component-date-range-input-header"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 2);
+      margin-bottom: calc(var(--spacing) * 2);
+    }
+    [data-slot="astryx-component-date-range-input-caption"] {
+      flex: 1 1 0%;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: var(--font-weight-semibold);
+      text-align: center;
+    }
+    /* The months side by side, 16px apart, each taking an equal share;
+       they wrap when they do not fit. */
+    .astryx-component-date-range-input-months {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--spacing) * 4);
+    }
+
+    /* The hover preview while a start is marked: a band of the hover
+       overlay from the start to the hovered day, round at its ends and
+       where a week row starts or ends. */
+    .astryx-component-date-range-input-months [data-slot="calendar-day-cell"][data-astryx-component-date-range-input-preview]::before {
+      content: "";
+      position: absolute;
+      inset-block: 2px;
+      inset-inline: 0;
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    .astryx-component-date-range-input-months [data-slot="calendar-day-cell"][data-astryx-component-date-range-input-preview="start"]::before,
+    .astryx-component-date-range-input-months [data-slot="calendar-week"] > [data-slot="calendar-day-cell"][data-astryx-component-date-range-input-preview]:nth-child(1 of [data-slot="calendar-day-cell"])::before {
+      inset-inline-start: 2px;
+      border-start-start-radius: 9999px;
+      border-end-start-radius: 9999px;
+    }
+    .astryx-component-date-range-input-months [data-slot="calendar-day-cell"][data-astryx-component-date-range-input-preview="end"]::before,
+    .astryx-component-date-range-input-months [data-slot="calendar-week"] > [data-slot="calendar-day-cell"][data-astryx-component-date-range-input-preview]:last-child::before {
+      inset-inline-end: 2px;
+      border-start-end-radius: 9999px;
+      border-end-end-radius: 9999px;
+    }
+  }
+
+  /* The clear button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-date-range-input :is([data-slot="astryx-component-date-range-input-clear"], [data-slot="astryx-component-date-range-input-status"]) button {
+    position: relative;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-clear"] button svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-status"] button svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  @media (hover: hover) {
+    .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-clear"] button:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-clear"] button:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-date-range-input :is([data-slot="astryx-component-date-range-input-clear"], [data-slot="astryx-component-date-range-input-status"]) button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-date-range-input [data-slot="astryx-component-date-range-input-clear"] button {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The dialog is as wide as its content, not the field. */
+  .astryx-component-popover[data-slot="popover-content"].astryx-component-date-range-input-panel {
+    min-width: 0;
+  }
+  /* Each month is a poetry_calendar with no room or arrows of its own:
+     the pane holds the room and the header the arrows. A month keeps its
+     seven 32px columns, so two that do not fit side by side wrap. Outside
+     the layer, over the calendar restyle and Poetry's utilities. */
+  .astryx-component-calendar .astryx-component-date-range-input-months > [data-slot="calendar"] {
+    flex: 1 1 0%;
+    padding: 0;
+  }
+  .astryx-component-calendar .astryx-component-date-range-input-months [data-slot="calendar-nav"] {
+    display: none;
+  }
+source:
+  registry: "@astryx"
+  item: component-date-range-input
+  url: https://astryx.atmeta.com/shadcn/component-date-range-input.json
+  sha256: 69e6770bf69d290364fd345ceb127925de1fb4371c33e693d665a1e5849b00a9
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
