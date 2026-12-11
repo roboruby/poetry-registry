@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-chrome",
+  "type": "registry:component",
+  "title": "Chrome logo",
+  "description": "The Chrome logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_chrome/component.html.erb",
+      "target": "app/components/community/svgl_chrome/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-chrome-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(190.5, 190.5) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 190.5 190.5\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"#fff\" d=\"M95.252 142.873c26.304 0 47.627-21.324 47.627-47.628s-21.323-47.628-47.627-47.628-47.627 21.324-47.627 47.628 21.323 47.628 47.627 47.628z\"/>\n    <path fill=\"#229342\" d=\"m54.005 119.07-41.24-71.43a95.227 95.227 0 0 0-.003 95.25 95.234 95.234 0 0 0 82.496 47.61l41.24-71.43v-.011a47.613 47.613 0 0 1-17.428 17.443 47.62 47.62 0 0 1-47.632.007 47.62 47.62 0 0 1-17.433-17.437z\"/>\n    <path fill=\"#fbc116\" d=\"m136.495 119.067-41.239 71.43a95.229 95.229 0 0 0 82.489-47.622A95.24 95.24 0 0 0 190.5 95.248a95.237 95.237 0 0 0-12.772-47.623H95.249l-.01.007a47.62 47.62 0 0 1 23.819 6.372 47.618 47.618 0 0 1 17.439 17.431 47.62 47.62 0 0 1-.001 47.633z\"/>\n    <path fill=\"#1a73e8\" d=\"M95.252 132.961c20.824 0 37.705-16.881 37.705-37.706S116.076 57.55 95.252 57.55 57.547 74.431 57.547 95.255s16.881 37.706 37.705 37.706z\"/>\n    <path fill=\"#e33b2e\" d=\"M95.252 47.628h82.479A95.237 95.237 0 0 0 142.87 12.76 95.23 95.23 0 0 0 95.245 0a95.222 95.222 0 0 0-47.623 12.767 95.23 95.23 0 0 0-34.856 34.872l41.24 71.43.011.006a47.62 47.62 0 0 1-.015-47.633 47.61 47.61 0 0 1 41.252-23.815z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_chrome/component.rb",
+      "target": "app/components/community/svgl_chrome/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglChrome\n    # The Chrome logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's chrome (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_chrome(size: 24, decorative: true) %> Chrome\n    class Component < Poetry::Core::Component\n      helper :svgl_chrome\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Chrome\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-chrome\", \"The inline root: an image named by label:\"\n      part \"svgl-chrome-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_chrome/preview.rb",
+      "target": "app/components/community/svgl_chrome/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglChrome\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_chrome/style.rb",
+      "target": "app/components/community/svgl_chrome/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglChrome\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_chrome. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Chrome; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "chrome",
+      "url": "https://svgl.app/r/chrome.json",
+      "sha256": "c33a959711b72cc4d41d6f0f7a882aa19edee67e37c3b3677dd3e3b170abd5a8",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "dd593a1993b8"
+  }
+}

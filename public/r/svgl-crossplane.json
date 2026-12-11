@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-crossplane",
+  "type": "registry:component",
+  "title": "Crossplane logo",
+  "description": "The Crossplane logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_crossplane/component.html.erb",
+      "target": "app/components/community/svgl_crossplane/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-crossplane-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 540) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 540\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <path d=\"M.137 122.022c-.18 4.155-.172 8.316.027 12.47C.11 135.557 0 136.61 0 137.69v210.042c0 40.169 32.785 73.036 72.858 73.036h109.65c40.058 0 72.857-32.867 72.857-73.036V137.691c0-1.23-.136-2.407-.191-3.61.199-4.017.204-8.041.014-12.059C252.098 54.1 196.179 0 127.669 0 59.145 0 3.227 54.1.137 122.009v.013Z\" id=\"<%= uid %>-logo-a\"/>\n      <path d=\"M.137 122.022c-.18 4.155-.172 8.316.027 12.47C.11 135.557 0 136.61 0 137.69v210.042c0 40.169 32.785 73.036 72.858 73.036h109.65c40.058 0 72.857-32.867 72.857-73.036V137.691c0-1.23-.136-2.407-.191-3.61.199-4.017.204-8.041.014-12.059C252.098 54.1 196.179 0 127.669 0 59.145 0 3.227 54.1.137 122.009v.013Z\" id=\"<%= uid %>-logo-c\"/>\n      <path d=\"M.137 122.022c-.18 4.155-.172 8.316.027 12.47C.11 135.557 0 136.61 0 137.69v210.042c0 40.169 32.785 73.036 72.858 73.036h109.65c40.058 0 72.857-32.867 72.857-73.036V137.691c0-1.23-.136-2.407-.191-3.61.199-4.017.204-8.041.014-12.059C252.098 54.1 196.179 0 127.669 0 59.145 0 3.227 54.1.137 122.009v.013Z\" id=\"<%= uid %>-logo-e\"/>\n    </defs>\n    <path d=\"M126.759 173.662c-17.689.03-32.008 14.386-31.993 32.074v301.878a32.034 32.034 0 0 0 31.993 32.074c17.678 0 32.006-14.356 32.006-32.074V205.736c.015-17.688-14.304-32.044-31.993-32.074\" fill=\"#F7D186\"/>\n    <path d=\"M255.18 134.095c.185-4.018.185-8.041 0-12.059C252.117 54.114 196.199 0 127.675 0S3.232 54.114.142 122.036c-.194 4.154-.19 8.315.014 12.469-.04 1.066-.15 2.12-.15 3.2v210.042c0 40.168 32.785 73.036 72.858 73.036h109.65c40.058 0 72.843-32.868 72.843-73.036V137.704c0-1.23-.123-2.406-.177-3.61\" fill=\"#FF9234\"/>\n    <g transform=\"translate(.635 .014)\">\n      <mask id=\"<%= uid %>-logo-b\" fill=\"#fff\">\n        <use xlink:href=\"#<%= uid %>-logo-a\"/>\n      </mask>\n      <path fill=\"#FFCD3C\" mask=\"url(#<%= uid %>-logo-b)\" d=\"M331.874 126.028 15.19 443.465l-93.79-94.023L238.07 32.006z\"/>\n    </g>\n    <g transform=\"translate(.635 .014)\">\n      <mask id=\"<%= uid %>-logo-d\" fill=\"#fff\">\n        <use xlink:href=\"#<%= uid %>-logo-c\"/>\n      </mask>\n      <path fill=\"#F3807B\" mask=\"url(#<%= uid %>-logo-d)\" d=\"m237.783 31.705-316.67 317.437-116.704-116.992L121.052-85.286z\"/>\n    </g>\n    <g transform=\"translate(.635 .014)\">\n      <mask id=\"<%= uid %>-logo-f\" fill=\"#fff\">\n        <use xlink:href=\"#<%= uid %>-logo-e\"/>\n      </mask>\n      <path fill=\"#35D0BA\" mask=\"url(#<%= uid %>-logo-f)\" d=\"m425.964 220.351-316.67 317.423-93.79-94.022 316.671-317.423z\"/>\n    </g>\n    <path fill=\"#D8AE64\" d=\"m103.448 421.138 55.508 55.645v-56.11l-55.508.465\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_crossplane/component.rb",
+      "target": "app/components/community/svgl_crossplane/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCrossplane\n    # The Crossplane logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's crossplane (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_crossplane(size: 24, decorative: true) %> Crossplane\n    class Component < Poetry::Core::Component\n      helper :svgl_crossplane\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Crossplane\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-crossplane\", \"The inline root: an image named by label:\"\n      part \"svgl-crossplane-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-crossplane\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_crossplane/preview.rb",
+      "target": "app/components/community/svgl_crossplane/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCrossplane\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_crossplane/style.rb",
+      "target": "app/components/community/svgl_crossplane/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCrossplane\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_crossplane. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Crossplane; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "crossplane",
+      "url": "https://svgl.app/r/crossplane.json",
+      "sha256": "150a9bf07d08ee3124a7f0fda1a80f2543f7b5b94fd11c53ce788aa83091a9d3",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "795feb51d1e1"
+  }
+}

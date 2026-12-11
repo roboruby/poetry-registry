@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-hono",
+  "type": "registry:component",
+  "title": "Hono logo",
+  "description": "The Hono logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_hono/component.html.erb",
+      "target": "app/components/community/svgl_hono/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-hono-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 330) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 330\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M134.129.029c.876-.113 1.65.108 2.319.662a1256.253 1256.253 0 0 1 69.573 93.427c16.094 24.231 29.788 49.851 41.082 76.862 18.037 48.108 8.65 89.963-28.16 125.564-32.209 27.22-69.314 37.822-111.318 31.805-50.208-10.237-84.332-39.28-102.373-87.133C.553 225.638-.993 209.736.614 193.51c2.676-27.93 9.302-54.877 19.878-80.838 4.407-10.592 10.15-20.31 17.228-29.154a381.88 381.88 0 0 1 16.565 21.203c2.44 2.55 4.98 4.98 7.62 7.289C82.06 72.01 106.135 34.685 134.13.029Z\" fill=\"#FF5B11\" opacity=\".993\"/>\n    <path d=\"M129.49 53.7c24.314 28.2 46.29 58.238 65.93 90.114a187.318 187.318 0 0 1 15.24 33.13c8.338 32.804-.607 59.86-26.836 81.169-25.367 17.85-53.196 23.15-83.488 15.902-32.666-10.136-51.55-32.113-56.653-65.929-1.238-10.662-.133-21.043 3.314-31.142a225.41 225.41 0 0 1 17.89-35.78l19.878-29.155a5509.508 5509.508 0 0 0 44.726-58.31Z\" fill=\"#FF9758\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_hono/component.rb",
+      "target": "app/components/community/svgl_hono/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHono\n    # The Hono logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's hono (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_hono(size: 24, decorative: true) %> Hono\n    class Component < Poetry::Core::Component\n      helper :svgl_hono\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Hono\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-hono\", \"The inline root: an image named by label:\"\n      part \"svgl-hono-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_hono/preview.rb",
+      "target": "app/components/community/svgl_hono/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHono\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_hono/style.rb",
+      "target": "app/components/community/svgl_hono/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHono\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_hono. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Hono; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "hono",
+      "url": "https://svgl.app/r/hono.json",
+      "sha256": "d82eed99600b62dc9fa0139c2eff62ec71c20b7ca569d82f95f72f6010c4bb54",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "766c08963973"
+  }
+}

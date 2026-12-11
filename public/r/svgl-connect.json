@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-connect",
+  "type": "registry:component",
+  "title": "Connect logo",
+  "description": "The Connect logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_connect/component.html.erb",
+      "target": "app/components/community/svgl_connect/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-connect-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_166)\">\n      <path d=\"M26.3333 0H5.66667C2.53705 0 0 2.53705 0 5.66667V25.5333C0 28.6629 2.53705 31.2 5.66667 31.2H26.3333C29.4629 31.2 32 28.6629 32 25.5333V5.66667C32 2.53705 29.4629 0 26.3333 0Z\" fill=\"#00261A\"/>\n      <path d=\"M13.2487 18.378H7.34961V24.2771H13.2487V18.378Z\" fill=\"#52CCA3\"/>\n      <path d=\"M24.0773 18.9833H19.3907V23.6699H24.0773V18.9833Z\" fill=\"#52CCA3\"/>\n      <path d=\"M24.0773 7.52832H19.3907V12.2149H24.0773V7.52832Z\" fill=\"#52CCA3\"/>\n      <path d=\"M12.6433 7.54938H7.95679V12.2359H12.6433V7.54938Z\" fill=\"#52CCA3\"/>\n      <path d=\"M24.0773 7.52833V12.2121L14.6172 17.0049L19.3932 7.52833H24.076L24.0773 7.52833ZM24.6814 6.92297H19.0213L13.2487 18.3786L24.6826 12.5848V6.92297H24.6814Z\" fill=\"#CAFCEB\"/>\n      <path d=\"M24.0773 18.9833V23.6714H19.399L14.7103 18.9833H24.0773ZM24.6826 18.378H13.2487L19.1483 24.2771H24.6829V18.378H24.6826Z\" fill=\"#CAFCEB\"/>\n      <path d=\"M12.643 7.55061V16.916L7.95496 12.2274V7.55061H12.643ZM13.2484 6.94525H7.34961V12.4798L13.2487 18.3777V6.94373L13.2484 6.94525Z\" fill=\"#CAFCEB\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_166\">\n        <rect width=\"32\" height=\"32\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_connect/component.rb",
+      "target": "app/components/community/svgl_connect/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglConnect\n    # The Connect logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's connect (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_connect(size: 24, decorative: true) %> Connect\n    class Component < Poetry::Core::Component\n      helper :svgl_connect\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Connect\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-connect\", \"The inline root: an image named by label:\"\n      part \"svgl-connect-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-connect\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_connect/preview.rb",
+      "target": "app/components/community/svgl_connect/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglConnect\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_connect/style.rb",
+      "target": "app/components/community/svgl_connect/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglConnect\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_connect. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Connect; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "connect",
+      "url": "https://svgl.app/r/connect.json",
+      "sha256": "2b3388f08320e0bceb4cec13fd264c97c0bbb5d02c8782a17bc845cee2f4ed3b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7f487b1105b6"
+  }
+}

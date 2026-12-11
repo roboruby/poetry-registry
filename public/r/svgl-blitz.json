@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-blitz",
+  "type": "registry:component",
+  "title": "Blitz logo",
+  "description": "The Blitz logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_blitz/component.html.erb",
+      "target": "app/components/community/svgl_blitz/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-blitz-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 394) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 394\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M65.062 196.687a78.803 78.803 0 0 1 62.965 31.42l64.178 85.287a5.254 5.254 0 0 1 .47 5.569l-36.994 71.675c-1.775 3.44-6.533 3.843-8.863.754L0 196.687h65.062Zm44.12-194.596L256 196.796h-65.062a78.8 78.8 0 0 1-62.965-31.42L63.795 80.089a5.254 5.254 0 0 1-.47-5.568l36.994-71.677c1.774-3.439 6.532-3.843 8.862-.753Z\" fill=\"#6700EB\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_blitz/component.rb",
+      "target": "app/components/community/svgl_blitz/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlitz\n    # The Blitz logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's blitz (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_blitz(size: 24, decorative: true) %> Blitz\n    class Component < Poetry::Core::Component\n      helper :svgl_blitz\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Blitz\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-blitz\", \"The inline root: an image named by label:\"\n      part \"svgl-blitz-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_blitz/preview.rb",
+      "target": "app/components/community/svgl_blitz/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlitz\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_blitz/style.rb",
+      "target": "app/components/community/svgl_blitz/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlitz\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_blitz. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Blitz; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "blitz",
+      "url": "https://svgl.app/r/blitz.json",
+      "sha256": "ba5046805bece2f2cf393aa77a072e45a700e7ec7d91e2fa2f768cadc898e4ea",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "48a5fe3bd55d"
+  }
+}

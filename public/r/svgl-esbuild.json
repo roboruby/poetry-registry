@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-esbuild",
+  "type": "registry:component",
+  "title": "Esbuild logo",
+  "description": "The Esbuild logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_esbuild/component.html.erb",
+      "target": "app/components/community/svgl_esbuild/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-esbuild-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 256\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <circle fill=\"#FFCF00\" cx=\"128\" cy=\"128\" r=\"128\"/>\n    <path d=\"M69.285 58.715 138.571 128l-69.286 69.285-16.97-16.97L104.629 128 52.315 75.685l16.97-16.97Zm76.8 0L215.371 128l-69.286 69.285-16.97-16.97L181.429 128l-52.314-52.315 16.97-16.97Z\" fill=\"#191919\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_esbuild/component.rb",
+      "target": "app/components/community/svgl_esbuild/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEsbuild\n    # The Esbuild logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's esbuild (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_esbuild(size: 24, decorative: true) %> Esbuild\n    class Component < Poetry::Core::Component\n      helper :svgl_esbuild\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Esbuild\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-esbuild\", \"The inline root: an image named by label:\"\n      part \"svgl-esbuild-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_esbuild/preview.rb",
+      "target": "app/components/community/svgl_esbuild/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEsbuild\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_esbuild/style.rb",
+      "target": "app/components/community/svgl_esbuild/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEsbuild\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_esbuild. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Esbuild; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "esbuild",
+      "url": "https://svgl.app/r/esbuild.json",
+      "sha256": "f38df16d0cc6c3d4e0d311b284127bd5c3045e33fb1e309f3694cdfc7d254050",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7d697c898513"
+  }
+}

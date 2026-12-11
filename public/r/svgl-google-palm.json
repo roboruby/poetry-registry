@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-google-palm",
+  "type": "registry:component",
+  "title": "Google PaLM logo",
+  "description": "The Google PaLM logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_google_palm/component.html.erb",
+      "target": "app/components/community/svgl_google_palm/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-google-palm-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 229) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 229\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"#F9AB00\" d=\"M128 228.542c9.895 0 17.91-8.015 17.91-17.91V55.413h-35.82v155.219c0 9.895 8.015 17.91 17.91 17.91Z\"/>\n    <path fill=\"#5BB974\" d=\"M199.356 112.053C180.043 92.755 151.193 88.845 128 100.307l76.669 76.67c3.164 3.163 8.612 1.91 9.955-2.344 6.746-21.357 1.657-45.64-15.268-62.58Z\"/>\n    <path fill=\"#129EAF\" d=\"M56.644 112.053C75.957 92.755 104.807 88.845 128 100.307l-76.669 76.67c-3.164 3.163-8.612 1.91-9.955-2.344-6.746-21.357-1.657-45.64 15.268-62.58Z\"/>\n    <path fill=\"#AF5CF7\" d=\"M193.67 52.548c-30.507 0-56.402 20-65.67 47.76h121.25c4.97 0 8.283-5.254 6.03-9.687-11.523-22.611-34.776-38.073-61.61-38.073Z\"/>\n    <path fill=\"#FF8BCB\" d=\"M140.671 20.101C119.09 41.682 114.926 74.114 128 100.307l85.743-85.743c3.523-3.522 2.15-9.582-2.582-11.119-24.148-7.836-51.52-2.313-70.49 16.656Z\"/>\n    <path fill=\"#FA7B17\" d=\"M115.329 20.101C136.91 41.682 141.074 74.114 128 100.307L42.257 14.564c-3.523-3.522-2.15-9.582 2.582-11.119 24.148-7.836 51.52-2.313 70.49 16.656Z\"/>\n    <path fill=\"#4285F4\" d=\"M62.33 52.548c30.507 0 56.402 20 65.67 47.76H6.75c-4.97 0-8.283-5.254-6.03-9.687C12.244 68.01 35.497 52.548 62.33 52.548Z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_palm/component.rb",
+      "target": "app/components/community/svgl_google_palm/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGooglePalm\n    # The Google PaLM logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's google-palm (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_google_palm(size: 24, decorative: true) %> Google PaLM\n    class Component < Poetry::Core::Component\n      helper :svgl_google_palm\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Google PaLM\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-google-palm\", \"The inline root: an image named by label:\"\n      part \"svgl-google-palm-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_palm/preview.rb",
+      "target": "app/components/community/svgl_google_palm/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGooglePalm\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_palm/style.rb",
+      "target": "app/components/community/svgl_google_palm/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGooglePalm\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_google_palm. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Google PaLM; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "google-palm",
+      "url": "https://svgl.app/r/google-palm.json",
+      "sha256": "3c9d5076cd5f89e7ab97cca57a6f2a7d3196b39bc93ed70715ba85bcc8f8e708",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7390206d4d18"
+  }
+}

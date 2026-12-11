@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-gradio",
+  "type": "registry:component",
+  "title": "Gradio logo",
+  "description": "The Gradio logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_gradio/component.html.erb",
+      "target": "app/components/community/svgl_gradio/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-gradio-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 224) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 224\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-a\" x1=\"-6.452%\" x2=\"85.236%\" y1=\"49.784%\" y2=\"49.784%\">\n        <stop offset=\"0%\" stop-color=\"#F9D100\"/>\n        <stop offset=\"100%\" stop-color=\"#F97700\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-b\" x1=\"106.079%\" x2=\"14.268%\" y1=\"49.784%\" y2=\"49.784%\">\n        <stop offset=\"0%\" stop-color=\"#F9D100\"/>\n        <stop offset=\"100%\" stop-color=\"#F97700\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-c\" x1=\"-12.871%\" x2=\"169.796%\" y1=\"75.863%\" y2=\"74.878%\">\n        <stop offset=\"0%\" stop-color=\"#F9D100\"/>\n        <stop offset=\"100%\" stop-color=\"#F97700\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M119.871 64.78a16.346 16.346 0 0 1 16.258 0l111.654 64c10.956 6.28 10.956 22.083 0 28.363l-111.654 64a16.346 16.346 0 0 1-16.258 0l-111.654-64c-10.956-6.28-10.956-22.083 0-28.364l111.654-64Zm8.126 33.014-78.783 45.164 78.783 45.155 78.784-45.155-78.784-45.164Z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M119.871 2.165a16.346 16.346 0 0 1 16.258 0l111.654 64c10.956 6.28 10.956 22.083 0 28.363l-111.654 64a16.346 16.346 0 0 1-16.258 0l-111.654-64c-10.956-6.28-10.956-22.083 0-28.363l111.654-64Zm8.126 33.015L49.214 80.343l78.783 45.156 78.784-45.156-78.784-45.163Z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"m120.19 64.755 16.174 28.412-111.93 63.723-16.175-28.412z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_gradio/component.rb",
+      "target": "app/components/community/svgl_gradio/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGradio\n    # The Gradio logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's gradio (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_gradio(size: 24, decorative: true) %> Gradio\n    class Component < Poetry::Core::Component\n      helper :svgl_gradio\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Gradio\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-gradio\", \"The inline root: an image named by label:\"\n      part \"svgl-gradio-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-gradio\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_gradio/preview.rb",
+      "target": "app/components/community/svgl_gradio/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGradio\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_gradio/style.rb",
+      "target": "app/components/community/svgl_gradio/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGradio\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_gradio. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Gradio; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "gradio",
+      "url": "https://svgl.app/r/gradio.json",
+      "sha256": "62ce1f34d36dba298486c4ee4cb5120e0c9f703ea68c5e4e4f589b097db4beb0",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1ebab79a37a8"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-http-dynamic-streaming",
+  "type": "registry:component",
+  "title": "HTTP Dynamic Streaming logo",
+  "description": "The HTTP Dynamic Streaming logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_http_dynamic_streaming/component.html.erb",
+      "target": "app/components/community/svgl_http_dynamic_streaming/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-http-dynamic-streaming-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_110)\">\n      <path d=\"M32 0H0V31.2H32V0Z\" fill=\"#DBDCDD\"/>\n      <path d=\"M16.48 25.2933C17.0267 24.9333 17.4533 23.84 17.8267 22.2667H15.1333C15.5067 23.84 15.9333 24.9333 16.48 25.2933ZM13.7733 14C13.9333 15.0667 14.08 16.1333 14.24 17.2H18.4933C18.3333 16.1333 18.1867 15.0667 18.0267 14H13.7733ZM14.3733 18.1333C14.5467 19.28 14.7333 20.36 14.9333 21.3333H18.0267C18.2267 20.36 18.4133 19.28 18.5867 18.1333H14.3733ZM14.2933 9.86667C14.0933 10.84 13.9067 11.92 13.7333 13.0667H17.88C17.7067 11.92 17.52 10.84 17.32 9.86667H14.2933ZM15.8133 5.78667C15.28 6.17334 14.8533 7.38667 14.4933 8.93334H17.1333C16.7733 7.38667 16.3467 6.17334 15.8133 5.78667ZM13.96 21.3333C13.76 20.36 13.5733 19.28 13.4 18.1333H7.8C7.97333 19.28 8.16 20.36 8.36 21.3333H13.96ZM12.6533 13.0667C12.48 11.92 12.2933 10.84 12.0933 9.86667H6.49333C6.69333 10.84 6.88 11.92 7.05333 13.0667H12.6533ZM13.2667 17.2C13.1067 16.1333 12.96 15.0667 12.8 14H7.2C7.36 15.0667 7.50667 16.1333 7.66667 17.2H13.2667ZM10.2933 25.4667H15.8933C15.16 25.4667 14.6267 24.1867 14.1733 22.2667H8.57333C9.01333 24.1867 9.56 25.4667 10.2933 25.4667ZM10.1733 5.73334H4.57333C5.30667 5.73334 5.84 7.01334 6.29333 8.93334H11.8933C11.4533 7.01334 10.9067 5.73334 10.1733 5.73334ZM19 14C19.16 15.0667 19.3067 16.1333 19.4667 17.2H25.0667C24.9067 16.1333 24.76 15.0667 24.6 14H19ZM19.6133 18.1333C19.7867 19.28 19.9733 20.36 20.1733 21.3333H25.7733C25.5733 20.36 25.3867 19.28 25.2133 18.1333H19.6133ZM18.3067 9.86667C18.5067 10.84 18.68 11.92 18.8667 13.0667H24.4667C24.2933 11.92 24.1067 10.84 23.9067 9.86667H18.3067ZM22.0933 25.4667H27.68C26.9467 25.4667 26.4133 24.1867 25.96 22.2667H20.36C20.8133 24.1867 21.36 25.4667 22.0933 25.4667ZM18.1067 8.93334H23.7067C23.2533 7.01334 22.7067 5.73334 21.9867 5.73334H16.3867C17.1067 5.73334 17.6533 7.01334 18.1067 8.93334Z\" fill=\"#510F17\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_110\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_http_dynamic_streaming/component.rb",
+      "target": "app/components/community/svgl_http_dynamic_streaming/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHttpDynamicStreaming\n    # The HTTP Dynamic Streaming logo as inline SVG, one drawing for light and\n    # dark backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's http-dynamic-streaming (MIT, Copyright (c) 2022 Pablo\n    # Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_http_dynamic_streaming(size: 24, decorative: true) %> HTTP Dynamic Streaming\n    class Component < Poetry::Core::Component\n      helper :svgl_http_dynamic_streaming\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"HTTP Dynamic Streaming\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-http-dynamic-streaming\", \"The inline root: an image named by label:\"\n      part \"svgl-http-dynamic-streaming-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-http-dynamic-streaming\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_http_dynamic_streaming/preview.rb",
+      "target": "app/components/community/svgl_http_dynamic_streaming/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHttpDynamicStreaming\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_http_dynamic_streaming/style.rb",
+      "target": "app/components/community/svgl_http_dynamic_streaming/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHttpDynamicStreaming\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_http_dynamic_streaming. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named HTTP Dynamic Streaming; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "http-dynamic-streaming",
+      "url": "https://svgl.app/r/http-dynamic-streaming.json",
+      "sha256": "a927373d3f8b1c437209fb72987dd319594bc771a569423080fa6047876ad061",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e0c329581b3f"
+  }
+}

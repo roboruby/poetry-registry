@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-heroui",
+  "type": "registry:component",
+  "title": "HeroUI logo",
+  "description": "The HeroUI logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_heroui/component.html.erb",
+      "target": "app/components/community/svgl_heroui/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-heroui-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(74, 74) %>\" height=\"<%= size %>\" viewBox=\"0 0 74 74\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n      <path fill=\"#111\" d=\"M54.35.083H19.566C8.76.083 0 8.843 0 19.649v34.783C0 65.239 8.76 74 19.566 74H54.35c10.806 0 19.566-8.76 19.566-19.566V19.648C73.916 8.843 65.156.083 54.35.083Z\"/>\n      <path fill=\"#fff\" d=\"M50.638 52.566V21.201h3.877v31.365h-3.877ZM31.731 53.22c-2.425 0-4.567-.501-6.425-1.503a11.087 11.087 0 0 1-4.378-4.204c-1.046-1.815-1.569-3.942-1.569-6.382V21.223l3.921-.022v19.604c0 1.48.247 2.773.74 3.877.509 1.089 1.177 1.996 2.005 2.722a8.61 8.61 0 0 0 2.722 1.634 9.039 9.039 0 0 0 2.984.523 8.773 8.773 0 0 0 3.006-.545 8.5 8.5 0 0 0 2.723-1.612c.827-.726 1.488-1.64 1.982-2.744.493-1.104.74-2.389.74-3.855V21.2h3.921v19.93c0 2.425-.53 4.545-1.59 6.36a10.893 10.893 0 0 1-4.356 4.226c-1.859 1.002-4 1.503-6.426 1.503Z\"/>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-heroui-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(74, 74) %>\" height=\"<%= size %>\" viewBox=\"0 0 74 74\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n      <path fill=\"#ffff\" d=\"M54.35.083H19.566C8.76.083 0 8.843 0 19.649v34.783C0 65.239 8.76 74 19.566 74H54.35c10.806 0 19.566-8.76 19.566-19.566V19.648C73.916 8.843 65.156.083 54.35.083Z\"/>\n      <path fill=\"#111\" d=\"M50.638 52.566V21.201h3.877v31.365h-3.877ZM31.731 53.22c-2.425 0-4.567-.501-6.425-1.503a11.087 11.087 0 0 1-4.378-4.204c-1.046-1.815-1.569-3.942-1.569-6.382V21.223l3.921-.022v19.604c0 1.48.247 2.773.74 3.877.509 1.089 1.177 1.996 2.005 2.722a8.61 8.61 0 0 0 2.722 1.634 9.039 9.039 0 0 0 2.984.523 8.773 8.773 0 0 0 3.006-.545 8.5 8.5 0 0 0 2.723-1.612c.827-.726 1.488-1.64 1.982-2.744.493-1.104.74-2.389.74-3.855V21.2h3.921v19.93c0 2.425-.53 4.545-1.59 6.36a10.893 10.893 0 0 1-4.356 4.226c-1.859 1.002-4 1.503-6.426 1.503Z\"/>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_heroui/component.rb",
+      "target": "app/components/community/svgl_heroui/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHeroui\n    # The HeroUI logo, drawn for light and dark backgrounds, following the\n    # page's colour scheme. It is an image named by label:, or hidden from\n    # assistive technology with decorative: true.\n    #\n    # Adapted from svgl's heroui (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_heroui(size: 24, decorative: true) %> HeroUI\n    class Component < Poetry::Core::Component\n      helper :svgl_heroui\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"HeroUI\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-heroui\", \"The inline root: an image named by label:\"\n      part \"svgl-heroui-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-heroui-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_heroui/preview.rb",
+      "target": "app/components/community/svgl_heroui/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHeroui\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_heroui/style.rb",
+      "target": "app/components/community/svgl_heroui/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglHeroui\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_heroui. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named HeroUI; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "heroui",
+      "url": "https://svgl.app/r/heroui.json",
+      "sha256": "4091a9989bd8258a485a2f9b8c12a8487083330faaeaf01b13caba5394e64336",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4fa7dc465953"
+  }
+}

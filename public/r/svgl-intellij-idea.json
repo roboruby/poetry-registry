@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-intellij-idea",
+  "type": "registry:component",
+  "title": "IntelliJ IDEA logo",
+  "description": "The IntelliJ IDEA logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_intellij_idea/component.html.erb",
+      "target": "app/components/community/svgl_intellij_idea/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-intellij-idea-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient x1=\"37%\" y1=\"51%\" x2=\"178.1%\" y2=\"41.9%\" id=\"<%= uid %>-logo-a\">\n        <stop stop-color=\"#FC801D\" offset=\"9%\"/>\n        <stop stop-color=\"#B07F61\" offset=\"23%\"/>\n        <stop stop-color=\"#577DB3\" offset=\"41%\"/>\n        <stop stop-color=\"#1E7CE6\" offset=\"53%\"/>\n        <stop stop-color=\"#087CFA\" offset=\"59%\"/>\n      </linearGradient>\n      <linearGradient x1=\"73.6%\" y1=\"114.8%\" x2=\"35.6%\" y2=\"1.1%\" id=\"<%= uid %>-logo-b\">\n        <stop stop-color=\"#FE2857\" offset=\"0%\"/>\n        <stop stop-color=\"#CB3979\" offset=\"8%\"/>\n        <stop stop-color=\"#9E4997\" offset=\"16%\"/>\n        <stop stop-color=\"#7557B2\" offset=\"25%\"/>\n        <stop stop-color=\"#5362C8\" offset=\"34%\"/>\n        <stop stop-color=\"#386CDA\" offset=\"44%\"/>\n        <stop stop-color=\"#2373E8\" offset=\"54%\"/>\n        <stop stop-color=\"#1478F2\" offset=\"66%\"/>\n        <stop stop-color=\"#0B7BF8\" offset=\"79%\"/>\n        <stop stop-color=\"#087CFA\" offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"28.6%\" y1=\"23.6%\" x2=\"81.8%\" y2=\"129.8%\" id=\"<%= uid %>-logo-c\">\n        <stop stop-color=\"#FE2857\" offset=\"0%\"/>\n        <stop stop-color=\"#FE295F\" offset=\"8%\"/>\n        <stop stop-color=\"#FF2D76\" offset=\"21%\"/>\n        <stop stop-color=\"#FF318C\" offset=\"30%\"/>\n        <stop stop-color=\"#EA3896\" offset=\"38%\"/>\n        <stop stop-color=\"#B248AE\" offset=\"55%\"/>\n        <stop stop-color=\"#5A63D6\" offset=\"79%\"/>\n        <stop stop-color=\"#087CFA\" offset=\"100%\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M40.5 180.6 2.9 150.8l22.1-41 33.3 11.1z\"/>\n    <path fill=\"#087CFA\" d=\"m256 68.2-4.6 148.3-98.6 39.5-53.7-34.7z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"m256 68.2-48.8 47.6L144.5 39l31-34.8z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"m99.1 221.3-78.5 28.4 16.5-57.5 21.2-71.3L0 101.4 37.1 0l83.8 9.9 86.3 105.9z\"/>\n    <path d=\"M49.1 48h160v160h-160z\"/>\n    <path d=\"M69 177.8h60v10H69v-10ZM99 79V68H69.2v11h8.4v37.7h-8.4v11H99v-11h-8.3V79H99Zm28.5 49.4.2.1c-4.1.2-8.1-.8-11.8-2.6a27 27 0 0 1-7.7-6.3l8.2-9.2c1.5 1.7 3.2 3.1 5.2 4.3 1.7 1.1 3.7 1.7 5.7 1.6 2.2.2 4.3-.7 5.8-2.3a11 11 0 0 0 2.2-7.5V68h13.3v39a27 27 0 0 1-1.5 9.4c-1.7 5-5.7 9-10.8 10.6-2.8 1-5.8 1.5-8.8 1.4Z\" fill=\"#FFF\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_intellij_idea/component.rb",
+      "target": "app/components/community/svgl_intellij_idea/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglIntellijIdea\n    # The IntelliJ IDEA logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's intellij-idea (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_intellij_idea(size: 24, decorative: true) %> IntelliJ IDEA\n    class Component < Poetry::Core::Component\n      helper :svgl_intellij_idea\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"IntelliJ IDEA\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-intellij-idea\", \"The inline root: an image named by label:\"\n      part \"svgl-intellij-idea-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-intellij-idea\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_intellij_idea/preview.rb",
+      "target": "app/components/community/svgl_intellij_idea/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglIntellijIdea\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_intellij_idea/style.rb",
+      "target": "app/components/community/svgl_intellij_idea/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglIntellijIdea\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_intellij_idea. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named IntelliJ IDEA; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "intellij-idea",
+      "url": "https://svgl.app/r/intellij-idea.json",
+      "sha256": "8f0533420f4644a55b8cb0f923b870c1cfeadb195f31c7a9b2040f01a1564bc3",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "cb1ad0730f58"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-instatus",
+  "type": "registry:component",
+  "title": "Instatus logo",
+  "description": "The Instatus logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_instatus/component.html.erb",
+      "target": "app/components/community/svgl_instatus/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-instatus-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(216, 256) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 216 256\" aria-hidden=\"true\" focusable=\"false\">\n      <g fill=\"#000\" clip-path=\"url(#<%= uid %>-logo-light-prefix__a)\">\n        <path d=\"M74.46 229.59a101.18 101.18 0 01-52.44-46.76C-4.37 133.33 14.38 71.8 63.89 45.41c48.22-25.7 107.83-8.58 135.28 38.06-13 30.14-33.75 61.99-61.15 91.63-20.22 21.86-41.91 40.21-63.56 54.49z\"/>\n        <path d=\"M4.7 253.6c-11.31-8.5-.4-36.72 13.71-55.87l4.37 6.17c-5.24 12.38-14.4 37.57 23.17 8.53 37.56-29.05 100.5-109.99 127.52-158.8 21.62-39.06-1.76-29.79-15.78-20.8l-6.15-3.31C165.79 15.7 190.6-.92 202.49 4.3c25.77 11.34 6.58 85.08-51.37 156.58C93.17 232.4 20.65 265.6 4.7 253.6zm207.97-129.58a101.61 101.61 0 01-53.24 100.69 101.2 101.2 0 01-40.11 11.67c13.14-24.49 30.85-49.62 52.6-73.5a391 391 0 0140.75-38.86z\"/>\n      </g>\n      <defs>\n        <clipPath id=\"<%= uid %>-logo-light-prefix__a\">\n          <path fill=\"#fff\" d=\"M0 0h215.37v256H0z\"/>\n        </clipPath>\n      </defs>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-instatus-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(216, 256) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 216 256\" aria-hidden=\"true\" focusable=\"false\">\n      <g fill=\"#fff\" clip-path=\"url(#<%= uid %>-logo-dark-prefix__a)\">\n        <path d=\"M74.46 229.59a101.18 101.18 0 01-52.44-46.76C-4.37 133.33 14.38 71.8 63.89 45.41c48.22-25.7 107.83-8.58 135.28 38.06-13 30.14-33.75 61.99-61.15 91.63-20.22 21.86-41.91 40.21-63.56 54.49z\"/>\n        <path d=\"M4.7 253.6c-11.31-8.5-.4-36.72 13.71-55.87l4.37 6.17c-5.24 12.38-14.4 37.57 23.17 8.53 37.56-29.05 100.5-109.99 127.52-158.8 21.62-39.06-1.76-29.79-15.78-20.8l-6.15-3.31C165.79 15.7 190.6-.92 202.49 4.3c25.77 11.34 6.58 85.08-51.37 156.58C93.17 232.4 20.65 265.6 4.7 253.6zm207.97-129.58a101.61 101.61 0 01-53.24 100.69 101.2 101.2 0 01-40.11 11.67c13.14-24.49 30.85-49.62 52.6-73.5a391 391 0 0140.75-38.86z\"/>\n      </g>\n      <defs>\n        <clipPath id=\"<%= uid %>-logo-dark-prefix__a\">\n          <path fill=\"#fff\" d=\"M0 0h215.37v256H0z\"/>\n        </clipPath>\n      </defs>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_instatus/component.rb",
+      "target": "app/components/community/svgl_instatus/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglInstatus\n    # The Instatus logo, drawn for light and dark backgrounds, following the\n    # page's colour scheme. It is an image named by label:, or hidden from\n    # assistive technology with decorative: true.\n    #\n    # Adapted from svgl's instatus (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_instatus(size: 24, decorative: true) %> Instatus\n    class Component < Poetry::Core::Component\n      helper :svgl_instatus\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Instatus\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-instatus\", \"The inline root: an image named by label:\"\n      part \"svgl-instatus-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-instatus-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-instatus\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_instatus/preview.rb",
+      "target": "app/components/community/svgl_instatus/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglInstatus\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_instatus/style.rb",
+      "target": "app/components/community/svgl_instatus/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglInstatus\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_instatus. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named Instatus; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "instatus",
+      "url": "https://svgl.app/r/instatus.json",
+      "sha256": "bbaf3c7f7958245377d4b21f4572d9427ee460f567c14ede24c44d46e81b88c6",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f1cdb9b0f9e0"
+  }
+}

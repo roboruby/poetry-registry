@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-google-drive",
+  "type": "registry:component",
+  "title": "Google Drive logo",
+  "description": "The Google Drive logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_google_drive/component.html.erb",
+      "target": "app/components/community/svgl_google_drive/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-google-drive-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(192, 192) %>\" height=\"<%= size %>\" viewBox=\"0 0 192 192\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <mask id=\"<%= uid %>-logo-gdrive-a\" width=\"168\" height=\"154\" x=\"12\" y=\"18\" maskUnits=\"userSpaceOnUse\" mask-type=\"alpha\">\n      <path fill=\"#b43333\" d=\"M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z\"/>\n    </mask>\n    <g mask=\"url(#<%= uid %>-logo-gdrive-a)\">\n      <path fill=\"url(#<%= uid %>-logo-gdrive-b)\" d=\"M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z\"/>\n      <path fill=\"url(#<%= uid %>-logo-gdrive-c)\" d=\"M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z\"/>\n      <path fill=\"url(#<%= uid %>-logo-gdrive-d)\" d=\"M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z\"/>\n    </g>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-gdrive-b\" x1=\"193.6\" x2=\"103.09\" y1=\"165.6\" y2=\"111.21\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".09\" stop-color=\"#ffe921\"/>\n        <stop offset=\"1\" stop-color=\"#fec700\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-gdrive-c\" x1=\"114.4\" x2=\"15.53\" y1=\"181.61\" y2=\"121.8\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".15\" stop-color=\"#a9a8ff\"/>\n        <stop offset=\".33\" stop-color=\"#6d97ff\"/>\n        <stop offset=\".48\" stop-color=\"#3186ff\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-gdrive-d\" x1=\"128.88\" x2=\"28.7\" y1=\"37.88\" y2=\"84.64\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".55\" stop-color=\"#0ebc5f\"/>\n        <stop offset=\".85\" stop-color=\"#78c9ff\"/>\n      </linearGradient>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_drive/component.rb",
+      "target": "app/components/community/svgl_google_drive/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleDrive\n    # The Google Drive logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's google-drive (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_google_drive(size: 24, decorative: true) %> Google Drive\n    class Component < Poetry::Core::Component\n      helper :svgl_google_drive\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Google Drive\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-google-drive\", \"The inline root: an image named by label:\"\n      part \"svgl-google-drive-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-google-drive\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_drive/preview.rb",
+      "target": "app/components/community/svgl_google_drive/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleDrive\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_drive/style.rb",
+      "target": "app/components/community/svgl_google_drive/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleDrive\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_google_drive. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Google Drive; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "google-drive",
+      "url": "https://svgl.app/r/google-drive.json",
+      "sha256": "1abcfe9070719bf39db425bf90ca5e1558a033d99df1b2d78901331c266908a0",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "9b59c47587ec"
+  }
+}

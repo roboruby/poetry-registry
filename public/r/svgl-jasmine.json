@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-jasmine",
+  "type": "registry:component",
+  "title": "Jasmine logo",
+  "description": "The Jasmine logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_jasmine/component.html.erb",
+      "target": "app/components/community/svgl_jasmine/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-jasmine-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 255) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 255\" aria-hidden=\"true\" focusable=\"false\">\n    <g fill=\"#8A4182\">\n      <path d=\"M118 105h20l5-6V46h-30v53l5 6M106 129l6-19-5-7-51-16-9 28 51 16 8-2M124 148l-16-11-8 2-31 43 24 17 31-42v-9M148 137l-16 11v9l31 42 24-17-31-43-8-2M145 110l6 19 8 2 50-16-9-28-50 16-5 7\"/>\n      <path d=\"M128 0C58 0 0 57 0 127a128 128 0 0 0 256 0C256 57 199 0 128 0Zm0 26c56 0 102 45 102 101s-46 102-102 102S26 183 26 127 72 26 128 26Z\"/>\n      <path d=\"m206 155-39-12 3-8 38 13-2 7M157 94l-7-5 24-32 6 5-23 32M100 94 76 61l7-4 24 32-7 5M51 155l-3-8 38-12 3 8-38 12M124 208h8v-40h-8v40Z\"/>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_jasmine/component.rb",
+      "target": "app/components/community/svgl_jasmine/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJasmine\n    # The Jasmine logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's jasmine (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_jasmine(size: 24, decorative: true) %> Jasmine\n    class Component < Poetry::Core::Component\n      helper :svgl_jasmine\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Jasmine\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-jasmine\", \"The inline root: an image named by label:\"\n      part \"svgl-jasmine-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jasmine/preview.rb",
+      "target": "app/components/community/svgl_jasmine/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJasmine\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jasmine/style.rb",
+      "target": "app/components/community/svgl_jasmine/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJasmine\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_jasmine. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Jasmine; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "jasmine",
+      "url": "https://svgl.app/r/jasmine.json",
+      "sha256": "fbc9e0c240ac421bb77980944ec0dab65cafb977bb1aa8f2ae6642243c319696",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ef4b7674be06"
+  }
+}

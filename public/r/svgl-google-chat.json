@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-google-chat",
+  "type": "registry:component",
+  "title": "Google Chat logo",
+  "description": "The Google Chat logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_google_chat/component.html.erb",
+      "target": "app/components/community/svgl_google_chat/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-google-chat-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(192, 192) %>\" height=\"<%= size %>\" viewBox=\"0 0 192 192\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <rect width=\"160\" height=\"96\" x=\"16\" y=\"28\" fill=\"#00AF57\" rx=\"48\"/>\n    <path fill=\"#0EBC5F\" d=\"M133 48c28.167 0 51 22.834 51 51 0 28.167-22.833 51-51 51H96.624l-34.857 23.064c-3.86 2.544-5.789 3.816-7.372 3.92a6 6 0 0 1-5.612-3.022C48 172.583 48 170.271 48 165.649V148.81C25.121 143.78 8 123.39 8 99c0-28.166 22.834-51 51-51h74z\"/>\n    <mask id=\"<%= uid %>-logo-gchat-a\" width=\"176\" height=\"129\" x=\"8\" y=\"48\" maskUnits=\"userSpaceOnUse\" mask-type=\"alpha\">\n      <path fill=\"#0EBC5F\" d=\"M133 48c28.167 0 51 22.834 51 51 0 28.167-22.833 51-51 51H96.722l-39.428 25.896c-3.99 2.62-9.294-.242-9.294-5.015V148.81C25.121 143.78 8 123.39 8 99c0-28.166 22.834-51 51-51h74z\"/>\n    </mask>\n    <g mask=\"url(#<%= uid %>-logo-gchat-a)\">\n      <rect width=\"160\" height=\"96\" x=\"16\" y=\"28\" fill=\"#0EBC5F\" rx=\"48\"/>\n      <rect width=\"160\" height=\"96\" x=\"16\" y=\"28\" fill=\"url(#<%= uid %>-logo-gchat-b)\" rx=\"48\"/>\n      <path stroke=\"#fff\" stroke-linecap=\"round\" stroke-width=\"12\" d=\"M62 94s8.84 18 34 18 34-17.182 34-17.182\"/>\n    </g>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-gchat-b\" x1=\"96\" x2=\"96\" y1=\"28\" y2=\"124\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".09\" stop-color=\"#94D4FF\"/>\n        <stop offset=\".28\" stop-color=\"#78C9FF\"/>\n        <stop offset=\".88\" stop-color=\"#01AE58\" stop-opacity=\"0\"/>\n      </linearGradient>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_chat/component.rb",
+      "target": "app/components/community/svgl_google_chat/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleChat\n    # The Google Chat logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's google-chat (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_google_chat(size: 24, decorative: true) %> Google Chat\n    class Component < Poetry::Core::Component\n      helper :svgl_google_chat\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Google Chat\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-google-chat\", \"The inline root: an image named by label:\"\n      part \"svgl-google-chat-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-google-chat\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_chat/preview.rb",
+      "target": "app/components/community/svgl_google_chat/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleChat\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_chat/style.rb",
+      "target": "app/components/community/svgl_google_chat/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleChat\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_google_chat. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Google Chat; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "google-chat",
+      "url": "https://svgl.app/r/google-chat.json",
+      "sha256": "f3c3accfd6ac4e3de85130d587a994d23672f0cb9af8522254cf87bd00188158",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "9b28f0f92707"
+  }
+}

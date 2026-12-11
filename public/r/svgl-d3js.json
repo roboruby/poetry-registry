@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-d3js",
+  "type": "registry:component",
+  "title": "D3.js logo",
+  "description": "The D3.js logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_d3js/component.html.erb",
+      "target": "app/components/community/svgl_d3js/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-d3js-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(116, 111) %>\" height=\"<%= size %>\" viewBox=\"-10 -10 116 111\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\" focusable=\"false\">\n    <clipPath id=\"<%= uid %>-logo-clip\">\n      <path d=\"M0,0h7.75a45.5,45.5 0 1 1 0,91h-7.75v-20h7.75a25.5,25.5 0 1 0 0,-51h-7.75zm36.2510,0h32a27.75,27.75 0 0 1 21.331,45.5a27.75,27.75 0 0 1 -21.331,45.5h-32a53.6895,53.6895 0 0 0 18.7464,-20h13.2526a7.75,7.75 0 1 0 0,-15.5h-7.75a53.6895,53.6895 0 0 0 0,-20h7.75a7.75,7.75 0 1 0 0,-15.5h-13.2526a53.6895,53.6895 0 0 0 -18.7464,-20z\"/>\n    </clipPath>\n    <linearGradient id=\"<%= uid %>-logo-gradient-1\" gradientUnits=\"userSpaceOnUse\" x1=\"7\" y1=\"64\" x2=\"50\" y2=\"107\">\n      <stop offset=\"0\" stop-color=\"#f9a03c\"/>\n      <stop offset=\"1\" stop-color=\"#f7974e\"/>\n    </linearGradient>\n    <linearGradient id=\"<%= uid %>-logo-gradient-2\" gradientUnits=\"userSpaceOnUse\" x1=\"2\" y1=\"-2\" x2=\"87\" y2=\"84\">\n      <stop offset=\"0\" stop-color=\"#f26d58\"/>\n      <stop offset=\"1\" stop-color=\"#f9a03c\"/>\n    </linearGradient>\n    <linearGradient id=\"<%= uid %>-logo-gradient-3\" gradientUnits=\"userSpaceOnUse\" x1=\"45\" y1=\"-10\" x2=\"108\" y2=\"53\">\n      <stop offset=\"0\" stop-color=\"#b84e51\"/>\n      <stop offset=\"1\" stop-color=\"#f68e48\"/>\n    </linearGradient>\n    <g clip-path=\"url(#<%= uid %>-logo-clip)\">\n      <path d=\"M-100,-102m-28,0v300h300z\" fill=\"url(#<%= uid %>-logo-gradient-1)\"/>\n      <path d=\"M-100,-102m28,0h300v300z\" fill=\"url(#<%= uid %>-logo-gradient-3)\"/>\n      <path d=\"M-100,-102l300,300\" fill=\"none\" stroke=\"url(#<%= uid %>-logo-gradient-2)\" stroke-width=\"40\"/>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_d3js/component.rb",
+      "target": "app/components/community/svgl_d3js/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglD3js\n    # The D3.js logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's d3js (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_d3js(size: 24, decorative: true) %> D3.js\n    class Component < Poetry::Core::Component\n      helper :svgl_d3js\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"D3.js\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-d3js\", \"The inline root: an image named by label:\"\n      part \"svgl-d3js-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-d3js\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_d3js/preview.rb",
+      "target": "app/components/community/svgl_d3js/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglD3js\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_d3js/style.rb",
+      "target": "app/components/community/svgl_d3js/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglD3js\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_d3js. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named D3.js; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "d3js",
+      "url": "https://svgl.app/r/d3js.json",
+      "sha256": "035d58e84b6f2235da5a08e5502cfce9c6c3353967b633d6f711fed8e41e417c",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "62e3f3d4f232"
+  }
+}

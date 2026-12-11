@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-jetbrains-rider",
+  "type": "registry:component",
+  "title": "JetBrains Rider logo",
+  "description": "The JetBrains Rider logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_jetbrains_rider/component.html.erb",
+      "target": "app/components/community/svgl_jetbrains_rider/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-jetbrains-rider-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient x1=\"90.8%\" y1=\"81.8%\" x2=\"-19.1%\" y2=\"19%\" id=\"<%= uid %>-logo-a\">\n        <stop stop-color=\"#DD1265\" offset=\"0%\"/>\n        <stop stop-color=\"#DD1265\" offset=\"48%\"/>\n        <stop stop-color=\"#FDB60D\" offset=\"94%\"/>\n      </linearGradient>\n      <linearGradient x1=\"36%\" y1=\"7.3%\" x2=\"53.7%\" y2=\"93%\" id=\"<%= uid %>-logo-b\">\n        <stop stop-color=\"#087CFA\" offset=\"14%\"/>\n        <stop stop-color=\"#DD1265\" offset=\"48%\"/>\n        <stop stop-color=\"#087CFA\" offset=\"96%\"/>\n      </linearGradient>\n      <linearGradient x1=\"39.5%\" y1=\"11.4%\" x2=\"56.9%\" y2=\"91.7%\" id=\"<%= uid %>-logo-c\">\n        <stop stop-color=\"#DD1265\" offset=\"28%\"/>\n        <stop stop-color=\"#FDB60D\" offset=\"97%\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M256 99.6 76.5 0l120.2 178.5 24.7-16.2z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M184.4 59 161.9 4l-49.7 49 20.3 177.6 48.2 25.4 75.3-44z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M76.5 0 0 51.5l28.5 175.9 73.3 28.2 94.9-77.1z\"/>\n    <path d=\"M48 48.3h160v160H48z\"/>\n    <path d=\"M68 178h60v10H68v-10Zm0-109.9h27.5a24 24 0 0 1 17.5 6.1c3.3 3.5 5.2 8.2 5.2 13v1c.4 8.4-5 16-13 18.6l14.8 21.5h-15.5L91.6 109H81.3v19.3H68V68Zm26.7 29.3c6.2 0 9.9-3.2 10.1-8v-.6c0-5.7-4-8.6-10.4-8.6h-13v17.2h13.3ZM129 68.1h23.5c18.6 0 31.6 12.6 32 29.1v1c0 17-13 30-32 30h-23.5v-60Zm13.4 12v36.2h10.2A17.1 17.1 0 0 0 171 99.1v-1a17.3 17.3 0 0 0-18.2-18h-10.2Z\" fill=\"#FFF\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_rider/component.rb",
+      "target": "app/components/community/svgl_jetbrains_rider/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsRider\n    # The JetBrains Rider logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's jetbrains-rider (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_jetbrains_rider(size: 24, decorative: true) %> JetBrains Rider\n    class Component < Poetry::Core::Component\n      helper :svgl_jetbrains_rider\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"JetBrains Rider\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-jetbrains-rider\", \"The inline root: an image named by label:\"\n      part \"svgl-jetbrains-rider-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-jetbrains-rider\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_rider/preview.rb",
+      "target": "app/components/community/svgl_jetbrains_rider/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsRider\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_rider/style.rb",
+      "target": "app/components/community/svgl_jetbrains_rider/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsRider\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_jetbrains_rider. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named JetBrains Rider; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "jetbrains-rider",
+      "url": "https://svgl.app/r/jetbrains-rider.json",
+      "sha256": "a680745e491d9579011045e3860bc25ef4c4772b165911f735d48c5916a3f64b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "392acf1b14c5"
+  }
+}

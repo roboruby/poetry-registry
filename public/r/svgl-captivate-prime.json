@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-captivate-prime",
+  "type": "registry:component",
+  "title": "Captivate Prime logo",
+  "description": "The Captivate Prime logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_captivate_prime/component.html.erb",
+      "target": "app/components/community/svgl_captivate_prime/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-captivate-prime-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_70)\">\n      <path d=\"M1.05184 0.941956H31.0842V30.2783H1.05184V0.941956Z\" fill=\"#002616\"/>\n      <path d=\"M1.47048 1.33442H30.5609V29.755H1.47048V1.33442ZM0 31.2255H32.0262V0H0V31.2255Z\" fill=\"#CCFFEA\"/>\n      <path d=\"M15.1967 21.5863V19.7861C15.1967 19.6239 15.1287 19.6239 15.0502 19.6814C14.4118 19.896 13.8204 19.964 12.9413 19.964C11.0051 19.964 8.64497 18.7343 8.64497 14.574C8.64497 11.2092 10.3666 9.25201 12.9413 9.25201C13.8623 9.25201 14.6473 9.41424 15.181 9.66542C15.2491 9.69159 15.3433 9.69159 15.3433 9.5032V7.60361C15.3433 7.47278 15.3171 7.40475 15.2072 7.36289C14.7938 7.16403 13.9931 7.05414 12.9256 7.05414C8.82813 7.05414 6.14881 10.0945 6.14881 14.6211C6.14881 19.9065 9.18921 22.1462 12.6221 22.1462C13.5693 22.1462 14.4903 22.052 15.0659 21.8113C15.1601 21.7904 15.1967 21.7223 15.1967 21.5863ZM19.4826 13.2082C19.8437 13.1035 20.1786 13.0355 20.6443 13.0355C22.3137 13.0355 23.287 14.2077 23.287 16.4003C23.287 19.0849 21.7276 20.1524 20.2309 20.1524C19.9902 20.1524 19.6971 20.1263 19.4983 20.0582L19.4826 13.2082ZM20.9112 10.9423C19.3518 10.9423 18.0173 11.408 17.133 11.6906C17.0911 11.7168 16.9446 11.8528 16.9446 11.879C16.9864 12.1877 17.0754 12.7058 17.0754 12.9465V25.3541C17.0754 25.4587 17.1696 25.4901 17.2899 25.4901L19.3832 25.2913C19.4878 25.2651 19.4774 25.1709 19.4774 25.0924V22.1724C19.6762 22.1985 19.9326 22.1724 20.1053 22.1724C22.9364 22.1724 25.7099 20.21 25.7099 16.2329C25.7256 13.2082 24.0353 10.9423 20.9112 10.9423Z\" fill=\"#CCFFEA\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_70\">\n        <rect width=\"32\" height=\"31.215\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate_prime/component.rb",
+      "target": "app/components/community/svgl_captivate_prime/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivatePrime\n    # The Captivate Prime logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's captivate-prime (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_captivate_prime(size: 24, decorative: true) %> Captivate Prime\n    class Component < Poetry::Core::Component\n      helper :svgl_captivate_prime\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Captivate Prime\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-captivate-prime\", \"The inline root: an image named by label:\"\n      part \"svgl-captivate-prime-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-captivate-prime\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate_prime/preview.rb",
+      "target": "app/components/community/svgl_captivate_prime/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivatePrime\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate_prime/style.rb",
+      "target": "app/components/community/svgl_captivate_prime/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivatePrime\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_captivate_prime. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Captivate Prime; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "captivate-prime",
+      "url": "https://svgl.app/r/captivate-prime.json",
+      "sha256": "6a7fb0bff3015c2a540c9ac1b4ea58590323d06d2686b61157d030f3f8138f8d",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ff80d32777c7"
+  }
+}

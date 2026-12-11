@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-blender",
+  "type": "registry:component",
+  "title": "Blender logo",
+  "description": "The Blender logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_blender/component.html.erb",
+      "target": "app/components/community/svgl_blender/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-blender-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(2472.8, 1996.5) %>\" height=\"<%= size %>\" viewBox=\"0.1 16.7 2472.8 1996.5\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"#fff\" d=\"M2007 1486a539 539 0 0 1-387 158c-150 0-288-57-387-157-48-49-84-105-106-166a429 429 0 0 1 29-358c29-52 69-100 118-140 96-78 218-120 346-120s250 41 346 119c49 40 89 87 117 140a437 437 0 0 1-77 524z\"/>\n    <path fill=\"#005385\" d=\"M1300 1143c5-81 45-153 105-204 59-50 139-81 226-81 86 0 166 31 225 81 60 51 100 123 105 204 4 84-29 162-88 220-61 58-146 95-242 95s-182-37-243-95c-59-58-92-136-88-220z\"/>\n    <path fill=\"#ff7021\" d=\"M775 1308c0 32 10 94 26 143 32 102 86 197 162 281 78 85 173 154 284 203a913 913 0 0 0 746-1 844 844 0 0 0 283-205 757 757 0 0 0 193-438 721 721 0 0 0-109-440 795 795 0 0 0-188-208L1408 57l-2-2c-50-38-135-38-190 0-55 39-62 104-12 145l318 259-971 1h-1c-81 0-158 53-173 119-16 68 39 124 122 125l492-1-878 674-3 3c-83 63-110 169-58 235 53 68 166 68 250 1l479-393s-7 53-7 85zm1232 178a539 539 0 0 1-387 158c-150 0-288-57-387-157-48-49-84-105-106-166a429 429 0 0 1 29-358c29-52 69-100 118-140 96-78 218-120 346-120s250 41 346 119c49 40 89 87 117 140a437 437 0 0 1-77 524z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_blender/component.rb",
+      "target": "app/components/community/svgl_blender/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlender\n    # The Blender logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's blender (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_blender(size: 24, decorative: true) %> Blender\n    class Component < Poetry::Core::Component\n      helper :svgl_blender\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Blender\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-blender\", \"The inline root: an image named by label:\"\n      part \"svgl-blender-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_blender/preview.rb",
+      "target": "app/components/community/svgl_blender/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlender\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_blender/style.rb",
+      "target": "app/components/community/svgl_blender/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglBlender\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_blender. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Blender; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "blender",
+      "url": "https://svgl.app/r/blender.json",
+      "sha256": "36e8b15905ae5bb959baa5f623a24057be5b005e9e8dc932139a742e0f6c8a0c",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "cd354ea72231"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-digital-editions",
+  "type": "registry:component",
+  "title": "Digital Editions logo",
+  "description": "The Digital Editions logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_digital_editions/component.html.erb",
+      "target": "app/components/community/svgl_digital_editions/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-digital-editions-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_85)\">\n      <path d=\"M30.6667 1.33334H1.33334V29.8667H30.6667V1.33334Z\" fill=\"#260C00\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0 0V31.2H32V0H0ZM1.33333 1.33333H30.6667V29.8667H1.33333V1.33333Z\" fill=\"#FF6000\"/>\n      <path d=\"M24.3067 22.84H7.69334C6.70667 22.84 6.4 22.52 6.4 21.5333V9.48001C6.4 8.49334 6.72 8.17334 7.69334 8.17334H24.2933C25.28 8.17334 25.5867 8.49334 25.5867 9.48001V21.5467C25.6 22.52 25.28 22.84 24.3067 22.84ZM7.69334 8.70667C7.01333 8.70667 6.93333 8.78667 6.93333 9.48001V21.5467C6.93333 22.24 7.01333 22.32 7.69334 22.32H24.2933C24.9733 22.32 25.0533 22.24 25.0533 21.5467V9.48001C25.0533 8.78667 24.9733 8.70667 24.2933 8.70667H7.69334Z\" fill=\"#FEDCCA\"/>\n      <path d=\"M7.60001 21.64H15.7333V9.37335H7.60001V21.64ZM8.93334 12.4H14.8V12.6667H8.93334V12.4ZM8.93334 13.6134H14.8V13.88H8.93334V13.6134ZM8.93334 14.8H14.8V15.0667H8.93334V14.8ZM8.93334 16H14.8V16.2667H8.93334V16ZM8.93334 17.2134H14.8V17.48H8.93334V17.2134ZM8.93334 18.4H14.8V18.6667H8.93334V18.4Z\" fill=\"#FF6000\"/>\n      <path d=\"M21.16 9.37335H16.2667V21.64H24.4V12.56L21.16 9.37335ZM17.24 12.3334H20.5067V12.6H17.24V12.3334ZM17.24 13.5467L23.0533 13.5734V13.84L17.24 13.8134V13.5467ZM23.1067 18.6H17.2267V18.3334H23.1067V18.6ZM23.1067 17.4134H17.2267V17.1467H23.1067V17.4134ZM23.1067 16.2H17.2267V15.9334H23.1067V16.2ZM23.1067 15H17.2267V14.7334H23.1067V15ZM21.1067 12.6134V9.65335L24.1333 12.6134H21.1067Z\" fill=\"#FF6000\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_85\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_digital_editions/component.rb",
+      "target": "app/components/community/svgl_digital_editions/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglDigitalEditions\n    # The Digital Editions logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's digital-editions (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_digital_editions(size: 24, decorative: true) %> Digital Editions\n    class Component < Poetry::Core::Component\n      helper :svgl_digital_editions\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Digital Editions\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-digital-editions\", \"The inline root: an image named by label:\"\n      part \"svgl-digital-editions-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-digital-editions\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_digital_editions/preview.rb",
+      "target": "app/components/community/svgl_digital_editions/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglDigitalEditions\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_digital_editions/style.rb",
+      "target": "app/components/community/svgl_digital_editions/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglDigitalEditions\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_digital_editions. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Digital Editions; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "digital-editions",
+      "url": "https://svgl.app/r/digital-editions.json",
+      "sha256": "bac5232f16dd1b11e914df9c84870b0f1c5fabcd309ee0de4b847ffbdbd64152",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "734baf39f105"
+  }
+}

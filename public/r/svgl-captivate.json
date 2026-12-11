@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-captivate",
+  "type": "registry:component",
+  "title": "Captivate logo",
+  "description": "The Captivate logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_captivate/component.html.erb",
+      "target": "app/components/community/svgl_captivate/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-captivate-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_96)\">\n      <path d=\"M1.05098 0.941162H31.0588V30.2536H1.05098V0.941162Z\" fill=\"#002615\"/>\n      <path d=\"M1.46928 1.33333H30.5359V29.7307H1.46928V1.33333ZM0 31.2H32V0H0V31.2Z\" fill=\"#00F58A\"/>\n      <path d=\"M15.1843 21.5686V19.7699C15.1843 19.6078 15.1163 19.6078 15.0379 19.6654C14.4 19.8797 13.8092 19.9477 12.9307 19.9477C10.9961 19.9477 8.63791 18.719 8.63791 14.5621C8.63791 11.2 10.3582 9.24445 12.9307 9.24445C13.851 9.24445 14.6353 9.40654 15.1686 9.65752C15.2366 9.68366 15.3307 9.68366 15.3307 9.49543V7.59739C15.3307 7.46667 15.3046 7.3987 15.1948 7.35687C14.7817 7.15817 13.9817 7.04837 12.915 7.04837C8.82091 7.04837 6.14379 10.0863 6.14379 14.6092C6.14379 19.8902 9.1817 22.1281 12.6118 22.1281C13.5582 22.1281 14.4784 22.034 15.0536 21.7935C15.1477 21.7726 15.1843 21.7046 15.1843 21.5686ZM19.4667 13.1974C19.8426 13.0813 20.234 13.0231 20.6275 13.0248C22.2954 13.0248 23.268 14.1961 23.268 16.3869C23.268 19.0693 21.7098 20.136 20.2144 20.136C19.9739 20.136 19.681 20.1098 19.4824 20.0418L19.4667 13.1974ZM20.8941 10.9333C19.3359 10.9333 18.0026 11.3987 17.119 11.681C17.0771 11.7072 16.9307 11.8431 16.9307 11.8693C16.9725 12.1778 17.0614 12.6954 17.0614 12.936V25.3333C17.0614 25.4379 17.1556 25.4693 17.2758 25.4693L19.3673 25.2706C19.4719 25.2444 19.4614 25.1503 19.4614 25.0719V22.1543C19.6601 22.1804 19.9163 22.1543 20.0889 22.1543C22.9176 22.1543 25.6889 20.1935 25.6889 16.2196C25.7046 13.1974 24.0157 10.9333 20.8941 10.9333Z\" fill=\"#00F58A\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_96\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate/component.rb",
+      "target": "app/components/community/svgl_captivate/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivate\n    # The Captivate logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's captivate (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_captivate(size: 24, decorative: true) %> Captivate\n    class Component < Poetry::Core::Component\n      helper :svgl_captivate\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Captivate\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-captivate\", \"The inline root: an image named by label:\"\n      part \"svgl-captivate-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-captivate\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate/preview.rb",
+      "target": "app/components/community/svgl_captivate/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivate\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_captivate/style.rb",
+      "target": "app/components/community/svgl_captivate/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglCaptivate\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_captivate. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Captivate; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "captivate",
+      "url": "https://svgl.app/r/captivate.json",
+      "sha256": "faf9e69829dcfb456aa6113cd2a99b0d2e644b0988d78c59bac89ee461e255c9",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "cd03c9b5cb11"
+  }
+}

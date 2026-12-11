@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-google-meet",
+  "type": "registry:component",
+  "title": "Google Meet logo",
+  "description": "The Google Meet logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_google_meet/component.html.erb",
+      "target": "app/components/community/svgl_google_meet/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-google-meet-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(192, 192) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 192 192\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"url(#<%= uid %>-logo-gmeet-a)\" d=\"M110.015 108.88c-6.829-4.718-6.921-14.778-.179-19.62L165 49.643c7.94-5.701 19-.038 19 9.737v77.755c0 9.675-10.861 15.359-18.821 9.859z\"/>\n    <path fill=\"url(#<%= uid %>-logo-gmeet-b)\" d=\"M8 71c0-24.3 19.7-44 44-44h64c11.046 0 20 8.954 20 20v98c0 11.046-8.954 20-20 20H28c-11.046 0-20-8.954-20-20z\"/>\n    <mask id=\"<%= uid %>-logo-gmeet-e\" width=\"129\" height=\"138\" x=\"8\" y=\"27\" maskUnits=\"userSpaceOnUse\" mask-type=\"luminance\">\n      <path fill=\"#fff\" d=\"M8 71c0-24.3 19.7-44 44-44h64c11.046 0 20 8.954 20 20v98c0 11.046-8.954 20-20 20H28c-11.046 0-20-8.954-20-20z\"/>\n    </mask>\n    <g filter=\"url(#<%= uid %>-logo-gmeet-c)\" mask=\"url(#<%= uid %>-logo-gmeet-e)\">\n      <path fill=\"url(#<%= uid %>-logo-gmeet-f)\" d=\"m73.906 99.198 110-63.198v124z\"/>\n    </g>\n    <circle cx=\"38\" cy=\"135\" r=\"14\" fill=\"#fff\"/>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-gmeet-a\" x1=\"128.8\" x2=\"227.2\" y1=\"104.44\" y2=\"104.44\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#f6a100\"/>\n        <stop offset=\"1\" stop-color=\"#ffbe00\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-gmeet-f\" x1=\"136.22\" x2=\"78.5\" y1=\"91.32\" y2=\"91.19\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".15\" stop-color=\"#ffb5e8\"/>\n        <stop offset=\"1\" stop-color=\"#ffdbf5\" stop-opacity=\"0\"/>\n      </linearGradient>\n      <radialGradient id=\"<%= uid %>-logo-gmeet-b\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"matrix(-159.725 0 0 -135.852 160.325 96)\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".15\" stop-color=\"#ffe921\"/>\n        <stop offset=\"1\" stop-color=\"#fec700\"/>\n      </radialGradient>\n      <filter id=\"<%= uid %>-logo-gmeet-c\" width=\"166\" height=\"180\" x=\"45.91\" y=\"8\" color-interpolation-filters=\"sRGB\" filterUnits=\"userSpaceOnUse\">\n        <feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\"/>\n        <feBlend in=\"SourceGraphic\" in2=\"BackgroundImageFix\" result=\"shape\"/>\n        <feGaussianBlur result=\"blur\" stdDeviation=\"14\"/>\n      </filter>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_meet/component.rb",
+      "target": "app/components/community/svgl_google_meet/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleMeet\n    # The Google Meet logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's google-meet (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_google_meet(size: 24, decorative: true) %> Google Meet\n    class Component < Poetry::Core::Component\n      helper :svgl_google_meet\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Google Meet\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-google-meet\", \"The inline root: an image named by label:\"\n      part \"svgl-google-meet-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-google-meet\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_meet/preview.rb",
+      "target": "app/components/community/svgl_google_meet/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleMeet\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_google_meet/style.rb",
+      "target": "app/components/community/svgl_google_meet/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGoogleMeet\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_google_meet. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Google Meet; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "google-meet",
+      "url": "https://svgl.app/r/google-meet.json",
+      "sha256": "e5254d68bf762874480f97b26138d44bc976e948025b078fcf5e381a572c142b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f038641c48f6"
+  }
+}

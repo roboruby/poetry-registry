@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-fresh",
+  "type": "registry:component",
+  "title": "Fresh logo",
+  "description": "The Fresh logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_fresh/component.html.erb",
+      "target": "app/components/community/svgl_fresh/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-fresh-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 216) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 216\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M240 21c38 91 0 140-31 167 8 27-23 33-35 19-34 12-104 12-154-38-27-27-6-87 65-128 62-34 124-54 155-20Z\" fill=\"#FFDB1E\"/>\n    <path d=\"M85 41C138 7 201-8 227 15c40 34-84 112-130 131-50 20-23 65-50 65-24 0-20-31-40-60-13-17 18-70 78-110Z\" fill=\"#FFF\"/>\n    <path d=\"M83 38 54 60l-4 4C12 98-9 137 3 154a89 89 0 0 1 11 19l2 4 5 15c7 16 13 23 26 23 11 0 15-5 18-20l1-7 1-4 1-2v-2l1-1v-2l1-2c4-11 12-19 26-25l2-1c27-10 69-36 99-60l4-3 5-5 4-4c28-26 37-49 21-64l-1-1C203-12 139 1 83 38Zm142-21c13 12 5 31-20 55l-4 3-1 1-4 4-4 3c-28 23-68 47-94 58l-3 1c-17 7-27 17-32 30l-1 3-1 2v2l-1 1v3l-1 4-1 7-1 3c-2 8-4 10-10 10-9 0-13-4-18-16l-5-16-1-2a121 121 0 0 0-13-24c-7-9 2-30 20-53l3-4c14-16 33-33 54-47C141 9 201-3 225 17Z\" fill=\"#FFDB1E\"/>\n    <path d=\"M197 20c36 10-2 44-33 66-29 21-51 33-61 38-3 1-12-18-12-8 0 3-6 17-8 18-10 4-32 10-45 10-27 0-15-37 24-71 6-6 11-5 17-5-4-6-4-7 3-12 33-21 73-36 90-38 3 0 6 2 6 4 3-1 16-3 19-2Z\" fill=\"#FFE600\"/>\n    <path d=\"M88 80c7-6 12-8 16-20 4 1 6 0 10-5 2 4 13 5 19 5-6 4-9 7-12 17-11-5-24-3-33 3Z\" fill=\"#FFF\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_fresh/component.rb",
+      "target": "app/components/community/svgl_fresh/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglFresh\n    # The Fresh logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's fresh (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_fresh(size: 24, decorative: true) %> Fresh\n    class Component < Poetry::Core::Component\n      helper :svgl_fresh\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Fresh\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-fresh\", \"The inline root: an image named by label:\"\n      part \"svgl-fresh-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_fresh/preview.rb",
+      "target": "app/components/community/svgl_fresh/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglFresh\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_fresh/style.rb",
+      "target": "app/components/community/svgl_fresh/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglFresh\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_fresh. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Fresh; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "fresh",
+      "url": "https://svgl.app/r/fresh.json",
+      "sha256": "f8ea7a0aa728a5055b7a2fec3cfd45175fc93b90585eb9338837a90b9280df37",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "c2d5acf12002"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-jetbrains-space",
+  "type": "registry:component",
+  "title": "Jetbrains Space logo",
+  "description": "The Jetbrains Space logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_jetbrains_space/component.html.erb",
+      "target": "app/components/community/svgl_jetbrains_space/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-jetbrains-space-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 256\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-a\" x1=\"45.082%\" x2=\"55.522%\" y1=\"-1.343%\" y2=\"97.61%\">\n        <stop offset=\"0%\" stop-color=\"#FCF84A\"/>\n        <stop offset=\"32%\" stop-color=\"#ABE682\"/>\n        <stop offset=\"79%\" stop-color=\"#36CDD2\"/>\n        <stop offset=\"100%\" stop-color=\"#07C3F2\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-b\" x1=\"-2.942%\" x2=\"100.445%\" y1=\"38.992%\" y2=\"62.105%\">\n        <stop offset=\"0%\" stop-color=\"#3BEA62\"/>\n        <stop offset=\"100%\" stop-color=\"#087CFA\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-c\" x1=\"-3.308%\" x2=\"111.745%\" y1=\"71.807%\" y2=\"15.462%\">\n        <stop offset=\"0%\" stop-color=\"#009AE5\"/>\n        <stop offset=\"18%\" stop-color=\"#0490DD\"/>\n        <stop offset=\"49%\" stop-color=\"#1073C6\"/>\n        <stop offset=\"89%\" stop-color=\"#2346A1\"/>\n        <stop offset=\"100%\" stop-color=\"#293896\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M46.36 255.991c91.075-7.978 170.982-63.92 209.64-146.768C208.12 40.799 129.873.033 46.36 0c-7.44 0-14.915.33-22.424.99C-14.676 83.893-6.128 181.099 46.36 255.99Z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M24.209 1.024a301.387 301.387 0 0 1 134.685 108.199H256C208.263 40.76 130.062-.03 46.6 0c-7.441 0-14.905.341-22.391 1.024Z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M158.894 109.223C147.187 186.6 46.258 255.99 46.258 255.99c91.781-8.67 172.23-63.622 209.742-146.768h-97.106Z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_space/component.rb",
+      "target": "app/components/community/svgl_jetbrains_space/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsSpace\n    # The Jetbrains Space logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's jetbrains-space (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_jetbrains_space(size: 24, decorative: true) %> Jetbrains Space\n    class Component < Poetry::Core::Component\n      helper :svgl_jetbrains_space\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Jetbrains Space\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-jetbrains-space\", \"The inline root: an image named by label:\"\n      part \"svgl-jetbrains-space-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-jetbrains-space\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_space/preview.rb",
+      "target": "app/components/community/svgl_jetbrains_space/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsSpace\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_space/style.rb",
+      "target": "app/components/community/svgl_jetbrains_space/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsSpace\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_jetbrains_space. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Jetbrains Space; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "jetbrains-space",
+      "url": "https://svgl.app/r/jetbrains-space.json",
+      "sha256": "38b40689ad92eff2798f5cd77e55515b3d75bc72f0ff05468542bd571f84a7cd",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "833e49c79c1e"
+  }
+}

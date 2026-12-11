@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-eclipse-ide",
+  "type": "registry:component",
+  "title": "Eclipse IDE logo",
+  "description": "The Eclipse IDE logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_eclipse_ide/component.html.erb",
+      "target": "app/components/community/svgl_eclipse_ide/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-eclipse-ide-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 240) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 240\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-a\" x1=\"50%\" x2=\"50%\" y1=\"1089.396%\" y2=\"-159.5%\">\n        <stop offset=\"30.33%\" stop-color=\"#473788\"/>\n        <stop offset=\"87.2%\" stop-color=\"#2C2255\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-b\" x1=\"49.999%\" x2=\"49.999%\" y1=\"896.537%\" y2=\"-352.359%\">\n        <stop offset=\"30.33%\" stop-color=\"#473788\"/>\n        <stop offset=\"87.2%\" stop-color=\"#2C2255\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-c\" x1=\"49.999%\" x2=\"49.999%\" y1=\"215.17%\" y2=\"-166.715%\">\n        <stop offset=\"30.33%\" stop-color=\"#473788\"/>\n        <stop offset=\"86.31%\" stop-color=\"#2C2255\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"#2C2255\" d=\"M70.382 153.049H31.26c5.18 17.768 14.792 33.693 28.864 47.768 22.434 22.436 49.41 33.64 80.956 33.64 6.306 0 12.416-.47 18.35-1.365 23.761-3.587 44.565-14.33 62.39-32.275 14.162-14.07 23.842-30 29.062-47.768H70.382ZM48.81 99.915H28.373a119.493 119.493 0 0 0-1.488 13.775h228.399c-.233-4.7-.743-9.285-1.497-13.775M26.885 126.482c.231 4.703.738 9.287 1.488 13.775h225.418a118.86 118.86 0 0 0 1.5-13.775M250.887 87.12c-5.215-17.817-14.897-33.817-29.067-47.99-17.778-17.777-38.522-28.443-62.207-32.031a123.318 123.318 0 0 0-18.532-1.386c-31.546 0-58.524 11.143-80.956 33.418C46.048 53.303 36.43 69.303 31.254 87.12\"/>\n    <path fill=\"#F7941E\" d=\"M20.093 120.09C20.093 59.753 65.407 9.621 124.357.803c-1.462-.053-2.932-.112-4.409-.112C53.796.692.164 54.15.164 120.09c0 65.943 53.63 119.397 119.784 119.397 1.482 0 2.951-.056 4.419-.11-58.96-8.817-104.274-58.95-104.274-119.287Z\"/>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M155.728 14.226A77.824 77.824 0 0 0 153.364.451H2.642A77.753 77.753 0 0 0 .276 14.226h155.452Z\" transform=\"translate(63.083 99.461)\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M155.728 27.02H.278a77.611 77.611 0 0 0 2.364 13.776h150.724a77.821 77.821 0 0 0 2.362-13.776Z\" transform=\"translate(63.083 99.461)\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M78.003 98.636c31.3 0 58.282-18.441 70.706-45.048H7.297c12.425 26.607 39.405 45.048 70.706 45.048Z\" transform=\"translate(63.083 99.461)\"/>\n    <g fill=\"#FFF\">\n      <path d=\"M51.84 126.482h203.29c.108-2.035.168-4.084.168-6.147 0-2.232-.081-4.444-.208-6.647H26.885c-.126 2.2-.208 4.415-.208 6.647 0 2.063.06 4.112.168 6.147H51.84ZM69.924 87.12H31.252c-1.271 4.166-2.091 8.44-2.879 12.795H253.065a113.52 113.52 0 0 0-3.075-12.795M238.373 140.255H28.371c.766 4.352 1.638 8.623 2.888 12.794H250.738a113.252 113.252 0 0 0 3.023-12.794h-15.388Z\"/>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_eclipse_ide/component.rb",
+      "target": "app/components/community/svgl_eclipse_ide/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEclipseIde\n    # The Eclipse IDE logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's eclipse-ide (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_eclipse_ide(size: 24, decorative: true) %> Eclipse IDE\n    class Component < Poetry::Core::Component\n      helper :svgl_eclipse_ide\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Eclipse IDE\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-eclipse-ide\", \"The inline root: an image named by label:\"\n      part \"svgl-eclipse-ide-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-eclipse-ide\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_eclipse_ide/preview.rb",
+      "target": "app/components/community/svgl_eclipse_ide/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEclipseIde\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_eclipse_ide/style.rb",
+      "target": "app/components/community/svgl_eclipse_ide/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglEclipseIde\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_eclipse_ide. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Eclipse IDE; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "eclipse-ide",
+      "url": "https://svgl.app/r/eclipse-ide.json",
+      "sha256": "01e691f62a3c96e3fc51941a2fbd95d94385349dd2f5c40b7c3154e586dc3fd5",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "7d7ae76c644d"
+  }
+}

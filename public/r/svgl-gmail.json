@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-gmail",
+  "type": "registry:component",
+  "title": "Gmail logo",
+  "description": "The Gmail logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_gmail/component.html.erb",
+      "target": "app/components/community/svgl_gmail/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-gmail-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(192, 192) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 192 192\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"url(#<%= uid %>-logo-gmail-a)\" d=\"M146 44h38v110c0 6.627-5.373 12-12 12h-20a6 6 0 0 1-6-6z\"/>\n    <path fill=\"#fc413d\" d=\"M46 44H8v110c0 6.627 5.373 12 12 12h20a6 6 0 0 0 6-6z\"/>\n    <path fill=\"url(#<%= uid %>-logo-gmail-b)\" d=\"M39.226 30.456c-8.033-6.752-20.018-5.714-26.77 2.319-6.752 8.032-5.714 20.017 2.319 26.77l76.078 63.949a8 8 0 0 0 10.295 0l76.078-63.95c8.032-6.752 9.07-18.737 2.318-26.77-6.752-8.032-18.737-9.07-26.769-2.318L96 78.18z\"/>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-gmail-a\" x1=\"165\" x2=\"165\" y1=\"44\" y2=\"166\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#60d673\"/>\n        <stop offset=\".17\" stop-color=\"#42c868\"/>\n        <stop offset=\".39\" stop-color=\"#0ebc5f\"/>\n        <stop offset=\".62\" stop-color=\"#00a9bb\"/>\n        <stop offset=\".86\" stop-color=\"#3c90ff\"/>\n        <stop offset=\"1\" stop-color=\"#3186ff\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-gmail-b\" x1=\"8\" x2=\"184\" y1=\"46.13\" y2=\"46.13\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".08\" stop-color=\"#ff63a0\"/>\n        <stop offset=\".3\" stop-color=\"#fc413d\"/>\n        <stop offset=\".5\" stop-color=\"#fc413d\"/>\n        <stop offset=\".65\" stop-color=\"#fc413d\"/>\n        <stop offset=\".72\" stop-color=\"#fc5c30\"/>\n        <stop offset=\".86\" stop-color=\"#feb10c\"/>\n        <stop offset=\".91\" stop-color=\"#fec700\"/>\n        <stop offset=\".96\" stop-color=\"#ffdb0f\"/>\n      </linearGradient>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_gmail/component.rb",
+      "target": "app/components/community/svgl_gmail/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGmail\n    # The Gmail logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's gmail (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_gmail(size: 24, decorative: true) %> Gmail\n    class Component < Poetry::Core::Component\n      helper :svgl_gmail\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Gmail\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-gmail\", \"The inline root: an image named by label:\"\n      part \"svgl-gmail-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-gmail\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_gmail/preview.rb",
+      "target": "app/components/community/svgl_gmail/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGmail\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_gmail/style.rb",
+      "target": "app/components/community/svgl_gmail/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglGmail\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_gmail. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Gmail; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "gmail",
+      "url": "https://svgl.app/r/gmail.json",
+      "sha256": "6890dd1b6339f09148c00cbc9de5430541fa46480d75f348f47068324a61bcee",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "79ea472f3522"
+  }
+}

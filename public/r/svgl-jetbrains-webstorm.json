@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-jetbrains-webstorm",
+  "type": "registry:component",
+  "title": "JetBrains WebStorm logo",
+  "description": "The JetBrains WebStorm logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_jetbrains_webstorm/component.html.erb",
+      "target": "app/components/community/svgl_jetbrains_webstorm/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-jetbrains-webstorm-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(105, 105) %>\" height=\"<%= size %>\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 105 105\" aria-hidden=\"true\" focusable=\"false\">\n    <linearGradient id=\"<%= uid %>-logo-a\" x1=\"38.88\" x2=\"63.72\" y1=\"6.5\" y2=\"95.94\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\".28\" stop-color=\"#07c3f2\"/>\n      <stop offset=\".94\" stop-color=\"#087cfa\"/>\n    </linearGradient>\n    <linearGradient id=\"<%= uid %>-logo-b\" x1=\"46.63\" x2=\"88.66\" y1=\"17.85\" y2=\"79.48\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\".14\" stop-color=\"#fcf84a\"/>\n      <stop offset=\".37\" stop-color=\"#07c3f2\"/>\n    </linearGradient>\n    <linearGradient xlink:href=\"#<%= uid %>-logo-a\" id=\"<%= uid %>-logo-c\" x1=\"88.27\" x2=\"93.79\" y1=\"25.47\" y2=\"45.02\"/>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M17.44 91.26 4.5 14.56l23.93-9.93 15.28 9.08 14-7.55 29.17 11.2-16.36 83.14z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M100.5 37.01 88.11 6.41 65.63 4.5l-34.7 33.34 9.34 42.97 17.44 12.23 42.79-25.39L90 47.96z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M81.27 32.45 90 47.96l10.5-10.95-7.71-19.06z\"/>\n    <path d=\"M22.5 22.5h60v60h-60z\"/>\n    <path fill=\"#fff\" d=\"M29.98 71.16h22.5v3.75h-22.5zm21.3-41.19L47.93 43.1 44.1 29.97h-3.81L36.45 43.1l-3.34-13.13h-5.25l6.43 22.51h4.22l3.68-13.03 3.64 13.03h4.27l6.42-22.51zm6.18 19.3 2.93-3.51a10.34 10.34 0 0 0 6.74 2.74c2 0 3.26-.8 3.26-2.13v-.06c0-1.26-.78-1.9-4.55-2.87-4.55-1.16-7.48-2.42-7.48-6.9v-.07c0-4.09 3.29-6.8 7.9-6.8a13 13 0 0 1 8.38 2.87l-2.58 3.74a10.54 10.54 0 0 0-5.87-2.22c-1.9 0-2.9.87-2.9 2v.07c0 1.48 1 2 4.87 3 4.58 1.2 7.16 2.84 7.16 6.78v.06c0 4.48-3.42 7-8.29 7a14.34 14.34 0 0 1-9.57-3.61\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_webstorm/component.rb",
+      "target": "app/components/community/svgl_jetbrains_webstorm/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsWebstorm\n    # The JetBrains WebStorm logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's jetbrains-webstorm (MIT, Copyright (c) 2022 Pablo\n    # Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_jetbrains_webstorm(size: 24, decorative: true) %> JetBrains WebStorm\n    class Component < Poetry::Core::Component\n      helper :svgl_jetbrains_webstorm\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"JetBrains WebStorm\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-jetbrains-webstorm\", \"The inline root: an image named by label:\"\n      part \"svgl-jetbrains-webstorm-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-jetbrains-webstorm\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_webstorm/preview.rb",
+      "target": "app/components/community/svgl_jetbrains_webstorm/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsWebstorm\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_jetbrains_webstorm/style.rb",
+      "target": "app/components/community/svgl_jetbrains_webstorm/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglJetbrainsWebstorm\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_jetbrains_webstorm. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named JetBrains WebStorm; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "jetbrains-webstorm",
+      "url": "https://svgl.app/r/jetbrains-webstorm.json",
+      "sha256": "b80247fb559c412ed148c6ac9b9a2323ece32f517b63f9446538c67ac35eff13",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "bf2fec25a9a7"
+  }
+}

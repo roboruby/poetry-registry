@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-kimi",
+  "type": "registry:component",
+  "title": "Kimi logo",
+  "description": "The Kimi logo and wordmark as inline SVG; the wordmark is drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_kimi/component.html.erb",
+      "target": "app/components/community/svgl_kimi/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if !wordmark %>\n    <svg data-slot=\"svgl-kimi-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(512, 512) %>\" height=\"<%= size %>\" viewBox=\"0 0 512 512\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" stroke-linejoin=\"round\" stroke-miterlimit=\"2\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M503 114.333v280c0 60.711-49.29 110-110 110H113c-60.711 0-110-49.289-110-110v-280c0-60.71 49.289-110 110-110h280c60.71 0 110 49.29 110 110z\"/>\n      <path d=\"M342.065 189.759c1.886-2.42 3.541-4.63 5.289-6.77.81-1.007.74-1.771-.046-2.824-7.58-9.965-8.298-21.028-3.935-32.254 3.275-8.448 10.52-12.406 19.373-13.25 5.52-.521 10.936.046 15.959 2.73 6.596 3.53 10.438 8.912 11.688 16.341.995 5.926.81 11.712-.868 17.452-2.974 10.161-10.277 15.427-20.287 16.758-8.31 1.11-16.734 1.25-25.113 1.817-.648.046-1.308 0-2.06 0z\" fill=\"#027aff\"/>\n      <path d=\"M321.512 144.254h-50.064l-39.637 90.384h-56.036v-89.99H131v232.868h44.787v-98.103h78.973c13.598 0 26.015-7.927 31.744-20.252v118.355h44.787v-98.103c0-23.342-18.239-42.97-41.523-44.671v-.116h-24.593a45.577 45.577 0 0026.884-24.534l29.453-65.838z\" fill=\"#fff\"/>\n    </svg>\n  <% end %>\n  <% if wordmark && drawn?(\"light\") %>\n    <svg data-slot=\"svgl-kimi-wordmark-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(55, 24) %>\" height=\"<%= size %>\" fill-rule=\"evenodd\" viewBox=\"0 0 55 24\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M13.998 2h4.277L15.76 7.645a3.9 3.9 0 0 1-2.297 2.104h2.1v.01a3.834 3.834 0 0 1 3.548 3.83V22h-3.825V11.852a2.99 2.99 0 0 1-2.713 1.736H5.825V22H2V2.035h3.825v7.714h4.787L13.998 2zM25.93 2h-3.815v20h3.815V2zm23.468 0h3.815v20h-3.815V2zM28.936 22V2h3.855l4.888 7.828L42.557 2h3.836v20h-3.815V9.183l-4.896 7.855-4.93-7.898V22h-3.816z\" clip-rule=\"evenodd\"/>\n    </svg>\n  <% end %>\n  <% if wordmark && drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-kimi-wordmark-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(55, 24) %>\" height=\"<%= size %>\" fill=\"#fff\" fill-rule=\"evenodd\" viewBox=\"0 0 55 24\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M13.998 2h4.277L15.76 7.645a3.9 3.9 0 0 1-2.297 2.104h2.1v.01a3.834 3.834 0 0 1 3.548 3.83V22h-3.825V11.852a2.99 2.99 0 0 1-2.713 1.736H5.825V22H2V2.035h3.825v7.714h4.787L13.998 2zM25.93 2h-3.815v20h3.815V2zm23.468 0h3.815v20h-3.815V2zM28.936 22V2h3.855l4.888 7.828L42.557 2h3.836v20h-3.815V9.183l-4.896 7.855-4.93-7.898V22h-3.816z\" clip-rule=\"evenodd\"/>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_kimi/component.rb",
+      "target": "app/components/community/svgl_kimi/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglKimi\n    # The Kimi logo and wordmark as inline SVG; the wordmark is drawn for light\n    # and dark backgrounds, following the page's colour scheme. It is an image\n    # named by label:, or hidden from assistive technology with decorative:\n    # true.\n    #\n    # Adapted from svgl's kimi (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_kimi(size: 24, decorative: true) %> Kimi\n    # @example The wordmark\n    #   <%= svgl_kimi(wordmark: true) %>\n    class Component < Poetry::Core::Component\n      helper :svgl_kimi\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :wordmark, :boolean, default: false, doc: \"Draw the wordmark instead of the logo.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Kimi\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-kimi\", \"The inline root: an image named by label:\"\n      part \"svgl-kimi-logo\", \"The logo, one drawing for light and dark backgrounds\"\n      part \"svgl-kimi-wordmark-light\", \"The wordmark drawn for a light background\"\n      part \"svgl-kimi-wordmark-dark\", \"The wordmark drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_kimi/preview.rb",
+      "target": "app/components/community/svgl_kimi/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglKimi\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n      def wordmark = render_component(wordmark: true)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_kimi/style.rb",
+      "target": "app/components/community/svgl_kimi/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglKimi\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_kimi. size: sets the height in px (40 by default); the width follows the logo's proportions. wordmark: true draws the wordmark instead of the logo. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one (the logo has one drawing for both). It is an image named Kimi; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "kimi",
+      "url": "https://svgl.app/r/kimi.json",
+      "sha256": "d6365f89cc823ac70d2a0ec61b7b556ecd785adf872c415281ea191241160e1b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "a28a6c5dd133"
+  }
+}
