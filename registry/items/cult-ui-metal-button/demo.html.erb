@@ -1,0 +1,121 @@
+<div class="mx-auto w-full max-w-3xl space-y-10 overflow-x-clip px-4 py-8 md:px-6">
+  <header class="space-y-2 text-center">
+    <p class="font-medium text-[11px] text-muted-foreground uppercase tracking-[0.2em]">Liquid metal</p>
+    <h2 class="font-semibold text-foreground text-xl tracking-tight md:text-2xl">Button + animated metal ring</h2>
+    <p class="mx-auto max-w-lg text-pretty text-muted-foreground text-sm leading-relaxed">
+      <span class="text-foreground/90">button_class:</span> styles Poetry's
+      <span class="text-foreground/90">button</span>; <span class="text-foreground/90">class:</span> styles
+      the metal wrapper. Use <span class="text-foreground/90">preset:</span>,
+      <span class="text-foreground/90">metal_variant:</span> and <span class="text-foreground/90">paused:</span>
+      to tune the effect.
+    </p>
+  </header>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Button variants</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">Outline and secondary read well against the ring; default adds a stronger fill.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <%= cult_ui_metal_button(group: "metal-demo") { "Continue" } %>
+      <%= cult_ui_metal_button(variant: :outline, group: "metal-demo") { "Outline" } %>
+      <%= cult_ui_metal_button(variant: :secondary, group: "metal-demo") { "Secondary" } %>
+      <%= cult_ui_metal_button(variant: :ghost, group: "metal-demo") { "Ghost" } %>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Metal preset</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">metal-fx shares one WebGL palette for the whole page — pick a preset, then watch the ring update on the preview below.</p>
+    </div>
+    <div class="flex flex-col items-center gap-4">
+      <fieldset aria-label="Metal preset" class="m-0 flex min-w-0 flex-wrap items-center justify-center gap-2 border-0 p-0">
+        <% { chromatic: "Chromatic", silver: "Silver", gold: "Gold" }.each do |preset, name| %>
+          <%= poetry_button(size: :sm, variant: :outline, "aria-pressed": (preset == :chromatic).to_s,
+                            class: "aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-none aria-pressed:hover:bg-primary/80",
+                            data: { cult_ui_metal_button_for: "metal-demo", cult_ui_metal_button_preset: preset.to_s }) { name } %>
+        <% end %>
+      </fieldset>
+      <div class="dark flex w-full justify-center rounded-xl bg-background px-6 py-8">
+        <%= cult_ui_metal_button(theme: :dark, group: "metal-demo") do %>
+          <span class="hidden group-data-[preset=chromatic]/cult-ui-metal-button:inline">Chromatic</span>
+          <span class="hidden group-data-[preset=silver]/cult-ui-metal-button:inline">Silver</span>
+          <span class="hidden group-data-[preset=gold]/cult-ui-metal-button:inline">Gold</span>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Metal variant</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">button is a pill ring; circle uses a thicker ring suited to compact controls.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <% %i[button circle].each do |ring| %>
+        <%= cult_ui_metal_button(variant: :outline, metal_variant: ring, group: "metal-demo") do %>
+          <span class="font-mono text-xs"><%= ring %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Strength</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">Strength scales shader opacity and glow; the animation keeps running underneath.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <% { 0.5 => "50%", 0.75 => "75%", 0.9 => "90%", 1.0 => "100%" }.each do |strength, name| %>
+        <%= cult_ui_metal_button(variant: :outline, strength: strength, group: "metal-demo") do %>
+          <span class="font-mono text-xs"><%= name %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Icon buttons</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">Icon buttons default to icon sizing and circle variant. The Wand icon disables the halo glow.</p>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <%= cult_ui_metal_button(size: :"icon-sm", variant: :outline, label: "Sparkles", title: "Sparkles", group: "metal-demo") do %>
+        <%= poetry_icon(name: :sparkles, class: "size-3.5") %>
+      <% end %>
+      <%= cult_ui_metal_button(size: :"icon-sm", variant: :secondary, label: "Zap", title: "Zap", group: "metal-demo") do %>
+        <%= poetry_icon(name: :zap, class: "size-3.5") %>
+      <% end %>
+      <%= cult_ui_metal_button(size: :"icon-sm", variant: :outline, disable_glow: true, label: "Wand", title: "Wand", group: "metal-demo") do %>
+        <%= poetry_icon(name: :"wand-sparkles", class: "size-3.5") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <div class="space-y-1">
+      <h3 class="font-semibold text-foreground text-sm tracking-tight">Interactive</h3>
+      <p class="text-pretty text-muted-foreground text-xs leading-relaxed">Toggle the shader without hiding the button. Respects prefers-reduced-motion.</p>
+    </div>
+    <div class="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+      <%= poetry_button(variant: :outline, class: "h-auto rounded-full border-border bg-muted/50 px-3 py-1.5 font-normal text-muted-foreground text-xs shadow-none hover:bg-muted/50 hover:text-muted-foreground") { "Tools" } %>
+      <%= cult_ui_metal_button(id: "metal-get-started", variant: :outline, button_class: "gap-2 pr-5 pl-6",
+                               group: "metal-demo metal-interactive") do %>
+        Get started
+        <%= poetry_icon(name: :"arrow-right", class: "size-4 opacity-80") %>
+      <% end %>
+      <%= cult_ui_metal_button(size: :"icon-sm", variant: :secondary, label: "Pause metal", title: "Pause metal",
+                               "aria-pressed": "true", group: "metal-demo metal-interactive",
+                               data: { cult_ui_metal_button_for: "metal-interactive", cult_ui_metal_button_pause: "toggle",
+                                       cult_ui_metal_button_pause_label: "Pause metal", cult_ui_metal_button_play_label: "Play metal" }) do %>
+        <span class="contents group-data-paused/button:hidden"><%= poetry_icon(name: :pause, class: "size-3.5") %></span>
+        <span class="hidden group-data-paused/button:contents"><%= poetry_icon(name: :play, class: "size-3.5") %></span>
+      <% end %>
+    </div>
+    <p id="metal-hint" class="text-center text-xs">
+      <span class="hidden text-warning motion-reduce:inline">Reduced motion is on — metal animation stays paused.</span>
+      <span class="text-muted-foreground motion-reduce:hidden">Tip: pause freezes the ring on the last frame; the button stays clickable.</span>
+    </p>
+  </section>
+</div>

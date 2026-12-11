@@ -1,0 +1,142 @@
+name: cult-ui-metal-button
+type: registry:component
+title: Metal button
+description: Poetry's button ringed with animated liquid metal, in chromatic, silver
+  and gold, with a soft light that settles on the ring's brightest point; page
+  controls change the preset and pause it.
+traits:
+- animated
+- own-colors
+docs: >-
+  Render cult_ui_metal_button(variant: :outline) { "Continue" }: Poetry's
+  button with a ring of animated liquid metal round its edge and a soft light
+  that drifts along it. preset: is :chromatic (the default), :silver or :gold;
+  metal_variant: is :button (a 1px ring) or :circle (a 2px ring, fully round),
+  and an icon size (size: :"icon-sm", with label:) takes :circle unless told
+  otherwise. theme: :auto (the default) follows the dark class on the page or
+  on a surface; :dark and :light fix it. strength: (0 to 1, 0.9 by default)
+  scales the ring and the light, disable_glow: true leaves the light out, and
+  paused: true holds the ring on one frame. scale:, shader_scale:,
+  ring_css_px: and border_radius: tune the ring's geometry. variant:, size:,
+  type:, href:, disabled:, label: and every other keyword (data:, aria:,
+  title:) go to the button, and button_class: adds classes to it; id:, class:,
+  style: and group: go to the wrapper. A page control needs no script: any
+  button with data: { cult_ui_metal_button_for: "<id or group word>",
+  cult_ui_metal_button_preset: "gold" } sets that preset on those metal
+  buttons and keeps its own aria-pressed in step; one with
+  cult_ui_metal_button_pause: "toggle" (or "pause", "play") pauses and plays
+  them, keeps aria-pressed true while they play, wears data-paused while they
+  stand still, and takes its aria-label and title from
+  cult_ui_metal_button_pause_label: and cult_ui_metal_button_play_label:.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_metal_button_controller.js:
+  every metal button on the page shares one WebGL2 context, the ring pauses off
+  screen and in a hidden tab, reduced motion holds it on one frame, and
+  without WebGL2 the plain button shows. The light reaches about 44px past the
+  button, so a container at the screen's edge takes overflow-x-clip to keep it
+  from widening the page.
+css: |
+  /* Adapted from cult-ui's metal-button (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The ring is
+     metal-fx 2.0.11 (MIT, Copyright (c) 2026 Jakub Antalik),
+     https://github.com/Jakubantalik/metal-fx, drawing Paper's Liquid Metal
+     shader from @paper-design/shaders 0.0.81 (Apache-2.0, Copyright 2026
+     Paper), https://github.com/paper-design/shaders - powered by Paper
+     Shaders, https://shaders.paper.design. These are its layers' looks,
+     keyed on the wrapper's data-theme (auto follows the .dark class) and
+     data-metal-variant, with data-ready set by the controller once the
+     ring is drawn: the hairline edge over the ring (2px for circle), a
+     faint inner shade, the circle's outer hairline in the dark scheme, and
+     the glow's opacity and, in the light scheme, its multiply blend. */
+  [data-slot="cult-ui-metal-button"] {
+    --cult-ui-metal-button-edge: rgba(0, 0, 0, 0.06);
+    --cult-ui-metal-button-edge-width: 1px;
+    --cult-ui-metal-button-sheen: rgba(0, 0, 0, 0.02);
+    --cult-ui-metal-button-hairline: rgba(0, 0, 0, 0);
+    --cult-ui-metal-button-glow-opacity: 0.2746;
+  }
+  [data-slot="cult-ui-metal-button"][data-metal-variant="circle"] {
+    --cult-ui-metal-button-edge-width: 2px;
+  }
+  [data-slot="cult-ui-metal-button"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+    --cult-ui-metal-button-edge: rgba(255, 255, 255, 0.1);
+    --cult-ui-metal-button-sheen: rgba(255, 255, 255, 0.02);
+    --cult-ui-metal-button-glow-opacity: 0.7;
+  }
+  [data-slot="cult-ui-metal-button"][data-metal-variant="circle"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+    --cult-ui-metal-button-hairline: rgba(0, 0, 0, 0.45);
+  }
+
+  [data-slot="cult-ui-metal-button-edge"] {
+    box-shadow: inset 0 0 0 var(--cult-ui-metal-button-edge-width) var(--cult-ui-metal-button-edge);
+  }
+  [data-slot="cult-ui-metal-button-sheen"] {
+    box-shadow: inset 0 0 50px 0 var(--cult-ui-metal-button-sheen);
+  }
+  [data-slot="cult-ui-metal-button-inner"] {
+    box-shadow: 0 0 0 1px var(--cult-ui-metal-button-hairline);
+  }
+
+  /* The ring and the glow fade in (0.15 s) once the ring is drawn. */
+  [data-slot="cult-ui-metal-button-ring"],
+  [data-slot="cult-ui-metal-button-glow"] {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  [data-slot="cult-ui-metal-button"][data-ready] [data-slot="cult-ui-metal-button-ring"] {
+    opacity: 1;
+  }
+  [data-slot="cult-ui-metal-button"][data-ready] [data-slot="cult-ui-metal-button-glow"] {
+    opacity: var(--cult-ui-metal-button-glow-opacity);
+  }
+  /* In the light scheme the glow multiplies into the ring, saturated. */
+  [data-slot="cult-ui-metal-button"]:not([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) [data-slot="cult-ui-metal-button-glow"] {
+    mix-blend-mode: multiply;
+    filter: saturate(5.355) brightness(0.78);
+  }
+  [data-slot="cult-ui-metal-button"][data-metal-variant="circle"]:not([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) [data-slot="cult-ui-metal-button-glow"] {
+    filter: saturate(7.5) brightness(0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-metal-button-ring"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-metal-button-glow"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-metal-button-ring"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-metal-button-glow"] {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: metal-button
+  url: https://cult-ui.com/r/metal-button.json
+  sha256: 14dc94678cc2801001807c5053c4646e13d697515c2832643b76288eb55eaeb8
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+- registry: "@cult-ui"
+  item: metal-button
+  url: https://cult-ui.com/r/metal-button.json
+  sha256: 14dc94678cc2801001807c5053c4646e13d697515c2832643b76288eb55eaeb8
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+- registry: npm
+  item: metal-fx
+  url: https://registry.npmjs.org/metal-fx/2.0.11
+  sha256: 49d4cf17d13ae6b6a9b8bb1c0692699ff545faa923e705676f77785f15bb3442
+  repository: Jakubantalik/metal-fx
+  license: MIT
+  copyright: Copyright (c) 2026 Jakub Antalik
+  notice: LICENSE-metal-fx
+- registry: npm
+  item: "@paper-design/shaders"
+  url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+  sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+  repository: paper-design/shaders
+  license: Apache-2.0
+  copyright: Copyright 2026 Paper
+  notice: LICENSE-paper-design-shaders

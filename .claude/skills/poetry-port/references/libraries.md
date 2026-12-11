@@ -283,6 +283,43 @@ screenshot is kept unless the item's look changed.
   - `command="--open"` opens it from any button.
   - Events from two instances reach only the nearest toast trigger, so one window-level trigger serves both.
 
+
+- **cult-ui metal-button (npm metal-fx):**
+  - Credit the registry's install, 2.0.11, as an npm `sources:` entry with `LICENSE-metal-fx` (its NOTICE, then MIT), plus Paper's notice. The live page runs ^1.0.4, so judge the ring against 2.0.11's dist and the layout against the page.
+  - Rendering: one WebGL2 context for the page (a detached canvas). It draws each preset and scheme in use once a frame and copies the result into a 2D canvas per button, with one frame loop.
+  - The layers sit inside Poetry's button, under its label: the button is `isolate` with negative z-index layers, and `[&>[data-slot=label]]:rounded-[inherit]` passes the radius through the `display: contents` label span.
+  - `theme: :auto` follows Poetry's `.dark` class. Keep the focus ring, which the package's normalize clears.
+  - Page controls are `data-cult-ui-metal-button-for` with `-preset` or `-pause`, and their words come from the server.
+  - Copy `cult-ui-metal-button` for any later metal-fx item (text, badge).
+- **cult-ui marketing-* family** (hero-analytics, feature-code): `registry:block` partials shaped on `cult-ui-circuit-board`, with sample lists at the partial's top and ids from the block recipe.
+  - Hover is a small controller that sets CSS custom properties, with keyboard steps added.
+  - A light-only original's greys become tokens.
+  - A key named `icon:` in sample data is read as a Lucide name by `check`: call it `glyph:`.
+- **A floating, always-visible copy button in a code surface with no header** (marketing-feature-code): keep CodeBlock's own copy (`copy: true`, no title). Its scoped css shows the button at all times at the original's place and size, since Poetry shows it only on hover. `actions` with `copy: false` stays the rule when there is a header bar.
+- **A scroll the original advances every frame and every interval** (lightboard): port it time-based at the 60 Hz rate, `60 + min(60, 1000 / interval)` columns a second. The extra steps cap at one a frame, because the original checks its interval once a frame.
+- **Page buttons that drive several instances** (lightboard): `commandfor` names one element, so use `data-<name>-for="id1 id2"` with `-command`. The first board named owns the step and writes it to the rest.
+- **Autoplay and loop over Poetry's Carousel** (loading-carousel):
+  - Pass `show_controls: false` and draw previous/next as Poetry Buttons over the slide.
+  - A controller glides `scrollLeft` with snapping held off during the glide.
+  - The current bar's WAAPI fill is the timer, so the fill and the change never disagree.
+  - The current index is read from the scroll position, so swipes and arrow keys update the bars.
+  - The wrap glides back to the first slide.
+- **An original that shuffles at random on mount** (logo-carousel): deal the items in their listed order, round robin, so every load is the same. Unlike a seeded random, there is no seed to replay.
+- **A device mockup that is a bitmap** (mac-screen): the frame picture and the screen content are both image options (`frame_src:`, `src:`), because images are never bundled.
+  - The screen box's inline percentages become arbitrary-value classes.
+  - Use trait `device-frame`.
+  - The docs say the frame is the host's own asset.
+  - Only the apple-* originals drawn in CSS are CSS.
+- **cult-ui minimal-card, a card restyle:** copy intentui-card.
+  - Undo Poetry's card border, `py-6` and `gap-6`, and the header's `px-6`.
+  - Image rings are `::before`/`::after` on `card-media`, and a white ring is `--background`.
+  - Dark rules key on `:is(.dark *, .dark)`.
+- **A value the code sets that the page's animation overrides** (kanban-board's done card at opacity 0.5, shown at 1 because the entrance animates opacity to 1): follow the code. Say so in the notes, and name the one css rule that gives the page's look.
+- **Kanban:** Poetry has no kanban.
+  - The board is its own named scroll region, with columns at least 150 px.
+  - Every card is a tab stop. ArrowLeft/ArrowRight move it between columns and announce the move in a polite live region.
+  - A `move` event carries the card and both column ids.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

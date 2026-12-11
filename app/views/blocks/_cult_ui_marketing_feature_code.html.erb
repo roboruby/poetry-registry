@@ -1,0 +1,69 @@
+<%# poetry:block title="Marketing feature code" description="A marketing section for a feature with code: an eyebrow, a title and a description, four features with icons beside a copyable code snippet." keywords="marketing, feature, features, code, snippet, security, network policy, firewall, credentials, enterprise, section" %>
+<%# Adapted from cult-ui's marketing-feature-code (MIT, Copyright (c) 2023
+    Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Change the
+    heading, the four features and the code below; the code is Poetry's
+    CodeBlock, highlighted by rouge when the host bundles it. %>
+<%
+  eyebrow = "Enterprise-grade security"
+  title = "Network Firewall with Credentials Brokering"
+  description = "Control egress traffic with fine-grained network policies that can be updated at runtime. Credentials brokering injects secrets into outbound requests without exposing them inside the sandbox, preventing data exfiltration even when running untrusted code."
+  features = [
+    { icon: "shield-check", title: "Dynamic policies:", description: "allow-all, deny-all, or user-defined rules" },
+    { icon: "lock", title: "Credentials injected on egress:", description: "never enter sandbox scope" },
+    { icon: "globe", title: "Domain-based allowlists", description: "with wildcard support" },
+    { icon: "refresh-cw", title: "Live policy updates", description: "without restarting processes" }
+  ]
+  snippet = <<~JS.chomp
+    const sandbox = await Sandbox.create({
+    \tnetwork: {
+    \t\tpolicy: 'allow-all',
+    \t}
+    });
+
+    // Install dependencies with full network access
+    await sandbox.runCommand({ cmd: 'npm', args: ['install'] });
+
+    // Lock down network before running untrusted code
+    await sandbox.setNetworkPolicy({
+    \tpolicy: 'user-defined',
+    \tallowedDomains: ['api.openai.com', '*.vercel.app'],
+    \t// Credentials injected on egress - never in sandbox
+    \ttransformations: [{
+    \t\tdomain: 'api.openai.com',
+    \t\theaders: { Authorization: 'Bearer $OPENAI_API_KEY' },
+    \t}],
+    });
+  JS
+%>
+<section data-slot="cult-ui-marketing-feature-code" class="w-full bg-background py-16 md:py-24">
+  <div data-slot="cult-ui-marketing-feature-code-container" class="mx-auto max-w-[1080px] px-4 md:px-8">
+    <div data-slot="cult-ui-marketing-feature-code-header" class="mb-16 text-center">
+      <div data-slot="cult-ui-marketing-feature-code-eyebrow" class="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground">
+        <%= poetry_icon(name: "lock", class: "size-4") %>
+        <span><%= eyebrow %></span>
+      </div>
+      <h2 data-slot="cult-ui-marketing-feature-code-title" class="mb-6 text-3xl font-bold text-balance text-foreground md:text-4xl"><%= title %></h2>
+      <p data-slot="cult-ui-marketing-feature-code-description" class="mx-auto max-w-3xl leading-relaxed text-balance text-muted-foreground"><%= description %></p>
+    </div>
+
+    <div data-slot="cult-ui-marketing-feature-code-grid" class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[300px_1fr] lg:items-center lg:gap-12">
+      <div data-slot="cult-ui-marketing-feature-code-features" class="space-y-8 lg:my-auto">
+        <% features.each do |feature| %>
+          <div data-slot="cult-ui-marketing-feature-code-feature" class="flex items-start gap-4">
+            <span data-slot="cult-ui-marketing-feature-code-feature-icon" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-foreground ring-1 ring-foreground/8 outline-4 outline-foreground/[0.02]">
+              <%= poetry_icon(name: feature[:icon], class: "size-4 [&_*]:stroke-[1.5]") %>
+            </span>
+            <div class="pt-2">
+              <span class="text-sm font-medium text-foreground"><%= feature[:title] %></span>
+              <span class="text-sm text-muted-foreground"><%= feature[:description] %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%= poetry_code_block(code: snippet, language: "javascript", wrap: true, copy: true,
+                            class: "cult-ui-marketing-feature-code-code relative rounded-lg border border-border bg-secondary p-6 pr-16 font-mono text-sm leading-relaxed",
+                            content_class: "overflow-visible") %>
+    </div>
+  </div>
+</section>

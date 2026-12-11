@@ -1,0 +1,79 @@
+{
+  "name": "cult-ui-kanban-board",
+  "type": "registry:component",
+  "title": "Kanban board",
+  "description": "A kanban board of status columns whose cards a person drags, or moves with the arrow keys, from one column to another.",
+  "registryDependencies": [
+    "avatar"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "59d2cbba1403",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "kanban-board",
+      "url": "https://cult-ui.com/r/kanban-board.json",
+      "sha256": "46b10f0b2ef92638ae9503052c942a827ef4348786138e767f46da269f658738",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-kanban-board.webp",
+      "width": 1344,
+      "height": 1096
+    },
+    "demo": "<%# The original's demo: a marketing team's board of three columns and six\n    cards, its words and names as written. Drag a card onto another column,\n    or focus it and press Left or Right: it goes to the end of that column\n    and the counts follow. The original sets a system font stack on its\n    frame; this one takes the host's font. Its faint grey tint is the muted\n    token at a fifth. %>\n<% columns = [\n     { id: \"todo\", title: \"Backlog\", status: \"todo\", cards: [\n       { id: \"1\", title: \"Draft Q2 nurture email series\", tags: [ { label: \"Campaign\", variant: \"feature\" } ],\n         assignee: { name: \"Méschac Irung\", avatar: \"https://i.pravatar.cc/80?img=11\" }, date: \"Jan 8\" },\n       { id: \"2\", title: \"Fix broken UTMs on paid search ads\", tags: [ { label: \"Tracking\", variant: \"bug\" } ],\n         assignee: { name: \"Bernard Ngandu\", avatar: \"https://i.pravatar.cc/80?img=12\" }, date: \"Jan 5\" },\n       { id: \"6\", title: \"Refresh one-pager for enterprise pitch\", tags: [ { label: \"Collateral\", variant: \"docs\" } ],\n         assignee: { name: \"Anika Patel\" }, date: \"Jan 9\" }\n     ] },\n     { id: \"in-progress\", title: \"In flight\", status: \"in-progress\", cards: [\n       { id: \"3\", title: \"Homepage hero & social proof block\", tags: [ { label: \"Creative\", variant: \"design\" } ],\n         assignee: { name: \"Théo Balick\", avatar: \"https://i.pravatar.cc/80?img=33\" }, date: \"Jan 6\" },\n       { id: \"7\", title: \"A/B test LinkedIn lead-gen forms\", tags: [ { label: \"Growth\", variant: \"improvement\" } ],\n         assignee: { name: \"Liam Chen\", avatar: \"https://i.pravatar.cc/80?img=53\" }, date: \"Jan 7\" }\n     ] },\n     { id: \"done\", title: \"Launched\", status: \"done\", cards: [\n       { id: \"4\", title: \"Spring launch landing page live\", tags: [ { label: \"Launch\", variant: \"done\" } ],\n         assignee: { name: \"Méschac Irung\", avatar: \"https://i.pravatar.cc/80?img=11\" }, date: \"Jan 3\" }\n     ] }\n   ] %>\n<div class=\"flex min-h-[500px] w-full min-w-0 max-w-4xl items-start justify-center bg-muted/20 px-6 py-12 antialiased dark:bg-transparent\">\n  <div class=\"w-full min-w-0 max-w-[520px]\">\n    <%= cult_ui_kanban_board(id: \"kanban-board-demo\", columns: columns) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_kanban_board",
+      "options": [
+        {
+          "name": "columns",
+          "type": null,
+          "description": "The columns, in order: a list of { id:, title:, status:, cards: } hashes. status: is todo, in-progress or done (the id when blank, todo when neither names one). Each card is { id:, title:, tags: [ { label:, variant: } ], assignee: { name:, avatar: }, date: }; tags:, assignee: and date: may be left out, and avatar: is an image URL (initials without one)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The board's accessible name; \"Kanban board\" when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "columns: is a list of { id:, title:, status:, cards: } hashes; status: is todo, in-progress or done and picks the glyph (done also dims its cards and strikes their titles).",
+        "A card is { id:, title:, tags: [ { label:, variant: } ], assignee: { name:, avatar: }, date: }; variant: is feature, bug, design, done, improvement or docs. Card ids are unique on the board.",
+        "A card dragged onto another column, or moved with Left and Right while focused, goes to the end of that column, and the board dispatches community--cult-ui-kanban-board:move with detail { cardId, fromColumnId, toColumnId }. It posts nothing: listen for the event to keep the move."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_kanban_board/component.html.erb",
+      "target": "app/components/community/cult_ui_kanban_board/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_kanban_board/component.rb",
+      "target": "app/components/community/cult_ui_kanban_board/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_kanban_board/preview.rb",
+      "target": "app/components/community/cult_ui_kanban_board/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_kanban_board/style.rb",
+      "target": "app/components/community/cult_ui_kanban_board/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_kanban_board_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_kanban_board_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_kanban_board(columns: [...]) with the columns in order, each a hash of id:, title:, status: (todo, in-progress or done, which picks the header's glyph; a done column dims its cards and strikes their titles) and cards:. A card is a hash of id:, title:, tags: (a list of { label:, variant: } with variant: feature, bug, design, done, improvement or docs), assignee: ({ name:, avatar: }, drawn with Poetry's avatar, initials when avatar: is blank) and date:; all but id: and title: may be left out. The server renders the board as given. A card dragged onto another column, or moved with Left Arrow and Right Arrow while it has focus (every card is a tab stop named by its title and described by that hint), goes to the end of that column; the counts follow, the move is announced in a polite live region, and the board dispatches community--cult-ui-kanban-board:move with detail { cardId, fromColumnId, toColumnId }. It posts nothing: listen for the event (on the board or an ancestor) to keep the move, and render the board again from your data. label: names the board, which is a horizontal scroll region with columns of at least 150 px, so it scrolls on a phone. The words are community.cult_ui_kanban_board.label, .hint and .moved (with %{card} and %{column}). The tag, glyph and drop colours are the original's, as custom properties on the root (--cult-ui-kanban-board-feature and -feature-tint, and the same for bug, design, done, improvement and docs; -todo, -in-progress and -done-glyph; -drop-tint and -drop-line) that a class on the root can replace. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_kanban_board_controller.js; reduced motion moves the card at once."
+}

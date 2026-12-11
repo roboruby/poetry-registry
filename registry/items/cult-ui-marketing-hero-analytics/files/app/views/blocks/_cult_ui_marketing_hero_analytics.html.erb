@@ -1,0 +1,237 @@
+<%# poetry:block title="Marketing hero analytics" description="A marketing hero over a visitors chart: a headline with two actions, an App Logs card and a Top Sources card, and a tooltip that follows the pointer or the arrow keys from hour to hour." keywords="hero, marketing, analytics, visitors, chart, line chart, tooltip, logs, top sources, dashboard, landing, animated" %>
+<%# Adapted from cult-ui's marketing-hero-analytics (MIT, Copyright (c)
+    2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Change
+    the words, the hours of the chart, the logs and the sources below. The
+    chart is drawn here, each point's dot coloured from the stops in turn;
+    a Stimulus controller shows the point the pointer or the keyboard is
+    on. Pass id: to keep the chart's ids the same from one render to the
+    next. %>
+<%
+  title = "Understand production from the inside out."
+  description = "With real-time infrastructure and traffic insights, Vercel is the mission control for frontend applications."
+  deploy_label = "Deploy Now"
+  demo_label = "Get a Demo"
+  value_name = "Visitors"
+  chart = [
+    { label: "Fri May 10 6am - 7am", value: 142_310 },
+    { label: "Fri May 10 7am - 8am", value: 142_310 },
+    { label: "Fri May 10 8am - 9am", value: 285_420 },
+    { label: "Fri May 10 9am - 10am", value: 428_530 },
+    { label: "Fri May 10 10am - 11am", value: 428_530 },
+    { label: "Fri May 10 11am - 12pm", value: 609_797 },
+    { label: "Fri May 10 12pm - 1pm", value: 752_640 },
+    { label: "Fri May 10 1pm - 2pm", value: 618_070 },
+    { label: "Fri May 10 2pm - 3pm", value: 895_750 },
+    { label: "Fri May 10 3pm - 4pm", value: 752_640 },
+    { label: "Fri May 10 4pm - 5pm", value: 895_750 },
+    { label: "Fri May 10 5pm - 6pm", value: 895_750 },
+    { label: "Fri May 10 6pm - 7pm", value: 1_038_860 }
+  ]
+  sources = [
+    { name: "google.com", visitors: 259_010, glyph: :google },
+    { name: "vercel.com", visitors: 132_821, glyph: :vercel },
+    { name: "x.com", visitors: 51_280, glyph: :x },
+    { name: "ycombinator.com", visitors: 27_102, glyph: :yc },
+    { name: "splitbee.com", visitors: 20_186, glyph: :splitbee },
+    { name: "linear.com", visitors: 18_281, glyph: :linear },
+    { name: "github.blog", visitors: 13_021, glyph: :github }
+  ]
+  logs = [
+    { time: "24:59", runtime: :middleware, method: "GET", status: 200, path: "/app/front/ap..." },
+    { time: "24.52", runtime: :function, method: "GET", status: 200, path: "/status/api" },
+    { time: "24.50", runtime: :middleware, method: "GET", status: 200, path: "/docs" },
+    { time: "24.43", runtime: :function, method: "GET", status: 200, path: "/api/jwt" }
+  ]
+  logs_timestamp = "13:39"
+  stops = %w[#FF975C #FAA95A #F5BE57 #EED353 #EAE550 #D7E84B #C2E447 #B2E444 #9ADD3E #84DB40 #67D141 #4ECB42 #37C442]
+
+  hero_id = local_assigns[:id].presence || "cult-ui-marketing-hero-analytics-#{SecureRandom.hex(4)}"
+  ref = ->(name) { "#{hero_id}-#{name}" }
+  paint = ->(name) { "url(##{ref.(name)})" }
+  number = ->(value) { value.round(2).to_s.delete_suffix(".0") }
+  # Each point in the chart's 960 by 560 view box, the highest 20 below the top.
+  highest = chart.map { _1[:value] }.max
+  points = chart.each_with_index.map do |datum, index|
+    datum.merge(index: index, color: stops[[ index, stops.size - 1 ].min],
+                x: number.(index.fdiv(chart.size - 1) * 960),
+                y: number.(560 - (datum[:value].fdiv(highest) * 480) - 20))
+  end
+  line = points.map { |point| "#{point[:index].zero? ? "M" : "L"}#{point[:x]} #{point[:y]}" }.join(" ")
+  most = sources.map { _1[:visitors] }.max
+  # The grid behind the chart: twelve columns and eight rows.
+  columns = %w[left-0 left-1/12 left-2/12 left-3/12 left-4/12 left-5/12 left-6/12 left-7/12 left-8/12 left-9/12 left-10/12 left-11/12 left-full]
+  rows = %w[top-0 top-1/8 top-2/8 top-3/8 top-4/8 top-5/8 top-6/8 top-7/8 top-full]
+%>
+<% crosshair = capture do %>
+  <div class="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-muted-foreground/60"></div>
+  <div class="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-muted-foreground/60"></div>
+<% end %>
+<% google = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-google" class="shrink-0" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <path d="M8.16 6.545v3.098h4.305c-.189.996-.756 1.84-1.607 2.407l2.596 2.015c1.513-1.397 2.386-3.448 2.386-5.884 0-.567-.051-1.113-.145-1.636H8.16z" fill="#4285F4" />
+    <path d="M3.676 9.523l-.585.448-2.073 1.615c1.316 2.61 4.014 4.414 7.142 4.414 2.16 0 3.971-.717 5.294-1.94l-2.596-2.015c-.713.48-1.622.771-2.698.771-2.08 0-3.847-1.404-4.48-3.295l-.004.002z" fill="#34A853" />
+    <path d="M1.018 4.415A7.81 7.81 0 00.16 8c0 1.294.313 2.509.858 3.585l2.662-2.066A4.632 4.632 0 013.425 8c0-.531.095-1.04.255-1.52L1.018 4.415z" fill="#FBBC05" />
+    <path d="M8.16 3.185c1.178 0 2.226.407 3.062 1.193l2.29-2.29C12.123.793 10.32 0 8.16 0 5.033 0 2.334 1.796 1.018 4.415l2.662 2.065c.632-1.891 2.4-3.295 4.48-3.295z" fill="#EA4335" />
+  </svg>
+<% end %>
+<% vercel = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-vercel" class="shrink-0 text-foreground" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <path d="M8 1L16 15H0L8 1Z" fill="currentColor" />
+  </svg>
+<% end %>
+<% x = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-x" class="shrink-0 text-foreground" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <path d="M0.5 0.5H5.75L9.48 5.71L14 0.5H16L10.39 6.97L16.5 15.5H11.25L7.52 10.29L3 15.5H1L6.61 9.03L0.5 0.5ZM12.02 14L3.42 2H4.98L13.58 14H12.02Z" fill="currentColor" />
+  </svg>
+<% end %>
+<% yc = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-yc" class="shrink-0" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <rect fill="#FB651E" height="16" rx="1" width="16" />
+    <path d="M7.46 9.047L4.715 3.902h1.255l1.615 3.256.087.18.087.193.037.064.025.056c.041.083.079.164.112.242.033.079.062.151.087.218a6.55 6.55 0 01.218-.454c.079-.161.16-.329.242-.497l1.64-3.258h1.169l-2.771 5.207v3.318H7.461V9.047z" fill="white" />
+  </svg>
+<% end %>
+<% splitbee = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-splitbee" class="shrink-0" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <circle cx="8" cy="10" fill="#FFC700" r="5" stroke="#222" stroke-width="0.6" />
+    <ellipse cx="6" cy="4.5" fill="white" rx="2" ry="2.7" stroke="#222" stroke-width="0.6" transform="rotate(-10 6 4.5)" />
+    <ellipse cx="5.2" cy="5.8" fill="white" rx="2.4" ry="1.6" stroke="#222" stroke-width="0.6" transform="rotate(25 5.2 5.8)" />
+    <circle cx="11.2" cy="9" fill="#222" r="0.55" />
+  </svg>
+<% end %>
+<% linear = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-linear" class="shrink-0" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <path d="M1.172 9.613c-.031-.133.127-.216.223-.12l5.112 5.112c.096.097.013.255-.12.224a7.002 7.002 0 01-5.215-5.216zM1 7.564a.167.167 0 01.04.106l7.289 7.289a.167.167 0 00.106.04c.33-.02.656-.064.975-.13a.147.147 0 00.067-.13L1.36 6.523a.147.147 0 00-.13.067 7.12 7.12 0 00-.13.975zM1.59 5.16a.167.167 0 00.029.154l9.068 9.069a.167.167 0 00.154.029c.25-.112.493-.236.726-.375a.167.167 0 00.026-.216L2.181 4.407a.167.167 0 00-.215.026 7.09 7.09 0 00-.376.726zM2.772 3.53a.167.167 0 00-.006-.19A6.996 6.996 0 017.993 1C11.863 1 15 4.137 15 8.007a6.997 6.997 0 01-2.341 5.227.167.167 0 01-.19-.006L2.773 3.53z" fill="#5E6AD2" />
+  </svg>
+<% end %>
+<% github = capture do %>
+  <svg data-slot="cult-ui-marketing-hero-analytics-icon-github" class="shrink-0 text-foreground" aria-hidden="true" focusable="false" height="15" viewBox="0 0 16 16" width="15">
+    <path d="M8 0C3.58 0 0 3.579 0 7.997c0 3.539 2.29 6.528 5.47 7.588.37.07.52-.24.52-.45 0-.2-.01-.83-.01-1.5-2 .37-2.52-.86-2.68-1.31-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.88 2.33.67.07-.53.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.56 7.56 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 7.997C16 3.579 12.42 0 8 0z" fill="currentColor" />
+  </svg>
+<% end %>
+<% icons = { google: google, vercel: vercel, x: x, yc: yc, splitbee: splitbee, linear: linear, github: github } %>
+<section id="<%= hero_id %>" data-slot="cult-ui-marketing-hero-analytics" data-controller="community--cult-ui-marketing-hero-analytics" class="relative isolate w-full min-w-0 overflow-hidden border-b text-foreground antialiased">
+  <div data-slot="cult-ui-marketing-hero-analytics-grid" aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 mx-auto max-w-[1080px]">
+    <% columns.each do |left| %>
+      <div class="absolute inset-y-0 border-l border-border <%= left %>"></div>
+    <% end %>
+    <% rows.each do |top| %>
+      <div class="absolute inset-x-0 border-t border-border <%= top %>"></div>
+    <% end %>
+    <div class="absolute -top-[7px] -left-[7px] size-3.5"><%= crosshair %></div>
+    <div class="absolute -right-[7px] -bottom-[7px] size-3.5"><%= crosshair %></div>
+  </div>
+
+  <div data-slot="cult-ui-marketing-hero-analytics-chart" data-community--cult-ui-marketing-hero-analytics-target="frame"
+       data-action="mousemove->community--cult-ui-marketing-hero-analytics#move mouseleave->community--cult-ui-marketing-hero-analytics#leave focus->community--cult-ui-marketing-hero-analytics#focus blur->community--cult-ui-marketing-hero-analytics#blur keydown->community--cult-ui-marketing-hero-analytics#step"
+       role="group" tabindex="0" aria-label="<%= value_name %> chart" aria-describedby="<%= ref.("hint") %>"
+       class="absolute inset-0 z-1 min-h-[600px] cursor-crosshair focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+    <svg data-slot="cult-ui-marketing-hero-analytics-svg" data-community--cult-ui-marketing-hero-analytics-target="svg" aria-hidden="true" focusable="false" class="block h-full w-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 960 560">
+      <defs>
+        <linearGradient gradientUnits="userSpaceOnUse" id="<%= ref.("line") %>" x1="960" x2="0" y1="2" y2="542">
+          <stop offset="0" stop-color="#35C442" />
+          <stop offset=".333" stop-color="#9AE13E" />
+          <stop offset=".667" stop-color="#E9EB4E" />
+          <stop offset="1" stop-color="#FF975C" />
+        </linearGradient>
+        <linearGradient gradientUnits="userSpaceOnUse" id="<%= ref.("fill") %>" x1="960" x2="0" y1="0" y2="560">
+          <stop offset="0" stop-color="#35C442" />
+          <stop offset=".333" stop-color="#9AE13E" />
+          <stop offset=".667" stop-color="#E9EB4E" />
+          <stop offset="1" stop-color="#FF975C" />
+        </linearGradient>
+        <clipPath id="<%= ref.("clip") %>">
+          <rect data-slot="cult-ui-marketing-hero-analytics-clip" data-community--cult-ui-marketing-hero-analytics-target="clip" height="560" width="0" x="0" y="0" />
+        </clipPath>
+      </defs>
+      <path data-slot="cult-ui-marketing-hero-analytics-area" clip-path="<%= paint.("clip") %>" d="<%= line %> L960 560 L0 560 Z" fill="<%= paint.("fill") %>" opacity="0.05" />
+      <path data-slot="cult-ui-marketing-hero-analytics-line" d="<%= line %>" fill="none" stroke="<%= paint.("line") %>" stroke-linecap="square" stroke-width="2" vector-effect="non-scaling-stroke" />
+      <% points.each do |point| %>
+        <g data-slot="cult-ui-marketing-hero-analytics-point" data-community--cult-ui-marketing-hero-analytics-target="point" data-index="<%= point[:index] %>" data-x="<%= point[:x] %>" data-y="<%= point[:y] %>">
+          <circle data-slot="cult-ui-marketing-hero-analytics-halo" cx="<%= point[:x] %>" cy="<%= point[:y] %>" r="9" />
+          <circle data-slot="cult-ui-marketing-hero-analytics-dot" cx="<%= point[:x] %>" cy="<%= point[:y] %>" fill="<%= point[:color] %>" r="4" stroke-width="1" />
+        </g>
+      <% end %>
+    </svg>
+  </div>
+  <p id="<%= ref.("hint") %>" class="sr-only">The arrow keys step through the hours.</p>
+  <div data-slot="cult-ui-marketing-hero-analytics-status" data-community--cult-ui-marketing-hero-analytics-target="status" role="status" class="sr-only"></div>
+
+  <div data-slot="cult-ui-marketing-hero-analytics-hover-line" data-community--cult-ui-marketing-hero-analytics-target="line" aria-hidden="true" hidden class="pointer-events-none absolute inset-y-0 z-20 w-px bg-foreground"></div>
+  <div data-slot="cult-ui-marketing-hero-analytics-tooltip-layer" aria-hidden="true" class="pointer-events-none absolute inset-0 z-15">
+    <div data-slot="cult-ui-marketing-hero-analytics-tooltip" data-community--cult-ui-marketing-hero-analytics-target="tooltip" hidden class="pointer-events-none absolute z-50">
+      <div data-slot="cult-ui-marketing-hero-analytics-tooltip-card" class="rounded-lg border border-border/60 bg-popover px-3.5 py-2.5 text-popover-foreground">
+        <% points.each do |point| %>
+          <div data-slot="cult-ui-marketing-hero-analytics-tooltip-words" data-community--cult-ui-marketing-hero-analytics-target="words" data-index="<%= point[:index] %>" hidden>
+            <div class="flex items-center justify-between gap-7">
+              <span data-slot="cult-ui-marketing-hero-analytics-tooltip-name" class="text-[13px] font-semibold tracking-[-0.01em]"><%= value_name %></span>
+              <span data-slot="cult-ui-marketing-hero-analytics-tooltip-value" class="text-[13px] font-semibold tabular-nums"><%= number_with_delimiter(point[:value]) %></span>
+            </div>
+            <p data-slot="cult-ui-marketing-hero-analytics-tooltip-label" class="mt-0.5 text-xs whitespace-nowrap text-muted-foreground"><%= point[:label] %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div data-slot="cult-ui-marketing-hero-analytics-content" class="pointer-events-none relative z-10 mx-auto max-w-[1080px]">
+    <div class="grid min-h-[600px] grid-cols-1 lg:grid-cols-2">
+      <div class="pointer-events-auto w-fit max-w-full self-center justify-self-start">
+        <div data-slot="cult-ui-marketing-hero-analytics-copy" class="flex flex-col justify-center px-12">
+          <h1 data-slot="cult-ui-marketing-hero-analytics-title" class="m-0 max-w-[18ch] text-[length:clamp(28px,2.8vw,40px)] leading-[1.12] font-bold tracking-[-0.025em] text-balance text-foreground"><%= title %></h1>
+          <p data-slot="cult-ui-marketing-hero-analytics-description" class="mt-4 max-w-[30ch] text-[length:clamp(15px,1.3vw,18px)] leading-[1.55] text-pretty text-muted-foreground"><%= description %></p>
+          <div data-slot="cult-ui-marketing-hero-analytics-actions" class="mt-6 flex flex-wrap gap-3">
+            <%= poetry_button(size: :lg, class: "rounded-full bg-foreground px-5 text-background hover:bg-foreground/90 active:scale-[0.97]") do |button| %>
+              <% button.with_leading do %>
+                <svg class="size-3" aria-hidden="true" focusable="false" viewBox="0 0 74 64"><path d="M37.5896 0.25L74.5396 64.25H0.639648L37.5896 0.25Z" fill="currentColor" /></svg>
+              <% end %>
+              <%= deploy_label %>
+            <% end %>
+            <%= poetry_button(variant: :outline, size: :lg, class: "rounded-full px-5 active:scale-[0.97]") { demo_label } %>
+          </div>
+        </div>
+      </div>
+
+      <div data-slot="cult-ui-marketing-hero-analytics-visual" class="pointer-events-none relative min-h-[400px]">
+        <div class="pointer-events-auto absolute bottom-2 -left-3">
+          <div data-slot="cult-ui-marketing-hero-analytics-app-logs" class="w-[270px] overflow-hidden rounded-[10px] border border-border/70 bg-card text-card-foreground">
+            <div class="flex items-center justify-between px-4 pt-3 pb-1.5">
+              <span class="text-[13px] font-semibold">App Logs</span>
+              <span class="font-mono text-xs text-muted-foreground"><%= logs_timestamp %></span>
+            </div>
+            <div class="px-2 pt-0.5 pb-2.5">
+              <% logs.each do |log| %>
+                <div data-slot="cult-ui-marketing-hero-analytics-log" class="flex items-center gap-1.5 rounded-md px-2 py-[5px] text-[11px] text-foreground/75">
+                  <span class="w-9 shrink-0 font-mono text-[10px] text-muted-foreground/80 tabular-nums"><%= log[:time] %></span>
+                  <span class="inline-flex size-5 shrink-0 items-center justify-center rounded border border-border bg-card text-[7px] font-bold text-muted-foreground"><%= log[:runtime] == :middleware ? "M" : "ƒe" %></span>
+                  <span class="shrink-0 font-mono text-[11px] text-muted-foreground"><%= log[:method] %></span>
+                  <span class="inline-flex shrink-0 items-center justify-center rounded border border-success/30 bg-success/10 px-[5px] py-0.5 font-mono text-[10px] leading-none font-semibold text-success"><%= log[:status] %></span>
+                  <span class="truncate text-[11px] text-muted-foreground"><%= log[:path] %></span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        <div class="pointer-events-auto absolute top-[36%] -right-1.5">
+          <div data-slot="cult-ui-marketing-hero-analytics-top-sources" class="w-[246px] overflow-hidden rounded-[10px] border border-border/70 bg-card text-card-foreground">
+            <div class="flex items-center justify-between px-4 pt-3 pb-1.5">
+              <span class="text-[13px] font-semibold">Top Sources</span>
+              <span class="text-xs text-muted-foreground"><%= value_name %></span>
+            </div>
+            <div class="flex flex-col gap-0.5 px-2 pt-0.5 pb-2.5">
+              <% sources.each do |source| %>
+                <div data-slot="cult-ui-marketing-hero-analytics-source" class="relative flex items-center justify-between gap-2 rounded-[5px] px-2 py-[5px]">
+                  <svg class="absolute inset-0 size-full" aria-hidden="true" focusable="false"><rect class="fill-muted" height="100%" rx="5" width="<%= number.(source[:visitors].fdiv(most) * 100) %>%" /></svg>
+                  <div class="relative flex min-w-0 items-center gap-2.5">
+                    <%= icons.fetch(source[:glyph]) %>
+                    <span class="text-xs text-muted-foreground"><%= source[:name] %></span>
+                  </div>
+                  <span class="relative shrink-0 text-xs text-muted-foreground tabular-nums"><%= number_with_delimiter(source[:visitors]) %></span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

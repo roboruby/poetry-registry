@@ -1,0 +1,75 @@
+<%# The original's demo. The first board runs (paused: false) until Toggle
+    Scroll holds it, and can be drawn on; Draw Color cycles the state its
+    strokes and the sketchpad's paint, as the demo's one shared state does.
+    Both buttons name the boards they drive (data-cult-ui-lightboard-for)
+    and carry the words the board writes back. The five boards under
+    "Drawing disabled" hold while the mouse is over them; the sketchpad is
+    held for good. The original's neutral-900 surfaces stay dark through
+    the dark class (the dark card colour, and the dark background on a
+    dark page), and its black ones are the dark background. %>
+<div class="w-full min-w-0 space-y-2 p-2 lg:space-y-4 lg:p-8">
+  <h1 class="text-3xl font-bold text-foreground">LightBoard Demo</h1>
+
+  <div class="w-full max-w-2xl">
+    <h2 class="mb-3 text-xl font-semibold">Controlled LightBoard with draw support</h2>
+    <p class="mb-3">Try drawing on this board by clicking and dragging.</p>
+
+    <div class="mb-3 flex space-x-4">
+      <%= poetry_button("data-cult-ui-lightboard-for": "lightboard-controlled lightboard-sketchpad",
+                        "data-cult-ui-lightboard-command": "draw-state",
+                        "data-cult-ui-lightboard-label": "Draw Color: %{state}") { "Draw Color: 2" } %>
+      <%= poetry_button(variant: :secondary,
+                        "data-cult-ui-lightboard-for": "lightboard-controlled",
+                        "data-cult-ui-lightboard-command": "scroll",
+                        "data-cult-ui-lightboard-label-held": "Toggle Scroll: On",
+                        "data-cult-ui-lightboard-label-running": "Toggle Scroll: Off") { "Toggle Scroll: Off" } %>
+    </div>
+
+    <div class="dark bg-card [html.dark_&]:bg-background">
+      <%= cult_ui_lightboard(id: "lightboard-controlled", rows: 12, light_size: 6, gap: 2, text: "CONTROLLED BOARD",
+                             font: :default, drawing: true, update_interval: 150, paused: false,
+                             colors: { background: "#0a0a0a", text_dim: "#555555", draw_line: "#E78AEA", text_bright: "#FFFFFF" }) %>
+    </div>
+  </div>
+
+  <h2 class="mb-3 text-xl font-semibold">Drawing disabled</h2>
+
+  <div class="dark w-full max-w-md bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-hello", text: "Hello World", rows: 7, gap: 1, light_size: 4, font: :default,
+                           update_interval: 150,
+                           colors: { background: "#1a1a1a", text_dim: "#3a3a3a", draw_line: "#7a7a7a", text_bright: "#ffffff" }) %>
+  </div>
+
+  <div class="dark w-full max-w-lg bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-danger", text: "DANGER ZONE", rows: 10, gap: 1, light_size: 5, font: :default,
+                           update_interval: 100,
+                           colors: { background: "#1a0000", text_dim: "#4a0000", draw_line: "#8a0000", text_bright: "#ff0000" }) %>
+  </div>
+
+  <div class="dark w-full max-w-xl bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-rainbow", rows: 15, light_size: 2, gap: 1, text: "Colors of the Rainbow",
+                           font: :default, update_interval: 200,
+                           colors: { background: "#1a1a1a", text_dim: "#ff9999", draw_line: "#ffff99", text_bright: "#99ffff" }) %>
+  </div>
+
+  <div class="dark w-full bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-matrix", rows: 20, light_size: 3, gap: 1, text: "THE MATRIX HAS YOU",
+                           font: :default, update_interval: 50,
+                           colors: { background: "#001a00", text_dim: "#006600", draw_line: "#00b300", text_bright: "#00ff00" }) %>
+  </div>
+
+  <div class="dark w-full max-w-2xl bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-neon", rows: 12, light_size: 4, gap: 2, text: "NEON DREAMS", font: :default,
+                           update_interval: 150,
+                           colors: { background: "#0a0a0a", text_dim: "#ff00ff33", draw_line: "#ff00ff66", text_bright: "#ff00ffff" }) %>
+  </div>
+
+  <h2 class="mb-3 text-xl font-semibold">sketchpad</h2>
+  <p class="mb-3">Try drawing on this board by clicking and dragging.</p>
+
+  <div class="dark mb-2 bg-card [html.dark_&]:bg-background">
+    <%= cult_ui_lightboard(id: "lightboard-sketchpad", label: "Sketchpad", rows: 22, light_size: 6, gap: 2, text: "",
+                           font: :default, drawing: true, update_interval: 150, paused: true,
+                           colors: { draw_line: "#6CF2E8" }) %>
+  </div>
+</div>

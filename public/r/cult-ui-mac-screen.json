@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cult-ui-mac-screen",
+  "type": "registry:component",
+  "title": "Mac screen",
+  "description": "Classic Mac frame with an image or GIF composited into the CRT",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_mac_screen/component.html.erb",
+      "target": "app/components/community/cult_ui_mac_screen/component.html.erb",
+      "content": "<%= element_tag(:div, **root_attributes) do %>\n  <%= image_tag frame_src, alt: frame_alt, class: css(:frame), data: {slot: \"cult-ui-mac-screen-frame\"} %>\n  <div data-slot=\"cult-ui-mac-screen-display\" class=\"<%= css(:display) %>\">\n    <%= image_tag src, alt: alt, class: css(:image), data: {slot: \"cult-ui-mac-screen-image\"} %>\n  </div>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_mac_screen/component.rb",
+      "target": "app/components/community/cult_ui_mac_screen/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiMacScreen\n    # A classic Macintosh picture with an image or GIF laid over its screen\n    # at fixed percentages of the picture, so the screen follows the\n    # picture's size. Both pictures are the host's own assets: nothing is\n    # bundled. A GIF keeps playing under reduced motion.\n    #\n    # Adapted from cult-ui's mac-screen (MIT, Copyright (c) 2023\n    # Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.\n    #\n    # @example A GIF on the Mac's screen\n    #   <%= cult_ui_mac_screen(frame_src: image_path(\"mac.png\"), src: image_path(\"screen.gif\")) %>\n    class Component < Poetry::Core::Component\n      helper :cult_ui_mac_screen\n\n      AGENT_RULES = [\n        \"frame_src: is the picture of the Mac, with its screen at 35.6% from the left and 22.27% from the top; supply your own asset.\",\n        \"src: is the image or GIF shown on the screen; a GIF keeps playing under reduced motion.\"\n      ].freeze\n\n      option :src, :string, required: true, doc: \"The image or GIF shown on the Mac's screen.\"\n      option :alt, :string, default: \"Screen content\", doc: \"The screen image's description.\"\n      option :frame_src, :string, required: true, doc: \"The picture of the Macintosh.\"\n      option :frame_alt, :string, default: \"Classic Macintosh Computer\", doc: \"The Mac picture's description.\"\n\n      part \"cult-ui-mac-screen\", \"The root around the Mac picture\"\n      part \"cult-ui-mac-screen-frame\", \"The Mac picture\"\n      part \"cult-ui-mac-screen-display\", \"The clipped box over the Mac's screen\"\n      part \"cult-ui-mac-screen-image\", \"The image on the screen\"\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_mac_screen/preview.rb",
+      "target": "app/components/community/cult_ui_mac_screen/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiMacScreen\n    class Preview < Poetry::Core::Preview::Base\n      def default\n        render_component(\n          frame_src: \"https://www.cult-ui.com/component-frames/apple-computer-img.png\",\n          src: \"https://media.giphy.com/media/sIIhZliB2McAo/giphy.gif\"\n        )\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/cult_ui_mac_screen/style.rb",
+      "target": "app/components/community/cult_ui_mac_screen/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module CultUiMacScreen\n    # Style dictionary: the picture sizes the box, the screen sits over it\n    # at percentages of that box.\n    class Style < Poetry::Core::Style\n      base \"relative inline-block\"\n\n      element :frame, \"w-full max-w-lg\"\n      element :display, \"absolute top-[22.27%] left-[35.6%] h-[37.89%] w-[28.79%] overflow-hidden rounded-[2.5%]\"\n      element :image, \"h-full w-full object-cover\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Pass frame_src: (the picture of the Macintosh, your own asset) and src: (the image or GIF for its screen). The screen sits at fixed percentages of the picture, so it follows the picture as it scales (up to 32rem wide). A GIF keeps playing under reduced motion.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@cult-ui",
+      "item": "mac-screen",
+      "url": "https://cult-ui.com/r/mac-screen.json",
+      "sha256": "ab38830e1148004be48bfa60f15749fde4b9916bb9794bc6e426600f109ceea6",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam",
+      "notice": "MIT License\n\nCopyright (c) 2023 Jordan-Gilliam\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+    },
+    "version": "af7435f6d6d7"
+  }
+}

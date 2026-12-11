@@ -1,0 +1,80 @@
+name: cult-ui-logo-carousel
+type: registry:component
+title: Logo carousel
+description: A board of columns whose logos swap in turn, the old one blurring away upward and the next rising in on a spring.
+traits:
+  - animated
+  - own-colors
+demoDependencies:
+  - cult-ui-gradient-heading
+docs: >-
+  cult_ui_logo_carousel(column_count: 3) renders a row of that many columns
+  (2 by default, up to 12), each a clipped box in which its logos take
+  turns. logos: takes keys of the fourteen logos the item carries (apple,
+  supabase, vercel, lowes, ally, pierre, bmw, claude, nextjs, tailwind,
+  upstash, typescript, stripe, openai) and shows them in the order given;
+  all fourteen, in that order, when left out. The logos are dealt into the
+  columns in order, round robin, and a column with fewer than the others is
+  filled from the start of the list, so every load shows the same board.
+  Every column changes its logo every two seconds, the last column first
+  and each one before it 200 ms later: the logo showing blurs away upward
+  and the next rises in and settles on a spring. The columns rise in when
+  the board loads. Each logo keeps its own colours in both schemes and is an
+  image named for its brand. The clock pauses off screen and in a hidden
+  tab; under reduced motion nothing animates and the columns hold their
+  first logos. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_logo_carousel_controller.js.
+css: |
+  /* Adapted from cult-ui's logo-carousel (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. A column
+     rises in when the board loads, each a tenth of a second after the one
+     before; a logo comes in on a spring (stiffness 300, damping 20) and
+     leaves on an ease-in. The controller marks the leaving logo with
+     data-state="leaving" and shows the next once that has finished. */
+  @keyframes community-cult-ui-logo-carousel-rise {
+    from { opacity: 0; translate: 0 50px; }
+  }
+  @keyframes community-cult-ui-logo-carousel-enter {
+    from { opacity: 0; translate: 0 10%; filter: blur(8px); }
+  }
+  @keyframes community-cult-ui-logo-carousel-exit {
+    to { opacity: 0; translate: 0 -20%; filter: blur(6px); }
+  }
+  [data-slot="cult-ui-logo-carousel-column"] {
+    animation: community-cult-ui-logo-carousel-rise 0.5s cubic-bezier(0, 0, 0.58, 1) both;
+  }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(2) { animation-delay: 0.1s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(3) { animation-delay: 0.2s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(4) { animation-delay: 0.3s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(5) { animation-delay: 0.4s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(6) { animation-delay: 0.5s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(7) { animation-delay: 0.6s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(8) { animation-delay: 0.7s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(9) { animation-delay: 0.8s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(10) { animation-delay: 0.9s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(11) { animation-delay: 1s; }
+  [data-slot="cult-ui-logo-carousel-column"]:nth-child(12) { animation-delay: 1.1s; }
+  [data-slot="cult-ui-logo-carousel-logo"] {
+    animation: community-cult-ui-logo-carousel-enter 711ms linear(0.0, 0.107, 0.34, 0.597, 0.818, 0.975, 1.067, 1.105, 1.105, 1.085, 1.057, 1.031, 1.01, 0.997, 0.99, 0.988, 0.99, 0.992, 0.995, 0.998, 1.0, 1.001, 1.001, 1.001, 1) both;
+  }
+  [data-slot="cult-ui-logo-carousel-logo"][data-state="leaving"] {
+    animation: community-cult-ui-logo-carousel-exit 0.3s cubic-bezier(0.42, 0, 1, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-logo-carousel-column"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-logo-carousel-logo"] {
+      animation: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-logo-carousel-column"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-logo-carousel-logo"] {
+    animation: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: logo-carousel
+  url: https://cult-ui.com/r/logo-carousel.json
+  sha256: 3ed15d72f26552b58126ca7cbaa784ba018fe2f1ad09c52537338c518b640582
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

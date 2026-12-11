@@ -1,0 +1,84 @@
+name: cult-ui-loading-carousel
+type: registry:component
+title: Loading carousel
+description: A carousel of tips to show while something loads, a picture per tip with its words, that moves on by itself while the current tip's bar fills, and wraps round after the last.
+traits:
+  - animated
+docs: >-
+  cult_ui_loading_carousel(tips: [{ text: "Drag a file anywhere to import
+  it.", image: image_url("tips/drag.png"), url: help_path }, ...]) renders
+  the tips on Poetry's carousel: each tip's picture (image: is its URL;
+  pictures are never bundled) and, under it, a bar per tip and the current
+  tip's words, a link opening url: in a new tab when the tip has one. It
+  moves to the next tip every autoplay_interval: milliseconds (4500),
+  gliding the picture across and coming back to the first after the last;
+  the current bar fills over that time and the earlier bars stay full
+  (show_progress: false lights only the current bar). A press on a bar
+  ("Go to tip N") goes to that tip, a swipe or the arrow keys move the
+  picture and the bars and words follow, and the wait starts over.
+  show_navigation: true adds previous and next buttons over the picture,
+  which wrap round; show_indicators: false drops the bars. aspect_ratio: is
+  :video (16:9), :square or :wide (2:1). background_tips: true puts each
+  tip's words over its picture, at text_position: :bottom or :top, and the
+  row under it then counts the tips ("Tip 2/5");
+  background_gradient: true darkens the picture from its bottom, for white
+  words over it. label: names the carousel region ("Tips"). The component
+  keeps the order it is given: pass tips.shuffle for a shuffled one. Every
+  change dispatches community--cult-ui-loading-carousel:change with
+  detail { index }. The box rises into place on load. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_loading_carousel_controller.js;
+  the timer pauses while the carousel is off screen or the tab is hidden,
+  and under reduced motion it holds the tip shown (the bars and buttons
+  still move it, at once). Words a press brings in are read out; words the
+  timer brings in are not.
+css: |
+  /* Adapted from cult-ui's loading-carousel (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The box
+     wears the original's soft shadow (a class on the root replaces it),
+     and rises 20 px into place over 0.8 s on load; words over a picture
+     rise the same way, 0.3 s later, over 0.5 s. While the controller
+     glides the carousel to a tip, snapping is held off so the glide is
+     not pulled to a stop on the way. Reduced motion keeps everything at
+     rest. */
+  @layer base {
+    [data-slot="cult-ui-loading-carousel"] {
+      box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.05), inset 0 1px 1px 0 rgba(255, 252, 240, 0.5),
+        inset 0 0 0 1px hsla(0, 0%, 100%, 0.1), 0 0 1px 0 rgba(28, 27, 26, 0.5);
+    }
+  }
+  [data-slot="cult-ui-loading-carousel"] {
+    animation: community-cult-ui-loading-carousel-rise 0.8s cubic-bezier(0, 0, 0.58, 1) both;
+  }
+  [data-slot="cult-ui-loading-carousel-tip"] {
+    animation: community-cult-ui-loading-carousel-rise 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.3s both;
+  }
+  [data-slot="cult-ui-loading-carousel"][data-gliding] [data-slot="carousel-content"] {
+    scroll-snap-type: none;
+  }
+  @keyframes community-cult-ui-loading-carousel-rise {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-loading-carousel"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-loading-carousel"] * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-loading-carousel"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-loading-carousel"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+source:
+  registry: "@cult-ui"
+  item: loading-carousel
+  url: https://cult-ui.com/r/loading-carousel.json
+  sha256: 00e62dc833167e98f1927c235749b382f3ea51e84fd0388b7623b318c611efd2
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

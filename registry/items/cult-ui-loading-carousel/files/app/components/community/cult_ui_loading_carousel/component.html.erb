@@ -1,0 +1,39 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:frame)) do %>
+    <%= element_tag(:div, **element_attributes(:stage)) do %>
+      <%= carousel %>
+      <%= navigation if show_navigation %>
+    <% end %>
+    <%= element_tag(:div, **footer_attributes) do %>
+      <%= element_tag(:div, **row_attributes) do %>
+        <% if show_indicators %>
+          <%= element_tag(:div, **element_attributes(:indicators)) do %>
+            <% tip_list.each_index do |index| %>
+              <%= element_tag(:button, **indicator_attributes(index)) do %>
+                <%= element_tag(:span, element_tag(:span, "", **fill_attributes), **element_attributes(:track)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, **caption_attributes) do %>
+          <% if background_tips %>
+            <% tip_list.each_index do |index| %>
+              <%= element_tag(:span, count_text(index), **words_attributes(index, :count)) %>
+            <% end %>
+            <%= chevron %>
+          <% else %>
+            <%= element_tag(:div, **words_box_attributes) do %>
+              <% tip_list.each_with_index do |tip, index| %>
+                <% if tip[:url].present? %>
+                  <%= element_tag(:a, tip[:text], **words_attributes(index, :link, link_to_tip(tip))) %>
+                <% else %>
+                  <%= element_tag(:span, tip[:text], **words_attributes(index, :text)) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,74 @@
+/* cult-ui-metal-button - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's metal-button (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The ring is
+   metal-fx 2.0.11 (MIT, Copyright (c) 2026 Jakub Antalik),
+   https://github.com/Jakubantalik/metal-fx, drawing Paper's Liquid Metal
+   shader from @paper-design/shaders 0.0.81 (Apache-2.0, Copyright 2026
+   Paper), https://github.com/paper-design/shaders - powered by Paper
+   Shaders, https://shaders.paper.design. These are its layers' looks,
+   keyed on the wrapper's data-theme (auto follows the .dark class) and
+   data-metal-variant, with data-ready set by the controller once the
+   ring is drawn: the hairline edge over the ring (2px for circle), a
+   faint inner shade, the circle's outer hairline in the dark scheme, and
+   the glow's opacity and, in the light scheme, its multiply blend. */
+[data-slot="cult-ui-metal-button"] {
+  --cult-ui-metal-button-edge: rgba(0, 0, 0, 0.06);
+  --cult-ui-metal-button-edge-width: 1px;
+  --cult-ui-metal-button-sheen: rgba(0, 0, 0, 0.02);
+  --cult-ui-metal-button-hairline: rgba(0, 0, 0, 0);
+  --cult-ui-metal-button-glow-opacity: 0.2746;
+}
+[data-slot="cult-ui-metal-button"][data-metal-variant="circle"] {
+  --cult-ui-metal-button-edge-width: 2px;
+}
+[data-slot="cult-ui-metal-button"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --cult-ui-metal-button-edge: rgba(255, 255, 255, 0.1);
+  --cult-ui-metal-button-sheen: rgba(255, 255, 255, 0.02);
+  --cult-ui-metal-button-glow-opacity: 0.7;
+}
+[data-slot="cult-ui-metal-button"][data-metal-variant="circle"]:is([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) {
+  --cult-ui-metal-button-hairline: rgba(0, 0, 0, 0.45);
+}
+
+[data-slot="cult-ui-metal-button-edge"] {
+  box-shadow: inset 0 0 0 var(--cult-ui-metal-button-edge-width) var(--cult-ui-metal-button-edge);
+}
+[data-slot="cult-ui-metal-button-sheen"] {
+  box-shadow: inset 0 0 50px 0 var(--cult-ui-metal-button-sheen);
+}
+[data-slot="cult-ui-metal-button-inner"] {
+  box-shadow: 0 0 0 1px var(--cult-ui-metal-button-hairline);
+}
+
+/* The ring and the glow fade in (0.15 s) once the ring is drawn. */
+[data-slot="cult-ui-metal-button-ring"],
+[data-slot="cult-ui-metal-button-glow"] {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+[data-slot="cult-ui-metal-button"][data-ready] [data-slot="cult-ui-metal-button-ring"] {
+  opacity: 1;
+}
+[data-slot="cult-ui-metal-button"][data-ready] [data-slot="cult-ui-metal-button-glow"] {
+  opacity: var(--cult-ui-metal-button-glow-opacity);
+}
+/* In the light scheme the glow multiplies into the ring, saturated. */
+[data-slot="cult-ui-metal-button"]:not([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) [data-slot="cult-ui-metal-button-glow"] {
+  mix-blend-mode: multiply;
+  filter: saturate(5.355) brightness(0.78);
+}
+[data-slot="cult-ui-metal-button"][data-metal-variant="circle"]:not([data-theme="dark"], [data-theme="auto"]:where(.dark, .dark *)) [data-slot="cult-ui-metal-button-glow"] {
+  filter: saturate(7.5) brightness(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-metal-button-ring"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-metal-button-glow"] {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-metal-button-ring"],
+:root[data-motion="reduce"] [data-slot="cult-ui-metal-button-glow"] {
+  transition: none;
+}
+

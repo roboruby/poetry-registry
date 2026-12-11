@@ -1,0 +1,209 @@
+name: cult-ui-kanban-board
+type: registry:component
+title: Kanban board
+description: A kanban board of status columns whose cards a person drags, or moves with the arrow keys, from one column to another.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  Render cult_ui_kanban_board(columns: [...]) with the columns in order, each
+  a hash of id:, title:, status: (todo, in-progress or done, which picks the
+  header's glyph; a done column dims its cards and strikes their titles) and
+  cards:. A card is a hash of id:, title:, tags: (a list of { label:,
+  variant: } with variant: feature, bug, design, done, improvement or docs),
+  assignee: ({ name:, avatar: }, drawn with Poetry's avatar, initials when
+  avatar: is blank) and date:; all but id: and title: may be left out. The
+  server renders the board as given. A card dragged onto another column, or
+  moved with Left Arrow and Right Arrow while it has focus (every card is a
+  tab stop named by its title and described by that hint), goes to the end of
+  that column; the counts follow, the move is announced in a polite live
+  region, and the board dispatches community--cult-ui-kanban-board:move with
+  detail { cardId, fromColumnId, toColumnId }. It posts nothing: listen for
+  the event (on the board or an ancestor) to keep the move, and render the
+  board again from your data. label: names the board, which is a horizontal
+  scroll region with columns of at least 150 px, so it scrolls on a phone. The
+  words are community.cult_ui_kanban_board.label, .hint and .moved (with
+  %{card} and %{column}). The tag, glyph and drop colours are the original's,
+  as custom properties on the root (--cult-ui-kanban-board-feature and
+  -feature-tint, and the same for bug, design, done, improvement and docs;
+  -todo, -in-progress and -done-glyph; -drop-tint and -drop-line) that a class
+  on the root can replace. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_kanban_board_controller.js;
+  reduced motion moves the card at once.
+css: |
+  /* Adapted from cult-ui's kanban-board (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The tag chips, the column glyphs and the drop target's tint and line
+     are the original's own colours, the same in both schemes. They are
+     custom properties in the base layer, so a class on the root replaces
+     them. The card, its ink and the avatar's fallback are the theme's. */
+  @layer base {
+    [data-slot="cult-ui-kanban-board"] {
+      --cult-ui-kanban-board-feature: #2563eb;
+      --cult-ui-kanban-board-feature-tint: rgba(59, 130, 246, 0.1);
+      --cult-ui-kanban-board-bug: #dc2626;
+      --cult-ui-kanban-board-bug-tint: rgba(239, 68, 68, 0.1);
+      --cult-ui-kanban-board-design: #9333ea;
+      --cult-ui-kanban-board-design-tint: rgba(168, 85, 247, 0.1);
+      --cult-ui-kanban-board-done: #059669;
+      --cult-ui-kanban-board-done-tint: rgba(16, 185, 129, 0.1);
+      --cult-ui-kanban-board-improvement: #d97706;
+      --cult-ui-kanban-board-improvement-tint: rgba(245, 158, 11, 0.1);
+      --cult-ui-kanban-board-docs: #0891b2;
+      --cult-ui-kanban-board-docs-tint: rgba(6, 182, 212, 0.1);
+      --cult-ui-kanban-board-todo-glyph: #b0b0b0;
+      --cult-ui-kanban-board-in-progress-glyph: #f59e0b;
+      --cult-ui-kanban-board-done-glyph: #10b981;
+      --cult-ui-kanban-board-drop-tint: rgba(59, 130, 246, 0.045);
+      --cult-ui-kanban-board-drop-line: rgba(59, 130, 246, 0.4);
+    }
+  }
+
+  [data-slot="cult-ui-kanban-board-column"][data-status="todo"] [data-slot="cult-ui-kanban-board-glyph"] {
+    color: var(--cult-ui-kanban-board-todo-glyph);
+  }
+  [data-slot="cult-ui-kanban-board-column"][data-status="in-progress"] [data-slot="cult-ui-kanban-board-glyph"] {
+    color: var(--cult-ui-kanban-board-in-progress-glyph);
+  }
+  [data-slot="cult-ui-kanban-board-column"][data-status="done"] [data-slot="cult-ui-kanban-board-glyph"] {
+    color: var(--cult-ui-kanban-board-done-glyph);
+  }
+
+  [data-slot="cult-ui-kanban-board-tag"] {
+    background-color: var(--cult-ui-kanban-board-feature-tint);
+    color: var(--cult-ui-kanban-board-feature);
+  }
+  [data-slot="cult-ui-kanban-board-tag"][data-variant="bug"] {
+    background-color: var(--cult-ui-kanban-board-bug-tint);
+    color: var(--cult-ui-kanban-board-bug);
+  }
+  [data-slot="cult-ui-kanban-board-tag"][data-variant="design"] {
+    background-color: var(--cult-ui-kanban-board-design-tint);
+    color: var(--cult-ui-kanban-board-design);
+  }
+  [data-slot="cult-ui-kanban-board-tag"][data-variant="done"] {
+    background-color: var(--cult-ui-kanban-board-done-tint);
+    color: var(--cult-ui-kanban-board-done);
+  }
+  [data-slot="cult-ui-kanban-board-tag"][data-variant="improvement"] {
+    background-color: var(--cult-ui-kanban-board-improvement-tint);
+    color: var(--cult-ui-kanban-board-improvement);
+  }
+  [data-slot="cult-ui-kanban-board-tag"][data-variant="docs"] {
+    background-color: var(--cult-ui-kanban-board-docs-tint);
+    color: var(--cult-ui-kanban-board-docs);
+  }
+
+  /* The headers fade down on load (300/26 spring, after 0.05 s). */
+  [data-slot="cult-ui-kanban-board-header"] {
+    animation: community-cult-ui-kanban-board-header 463ms linear(0, 0.047, 0.158, 0.299, 0.445, 0.581, 0.701, 0.799, 0.876, 0.933, 0.974, 1.001, 1.017, 1.025, 1.028, 1.027, 1.025, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1) 50ms both;
+  }
+  @keyframes community-cult-ui-kanban-board-header {
+    from { opacity: 0; translate: 0 -4px; }
+  }
+
+  /* A card: a 1 px ring in the border colour over a soft shadow. Hovered,
+     it lifts 2 px with a stronger shadow on a 400/20 spring and comes back
+     on a 300/26 one; pressed, it shrinks to 0.97. Dragged, it is raised
+     above the rest. In a done column it is at half opacity (not while it
+     is dragged) and its title is struck through in the muted ink. */
+  [data-slot="cult-ui-kanban-board-card"] {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.03);
+    transition:
+      translate 463ms linear(0, 0.047, 0.158, 0.299, 0.445, 0.581, 0.701, 0.799, 0.876, 0.933, 0.974, 1.001, 1.017, 1.025, 1.028, 1.027, 1.025, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1),
+      scale 463ms linear(0, 0.047, 0.158, 0.299, 0.445, 0.581, 0.701, 0.799, 0.876, 0.933, 0.974, 1.001, 1.017, 1.025, 1.028, 1.027, 1.025, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1),
+      box-shadow 463ms linear(0, 0.047, 0.158, 0.299, 0.445, 0.581, 0.701, 0.799, 0.876, 0.933, 0.974, 1.001, 1.017, 1.025, 1.028, 1.027, 1.025, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1);
+  }
+  @media (hover: hover) {
+    [data-slot="cult-ui-kanban-board-card"]:hover {
+      translate: 0 -2px;
+      box-shadow: 0 0 0 1px var(--border), 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+      transition:
+        translate 636ms linear(0, 0.116, 0.372, 0.657, 0.897, 1.061, 1.144, 1.163, 1.139, 1.095, 1.049, 1.012, 0.987, 0.975, 0.974, 0.978, 0.986, 0.993, 0.999, 1.002, 1.004, 1.004, 1.003, 1.002, 1),
+        scale 463ms linear(0, 0.047, 0.158, 0.299, 0.445, 0.581, 0.701, 0.799, 0.876, 0.933, 0.974, 1.001, 1.017, 1.025, 1.028, 1.027, 1.025, 1.021, 1.017, 1.013, 1.009, 1.006, 1.004, 1.002, 1),
+        box-shadow 636ms linear(0, 0.116, 0.372, 0.657, 0.897, 1.061, 1.144, 1.163, 1.139, 1.095, 1.049, 1.012, 0.987, 0.975, 0.974, 0.978, 0.986, 0.993, 0.999, 1.002, 1.004, 1.004, 1.003, 1.002, 1);
+    }
+  }
+  [data-slot="cult-ui-kanban-board-card"]:active {
+    scale: 0.97;
+  }
+  [data-slot="cult-ui-kanban-board-card"][data-dragging] {
+    z-index: 50;
+    box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  [data-slot="cult-ui-kanban-board-column"][data-status="done"] [data-slot="cult-ui-kanban-board-card"]:not([data-dragging]) {
+    opacity: 0.5;
+  }
+  [data-slot="cult-ui-kanban-board-column"][data-status="done"] [data-slot="cult-ui-kanban-board-card-title"] {
+    text-decoration-line: line-through;
+    text-decoration-color: var(--muted-foreground);
+  }
+  /* The copy of a moved card the controller leaves at its old place while
+     it fades out. */
+  [data-slot="cult-ui-kanban-board-card"][data-copy] {
+    position: absolute;
+    z-index: 50;
+    margin: 0;
+    pointer-events: none;
+  }
+  /* The avatar's initials, at the original's size and weight, with no ring
+     round them when there is no image (the original rings the image only). */
+  [data-slot="cult-ui-kanban-board"] [data-slot="avatar-fallback"] {
+    font-size: 9px;
+    font-weight: 700;
+  }
+  [data-slot="cult-ui-kanban-board"] [data-slot="avatar"]:not(:has([data-slot="avatar-image"]))::after {
+    border-color: transparent;
+  }
+
+  /* The drop target under a dragged card: a faint blue tint and a 1.2 %
+     swell on a 400/24 spring, and a line at its top that widens from 30 %
+     and fades in on a 500/28 spring. */
+  [data-slot="cult-ui-kanban-board-zone"] {
+    transition:
+      background-color 508ms linear(0, 0.075, 0.249, 0.457, 0.658, 0.826, 0.951, 1.033, 1.078, 1.094, 1.091, 1.076, 1.057, 1.037, 1.02, 1.007, 0.999, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1),
+      scale 508ms linear(0, 0.075, 0.249, 0.457, 0.658, 0.826, 0.951, 1.033, 1.078, 1.094, 1.091, 1.076, 1.057, 1.037, 1.02, 1.007, 0.999, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+  }
+  [data-slot="cult-ui-kanban-board-zone"][data-drag-over] {
+    background-color: var(--cult-ui-kanban-board-drop-tint);
+    scale: 1.012;
+  }
+  [data-slot="cult-ui-kanban-board-indicator"] {
+    background: linear-gradient(90deg, transparent, var(--cult-ui-kanban-board-drop-line), transparent);
+    transition:
+      opacity 460ms linear(0, 0.076, 0.25, 0.457, 0.654, 0.817, 0.939, 1.018, 1.062, 1.079, 1.078, 1.066, 1.05, 1.034, 1.02, 1.008, 1.001, 0.996, 0.994, 0.994, 0.994, 0.995, 0.997, 0.998, 1),
+      scale 460ms linear(0, 0.076, 0.25, 0.457, 0.654, 0.817, 0.939, 1.018, 1.062, 1.079, 1.078, 1.066, 1.05, 1.034, 1.02, 1.008, 1.001, 0.996, 0.994, 0.994, 0.994, 0.995, 0.997, 0.998, 1);
+  }
+  [data-slot="cult-ui-kanban-board-zone"]:not([data-drag-over]) > [data-slot="cult-ui-kanban-board-indicator"] {
+    opacity: 0;
+    scale: 0.3 1;
+  }
+
+  /* Reduced motion (the visitor's setting, or data-motion="reduce" on the
+     html element, unless data-motion="full"): the headers show at once and
+     every state is taken without a transition; the controller moves the
+     card at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-kanban-board-header"] {
+      animation: none;
+    }
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-kanban-board-card"], [data-slot="cult-ui-kanban-board-zone"], [data-slot="cult-ui-kanban-board-indicator"]) {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-kanban-board-header"] {
+    animation: none;
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-kanban-board-card"], [data-slot="cult-ui-kanban-board-zone"], [data-slot="cult-ui-kanban-board-indicator"]) {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: kanban-board
+  url: https://cult-ui.com/r/kanban-board.json
+  sha256: 46b10f0b2ef92638ae9503052c942a827ef4348786138e767f46da269f658738
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

@@ -1,0 +1,130 @@
+{
+  "name": "cult-ui-lightboard",
+  "type": "registry:component",
+  "title": "Lightboard",
+  "description": "A board of round lights on a canvas that scrolls a text across it in a five-row font, holds still on hover, and can be drawn on.",
+  "registryDependencies": [
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f603514dac31",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "lightboard",
+      "url": "https://cult-ui.com/r/lightboard.json",
+      "sha256": "068c477f4d4b61bfb15dc37c9cb50967d2176495a440a46c3300975f7f366e79",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "own-colors",
+      "pixel"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-lightboard.webp",
+      "width": 1344,
+      "height": 2144
+    },
+    "demo": "<%# The original's demo. The first board runs (paused: false) until Toggle\n    Scroll holds it, and can be drawn on; Draw Color cycles the state its\n    strokes and the sketchpad's paint, as the demo's one shared state does.\n    Both buttons name the boards they drive (data-cult-ui-lightboard-for)\n    and carry the words the board writes back. The five boards under\n    \"Drawing disabled\" hold while the mouse is over them; the sketchpad is\n    held for good. The original's neutral-900 surfaces stay dark through\n    the dark class (the dark card colour, and the dark background on a\n    dark page), and its black ones are the dark background. %>\n<div class=\"w-full min-w-0 space-y-2 p-2 lg:space-y-4 lg:p-8\">\n  <h1 class=\"text-3xl font-bold text-foreground\">LightBoard Demo</h1>\n\n  <div class=\"w-full max-w-2xl\">\n    <h2 class=\"mb-3 text-xl font-semibold\">Controlled LightBoard with draw support</h2>\n    <p class=\"mb-3\">Try drawing on this board by clicking and dragging.</p>\n\n    <div class=\"mb-3 flex space-x-4\">\n      <%= poetry_button(\"data-cult-ui-lightboard-for\": \"lightboard-controlled lightboard-sketchpad\",\n                        \"data-cult-ui-lightboard-command\": \"draw-state\",\n                        \"data-cult-ui-lightboard-label\": \"Draw Color: %{state}\") { \"Draw Color: 2\" } %>\n      <%= poetry_button(variant: :secondary,\n                        \"data-cult-ui-lightboard-for\": \"lightboard-controlled\",\n                        \"data-cult-ui-lightboard-command\": \"scroll\",\n                        \"data-cult-ui-lightboard-label-held\": \"Toggle Scroll: On\",\n                        \"data-cult-ui-lightboard-label-running\": \"Toggle Scroll: Off\") { \"Toggle Scroll: Off\" } %>\n    </div>\n\n    <div class=\"dark bg-card [html.dark_&]:bg-background\">\n      <%= cult_ui_lightboard(id: \"lightboard-controlled\", rows: 12, light_size: 6, gap: 2, text: \"CONTROLLED BOARD\",\n                             font: :default, drawing: true, update_interval: 150, paused: false,\n                             colors: { background: \"#0a0a0a\", text_dim: \"#555555\", draw_line: \"#E78AEA\", text_bright: \"#FFFFFF\" }) %>\n    </div>\n  </div>\n\n  <h2 class=\"mb-3 text-xl font-semibold\">Drawing disabled</h2>\n\n  <div class=\"dark w-full max-w-md bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-hello\", text: \"Hello World\", rows: 7, gap: 1, light_size: 4, font: :default,\n                           update_interval: 150,\n                           colors: { background: \"#1a1a1a\", text_dim: \"#3a3a3a\", draw_line: \"#7a7a7a\", text_bright: \"#ffffff\" }) %>\n  </div>\n\n  <div class=\"dark w-full max-w-lg bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-danger\", text: \"DANGER ZONE\", rows: 10, gap: 1, light_size: 5, font: :default,\n                           update_interval: 100,\n                           colors: { background: \"#1a0000\", text_dim: \"#4a0000\", draw_line: \"#8a0000\", text_bright: \"#ff0000\" }) %>\n  </div>\n\n  <div class=\"dark w-full max-w-xl bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-rainbow\", rows: 15, light_size: 2, gap: 1, text: \"Colors of the Rainbow\",\n                           font: :default, update_interval: 200,\n                           colors: { background: \"#1a1a1a\", text_dim: \"#ff9999\", draw_line: \"#ffff99\", text_bright: \"#99ffff\" }) %>\n  </div>\n\n  <div class=\"dark w-full bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-matrix\", rows: 20, light_size: 3, gap: 1, text: \"THE MATRIX HAS YOU\",\n                           font: :default, update_interval: 50,\n                           colors: { background: \"#001a00\", text_dim: \"#006600\", draw_line: \"#00b300\", text_bright: \"#00ff00\" }) %>\n  </div>\n\n  <div class=\"dark w-full max-w-2xl bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-neon\", rows: 12, light_size: 4, gap: 2, text: \"NEON DREAMS\", font: :default,\n                           update_interval: 150,\n                           colors: { background: \"#0a0a0a\", text_dim: \"#ff00ff33\", draw_line: \"#ff00ff66\", text_bright: \"#ff00ffff\" }) %>\n  </div>\n\n  <h2 class=\"mb-3 text-xl font-semibold\">sketchpad</h2>\n  <p class=\"mb-3\">Try drawing on this board by clicking and dragging.</p>\n\n  <div class=\"dark mb-2 bg-card [html.dark_&]:bg-background\">\n    <%= cult_ui_lightboard(id: \"lightboard-sketchpad\", label: \"Sketchpad\", rows: 22, light_size: 6, gap: 2, text: \"\",\n                           font: :default, drawing: true, update_interval: 150, paused: true,\n                           colors: { draw_line: \"#6CF2E8\" }) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_lightboard",
+      "options": [
+        {
+          "name": "colors",
+          "type": null,
+          "description": "Colours by light state, any CSS colour: draw_line (painted lights), background (the rows round the letters), text_dim (the letters), text_bright (the band behind them). Each one not given keeps the original's."
+        },
+        {
+          "name": "draw_state",
+          "type": "integer",
+          "default": 2,
+          "description": "The state a stroke paints: 0 background, 1 text_dim, 2 draw_line, 3 text_bright."
+        },
+        {
+          "name": "drawing",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets a press and a drag paint lights in the draw state's colour."
+        },
+        {
+          "name": "font",
+          "type": "symbol",
+          "default": "default",
+          "description": "The font: :default (A to Z) or :seven_segment (0 and 1)."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "default": 1.0,
+          "description": "Pixels between lights."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The board's name for screen readers; its text when blank."
+        },
+        {
+          "name": "light_size",
+          "type": "float",
+          "default": 4.0,
+          "description": "Each light's diameter in pixels."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "description": "Holds the board still when true and runs it when false, whatever the pointer does; when not given, hovering the board stops it."
+        },
+        {
+          "name": "rows",
+          "type": "integer",
+          "default": 5,
+          "description": "Rows of lights, at least 5; the letters grow by whole steps of 5 rows."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "default": "",
+          "description": "The words that scroll across the board, drawn in capitals."
+        },
+        {
+          "name": "update_interval",
+          "type": "float",
+          "default": 10.0,
+          "description": "Milliseconds between the extra steps the board takes on top of one column a frame: it scrolls 60 + 1000 / update_interval columns a second, the extra steps at most one a frame."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "text: scrolls across the board in capitals; the default font has A to Z and the space, font: :seven_segment the digits 0 and 1. Any other character draws as a space.",
+        "rows: is at least 5; the font grows by whole steps (rows / 5) and the board is rows * (light_size + gap) pixels tall. Its columns fill the box's width.",
+        "colors: takes draw_line, background, text_dim and text_bright, any CSS colour; the rest keep the original's. Put the board on a dark surface (class=\"dark bg-background\" round it), as the original does.",
+        "Buttons drive boards by id: data-cult-ui-lightboard-for: the ids, and data-cult-ui-lightboard-command: draw-state (cycles 0, 1, 2, 3, with data-cult-ui-lightboard-label: \"... %{state}\") or scroll (toggles the hold, with data-cult-ui-lightboard-label-held: and data-cult-ui-lightboard-label-running:)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_lightboard/component.rb",
+      "target": "app/components/community/cult_ui_lightboard/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_lightboard/preview.rb",
+      "target": "app/components/community/cult_ui_lightboard/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_lightboard/style.rb",
+      "target": "app/components/community/cult_ui_lightboard/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_lightboard_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_lightboard_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_lightboard(text: \"Hello World\") and the board fills its box's width with as many columns of lights as fit and scrolls the text across them in capitals: each letter's lit cells glow dim on a bright band, with the background colour in the rows above and below. rows: (5, at least 5) sets its height, the letters growing by whole steps of five rows; light_size: (4) and gap: (1) are pixels; update_interval: (10 ms) sets the speed, 60 + 1000 / update_interval columns a second (the extra steps at most one a frame); font: :seven_segment draws the digits 0 and 1. colors: takes draw_line, background, text_dim and text_bright, any CSS colour, a theme token included; each one not given keeps the original's, which are made for a dark surface (wrap the board in class=\"dark bg-background\"). Hovering a board holds it still; paused: true holds it and paused: false runs it whatever the pointer does, and a board without paused: dispatches community--cult-ui-lightboard:hover with hovered: in its detail as the mouse comes and goes. drawing: true lets a press and a drag paint a line of lights in the colour of draw_state: (2: draw_line; 0 background, 1 text_dim, 3 text_bright), which scroll with the words. Give boards an id: and a button on the page drives them with no script: data-cult-ui-lightboard-for: the ids, and data-cult-ui-lightboard-command: \"draw-state\" (cycles the draw state and writes data-cult-ui-lightboard-label: with %{state} replaced) or \"scroll\" (toggles the hold and writes data-cult-ui-lightboard-label-held: or -running:). The canvas is an image named by label: or the text, and a drawable board says how to draw. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_lightboard_controller.js; it scrolls only while the board is on screen and the tab is visible, and under reduced motion the board holds on its first frame while drawing still works."
+}

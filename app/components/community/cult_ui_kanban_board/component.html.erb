@@ -1,0 +1,21 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:grid)) do %>
+    <% board_columns.each do |column| %>
+      <%= element_tag(:div, **column_attributes(column)) do %>
+        <%= element_tag(:div, **element_attributes(:header)) do %>
+          <%= glyph(column) %>
+          <%= element_tag(:span, column[:title], **element_attributes(:title, { "id" => column[:title_id] })) %>
+          <%= element_tag(:span, column[:cards].size.to_s, **element_attributes(:count)) %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:zone)) do %>
+          <%= element_tag(:div, "", **element_attributes(:indicator, { "aria-hidden" => "true" })) %>
+          <%= element_tag(:ul, **element_attributes(:list, { "aria-labelledby" => column[:title_id] })) do %>
+            <%= safe_join(column[:cards].map { |card| card_tag(card) }) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, hint_text, **element_attributes(:hint, { "id" => hint_id, "hidden" => true })) %>
+  <%= element_tag(:div, "", **element_attributes(:live, { "aria-live" => "polite", "aria-atomic" => "true" })) %>
+<% end %>

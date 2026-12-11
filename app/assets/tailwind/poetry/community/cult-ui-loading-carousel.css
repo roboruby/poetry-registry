@@ -1,0 +1,43 @@
+/* cult-ui-loading-carousel - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's loading-carousel (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The box
+   wears the original's soft shadow (a class on the root replaces it),
+   and rises 20 px into place over 0.8 s on load; words over a picture
+   rise the same way, 0.3 s later, over 0.5 s. While the controller
+   glides the carousel to a tip, snapping is held off so the glide is
+   not pulled to a stop on the way. Reduced motion keeps everything at
+   rest. */
+@layer base {
+  [data-slot="cult-ui-loading-carousel"] {
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.05), inset 0 1px 1px 0 rgba(255, 252, 240, 0.5),
+      inset 0 0 0 1px hsla(0, 0%, 100%, 0.1), 0 0 1px 0 rgba(28, 27, 26, 0.5);
+  }
+}
+[data-slot="cult-ui-loading-carousel"] {
+  animation: community-cult-ui-loading-carousel-rise 0.8s cubic-bezier(0, 0, 0.58, 1) both;
+}
+[data-slot="cult-ui-loading-carousel-tip"] {
+  animation: community-cult-ui-loading-carousel-rise 0.5s cubic-bezier(0.42, 0, 0.58, 1) 0.3s both;
+}
+[data-slot="cult-ui-loading-carousel"][data-gliding] [data-slot="carousel-content"] {
+  scroll-snap-type: none;
+}
+@keyframes community-cult-ui-loading-carousel-rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-loading-carousel"],
+  :root:not([data-motion="full"]) [data-slot="cult-ui-loading-carousel"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-loading-carousel"],
+:root[data-motion="reduce"] [data-slot="cult-ui-loading-carousel"] * {
+  animation: none !important;
+  transition: none !important;
+}
+

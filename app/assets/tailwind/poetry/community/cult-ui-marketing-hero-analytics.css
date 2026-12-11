@@ -1,0 +1,102 @@
+/* cult-ui-marketing-hero-analytics - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's marketing-hero-analytics (MIT, Copyright (c)
+   2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+   section's ground is a step of muted over the page's background; the
+   dots wear a ring of it. The controller sets where the line and the
+   tooltip stand as fractions of the section, and data-flip when the
+   tooltip moves to the point's left. */
+[data-slot="cult-ui-marketing-hero-analytics"] {
+  --cult-ui-marketing-hero-analytics-surface: color-mix(in oklab, var(--muted) 55%, var(--background));
+  background-color: var(--cult-ui-marketing-hero-analytics-surface);
+}
+[data-slot="cult-ui-marketing-hero-analytics-halo"] {
+  display: none;
+  fill: var(--foreground);
+  opacity: 0.08;
+}
+[data-slot="cult-ui-marketing-hero-analytics-point"][data-active] [data-slot="cult-ui-marketing-hero-analytics-halo"] {
+  display: inline;
+}
+[data-slot="cult-ui-marketing-hero-analytics-dot"] {
+  stroke: var(--cult-ui-marketing-hero-analytics-surface);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.04));
+  transition: r 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-slot="cult-ui-marketing-hero-analytics-point"][data-active] [data-slot="cult-ui-marketing-hero-analytics-dot"] {
+  r: 6px;
+  stroke-width: 2px;
+}
+[data-slot="cult-ui-marketing-hero-analytics-hover-line"] {
+  left: calc(var(--cult-ui-marketing-hero-analytics-x, 0) * 100%);
+  transition: left 60ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-slot="cult-ui-marketing-hero-analytics-tooltip"] {
+  left: calc(var(--cult-ui-marketing-hero-analytics-x, 0) * 100% + 12px);
+  top: calc(var(--cult-ui-marketing-hero-analytics-y, 0) * 100% + 12px);
+  transition: left 60ms cubic-bezier(0.23, 1, 0.32, 1), top 60ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-slot="cult-ui-marketing-hero-analytics-tooltip"][data-flip] {
+  left: calc(var(--cult-ui-marketing-hero-analytics-x, 0) * 100% - 210px);
+}
+[data-slot="cult-ui-marketing-hero-analytics-tooltip-card"] {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.04);
+}
+:is([data-slot="cult-ui-marketing-hero-analytics-app-logs"], [data-slot="cult-ui-marketing-hero-analytics-top-sources"]) {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.03);
+}
+
+/* The entrances: the headline, the description and the actions rise out
+   of a blur 60 ms after load, 80 ms apart; the chart fades in from
+   260 ms; App Logs rises at 420 ms and Top Sources slides in from the
+   right at 540 ms. */
+@keyframes community-cult-ui-marketing-hero-analytics-rise {
+  from { opacity: 0; translate: 0 10px; filter: blur(4px); }
+}
+@keyframes community-cult-ui-marketing-hero-analytics-lift {
+  from { opacity: 0; translate: 0 8px; filter: blur(3px); }
+}
+@keyframes community-cult-ui-marketing-hero-analytics-fade {
+  from { opacity: 0; }
+}
+@keyframes community-cult-ui-marketing-hero-analytics-logs {
+  from { opacity: 0; translate: 0 12px; filter: blur(4px); }
+}
+@keyframes community-cult-ui-marketing-hero-analytics-sources {
+  from { opacity: 0; translate: 16px 0; filter: blur(4px); }
+}
+[data-slot="cult-ui-marketing-hero-analytics-title"] {
+  animation: community-cult-ui-marketing-hero-analytics-rise 700ms cubic-bezier(0.23, 1, 0.32, 1) 60ms backwards;
+}
+[data-slot="cult-ui-marketing-hero-analytics-description"] {
+  animation: community-cult-ui-marketing-hero-analytics-lift 700ms cubic-bezier(0.23, 1, 0.32, 1) 140ms backwards;
+}
+[data-slot="cult-ui-marketing-hero-analytics-actions"] {
+  animation: community-cult-ui-marketing-hero-analytics-lift 700ms cubic-bezier(0.23, 1, 0.32, 1) 220ms backwards;
+}
+[data-slot="cult-ui-marketing-hero-analytics-chart"] {
+  animation: community-cult-ui-marketing-hero-analytics-fade 800ms cubic-bezier(0.23, 1, 0.32, 1) 260ms backwards;
+}
+[data-slot="cult-ui-marketing-hero-analytics-app-logs"] {
+  animation: community-cult-ui-marketing-hero-analytics-logs 500ms cubic-bezier(0.23, 1, 0.32, 1) 420ms backwards;
+}
+[data-slot="cult-ui-marketing-hero-analytics-top-sources"] {
+  animation: community-cult-ui-marketing-hero-analytics-sources 500ms cubic-bezier(0.23, 1, 0.32, 1) 540ms backwards;
+}
+
+/* Reduced motion shows everything in place at once, and the line, the
+   tooltip and the dot move without easing. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-marketing-hero-analytics-title"], [data-slot="cult-ui-marketing-hero-analytics-description"], [data-slot="cult-ui-marketing-hero-analytics-actions"], [data-slot="cult-ui-marketing-hero-analytics-chart"], [data-slot="cult-ui-marketing-hero-analytics-app-logs"], [data-slot="cult-ui-marketing-hero-analytics-top-sources"]) {
+    animation: none;
+  }
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-marketing-hero-analytics-dot"], [data-slot="cult-ui-marketing-hero-analytics-hover-line"], [data-slot="cult-ui-marketing-hero-analytics-tooltip"]) {
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-marketing-hero-analytics-title"], [data-slot="cult-ui-marketing-hero-analytics-description"], [data-slot="cult-ui-marketing-hero-analytics-actions"], [data-slot="cult-ui-marketing-hero-analytics-chart"], [data-slot="cult-ui-marketing-hero-analytics-app-logs"], [data-slot="cult-ui-marketing-hero-analytics-top-sources"]) {
+  animation: none;
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-marketing-hero-analytics-dot"], [data-slot="cult-ui-marketing-hero-analytics-hover-line"], [data-slot="cult-ui-marketing-hero-analytics-tooltip"]) {
+  transition: none;
+}
+
