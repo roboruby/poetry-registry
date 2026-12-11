@@ -1,0 +1,182 @@
+{
+  "name": "cult-ui-feature-poll",
+  "type": "registry:component",
+  "title": "Feature poll",
+  "description": "Feature poll component with single or multiple selection, optional results, and keyboard navigation",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "77030ed41cec",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "feature-poll",
+      "url": "https://cult-ui.com/r/feature-poll.json",
+      "sha256": "915cfc4e5b14f835d7babdbbc004daea67a77a29f73c2e0a9a5cde0aef5cd7bc",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-feature-poll.webp",
+      "width": 1344,
+      "height": 3152
+    },
+    "demo": "<%# The original's demo: three polls. The first is bare, with its own title\n    and a description under each option; the second shows every share, its\n    bar and its track before a vote and locks once Submit Vote is pressed;\n    the third takes up to two and counts them on its button. %>\n<% features = [\n     [\"speed\", \"Faster builds\", \"Reduce compile and CI time\"],\n     [\"dx\", \"Better DX\", \"Improved tooling and workflows\"],\n     [\"docs\", \"Clearer docs\", \"More examples and guides\"],\n     [\"a11y\", \"Accessibility\", \"Stronger a11y defaults\"]\n   ]\n   votes = { \"speed\" => 42, \"dx\" => 28, \"docs\" => 30, \"a11y\" => 18 } %>\n<div class=\"grid w-full min-w-0 gap-8\">\n  <section class=\"w-full min-w-0 space-y-4\">\n    <h3 class=\"text-lg font-semibold\">Basic</h3>\n    <div class=\"w-full max-w-lg\">\n      <%= cult_ui_feature_poll(id: \"feature-poll-basic\", title: \"Which feature matters most?\",\n                               description: \"Pick one option to help us prioritize the roadmap.\") do |poll| %>\n        <% features.each do |value, label, description| %>\n          <% poll.with_option(value: value, label: label, description: description) %>\n        <% end %>\n      <% end %>\n    </div>\n  </section>\n  <section class=\"w-full min-w-0 space-y-4\">\n    <h3 class=\"text-lg font-semibold\">With Results</h3>\n    <%= poetry_card(title_tag: :h4, class: \"w-full max-w-lg\") do |card| %>\n      <% card.with_title { \"Vote for the next release focus\" } %>\n      <% card.with_description { \"Results appear after you submit your vote.\" } %>\n      <%= cult_ui_feature_poll(id: \"feature-poll-results\", votes: votes, show_results: true, progress: true, footer: true,\n                               submit: \"Submit Vote\", label: \"Release focus\") do |poll| %>\n        <% features.each do |value, label, _| %>\n          <% poll.with_option(value: value, label: label) %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n  <section class=\"w-full min-w-0 space-y-4\">\n    <h3 class=\"text-lg font-semibold\">Multiple Selection</h3>\n    <%= poetry_card(title_tag: :h4, class: \"w-full max-w-lg\") do |card| %>\n      <% card.with_title { \"Choose up to 2 priorities\" } %>\n      <% card.with_description { \"Select the features you want us to focus on next.\" } %>\n      <%= cult_ui_feature_poll(id: \"feature-poll-multiple\", multiple: true, max: 2, votes: votes, show_results: true,\n                               footer: true, submit: \"Submit\", label: \"Priorities\") do |poll| %>\n        <% features.each do |value, label, _| %>\n          <% poll.with_option(value: value, label: label) %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "cult_ui_feature_poll",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "A muted line under the title."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Locks every option."
+        },
+        {
+          "name": "footer",
+          "type": "boolean",
+          "default": false,
+          "description": "A footer with the vote count, and \"You voted\" after the vote."
+        },
+        {
+          "name": "form_method",
+          "type": "string",
+          "default": "post",
+          "description": "The form's method, with url:."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The option list's accessible name; the title when left out."
+        },
+        {
+          "name": "max",
+          "type": "integer",
+          "description": "With multiple:, how many may be chosen; the rest are disabled at that count."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets a person choose several options; square indicators."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "feature",
+          "description": "The field the chosen value posts as (name[] with multiple:)."
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "default": false,
+          "description": "With the results, a small progress track on each row."
+        },
+        {
+          "name": "show_results",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows each option's percentage and bar at once; without it they appear once voted."
+        },
+        {
+          "name": "submit",
+          "type": "string",
+          "description": "The submit button's words; no button when left out."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The poll's heading; leave it out where a card's title names the poll."
+        },
+        {
+          "name": "title_tag",
+          "type": "symbol",
+          "variants": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ],
+          "default": "h3",
+          "description": "The title's heading element."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the vote posts: the poll becomes a form and the submit button submits it."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The value (or, with multiple:, the values) chosen on load."
+        },
+        {
+          "name": "voted",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the poll already voted: options locked, results shown."
+        },
+        {
+          "name": "votes",
+          "type": null,
+          "default": {},
+          "description": "Vote counts by option value, for the results."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "options",
+          "many": true,
+          "description": "One choice: value: (what the poll selects), label:, description: (a muted line under it), disabled: (never selectable); the block is a leading mark; class: lands on the option.",
+          "setter_args": {
+            "option": 0
+          },
+          "yieldless": [
+            "option"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Options via with_option(value:, label:, description:, disabled:) with an optional block for a leading mark; value: is what the poll selects and posts.",
+        "votes: is a Hash of option value => count; the server renders each option's percentage of the total. show_results: shows the percentages and bars at once (progress: adds a small track); without it they appear once the person votes. footer: adds the vote count, and \"You voted\" after the vote.",
+        "submit: renders a full-width submit button, disabled until something is chosen; with multiple: it reads \"<submit> (n selected)\". max: disables the options not chosen once that many are.",
+        "Record the vote with url: (a form that posts name: (single) or name[] (multiple)), or listen for community--cult-ui-feature-poll:vote (detail.value); :change fires on every selection."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_feature_poll/component.html.erb",
+      "target": "app/components/community/cult_ui_feature_poll/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_poll/component.rb",
+      "target": "app/components/community/cult_ui_feature_poll/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_poll/preview.rb",
+      "target": "app/components/community/cult_ui_feature_poll/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_poll/style.rb",
+      "target": "app/components/community/cult_ui_feature_poll/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_feature_poll_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_feature_poll_controller.js"
+    }
+  ],
+  "docs": "cult_ui_feature_poll(votes: {...}, show_results: true, progress: true, footer: true, submit: \"Submit Vote\") with one poll.with_option(value:, label:) per choice renders the poll: a column of bordered rows, each with a round indicator that fills and checks while it is chosen, the label and an optional description:, and a full-width submit button that stays disabled until something is chosen. A click chooses an option and a second click clears it; with multiple: true the indicators are square, each click adds or removes, max: disables the options not chosen once that many are, and the button reads \"Submit (2 selected)\". show_results: shows every share at once, before any vote, from votes: (a Hash of option value => count): each option's percentage and a bar behind the row as wide as that share, and with progress: true a small track beside the percentage. Without show_results: they appear when the person votes. Submitting turns every option to its voted look and locks it and drops the button. footer: true adds the vote total (\"42 votes\", \"1 vote\") and, after the vote, \"You voted\". value: and voted: true render a poll already chosen or voted. Record the vote with url: (the poll becomes a form that posts name:, or name[] with multiple:, and form_method:), or listen for community--cult-ui-feature-poll:vote (detail.value); :change fires on every pick. title:, description: and title_tag: add the poll's own header, label: names the option list, and disabled: locks it. The options are a role=listbox of role=option buttons with aria-selected (aria-multiselectable with multiple:); arrow keys, Home and End move between them and wrap. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_feature_poll_controller.js."
+}

@@ -1,0 +1,54 @@
+name: cult-ui-feature-poll
+type: registry:component
+title: Feature poll
+description: "Feature poll component with single or multiple selection, optional results, and keyboard navigation"
+source:
+  registry: "@cult-ui"
+  item: feature-poll
+  url: https://cult-ui.com/r/feature-poll.json
+  sha256: 915cfc4e5b14f835d7babdbbc004daea67a77a29f73c2e0a9a5cde0aef5cd7bc
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+docs: >-
+  cult_ui_feature_poll(votes: {...}, show_results: true, progress: true,
+  footer: true, submit: "Submit Vote") with one poll.with_option(value:,
+  label:) per choice renders the poll: a column of bordered rows, each with a
+  round indicator that fills and checks while it is chosen, the label and an
+  optional description:, and a full-width submit button that stays disabled
+  until something is chosen. A click chooses an option and a second click
+  clears it; with multiple: true the indicators are square, each click adds
+  or removes, max: disables the options not chosen once that many are, and
+  the button reads "Submit (2 selected)". show_results: shows every share
+  at once, before any vote, from votes: (a Hash of option value => count):
+  each option's percentage and a bar behind the row as wide as that share,
+  and with progress: true a small track beside the percentage. Without
+  show_results: they appear when the person votes. Submitting turns every
+  option to its voted look and locks it and drops the button. footer: true
+  adds the vote total ("42 votes", "1 vote") and, after the vote, "You
+  voted". value: and voted: true render a poll already chosen or voted.
+  Record the vote with url: (the poll becomes a form that posts name:, or
+  name[] with multiple:, and form_method:), or listen for
+  community--cult-ui-feature-poll:vote (detail.value); :change fires on every
+  pick. title:, description: and title_tag: add the poll's own header,
+  label: names the option list, and disabled: locks it. The options are a
+  role=listbox of role=option buttons with aria-selected
+  (aria-multiselectable with multiple:); arrow keys, Home and End move
+  between them and wrap. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_feature_poll_controller.js.
+css: |
+  /* Adapted from cult-ui's feature-poll (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The bar
+     behind each option and the fill of its track change width over 500 ms
+     when the results first show; under reduced motion they change at
+     once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-feature-poll-progress"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-feature-poll-track-fill"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-feature-poll-progress"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-feature-poll-track-fill"] {
+    transition: none;
+  }

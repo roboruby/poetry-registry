@@ -1,0 +1,29 @@
+/* cult-ui-folded-card - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's folded-card (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The card and its surface are clipped by an eight-sided shape with a 40px
+   diagonal cut at the top-right and 8px cuts at the other corners. The cut
+   also trims the fold's square to the dog-ear the page shows. */
+[data-slot="cult-ui-folded-card"],
+[data-slot="cult-ui-folded-card-link"],
+[data-slot="cult-ui-folded-card-border"] {
+  clip-path: polygon(0 8px, 8px 0, calc(100% - 40px) 0, 100% 40px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+/* The ring: the border colour painted over the whole box, with the inside
+   cut out by masking the content box away. */
+[data-slot="cult-ui-folded-card-border"] {
+  background: var(--border);
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+}
+
+/* The card clips its own outline, so a keyboard focus is the ring in the
+   focus colour, a little thicker. */
+[data-slot="cult-ui-folded-card-link"]:focus-visible > [data-slot="cult-ui-folded-card-border"] {
+  background: var(--ring);
+  padding: 2px;
+}
+

@@ -1,0 +1,129 @@
+<%# The original's configurator. The stage (16:9, rounded, bordered) holds
+    the glass, filling it; under it the five images as a toggle group and a
+    form that loads an address (Enter or Load URL). Beside it from md: up,
+    in a 380 px column, and under it below that: Reset defaults, the shader
+    library's four presets, the three selects, the three colour fields and
+    the twelve sliders with their readouts. Every control names the glass
+    (data-cult-ui-fluted-glass-for) and an option, and the glass's
+    controller takes the setting at once; the preset and reset buttons are
+    commands whose options travel in the button's value, and the controller
+    moves every control to the new values. %>
+<% glass = "fluted-glass" %>
+<% presets = Community::CultUiFlutedGlass::Component::PRESETS %>
+<% defaults = presets[:default] %>
+<% images = [ [ "Flowers", "https://paper.design/flowers.webp" ],
+              [ "Mountains", "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1280&q=80&fm=webp" ],
+              [ "Abstract", "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80&fm=webp" ],
+              [ "Forest", "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1280&q=80&fm=webp" ],
+              [ "Ocean", "https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1280&q=80&fm=webp" ] ] %>
+<% caption = "text-xs text-muted-foreground" %>
+<% bind = ->(option) { { "data-cult-ui-fluted-glass-for": glass, "data-cult-ui-fluted-glass-option": option.to_s } } %>
+<% select = lambda do |option, label, choices, wide: false|
+     tag.div(class: [ "space-y-1", ("sm:col-span-2" if wide) ]) do
+       safe_join([ poetry_label(for_id: "#{glass}-#{option}", class: caption) { label },
+                   poetry_select(id: "#{glass}-#{option}", value: defaults[option].to_s, trigger_class: "w-full",
+                                 **bind.(option)) do |menu|
+                     choices.each { |value, text| menu.with_item(value: value) { text } }
+                   end ])
+     end
+   end %>
+<% color = lambda do |option, label|
+     tag.div(class: "space-y-1") do
+       safe_join([ poetry_label(for_id: "#{glass}-#{option}", class: caption) { label },
+                   poetry_input(id: "#{glass}-#{option}", value: defaults[option], class: "font-mono text-xs", **bind.(option)) ])
+     end
+   end %>
+<% slider = lambda do |option, label, min: 0, max: 1, step: 0.01, unit: nil|
+     value = defaults[option]
+     tag.div(class: "space-y-2") do
+       safe_join([
+         tag.div(class: "flex items-center justify-between gap-2") do
+           safe_join([ poetry_label(id: "#{glass}-#{option}-label", class: "text-muted-foreground") { label },
+                       tag.span(unit ? "#{value.round}#{unit}" : format("%.2f", value), class: "#{caption} tabular-nums",
+                                "data-cult-ui-fluted-glass-for": glass, "data-cult-ui-fluted-glass-readout": option.to_s) ])
+         end,
+         poetry_slider(name: option.to_s, value: value, min: min, max: max, step: step,
+                       labelled_by: "#{glass}-#{option}-label", **(unit ? { value_text: "%{value}#{unit}" } : {}),
+                       **bind.(option))
+       ])
+     end
+   end %>
+<div class="flex w-full min-w-0 flex-col gap-8 bg-background p-4 md:flex-row md:p-8">
+  <div class="flex w-full min-w-0 flex-col gap-4 md:max-w-[min(100%,800px)] md:flex-1">
+    <div class="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted/30 shadow-sm">
+      <%= cult_ui_fluted_glass(id: glass, src: images.first.last, class: "absolute inset-0 size-full") %>
+    </div>
+
+    <div class="space-y-2">
+      <%= poetry_label(id: "#{glass}-image-label", class: caption) { "Image" } %>
+      <%= poetry_toggle_group(type: :single, value: images.first.last, label: "Image", class: "flex-wrap",
+                              **bind.(:src)) do |group| %>
+        <% images.each do |label, url| %>
+          <% group.with_item(value: url, label: label, title: label,
+                             class: "relative h-14 w-24 overflow-hidden rounded-lg border-2 border-transparent p-0 " \
+                                    "opacity-80 transition-opacity hover:bg-transparent hover:opacity-100 " \
+                                    "data-pressed:border-primary data-pressed:bg-transparent data-pressed:opacity-100 " \
+                                    "data-pressed:ring-2 data-pressed:ring-ring/40") do %>
+            <%= tag.img(src: url, alt: "", decoding: "async", class: "size-full object-cover") %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= form_with(url: "#", method: :get, builder: Poetry::Ui::FormBuilder,
+                  class: "flex flex-col gap-2 sm:flex-row sm:items-end",
+                  data: { cult_ui_fluted_glass_for: glass }) do |form| %>
+      <div class="min-w-0 flex-1 space-y-1">
+        <%= poetry_label(for_id: "#{glass}-url", class: caption) { "Custom image URL" } %>
+        <%= poetry_input(id: "#{glass}-url", name: "src", placeholder: "https://…", class: "font-mono text-xs",
+                         "data-cult-ui-fluted-glass-option": "src") %>
+      </div>
+      <%= form.submit("Load URL", variant: :secondary, class: "shrink-0") %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-5 md:w-[380px] md:shrink-0">
+    <div class="flex flex-wrap items-center gap-2">
+      <%= poetry_button(variant: :outline, size: :sm, command: "--reset", commandfor: glass) { "Reset defaults" } %>
+    </div>
+
+    <div class="space-y-2">
+      <%= poetry_label(id: "#{glass}-presets-label", class: caption) { "Library presets" } %>
+      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="fluted-glass-presets-label">
+        <% presets.each do |name, options| %>
+          <%= poetry_button(variant: :secondary, size: :sm, command: "--set", commandfor: glass, value: options.to_json) do %>
+            <%= name.to_s.capitalize %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <%= select.(:shape, "Grid shape", [ %w[lines lines], %w[lines_irregular linesIrregular], %w[wave wave],
+                                          %w[zigzag zigzag], %w[pattern pattern] ]) %>
+      <%= select.(:distortion_shape, "Distortion shape", %w[prism lens contour cascade flat].map { [ _1, _1 ] }) %>
+      <%= select.(:fit, "Fit", %w[cover contain none].map { [ _1, _1 ] }, wide: true) %>
+    </div>
+
+    <div class="grid gap-3">
+      <%= color.(:color_back, "Background") %>
+      <%= color.(:color_shadow, "Shadow tint") %>
+      <%= color.(:color_highlight, "Highlight tint") %>
+    </div>
+
+    <div class="space-y-4">
+      <%= slider.(:distortion, "Distortion") %>
+      <%= slider.(:size, "Stripe size") %>
+      <%= slider.(:shadows, "Shadows") %>
+      <%= slider.(:highlights, "Highlights") %>
+      <%= slider.(:angle, "Angle", max: 180, step: 1, unit: "°") %>
+      <%= slider.(:edges, "Edges") %>
+      <%= slider.(:blur, "Blur") %>
+      <%= slider.(:stretch, "Stretch") %>
+      <%= slider.(:shift, "Shift", min: -1) %>
+      <%= slider.(:margin, "Margin") %>
+      <%= slider.(:grain_mixer, "Grain mixer") %>
+      <%= slider.(:grain_overlay, "Grain overlay") %>
+    </div>
+  </div>
+</div>

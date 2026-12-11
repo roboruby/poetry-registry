@@ -1,0 +1,51 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:surface)) do %>
+    <%= element_tag(:div, **element_attributes(:body)) do %>
+      <%= element_tag(:div, **texts_attributes) do %>
+        <% step_list.each_with_index do |step, index| %>
+          <%= element_tag(:div, **text_attributes(index)) do %>
+            <%= element_tag(:h2, step[:title], **element_attributes(:title)) %>
+            <% if step[:description].present? %>
+              <%= element_tag(:p, step[:description], **element_attributes(:description)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% step_list.each_with_index do |step, index| %>
+        <%= element_tag(:div, **media_attributes(index)) do %>
+          <% if index < 2 %>
+            <%= element_tag(:div, **element_attributes(:layout)) do %>
+              <% step[:images].each_index do |order| %>
+                <%= element_tag(:img, **image_attributes(index, order)) %>
+              <% end %>
+            <% end %>
+          <% elsif index == 2 %>
+            <%= element_tag(:img, **image_attributes(index, 0)) %>
+          <% else %>
+            <%= element_tag(:div, **element_attributes(:showcase)) do %>
+              <%= element_tag(:img, **image_attributes(index, 0)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:progress)) do %>
+        <%= element_tag(:nav, **nav_attributes) do %>
+          <%= element_tag(:ol, **element_attributes(:list, { "role" => "list" })) do %>
+            <% step_list.each_with_index do |step, index| %>
+              <%= element_tag(:li, **step_attributes(index)) do %>
+                <%= element_tag(:span, **element_attributes(:row)) do %>
+                  <%= element_tag(:span, **element_attributes(:dot, { "aria-hidden" => "true" })) do %>
+                    <%= element_tag(:span, check_icon, **element_attributes(:check)) %>
+                    <%= element_tag(:span, (index + 1).to_s, **element_attributes(:number)) %>
+                  <% end %>
+                  <%= element_tag(:span, step[:name], **element_attributes(:step_name)) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:button, "", **next_attributes) %>
+<% end %>

@@ -1,0 +1,62 @@
+<%# The original's page: four floating panels in a row. Its triggers wear the primary, secondary, accent and muted surfaces; the rows and swatches do nothing until a host wires them, where the original logs to the console. %>
+<div class="w-full min-w-0 space-y-8 p-8">
+  <h2 class="mb-4 text-3xl font-bold">FloatingPanel Examples</h2>
+  <div class="flex flex-col flex-wrap items-start gap-4 md:flex-row">
+    <%= cult_ui_floating_panel(id: "cult-ui-floating-panel-note", content_class: "w-80") do |panel| %>
+      <% panel.with_trigger(variant: :default) { "Add Note" } %>
+      <%= panel.form do %>
+        <%= panel.body do %>
+          <%= panel.label { "Note" } %>
+          <%= panel.textarea(class: "min-h-[100px]") %>
+        <% end %>
+        <%= panel.footer do %>
+          <%= panel.close_button %>
+          <%= panel.submit_button %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= cult_ui_floating_panel(id: "cult-ui-floating-panel-color", content_class: "w-64") do |panel| %>
+      <% panel.with_trigger(variant: :secondary) { "Choose Color" } %>
+      <%= panel.body do %>
+        <div class="grid grid-cols-3 gap-2">
+          <% [["Orange red", "bg-[#FF5733]"], ["Green", "bg-[#33FF57]"], ["Blue", "bg-[#3357FF]"],
+              ["Magenta", "bg-[#FF33F1]"], ["Cyan", "bg-[#33FFF1]"], ["Yellow", "bg-[#F1FF33]"]].each do |name, swatch| %>
+            <%= tag.button("", type: "button", "aria-label": name,
+                           class: "size-12 rounded-full #{swatch} ring-offset-2 ring-offset-popover outline-none transition-[scale] hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary active:scale-90") %>
+          <% end %>
+        </div>
+      <% end %>
+      <%= panel.footer do %>
+        <%= panel.close_button %>
+      <% end %>
+    <% end %>
+
+    <%= cult_ui_floating_panel(id: "cult-ui-floating-panel-actions", content_class: "w-56") do |panel| %>
+      <% panel.with_trigger(variant: :secondary, class: "bg-accent text-accent-foreground hover:bg-accent/90") { "Quick Actions" } %>
+      <%= panel.body do %>
+        <% [[:plus, "New File"], [:image, "Upload Image"], [:paintbrush, "Edit Colors"]].each_with_index do |(icon, words), index| %>
+          <%= panel.button(stagger: index, class: "gap-4 px-2 py-1 hover:bg-muted hover:text-foreground") do %>
+            <%= poetry_icon(name: icon, class: "size-4") %>
+            <span><%= words %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= panel.footer do %>
+        <%= panel.close_button %>
+      <% end %>
+    <% end %>
+
+    <%= cult_ui_floating_panel(id: "cult-ui-floating-panel-image", content_class: "w-80") do |panel| %>
+      <% panel.with_trigger(variant: :secondary, class: "bg-muted text-muted-foreground hover:bg-muted/90") { "Preview Image" } %>
+      <%= panel.body do %>
+        <img src="https://www.cult-ui.com/placeholder.svg?height=200&width=300" alt="Preview" class="h-auto w-full rounded-md">
+        <p class="mt-2 text-sm text-muted-foreground">Image preview description goes here.</p>
+      <% end %>
+      <%= panel.footer do %>
+        <%= panel.close_button %>
+        <%= panel.button(class: "bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground focus-visible:bg-primary/90 focus-visible:text-primary-foreground") { "Download" } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

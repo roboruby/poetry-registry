@@ -1,0 +1,107 @@
+{
+  "name": "cult-ui-feature-voting",
+  "type": "registry:component",
+  "title": "Feature voting",
+  "description": "List of features with up-vote support, optional sorting by vote count, and controlled or uncontrolled state",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "551ca8150771",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "feature-voting",
+      "url": "https://cult-ui.com/r/feature-voting.json",
+      "sha256": "212d9c561454bc4432953f180885b120a8747ce9b9aa47c93c3f4d9b5202c5e8",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-feature-voting.webp",
+      "width": 1344,
+      "height": 2156
+    },
+    "demo": "<div class=\"flex w-full min-w-0 max-w-lg flex-col gap-10 py-6\">\n  <div class=\"space-y-4\">\n    <h3 class=\"text-lg font-semibold\">Sorted with vote counts</h3>\n    <div class=\"border-border bg-card rounded-lg border p-4\">\n      <div class=\"w-full max-w-md\">\n        <%= cult_ui_feature_voting(id: \"feature-voting-sorted\", sort: :desc) do |list| %>\n          <% list.with_item(value: \"dark-mode\", title: \"Dark Mode\", description: \"Add system-wide dark mode support with automatic detection\", votes: 142, voted: true) %>\n          <% list.with_item(value: \"keyboard-shortcuts\", title: \"Keyboard Shortcuts\", description: \"Customizable keyboard shortcuts for power users\", votes: 89) %>\n          <% list.with_item(value: \"export-pdf\", title: \"Export to PDF\", description: \"Export documents and reports as PDF files\", votes: 67) %>\n          <% list.with_item(value: \"api-access\", title: \"API Access\", description: \"Public API for third-party integrations\", votes: 203) %>\n          <% list.with_item(value: \"mobile-app\", title: \"Mobile App\", description: \"Native iOS and Android applications\", votes: 156) %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n  <div class=\"space-y-4\">\n    <h3 class=\"text-lg font-semibold\">Basic list</h3>\n    <div class=\"w-full max-w-sm\">\n      <%= cult_ui_feature_voting(id: \"feature-voting-basic\", layout: :inline, sort: :none) do |list| %>\n        <% list.with_item(value: \"dark-mode\", title: \"Dark mode\", description: \"System-aware dark theme\") %>\n        <% list.with_item(value: \"keyboard-shortcuts\", title: \"Keyboard shortcuts\", description: \"Customizable hotkeys\") %>\n      <% end %>\n    </div>\n  </div>\n  <div class=\"space-y-4\">\n    <h3 class=\"text-lg font-semibold\">Sorted by votes</h3>\n    <div class=\"w-full max-w-sm\">\n      <%= cult_ui_feature_voting(id: \"feature-voting-by-votes\", layout: :inline, sort: :desc) do |list| %>\n        <% list.with_item(value: \"a\", title: \"Option A\", votes: 2, class: \"gap-2\") %>\n        <% list.with_item(value: \"b\", title: \"Option B\", votes: 5, class: \"gap-2\") %>\n        <% list.with_item(value: \"c\", title: \"Option C\", votes: 1, class: \"gap-2\") %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_feature_voting",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Locks every row: the buttons do nothing."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Feature voting list",
+          "description": "The list's accessible name."
+        },
+        {
+          "name": "layout",
+          "type": "symbol",
+          "variants": [
+            "upvote",
+            "inline"
+          ],
+          "default": "upvote",
+          "description": "`:upvote` (arrow and count stacked in a button) or `:inline`."
+        },
+        {
+          "name": "sort",
+          "type": "symbol",
+          "variants": [
+            "desc",
+            "asc",
+            "none"
+          ],
+          "default": "desc",
+          "description": "Row order by votes: :desc, :asc, or :none for the order given."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "items",
+          "many": true,
+          "description": "One feature: value: (its id), title:, description:, votes: (its count), voted: (the person has voted), disabled: (cannot be voted on); class: lands on the row.",
+          "setter_args": {
+            "item": 0
+          }
+        }
+      ],
+      "agent_rules": [
+        "Items via with_item(value:, title:, description:, votes:, voted:, disabled:); votes: and voted: are the state the server renders and the order sort: gives (:desc, :asc, or :none to keep the given order).",
+        "A click on an item's button votes (+1) or removes the vote (-1, never below 0), re-sorts the rows and dispatches community--cult-ui-feature-voting:change with detail { value, voted, votes }.",
+        "There is no url:; record votes by listening for the change event."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_feature_voting/component.html.erb",
+      "target": "app/components/community/cult_ui_feature_voting/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_voting/component.rb",
+      "target": "app/components/community/cult_ui_feature_voting/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_voting/preview.rb",
+      "target": "app/components/community/cult_ui_feature_voting/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_voting/style.rb",
+      "target": "app/components/community/cult_ui_feature_voting/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_feature_voting_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_feature_voting_controller.js"
+    }
+  ],
+  "docs": "cult_ui_feature_voting(sort: :desc, layout: :upvote, label: \"Feature voting list\") with one list.with_item(value:, title:, description:, votes:, voted:, disabled:) per feature renders a ul of bordered rows. The server renders every count, the voted state and the order (sort: :desc or :asc by votes, :none keeps the order given). A click on a row's button adds the person's vote or takes it back (never below 0), updates the count, aria-pressed and the button's name at once, re-sorts the rows and dispatches community--cult-ui-feature-voting:change with detail { value, voted, votes }. layout: :upvote stacks an arrow over the count in a button before the words; layout: :inline puts the count and a \"Vote\" button at the row's end. disabled: locks the list, and an item's disabled: one row. There is no url:; record votes from the change event. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_feature_voting_controller.js."
+}

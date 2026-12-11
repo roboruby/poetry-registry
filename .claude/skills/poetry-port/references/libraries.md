@@ -189,6 +189,24 @@ screenshot is kept unless the item's look changed.
 - **cult-ui dither-image** (npm `dither-plugin` 1.1.1, MIT, Florian Kiem, unpacked at `scratch/port-work/n10-cult-ui-05-scratch/dither-plugin-1.1.1/package/`): credited as border-beam's is, under the item's prefix. The black ground the screen blend needs is `own-colors`.
 - **The page over the code when they differ** (dock): the live page compiles none of the original's arbitrary shadows, and a layoutId crossfade leaves its dot at opacity 0. Port what the page shows, or keep the code's intent and say so in the notes; this batch kept the code's.
 
+
+- **cult-ui feature-* family** (sticky-section, poll, voting, carousel):
+  - One component whose parts are slots or a list of hashes. The server renders the state it is given (active value, counts, voted, sort order, the current step).
+  - A small controller handles only what changes, and dispatches `community--<name>:change`.
+  - Copy the landed port of the same kind:
+    - `cult-ui-feature-poll` copies `cult-ui-choice-poll` under its own prefix, because choice-poll cannot show results before a vote.
+    - `cult-ui-feature-voting` sorts on the server and in the controller. Ties go by declared order (`data-position`), as a stable sort does.
+    - `cult-ui-feature-sticky-section` keeps the original's highest-visible-ratio rule. It keeps recording ratios during a click's 800 ms hold.
+    - `cult-ui-feature-carousel` renders every step with the rest `hidden`. The controller waits on `getAnimations()` of the leaving parts before it shows the next step. The whole-card trigger is a named button, with the words `aria-live` polite for a press and off for the timer.
+- **cult-ui image shaders** (fluted-glass; adds to the shader rule):
+  - A plain `<img>` of `src:` sits under the canvas. It shows before the texture loads, and without CORS or WebGL2.
+  - The texture loads with `crossOrigin`.
+  - A shader that reads no time gets no frame loop. It draws on load, on a resize and on an option change.
+- **A modal panel placed at its trigger** (floating-panel): a native `<dialog>` holds the blur layer and the panel, placed from the trigger's rect. The dialog gives role, aria-modal, an inert page and Escape. Focus returns to the trigger with the frame loop from "focus return after a transition". Poetry's Dialog only centres and its Popover is not modal.
+- **A fixed-size illustration in a framed demo** (fluid-ai-workloads at 400 by 200): give the SVG `max-w-full`, so on a phone it shrinks to its frame with its viewBox, rather than being clipped or widening the page.
+- **A `<item>-demo-<variant>` sandbox** (dither-image-demo-upload): judge it by the `-demo` rule. Upload, URL loaders, GIF presets and live sliders over a landed CSS-only item are demo app logic. Skip it as the same UI when every option it tunes is already in the landed demo.
+- **traps.md, probes**: proving that a timer does not advance (under reduced motion) is the one place a probe waits a fixed time. Wait a little past the interval, then check that nothing moved.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

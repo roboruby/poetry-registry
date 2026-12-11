@@ -1,0 +1,82 @@
+{
+  "name": "cult-ui-feature-sticky-section",
+  "type": "registry:component",
+  "title": "Feature sticky section",
+  "description": "Sticky section with controllable panels and scroll behavior",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "e30101071ec3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "feature-sticky-section",
+      "url": "https://cult-ui.com/r/feature-sticky-section.json",
+      "sha256": "391f8ef1a50c64be62c7c555fdc701cfb191f8c7ca5ce1648bd6b2d0b53aaa59",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-feature-sticky-section.webp",
+      "width": 1344,
+      "height": 2976
+    },
+    "demo": "<%# The original's demo: a sticky list of three triggers beside three panels.\n    The original's panels are half a window tall; a frame that grows with its\n    content has no window height to take half of, so the panels are 400px. %>\n<div class=\"mx-auto w-full max-w-4xl p-6\">\n  <%= cult_ui_feature_sticky_section(class: \"[--cult-ui-feature-sticky-section-panel-min-height:400px]\") do |sticky| %>\n    <% sticky.with_section(title: \"Overview\") { \"This is the first section. Scroll or click the list to switch sections.\" } %>\n    <% sticky.with_section(title: \"Details\") { \"This is the second section. The sticky list highlights the active section as you scroll.\" } %>\n    <% sticky.with_section(title: \"Summary\") { \"This is the third section. Click any list item to scroll to its panel.\" } %>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_feature_sticky_section",
+      "options": [
+        {
+          "name": "value",
+          "type": "integer",
+          "default": 0,
+          "description": "The index of the section marked active on load."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "sections",
+          "many": true,
+          "description": "One section: title: (the trigger's words and the panel's heading); the block is the panel's content; class: lands on the panel.",
+          "setter_args": {
+            "section": 0
+          },
+          "yieldless": [
+            "section"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Sections via with_section(title:) { body }; the title names the trigger and heads the panel, the block is the panel's content.",
+        "value: is the index of the section marked active on load (0 by default); the controller moves it as the page scrolls.",
+        "Panels are at least 50vh tall. Set the custom property --cult-ui-feature-sticky-section-panel-min-height (for example with a class [--cult-ui-feature-sticky-section-panel-min-height:400px]) where the page has no viewport height to measure, as in a frame.",
+        "Listen for community--cult-ui-feature-sticky-section:change (detail.index) to follow the active section."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_feature_sticky_section/component.html.erb",
+      "target": "app/components/community/cult_ui_feature_sticky_section/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_sticky_section/component.rb",
+      "target": "app/components/community/cult_ui_feature_sticky_section/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_sticky_section/preview.rb",
+      "target": "app/components/community/cult_ui_feature_sticky_section/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_feature_sticky_section/style.rb",
+      "target": "app/components/community/cult_ui_feature_sticky_section/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_feature_sticky_section_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_feature_sticky_section_controller.js"
+    }
+  ],
+  "docs": "Render it with a block of sections: cult_ui_feature_sticky_section(value: 0) { |sticky| sticky.with_section(title: \"Overview\") { \"The first section.\" } }. Each section is a trigger in a sticky list and a card in a column beside it. value: is the index of the trigger marked active on load. As the page scrolls the mark follows the panel most in view; a click on a trigger marks its section at once and scrolls its panel to the top of the window (at once under reduced motion). Each change dispatches community--cult-ui-feature-sticky-section:change with detail.index. Panels are at least 50vh tall; set the custom property --cult-ui-feature-sticky-section-panel-min-height (for example with the class [--cult-ui-feature-sticky-section-panel-min-height:400px]) where a frame has no window height to measure. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_feature_sticky_section_controller.js."
+}

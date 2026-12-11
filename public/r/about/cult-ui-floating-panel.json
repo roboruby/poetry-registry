@@ -1,0 +1,93 @@
+{
+  "name": "cult-ui-floating-panel",
+  "type": "registry:component",
+  "title": "Floating panel",
+  "description": "A button that opens a panel just under itself over a blurred page, its words travelling into the panel's title row while the header, body and footer fade in one after another.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b419149dcce3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "floating-panel",
+      "url": "https://cult-ui.com/r/floating-panel.json",
+      "sha256": "194b99b22df05046cbe60b95c1c9cd8713e6757e7b5a6fb64c1af36475d28df0",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-floating-panel.webp",
+      "width": 1344,
+      "height": 400
+    },
+    "demo": "<%# The original's page: four floating panels in a row. Its triggers wear the primary, secondary, accent and muted surfaces; the rows and swatches do nothing until a host wires them, where the original logs to the console. %>\n<div class=\"w-full min-w-0 space-y-8 p-8\">\n  <h2 class=\"mb-4 text-3xl font-bold\">FloatingPanel Examples</h2>\n  <div class=\"flex flex-col flex-wrap items-start gap-4 md:flex-row\">\n    <%= cult_ui_floating_panel(id: \"cult-ui-floating-panel-note\", content_class: \"w-80\") do |panel| %>\n      <% panel.with_trigger(variant: :default) { \"Add Note\" } %>\n      <%= panel.form do %>\n        <%= panel.body do %>\n          <%= panel.label { \"Note\" } %>\n          <%= panel.textarea(class: \"min-h-[100px]\") %>\n        <% end %>\n        <%= panel.footer do %>\n          <%= panel.close_button %>\n          <%= panel.submit_button %>\n        <% end %>\n      <% end %>\n    <% end %>\n\n    <%= cult_ui_floating_panel(id: \"cult-ui-floating-panel-color\", content_class: \"w-64\") do |panel| %>\n      <% panel.with_trigger(variant: :secondary) { \"Choose Color\" } %>\n      <%= panel.body do %>\n        <div class=\"grid grid-cols-3 gap-2\">\n          <% [[\"Orange red\", \"bg-[#FF5733]\"], [\"Green\", \"bg-[#33FF57]\"], [\"Blue\", \"bg-[#3357FF]\"],\n              [\"Magenta\", \"bg-[#FF33F1]\"], [\"Cyan\", \"bg-[#33FFF1]\"], [\"Yellow\", \"bg-[#F1FF33]\"]].each do |name, swatch| %>\n            <%= tag.button(\"\", type: \"button\", \"aria-label\": name,\n                           class: \"size-12 rounded-full #{swatch} ring-offset-2 ring-offset-popover outline-none transition-[scale] hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary active:scale-90\") %>\n          <% end %>\n        </div>\n      <% end %>\n      <%= panel.footer do %>\n        <%= panel.close_button %>\n      <% end %>\n    <% end %>\n\n    <%= cult_ui_floating_panel(id: \"cult-ui-floating-panel-actions\", content_class: \"w-56\") do |panel| %>\n      <% panel.with_trigger(variant: :secondary, class: \"bg-accent text-accent-foreground hover:bg-accent/90\") { \"Quick Actions\" } %>\n      <%= panel.body do %>\n        <% [[:plus, \"New File\"], [:image, \"Upload Image\"], [:paintbrush, \"Edit Colors\"]].each_with_index do |(icon, words), index| %>\n          <%= panel.button(stagger: index, class: \"gap-4 px-2 py-1 hover:bg-muted hover:text-foreground\") do %>\n            <%= poetry_icon(name: icon, class: \"size-4\") %>\n            <span><%= words %></span>\n          <% end %>\n        <% end %>\n      <% end %>\n      <%= panel.footer do %>\n        <%= panel.close_button %>\n      <% end %>\n    <% end %>\n\n    <%= cult_ui_floating_panel(id: \"cult-ui-floating-panel-image\", content_class: \"w-80\") do |panel| %>\n      <% panel.with_trigger(variant: :secondary, class: \"bg-muted text-muted-foreground hover:bg-muted/90\") { \"Preview Image\" } %>\n      <%= panel.body do %>\n        <img src=\"https://www.cult-ui.com/placeholder.svg?height=200&width=300\" alt=\"Preview\" class=\"h-auto w-full rounded-md\">\n        <p class=\"mt-2 text-sm text-muted-foreground\">Image preview description goes here.</p>\n      <% end %>\n      <%= panel.footer do %>\n        <%= panel.close_button %>\n        <%= panel.button(class: \"bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground focus-visible:bg-primary/90 focus-visible:text-primary-foreground\") { \"Download\" } %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_floating_panel",
+      "options": [
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes merged onto the panel, such as its width (w-80, w-64, w-56)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The panel's title, in its top row and naming the dialog; the trigger's words when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "many": false,
+          "description": "The words of the button that opens the panel (keywords are Button props, :outline by default); they travel into the panel's title row when it opens.",
+          "component": "poetry/ui/button",
+          "setter_args": {
+            "trigger": 0
+          },
+          "yieldless": [
+            "trigger"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "with_trigger { words } is the button that opens the panel (Button props: variant:, size:, class:); its words travel into the panel's title row (title: when it should read otherwise).",
+        "content_class: sizes the panel (w-80, w-64, w-56).",
+        "A note: panel.form(url:) holding panel.body with panel.label and panel.textarea, and panel.footer with panel.close_button and panel.submit_button. A submit dispatches community--cult-ui-floating-panel:submit with the note, posts to url: (held back without one), closes the panel and clears the note.",
+        "Other panels: panel.header, panel.body, panel.footer and panel.button (a full-width row; stagger: 0 to 9 enters it that many tenths of a second after the panel opens)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_floating_panel/component.html.erb",
+      "target": "app/components/community/cult_ui_floating_panel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_floating_panel/component.rb",
+      "target": "app/components/community/cult_ui_floating_panel/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_floating_panel/preview.rb",
+      "target": "app/components/community/cult_ui_floating_panel/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_floating_panel/style.rb",
+      "target": "app/components/community/cult_ui_floating_panel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_floating_panel_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_floating_panel_controller.js"
+    }
+  ],
+  "docs": "cult_ui_floating_panel(content_class: \"w-80\") do |panel| ... end. panel.with_trigger(variant: :default) { \"Add Note\" } is the button that opens it (keywords are Button props, :outline by default); its words travel into the panel's title row, which reads title: when given. The rest of the block is the panel, placed at the trigger's left edge 8 px under it (kept inside the window) and sized by content_class:. For a note: panel.form(url: notes_path) holding panel.body with panel.label { \"Note\" } and panel.textarea(name: \"note[body]\") (focused when the panel opens; the label hides while it has text), and panel.footer with panel.close_button and panel.submit_button. A submit dispatches community--cult-ui-floating-panel:submit with { note } in its detail, posts to url: (held back without one), closes the panel and clears the note. Other panels take panel.header, panel.body, panel.footer and panel.button, a full-width row (wire it with data: { action: }; stagger: 0 to 9 enters it that many tenths of a second after the panel opens). The panel is a modal dialog named by its title: Escape, a press outside, the close button and a submit close it, every close clears the note, and focus goes back to the trigger. Each change dispatches community--cult-ui-floating-panel:open or :close. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_floating_panel_controller.js; poetry:add adds it to config/controllers_manifest.json, and a running server restarts. Reduced motion opens and closes at once."
+}

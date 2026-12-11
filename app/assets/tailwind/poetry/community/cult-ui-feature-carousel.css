@@ -1,0 +1,229 @@
+/* cult-ui-feature-carousel - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's feature-carousel (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The card is
+   dark in both schemes. Behind it a glow of three colours follows the
+   pointer, which the controller writes as two custom properties; it
+   shows while the pointer is over the card, and the card's border clears
+   to let it through on a wide screen. */
+[data-slot="cult-ui-feature-carousel"] {
+  isolation: isolate;
+}
+[data-slot="cult-ui-feature-carousel"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  border-radius: calc(var(--radius, 0.625rem) * 2.2);
+  background: radial-gradient(1000px circle at var(--cult-ui-feature-carousel-x, 0px) var(--cult-ui-feature-carousel-y, 0px),
+    #c9ee80 0, #eebbe2 10%, #adc0ec 25%, #c9ee80 35%, rgb(255 255 255 / 0) 50%, transparent 80%);
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-slot="cult-ui-feature-carousel"]:hover::before {
+  opacity: 1;
+}
+[data-slot="cult-ui-feature-carousel-surface"] {
+  border-color: oklch(0 0 0 / 0.1);
+  background-image: linear-gradient(var(--cult-ui-feature-carousel-direction, to bottom) in oklab,
+    var(--cult-ui-feature-carousel-from, oklch(0.205 0 0 / 0.9)), var(--cult-ui-feature-carousel-to, oklch(0.268 0.007 34.298)));
+  transition: border-color 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-surface"] {
+  background-image: linear-gradient(var(--cult-ui-feature-carousel-direction, to bottom) in oklab,
+    var(--cult-ui-feature-carousel-from, oklch(0.145 0 0 / 0.9)), var(--cult-ui-feature-carousel-to, oklch(0.269 0 0 / 0.9)));
+}
+@media (width >= 48rem) {
+  [data-slot="cult-ui-feature-carousel"]:hover [data-slot="cult-ui-feature-carousel-surface"] {
+    border-color: transparent;
+  }
+}
+/* A step's words rise 20 px into place over 0.3 s, the title and then
+   the description sliding in from the left 0.1 s apart; leaving, the
+   block lifts 20 px away as it fades. */
+[data-slot="cult-ui-feature-carousel-description"] {
+  color: oklch(0.87 0 0);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-description"] {
+  color: oklch(0.705 0.015 286.067);
+}
+[data-slot="cult-ui-feature-carousel-text"] {
+  animation: community-cult-ui-feature-carousel-rise 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-text"][data-state="leaving"] {
+  animation: community-cult-ui-feature-carousel-lift 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-title"],
+[data-slot="cult-ui-feature-carousel-description"] {
+  animation: community-cult-ui-feature-carousel-slide-from-left 300ms cubic-bezier(0.23, 1, 0.32, 1) 100ms both;
+}
+[data-slot="cult-ui-feature-carousel-description"] {
+  animation-delay: 200ms;
+}
+/* A step's pictures come in on a spring (stiffness 300, damping 25,
+   mass 0.5: 400 ms), fading up from 95 %, the second 0.1 s after the
+   first; each picture's own shift (20 px in from its side, or up from
+   95 %) waits about half a second and then eases home over 0.5 s, held
+   back by the transition every picture carries. Step 4's picture has no
+   such transition and grows on the spring. Leaving, the pictures fade
+   and shrink away on the same spring. */
+[data-slot="cult-ui-feature-carousel-media"],
+[data-slot="cult-ui-feature-carousel-showcase"] {
+  animation: community-cult-ui-feature-carousel-grow-in 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-media"][data-state="leaving"],
+[data-slot="cult-ui-feature-carousel-media"][data-state="leaving"] [data-slot="cult-ui-feature-carousel-showcase"] {
+  animation: community-cult-ui-feature-carousel-shrink-out 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-image"] {
+  border-color: oklch(0.97 0.001 106.424 / 0.1);
+  animation: community-cult-ui-feature-carousel-fade-in 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) both,
+    community-cult-ui-feature-carousel-grow 500ms ease 470ms both;
+}
+[data-slot="cult-ui-feature-carousel-image"][data-preset="slide-in-left"] {
+  animation-name: community-cult-ui-feature-carousel-fade-in, community-cult-ui-feature-carousel-shift-from-left;
+}
+[data-slot="cult-ui-feature-carousel-image"][data-preset="slide-in-right"] {
+  animation-name: community-cult-ui-feature-carousel-fade-in, community-cult-ui-feature-carousel-shift-from-right;
+}
+[data-slot="cult-ui-feature-carousel-image"][data-delayed] {
+  animation-delay: 100ms, 570ms;
+}
+[data-slot="cult-ui-feature-carousel-media"][data-step="4"] [data-slot="cult-ui-feature-carousel-image"] {
+  border-color: oklch(0.97 0 0 / 0.1);
+  animation: community-cult-ui-feature-carousel-grow-in 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) 100ms both;
+}
+[data-slot="cult-ui-feature-carousel-media"][data-state="leaving"] [data-slot="cult-ui-feature-carousel-image"] {
+  animation: community-cult-ui-feature-carousel-fade-out 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-media"][data-state="leaving"] [data-slot="cult-ui-feature-carousel-image"][data-delayed] {
+  animation-delay: 100ms;
+}
+[data-slot="cult-ui-feature-carousel-media"][data-step="4"][data-state="leaving"] [data-slot="cult-ui-feature-carousel-image"] {
+  animation: community-cult-ui-feature-carousel-shrink-out 400ms linear(0, 0.063, 0.196, 0.343, 0.48, 0.598, 0.694, 0.769, 0.828, 0.873, 0.906, 0.931, 0.95, 0.964, 0.974, 0.981, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 1) 100ms both;
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-media"][data-step="1"] [data-slot="cult-ui-feature-carousel-image"] {
+  border-color: oklch(0.374 0.01 67.558 / 0.5);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-media"][data-step="2"] [data-slot="cult-ui-feature-carousel-image"],
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-media"][data-step="3"] [data-slot="cult-ui-feature-carousel-image"] {
+  border-color: oklch(0.374 0.01 67.558);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-media"][data-step="4"] [data-slot="cult-ui-feature-carousel-image"] {
+  border-color: oklch(0.37 0.013 285.805);
+}
+/* The pills fade in 0.2 s after the card. The current one is full size
+   and clear, the rest 80 % and half faded; the size follows a quarter
+   second after the fade. A done step's dot springs a check in
+   (stiffness 300, damping 20: 711 ms); the current dot is 1.2 times its
+   size. Each name slides 10 px in from the left as the card appears. */
+[data-slot="cult-ui-feature-carousel-progress"] {
+  animation: community-cult-ui-feature-carousel-fade-in 300ms cubic-bezier(0.25, 0.1, 0.35, 1) 200ms both;
+}
+[data-slot="cult-ui-feature-carousel-step"] {
+  opacity: 0.5;
+  scale: 0.8;
+  background-color: oklch(0.556 0 0 / 0.1);
+  transition: opacity 300ms cubic-bezier(0, 0, 0.58, 1), scale 300ms cubic-bezier(0.42, 0, 0.58, 1) 250ms,
+    background-color 300ms cubic-bezier(0.42, 0, 0.58, 1);
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="current"] {
+  opacity: 1;
+  scale: 1;
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="completed"] {
+  background-color: oklch(0.556 0 0 / 0.2);
+}
+[data-slot="cult-ui-feature-carousel-dot"] {
+  transition: scale 500ms cubic-bezier(0.42, 0, 0.58, 1), background-color 300ms ease;
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="current"] [data-slot="cult-ui-feature-carousel-dot"] {
+  scale: 1.2;
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-step"][data-state="current"] [data-slot="cult-ui-feature-carousel-dot"] {
+  background-color: oklch(0.556 0 0 / 0.5);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-step"][data-state="upcoming"] [data-slot="cult-ui-feature-carousel-dot"] {
+  background-color: oklch(0.556 0 0 / 0.2);
+}
+[data-slot="cult-ui-feature-carousel-number"] {
+  color: #c6ea7e;
+  transition: color 300ms ease;
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="current"] [data-slot="cult-ui-feature-carousel-number"] {
+  color: oklch(0.708 0 0);
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="completed"] [data-slot="cult-ui-feature-carousel-number"],
+[data-slot="cult-ui-feature-carousel-step"]:not([data-state="completed"]) [data-slot="cult-ui-feature-carousel-check"] {
+  display: none;
+}
+[data-slot="cult-ui-feature-carousel-check"] {
+  color: oklch(1 0 0);
+  animation: community-cult-ui-feature-carousel-pop 711ms linear(0, 0.107, 0.34, 0.597, 0.818, 0.975, 1.067, 1.105, 1.105, 1.085, 1.057, 1.031, 1.01, 0.997, 0.99, 0.988, 0.99, 0.992, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-step-name"] {
+  color: oklch(0.556 0 0);
+  transition: color 300ms ease;
+  animation: community-cult-ui-feature-carousel-fade-in 300ms cubic-bezier(0.25, 0.1, 0.35, 1) both,
+    community-cult-ui-feature-carousel-nudge 562ms linear(0, 0.111, 0.353, 0.619, 0.844, 1.001, 1.089, 1.119, 1.112, 1.086, 1.053, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1) both;
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="current"] [data-slot="cult-ui-feature-carousel-step-name"] {
+  color: oklch(0.897 0.196 126.665);
+}
+.dark [data-slot="cult-ui-feature-carousel"] [data-slot="cult-ui-feature-carousel-step"][data-state="current"] [data-slot="cult-ui-feature-carousel-step-name"] {
+  color: oklch(0.768 0.233 130.85);
+}
+[data-slot="cult-ui-feature-carousel-step"][data-state="completed"] [data-slot="cult-ui-feature-carousel-step-name"] {
+  color: var(--muted-foreground);
+}
+@keyframes community-cult-ui-feature-carousel-rise {
+  from { opacity: 0; transform: translateY(20px); }
+}
+@keyframes community-cult-ui-feature-carousel-lift {
+  to { opacity: 0; transform: translateY(-20px); }
+}
+@keyframes community-cult-ui-feature-carousel-slide-from-left {
+  from { opacity: 0; transform: translateX(-20px); }
+}
+@keyframes community-cult-ui-feature-carousel-grow-in {
+  from { opacity: 0; transform: scale(0.95); }
+}
+@keyframes community-cult-ui-feature-carousel-shrink-out {
+  to { opacity: 0; transform: scale(0.95); }
+}
+@keyframes community-cult-ui-feature-carousel-fade-in {
+  from { opacity: 0; }
+}
+@keyframes community-cult-ui-feature-carousel-fade-out {
+  to { opacity: 0; }
+}
+@keyframes community-cult-ui-feature-carousel-grow {
+  from { transform: scale(0.95); }
+}
+@keyframes community-cult-ui-feature-carousel-shift-from-left {
+  from { transform: translateX(-20px); }
+}
+@keyframes community-cult-ui-feature-carousel-shift-from-right {
+  from { transform: translateX(20px); }
+}
+@keyframes community-cult-ui-feature-carousel-pop {
+  from { scale: 0; }
+}
+@keyframes community-cult-ui-feature-carousel-nudge {
+  from { translate: -10px 0; }
+}
+/* Reduced motion: nothing moves or fades; the step changes at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-feature-carousel"]::before,
+  :root:not([data-motion="full"]) [data-slot="cult-ui-feature-carousel"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-feature-carousel"]::before,
+:root[data-motion="reduce"] [data-slot="cult-ui-feature-carousel"] * {
+  animation: none !important;
+  transition: none !important;
+}
+

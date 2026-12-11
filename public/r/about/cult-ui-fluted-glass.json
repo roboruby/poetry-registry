@@ -1,0 +1,217 @@
+{
+  "name": "cult-ui-fluted-glass",
+  "type": "registry:component",
+  "title": "Fluted glass",
+  "description": "An image seen through ribbed glass, drawn by Paper's Fluted Glass shader over the plain image, with the original's defaults and the shader library's presets.",
+  "registryDependencies": [
+    "select",
+    "slider",
+    "toggle-group"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "388615cc6977",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "fluted-glass",
+      "url": "https://cult-ui.com/r/fluted-glass.json",
+      "sha256": "04cca40a392b551831bc0058dc93d2406f6c0846583e8cfecfc73a8b4c9e0421",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "glass",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-fluted-glass.webp",
+      "width": 1344,
+      "height": 2216
+    },
+    "sources": [
+      {
+        "registry": "@cult-ui",
+        "item": "fluted-glass",
+        "url": "https://cult-ui.com/r/fluted-glass.json",
+        "sha256": "04cca40a392b551831bc0058dc93d2406f6c0846583e8cfecfc73a8b4c9e0421",
+        "repository": "https://github.com/nolly-studio/cult-ui",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+      },
+      {
+        "registry": "npm",
+        "item": "@paper-design/shaders",
+        "url": "https://registry.npmjs.org/@paper-design/shaders/0.0.81",
+        "sha256": "32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488",
+        "repository": "https://github.com/paper-design/shaders",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2026 Paper"
+      }
+    ],
+    "demo": "<%# The original's configurator. The stage (16:9, rounded, bordered) holds\n    the glass, filling it; under it the five images as a toggle group and a\n    form that loads an address (Enter or Load URL). Beside it from md: up,\n    in a 380 px column, and under it below that: Reset defaults, the shader\n    library's four presets, the three selects, the three colour fields and\n    the twelve sliders with their readouts. Every control names the glass\n    (data-cult-ui-fluted-glass-for) and an option, and the glass's\n    controller takes the setting at once; the preset and reset buttons are\n    commands whose options travel in the button's value, and the controller\n    moves every control to the new values. %>\n<% glass = \"fluted-glass\" %>\n<% presets = Community::CultUiFlutedGlass::Component::PRESETS %>\n<% defaults = presets[:default] %>\n<% images = [ [ \"Flowers\", \"https://paper.design/flowers.webp\" ],\n              [ \"Mountains\", \"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1280&q=80&fm=webp\" ],\n              [ \"Abstract\", \"https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1280&q=80&fm=webp\" ],\n              [ \"Forest\", \"https://images.unsplash.com/photo-1448375240586-882707db888b?w=1280&q=80&fm=webp\" ],\n              [ \"Ocean\", \"https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1280&q=80&fm=webp\" ] ] %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<% bind = ->(option) { { \"data-cult-ui-fluted-glass-for\": glass, \"data-cult-ui-fluted-glass-option\": option.to_s } } %>\n<% select = lambda do |option, label, choices, wide: false|\n     tag.div(class: [ \"space-y-1\", (\"sm:col-span-2\" if wide) ]) do\n       safe_join([ poetry_label(for_id: \"#{glass}-#{option}\", class: caption) { label },\n                   poetry_select(id: \"#{glass}-#{option}\", value: defaults[option].to_s, trigger_class: \"w-full\",\n                                 **bind.(option)) do |menu|\n                     choices.each { |value, text| menu.with_item(value: value) { text } }\n                   end ])\n     end\n   end %>\n<% color = lambda do |option, label|\n     tag.div(class: \"space-y-1\") do\n       safe_join([ poetry_label(for_id: \"#{glass}-#{option}\", class: caption) { label },\n                   poetry_input(id: \"#{glass}-#{option}\", value: defaults[option], class: \"font-mono text-xs\", **bind.(option)) ])\n     end\n   end %>\n<% slider = lambda do |option, label, min: 0, max: 1, step: 0.01, unit: nil|\n     value = defaults[option]\n     tag.div(class: \"space-y-2\") do\n       safe_join([\n         tag.div(class: \"flex items-center justify-between gap-2\") do\n           safe_join([ poetry_label(id: \"#{glass}-#{option}-label\", class: \"text-muted-foreground\") { label },\n                       tag.span(unit ? \"#{value.round}#{unit}\" : format(\"%.2f\", value), class: \"#{caption} tabular-nums\",\n                                \"data-cult-ui-fluted-glass-for\": glass, \"data-cult-ui-fluted-glass-readout\": option.to_s) ])\n         end,\n         poetry_slider(name: option.to_s, value: value, min: min, max: max, step: step,\n                       labelled_by: \"#{glass}-#{option}-label\", **(unit ? { value_text: \"%{value}#{unit}\" } : {}),\n                       **bind.(option))\n       ])\n     end\n   end %>\n<div class=\"flex w-full min-w-0 flex-col gap-8 bg-background p-4 md:flex-row md:p-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-4 md:max-w-[min(100%,800px)] md:flex-1\">\n    <div class=\"relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted/30 shadow-sm\">\n      <%= cult_ui_fluted_glass(id: glass, src: images.first.last, class: \"absolute inset-0 size-full\") %>\n    </div>\n\n    <div class=\"space-y-2\">\n      <%= poetry_label(id: \"#{glass}-image-label\", class: caption) { \"Image\" } %>\n      <%= poetry_toggle_group(type: :single, value: images.first.last, label: \"Image\", class: \"flex-wrap\",\n                              **bind.(:src)) do |group| %>\n        <% images.each do |label, url| %>\n          <% group.with_item(value: url, label: label, title: label,\n                             class: \"relative h-14 w-24 overflow-hidden rounded-lg border-2 border-transparent p-0 \" \\\n                                    \"opacity-80 transition-opacity hover:bg-transparent hover:opacity-100 \" \\\n                                    \"data-pressed:border-primary data-pressed:bg-transparent data-pressed:opacity-100 \" \\\n                                    \"data-pressed:ring-2 data-pressed:ring-ring/40\") do %>\n            <%= tag.img(src: url, alt: \"\", decoding: \"async\", class: \"size-full object-cover\") %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n\n    <%= form_with(url: \"#\", method: :get, builder: Poetry::Ui::FormBuilder,\n                  class: \"flex flex-col gap-2 sm:flex-row sm:items-end\",\n                  data: { cult_ui_fluted_glass_for: glass }) do |form| %>\n      <div class=\"min-w-0 flex-1 space-y-1\">\n        <%= poetry_label(for_id: \"#{glass}-url\", class: caption) { \"Custom image URL\" } %>\n        <%= poetry_input(id: \"#{glass}-url\", name: \"src\", placeholder: \"https://…\", class: \"font-mono text-xs\",\n                         \"data-cult-ui-fluted-glass-option\": \"src\") %>\n      </div>\n      <%= form.submit(\"Load URL\", variant: :secondary, class: \"shrink-0\") %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full min-w-0 flex-col gap-5 md:w-[380px] md:shrink-0\">\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <%= poetry_button(variant: :outline, size: :sm, command: \"--reset\", commandfor: glass) { \"Reset defaults\" } %>\n    </div>\n\n    <div class=\"space-y-2\">\n      <%= poetry_label(id: \"#{glass}-presets-label\", class: caption) { \"Library presets\" } %>\n      <div class=\"flex flex-wrap gap-2\" role=\"group\" aria-labelledby=\"fluted-glass-presets-label\">\n        <% presets.each do |name, options| %>\n          <%= poetry_button(variant: :secondary, size: :sm, command: \"--set\", commandfor: glass, value: options.to_json) do %>\n            <%= name.to_s.capitalize %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n\n    <div class=\"grid gap-3 sm:grid-cols-2\">\n      <%= select.(:shape, \"Grid shape\", [ %w[lines lines], %w[lines_irregular linesIrregular], %w[wave wave],\n                                          %w[zigzag zigzag], %w[pattern pattern] ]) %>\n      <%= select.(:distortion_shape, \"Distortion shape\", %w[prism lens contour cascade flat].map { [ _1, _1 ] }) %>\n      <%= select.(:fit, \"Fit\", %w[cover contain none].map { [ _1, _1 ] }, wide: true) %>\n    </div>\n\n    <div class=\"grid gap-3\">\n      <%= color.(:color_back, \"Background\") %>\n      <%= color.(:color_shadow, \"Shadow tint\") %>\n      <%= color.(:color_highlight, \"Highlight tint\") %>\n    </div>\n\n    <div class=\"space-y-4\">\n      <%= slider.(:distortion, \"Distortion\") %>\n      <%= slider.(:size, \"Stripe size\") %>\n      <%= slider.(:shadows, \"Shadows\") %>\n      <%= slider.(:highlights, \"Highlights\") %>\n      <%= slider.(:angle, \"Angle\", max: 180, step: 1, unit: \"°\") %>\n      <%= slider.(:edges, \"Edges\") %>\n      <%= slider.(:blur, \"Blur\") %>\n      <%= slider.(:stretch, \"Stretch\") %>\n      <%= slider.(:shift, \"Shift\", min: -1) %>\n      <%= slider.(:margin, \"Margin\") %>\n      <%= slider.(:grain_mixer, \"Grain mixer\") %>\n      <%= slider.(:grain_overlay, \"Grain overlay\") %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_fluted_glass",
+      "options": [
+        {
+          "name": "alt",
+          "type": "string",
+          "default": "",
+          "description": "The image's description; blank when it is decoration."
+        },
+        {
+          "name": "angle",
+          "type": "float",
+          "default": 0.0,
+          "description": "The ribs' direction in degrees: 0 upright, 90 lying down."
+        },
+        {
+          "name": "blur",
+          "type": "float",
+          "default": 0.0,
+          "description": "Blurs the image along the ribs, 0 to 1."
+        },
+        {
+          "name": "color_back",
+          "type": "string",
+          "default": "#00000000",
+          "description": "The colour behind the image: any CSS colour, transparent by default."
+        },
+        {
+          "name": "color_highlight",
+          "type": "string",
+          "default": "#ffffff",
+          "description": "The tint of each rib's highlight."
+        },
+        {
+          "name": "color_shadow",
+          "type": "string",
+          "default": "#000000",
+          "description": "The tint of each rib's shadow."
+        },
+        {
+          "name": "distortion",
+          "type": "float",
+          "default": 0.5,
+          "description": "How far each rib bends the image, 0 to 1."
+        },
+        {
+          "name": "distortion_shape",
+          "type": "symbol",
+          "default": "prism",
+          "description": "How a rib bends the image: prism, lens, contour, cascade or flat."
+        },
+        {
+          "name": "edges",
+          "type": "float",
+          "default": 0.25,
+          "description": "How much the image's own edges blur and bend, 0 to 1."
+        },
+        {
+          "name": "fit",
+          "type": "symbol",
+          "default": "cover",
+          "description": "How the image fits the box: cover fills it, contain shows it whole, none draws it at the shader's own small size with its edges streaked out."
+        },
+        {
+          "name": "grain_mixer",
+          "type": "float",
+          "default": 0.0,
+          "description": "Grain that breaks the bending up, 0 to 1."
+        },
+        {
+          "name": "grain_overlay",
+          "type": "float",
+          "default": 0.0,
+          "description": "Grain laid over the whole picture, 0 to 1."
+        },
+        {
+          "name": "highlights",
+          "type": "float",
+          "default": 0.1,
+          "description": "How bright the line at each rib's edge is, 0 to 1."
+        },
+        {
+          "name": "margin",
+          "type": "float",
+          "default": 0.0,
+          "description": "A frame of plain image round the glass, 0 to 1 of the box on each side."
+        },
+        {
+          "name": "scale",
+          "type": "float",
+          "default": 1.0,
+          "description": "Zooms the image about its centre: 4 shows a quarter of its width."
+        },
+        {
+          "name": "shadows",
+          "type": "float",
+          "default": 0.25,
+          "description": "How dark the ribs' shadows are, 0 to 1."
+        },
+        {
+          "name": "shape",
+          "type": "symbol",
+          "default": "lines",
+          "description": "The ribs' course: lines, lines_irregular, wave, zigzag or pattern."
+        },
+        {
+          "name": "shift",
+          "type": "float",
+          "default": 0.0,
+          "description": "Slides the image within every rib, -1 to 1."
+        },
+        {
+          "name": "size",
+          "type": "float",
+          "default": 0.5,
+          "description": "The ribs' width, 0 to 1: 0 slices the image into 200, 1 into 5."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "required": true,
+          "description": "The image's address; the shader needs it to answer CORS."
+        },
+        {
+          "name": "stretch",
+          "type": "float",
+          "default": 0.0,
+          "description": "Stretches the image along each rib's edges, 0 to 1."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "An image behind fluted glass: src: is the image's address (it must answer CORS for the shader to draw it; the plain image shows otherwise), alt: describes it or leave it blank for decoration. The box is w-full at 16:9; class: sizes it (absolute inset-0 size-full to fill a positioned frame).",
+        "The shader's options keep the original's defaults; PRESETS[:default|:abstract|:waves|:folds] are the library's presets as options to splat into the helper.",
+        "With an id:, page controls tune it at once: data-cult-ui-fluted-glass-for: the id and data-cult-ui-fluted-glass-option: an option's name on a poetry_slider, poetry_select, poetry_toggle_group or input; a form with the -for attribute applies its option fields when submitted; a button with command: \"--set\" applies the JSON options in its value, \"--reset\" puts back the page's own."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_fluted_glass/component.html.erb",
+      "target": "app/components/community/cult_ui_fluted_glass/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_fluted_glass/component.rb",
+      "target": "app/components/community/cult_ui_fluted_glass/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_fluted_glass/preview.rb",
+      "target": "app/components/community/cult_ui_fluted_glass/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_fluted_glass/style.rb",
+      "target": "app/components/community/cult_ui_fluted_glass/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_fluted_glass_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_fluted_glass_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_fluted_glass(src: image_url(\"hero.webp\")) and the image fills a box the width of its parent at 16:9 (class: sizes it, as \"absolute inset-0 size-full\" fills a positioned frame), seen through Paper's Fluted Glass. src: must answer CORS for the shader to draw it (an asset of the app's own does); without CORS or WebGL2 the plain image shows, as it does before the texture loads. alt: describes the image, or leave it blank for decoration. The shader's options keep the original's values: fit: (cover, contain or none), scale: (1), size: (0.5, the ribs' width), shadows: (0.25), highlights: (0.1), angle: (0, in degrees), shape: (lines, lines_irregular, wave, zigzag, pattern), distortion_shape: (prism, lens, contour, cascade, flat), distortion: (0.5), shift: (0, -1 to 1), stretch:, blur:, edges: (0.25), margin:, grain_mixer: and grain_overlay:, and the tints color_back: (transparent), color_shadow: (black) and color_highlight: (white), which take any CSS colour, theme tokens included. Community::CultUiFlutedGlass::Component::PRESETS holds the shader library's four presets (default, abstract, waves, folds) as options to splat into the helper. The glass stands still: it draws when the texture loads, on a resize and on a change. With an id:, controls on the page tune it at once: a poetry_slider, poetry_select, poetry_toggle_group or input with data-cult-ui-fluted-glass-for: the id and data-cult-ui-fluted-glass-option: an option's name; a form with the -for attribute applies its option fields when submitted and never posts; a span with -for and data-cult-ui-fluted-glass-readout: an option shows its value as the server wrote it (0.50, 0°); a button with command: \"--set\", commandfor: the id and value: options.to_json applies them, and command: \"--reset\" puts back the page's values and resets the bound forms. Every bound control follows the values. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_fluted_glass_controller.js; poetry:add adds it to config/controllers_manifest.json. Each glass holds a WebGL context of its own, and a browser keeps about sixteen at once."
+}

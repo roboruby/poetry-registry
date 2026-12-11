@@ -1,0 +1,51 @@
+name: cult-ui-folded-card
+type: registry:component
+title: Folded card
+description: "A card with its top-right corner folded over: a clipped, ringed card with a preview over a dashed grid, a title, a badge and a description, as a link or a plain block."
+docs: >-
+  cult_ui_folded_card(href: "/path") with a block renders the card; without
+  href: it is a plain block, with it the whole card is one link (put no other
+  link or button inside). card.with_preview holds the picture, 228px tall in
+  the muted colour over a dashed grid (rows: and columns: divide it, 4 by 4 by
+  default). card.with_title (title_tag:, h3 by default), card.with_badge and
+  card.with_description (clamped to three lines) fill the footer. Inside a
+  preview, card.chat_tail(side: :left or :right, light: true, class: "...")
+  draws a speech-bubble tail to place over a bubble's corner. The folded shape,
+  the 1px ring that follows it and a keyboard focus ring are in this item's
+  stylesheet; there is no JavaScript.
+css: |
+  /* Adapted from cult-ui's folded-card (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The card and its surface are clipped by an eight-sided shape with a 40px
+     diagonal cut at the top-right and 8px cuts at the other corners. The cut
+     also trims the fold's square to the dog-ear the page shows. */
+  [data-slot="cult-ui-folded-card"],
+  [data-slot="cult-ui-folded-card-link"],
+  [data-slot="cult-ui-folded-card-border"] {
+    clip-path: polygon(0 8px, 8px 0, calc(100% - 40px) 0, 100% 40px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+
+  /* The ring: the border colour painted over the whole box, with the inside
+     cut out by masking the content box away. */
+  [data-slot="cult-ui-folded-card-border"] {
+    background: var(--border);
+    padding: 1px;
+    -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+  }
+
+  /* The card clips its own outline, so a keyboard focus is the ring in the
+     focus colour, a little thicker. */
+  [data-slot="cult-ui-folded-card-link"]:focus-visible > [data-slot="cult-ui-folded-card-border"] {
+    background: var(--ring);
+    padding: 2px;
+  }
+source:
+  registry: "@cult-ui"
+  item: folded-card
+  url: https://cult-ui.com/r/folded-card.json
+  sha256: f67069c635e3a10023748ed28a07ed010289cd4b02d9335b8391b3930c3f8f10
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

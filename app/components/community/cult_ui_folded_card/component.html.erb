@@ -1,0 +1,24 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, "", **element_attributes(:fold, { "aria-hidden" => "true" })) %>
+  <%= element_tag(surface_tag, **surface_attributes) do %>
+    <%= element_tag(:div, "", **element_attributes(:border, { "aria-hidden" => "true" })) %>
+    <%= element_tag(:div, **element_attributes(:preview)) do %>
+      <%= element_tag(:div, safe_join([
+            element_tag(:div, safe_join(grid_lines(rows, :row)), **element_attributes(:grid_rows)),
+            element_tag(:div, safe_join(grid_lines(columns, :column)), **element_attributes(:grid_columns))
+          ]), **element_attributes(:grid, { "aria-hidden" => "true" })) %>
+      <%= preview %>
+    <% end %>
+    <% if footer_parts? %>
+      <%= element_tag(:div, **element_attributes(:footer)) do %>
+        <% if title? || badge? %>
+          <%= element_tag(:div, **element_attributes(:heading)) do %>
+            <% if title? %><%= element_tag(title_tag, title, **element_attributes(:title)) %><% end %>
+            <% if badge? %><%= element_tag(:span, badge, **element_attributes(:badge)) %><% end %>
+          <% end %>
+        <% end %>
+        <% if description? %><%= element_tag(:p, description, **element_attributes(:description)) %><% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

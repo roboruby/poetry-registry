@@ -1,0 +1,50 @@
+<%# The original's demo: three polls. The first is bare, with its own title
+    and a description under each option; the second shows every share, its
+    bar and its track before a vote and locks once Submit Vote is pressed;
+    the third takes up to two and counts them on its button. %>
+<% features = [
+     ["speed", "Faster builds", "Reduce compile and CI time"],
+     ["dx", "Better DX", "Improved tooling and workflows"],
+     ["docs", "Clearer docs", "More examples and guides"],
+     ["a11y", "Accessibility", "Stronger a11y defaults"]
+   ]
+   votes = { "speed" => 42, "dx" => 28, "docs" => 30, "a11y" => 18 } %>
+<div class="grid w-full min-w-0 gap-8">
+  <section class="w-full min-w-0 space-y-4">
+    <h3 class="text-lg font-semibold">Basic</h3>
+    <div class="w-full max-w-lg">
+      <%= cult_ui_feature_poll(id: "feature-poll-basic", title: "Which feature matters most?",
+                               description: "Pick one option to help us prioritize the roadmap.") do |poll| %>
+        <% features.each do |value, label, description| %>
+          <% poll.with_option(value: value, label: label, description: description) %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+  <section class="w-full min-w-0 space-y-4">
+    <h3 class="text-lg font-semibold">With Results</h3>
+    <%= poetry_card(title_tag: :h4, class: "w-full max-w-lg") do |card| %>
+      <% card.with_title { "Vote for the next release focus" } %>
+      <% card.with_description { "Results appear after you submit your vote." } %>
+      <%= cult_ui_feature_poll(id: "feature-poll-results", votes: votes, show_results: true, progress: true, footer: true,
+                               submit: "Submit Vote", label: "Release focus") do |poll| %>
+        <% features.each do |value, label, _| %>
+          <% poll.with_option(value: value, label: label) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+  <section class="w-full min-w-0 space-y-4">
+    <h3 class="text-lg font-semibold">Multiple Selection</h3>
+    <%= poetry_card(title_tag: :h4, class: "w-full max-w-lg") do |card| %>
+      <% card.with_title { "Choose up to 2 priorities" } %>
+      <% card.with_description { "Select the features you want us to focus on next." } %>
+      <%= cult_ui_feature_poll(id: "feature-poll-multiple", multiple: true, max: 2, votes: votes, show_results: true,
+                               footer: true, submit: "Submit", label: "Priorities") do |poll| %>
+        <% features.each do |value, label, _| %>
+          <% poll.with_option(value: value, label: label) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+</div>
