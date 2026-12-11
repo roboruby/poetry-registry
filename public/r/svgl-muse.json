@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-muse",
+  "type": "registry:component",
+  "title": "Muse logo",
+  "description": "The Muse logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_muse/component.html.erb",
+      "target": "app/components/community/svgl_muse/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-muse-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(100, 100) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M24.63 16.12c3.6 0 6.19 2.82 6.19 7.24s-.71 8.42-1.9 16.89c-.85 5.93-2.3 15-2.9 18.76 1.16-2.23 3.89-7.43 4.37-8.41a347 347 0 0 1 13.4-24.57c2.27-3.65 4.27-5.1 7.37-5.1 1.6 0 3.52.8 4.47 1.89 1.29 1.47 1.56 3.84 1.51 6.42-.07 3.97-.58 10.29-1.28 17.33-.32 3.14-.92 9.54-1.33 13.83 3.66-6.55 10.43-18.59 13.16-22.8 2.38-3.66 4.78-6.02 8-6.02 2.77 0 6.2 1.96 5.99 7.18-.3 7.7-1.41 24.46-1.92 31.99 3.4-4.96 7.88-12.3 9.55-15.05 1.7-2.8 3.44-5.05 6.08-5.12 2.7-.08 4.52 1.76 4.6 4.6.09 2.85-1.6 6.05-3.86 9.68a101 101 0 0 1-8.5 12.09c-3.32 3.94-6.37 6.93-11.03 6.93-4.18 0-7.11-2.78-7.32-7.85-.1-2.67.4-8.39.78-12.86.44-5.18.97-10.18 1.34-13.5-3.67 6.73-11.39 20.8-14.87 26.29-3.4 5.37-5.05 7.27-8.64 7.27s-5.17-2.59-5.22-6.48c-.06-4.22 3.12-29.57 4.19-38.01a1170 1170 0 0 1-8.7 18.3c-2.6 5.27-6.96 14.36-10.12 19.6-2.27 3.77-4.83 6.59-8.62 6.59-3.8 0-5.94-2.55-5.94-6.65s1.2-10.93 2.47-19.4c.63-4.1 1.36-8.57 2.18-13.3l2.29-13.17-9.76 15.18c-1.78 2.74-3.37 4.74-6.01 4.74C1.73 50.63 0 48.35 0 45.7s1.34-4.68 3.52-8.26c2.8-4.6 7.84-10.88 10.6-14.18 3.25-3.88 6.5-7.15 10.5-7.15\"/>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-a\" x1=\"133.25\" x2=\"24.92\" y1=\"109.05\" y2=\"-12.56\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\".25\" stop-color=\"color(display-p3 0 .5098 .9843)\" stop-opacity=\"1\"/>\n        <stop offset=\".7\" stop-color=\"color(display-p3 0 .3922 .8784)\" stop-opacity=\"1\"/>\n        <stop offset=\"1\" stop-color=\"color(display-p3 0 .251 .8627)\" stop-opacity=\"1\"/>\n      </linearGradient>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_muse/component.rb",
+      "target": "app/components/community/svgl_muse/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMuse\n    # The Muse logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's muse (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_muse(size: 24, decorative: true) %> Muse\n    class Component < Poetry::Core::Component\n      helper :svgl_muse\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Muse\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-muse\", \"The inline root: an image named by label:\"\n      part \"svgl-muse-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-muse\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_muse/preview.rb",
+      "target": "app/components/community/svgl_muse/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMuse\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_muse/style.rb",
+      "target": "app/components/community/svgl_muse/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMuse\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_muse. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Muse; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "muse",
+      "url": "https://svgl.app/r/muse.json",
+      "sha256": "d8da033d421b201cce2cc376b21927317e1fca265b19cf4a812fcce68a10a355",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4dd192a0420b"
+  }
+}

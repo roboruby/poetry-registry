@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-moon",
+  "type": "registry:component",
+  "title": "Moon logo",
+  "description": "The Moon logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_moon/component.html.erb",
+      "target": "app/components/community/svgl_moon/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-moon-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 256\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <title>Moon</title>\n    <defs>\n      <circle id=\"<%= uid %>-logo-path-1\" cx=\"128\" cy=\"128\" r=\"128\"/>\n      <radialGradient cx=\"50%\" cy=\"50%\" fx=\"50%\" fy=\"50%\" r=\"49.7893875%\" id=\"<%= uid %>-logo-moonRadialGradient-1\">\n        <stop stop-color=\"#4600D1\" offset=\"0%\"/>\n        <stop stop-color=\"#4600D1\" offset=\"49.2852329%\"/>\n        <stop stop-color=\"#35009F\" offset=\"100%\"/>\n      </radialGradient>\n      <radialGradient cx=\"50%\" cy=\"50%\" fx=\"50%\" fy=\"50%\" r=\"49.6030859%\" id=\"<%= uid %>-logo-moonRadialGradient-2\">\n        <stop stop-color=\"#35019E\" offset=\"0%\"/>\n        <stop stop-color=\"#320194\" offset=\"18.7296056%\"/>\n        <stop stop-color=\"#220066\" offset=\"100%\"/>\n      </radialGradient>\n    </defs>\n    <g>\n      <g>\n        <circle fill=\"#5805FF\" cx=\"128\" cy=\"128\" r=\"128\"/>\n        <mask id=\"<%= uid %>-logo-mask-2\" fill=\"white\">\n          <use xlink:href=\"#<%= uid %>-logo-path-1\"/>\n        </mask>\n        <circle fill=\"url(#<%= uid %>-logo-moonRadialGradient-1)\" mask=\"url(#<%= uid %>-logo-mask-2)\" cx=\"199.694484\" cy=\"105.369165\" r=\"128\"/>\n        <circle fill=\"url(#<%= uid %>-logo-moonRadialGradient-2)\" mask=\"url(#<%= uid %>-logo-mask-2)\" cx=\"275.371994\" cy=\"82.3762376\" r=\"128\"/>\n      </g>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_moon/component.rb",
+      "target": "app/components/community/svgl_moon/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMoon\n    # The Moon logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's moon (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_moon(size: 24, decorative: true) %> Moon\n    class Component < Poetry::Core::Component\n      helper :svgl_moon\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Moon\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-moon\", \"The inline root: an image named by label:\"\n      part \"svgl-moon-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-moon\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_moon/preview.rb",
+      "target": "app/components/community/svgl_moon/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMoon\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_moon/style.rb",
+      "target": "app/components/community/svgl_moon/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMoon\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_moon. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Moon; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "moon",
+      "url": "https://svgl.app/r/moon.json",
+      "sha256": "ed440a29cc84463541d44f38a31b463370fdc2afdce16ba161b87709ec5feb82",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "2410145572b5"
+  }
+}

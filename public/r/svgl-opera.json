@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-opera",
+  "type": "registry:component",
+  "title": "Opera logo",
+  "description": "The Opera logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_opera/component.html.erb",
+      "target": "app/components/community/svgl_opera/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-opera-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(1000, 1000) %>\" height=\"<%= size %>\" xml:space=\"preserve\" viewBox=\"0 0 1000 1000\" aria-hidden=\"true\" focusable=\"false\">\n    <linearGradient id=\"<%= uid %>-logo-a\" x1=\"416.6229\" x2=\"416.6229\" y1=\"16.304\" y2=\"985.446\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\".3\" stop-color=\"#ff1b2d\"/>\n      <stop offset=\".4381\" stop-color=\"#fa1a2c\"/>\n      <stop offset=\".5939\" stop-color=\"#ed1528\"/>\n      <stop offset=\".7581\" stop-color=\"#d60e21\"/>\n      <stop offset=\".9272\" stop-color=\"#b70519\"/>\n      <stop offset=\"1\" stop-color=\"#a70014\"/>\n    </linearGradient>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M335.4 781.8c-55.3-65.3-91.1-161.7-93.5-270v-23.6c2.4-108.3 38.2-204.7 93.5-270C407.2 125.1 513.8 66 632.8 66c73.2 0 141.8 22.4 200.4 61.3C745.2 48.5 629.2.5 501.9 0H500C223.9 0 0 223.9 0 500c0 268.2 211.1 487 476.2 499.4 7.9.4 15.8.6 23.8.6 128 0 244.8-48.1 333.2-127.2-58.6 38.8-127.1 61.2-200.4 61.2-119 0-225.6-59.1-297.4-152.2z\"/>\n    <linearGradient id=\"<%= uid %>-logo-b\" x1=\"667.7092\" x2=\"667.7092\" y1=\"73.4257\" y2=\"930.5844\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\"0\" stop-color=\"#9c0000\"/>\n      <stop offset=\".7\" stop-color=\"#ff4b4b\"/>\n    </linearGradient>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M335.4 218.2c45.9-54.2 105.1-86.8 169.9-86.8 145.6 0 263.5 165 263.5 368.6s-118 368.6-263.5 368.6c-64.7 0-124-32.7-169.9-86.8C407.2 874.9 513.8 934 632.8 934c73.2 0 141.8-22.4 200.4-61.2C935.6 781.2 1000 648.1 1000 500c0-148.1-64.4-281.2-166.8-372.7C774.6 88.4 706.1 66 632.8 66c-119 0-225.6 59.1-297.4 152.2z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_opera/component.rb",
+      "target": "app/components/community/svgl_opera/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglOpera\n    # The Opera logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's opera (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_opera(size: 24, decorative: true) %> Opera\n    class Component < Poetry::Core::Component\n      helper :svgl_opera\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Opera\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-opera\", \"The inline root: an image named by label:\"\n      part \"svgl-opera-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-opera\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_opera/preview.rb",
+      "target": "app/components/community/svgl_opera/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglOpera\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_opera/style.rb",
+      "target": "app/components/community/svgl_opera/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglOpera\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_opera. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Opera; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "opera",
+      "url": "https://svgl.app/r/opera.json",
+      "sha256": "680f4df08f30af8c71665ed2e266e2eabeabf7f1e98fff7dc472306a37e4226f",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b5f2dba04b80"
+  }
+}

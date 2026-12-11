@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-zed",
+  "type": "registry:component",
+  "title": "Zed logo",
+  "description": "The Zed logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_zed/component.html.erb",
+      "target": "app/components/community/svgl_zed/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-zed-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(96, 96) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 96 96\" aria-hidden=\"true\" focusable=\"false\">\n      <g clip-path=\"url(#<%= uid %>-logo-light-a)\">\n        <path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M9 6a3 3 0 0 0-3 3v66H0V9a9 9 0 0 1 9-9h80.379c4.009 0 6.016 4.847 3.182 7.682L43.055 57.187H57V51h6v7.688a4.5 4.5 0 0 1-4.5 4.5H37.055L26.743 73.5H73.5V36h6v37.5a6 6 0 0 1-6 6H20.743L10.243 90H87a3 3 0 0 0 3-3V21h6v66a9 9 0 0 1-9 9H6.621c-4.009 0-6.016-4.847-3.182-7.682L52.757 39H39v6h-6v-7.5a4.5 4.5 0 0 1 4.5-4.5h21.257l10.5-10.5H22.5V60h-6V22.5a6 6 0 0 1 6-6h52.757L85.757 6H9Z\" clip-rule=\"evenodd\"/>\n      </g>\n      <defs>\n        <clipPath id=\"<%= uid %>-logo-light-a\">\n          <path fill=\"#fff\" d=\"M0 0h96v96H0z\"/>\n        </clipPath>\n      </defs>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-zed-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(96, 96) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 96 96\" aria-hidden=\"true\" focusable=\"false\">\n      <g clip-path=\"url(#<%= uid %>-logo-dark-a)\">\n        <path fill=\"#ffff\" fill-rule=\"evenodd\" d=\"M9 6a3 3 0 0 0-3 3v66H0V9a9 9 0 0 1 9-9h80.379c4.009 0 6.016 4.847 3.182 7.682L43.055 57.187H57V51h6v7.688a4.5 4.5 0 0 1-4.5 4.5H37.055L26.743 73.5H73.5V36h6v37.5a6 6 0 0 1-6 6H20.743L10.243 90H87a3 3 0 0 0 3-3V21h6v66a9 9 0 0 1-9 9H6.621c-4.009 0-6.016-4.847-3.182-7.682L52.757 39H39v6h-6v-7.5a4.5 4.5 0 0 1 4.5-4.5h21.257l10.5-10.5H22.5V60h-6V22.5a6 6 0 0 1 6-6h52.757L85.757 6H9Z\" clip-rule=\"evenodd\"/>\n      </g>\n      <defs>\n        <clipPath id=\"<%= uid %>-logo-dark-a\">\n          <path fill=\"#fff\" d=\"M0 0h96v96H0z\"/>\n        </clipPath>\n      </defs>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_zed/component.rb",
+      "target": "app/components/community/svgl_zed/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZed\n    # The Zed logo, drawn for light and dark backgrounds, following the page's\n    # colour scheme. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's zed (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_zed(size: 24, decorative: true) %> Zed\n    class Component < Poetry::Core::Component\n      helper :svgl_zed\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Zed\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-zed\", \"The inline root: an image named by label:\"\n      part \"svgl-zed-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-zed-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-zed\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_zed/preview.rb",
+      "target": "app/components/community/svgl_zed/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZed\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_zed/style.rb",
+      "target": "app/components/community/svgl_zed/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZed\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_zed. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named Zed; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "zed",
+      "url": "https://svgl.app/r/zed.json",
+      "sha256": "b1b4151aa53e03b62e1bc2f401d9a626634c14c011b4f85ebd5e045cd95839f9",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "93a22c33ad15"
+  }
+}

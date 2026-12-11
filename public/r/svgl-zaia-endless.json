@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-zaia-endless",
+  "type": "registry:component",
+  "title": "Zaia Endless logo",
+  "description": "The Zaia Endless logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_zaia_endless/component.html.erb",
+      "target": "app/components/community/svgl_zaia_endless/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-zaia-endless-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(54, 96) %>\" height=\"<%= size %>\" viewBox=\"0 0 54 96\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M6.72695 2.16419C3.40243 1.09463 0 3.57418 0 7.06651V25.1376C0 29.6966 2.99712 33.7131 7.36745 35.011L53.0525 48.5782V24.5739C53.0525 20.1009 50.1653 16.1392 45.9072 14.7692L6.72695 2.16419Z\" fill=\"url(#<%= uid %>-logo-paint0_linear_1299_296)\"/>\n    <path opacity=\"0.75\" d=\"M7.34011 39.1585C2.98351 40.4654 0 44.4753 0 49.0237V75.1801L46.1552 59.0264C50.2863 57.5806 53.0525 53.6818 53.0525 49.305V25.4453L7.34011 39.1585Z\" fill=\"url(#<%= uid %>-logo-paint1_linear_1299_296)\"/>\n    <path d=\"M0 48.5791V74.2477C0 78.9382 3.16915 83.0362 7.70883 84.2161L46.6073 94.3256C49.869 95.1733 53.0525 92.7114 53.0525 89.3414V72.3328C53.0525 67.7978 50.0862 63.7964 45.747 62.4781L0 48.5791Z\" fill=\"url(#<%= uid %>-logo-paint2_linear_1299_296)\"/>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-paint0_linear_1299_296\" x1=\"53.052\" y1=\"31.6374\" x2=\"0.162013\" y2=\"15.4139\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#7B65E8\"/>\n        <stop offset=\"1\" stop-color=\"#5E44DD\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-paint1_linear_1299_296\" x1=\"53.0525\" y1=\"42.068\" x2=\"-0.922709\" y2=\"45.4205\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#6B4FE8\"/>\n        <stop offset=\"0.3385\" stop-color=\"#8E31F1\"/>\n        <stop offset=\"0.54\" stop-color=\"#A02AF9\"/>\n        <stop offset=\"0.7537\" stop-color=\"#AB26FE\"/>\n        <stop offset=\"1\" stop-color=\"#AE25FF\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-paint2_linear_1299_296\" x1=\"8.17284e-07\" y1=\"64.3692\" x2=\"52.6798\" y2=\"82.8039\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#9A2DF6\"/>\n        <stop offset=\"1\" stop-color=\"#7B4FD9\"/>\n      </linearGradient>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_zaia_endless/component.rb",
+      "target": "app/components/community/svgl_zaia_endless/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZaiaEndless\n    # The Zaia Endless logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's zaia-endless (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_zaia_endless(size: 24, decorative: true) %> Zaia Endless\n    class Component < Poetry::Core::Component\n      helper :svgl_zaia_endless\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Zaia Endless\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-zaia-endless\", \"The inline root: an image named by label:\"\n      part \"svgl-zaia-endless-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-zaia-endless\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_zaia_endless/preview.rb",
+      "target": "app/components/community/svgl_zaia_endless/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZaiaEndless\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_zaia_endless/style.rb",
+      "target": "app/components/community/svgl_zaia_endless/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglZaiaEndless\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_zaia_endless. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Zaia Endless; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "zaia-endless",
+      "url": "https://svgl.app/r/zaia-endless.json",
+      "sha256": "f1094e21dd91a296e21fe83e872c42b41831b1ac7a098c579659c1239ed5592a",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d6f346cafcdb"
+  }
+}

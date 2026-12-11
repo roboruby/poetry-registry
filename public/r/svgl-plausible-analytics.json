@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-plausible-analytics",
+  "type": "registry:component",
+  "title": "Plausible Analytics logo",
+  "description": "The Plausible Analytics logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_plausible_analytics/component.html.erb",
+      "target": "app/components/community/svgl_plausible_analytics/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-plausible-analytics-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(46, 60) %>\" height=\"<%= size %>\" viewBox=\"0 0 46 60\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_547_9)\">\n      <path d=\"M45.2456 22.6027C44.1545 33.0584 35.0129 40.83 24.5003 40.83H20.4525V50.4C20.4525 55.7019 16.1545 60 10.8525 60H3.35999C1.50432 60 0 58.4956 0 56.64V36.9375L5.03807 29.8688C5.94988 28.5895 7.62603 28.1121 9.07506 28.719L11.9408 29.9193C13.3853 30.5243 15.0562 30.0488 15.9656 28.7738L22.6828 19.3567C23.5899 18.0849 25.2572 17.6116 26.6972 18.2169L32.2171 20.5373C33.6601 21.144 35.3308 20.6693 36.2394 19.3946L42.6988 10.332C44.7236 13.8918 45.7133 18.1208 45.2456 22.6027Z\" fill=\"url(#<%= uid %>-logo-paint0_linear_547_9)\"/>\n      <path d=\"M3.29209 28.8726C4.11538 27.7175 5.313 26.8291 6.70596 26.5612C7.79212 26.3523 8.86287 26.4619 9.85321 26.8767L12.7182 28.0767C12.8833 28.1458 13.0571 28.1808 13.2347 28.1808C13.6713 28.1808 14.0835 27.9684 14.3373 27.6125L20.9316 18.3677C21.7547 17.2137 22.952 16.3267 24.344 16.0594C25.4262 15.8516 26.4904 15.9605 27.4723 16.3732L32.9921 18.6937C33.1587 18.7637 33.3339 18.7992 33.5128 18.7992C33.948 18.7992 34.3585 18.5878 34.6108 18.2338L41.53 8.52606C37.8272 3.36444 31.7802 0 24.945 0H3.35999C1.50432 0 0 1.50432 0 3.35999V33.4916L3.29209 28.8726Z\" fill=\"url(#<%= uid %>-logo-paint1_linear_547_9)\"/>\n    </g>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-paint0_linear_547_9\" x1=\"14.8413\" y1=\"22.5436\" x2=\"27.4731\" y2=\"44.6493\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#909CF7\"/>\n        <stop offset=\"1\" stop-color=\"#4B38D8\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-paint1_linear_547_9\" x1=\"7.98379\" y1=\"-1.35829\" x2=\"21.001\" y2=\"21.4218\" gradientUnits=\"userSpaceOnUse\">\n        <stop stop-color=\"#909CF7\"/>\n        <stop offset=\"1\" stop-color=\"#4B38D8\"/>\n      </linearGradient>\n      <clipPath id=\"<%= uid %>-logo-clip0_547_9\">\n        <rect width=\"46\" height=\"60\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_plausible_analytics/component.rb",
+      "target": "app/components/community/svgl_plausible_analytics/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPlausibleAnalytics\n    # The Plausible Analytics logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's plausible-analytics (MIT, Copyright (c) 2022 Pablo\n    # Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_plausible_analytics(size: 24, decorative: true) %> Plausible Analytics\n    class Component < Poetry::Core::Component\n      helper :svgl_plausible_analytics\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Plausible Analytics\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-plausible-analytics\", \"The inline root: an image named by label:\"\n      part \"svgl-plausible-analytics-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-plausible-analytics\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_plausible_analytics/preview.rb",
+      "target": "app/components/community/svgl_plausible_analytics/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPlausibleAnalytics\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_plausible_analytics/style.rb",
+      "target": "app/components/community/svgl_plausible_analytics/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPlausibleAnalytics\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_plausible_analytics. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Plausible Analytics; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "plausible-analytics",
+      "url": "https://svgl.app/r/plausible-analytics.json",
+      "sha256": "0631da858c11dc10eeaf0072992a6b86f2f9b172d9ade4f92373bc77c86b1bd3",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4d5e0820d812"
+  }
+}

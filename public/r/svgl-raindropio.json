@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-raindropio",
+  "type": "registry:component",
+  "title": "Raindrop.io logo",
+  "description": "The Raindrop.io logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_raindropio/component.html.erb",
+      "target": "app/components/community/svgl_raindropio/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-raindropio-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(38, 31) %>\" height=\"<%= size %>\" viewBox=\"0 0 38 31\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <path id=\"<%= uid %>-logo-a\" d=\"M9.5.917a9.5 9.5 0 0 1 9.5 9.5v9.5H9.5a9.5 9.5 0 0 1 0-19z\"/>\n      <path id=\"<%= uid %>-logo-c\" d=\"M0 19.917v-9.5l.004-.27a9.5 9.5 0 1 1 9.496 9.77H0z\"/>\n    </defs>\n    <g fill=\"none\" fill-rule=\"evenodd\">\n      <path fill=\"#0B7ED0\" d=\"M28.192 4.7c5.077 4.933 5.077 12.93 0 17.863-.17.165-.343.325-.519.479L19 31l-8.673-7.958c-.176-.154-.35-.314-.52-.479-5.076-4.932-5.076-12.93 0-17.863 5.077-4.933 13.309-4.933 18.385 0z\"/>\n      <g transform=\"translate(0 11.083)\">\n        <mask id=\"<%= uid %>-logo-b\" fill=\"#fff\">\n          <use xlink:href=\"#<%= uid %>-logo-a\"/>\n        </mask>\n        <use fill=\"#2CD4ED\" xlink:href=\"#<%= uid %>-logo-a\"/>\n        <path fill=\"#0DB4E2\" d=\"M28.192-6.384c5.077 4.933 5.077 12.931 0 17.864-.17.165-.343.324-.519.478L19 19.917l-8.673-7.959c-.176-.154-.35-.313-.52-.478-5.076-4.933-5.076-12.93 0-17.864 5.077-4.933 13.309-4.933 18.385 0z\" mask=\"url(#<%= uid %>-logo-b)\"/>\n      </g>\n      <g transform=\"translate(19 11.083)\">\n        <mask id=\"<%= uid %>-logo-d\" fill=\"#fff\">\n          <use xlink:href=\"#<%= uid %>-logo-c\"/>\n        </mask>\n        <use fill=\"#3169FF\" xlink:href=\"#<%= uid %>-logo-c\"/>\n        <path fill=\"#3153FF\" d=\"M9.192-6.384c5.077 4.933 5.077 12.931 0 17.864-.17.165-.343.324-.519.478L0 19.917l-8.673-7.959c-.176-.154-.35-.313-.52-.478-5.076-4.933-5.076-12.93 0-17.864 5.077-4.933 13.309-4.933 18.385 0z\" mask=\"url(#<%= uid %>-logo-d)\"/>\n      </g>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_raindropio/component.rb",
+      "target": "app/components/community/svgl_raindropio/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRaindropio\n    # The Raindrop.io logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's raindropio (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_raindropio(size: 24, decorative: true) %> Raindrop.io\n    class Component < Poetry::Core::Component\n      helper :svgl_raindropio\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Raindrop.io\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-raindropio\", \"The inline root: an image named by label:\"\n      part \"svgl-raindropio-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-raindropio\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_raindropio/preview.rb",
+      "target": "app/components/community/svgl_raindropio/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRaindropio\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_raindropio/style.rb",
+      "target": "app/components/community/svgl_raindropio/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRaindropio\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_raindropio. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Raindrop.io; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "raindropio",
+      "url": "https://svgl.app/r/raindropio.json",
+      "sha256": "c34d53ce0e21923eb93b724dc58d6d3a41a3cbc5c9cfb34af995010a62979c16",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "87301c3ee3d4"
+  }
+}

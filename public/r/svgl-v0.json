@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-v0",
+  "type": "registry:component",
+  "title": "v0 logo",
+  "description": "The v0 logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_v0/component.html.erb",
+      "target": "app/components/community/svgl_v0/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-v0-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(16, 16) %>\" height=\"<%= size %>\" stroke-linejoin=\"round\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\">\n      <path clip-rule=\"evenodd\" d=\"M9.50321 5.5H13.2532C13.3123 5.5 13.3704 5.5041 13.4273 5.51203L9.51242 9.42692C9.50424 9.36912 9.5 9.31006 9.5 9.25L9.5 5.5L8 5.5L8 9.25C8 10.7688 9.23122 12 10.75 12H14.5V10.5L10.75 10.5C10.6899 10.5 10.6309 10.4958 10.5731 10.4876L14.4904 6.57028C14.4988 6.62897 14.5032 6.68897 14.5032 6.75V10.5H16.0032V6.75C16.0032 5.23122 14.772 4 13.2532 4H9.50321V5.5ZM0 5V5.00405L5.12525 11.5307C5.74119 12.3151 7.00106 11.8795 7.00106 10.8822V5H5.50106V9.58056L1.90404 5H0Z\" fill=\"black\" fill-rule=\"evenodd\"/>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-v0-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(16, 16) %>\" height=\"<%= size %>\" stroke-linejoin=\"round\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\">\n      <path clip-rule=\"evenodd\" d=\"M9.50321 5.5H13.2532C13.3123 5.5 13.3704 5.5041 13.4273 5.51203L9.51242 9.42692C9.50424 9.36912 9.5 9.31006 9.5 9.25L9.5 5.5L8 5.5L8 9.25C8 10.7688 9.23122 12 10.75 12H14.5V10.5L10.75 10.5C10.6899 10.5 10.6309 10.4958 10.5731 10.4876L14.4904 6.57028C14.4988 6.62897 14.5032 6.68897 14.5032 6.75V10.5H16.0032V6.75C16.0032 5.23122 14.772 4 13.2532 4H9.50321V5.5ZM0 5V5.00405L5.12525 11.5307C5.74119 12.3151 7.00106 11.8795 7.00106 10.8822V5H5.50106V9.58056L1.90404 5H0Z\" fill=\"white\" fill-rule=\"evenodd\"/>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_v0/component.rb",
+      "target": "app/components/community/svgl_v0/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglV0\n    # The v0 logo, drawn for light and dark backgrounds, following the page's\n    # colour scheme. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's v0 (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_v0(size: 24, decorative: true) %> v0\n    class Component < Poetry::Core::Component\n      helper :svgl_v0\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"v0\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-v0\", \"The inline root: an image named by label:\"\n      part \"svgl-v0-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-v0-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_v0/preview.rb",
+      "target": "app/components/community/svgl_v0/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglV0\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_v0/style.rb",
+      "target": "app/components/community/svgl_v0/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglV0\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_v0. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named v0; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "v0",
+      "url": "https://svgl.app/r/v0.json",
+      "sha256": "eb9be7f73b2165603c8ed59bdc11749f3c01caf34cb135e2e89f57a3f225e5f5",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "0b5f70d1e7de"
+  }
+}

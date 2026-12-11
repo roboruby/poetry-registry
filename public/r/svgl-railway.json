@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-railway",
+  "type": "registry:component",
+  "title": "Railway logo",
+  "description": "The Railway logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_railway/component.html.erb",
+      "target": "app/components/community/svgl_railway/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-railway-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(1024, 1024) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 1024 1024\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M4.8 438.2A520.7 520.7 0 000 489.7h777.8c-2.7-5.3-6.4-10-10-14.7-133-171.8-204.5-157-306.9-161.3-34-1.4-57.2-2-193-2-72.7 0-151.7.2-228.6.4A621 621 0 0015 386.3h398.6v51.9H4.8zm779.1 103.5H.4c.8 13.8 2.1 27.5 4 41h723.4c32.2 0 50.3-18.3 56.1-41zM45 724.3s120 294.5 466.5 299.7c207 0 385-123 465.9-299.7H45z\" fill=\"#000\"/>\n      <path d=\"M511.5 0A512.2 512.2 0 0065.3 260.6l202.7-.2c158.4 0 164.2.6 195.2 2l19.1.6c66.7 2.3 148.7 9.4 213.2 58.2 35 26.5 85.6 85 115.7 126.5 27.9 38.5 35.9 82.8 17 125.2-17.5 39-55 62.2-100.4 62.2H16.7s4.2 18 10.6 37.8h970.6a510.4 510.4 0 0026.1-160.7A512.4 512.4 0 00511.5 0z\" fill=\"#000\"/>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-railway-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(1024, 1024) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 1024 1024\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M4.8 438.2A520.7 520.7 0 000 489.7h777.8c-2.7-5.3-6.4-10-10-14.7-133-171.8-204.5-157-306.9-161.3-34-1.4-57.2-2-193-2-72.7 0-151.7.2-228.6.4A621 621 0 0015 386.3h398.6v51.9H4.8zm779.1 103.5H.4c.8 13.8 2.1 27.5 4 41h723.4c32.2 0 50.3-18.3 56.1-41zM45 724.3s120 294.5 466.5 299.7c207 0 385-123 465.9-299.7H45z\" fill=\"#fff\"/>\n      <path d=\"M511.5 0A512.2 512.2 0 0065.3 260.6l202.7-.2c158.4 0 164.2.6 195.2 2l19.1.6c66.7 2.3 148.7 9.4 213.2 58.2 35 26.5 85.6 85 115.7 126.5 27.9 38.5 35.9 82.8 17 125.2-17.5 39-55 62.2-100.4 62.2H16.7s4.2 18 10.6 37.8h970.6a510.4 510.4 0 0026.1-160.7A512.4 512.4 0 00511.5 0z\" fill=\"#fff\"/>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_railway/component.rb",
+      "target": "app/components/community/svgl_railway/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRailway\n    # The Railway logo, drawn for light and dark backgrounds, following the\n    # page's colour scheme. It is an image named by label:, or hidden from\n    # assistive technology with decorative: true.\n    #\n    # Adapted from svgl's railway (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_railway(size: 24, decorative: true) %> Railway\n    class Component < Poetry::Core::Component\n      helper :svgl_railway\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Railway\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-railway\", \"The inline root: an image named by label:\"\n      part \"svgl-railway-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-railway-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_railway/preview.rb",
+      "target": "app/components/community/svgl_railway/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRailway\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_railway/style.rb",
+      "target": "app/components/community/svgl_railway/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRailway\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_railway. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named Railway; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "railway",
+      "url": "https://svgl.app/r/railway.json",
+      "sha256": "da8011c6bbfd98bb1615cc5fd145a3395a8e8a9d25b200ba3a9ecc0c764cdc15",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "fe0611a44a01"
+  }
+}

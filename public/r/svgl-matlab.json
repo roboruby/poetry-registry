@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-matlab",
+  "type": "registry:component",
+  "title": "matlab logo",
+  "description": "The matlab logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_matlab/component.html.erb",
+      "target": "app/components/community/svgl_matlab/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-matlab-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(48, 48) %>\" height=\"<%= size %>\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" focusable=\"false\">\n    <linearGradient id=\"<%= uid %>-logo-a\" x1=\"22.645\" x2=\"26.757\" y1=\"10.881\" y2=\"23.854\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\"0\" stop-color=\"#4adddf\"/>\n      <stop offset=\".699\" stop-color=\"#3f5352\"/>\n      <stop offset=\".863\" stop-color=\"#442729\"/>\n    </linearGradient>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"m21 27-7-6s1-1.5 2.5-3 2.736-1.852 4.5-3c3.511-2.284 6.5-12 11-12L21 27z\"/>\n    <linearGradient id=\"<%= uid %>-logo-b\" x1=\"1\" x2=\"37.775\" y1=\"27.033\" y2=\"27.033\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\"0\" stop-color=\"#4adddf\"/>\n      <stop offset=\".792\" stop-color=\"#3f5352\"/>\n      <stop offset=\"1\" stop-color=\"#442729\"/>\n    </linearGradient>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M11 33.066 1 26l13-5 7.277 5.465L14 32.066z\"/>\n    <linearGradient id=\"<%= uid %>-logo-c\" x1=\"11\" x2=\"47\" y1=\"24\" y2=\"24\" gradientUnits=\"userSpaceOnUse\">\n      <stop offset=\".206\" stop-color=\"#53140f\"/>\n      <stop offset=\".3\" stop-color=\"#84360f\"/>\n      <stop offset=\".413\" stop-color=\"#b85b10\"/>\n      <stop offset=\".511\" stop-color=\"#df7610\"/>\n      <stop offset=\".59\" stop-color=\"#f68710\"/>\n      <stop offset=\".639\" stop-color=\"#ff8d10\"/>\n      <stop offset=\".729\" stop-color=\"#fd8a10\"/>\n      <stop offset=\".8\" stop-color=\"#f58010\"/>\n      <stop offset=\".865\" stop-color=\"#e86f10\"/>\n      <stop offset=\".925\" stop-color=\"#d65811\"/>\n      <stop offset=\".982\" stop-color=\"#c03a11\"/>\n      <stop offset=\"1\" stop-color=\"#b72f11\"/>\n    </linearGradient>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M32 3c5 0 13 27 15 34 0 0-7.017-6.63-11-6s-5.47 6.548-9.725 10.756C23.5 44.5 21 45 21 45s-.206-8.124-5-11c-2.5-1.5-5-1-5-1s6.049-2.901 9.474-8.174S28.5 3 32 3z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_matlab/component.rb",
+      "target": "app/components/community/svgl_matlab/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMatlab\n    # The matlab logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's matlab (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_matlab(size: 24, decorative: true) %> matlab\n    class Component < Poetry::Core::Component\n      helper :svgl_matlab\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"matlab\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-matlab\", \"The inline root: an image named by label:\"\n      part \"svgl-matlab-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-matlab\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_matlab/preview.rb",
+      "target": "app/components/community/svgl_matlab/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMatlab\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_matlab/style.rb",
+      "target": "app/components/community/svgl_matlab/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMatlab\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_matlab. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named matlab; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "matlab",
+      "url": "https://svgl.app/r/matlab.json",
+      "sha256": "ec6707012302390d4af0c508ecebc6cbfc91e9c66687e5c33846d804984c2f88",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "065f1f011777"
+  }
+}

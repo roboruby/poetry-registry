@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-presenter-video-express",
+  "type": "registry:component",
+  "title": "Presenter Video Express logo",
+  "description": "The Presenter Video Express logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_presenter_video_express/component.html.erb",
+      "target": "app/components/community/svgl_presenter_video_express/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-presenter-video-express-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_123)\">\n      <path d=\"M30.6667 1.33334H1.33334V29.8667H30.6667V1.33334Z\" fill=\"#1A2600\"/>\n      <path d=\"M0 0V31.2H32V0H0ZM1.33333 1.33333H30.6667V29.8667H1.33333V1.33333Z\" fill=\"#8DD933\"/>\n      <path d=\"M22.2 10.8H19.6V11.3334H22.2C22.9734 11.3334 23.6 11.96 23.6 12.7334V19.0134C23.6 19.7867 22.9734 20.4134 22.2 20.4134H18.2667H17.7334H13.8C13.0267 20.4134 12.4 19.7867 12.4 19.0134V17.4667H11.8667V19C11.8667 20.0667 12.7334 20.9334 13.8 20.9334H17.7334V23.0667H14.8V23.6H21.2V23.0667H18.2667V20.9334H22.2C23.2667 20.9334 24.1334 20.0667 24.1334 19V12.7334C24.1334 11.6667 23.2667 10.8 22.2 10.8Z\" fill=\"#EAFFC4\"/>\n      <path d=\"M12.4 10L17.5867 12.5067L12.4 15.0267V10ZM18.0933 17.7333C19.1333 17.7333 19.8667 16.88 19.8667 15.84V9.49334C19.8667 8.45334 19.0533 7.60001 18 7.60001H10.0267C8.98666 7.60001 8.13333 8.44001 8.13333 9.49334V15.84C8.13333 16.88 8.98666 17.7467 10.0267 17.7467H18.0933V17.7333Z\" fill=\"#8DD933\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_123\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_presenter_video_express/component.rb",
+      "target": "app/components/community/svgl_presenter_video_express/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPresenterVideoExpress\n    # The Presenter Video Express logo as inline SVG, one drawing for light and\n    # dark backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's presenter-video-express (MIT, Copyright (c) 2022 Pablo\n    # Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_presenter_video_express(size: 24, decorative: true) %> Presenter Video Express\n    class Component < Poetry::Core::Component\n      helper :svgl_presenter_video_express\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Presenter Video Express\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-presenter-video-express\", \"The inline root: an image named by label:\"\n      part \"svgl-presenter-video-express-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-presenter-video-express\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_presenter_video_express/preview.rb",
+      "target": "app/components/community/svgl_presenter_video_express/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPresenterVideoExpress\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_presenter_video_express/style.rb",
+      "target": "app/components/community/svgl_presenter_video_express/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPresenterVideoExpress\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_presenter_video_express. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Presenter Video Express; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "presenter-video-express",
+      "url": "https://svgl.app/r/presenter-video-express.json",
+      "sha256": "522141b4ba30bf6d39d40e7d5d0a01e8eee6955935b6de72e46723f3102e5296",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "b13f75e9cdc9"
+  }
+}

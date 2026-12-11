@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-premiere-elements",
+  "type": "registry:component",
+  "title": "Premiere Elements logo",
+  "description": "The Premiere Elements logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_premiere_elements/component.html.erb",
+      "target": "app/components/community/svgl_premiere_elements/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-premiere-elements-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_118)\">\n      <path d=\"M32 0H0V31.2H32V0Z\" fill=\"#28092E\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12.175 6.35C11.8125 6.35 11.4625 6.5375 11.3 6.8375L4.03749 19.075C3.89999 19.3 3.87499 19.55 3.94999 19.8C4.01249 20.05 4.17499 20.25 4.39999 20.3875L16.85 27.3375C17 27.4125 17.175 27.4625 17.325 27.4625C17.6875 27.4625 18.0125 27.275 18.2 26.975L25.4625 14.7375C25.6 14.5125 25.6375 14.2625 25.575 14C25.5125 13.75 25.35 13.55 25.125 13.4125L12.6625 6.475C12.5125 6.3875 12.35 6.35 12.175 6.35ZM17.325 27.9875C17.0625 27.9875 16.8 27.925 16.575 27.8L4.12499 20.85C3.76249 20.65 3.52499 20.325 3.41249 19.9375C3.29999 19.55 3.36249 19.15 3.57499 18.8L10.8375 6.5625C11.1125 6.1 11.625 5.8125 12.175 5.8125C12.4375 5.8125 12.7 5.875 12.925 6L25.375 12.95C25.7375 13.15 25.975 13.475 26.0875 13.8625C26.2 14.25 26.1375 14.65 25.925 15L18.675 27.2375C18.3875 27.6875 17.8625 27.9875 17.325 27.9875Z\" fill=\"#F9D9FF\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M14.725 12.2C12.175 12.2 10.1125 14.2625 10.1125 16.8125C10.1125 19.3625 12.175 21.425 14.725 21.425C17.275 21.425 19.3375 19.3625 19.3375 16.8125C19.3375 14.2625 17.2625 12.2 14.725 12.2ZM17.225 17.125L13.1625 19.3125C12.9 19.475 12.6875 19.3375 12.675 19.0375V14.65C12.675 14.3375 12.8875 14.2125 13.1625 14.375L17.225 16.575C17.5125 16.725 17.5125 16.975 17.225 17.125Z\" fill=\"#E873FF\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_118\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_premiere_elements/component.rb",
+      "target": "app/components/community/svgl_premiere_elements/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPremiereElements\n    # The Premiere Elements logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's premiere-elements (MIT, Copyright (c) 2022 Pablo\n    # Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_premiere_elements(size: 24, decorative: true) %> Premiere Elements\n    class Component < Poetry::Core::Component\n      helper :svgl_premiere_elements\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Premiere Elements\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-premiere-elements\", \"The inline root: an image named by label:\"\n      part \"svgl-premiere-elements-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-premiere-elements\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_premiere_elements/preview.rb",
+      "target": "app/components/community/svgl_premiere_elements/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPremiereElements\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_premiere_elements/style.rb",
+      "target": "app/components/community/svgl_premiere_elements/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPremiereElements\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_premiere_elements. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Premiere Elements; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "premiere-elements",
+      "url": "https://svgl.app/r/premiere-elements.json",
+      "sha256": "1543a340a7e4e50442b7dfd3cf96d26dd45b194beb85deeecd305a50f6309eea",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "abeecda198bb"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-nuget",
+  "type": "registry:component",
+  "title": "Nuget logo",
+  "description": "The Nuget logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_nuget/component.html.erb",
+      "target": "app/components/community/svgl_nuget/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-nuget-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(512, 512) %>\" height=\"<%= size %>\" viewBox=\"0 0 512 512\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"#004880\" fill-rule=\"evenodd\" d=\"M376.624 460.825c-47.024 0-85.149-38.13-85.149-85.157 0-47.008 38.126-85.159 85.149-85.159 47.025 0 85.149 38.151 85.149 85.158 0 47.028-38.125 85.158-85.149 85.158ZM206.772 265.643c-29.397 0-53.218-23.844-53.218-53.224 0-29.401 23.821-53.223 53.218-53.223 29.398 0 53.219 23.823 53.219 53.223 0 29.38-23.821 53.224-53.219 53.224ZM380.392 99.5H238.277c-72.419 0-131.172 58.759-131.172 131.206v142.108c0 72.469 58.753 131.186 131.172 131.186h142.115c72.462 0 131.172-58.717 131.172-131.186V230.707c0-72.448-58.71-131.207-131.172-131.207ZM85.15 49.579c0 23.524-19.074 42.578-42.575 42.578C19.052 92.157 0 73.103 0 49.58 0 26.074 19.051 7 42.575 7c23.5 0 42.574 19.074 42.574 42.579Z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_nuget/component.rb",
+      "target": "app/components/community/svgl_nuget/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNuget\n    # The Nuget logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's nuget (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_nuget(size: 24, decorative: true) %> Nuget\n    class Component < Poetry::Core::Component\n      helper :svgl_nuget\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Nuget\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-nuget\", \"The inline root: an image named by label:\"\n      part \"svgl-nuget-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_nuget/preview.rb",
+      "target": "app/components/community/svgl_nuget/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNuget\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_nuget/style.rb",
+      "target": "app/components/community/svgl_nuget/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNuget\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_nuget. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Nuget; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "nuget",
+      "url": "https://svgl.app/r/nuget.json",
+      "sha256": "60c019a569302448cb7776e823ad814adc2527dcaf178b869704c7dd1ff3800b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "dfa26b642a5f"
+  }
+}

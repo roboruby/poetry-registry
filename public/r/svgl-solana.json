@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-solana",
+  "type": "registry:component",
+  "title": "Solana logo",
+  "description": "The Solana logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_solana/component.html.erb",
+      "target": "app/components/community/svgl_solana/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-solana-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(36, 36) %>\" height=\"<%= size %>\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient x1=\"90.737%\" y1=\"34.776%\" x2=\"35.509%\" y2=\"55.415%\" id=\"<%= uid %>-logo-a\">\n        <stop stop-color=\"#00FFA3\" offset=\"0%\"/>\n        <stop stop-color=\"#DC1FFF\" offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"66.588%\" y1=\"43.8%\" x2=\"11.36%\" y2=\"64.439%\" id=\"<%= uid %>-logo-b\">\n        <stop stop-color=\"#00FFA3\" offset=\"0%\"/>\n        <stop stop-color=\"#DC1FFF\" offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"78.586%\" y1=\"39.317%\" x2=\"23.358%\" y2=\"59.956%\" id=\"<%= uid %>-logo-c\">\n        <stop stop-color=\"#00FFA3\" offset=\"0%\"/>\n        <stop stop-color=\"#DC1FFF\" offset=\"100%\"/>\n      </linearGradient>\n    </defs>\n    <g fill=\"none\">\n      <circle fill=\"#181E33\" cx=\"18\" cy=\"18\" r=\"18\"/>\n      <path d=\"M3.9 14.355a.785.785 0 0 1 .554-.23h19.153c.35 0 .525.423.277.67l-3.783 3.784a.785.785 0 0 1-.555.23H.393a.392.392 0 0 1-.277-.67l3.783-3.784z\" fill=\"url(#<%= uid %>-logo-a)\" transform=\"translate(6 9)\"/>\n      <path d=\"M3.9.23c.15-.146.35-.23.554-.23h19.153c.35 0 .525.422.277.67l-3.783 3.783a.785.785 0 0 1-.555.23H.393a.392.392 0 0 1-.277-.67L3.899.229z\" fill=\"url(#<%= uid %>-logo-b)\" transform=\"translate(6 9)\"/>\n      <path d=\"M20.1 7.247a.785.785 0 0 0-.554-.23H.393a.392.392 0 0 0-.277.67l3.783 3.784c.145.145.344.23.555.23h19.153c.35 0 .525-.423.277-.67l-3.783-3.784z\" fill=\"url(#<%= uid %>-logo-c)\" transform=\"translate(6 9)\"/>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_solana/component.rb",
+      "target": "app/components/community/svgl_solana/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSolana\n    # The Solana logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's solana (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_solana(size: 24, decorative: true) %> Solana\n    class Component < Poetry::Core::Component\n      helper :svgl_solana\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Solana\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-solana\", \"The inline root: an image named by label:\"\n      part \"svgl-solana-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-solana\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_solana/preview.rb",
+      "target": "app/components/community/svgl_solana/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSolana\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_solana/style.rb",
+      "target": "app/components/community/svgl_solana/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSolana\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_solana. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Solana; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "solana",
+      "url": "https://svgl.app/r/solana.json",
+      "sha256": "2a88b722fd5721776a50247bd84cf7520aa9218f315ace390061fc306581d1e5",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "f0b662d96502"
+  }
+}

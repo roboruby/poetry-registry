@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-pulumi",
+  "type": "registry:component",
+  "title": "Pulumi logo",
+  "description": "The Pulumi logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_pulumi/component.html.erb",
+      "target": "app/components/community/svgl_pulumi/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-pulumi-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 271) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 271\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M43.705 150.707c10.013-5.781 10.03-24.497.038-41.804-9.993-17.306-26.21-26.65-36.223-20.868-10.012 5.78-10.029 24.497-.037 41.803 9.992 17.307 26.21 26.65 36.222 20.869Zm.06 37.058c9.993 17.306 9.976 36.022-.037 41.803-10.013 5.781-26.23-3.562-36.222-20.869-9.992-17.306-9.976-36.022.037-41.803 10.013-5.781 26.23 3.562 36.222 20.869ZM112 227.214c9.992 17.306 9.976 36.021-.037 41.804-10.013 5.78-26.23-3.563-36.222-20.87-9.992-17.306-9.976-36.022.037-41.803 10.013-5.781 26.23 3.562 36.222 20.869Zm-.022-78.86c9.992 17.306 9.975 36.022-.037 41.803-10.013 5.781-26.23-3.562-36.222-20.869-9.993-17.306-9.976-36.022.037-41.803 10.012-5.781 26.23 3.562 36.222 20.868Z\" fill=\"#F26E7E\"/>\n    <path d=\"M248.477 129.882c9.992-17.307 9.976-36.023-.037-41.804-10.012-5.78-26.23 3.562-36.222 20.869-9.992 17.306-9.975 36.022.037 41.804 10.013 5.78 26.23-3.563 36.222-20.87Zm.002 37.039c10.013 5.78 10.03 24.497.038 41.803-9.992 17.307-26.21 26.65-36.222 20.869-10.013-5.781-10.03-24.497-.038-41.804 9.993-17.306 26.21-26.65 36.222-20.868Zm-68.22 39.384c10.013 5.781 10.03 24.497.038 41.804-9.992 17.305-26.21 26.649-36.223 20.868-10.012-5.78-10.029-24.497-.037-41.803 9.993-17.307 26.21-26.65 36.222-20.869Zm-.038-78.843c10.013 5.781 10.03 24.497.037 41.804-9.992 17.306-26.21 26.65-36.222 20.869-10.013-5.781-10.03-24.498-.037-41.804 9.992-17.307 26.209-26.65 36.222-20.869Z\" fill=\"#8A3391\"/>\n    <path d=\"M164.153 20.935c0 11.562-16.2 20.935-36.185 20.935-19.984 0-36.185-9.373-36.185-20.935S107.983 0 127.968 0c19.985 0 36.185 9.373 36.185 20.935Zm-68.22 39.344c0 11.562-16.2 20.935-36.184 20.935-19.985 0-36.185-9.373-36.185-20.935s16.2-20.935 36.185-20.935c19.984 0 36.185 9.373 36.185 20.935Zm100.344 20.935c19.985 0 36.185-9.373 36.185-20.935s-16.2-20.935-36.185-20.935c-19.984 0-36.185 9.373-36.185 20.935s16.2 20.935 36.185 20.935ZM164.153 99.71c0 11.562-16.2 20.935-36.185 20.935-19.984 0-36.185-9.373-36.185-20.935s16.2-20.935 36.185-20.935c19.985 0 36.185 9.373 36.185 20.935Z\" fill=\"#F7BF2A\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_pulumi/component.rb",
+      "target": "app/components/community/svgl_pulumi/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPulumi\n    # The Pulumi logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's pulumi (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_pulumi(size: 24, decorative: true) %> Pulumi\n    class Component < Poetry::Core::Component\n      helper :svgl_pulumi\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Pulumi\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-pulumi\", \"The inline root: an image named by label:\"\n      part \"svgl-pulumi-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_pulumi/preview.rb",
+      "target": "app/components/community/svgl_pulumi/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPulumi\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_pulumi/style.rb",
+      "target": "app/components/community/svgl_pulumi/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglPulumi\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_pulumi. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Pulumi; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "pulumi",
+      "url": "https://svgl.app/r/pulumi.json",
+      "sha256": "200ccb54d7c494b5d77a4f344a5a7c553815a0a30e4f4891acf2133fb7d8213d",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "bd553c9c5877"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-neovim",
+  "type": "registry:component",
+  "title": "Neovim logo",
+  "description": "The Neovim logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_neovim/component.html.erb",
+      "target": "app/components/community/svgl_neovim/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-neovim-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(602, 734) %>\" height=\"<%= size %>\" viewBox=\"0 0 602 734\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" aria-hidden=\"true\" focusable=\"false\">\n    <title>neovim-mark@2x</title>\n    <defs>\n      <linearGradient x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\" id=\"<%= uid %>-logo-linearGradient-1\">\n        <stop stop-color=\"#16B0ED\" stop-opacity=\"0.800235524\" offset=\"0%\"/>\n        <stop stop-color=\"#0F59B2\" stop-opacity=\"0.83700023\" offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\" id=\"<%= uid %>-logo-linearGradient-2\">\n        <stop stop-color=\"#7DB643\" offset=\"0%\"/>\n        <stop stop-color=\"#367533\" offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\" id=\"<%= uid %>-logo-linearGradient-3\">\n        <stop stop-color=\"#88C649\" stop-opacity=\"0.8\" offset=\"0%\"/>\n        <stop stop-color=\"#439240\" stop-opacity=\"0.84\" offset=\"100%\"/>\n      </linearGradient>\n    </defs>\n    <g id=\"<%= uid %>-logo-Page-1\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\">\n      <g id=\"<%= uid %>-logo-mark-copy\" transform=\"translate(2.000000, 3.000000)\">\n        <path d=\"M0,155.5704 L155,-1 L154.999997,727 L0,572.237919 L0,155.5704 Z\" id=\"<%= uid %>-logo-Left---green\" fill=\"url(#<%= uid %>-logo-linearGradient-1)\"/>\n        <path d=\"M443.060403,156.982405 L600,-1 L596.818792,727 L442,572.219941 L443.060403,156.982405 Z\" id=\"<%= uid %>-logo-Right---blue\" fill=\"url(#<%= uid %>-logo-linearGradient-2)\" transform=\"translate(521.000000, 363.500000) scale(-1, 1) translate(-521.000000, -363.500000)\"/>\n        <path d=\"M154.986294,0 L558,615.189696 L445.224605,728 L42,114.172017 L154.986294,0 Z\" id=\"<%= uid %>-logo-Cross---blue\" fill=\"url(#<%= uid %>-logo-linearGradient-3)\"/>\n        <path d=\"M155,283.83232 L154.786754,308 L31,124.710606 L42.4619486,113 L155,283.83232 Z\" id=\"<%= uid %>-logo-Shadow\" fill-opacity=\"0.13\" fill=\"#000000\"/>\n      </g>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_neovim/component.rb",
+      "target": "app/components/community/svgl_neovim/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNeovim\n    # The Neovim logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's neovim (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_neovim(size: 24, decorative: true) %> Neovim\n    class Component < Poetry::Core::Component\n      helper :svgl_neovim\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Neovim\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-neovim\", \"The inline root: an image named by label:\"\n      part \"svgl-neovim-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-neovim\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_neovim/preview.rb",
+      "target": "app/components/community/svgl_neovim/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNeovim\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_neovim/style.rb",
+      "target": "app/components/community/svgl_neovim/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNeovim\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_neovim. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Neovim; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "neovim",
+      "url": "https://svgl.app/r/neovim.json",
+      "sha256": "f3ac146c91679d436709d6e2572d9105156a5ab8ea8513c2bd6683b7bfc2afe6",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "50f1b436042d"
+  }
+}

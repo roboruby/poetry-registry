@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-media-server",
+  "type": "registry:component",
+  "title": "Media Server logo",
+  "description": "The Media Server logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_media_server/component.html.erb",
+      "target": "app/components/community/svgl_media_server/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-media-server-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_74)\">\n      <path d=\"M0 0V31.2H32V0H0Z\" fill=\"#EAEAEA\"/>\n      <path d=\"M9.61333 15.68L13.08 12.3467L16.4 15.68L13.0133 19.04L9.61333 15.68ZM19.2933 15.4934L14.48 10.7333L16.12 9.04002L22.6 15.56L16.0533 22.08L14.3733 20.4134L19.2933 15.4934ZM17.64 7.58668L19.16 6.08002L28.8 15.6933L19.2133 25.2667L17.5333 23.56L25.64 15.56L17.64 7.58668ZM16.0133 2.93335L17.76 4.66668L6.57333 15.6133L17.7067 26.76L15.9333 28.5334L3.2 15.68L16.0133 2.93335Z\" fill=\"#EC1C24\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_74\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_media_server/component.rb",
+      "target": "app/components/community/svgl_media_server/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMediaServer\n    # The Media Server logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's media-server (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_media_server(size: 24, decorative: true) %> Media Server\n    class Component < Poetry::Core::Component\n      helper :svgl_media_server\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Media Server\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-media-server\", \"The inline root: an image named by label:\"\n      part \"svgl-media-server-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-media-server\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_media_server/preview.rb",
+      "target": "app/components/community/svgl_media_server/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMediaServer\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_media_server/style.rb",
+      "target": "app/components/community/svgl_media_server/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMediaServer\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_media_server. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Media Server; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "media-server",
+      "url": "https://svgl.app/r/media-server.json",
+      "sha256": "15ca301f815c067f251891f5e6d1622ee2763efd3eec577cd6ce766e721a8fa8",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "2755329780ea"
+  }
+}

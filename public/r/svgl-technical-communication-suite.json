@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-technical-communication-suite",
+  "type": "registry:component",
+  "title": "Technical Communication Suite logo",
+  "description": "The Technical Communication Suite logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_technical_communication_suite/component.html.erb",
+      "target": "app/components/community/svgl_technical_communication_suite/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-technical-communication-suite-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_176)\">\n      <path d=\"M30.6562 1.32916H1.30829V29.929H30.6562V1.32916Z\" fill=\"url(#<%= uid %>-logo-paint0_radial_2_176)\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0 0V31.2L31.9732 31.1956L32 0H0ZM1.3083 1.32917H30.6563L30.6399 29.929H1.30657L1.3083 1.32917Z\" fill=\"#DCDCDC\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M17.4348 21.3378C17.356 21.2777 17.3162 21.199 17.3162 21.0792V19.1725C17.3162 19.1126 17.3961 19.0524 17.4748 19.1126C18.3694 19.7285 19.4149 20.0071 20.4081 20.0071C21.8589 20.0071 22.4548 19.2511 22.4548 18.3977C22.4548 17.6418 22.0775 17.0272 20.6867 16.2126L19.9708 15.8358C17.9254 14.6824 17.3295 13.5105 17.3295 12.0212C17.3295 9.99444 18.7401 8.36508 21.4016 8.36508C22.5735 8.36508 23.3668 8.54379 23.8641 8.82244C23.9628 8.86241 23.9828 8.92113 23.9828 9.04112V10.829C23.9828 10.9078 23.9029 10.9678 23.8242 10.9078C23.2081 10.5105 22.3748 10.3118 21.4414 10.3118C19.9123 10.3118 19.4149 11.1864 19.4149 11.8811C19.4149 12.6371 19.7922 13.1931 21.1628 13.9478L21.7988 14.285C24.0641 15.5371 24.6401 16.7485 24.6401 18.2379C24.6401 20.4431 23.0307 21.9738 20.4081 21.9738C19.2362 21.9738 18.1709 21.755 17.4348 21.3378ZM10.6495 10.5277H7.31215C7.21215 10.5277 7.17744 10.4704 7.19743 10.3518L7.43611 8.66645C7.45479 8.56775 7.49476 8.52777 7.59476 8.52777H15.9388C16.0574 8.52777 16.0974 8.56775 16.1175 8.68644L16.2761 10.3691C16.2961 10.4879 16.2361 10.5277 16.1375 10.5277H12.7828V21.7191C12.7828 21.8178 12.7427 21.8605 12.6241 21.8605H10.8081C10.6894 21.8605 10.6495 21.8204 10.6495 21.7019V10.5277Z\" fill=\"#DCDCDC\"/>\n    </g>\n    <defs>\n      <radialGradient id=\"<%= uid %>-logo-paint0_radial_2_176\" cx=\"0\" cy=\"0\" r=\"1\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"translate(13.0088 10.8561) scale(19.1526)\">\n        <stop stop-color=\"#111111\" stop-opacity=\"0.85\"/>\n        <stop offset=\"0.7669\" stop-color=\"#0A0A0A\"/>\n      </radialGradient>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_176\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_technical_communication_suite/component.rb",
+      "target": "app/components/community/svgl_technical_communication_suite/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglTechnicalCommunicationSuite\n    # The Technical Communication Suite logo as inline SVG, one drawing for\n    # light and dark backgrounds. It is an image named by label:, or hidden from\n    # assistive technology with decorative: true.\n    #\n    # Adapted from svgl's technical-communication-suite (MIT, Copyright (c) 2022\n    # Pablo Hdez), https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_technical_communication_suite(size: 24, decorative: true) %> Technical Communication Suite\n    class Component < Poetry::Core::Component\n      helper :svgl_technical_communication_suite\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Technical Communication Suite\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-technical-communication-suite\", \"The inline root: an image named by label:\"\n      part \"svgl-technical-communication-suite-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-technical-communication-suite\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_technical_communication_suite/preview.rb",
+      "target": "app/components/community/svgl_technical_communication_suite/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglTechnicalCommunicationSuite\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_technical_communication_suite/style.rb",
+      "target": "app/components/community/svgl_technical_communication_suite/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglTechnicalCommunicationSuite\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_technical_communication_suite. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Technical Communication Suite; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "technical-communication-suite",
+      "url": "https://svgl.app/r/technical-communication-suite.json",
+      "sha256": "65e535dd9f0b2896de82f3cabd8f5ba0ed20a70052213664322d6a9fe2be5ce0",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "43739b2f94ca"
+  }
+}

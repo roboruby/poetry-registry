@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-scala",
+  "type": "registry:component",
+  "title": "Scala logo",
+  "description": "The Scala logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_scala/component.html.erb",
+      "target": "app/components/community/svgl_scala/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-scala-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 416) %>\" height=\"<%= size %>\" preserveAspectRatio=\"xMidYMid\" viewBox=\"0 0 256 416\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"50%\" id=\"<%= uid %>-logo-a\">\n        <stop stop-color=\"#4F4F4F\" offset=\"0%\"/>\n        <stop offset=\"100%\"/>\n      </linearGradient>\n      <linearGradient x1=\"0%\" y1=\"50%\" x2=\"100%\" y2=\"50%\" id=\"<%= uid %>-logo-b\">\n        <stop stop-color=\"#C40000\" offset=\"0%\"/>\n        <stop stop-color=\"red\" offset=\"100%\"/>\n      </linearGradient>\n    </defs>\n    <path d=\"M0 288v-32c0-5 116-14 192-32 37 8 64 19 64 32v32c0 13-27 24-64 32-76-18-192-27-192-32\" fill=\"url(#<%= uid %>-logo-a)\" transform=\"matrix(1 0 0 -1 0 544)\"/>\n    <path d=\"M0 160v-32c0-5 116-14 192-32 37 8 64 19 64 32v32c0 13-27 24-64 32-76-18-192-27-192-32\" fill=\"url(#<%= uid %>-logo-a)\" transform=\"matrix(1 0 0 -1 0 288)\"/>\n    <path d=\"M0 224v-96c0 8 256 24 256 64v96c0-40-256-56-256-64\" fill=\"url(#<%= uid %>-logo-b)\" transform=\"matrix(1 0 0 -1 0 416)\"/>\n    <path d=\"M0 96V0c0 8 256 24 256 64v96c0-40-256-56-256-64\" fill=\"url(#<%= uid %>-logo-b)\" transform=\"matrix(1 0 0 -1 0 160)\"/>\n    <path d=\"M0 352v-96c0 8 256 24 256 64v96c0-40-256-56-256-64\" fill=\"url(#<%= uid %>-logo-b)\" transform=\"matrix(1 0 0 -1 0 672)\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_scala/component.rb",
+      "target": "app/components/community/svgl_scala/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglScala\n    # The Scala logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's scala (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_scala(size: 24, decorative: true) %> Scala\n    class Component < Poetry::Core::Component\n      helper :svgl_scala\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Scala\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-scala\", \"The inline root: an image named by label:\"\n      part \"svgl-scala-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-scala\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_scala/preview.rb",
+      "target": "app/components/community/svgl_scala/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglScala\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_scala/style.rb",
+      "target": "app/components/community/svgl_scala/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglScala\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_scala. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Scala; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "scala",
+      "url": "https://svgl.app/r/scala.json",
+      "sha256": "dadcb468a8c37e4eac0d20d454eefab4313b539a0130c1c8b09047c13a055964",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1000a7b1ec3a"
+  }
+}

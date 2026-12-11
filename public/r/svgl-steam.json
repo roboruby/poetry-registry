@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-steam",
+  "type": "registry:component",
+  "title": "Steam logo",
+  "description": "The Steam logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_steam/component.html.erb",
+      "target": "app/components/community/svgl_steam/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-steam-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(65, 65) %>\" height=\"<%= size %>\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 65 65\" fill=\"#fff\" aria-hidden=\"true\" focusable=\"false\">\n    <use xlink:href=\"#<%= uid %>-logo-B\" x=\".5\" y=\".5\"/>\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-A\" x2=\"50%\" x1=\"50%\" y2=\"100%\" y1=\"0%\">\n        <stop stop-color=\"#111d2e\" offset=\"0%\"/>\n        <stop stop-color=\"#051839\" offset=\"21.2%\"/>\n        <stop stop-color=\"#0a1b48\" offset=\"40.7%\"/>\n        <stop stop-color=\"#132e62\" offset=\"58.1%\"/>\n        <stop stop-color=\"#144b7e\" offset=\"73.8%\"/>\n        <stop stop-color=\"#136497\" offset=\"87.3%\"/>\n        <stop stop-color=\"#1387b8\" offset=\"100%\"/>\n      </linearGradient>\n    </defs>\n    <symbol id=\"<%= uid %>-logo-B\">\n      <g>\n        <path d=\"M1.305 41.202C5.259 54.386 17.488 64 31.959 64c17.673 0 32-14.327 32-32s-14.327-32-32-32C15.001 0 1.124 13.193.028 29.874c2.074 3.477 2.879 5.628 1.275 11.328z\" fill=\"url(#<%= uid %>-logo-A)\"/>\n        <path d=\"M30.31 23.985l.003.158-7.83 11.375c-1.268-.058-2.54.165-3.748.662a8.14 8.14 0 0 0-1.498.8L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016c.6 2.728 2.48 5.12 5.242 6.27a8.88 8.88 0 0 0 11.603-4.782 8.89 8.89 0 0 0 .684-3.656L42.18 36.16l.275.005c6.705 0 12.155-5.466 12.155-12.18s-5.44-12.16-12.155-12.174c-6.702 0-12.155 5.46-12.155 12.174zm-1.88 23.05c-1.454 3.5-5.466 5.147-8.953 3.694a6.84 6.84 0 0 1-3.524-3.362l3.957 1.64a5.04 5.04 0 0 0 6.591-2.719 5.05 5.05 0 0 0-2.715-6.601l-4.1-1.695c1.578-.6 3.372-.62 5.05.077 1.7.703 3 2.027 3.696 3.72s.692 3.56-.01 5.246M42.466 32.1a8.12 8.12 0 0 1-8.098-8.113 8.12 8.12 0 0 1 8.098-8.111 8.12 8.12 0 0 1 8.1 8.111 8.12 8.12 0 0 1-8.1 8.113m-6.068-8.126a6.09 6.09 0 0 1 6.08-6.095c3.355 0 6.084 2.73 6.084 6.095a6.09 6.09 0 0 1-6.084 6.093 6.09 6.09 0 0 1-6.081-6.093z\"/>\n      </g>\n    </symbol>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_steam/component.rb",
+      "target": "app/components/community/svgl_steam/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSteam\n    # The Steam logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's steam (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_steam(size: 24, decorative: true) %> Steam\n    class Component < Poetry::Core::Component\n      helper :svgl_steam\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Steam\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-steam\", \"The inline root: an image named by label:\"\n      part \"svgl-steam-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-steam\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_steam/preview.rb",
+      "target": "app/components/community/svgl_steam/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSteam\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_steam/style.rb",
+      "target": "app/components/community/svgl_steam/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglSteam\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_steam. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Steam; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "steam",
+      "url": "https://svgl.app/r/steam.json",
+      "sha256": "1684d2cbb02701ebfdb461520c72b1ba8bc0d18cfc59df525a03b5dd540462d7",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "377b2a18a8fb"
+  }
+}

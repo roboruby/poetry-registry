@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-midday",
+  "type": "registry:component",
+  "title": "Midday logo",
+  "description": "The Midday logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_midday/component.html.erb",
+      "target": "app/components/community/svgl_midday/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-midday-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(400, 400) %>\" height=\"<%= size %>\" viewBox=\"0 0 400 400\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <rect width=\"400\" height=\"400\" fill=\"#141414\" rx=\"60\"/>\n    <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M193.565 64c-20.558.879-39.939 6.3-57.166 15.287l57.166 99.014V64Zm0 158.705-57.163 99.01c17.226 8.985 36.606 14.406 57.163 15.285V222.705Zm11.881 114.294v-114.36l57.19 99.057c-17.232 8.995-36.622 14.423-57.19 15.303Zm0-158.632V64c20.569.881 39.96 6.31 57.193 15.305l-57.193 99.062Zm-121.19 95.551 99.034-57.178-57.172 99.027a137.356 137.356 0 0 1-41.862-41.849Zm230.51-146.803-99.017 57.167 57.172-99.025a137.358 137.358 0 0 1 41.845 41.858ZM84.245 127.1a137.356 137.356 0 0 1 41.87-41.865l57.192 99.058L84.245 127.1Zm-5.95 10.284C69.302 154.619 63.876 174.012 63 194.583h114.367l-99.072-57.199Zm.01 126.251c-8.993-17.227-14.42-36.611-15.303-57.172H177.33l-99.025 57.172Zm143.364-69.052h114.332c-.876-20.565-6.298-39.953-15.287-57.184l-99.045 57.184Zm99.035 69.037-98.998-57.157h114.293c-.882 20.555-6.307 39.934-15.295 57.157Zm-104.939-46.868 57.153 98.992a137.332 137.332 0 0 0 41.836-41.841l-98.989-57.151Z\" clip-rule=\"evenodd\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_midday/component.rb",
+      "target": "app/components/community/svgl_midday/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMidday\n    # The Midday logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's midday (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_midday(size: 24, decorative: true) %> Midday\n    class Component < Poetry::Core::Component\n      helper :svgl_midday\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Midday\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-midday\", \"The inline root: an image named by label:\"\n      part \"svgl-midday-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_midday/preview.rb",
+      "target": "app/components/community/svgl_midday/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMidday\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_midday/style.rb",
+      "target": "app/components/community/svgl_midday/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMidday\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_midday. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Midday; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "midday",
+      "url": "https://svgl.app/r/midday.json",
+      "sha256": "e49b2f4839b88a73c430463e8cecd536f8c0e399c955de941531a5aac517a151",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d247f8ae5245"
+  }
+}

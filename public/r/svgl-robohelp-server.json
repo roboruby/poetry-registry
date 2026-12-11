@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-robohelp-server",
+  "type": "registry:component",
+  "title": "RoboHelp Server logo",
+  "description": "The RoboHelp Server logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_robohelp_server/component.html.erb",
+      "target": "app/components/community/svgl_robohelp_server/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-robohelp-server-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(32, 32) %>\" height=\"<%= size %>\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\">\n    <g clip-path=\"url(#<%= uid %>-logo-clip0_2_113)\">\n      <path d=\"M30.6667 1.33334H1.33334V29.8667H30.6667V1.33334Z\" fill=\"#002623\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M0 0V31.2H32V0H0ZM1.33333 1.33333H30.6667V29.8667H1.33333V1.33333Z\" fill=\"#B4F8F2\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M8.66666 21.7067C8.66666 21.8133 8.62666 21.8 8.51999 21.8H6.57333C6.43999 21.8 6.39999 21.76 6.39999 21.6267V7.62665C6.39999 7.51999 6.43999 7.42665 6.53333 7.42665C7.58666 7.38665 8.53333 7.35999 10.12 7.35999C13.1867 7.35999 15.04 8.82665 15.04 11.48C15.04 13.6667 13.5733 14.8933 12.36 15.3467C12.9867 16.4267 15.0933 20.3067 15.7733 21.6C15.84 21.7067 15.84 21.8 15.6933 21.8H13.4533C13.3067 21.8 13.24 21.8267 13.2 21.76C12.7067 20.9067 11.16 17.8667 10.1733 16.0667H8.66666V21.7067ZM9.97333 13.9333C11.5467 13.9333 12.6667 13.3067 12.6667 11.7067C12.6667 10.1333 11.6533 9.43999 10.0667 9.43999C9.50666 9.43999 8.97333 9.46665 8.66666 9.47999V13.9333H9.97333ZM20 21.6533C20 21.76 19.96 21.8 19.8667 21.8H17.7467C17.64 21.8 17.6 21.7333 17.6 21.6533V7.53332C17.6 7.43999 17.6267 7.39999 17.7467 7.39999H19.8667C19.96 7.39999 20 7.43999 20 7.53332V11.8267C20.6667 11.3067 21.4933 10.9867 22.52 10.9867C23.92 10.9867 25.6 11.6933 25.6 14.8267V21.6267C25.6 21.76 25.56 21.8 25.4533 21.8H23.36C23.2533 21.8 23.2133 21.7333 23.2133 21.6267V15.0533C23.2133 13.76 22.7067 13.0533 21.68 13.0533C21.0133 13.0533 20.48 13.2667 20.0133 13.6933V21.6533H20Z\" fill=\"#B4F8F2\"/>\n    </g>\n    <defs>\n      <clipPath id=\"<%= uid %>-logo-clip0_2_113\">\n        <rect width=\"32\" height=\"31.2\" fill=\"white\"/>\n      </clipPath>\n    </defs>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_robohelp_server/component.rb",
+      "target": "app/components/community/svgl_robohelp_server/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRobohelpServer\n    # The RoboHelp Server logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's robohelp-server (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_robohelp_server(size: 24, decorative: true) %> RoboHelp Server\n    class Component < Poetry::Core::Component\n      helper :svgl_robohelp_server\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"RoboHelp Server\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-robohelp-server\", \"The inline root: an image named by label:\"\n      part \"svgl-robohelp-server-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-robohelp-server\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_robohelp_server/preview.rb",
+      "target": "app/components/community/svgl_robohelp_server/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRobohelpServer\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_robohelp_server/style.rb",
+      "target": "app/components/community/svgl_robohelp_server/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglRobohelpServer\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_robohelp_server. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named RoboHelp Server; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "robohelp-server",
+      "url": "https://svgl.app/r/robohelp-server.json",
+      "sha256": "10f5d320650b9b6d3f7575f7d3a8d381fc2566edf37a49294bd878e501a82af6",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "a481fb316eef"
+  }
+}

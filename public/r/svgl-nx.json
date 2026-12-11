@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-nx",
+  "type": "registry:component",
+  "title": "Nx logo",
+  "description": "The Nx logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_nx/component.html.erb",
+      "target": "app/components/community/svgl_nx/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-nx-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(570.45, 313.79) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 570.45 313.79\" aria-hidden=\"true\" focusable=\"false\">\n      <path fill=\"#0C0C0D\" d=\"M301.2 0h69c5.46 0 9.54 5 8.45 10.35l-50 245.3a72.64 72.64 0 0 1-137.58 14.96l-53.85-121.35c-3.37-7.6-14.48-6.5-16.3 1.62L86.05 307.04a8.6 8.6 0 0 1-8.42 6.74h-69c-5.46 0-9.54-5-8.46-10.34L50.01 58.26a72.75 72.75 0 0 1 137.8-15.03l53.95 121.54c3.38 7.6 14.5 6.49 16.3-1.63L292.78 6.75A8.6 8.6 0 0 1 301.2 0m149.65 156.8H408.4a8.62 8.62 0 0 1-6.71-14.04L448.8 84.3a8.6 8.6 0 0 0 .04-10.78L401.5 14a8.62 8.62 0 0 1 6.75-14h40.9a8.6 8.6 0 0 1 6.72 3.23l22.37 27.88a8.62 8.62 0 0 0 13.44.01l22.5-27.9A8.6 8.6 0 0 1 520.89 0h40.91a8.62 8.62 0 0 1 6.75 13.99l-47.34 59.54a8.6 8.6 0 0 0 .04 10.78l47.11 58.45a8.62 8.62 0 0 1-6.71 14.03H519.2a8.6 8.6 0 0 1-6.75-3.25l-20.68-26a8.62 8.62 0 0 0-13.5 0l-20.67 26a8.6 8.6 0 0 1-6.75 3.25\"/>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-nx-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(570.45, 313.79) %>\" height=\"<%= size %>\" fill=\"none\" viewBox=\"0 0 570.45 313.79\" aria-hidden=\"true\" focusable=\"false\">\n      <path fill=\"#FFF\" d=\"M301.2 0h69c5.46 0 9.54 5 8.45 10.35l-50 245.3a72.64 72.64 0 0 1-137.58 14.96l-53.85-121.35c-3.37-7.6-14.48-6.5-16.3 1.62L86.05 307.04a8.6 8.6 0 0 1-8.42 6.74h-69c-5.46 0-9.54-5-8.46-10.34L50.01 58.26a72.75 72.75 0 0 1 137.8-15.03l53.95 121.54c3.38 7.6 14.5 6.49 16.3-1.63L292.78 6.75A8.6 8.6 0 0 1 301.2 0m149.65 156.8H408.4a8.62 8.62 0 0 1-6.71-14.04L448.8 84.3a8.6 8.6 0 0 0 .04-10.78L401.5 14a8.62 8.62 0 0 1 6.75-14h40.9a8.6 8.6 0 0 1 6.72 3.23l22.37 27.88a8.62 8.62 0 0 0 13.44.01l22.5-27.9A8.6 8.6 0 0 1 520.89 0h40.91a8.62 8.62 0 0 1 6.75 13.99l-47.34 59.54a8.6 8.6 0 0 0 .04 10.78l47.11 58.45a8.62 8.62 0 0 1-6.71 14.03H519.2a8.6 8.6 0 0 1-6.75-3.25l-20.68-26a8.62 8.62 0 0 0-13.5 0l-20.67 26a8.6 8.6 0 0 1-6.75 3.25\"/>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_nx/component.rb",
+      "target": "app/components/community/svgl_nx/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNx\n    # The Nx logo, drawn for light and dark backgrounds, following the page's\n    # colour scheme. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's nx (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_nx(size: 24, decorative: true) %> Nx\n    class Component < Poetry::Core::Component\n      helper :svgl_nx\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Nx\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-nx\", \"The inline root: an image named by label:\"\n      part \"svgl-nx-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-nx-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_nx/preview.rb",
+      "target": "app/components/community/svgl_nx/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNx\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_nx/style.rb",
+      "target": "app/components/community/svgl_nx/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglNx\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_nx. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named Nx; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "nx",
+      "url": "https://svgl.app/r/nx.json",
+      "sha256": "8037d727652413745fbfa21f44b2e0876edc2cfb3bfc216ea6b4195c5f00c91d",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1e0a9dfdfabd"
+  }
+}

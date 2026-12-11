@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-microsoft-azure",
+  "type": "registry:component",
+  "title": "Microsoft Azure logo",
+  "description": "The Microsoft Azure logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_microsoft_azure/component.html.erb",
+      "target": "app/components/community/svgl_microsoft_azure/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-microsoft-azure-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(96, 96) %>\" height=\"<%= size %>\" viewBox=\"0 0 96 96\" aria-hidden=\"true\" focusable=\"false\">\n    <defs>\n      <linearGradient id=\"<%= uid %>-logo-a\" x1=\"-1032.17\" x2=\"-1059.21\" y1=\"145.31\" y2=\"65.43\" gradientTransform=\"matrix(1 0 0 -1 1075 158)\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\"0\" stop-color=\"#114a8b\"/>\n        <stop offset=\"1\" stop-color=\"#0669bc\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-b\" x1=\"-1023.73\" x2=\"-1029.98\" y1=\"108.08\" y2=\"105.97\" gradientTransform=\"matrix(1 0 0 -1 1075 158)\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\"0\" stop-opacity=\".3\"/>\n        <stop offset=\".07\" stop-opacity=\".2\"/>\n        <stop offset=\".32\" stop-opacity=\".1\"/>\n        <stop offset=\".62\" stop-opacity=\".05\"/>\n        <stop offset=\"1\" stop-opacity=\"0\"/>\n      </linearGradient>\n      <linearGradient id=\"<%= uid %>-logo-c\" x1=\"-1027.16\" x2=\"-997.48\" y1=\"147.64\" y2=\"68.56\" gradientTransform=\"matrix(1 0 0 -1 1075 158)\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\"0\" stop-color=\"#3ccbf4\"/>\n        <stop offset=\"1\" stop-color=\"#2892df\"/>\n      </linearGradient>\n    </defs>\n    <path fill=\"url(#<%= uid %>-logo-a)\" d=\"M33.34 6.54h26.04l-27.03 80.1a4.15 4.15 0 0 1-3.94 2.81H8.15a4.14 4.14 0 0 1-3.93-5.47L29.4 9.38a4.15 4.15 0 0 1 3.94-2.83z\"/>\n    <path fill=\"#0078d4\" d=\"M71.17 60.26H29.88a1.91 1.91 0 0 0-1.3 3.31l26.53 24.76a4.17 4.17 0 0 0 2.85 1.13h23.38z\"/>\n    <path fill=\"url(#<%= uid %>-logo-b)\" d=\"M33.34 6.54a4.12 4.12 0 0 0-3.95 2.88L4.25 83.92a4.14 4.14 0 0 0 3.91 5.54h20.79a4.44 4.44 0 0 0 3.4-2.9l5.02-14.78 17.91 16.7a4.24 4.24 0 0 0 2.67.97h23.29L71.02 60.26H41.24L59.47 6.55z\"/>\n    <path fill=\"url(#<%= uid %>-logo-c)\" d=\"M66.6 9.36a4.14 4.14 0 0 0-3.93-2.82H33.65a4.15 4.15 0 0 1 3.93 2.82l25.18 74.62a4.15 4.15 0 0 1-3.93 5.48h29.02a4.15 4.15 0 0 0 3.93-5.48z\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_microsoft_azure/component.rb",
+      "target": "app/components/community/svgl_microsoft_azure/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMicrosoftAzure\n    # The Microsoft Azure logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's microsoft-azure (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_microsoft_azure(size: 24, decorative: true) %> Microsoft Azure\n    class Component < Poetry::Core::Component\n      helper :svgl_microsoft_azure\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Microsoft Azure\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-microsoft-azure\", \"The inline root: an image named by label:\"\n      part \"svgl-microsoft-azure-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-microsoft-azure\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_microsoft_azure/preview.rb",
+      "target": "app/components/community/svgl_microsoft_azure/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMicrosoftAzure\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_microsoft_azure/style.rb",
+      "target": "app/components/community/svgl_microsoft_azure/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglMicrosoftAzure\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_microsoft_azure. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Microsoft Azure; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "microsoft-azure",
+      "url": "https://svgl.app/r/microsoft-azure.json",
+      "sha256": "5bbde13f4bd55a3b648a05c972dbc435c4f23c585e352a1d230d8f2464c43e2b",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "92269d774ab3"
+  }
+}
