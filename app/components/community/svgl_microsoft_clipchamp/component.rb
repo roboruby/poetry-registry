@@ -9,6 +9,10 @@ module Community
     # Adapted from svgl's microsoft-clipchamp (MIT, Copyright (c) 2022 Pablo
     # Hdez), https://github.com/pheralb/svgl.
     #
+    # Its colours are those of svgl.app's static file, whose stylesheet the
+    # registry's component lost:
+    # https://svgl.app/library/microsoft-clipchamp.svg.
+    #
     # @example Beside its name, at 24 px
     #   <%= svgl_microsoft_clipchamp(size: 24, decorative: true) %> Microsoft Clipchamp
     class Component < Poetry::Core::Component

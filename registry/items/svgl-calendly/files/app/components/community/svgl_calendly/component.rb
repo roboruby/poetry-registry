@@ -9,6 +9,9 @@ module Community
     # Adapted from svgl's calendly (MIT, Copyright (c) 2022 Pablo Hdez),
     # https://github.com/pheralb/svgl.
     #
+    # Its colours are those of svgl.app's static file, whose stylesheet the
+    # registry's component lost: https://svgl.app/library/calendly.svg.
+    #
     # @example Beside its name, at 24 px
     #   <%= svgl_calendly(size: 24, decorative: true) %> Calendly
     class Component < Poetry::Core::Component

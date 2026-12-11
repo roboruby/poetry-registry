@@ -10,6 +10,11 @@ module Community
     # Adapted from svgl's hack-the-box (MIT, Copyright (c) 2022 Pablo Hdez),
     # https://github.com/pheralb/svgl.
     #
+    # Its colours are those of svgl.app's static files, whose stylesheets the
+    # registry's component lost: https://svgl.app/library/hack-the-box.svg,
+    # https://svgl.app/library/hack-the-box-wordmark-light.svg,
+    # https://svgl.app/library/hack-the-box-wordmark-dark.svg.
+    #
     # @example Beside its name, at 24 px
     #   <%= svgl_hack_the_box(size: 24, decorative: true) %> Hack The Box
     # @example The wordmark

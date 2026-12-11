@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-whop",
+  "type": "registry:component",
+  "title": "Whop logo",
+  "description": "The Whop logo, drawn for light and dark backgrounds, following the page's colour scheme.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_whop/component.html.erb",
+      "target": "app/components/community/svgl_whop/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <% if drawn?(\"light\") %>\n    <svg data-slot=\"svgl-whop-logo-light\" class=\"<%= svg_class(\"light\") %>\" width=\"<%= width_for(383.2, 196.4) %>\" height=\"<%= size %>\" version=\"1.1\" id=\"<%= uid %>-logo-light-Layer_1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\" viewBox=\"0 0 383.2 196.4\" xml:space=\"preserve\" aria-hidden=\"true\" focusable=\"false\">\n      <g>\n        <path d=\"M60.9,0C35.7,0,18.4,11.1,5.2,23.5c0,0-5.3,5-5.2,5.2l55.2,55.2l55.2-55.2C99.9,14.3,80.2,0,60.9,0z\" fill=\"#FF6143\"/>\n        <path d=\"M197.2,0c-25.2,0-42.5,11.1-55.7,23.5c0,0-4.8,4.9-5.1,5.2L68.2,96.9l55.1,55.1L246.6,28.7 C236.1,14.3,216.5,0,197.2,0z\" fill=\"#FF6143\"/>\n        <path d=\"M333.8,0c-25.2,0-42.5,11.1-55.7,23.5c0,0-5,4.9-5.2,5.2L136.4,165.2l14.4,14.4c22.3,22.3,58.9,22.3,81.3,0 L383,28.7h0.2C372.8,14.3,353.1,0,333.8,0z\" fill=\"#FF6143\"/>\n      </g>\n    </svg>\n  <% end %>\n  <% if drawn?(\"dark\") %>\n    <svg data-slot=\"svgl-whop-logo-dark\" class=\"<%= svg_class(\"dark\") %>\" width=\"<%= width_for(383.2, 196.4) %>\" height=\"<%= size %>\" version=\"1.1\" id=\"<%= uid %>-logo-dark-Layer_1\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" x=\"0px\" y=\"0px\" viewBox=\"0 0 383.2 196.4\" xml:space=\"preserve\" aria-hidden=\"true\" focusable=\"false\">\n      <g>\n        <path d=\"M60.9,0C35.7,0,18.4,11.1,5.2,23.5c0,0-5.3,5-5.2,5.2l55.2,55.2l55.2-55.2C99.9,14.3,80.2,0,60.9,0z\" fill=\"#FFFFFF\"/>\n        <path d=\"M197.2,0c-25.2,0-42.5,11.1-55.7,23.5c0,0-4.8,4.9-5.1,5.2L68.2,96.9l55.1,55.1L246.6,28.7 C236.1,14.3,216.5,0,197.2,0z\" fill=\"#FFFFFF\"/>\n        <path d=\"M333.8,0c-25.2,0-42.5,11.1-55.7,23.5c0,0-5,4.9-5.2,5.2L136.4,165.2l14.4,14.4c22.3,22.3,58.9,22.3,81.3,0 L383,28.7h0.2C372.8,14.3,353.1,0,333.8,0z\" fill=\"#FFFFFF\"/>\n      </g>\n    </svg>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_whop/component.rb",
+      "target": "app/components/community/svgl_whop/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglWhop\n    # The Whop logo, drawn for light and dark backgrounds, following the page's\n    # colour scheme. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's whop (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # Its colours are those of svgl.app's static files, whose stylesheets the\n    # registry's component lost: https://svgl.app/library/whop.svg,\n    # https://svgl.app/library/whop-light.svg.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_whop(size: 24, decorative: true) %> Whop\n    class Component < Poetry::Core::Component\n      helper :svgl_whop\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      SCHEME_CLASSES = { \"light\" => \"dark:hidden\", \"dark\" => \"hidden dark:block\" }.freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :theme, :symbol, default: :auto,\n                              doc: \":auto draws the light-background drawing, and the dark-background one under \" \\\n                                   \"the dark class; :light or :dark always draws that one.\"\n      option :label, :string, default: \"Whop\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-whop\", \"The inline root: an image named by label:\"\n      part \"svgl-whop-logo-light\", \"The logo drawn for a light background\"\n      part \"svgl-whop-logo-dark\", \"The logo drawn for a dark background\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The scheme asked for, or nil while the drawing follows the page.\n      def forced_theme = %w[light dark].find { _1 == theme.to_s }\n\n      # Whether the drawing for this background is drawn.\n      def drawn?(scheme) = forced_theme.nil? || forced_theme == scheme\n\n      # A drawing's classes: it shrinks with its container and, while it\n      # follows the page, hides in the other scheme.\n      def svg_class(scheme) = [ \"h-auto max-w-full\", (SCHEME_CLASSES[scheme] unless forced_theme) ].compact.join(\" \")\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-whop\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_whop/preview.rb",
+      "target": "app/components/community/svgl_whop/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglWhop\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_whop/style.rb",
+      "target": "app/components/community/svgl_whop/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglWhop\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_whop. size: sets the height in px (40 by default); the width follows the logo's proportions. It draws the light-background drawing, and the dark-background one under the dark class; theme: :light or :dark always draws that one. It is an image named Whop; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "whop",
+      "url": "https://svgl.app/r/whop.json",
+      "sha256": "ccd78fe9c87d1f69d3bd229b0113759139506c5bd4bd1e9db4510533190ce439",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "ea02f079ad2f"
+  }
+}
