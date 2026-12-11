@@ -1,0 +1,118 @@
+{
+  "name": "astryx-component-overlay",
+  "type": "registry:component",
+  "title": "Overlay",
+  "description": "Overlay layers action or supporting content over media, cards, video, or other bounded surfaces with an optional scrim and reveal behavior. Host attributes and DOM handlers (id, data-*, aria-*) reach the root element.",
+  "registryDependencies": [
+    "astryx-component-theme",
+    "button"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "34cd30c26648",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-overlay",
+      "url": "https://astryx.atmeta.com/shadcn/component-overlay.json",
+      "sha256": "f927ed28c14f3d551ff817fb7e66ec6ea4a3f1a7cd9bcbc4a5bc913d4af6c49d",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-text",
+      "astryx-component-stack"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-overlay.webp",
+      "width": 1344,
+      "height": 2556
+    },
+    "demo": "<%#\n  The original's showcase (an always scrim with a centred title and button),\n  its bottom strip and its hover reveal, then a focus-only scrim and one\n  forced closed with open: false. The picture is the original's placeholder,\n  a soft grey 4:3 drawn inline. The original's toasts are left out: the\n  buttons are plain secondary buttons. A scrim is dark in both schemes.\n%>\n<%\n  picture = \"data:image/svg+xml,\" + ERB::Util.url_encode(%(<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"400\" height=\"300\" fill=\"#808080\" fill-opacity=\"0.12\"/><g transform=\"translate(200 150)\" fill=\"none\" stroke=\"#808080\" stroke-opacity=\"0.55\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"-44\" y=\"-44\" width=\"88\" height=\"88\" rx=\"16\"/><circle cx=\"18\" cy=\"-18\" r=\"2.5\" fill=\"#808080\" fill-opacity=\"0.55\" stroke=\"none\"/><path d=\"M-34 30 L-8 0 L10 18 L20 8 L34 24\"/></g></svg>))\n  caption = \"text-xs text-muted-foreground\"\n  media = ->(alt, radius = \"rounded-[16px]\") do\n    poetry_aspect_ratio(ratio: \"16/9\", class: \"astryx-component-aspect-ratio-cover #{radius}\") { tag.img(src: picture, alt: alt) }\n  end\n%>\n<div class=\"astryx-component-aspect-ratio astryx-component-button astryx-component-badge astryx-component-text w-full min-w-0 flex flex-col items-start gap-8\">\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"<%= caption %>\">Always shown</p>\n    <%= astryx_component_overlay(id: \"astryx-component-overlay-always\", align: :center, class: \"w-[520px] max-w-full\") do |overlay| %>\n      <% overlay.with_overlay do %>\n        <%= astryx_component_stack(gap: 2, align: :center, class: \"text-center\") do %>\n          <%= astryx_component_text(type: :supporting, weight: :bold, color: :inherit) { \"Design system foundations\" } %>\n          <%= poetry_button(variant: :secondary, size: :sm) { \"Open gallery\" } %>\n        <% end %>\n      <% end %>\n      <%= media.(\"Abstract landscape\", \"rounded-[16px]\") %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"<%= caption %>\">Bottom strip</p>\n    <%= astryx_component_overlay(id: \"astryx-component-overlay-strip\", position: :bottom, align: :start, class: \"w-[420px] max-w-full\") do |overlay| %>\n      <% overlay.with_overlay do %>\n        <%= astryx_component_stack(gap: 1) do %>\n          <%= poetry_badge(variant: :secondary, class: \"astryx-component-badge-green\") { tag.span(\"New\", class: \"astryx-component-badge-label\") } %>\n          <%= astryx_component_text(weight: :bold, color: :inherit) { \"Weekly product highlights\" } %>\n          <%= astryx_component_text(type: :supporting, color: :inherit) { \"12 updates across templates and tokens\" } %>\n        <% end %>\n      <% end %>\n      <%= media.(\"Product highlight preview\", \"rounded-[12px]\") %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full min-w-0 flex-col gap-2\">\n    <p class=\"<%= caption %>\">Hover or focus reveal</p>\n    <%= astryx_component_overlay(id: \"astryx-component-overlay-hover\", show_on: :hover, align: :center, class: \"w-[420px] max-w-full\") do |overlay| %>\n      <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { \"Quick view\" } } %>\n      <%= media.(\"Workspace preview\", \"rounded-[12px]\") %>\n    <% end %>\n  </div>\n\n  <div class=\"flex w-full min-w-0 flex-wrap items-start gap-6\">\n    <div class=\"flex min-w-0 flex-col gap-2\">\n      <p class=\"<%= caption %>\">Focus only, light scrim</p>\n      <%= astryx_component_overlay(id: \"astryx-component-overlay-focus\", show_on: :focus, scrim: :light, align: :center, class: \"w-[200px] max-w-full\") do |overlay| %>\n        <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { \"Open\" } } %>\n        <%= media.(\"Focus preview\", \"rounded-[12px]\") %>\n      <% end %>\n    </div>\n\n    <div class=\"flex min-w-0 flex-col gap-2\">\n      <p class=\"<%= caption %>\">Forced closed</p>\n      <%= astryx_component_overlay(id: \"astryx-component-overlay-closed\", show_on: :hover, open: false, align: :center, class: \"w-[200px] max-w-full\") do |overlay| %>\n        <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { \"Hidden\" } } %>\n        <%= media.(\"Closed preview\", \"rounded-[12px]\") %>\n      <% end %>\n    </div>\n\n    <div class=\"flex min-w-0 flex-col gap-2\">\n      <p class=\"<%= caption %>\">Top strip, no scrim</p>\n      <%= astryx_component_overlay(id: \"astryx-component-overlay-top\", position: :top, scrim: false, align: :start, class: \"w-[200px] max-w-full\") do |overlay| %>\n        <% overlay.with_overlay { astryx_component_text(type: :supporting, weight: :bold) { \"No tint\" } } %>\n        <%= media.(\"Top preview\", \"rounded-[12px]\") %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_overlay",
+      "options": [
+        {
+          "name": "align",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "end",
+          "description": "Where the scrim's content sits: start, center or end."
+        },
+        {
+          "name": "open",
+          "type": null,
+          "default": null,
+          "description": "true shows the scrim and false hides it (inert), over show_on; nil leaves it to show_on."
+        },
+        {
+          "name": "position",
+          "type": "symbol",
+          "variants": [
+            "fill",
+            "top",
+            "bottom"
+          ],
+          "default": "fill",
+          "description": "fill covers the container; top and bottom are strips that slide in."
+        },
+        {
+          "name": "scrim",
+          "type": null,
+          "default": "dark",
+          "description": "dark or light draws the tint and gives its content the matching scheme; false draws neither."
+        },
+        {
+          "name": "show_on",
+          "type": "symbol",
+          "variants": [
+            "always",
+            "hover",
+            "hover_or_focus",
+            "focus"
+          ],
+          "default": "always",
+          "description": "always, hover, hover_or_focus (an alias of hover) or focus: what reveals the scrim."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "overlay",
+          "many": false,
+          "description": "What sits on the scrim, in a column with an 8px gap."
+        }
+      ],
+      "agent_rules": [
+        "Fill overlay.with_overlay with short actions or labels that belong to the media; never put the only copy of information a person needs (a title, a price) in a hover or focus scrim, since a touch device shows it only after a tap.",
+        "Give the container its width with a class (w-96, max-w-full); the scrim fills it and the container takes the radius of its first child.",
+        "Name an action in the scrim for what it does (\"Quick view\"): Tab reaches it while the scrim is hidden."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_overlay/component.rb",
+      "target": "app/components/community/astryx_component_overlay/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_overlay/preview.rb",
+      "target": "app/components/community/astryx_component_overlay/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_overlay/style.rb",
+      "target": "app/components/community/astryx_component_overlay/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_overlay_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_overlay_controller.js"
+    }
+  ],
+  "docs": "astryx_component_overlay(show_on: :hover, align: :center, class: \"w-96\") do |overlay| overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { \"Quick view\" } } ... base content ... end layers short content over media, a card or video. The block is the base content and overlay.with_overlay is what sits on top of it, on a scrim that fills the container (position: :fill, the default) or is a strip along its :top or :bottom, in a flex column with an 8px gap and 12px padding, placed by align: (:start, :center or :end, the default). show_on: :always (the default) shows the scrim; :hover (alias :hover_or_focus) shows it while the pointer is over the container, only on a device that hovers, or focus is inside it; :focus shows it only on focus inside. Hidden, it is clipped and transparent but still in the tab order, so Tab reaches its controls and focus shows it; strips slide in from their edge. On a device that cannot hover, a tap on the container outside its controls toggles a hover scrim. open: true or false forces it shown or hidden (inert), over show_on. scrim: :dark (the default) tints it with the dialog's overlay colour and :light with white at 60%; both wrap the content in astryx_component_theme(mode:), so its text and Poetry controls take the dark or light scheme (on a dark page a light scrim's controls stay dark: Poetry has no light scope inside a dark page); scrim: false draws no tint and no scheme. The container is position: relative with overflow clipped, takes the radius of its first child, and takes its width from a class on it (w-96 or max-w-full). Fades take 175ms on the standard ease, none with reduced motion. Adapted from packages/core/src/Overlay/ (Overlay.tsx, OverlayScrim.tsx, useOverlay.tsx, overlay.markers.stylex.ts) at v0.7.22. The original's useOverlay hook is a separate item."
+}

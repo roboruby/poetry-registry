@@ -1,0 +1,99 @@
+/* astryx-component-pagination - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Pagination (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Pagination/
+   Pagination.tsx at v0.7.22, the focus ring from
+   utils/focusOutline.stylex.ts and the tokens from
+   theme/tokens.stylex.ts. Colours are Poetry tokens: neutral ->
+   secondary (the current page's fill, a dot), accent -> primary (the
+   current dot) and ring (the focus ring), text-secondary ->
+   muted-foreground (the ellipsis, the page box's words). The buttons take
+   the button restyle and the chevrons the icon restyle, both scoped by
+   the root's classes. The look sits in the base layer, so a host's
+   utilities still win. */
+@layer base {
+  /* The current page: the neutral fill under the ghost button, medium. */
+  .astryx-component-pagination [data-control="page"][aria-current="page"][data-variant] {
+    --astryx-component-button-fill: var(--secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Compact's first and last sit 4px closer to previous and next. */
+  .astryx-component-pagination[data-variant="compact"] [data-control="first"][data-variant] {
+    margin-inline-end: calc(var(--spacing) * -1);
+  }
+  .astryx-component-pagination[data-variant="compact"] [data-control="last"][data-variant] {
+    margin-inline-start: calc(var(--spacing) * -1);
+  }
+
+  /* The ellipsis holds a control's square; label size, supporting at sm. */
+  .astryx-component-pagination [data-slot="astryx-component-pagination-ellipsis"] {
+    min-width: calc(var(--spacing) * 8);
+    min-height: calc(var(--spacing) * 8);
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+  }
+  .astryx-component-pagination[data-size="sm"] [data-slot="astryx-component-pagination-ellipsis"] {
+    min-width: calc(var(--spacing) * 7);
+    min-height: calc(var(--spacing) * 7);
+    font-size: var(--text-xs);
+  }
+
+  /* The page box's words: label size, supporting at sm. */
+  .astryx-component-pagination :is([data-slot="astryx-component-pagination-input-label"], [data-slot="astryx-component-pagination-input-total"]) {
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+  }
+  .astryx-component-pagination[data-size="sm"] :is([data-slot="astryx-component-pagination-input-label"], [data-slot="astryx-component-pagination-input-total"]) {
+    font-size: var(--text-xs);
+  }
+
+  /* The page box is a control's square wide, and 40px wider while it
+     holds a refused entry and its status icon. */
+  .astryx-component-pagination .astryx-component-pagination-box {
+    width: calc(var(--spacing) * 8);
+  }
+  .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-box {
+    width: calc(var(--spacing) * 7);
+  }
+  .astryx-component-pagination .astryx-component-pagination-box:has([data-rejected]) {
+    width: calc(var(--spacing) * 18);
+  }
+  .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-box:has([data-rejected]) {
+    width: calc(var(--spacing) * 17);
+  }
+
+  /* A dot: 8px (6px at sm), round, neutral; the current one accent. */
+  .astryx-component-pagination .astryx-component-pagination-dot {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--secondary);
+    cursor: pointer;
+    transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-dot {
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+  }
+  .astryx-component-pagination .astryx-component-pagination-dot[aria-checked="true"] {
+    background-color: var(--primary);
+  }
+  .astryx-component-pagination .astryx-component-pagination-dot[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .astryx-component-pagination .astryx-component-pagination-dot:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-pagination .astryx-component-pagination-dot {
+      transition-duration: 0s;
+    }
+  }
+}
+

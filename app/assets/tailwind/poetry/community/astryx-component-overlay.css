@@ -1,0 +1,99 @@
+/* astryx-component-overlay - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Overlay (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Overlay/OverlayScrim.tsx and
+   overlay.markers.stylex.ts at v0.7.22. The container's data-reveal says
+   how the scrim shows: always and open are shown, closed is hidden, hover
+   and focus are revealed by the container's :hover (where the device
+   hovers) and :focus-within. */
+@layer base {
+  .astryx-component-overlay {
+    position: relative;
+    overflow: clip;
+  }
+  .astryx-component-overlay > .astryx-component-overlay-scrim {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3);
+    pointer-events: none;
+    transition-property: opacity, visibility, transform, clip-path;
+    transition-duration: 175ms, 175ms, 175ms, 0s;
+    transition-behavior: allow-discrete;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+
+  /* Where it sits and how its content is placed. */
+  .astryx-component-overlay[data-position="fill"] > .astryx-component-overlay-scrim { inset: 0; }
+  .astryx-component-overlay[data-position="bottom"] > .astryx-component-overlay-scrim { inset-inline: 0; bottom: 0; }
+  .astryx-component-overlay[data-position="top"] > .astryx-component-overlay-scrim { inset-inline: 0; top: 0; }
+  .astryx-component-overlay[data-align="start"] > .astryx-component-overlay-scrim { align-items: flex-start; justify-content: flex-start; }
+  .astryx-component-overlay[data-align="center"] > .astryx-component-overlay-scrim { align-items: center; justify-content: center; }
+  .astryx-component-overlay[data-align="end"] > .astryx-component-overlay-scrim { align-items: flex-end; justify-content: flex-start; }
+
+  /* The tint: the dialog's overlay colour, or white at 60%. */
+  .astryx-component-overlay[data-scrim="dark"] > .astryx-component-overlay-scrim { background-color: rgb(1 18 40 / 0.4); }
+  .astryx-component-overlay[data-scrim="dark"] > .astryx-component-overlay-scrim:where(.dark *) { background-color: rgb(17 17 18 / 0.6); }
+  .astryx-component-overlay[data-scrim="light"] > .astryx-component-overlay-scrim { background-color: color-mix(in srgb, white 60%, transparent); }
+
+  /* Shown: always, or forced open. It fades in on first paint. */
+  .astryx-component-overlay:is([data-reveal="always"], [data-reveal="open"]) > .astryx-component-overlay-scrim {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  @starting-style {
+    .astryx-component-overlay:is([data-reveal="always"], [data-reveal="open"]) > .astryx-component-overlay-scrim { opacity: 0; }
+    .astryx-component-overlay[data-position="bottom"]:is([data-reveal="always"], [data-reveal="open"]) > .astryx-component-overlay-scrim { transform: translateY(100%); }
+    .astryx-component-overlay[data-position="top"]:is([data-reveal="always"], [data-reveal="open"]) > .astryx-component-overlay-scrim { transform: translateY(-100%); }
+  }
+
+  /* Forced closed: transparent and out of the way (the server also makes it inert). */
+  .astryx-component-overlay[data-reveal="closed"] > .astryx-component-overlay-scrim {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Revealed by hover or focus: hidden is clipped, not removed, so a
+     control inside stays in the tab order and can show the scrim. The
+     clip lifts after the fade on hide and a frame after it starts on
+     hover, so the first paint and first click land together. */
+  .astryx-component-overlay:is([data-reveal="hover"], [data-reveal="focus"]) > .astryx-component-overlay-scrim {
+    clip-path: inset(50%);
+    opacity: 0;
+    transition-delay: 0s, 0s, 0s, 175ms;
+  }
+  .astryx-component-overlay:is([data-reveal="hover"], [data-reveal="focus"]):focus-within > .astryx-component-overlay-scrim {
+    clip-path: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  @media (hover: hover) {
+    .astryx-component-overlay[data-reveal="hover"]:hover > .astryx-component-overlay-scrim {
+      clip-path: none;
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: 0s, 0s, 0s, 1ms;
+    }
+  }
+
+  /* A strip rests outside its edge and slides in. */
+  .astryx-component-overlay[data-position="bottom"]:is([data-reveal="closed"], [data-reveal="hover"], [data-reveal="focus"]) > .astryx-component-overlay-scrim { transform: translateY(100%); }
+  .astryx-component-overlay[data-position="top"]:is([data-reveal="closed"], [data-reveal="hover"], [data-reveal="focus"]) > .astryx-component-overlay-scrim { transform: translateY(-100%); }
+  .astryx-component-overlay[data-position="bottom"]:is([data-reveal="hover"], [data-reveal="focus"]):focus-within > .astryx-component-overlay-scrim,
+  .astryx-component-overlay[data-position="top"]:is([data-reveal="hover"], [data-reveal="focus"]):focus-within > .astryx-component-overlay-scrim { transform: translateY(0); }
+  @media (hover: hover) {
+    .astryx-component-overlay[data-position="bottom"][data-reveal="hover"]:hover > .astryx-component-overlay-scrim,
+    .astryx-component-overlay[data-position="top"][data-reveal="hover"]:hover > .astryx-component-overlay-scrim { transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-overlay > .astryx-component-overlay-scrim {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+}
+

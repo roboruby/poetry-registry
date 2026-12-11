@@ -1,0 +1,165 @@
+name: astryx-component-pagination
+type: registry:component
+title: Pagination
+description: "Steps through pages of content: ghost chevrons for previous and next around numbered pages with ellipses, an item range, \"Page 5 of 10\", a row of dots or an editable page box, with an optional page size selector; links to each page's address with path:, or moved in the browser."
+demoDependencies:
+  - astryx-component-avatar
+  - astryx-component-heading
+  - astryx-component-stack
+registryDependencies:
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-tooltip
+  - astryx-component-text
+  - astryx-component-number-input
+  - astryx-component-selector
+docs: >-
+  astryx_component_pagination(page: 3, total_items: 200, page_size: 10)
+  renders a nav landmark named "Pagination" (label: names it; give each
+  pagination on a page its own) with ghost chevron buttons for the previous
+  and next page around what variant: names: :pages (the default) shows the
+  page numbers, first and last always, one page each side of the current
+  one (sibling_count:) and an ellipsis for each elided run, the current page
+  on the neutral fill with aria-current="page"; :count shows the item range
+  ("21–40 of 200", needs total_items:); :compact shows "Page 5 of 10";
+  :dots shows one dot per page as a radio group (ArrowLeft, ArrowRight,
+  Home and End move round the dots and the page follows the focus); :input
+  shows "Page [n] / 10", a box that commits on Enter or blur and holds the
+  number between 1 and the last page; :none shows only the chevrons. The
+  page count is total_pages:, else total_items: over page_size: (10 when
+  left out); with neither, more: true keeps next available (cursor
+  pagination) and the numbers, dots and range are not shown. Nothing
+  renders when there are no items. The input variant adds double-chevron
+  first and last buttons (first_last: false drops them), and compact takes
+  them with first_last: true. step: 5 makes previous and next move five
+  pages ("Go forward 5 pages"). page_size_options: [10, 25, 50, 100] puts a
+  selector of page sizes ("Items per page") before the controls. size: :sm
+  gives 28px controls, 16px chevrons and 12px text; disabled: true dims
+  every control and refuses every press. Previous, next, first and last
+  show their name in a tooltip above them; at the ends they stay focusable,
+  are aria-disabled, refuse the press and show no tooltip. With path:
+  ->(page) { orders_path(page:) } every page control is a link to its
+  page's address (a proc of two arguments, ->(page, size) { ... }, is also
+  given the page size, nil unless page_size: or page_size_options: is set),
+  and a dot, the page box and a
+  page size go to their page's address through Turbo when it is loaded.
+  Without path: the controls are buttons, and the item's Stimulus
+  controller
+  (app/javascript/controllers/community/astryx_component_pagination_controller.js)
+  moves the page in the browser, announces it ("Page 5 of 10"), and
+  dispatches community--astryx-component-pagination:change with { page };
+  a page size choice dispatches :page-size-change with { pageSize }, then
+  the change to page 1. A script sets the page by writing the root's
+  data-community--astryx-component-pagination-page-value. The class:
+  utilities on the root win over its layout (justify-center,
+  flex-row-reverse). The strings are I18n keys under
+  community.astryx_component_pagination with the original's English as
+  defaults. Adapted from the original's
+  packages/core/src/Pagination/Pagination.tsx at v0.7.22, its English from
+  packages/core/locales/en.json.
+css: |
+  /* Adapted from Astryx's Pagination (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Pagination/
+     Pagination.tsx at v0.7.22, the focus ring from
+     utils/focusOutline.stylex.ts and the tokens from
+     theme/tokens.stylex.ts. Colours are Poetry tokens: neutral ->
+     secondary (the current page's fill, a dot), accent -> primary (the
+     current dot) and ring (the focus ring), text-secondary ->
+     muted-foreground (the ellipsis, the page box's words). The buttons take
+     the button restyle and the chevrons the icon restyle, both scoped by
+     the root's classes. The look sits in the base layer, so a host's
+     utilities still win. */
+  @layer base {
+    /* The current page: the neutral fill under the ghost button, medium. */
+    .astryx-component-pagination [data-control="page"][aria-current="page"][data-variant] {
+      --astryx-component-button-fill: var(--secondary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    /* Compact's first and last sit 4px closer to previous and next. */
+    .astryx-component-pagination[data-variant="compact"] [data-control="first"][data-variant] {
+      margin-inline-end: calc(var(--spacing) * -1);
+    }
+    .astryx-component-pagination[data-variant="compact"] [data-control="last"][data-variant] {
+      margin-inline-start: calc(var(--spacing) * -1);
+    }
+
+    /* The ellipsis holds a control's square; label size, supporting at sm. */
+    .astryx-component-pagination [data-slot="astryx-component-pagination-ellipsis"] {
+      min-width: calc(var(--spacing) * 8);
+      min-height: calc(var(--spacing) * 8);
+      font-size: var(--text-sm);
+      line-height: calc(var(--spacing) * 5);
+    }
+    .astryx-component-pagination[data-size="sm"] [data-slot="astryx-component-pagination-ellipsis"] {
+      min-width: calc(var(--spacing) * 7);
+      min-height: calc(var(--spacing) * 7);
+      font-size: var(--text-xs);
+    }
+
+    /* The page box's words: label size, supporting at sm. */
+    .astryx-component-pagination :is([data-slot="astryx-component-pagination-input-label"], [data-slot="astryx-component-pagination-input-total"]) {
+      font-size: var(--text-sm);
+      line-height: calc(var(--spacing) * 5);
+    }
+    .astryx-component-pagination[data-size="sm"] :is([data-slot="astryx-component-pagination-input-label"], [data-slot="astryx-component-pagination-input-total"]) {
+      font-size: var(--text-xs);
+    }
+
+    /* The page box is a control's square wide, and 40px wider while it
+       holds a refused entry and its status icon. */
+    .astryx-component-pagination .astryx-component-pagination-box {
+      width: calc(var(--spacing) * 8);
+    }
+    .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-box {
+      width: calc(var(--spacing) * 7);
+    }
+    .astryx-component-pagination .astryx-component-pagination-box:has([data-rejected]) {
+      width: calc(var(--spacing) * 18);
+    }
+    .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-box:has([data-rejected]) {
+      width: calc(var(--spacing) * 17);
+    }
+
+    /* A dot: 8px (6px at sm), round, neutral; the current one accent. */
+    .astryx-component-pagination .astryx-component-pagination-dot {
+      position: relative;
+      flex-shrink: 0;
+      width: calc(var(--spacing) * 2);
+      height: calc(var(--spacing) * 2);
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background-color: var(--secondary);
+      cursor: pointer;
+      transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-pagination[data-size="sm"] .astryx-component-pagination-dot {
+      width: calc(var(--spacing) * 1.5);
+      height: calc(var(--spacing) * 1.5);
+    }
+    .astryx-component-pagination .astryx-component-pagination-dot[aria-checked="true"] {
+      background-color: var(--primary);
+    }
+    .astryx-component-pagination .astryx-component-pagination-dot[aria-disabled="true"] {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .astryx-component-pagination .astryx-component-pagination-dot:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-pagination .astryx-component-pagination-dot {
+        transition-duration: 0s;
+      }
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-pagination
+  url: https://astryx.atmeta.com/shadcn/component-pagination.json
+  sha256: 2d41b1c18566ec1a3c4bd8e2b616388bb04ebca95baa4683a981ad9272d2229e
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,76 @@
+<%#
+  The original's showcase (an always scrim with a centred title and button),
+  its bottom strip and its hover reveal, then a focus-only scrim and one
+  forced closed with open: false. The picture is the original's placeholder,
+  a soft grey 4:3 drawn inline. The original's toasts are left out: the
+  buttons are plain secondary buttons. A scrim is dark in both schemes.
+%>
+<%
+  picture = "data:image/svg+xml," + ERB::Util.url_encode(%(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#808080" fill-opacity="0.12"/><g transform="translate(200 150)" fill="none" stroke="#808080" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="-44" y="-44" width="88" height="88" rx="16"/><circle cx="18" cy="-18" r="2.5" fill="#808080" fill-opacity="0.55" stroke="none"/><path d="M-34 30 L-8 0 L10 18 L20 8 L34 24"/></g></svg>))
+  caption = "text-xs text-muted-foreground"
+  media = ->(alt, radius = "rounded-[16px]") do
+    poetry_aspect_ratio(ratio: "16/9", class: "astryx-component-aspect-ratio-cover #{radius}") { tag.img(src: picture, alt: alt) }
+  end
+%>
+<div class="astryx-component-aspect-ratio astryx-component-button astryx-component-badge astryx-component-text w-full min-w-0 flex flex-col items-start gap-8">
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Always shown</p>
+    <%= astryx_component_overlay(id: "astryx-component-overlay-always", align: :center, class: "w-[520px] max-w-full") do |overlay| %>
+      <% overlay.with_overlay do %>
+        <%= astryx_component_stack(gap: 2, align: :center, class: "text-center") do %>
+          <%= astryx_component_text(type: :supporting, weight: :bold, color: :inherit) { "Design system foundations" } %>
+          <%= poetry_button(variant: :secondary, size: :sm) { "Open gallery" } %>
+        <% end %>
+      <% end %>
+      <%= media.("Abstract landscape", "rounded-[16px]") %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Bottom strip</p>
+    <%= astryx_component_overlay(id: "astryx-component-overlay-strip", position: :bottom, align: :start, class: "w-[420px] max-w-full") do |overlay| %>
+      <% overlay.with_overlay do %>
+        <%= astryx_component_stack(gap: 1) do %>
+          <%= poetry_badge(variant: :secondary, class: "astryx-component-badge-green") { tag.span("New", class: "astryx-component-badge-label") } %>
+          <%= astryx_component_text(weight: :bold, color: :inherit) { "Weekly product highlights" } %>
+          <%= astryx_component_text(type: :supporting, color: :inherit) { "12 updates across templates and tokens" } %>
+        <% end %>
+      <% end %>
+      <%= media.("Product highlight preview", "rounded-[12px]") %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Hover or focus reveal</p>
+    <%= astryx_component_overlay(id: "astryx-component-overlay-hover", show_on: :hover, align: :center, class: "w-[420px] max-w-full") do |overlay| %>
+      <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { "Quick view" } } %>
+      <%= media.("Workspace preview", "rounded-[12px]") %>
+    <% end %>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-wrap items-start gap-6">
+    <div class="flex min-w-0 flex-col gap-2">
+      <p class="<%= caption %>">Focus only, light scrim</p>
+      <%= astryx_component_overlay(id: "astryx-component-overlay-focus", show_on: :focus, scrim: :light, align: :center, class: "w-[200px] max-w-full") do |overlay| %>
+        <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { "Open" } } %>
+        <%= media.("Focus preview", "rounded-[12px]") %>
+      <% end %>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-2">
+      <p class="<%= caption %>">Forced closed</p>
+      <%= astryx_component_overlay(id: "astryx-component-overlay-closed", show_on: :hover, open: false, align: :center, class: "w-[200px] max-w-full") do |overlay| %>
+        <% overlay.with_overlay { poetry_button(variant: :secondary, size: :sm) { "Hidden" } } %>
+        <%= media.("Closed preview", "rounded-[12px]") %>
+      <% end %>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-2">
+      <p class="<%= caption %>">Top strip, no scrim</p>
+      <%= astryx_component_overlay(id: "astryx-component-overlay-top", position: :top, scrim: false, align: :start, class: "w-[200px] max-w-full") do |overlay| %>
+        <% overlay.with_overlay { astryx_component_text(type: :supporting, weight: :bold) { "No tint" } } %>
+        <%= media.("Top preview", "rounded-[12px]") %>
+      <% end %>
+    </div>
+  </div>
+</div>

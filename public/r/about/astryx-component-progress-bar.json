@@ -1,0 +1,130 @@
+{
+  "name": "astryx-component-progress-bar",
+  "type": "registry:component",
+  "title": "Progress Bar",
+  "description": "A horizontal bar showing the completion progress of a task. Use it for operations where the duration is known, or as an animated indicator when progress can't be calculated. Supports semantic color variants, value labels, and custom formatting.",
+  "registryDependencies": [
+    "astryx-component-tooltip",
+    "progress",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1f147ecb0e99",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-progress-bar",
+      "url": "https://astryx.atmeta.com/shadcn/component-progress-bar.json",
+      "sha256": "348ba6d2d8e668e5e1851772239caeea5559ff5462b89a8140a7592d81bb341a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-text"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-progress-bar.webp",
+      "width": 1344,
+      "height": 1668
+    },
+    "demo": "<%# The original's showcase and examples, then a bar with two marks and a disabled one. Each bar is 300px at most, as in the original. %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<div class=\"w-full min-w-0 flex flex-col gap-8\">\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Default, filled to 60%</p>\n    <%= astryx_component_progress_bar(value: 60, label: \"Progress\", id: \"astryx-component-progress-bar-default\") %>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">With a value label</p>\n    <%= astryx_component_progress_bar(value: 75, label: \"Storage used\", value_label: true, id: \"astryx-component-progress-bar-percent\") %>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Custom format</p>\n    <div class=\"flex flex-col gap-1\">\n      <%= astryx_component_progress_bar(value: 3.2, max: 5, label: \"Disk usage\", value_label: true,\n                                        value_format: \"%{value} GB / %{max} GB\", id: \"astryx-component-progress-bar-format\") %>\n      <%= astryx_component_text(type: :supporting, color: :secondary) { \"1.8 GB remaining\" } %>\n    </div>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Indeterminate</p>\n    <%= astryx_component_progress_bar(indeterminate: true, label: \"Loading...\", id: \"astryx-component-progress-bar-indeterminate\") %>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Semantic variants</p>\n    <div class=\"flex flex-col gap-4\" id=\"astryx-component-progress-bar-variants\">\n      <%= astryx_component_progress_bar(value: 60, label: \"Accent\", variant: :accent, value_label: true) %>\n      <%= astryx_component_progress_bar(value: 80, label: \"Positive\", variant: :success, value_label: true) %>\n      <%= astryx_component_progress_bar(value: 50, label: \"Warning\", variant: :warning, value_label: true) %>\n      <%= astryx_component_progress_bar(value: 92, label: \"Negative\", variant: :error, value_label: true) %>\n      <%= astryx_component_progress_bar(value: 35, label: \"Neutral\", variant: :neutral, value_label: true) %>\n    </div>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Marks, one on the fill and one on the track</p>\n    <%= astryx_component_progress_bar(value: 60, label: \"Quota\", value_label: true, id: \"astryx-component-progress-bar-marks\",\n                                      marks: [ { value: 40, label: \"Minimum\" }, { value: 80, label: \"Target\" } ]) %>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-75 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Disabled</p>\n    <%= astryx_component_progress_bar(value: 40, label: \"Paused upload\", value_label: true, disabled: true,\n                                      id: \"astryx-component-progress-bar-disabled\",\n                                      marks: [ { value: 25, label: \"Checkpoint\" }, { value: 70, label: \"Limit\" } ]) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_progress_bar",
+      "options": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the track and fill to half."
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": false,
+          "description": "The amount is not known: a segment slides along the track."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The bar's accessible name and, unless label_hidden:, its caption."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps label: as the name only, with no visible caption."
+        },
+        {
+          "name": "marks",
+          "type": null,
+          "default": [],
+          "description": "Target ticks: [{ value:, label: }], each shown in a tooltip."
+        },
+        {
+          "name": "max",
+          "type": null,
+          "default": 100,
+          "description": "The completion value. Zero or less draws an empty bar."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "default": 0,
+          "description": "The current progress, held to 0..max:. A number that is not finite counts as 0."
+        },
+        {
+          "name": "value_format",
+          "type": "string",
+          "description": "The value's words over %{value} and %{max}, such as \"%{value} of %{max}\"; also the aria-valuetext."
+        },
+        {
+          "name": "value_label",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the value at the end of the label row."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "accent",
+            "success",
+            "warning",
+            "error",
+            "info",
+            "neutral"
+          ],
+          "default": "accent",
+          "description": ":accent, :success, :warning, :error, :info or :neutral."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "label: names the bar and is required; label_hidden: true keeps the name and draws no caption.",
+        "Pass value_label: true to show the value at the row's end; value_format: \"%{value} of %{max}\" words it.",
+        "Pass indeterminate: true when the amount is not known; it has no value, readout or marks.",
+        "marks: [{ value:, label: }] draws target ticks with a tooltip; a mark's value is on the 0..max: scale."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_progress_bar/component.rb",
+      "target": "app/components/community/astryx_component_progress_bar/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_progress_bar/preview.rb",
+      "target": "app/components/community/astryx_component_progress_bar/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_progress_bar/style.rb",
+      "target": "app/components/community/astryx_component_progress_bar/style.rb"
+    }
+  ],
+  "docs": "astryx_component_progress_bar(value: 60, label: \"Progress\") renders Poetry's progress (role=progressbar named by label:, with its value in aria) in the original's look, in a column 4px apart, full width and at least 48px wide (give it a width with a class on the helper). label: shows above the track in 14px medium; label_hidden: true keeps it as the name only. value_label: true shows the value at the row's end in the muted colour, the rounded percent by default; value_format: \"%{value} of %{max}\" words it over the clamped value and max (a format string stands where the original takes a function) and is also the aria-valuetext. The track is 8px, fully round and clipped, the fill fully round and moving over 410ms (at once under reduced motion). variant: is :accent (the primary colour, the default), :success, :warning, :error (the destructive colour), :info or :neutral (the muted foreground). indeterminate: true draws a 40% segment sliding along the track over 1.5s (a full-width pulse in place under reduced motion), with no aria-valuenow, readout or marks. disabled: true dims the track and fill to half and the text to the disabled colour. marks: [{ value: 75, label: \"Target\" }] draws a 2px by 8px tick centred at each value's place on the track, outside the progressbar, as an image named by its label with a tab stop and a focus ring; its label shows in a tooltip above it on hover and on focus. A mark on the fill takes the colour that reads on the fill (the primary foreground on the accent fill, the surface colour on the others), one on the bare track the foreground (the muted foreground when disabled); a mark exactly at the fill's edge counts as on the fill, except at zero. Values are held to the track, and a mark that is not a number is dropped. The fill's exact width and the marks' places are rules in a <style> block that carries the page's Content Security Policy nonce. From the original's packages/core/src/ProgressBar/ProgressBar.tsx and ProgressBarMarkTooltip.tsx at v0.7.22. Left out: the theme-variant map and forced-colors styling."
+}

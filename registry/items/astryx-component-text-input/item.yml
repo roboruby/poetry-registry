@@ -1,0 +1,250 @@
+---
+name: astryx-component-text-input
+type: registry:component
+title: Text Input
+description: TextInput collects short-form text like names, emails, or search queries. Use it for single-line values where the expected input is brief. Pair it with validation status to guide users through required or formatted fields.
+registryDependencies:
+- astryx-component-field
+- astryx-component-spinner
+- astryx-component-tooltip
+docs: 'astryx_component_text_input(id: "email", name: "email", label: "Email", type: :email, placeholder: "you@example.com") renders a field for short text: a label above a 28, 32 or 36px box (size: :sm, :md, :lg) with an 8px corner, the control edge and the surface fill. type: is text, password, email, search, tel or url and reaches the input unchanged; any other type is refused. value: is the text at load; name: posts it from the input itself, absent while disabled. start_icon: puts a Lucide icon at the box''s start. clear: true puts a 20px clear button, named "Clear <label>", at the end while text is set; it empties the input and focuses it. loading: true shows a small spinner at the end, marks the input aria-busy and announces "Loading" once, politely. disabled: dims the field to half, which keeps its tab stop (aria-disabled, read only) and takes no key, and Enter submits nothing; disabled_message: adds a tooltip above the field on hover and focus and describes the input with it. readonly: shows the text at full strength and posts it, with no clear button. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field''s status; status_variant: :attached tucks it under the field with the status glyph inside it, :detached floats it below with no glyph in the field, and :tooltip shows only the glyph as a button that shows the message. An error with no message sets aria-invalid and is described by hidden text. label_hidden:, description:, required:, optional: and label_tooltip: are the field''s; autofocus:, autocomplete: and spellcheck: reach the input. Every keystroke dispatches community--astryx-component-text-input:change with { value }, the clear button dispatches it with ""; Enter dispatches community--astryx-component-text-input:enter with { value }, except while an input method is composing. labelled_by: "<id>" renders the box alone, named by that element, with no label, description or status of its own, and described_by: adds ids to its description: the seam for a control that composes this one. Width is a class on a wrapper (w-75). The words are looked up under community.astryx_component_text_input (clear with %{label}, loading, error_fallback, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_text_input_controller.js. From the original''s packages/core/src/TextInput/TextInput.tsx at v0.7.22; its adaptation inside an input group (see astryx-component-input-group, which takes poetry_input with group.input_attributes), changeAction and refs are left out.'
+css: |
+  /* Adapted from Astryx's TextInput (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/TextInput/TextInput.tsx
+     at v0.7.22, the field surface from Field/inputStyles.stylex.ts and
+     Field/InputClearButton.tsx, the status glyph from
+     hooks/useInputStatusIcon.tsx, the tokens from theme/tokens.stylex.ts.
+     Colours: the control edge -> the foreground at 45% over the background,
+     the accent -> ring, its muted tint -> ring at 20%, the surface ->
+     background, the hover and press overlays -> the foreground at 5% and
+     10%, the secondary text and icon -> muted-foreground, the status borders
+     -> destructive, warning and success. The look sits in the base layer,
+     scoped to the control's class and its parts' slots; the buttons inside
+     the field are answered outside it, over Poetry's button utilities. */
+  @layer base {
+    /* The control: its edge, height and focus colours by size and status. */
+    .astryx-component-text-input[data-slot="astryx-component-text-input"] {
+      --astryx-component-text-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-text-input-hover: color-mix(in oklab, var(--astryx-component-text-input-edge) 30%, transparent);
+      --astryx-component-text-input-focus: var(--ring);
+      --astryx-component-text-input-height: calc(var(--spacing) * 8);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-text-input[data-slot="astryx-component-text-input"][data-size="sm"] {
+      --astryx-component-text-input-height: calc(var(--spacing) * 7);
+    }
+    .astryx-component-text-input[data-slot="astryx-component-text-input"][data-size="lg"] {
+      --astryx-component-text-input-height: calc(var(--spacing) * 9);
+    }
+    .astryx-component-text-input[data-slot="astryx-component-text-input"][data-status="error"] {
+      --astryx-component-text-input-edge: var(--destructive);
+      --astryx-component-text-input-focus: var(--destructive);
+      --astryx-component-text-input-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-text-input[data-slot="astryx-component-text-input"][data-status="warning"] {
+      --astryx-component-text-input-edge: var(--warning);
+      --astryx-component-text-input-focus: var(--warning);
+      --astryx-component-text-input-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-text-input[data-slot="astryx-component-text-input"][data-status="success"] {
+      --astryx-component-text-input-edge: var(--success);
+      --astryx-component-text-input-focus: var(--success);
+      --astryx-component-text-input-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: a row of the icon, the input and the end parts, 8px apart,
+       8px in from each side and 4px from the top and bottom, at the size's
+       height. */
+    .astryx-component-text-input .astryx-component-text-input-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      height: var(--astryx-component-text-input-height);
+      padding-block: calc(var(--spacing) * 1);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-text-input-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: text;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-text-input:not([data-disabled]) .astryx-component-text-input-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-text-input-hover);
+      }
+    }
+    .astryx-component-text-input:not([data-disabled]) .astryx-component-text-input-box:focus-within {
+      border-color: var(--astryx-component-text-input-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-text-input .astryx-component-text-input-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-text-input .astryx-component-text-input-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (forced-colors: active) {
+      .astryx-component-text-input:not([data-disabled]) .astryx-component-text-input-box:focus-within {
+        border-color: Highlight;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the input has keyboard focus. */
+    .astryx-component-text-input[data-disabled] .astryx-component-text-input-box {
+      opacity: 0.5;
+      cursor: default;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-text-input[data-disabled] .astryx-component-text-input-box:has(> input[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The start icon: 16px, muted, at the 1.5 stroke. */
+    [data-slot="astryx-component-text-input-icon"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-text-input-icon"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The input: the free width, 14/20 in the foreground. */
+    input[data-slot="astryx-component-text-input-input"] {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      outline: none;
+      box-shadow: none;
+    }
+    input[data-slot="astryx-component-text-input-input"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+    .astryx-component-text-input[data-disabled] input[data-slot="astryx-component-text-input-input"] {
+      cursor: default;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        input[data-slot="astryx-component-text-input-input"] {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+
+    /* The spinner and the status glyph at the field's end. */
+    [data-slot="astryx-component-text-input-spinner"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-text-input-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-text-input-status"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-text-input-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-text-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-text-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The error's words and the busy announcement, for assistive
+       technology only. */
+    [data-slot="astryx-component-text-input-announcement"],
+    [data-slot="astryx-component-text-input-error-message"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The clear button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-text-input .astryx-component-text-input-box :is(button[data-slot="astryx-component-text-input-clear"], [data-slot="astryx-component-text-input-status"] button) {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-text-input [data-slot="astryx-component-text-input-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-text-input button[data-slot="astryx-component-text-input-clear"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-text-input:not([data-has-value]) button[data-slot="astryx-component-text-input-clear"] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-text-input button[data-slot="astryx-component-text-input-clear"]:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-text-input button[data-slot="astryx-component-text-input-clear"]:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-text-input :is(button[data-slot="astryx-component-text-input-clear"], [data-slot="astryx-component-text-input-status"] button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-text-input button[data-slot="astryx-component-text-input-clear"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-text-input
+  url: https://astryx.atmeta.com/shadcn/component-text-input.json
+  sha256: a67b1594d794bdeccd959b78961e2279d57e52b2294d3d6c06ef4f6390f0ac06
+  repository: meta/astryx
+  license: MIT
+  copyright: Copyright (c) 2026 Meta Platforms, Inc.

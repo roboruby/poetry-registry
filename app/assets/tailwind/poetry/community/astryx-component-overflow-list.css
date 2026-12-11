@@ -1,0 +1,56 @@
+/* astryx-component-overflow-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's OverflowList (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/OverflowList/
+   OverflowList.tsx at v0.7.22. The row is a clipped flex line (rows that
+   wrap with max_rows:), each item and the indicator in a box that keeps
+   its width. The controller writes the custom properties. */
+
+/* In the base layer beside Poetry's theme: a host's utilities on the
+   row (a width, a flex basis) still win. */
+@layer base {
+  .astryx-component-overflow-list[data-slot="astryx-component-overflow-list"] {
+    display: flex;
+    align-items: center;
+    min-width: var(--astryx-component-overflow-list-floor, 0px);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Rows that wrap, capped at max_rows: rows of the tallest item. */
+  .astryx-component-overflow-list[data-slot="astryx-component-overflow-list"][data-multi-row] {
+    flex-wrap: wrap;
+    align-items: normal;
+    align-content: flex-start;
+    min-width: 0;
+    max-height: var(--astryx-component-overflow-list-max-height, none);
+    white-space: normal;
+  }
+
+  /* In a flex row the row asks for every item it may show and gives up
+     its width before its siblings give up any. */
+  .astryx-component-overflow-list[data-slot="astryx-component-overflow-list"][data-in-flex-row] {
+    width: var(--astryx-component-overflow-list-preferred, auto);
+    max-width: 100%;
+    flex-shrink: 1000000;
+  }
+
+  /* Fitting its parent, the row fills it while anything is hidden. */
+  .astryx-component-overflow-list[data-behavior="observe-parent"][data-overflowing] {
+    width: 100%;
+  }
+
+  [data-slot="astryx-component-overflow-list-item"],
+  [data-slot="astryx-component-overflow-list-overflow"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+}
+
+/* A hidden item or indicator takes no room, whatever display its box
+   has. */
+[data-slot="astryx-component-overflow-list-item"][hidden],
+[data-slot="astryx-component-overflow-list-overflow"][hidden] {
+  display: none !important;
+}
+

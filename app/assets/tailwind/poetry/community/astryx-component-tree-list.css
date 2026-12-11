@@ -1,0 +1,240 @@
+/* astryx-component-tree-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TreeList (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/TreeList/TreeList.tsx,
+   TreeListItem.tsx and TreeListBranches.tsx at v0.7.22. Every rule reads
+   the item's classes and the data attributes beside them. Colours are
+   Poetry tokens: text-primary -> foreground, text-secondary and
+   icon-secondary -> muted-foreground, border-emphasized -> the foreground
+   at 20%, accent-muted -> the primary at 20% (25% in dark), the hover and
+   press overlays -> the foreground at 5% and 10%, the focus ring -> ring.
+   Radii: element -> radius-md, inner -> radius-sm. */
+@layer base {
+  .astryx-component-tree-list {
+    --astryx-component-tree-list-indent: calc(var(--spacing) * 4);
+    --astryx-component-tree-list-row-gap: calc(var(--spacing) * 0.5);
+    --astryx-component-tree-list-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --astryx-component-tree-list-press: color-mix(in oklab, var(--foreground) 10%, transparent);
+    position: relative;
+    isolation: isolate;
+    color: var(--foreground);
+  }
+  .astryx-component-tree-list-header {
+    margin-bottom: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* The tree and its groups are bare lists. A row reads its depth from
+     the list it sits in, and a group counts one deeper than its row, so
+     the indent and the guides follow the nesting at any depth. */
+  .astryx-component-tree-list-tree,
+  .astryx-component-tree-list-group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .astryx-component-tree-list-tree {
+    --astryx-component-tree-list-next-depth: 0;
+  }
+  .astryx-component-tree-list-group {
+    --astryx-component-tree-list-next-depth: calc(var(--astryx-component-tree-list-depth) + 1);
+  }
+  .astryx-component-tree-list-item {
+    --astryx-component-tree-list-depth: var(--astryx-component-tree-list-next-depth);
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    outline: none;
+  }
+
+  /* Half the row gap above and below each row, as padding, so the rows'
+     <li>s meet and a guide can run on through the gap. */
+  .astryx-component-tree-list-row-wrapper {
+    position: relative;
+    padding-block: calc(var(--astryx-component-tree-list-row-gap) / 2);
+  }
+
+  /* The row is full width and indents its content, so a nested row's
+     fill spans the tree as a top row's does. */
+  .astryx-component-tree-list-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    box-sizing: border-box;
+    padding: calc(var(--spacing) * 2);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: start;
+  }
+  .astryx-component-tree-list[data-density="compact"] .astryx-component-tree-list-row {
+    padding-block: var(--spacing);
+  }
+  .astryx-component-tree-list[data-density="spacious"] .astryx-component-tree-list-row {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .astryx-component-tree-list-content {
+    display: flex;
+    flex: 1;
+    align-items: inherit;
+    gap: inherit;
+    min-width: 0;
+    padding-inline-start: calc(var(--astryx-component-tree-list-depth) * var(--astryx-component-tree-list-indent));
+  }
+  /* A row without children keeps the chevron's column (16px and the 8px
+     gap) whenever a row has children, so its label lines up past theirs. */
+  .astryx-component-tree-list[data-expandable] .astryx-component-tree-list-row[data-leaf] > .astryx-component-tree-list-content {
+    padding-inline-start: calc(var(--astryx-component-tree-list-depth) * var(--astryx-component-tree-list-indent) + var(--spacing) * 6);
+  }
+
+  /* A row that acts: the pointer, the hover tint where a pointer hovers,
+     the press while it is down (not for a press on another control in
+     it). Both paint as an image over a selected row's fill. */
+  .astryx-component-tree-list-row[data-interactive] {
+    cursor: pointer;
+    transition: background-image 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-tree-list-row[data-interactive]:not([data-disabled]):hover {
+      background-image: linear-gradient(var(--astryx-component-tree-list-hover), var(--astryx-component-tree-list-hover));
+    }
+  }
+  .astryx-component-tree-list-row[data-interactive]:not([data-disabled]):active:not(:has(:is(a, button, input, select, textarea, label, [role="button"]):not([data-slot="astryx-component-tree-list-action"], [data-slot="astryx-component-tree-list-chevron"]):active)) {
+    background-image: linear-gradient(var(--astryx-component-tree-list-press), var(--astryx-component-tree-list-press));
+  }
+  .astryx-component-tree-list-row[data-selected] {
+    background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  .astryx-component-tree-list-row[data-selected]:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+  .astryx-component-tree-list-row[data-disabled] {
+    cursor: default;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* The keyboard ring, 2px of the ring colour 3px out: on the row whose
+     treeitem has focus, or a row that acts with focus inside it. It
+     rises over the guides. */
+  .astryx-component-tree-list-item:focus-visible > .astryx-component-tree-list-row-wrapper > .astryx-component-tree-list-row,
+  .astryx-component-tree-list-row[data-interactive]:has(:focus-visible) {
+    z-index: 2;
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The chevron: a 16px glyph at the 1.5 stroke in the muted colour,
+     turned a quarter while its row is open (mirrored right to left). */
+  .astryx-component-tree-list-chevron {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .astryx-component-tree-list-chevron[aria-disabled="true"] {
+    cursor: default;
+  }
+  .astryx-component-tree-list-chevron-glyph {
+    display: block;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+    transform: rotate(0deg);
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  [aria-expanded="true"] > .astryx-component-tree-list-chevron-glyph {
+    transform: rotate(90deg);
+  }
+  .astryx-component-tree-list-chevron-glyph:dir(rtl) {
+    transform: scaleX(-1) rotate(0deg);
+  }
+  [aria-expanded="true"] > .astryx-component-tree-list-chevron-glyph:dir(rtl) {
+    transform: scaleX(-1) rotate(90deg);
+  }
+
+  /* The content: start and end content at the row's alignment, the end
+     pushed to the end; the label over the description, in a link or a
+     button with no look of its own. */
+  .astryx-component-tree-list-start,
+  .astryx-component-tree-list-end {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .astryx-component-tree-list-end {
+    margin-inline-start: auto;
+  }
+  .astryx-component-tree-list-action {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: inherit;
+    outline: none;
+  }
+  .astryx-component-tree-list-label {
+    color: var(--foreground);
+  }
+  .astryx-component-tree-list-description {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+  }
+
+  /* The guides: a 1px line under an open row's chevron, down its
+     children, over the rows' fills. A child with a sibling below carries
+     it down its whole <li>, its own open children included, to the next
+     <li> (the original's 1px of overlap would show darker in a
+     translucent colour); the last child carries it down its own row
+     only, to the row's lower edge. */
+  .astryx-component-tree-list[data-variant="line-guides"] .astryx-component-tree-list-group > .astryx-component-tree-list-item:not(:last-child)::before,
+  .astryx-component-tree-list[data-variant="line-guides"] .astryx-component-tree-list-group > .astryx-component-tree-list-item:last-child > .astryx-component-tree-list-row-wrapper::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--spacing) * 4 - 0.5px + (var(--astryx-component-tree-list-depth) - 1) * var(--astryx-component-tree-list-indent));
+    width: 1px;
+    border-radius: 1px;
+    background-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    pointer-events: none;
+  }
+  .astryx-component-tree-list[data-variant="line-guides"] .astryx-component-tree-list-group > .astryx-component-tree-list-item:not(:last-child)::before {
+    height: 100%;
+  }
+  .astryx-component-tree-list[data-variant="line-guides"] .astryx-component-tree-list-group > .astryx-component-tree-list-item:last-child > .astryx-component-tree-list-row-wrapper::before {
+    height: calc(100% - var(--astryx-component-tree-list-row-gap) / 2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-tree-list-row[data-interactive],
+    .astryx-component-tree-list-chevron-glyph {
+      transition: none;
+    }
+  }
+}
+

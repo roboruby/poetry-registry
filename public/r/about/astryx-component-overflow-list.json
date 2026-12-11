@@ -1,0 +1,125 @@
+{
+  "name": "astryx-component-overflow-list",
+  "type": "registry:component",
+  "title": "Overflow List",
+  "description": "A row of items that shows as many as fit its width, up to a cap or across a set number of rows, and collapses the rest behind one overflow indicator, a \"+N more\" button, a \"+N\" badge or a menu of the hidden items.",
+  "registryDependencies": [
+    "button",
+    "dropdown-menu"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "25b3c78e50b7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-overflow-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-overflow-list.json",
+      "sha256": "19a6f53d196c6f094b1d2e73cf93c14c5d0f5ea54bd3a3781b1cd32b1578ff12",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-overflow-list.webp",
+      "width": 1344,
+      "height": 1228
+    },
+    "demo": "<%# The original's showcase and its five examples, each at the original's width so items collapse on a wide screen too; the three wider than a phone's column keep their width in a scroller there. Its Buttons are poetry_button in the Astryx button restyle (a bare Button is secondary), its Badges poetry_badge in the badge restyle, its Cards poetry_card in the card restyle at padding step 2, and its DropdownMenu poetry_dropdown_menu in the dropdown-menu restyle with the chevron the original's menu button shows. The three resizable cards keep the original's resize handle: drag their corner to watch items collapse and come back. %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<% scroller = \"w-full min-w-0 overflow-x-auto\" %>\n<% panel = \"astryx-component-dropdown-menu\" %>\n<% badge = ->(label, variant) { poetry_badge(variant: variant) { tag.span(label, class: \"astryx-component-badge-label\") } } %>\n<% actions = %w[Save Edit Duplicate Share Archive Delete] %>\n<div class=\"astryx-component-button astryx-component-badge astryx-component-card astryx-component-dropdown-menu w-full min-w-0 flex flex-col gap-8 items-start\">\n  <%# The showcase: five actions in a dashed 400px frame, the rest behind a \"+N more\" ghost button. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Actions, then \"+N more\"</p>\n    <div class=\"<%= scroller %>\" tabindex=\"0\" role=\"region\" aria-label=\"Actions, then more\">\n      <div id=\"astryx-component-overflow-list-showcase-frame\" class=\"w-[400px] border border-dashed p-2\">\n        <%= astryx_component_overflow_list(gap: 2, id: \"astryx-component-overflow-list-showcase\") do |list| %>\n          <% %w[Edit Duplicate Share Archive Delete].each do |action| %>\n            <% list.item { poetry_button(variant: :secondary, size: :sm) { action } } %>\n          <% end %>\n          <% list.with_overflow do %>\n            <%= poetry_button(variant: :ghost, size: :sm) { list.overflow_count(\"+%{count} more\") } %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n\n  <%# Badge tags in a 300px card that resizes: a neutral \"+N\" badge for the rest. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Badge tags, a \"+N\" badge</p>\n    <%= poetry_card(id: \"astryx-component-overflow-list-badges-card\", class: \"astryx-component-card-padding-2 w-[300px] min-w-20 max-w-full resize-x overflow-hidden\") do %>\n      <%= astryx_component_overflow_list(gap: 1, id: \"astryx-component-overflow-list-badges\") do |list| %>\n        <% [ [ \"React\", :info ], [ \"TypeScript\", :success ], [ \"StyleX\", :warning ], [ \"Storybook\", :secondary ], [ \"Vitest\", :destructive ] ].each do |label, variant| %>\n          <% list.item { badge.(label, variant) } %>\n        <% end %>\n        <% list.with_overflow { badge.(list.overflow_count(\"+%{count}\"), :secondary) } %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A toolbar capped at three actions in a 420px frame, the rest in a menu. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Three actions at most, the rest in a menu</p>\n    <div class=\"<%= scroller %>\" tabindex=\"0\" role=\"region\" aria-label=\"Three actions at most\">\n      <div id=\"astryx-component-overflow-list-capped-frame\" class=\"w-[420px]\">\n        <%= poetry_card(class: \"astryx-component-card-padding-2\") do %>\n          <%= astryx_component_overflow_list(gap: 2, max_visible_items: 3, id: \"astryx-component-overflow-list-capped\") do |list| %>\n            <% actions.each do |action| %>\n              <% list.item { poetry_button(variant: :secondary, size: :sm) { action } } %>\n            <% end %>\n            <% list.with_overflow do %>\n              <%= poetry_dropdown_menu(id: \"astryx-component-overflow-list-capped-menu\", align: :start, content_class: panel) do |menu| %>\n                <% menu.with_trigger(variant: :ghost, size: :sm) do %><%= list.overflow_count(\"+%{count}\") %><%= poetry_icon(name: :\"chevron-down\") %><% end %>\n                <% actions.each_with_index do |action, index| %>\n                  <% menu.with_item(**list.row_attributes(index)) { action } %>\n                <% end %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  </div>\n\n  <%# Steps in a 300px frame collapsing from the start: the indicator comes first and the last steps stay. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Collapsing from the start</p>\n    <div id=\"astryx-component-overflow-list-start-frame\" class=\"w-[300px] max-w-full\">\n      <%= poetry_card(class: \"astryx-component-card-padding-2\") do %>\n        <%= astryx_component_overflow_list(gap: 2, collapse_from: :start, id: \"astryx-component-overflow-list-start\") do |list| %>\n          <% (1..5).each do |step| %>\n            <% list.item { poetry_button(variant: :secondary, size: :sm) { \"Step #{step}\" } } %>\n          <% end %>\n          <% list.with_overflow do %>\n            <%= poetry_button(variant: :ghost, size: :sm) { list.overflow_count(\"+%{count} more\") } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Actions in a 350px card that resizes: Save primary, Delete destructive, the rest in a menu. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Actions with a menu of the rest</p>\n    <div class=\"<%= scroller %>\" tabindex=\"0\" role=\"region\" aria-label=\"Actions with a menu\">\n      <%= poetry_card(id: \"astryx-component-overflow-list-menu-card\", class: \"astryx-component-card-padding-2 w-[350px] min-w-[100px] resize-x overflow-hidden\") do %>\n        <%= astryx_component_overflow_list(gap: 2, id: \"astryx-component-overflow-list-menu\") do |list| %>\n          <% actions.each do |action| %>\n            <% variant = { \"Save\" => :default, \"Delete\" => :destructive }.fetch(action, :secondary) %>\n            <% list.item { poetry_button(variant: variant, size: :sm) { action } } %>\n          <% end %>\n          <% list.with_overflow do %>\n            <%= poetry_dropdown_menu(id: \"astryx-component-overflow-list-menu-menu\", align: :start, content_class: panel) do |menu| %>\n              <% menu.with_trigger(variant: :ghost, size: :sm) do %><%= list.overflow_count(\"+%{count}\") %><%= poetry_icon(name: :\"chevron-down\") %><% end %>\n              <% actions.each_with_index do |action, index| %>\n                <% menu.with_item(**list.row_attributes(index)) { action } %>\n              <% end %>\n            <% end %>\n          <% end %>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Ten tags across two rows in a 260px card that resizes, then a \"+N\" badge. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"<%= caption %>\">Two rows of tags</p>\n    <%= poetry_card(id: \"astryx-component-overflow-list-rows-card\", class: \"astryx-component-card-padding-2 w-[260px] min-w-[120px] max-w-full resize-x overflow-hidden\") do %>\n      <%= astryx_component_overflow_list(gap: 1, max_rows: 2, id: \"astryx-component-overflow-list-rows\") do |list| %>\n        <% %w[React TypeScript StyleX Storybook Vitest Playwright ESLint Prettier Vite pnpm].each do |tag_name| %>\n          <% list.item { badge.(tag_name, :info) } %>\n        <% end %>\n        <% list.with_overflow { badge.(list.overflow_count(\"+%{count}\"), :secondary) } %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_overflow_list",
+      "options": [
+        {
+          "name": "behavior",
+          "type": "symbol",
+          "variants": [
+            "observe_self",
+            "observe_parent"
+          ],
+          "default": "observe_self",
+          "description": ":observe_self fits the row's own width; :observe_parent fits its parent's, the row sized by its content."
+        },
+        {
+          "name": "collapse_from",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "end"
+          ],
+          "default": "end",
+          "description": ":end hides the last items and puts the indicator after; :start hides the first and puts it before."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "variants": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            10
+          ],
+          "default": 2,
+          "description": "The gap between items: a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10)."
+        },
+        {
+          "name": "max_rows",
+          "type": "integer",
+          "description": "Wraps the items across up to this many rows before collapsing the rest. Unset or 1 is one line."
+        },
+        {
+          "name": "max_visible_items",
+          "type": "integer",
+          "description": "Items ever shown, even when all fit; the rest go behind the indicator. A smaller value than min_visible_items yields to it."
+        },
+        {
+          "name": "min_visible_items",
+          "type": "integer",
+          "default": 0,
+          "description": "Items always shown, even when they do not fit."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "overflow",
+          "many": false,
+          "description": "The indicator shown while items are hidden: a button, a badge or a dropdown menu, with list.overflow_count inside for the hidden count."
+        }
+      ],
+      "agent_rules": [
+        "Add each item with list.item { ... }; one block is one item, however much markup it holds.",
+        "The indicator is list.with_overflow { ... }: put list.overflow_count(\"+%{count} more\") inside a button, a badge or a menu trigger.",
+        "A menu indicator lists every item as a row with list.row_attributes(index); the browser shows only the hidden ones.",
+        "Make the indicator a control (a dropdown menu) when people need the hidden items; a count alone only says they exist.",
+        "Listen for community--astryx-component-overflow-list:overflow-change ({ indexes }) to feed hidden items into a menu the page already has."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_overflow_list/component.rb",
+      "target": "app/components/community/astryx_component_overflow_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_overflow_list/preview.rb",
+      "target": "app/components/community/astryx_component_overflow_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_overflow_list/style.rb",
+      "target": "app/components/community/astryx_component_overflow_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_overflow_list_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_overflow_list_controller.js"
+    }
+  ],
+  "docs": "astryx_component_overflow_list(gap: 2) { |list| ... } lays the host's items in one clipped line: list.item { markup } adds an item (one block is one item, its other attributes land on the item's box), and list.with_overflow { markup } is the indicator, shown only while something is hidden, after the items, or before them with collapse_from: :start, which hides the first items instead of the last. Inside the indicator, list.overflow_count(\"+%{count} more\") is text the browser rewrites with the number of hidden items (%{count} alone by default), so the indicator is any markup: a ghost poetry_button(size: :sm), a poetry_badge, or a poetry_dropdown_menu whose trigger holds the count and whose rows are every item, each splatting list.row_attributes(index) so only the hidden ones show (the others are also disabled, so the menu's focus and typeahead pass over them). gap: is a step of the spacing scale (0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10; 2 by default). min_visible_items: keeps that many items whatever the width; max_visible_items: shows no more than that many even when all fit (the server already hides the rest and shows the indicator with that count); max_rows: 2 lets the items wrap onto two rows before collapsing, assuming rows of one height. behavior: :observe_parent fits the parent's content width and leaves the row sized by its content (filling the parent while anything is hidden); :observe_self, the default, fits the row's own width. A Stimulus controller measures on connect, a frame after the row or its parent resizes, once fonts load and after a Turbo morph: it shows every item and the indicator at its widest count for one reading within one task, reserves the indicator's width, hides what does not fit, and dispatches community--astryx-component-overflow-list:overflow-change with { indexes } (the hidden items' places, from 0) each time that set changes, never while nothing has been hidden. In one line the row's minimum width is the fewest items it keeps and the indicator, and in a parent that lays it out in a flex row its width is every item it may show, shrinking before its siblings do; a host's width or flex classes win over both. Before the controller connects every item shows (bar those max_visible_items: caps), clipped at the row's edge. From the original's packages/core/src/OverflowList/OverflowList.tsx, hooks/useOverflow.ts and hooks/computeOverflow.ts at v0.7.22."
+}

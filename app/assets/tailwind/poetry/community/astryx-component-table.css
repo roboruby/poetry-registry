@@ -1,0 +1,263 @@
+/* astryx-component-table - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Table (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Table/Table.tsx, BaseTable.tsx,
+   TableHeader.tsx, TableBody.tsx, TableFooter.tsx, TableRow.tsx,
+   TableCell.tsx, TableHeaderCell.tsx, table.stylex.ts, rowPaint.ts and
+   useTableCellStyles.ts, its fades from hooks/scrollEdgeFade.ts, at
+   v0.7.22. The table, sections, rows and cells are Poetry's table parts
+   inside the root's class. Colours are Poetry tokens: text-primary ->
+   foreground, text-secondary -> muted-foreground, border -> border,
+   background-muted -> muted, overlay-hover -> the foreground at 5%,
+   accent-muted -> primary at 20% (25% in dark), the focus ring -> ring.
+   The table's options are data attributes on the region; each region
+   sets every variable its cells read, so a table nested in a cell keeps
+   its own. */
+
+@layer base {
+  /* The scroll region: the one viewport, scrolling sideways. In a
+     container that publishes its padding (a card) it reaches the
+     container's edges. */
+  .astryx-component-table[data-slot="astryx-component-table"] {
+    --astryx-component-table-pad-block: calc(var(--spacing) * 2);
+    --astryx-component-table-pad-inline: calc(var(--spacing) * 3);
+    --astryx-component-table-row-divider: 1px;
+    --astryx-component-table-column-divider: 0px;
+    --astryx-component-table-valign: middle;
+    --astryx-component-table-cell-white-space: normal;
+    --astryx-component-table-cell-text-overflow: clip;
+    --astryx-component-table-cell-max-width: none;
+    --astryx-component-table-head-white-space: normal;
+    --astryx-component-table-head-max-width: none;
+    --astryx-component-table-overflow-wrap: break-word;
+    --astryx-component-table-word-break: break-word;
+    --astryx-component-table-fade-start: 0px;
+    --astryx-component-table-fade-end: 0px;
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: calc(-1 * var(--astryx-container-padding-inline-start, 0px)) calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    width: calc(100% + var(--astryx-container-padding-inline-start, 0px) + var(--astryx-container-padding-inline-end, 0px));
+    color: var(--foreground);
+    font-family: inherit;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-scrollable] {
+    overscroll-behavior-x: contain;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-density="compact"] {
+    --astryx-component-table-pad-block: calc(var(--spacing) * 1);
+    --astryx-component-table-pad-inline: calc(var(--spacing) * 2);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-density="spacious"] {
+    --astryx-component-table-pad-block: calc(var(--spacing) * 3);
+    --astryx-component-table-pad-inline: calc(var(--spacing) * 4);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"]:is([data-dividers="columns"], [data-dividers="none"]) {
+    --astryx-component-table-row-divider: 0px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"]:is([data-dividers="columns"], [data-dividers="grid"]) {
+    --astryx-component-table-column-divider: 1px;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-vertical-align="top"] {
+    --astryx-component-table-valign: top;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-vertical-align="bottom"] {
+    --astryx-component-table-valign: bottom;
+  }
+  /* Composed sections take their columns from their content: a heading
+     stays on one line and a long word keeps its letters together. */
+  .astryx-component-table[data-slot="astryx-component-table"][data-layout="auto"] {
+    --astryx-component-table-head-white-space: nowrap;
+    --astryx-component-table-word-break: normal;
+  }
+  /* Truncate: every cell and heading on one line, cut with an ellipsis. */
+  .astryx-component-table[data-slot="astryx-component-table"][data-text-overflow="truncate"] {
+    --astryx-component-table-cell-white-space: nowrap;
+    --astryx-component-table-cell-text-overflow: ellipsis;
+    --astryx-component-table-cell-max-width: 0px;
+    --astryx-component-table-head-white-space: nowrap;
+    --astryx-component-table-head-max-width: 0px;
+    --astryx-component-table-overflow-wrap: normal;
+    --astryx-component-table-word-break: normal;
+  }
+
+  /* The keyboard ring sits inside the region, clear of a card's border. */
+  .astryx-component-table[data-slot="astryx-component-table"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -3px;
+  }
+
+  /* At a card's top and bottom edge the region reaches the card's edge
+     too, and takes its corner so the ring follows the curve. */
+  [data-slot="card"] > [data-slot="card-content"]:first-child > .astryx-component-table[data-slot="astryx-component-table"]:first-child {
+    margin-top: calc(-1 * var(--astryx-container-padding-block-start, 0px));
+    border-start-start-radius: var(--radius-xl);
+    border-start-end-radius: var(--radius-xl);
+  }
+  [data-slot="card"] > [data-slot="card-content"]:last-child > .astryx-component-table[data-slot="astryx-component-table"]:last-child {
+    margin-bottom: calc(-1 * var(--astryx-container-padding-block-end, 0px));
+    border-end-start-radius: var(--radius-xl);
+    border-end-end-radius: var(--radius-xl);
+  }
+
+  /* On a touch screen, where the scrollbar shows only while scrolling,
+     each edge that hides columns fades over 32px. Never while the ring
+     shows, nor in forced colours. */
+  @media (pointer: coarse) {
+    .astryx-component-table[data-slot="astryx-component-table"][data-scroll-start] {
+      --astryx-component-table-fade-start: calc(var(--spacing) * 8);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"][data-scroll-end] {
+      --astryx-component-table-fade-end: calc(var(--spacing) * 8);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"]:is([data-scroll-start], [data-scroll-end]) {
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--astryx-component-table-fade-start), #000 calc(100% - var(--astryx-component-table-fade-end)), transparent 100%);
+      scroll-padding-inline: calc(var(--spacing) * 8);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"]:is([data-scroll-start], [data-scroll-end]):dir(rtl) {
+      mask-image: linear-gradient(to left, transparent 0, #000 var(--astryx-component-table-fade-start), #000 calc(100% - var(--astryx-component-table-fade-end)), transparent 100%);
+    }
+    .astryx-component-table[data-slot="astryx-component-table"]:is([data-scroll-start], [data-scroll-end]):focus-visible {
+      mask-image: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-table[data-slot="astryx-component-table"]:is([data-scroll-start], [data-scroll-end]) {
+      mask-image: none;
+    }
+  }
+
+  /* Poetry's container never scrolls: the region is the one viewport. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] {
+    overflow: var(--astryx-component-table-content-overflow, visible);
+  }
+
+  /* The table: the region's width, collapsed rules, fixed columns from
+     the definitions (or from the content when composed). */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-layout="auto"] > [data-slot="table-container"] > table {
+    table-layout: auto;
+    word-break: normal;
+  }
+
+  /* Sections draw nothing of their own. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) {
+    border-width: 0;
+    background-color: var(--astryx-component-table-section-fill, transparent);
+    font-weight: inherit;
+  }
+
+  /* Rows: the rules are the cells'. A row's fill is its selection wash,
+     else its hover wash, else its stripe; each is set on the row itself
+     and cleared on every row, so a nested table's rows take none. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] {
+    --astryx-component-table-row-stripe: initial;
+    --astryx-component-table-row-hover: initial;
+    --astryx-component-table-row-wash: initial;
+    border-width: 0;
+    background-color: var(--astryx-component-table-row-wash, var(--astryx-component-table-row-hover, var(--astryx-component-table-row-stripe, transparent)));
+  }
+  .astryx-component-table[data-slot="astryx-component-table"][data-striped] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:nth-child(even of :not([data-expansion-panel])) {
+    --astryx-component-table-row-stripe: var(--muted);
+  }
+  @media (hover: hover) {
+    .astryx-component-table[data-slot="astryx-component-table"][data-hover] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:hover:where(:not([aria-disabled="true"])) {
+      --astryx-component-table-row-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"][data-selected] {
+    --astryx-component-table-row-wash: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"][data-selected]:where(.dark *) {
+    --astryx-component-table-row-wash: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  /* Cells and headings: the density's padding, 14/20 type, clipped. The
+     first and last columns pad to a container's padding (at least 8px). */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"]) {
+    box-sizing: border-box;
+    height: var(--astryx-component-table-cell-height, auto);
+    padding: var(--astryx-component-table-pad-block) var(--astryx-component-table-pad-inline);
+    border: 0 solid var(--border);
+    border-inline-end-width: var(--astryx-component-table-column-divider);
+    overflow: hidden;
+    overflow-wrap: var(--astryx-component-table-overflow-wrap);
+    word-break: var(--astryx-component-table-word-break);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-align: start;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"]):first-child {
+    padding-inline-start: max(var(--astryx-container-padding-inline-start, var(--astryx-component-table-pad-inline)), calc(var(--spacing) * 2));
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"]):last-child {
+    padding-inline-end: max(var(--astryx-container-padding-inline-end, var(--astryx-component-table-pad-inline)), calc(var(--spacing) * 2));
+    border-inline-end-width: 0;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > td[data-slot="table-cell"] {
+    border-bottom-width: var(--astryx-component-table-row-divider);
+    vertical-align: var(--astryx-component-table-valign);
+    white-space: var(--astryx-component-table-cell-white-space);
+    text-overflow: var(--astryx-component-table-cell-text-overflow);
+    max-width: var(--astryx-component-table-cell-max-width);
+    color: inherit;
+    font-weight: 400;
+  }
+  /* No rule under a section's last row. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"]:last-child > td[data-slot="table-cell"] {
+    border-bottom-width: 0;
+  }
+  /* Headings: semibold in the muted colour, always ruled below. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > th[data-slot="table-head"] {
+    border-bottom-width: 1px;
+    vertical-align: middle;
+    white-space: var(--astryx-component-table-head-white-space);
+    text-overflow: ellipsis;
+    max-width: var(--astryx-component-table-head-max-width);
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  /* A row's heading in the body or footer sits and is ruled like the
+     cells beside it. */
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"] > th[data-slot="table-head"] {
+    border-bottom-width: var(--astryx-component-table-row-divider);
+    vertical-align: var(--astryx-component-table-valign);
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"]:last-child > th[data-slot="table-head"] {
+    border-bottom-width: 0;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-align="center"] {
+    text-align: center;
+  }
+  .astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] > :is(td[data-slot="table-cell"], th[data-slot="table-head"])[data-align="end"] {
+    text-align: end;
+  }
+}
+
+/* Poetry's rows carry a colour transition as a utility, so these stay
+   outside the layer. A hover table's rows ease their wash in 175ms; no
+   other row moves, and none under reduced motion. */
+.astryx-component-table[data-slot="astryx-component-table"] > [data-slot="table-container"] > table > :is(thead, tbody, tfoot) > tr[data-slot="table-row"] {
+  transition-property: none;
+}
+.astryx-component-table[data-slot="astryx-component-table"][data-hover] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"] {
+  transition-property: background-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-table[data-slot="astryx-component-table"][data-hover] > [data-slot="table-container"] > table > :is(tbody, tfoot) > tr[data-slot="table-row"] {
+    transition-property: none;
+  }
+}
+

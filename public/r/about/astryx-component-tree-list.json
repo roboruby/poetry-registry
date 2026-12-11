@@ -1,0 +1,112 @@
+{
+  "name": "astryx-component-tree-list",
+  "type": "registry:component",
+  "title": "Tree List",
+  "description": "A tree of rows built from data, with chevrons that open and shut nested groups, guide lines down each open group, start and end content, descriptions, selected and disabled rows, link and button rows, and the tree's own keyboard.",
+  "registryDependencies": [
+    "astryx-component-icon",
+    "badge",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0cebd2304a20",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-tree-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-tree-list.json",
+      "sha256": "c8de9ec15fba49f3b08ffba60a4e8058eedd2d7fc704209bdb9de82b3896169c",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-text",
+      "astryx-component-stack"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-tree-list.webp",
+      "width": 1344,
+      "height": 1936
+    },
+    "demo": "<%# The original's showcase and examples, then a tree with a header, descriptions and a disabled row. Icons are Lucide names drawn by the icon restyle; the counts are badges in the badge restyle. %>\n<% icon = ->(name = :folder) { poetry_icon(name: name, class: \"astryx-component-icon-sm\") } %>\n<% count = ->(number) { poetry_badge(variant: :secondary) { number } } %>\n<% guides = [\n     { id: \"src\", label: \"src\", expanded: true, children: [\n       { id: \"components\", label: \"components\", expanded: true, children: [\n         { id: \"button\", label: \"Button.tsx\", button: true },\n         { id: \"card\", label: \"Card.tsx\", button: true }\n       ] },\n       { id: \"app\", label: \"App.tsx\", button: true }\n     ] },\n     { id: \"readme\", label: \"README.md\", button: true }\n   ] %>\n<div class=\"astryx-component-badge w-full min-w-0 grid items-start gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3\">\n  <%# The showcase: src open, components and public shut. %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Files\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-files\", label: \"Files\", items: [\n          { id: \"src\", label: \"src\", expanded: true, children: [\n            { id: \"components\", label: \"components\", children: [\n              { id: \"button\", label: \"Button.tsx\", button: true },\n              { id: \"card\", label: \"Card.tsx\", button: true },\n              { id: \"list\", label: \"List.tsx\", button: true }\n            ] },\n            { id: \"app\", label: \"App.tsx\", button: true },\n            { id: \"index\", label: \"index.tsx\", button: true }\n          ] },\n          { id: \"public\", label: \"public\", children: [\n            { id: \"favicon\", label: \"favicon.ico\", button: true },\n            { id: \"index-html\", label: \"index.html\", button: true }\n          ] },\n          { id: \"package\", label: \"package.json\", button: true },\n          { id: \"readme\", label: \"README.md\", button: true }\n        ]) %>\n  </div>\n\n  <%# Start content: a folder and its files. %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"With icons\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-icons\", label: \"Files with icons\", items: [\n          { id: \"src\", label: \"src\", expanded: true, start_content: icon.call, children: [\n            { id: \"app\", label: \"App.tsx\", button: true, start_content: icon.call(:file) },\n            { id: \"index\", label: \"index.tsx\", button: true, start_content: icon.call(:file) }\n          ] },\n          { id: \"package\", label: \"package.json\", button: true, start_content: icon.call(:file) }\n        ]) %>\n  </div>\n\n  <%# Button rows, and a link row with a chevron at its end. %>\n  <div class=\"flex min-w-0 flex-col gap-2\" id=\"astryx-component-tree-list-settings-panel\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Settings\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-settings\", label: \"Settings\", items: [\n          { id: \"settings\", label: \"Settings\", expanded: true, start_content: icon.call(:settings), children: [\n            { id: \"general\", label: \"General\", button: true },\n            { id: \"advanced\", label: \"Advanced\", button: true }\n          ] },\n          { id: \"docs\", label: \"Documentation\", href: \"#astryx-component-tree-list-settings-panel\",\n            end_content: poetry_icon(name: :\"chevron-right\", class: \"astryx-component-icon-sm rtl:-scale-x-100\") }\n        ]) %>\n  </div>\n\n  <%# End content: unread counts. %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Mailboxes\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-mail\", label: \"Mailboxes\", items: [\n          { id: \"inbox\", label: \"Inbox\", expanded: true, end_content: count.call(\"3\"), children: [\n            { id: \"unread\", label: \"Unread\", button: true, end_content: count.call(\"3\") },\n            { id: \"starred\", label: \"Starred\", button: true }\n          ] },\n          { id: \"sent\", label: \"Sent\", button: true },\n          { id: \"drafts\", label: \"Drafts\", button: true, end_content: count.call(\"1\") }\n        ]) %>\n  </div>\n\n  <%# A selected row. %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Navigation\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-nav\", label: \"Site navigation\", items: [\n          { id: \"nav\", label: \"Navigation\", expanded: true, children: [\n            { id: \"home\", label: \"Home\", button: true },\n            { id: \"about\", label: \"About\", button: true, selected: true },\n            { id: \"contact\", label: \"Contact\", button: true }\n          ] }\n        ]) %>\n  </div>\n\n  <%# A header that names the tree, descriptions, a disabled row and a shut group, compact. %>\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Compact, with a header\" } %>\n    <%= astryx_component_tree_list(id: \"astryx-component-tree-list-docs\", header: \"Workspace\", density: :compact, items: [\n          { id: \"docs\", label: \"Docs\", description: \"Guides and reference\", expanded: true, children: [\n            { id: \"guides\", label: \"Guides\", expanded: true, children: [\n              { id: \"install\", label: \"Installation\", href: \"#astryx-component-tree-list-install\" },\n              { id: \"theming\", label: \"Theming\", href: \"#astryx-component-tree-list-theming\" }\n            ] },\n            { id: \"reference\", label: \"Reference\", children: [\n              { id: \"api\", label: \"API\", href: \"#astryx-component-tree-list-api\" }\n            ] },\n            { id: \"drafts\", label: \"Drafts\", description: \"Not yet published\", button: true, disabled: true }\n          ] },\n          { id: \"changelog\", label: \"Changelog\", href: \"#astryx-component-tree-list-changelog\" }\n        ]) %>\n  </div>\n\n  <%# The two guide variants side by side. %>\n  <div class=\"flex min-w-0 flex-col gap-2 sm:col-span-2 lg:col-span-3\">\n    <%= astryx_component_stack(direction: :horizontal, gap: 6, wrap: :wrap, h_align: :start, v_align: :start) do %>\n      <%= astryx_component_stack(gap: 2, class: \"w-56\") do %>\n        <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"Line guides (default)\" } %>\n        <%= astryx_component_tree_list(id: \"astryx-component-tree-list-guides\", label: \"Line guides\", items: guides) %>\n      <% end %>\n      <%= astryx_component_stack(gap: 2, class: \"w-56\") do %>\n        <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { \"No guides\" } %>\n        <%= astryx_component_tree_list(id: \"astryx-component-tree-list-no-guides\", label: \"No guides\", variant: :no_guides, items: guides) %>\n      <% end %>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_tree_list",
+      "options": [
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "default": "balanced",
+          "description": "The rows' block padding: compact 4px, balanced 8px, spacious 12px."
+        },
+        {
+          "name": "header",
+          "type": "string",
+          "description": "Body text above the tree, which names it."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The rows: hashes of id:, label:, description:, start_content:, end_content:, children:, expanded:, selected:, disabled:, href:, target: and button:."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The tree's aria-label when it has no header."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "line_guides",
+            "no_guides"
+          ],
+          "default": "line_guides",
+          "description": "line_guides draws a guide down each open group; no_guides keeps the indent alone."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "heading",
+          "many": false,
+          "description": "Rich content above the tree in place of header: (a heading, a label with an icon); it names the tree."
+        }
+      ],
+      "agent_rules": [
+        "Give the tree items: as data, a list of hashes with id: and label:, nesting rows under children:.",
+        "Name the tree with header: (visible) or label: (aria-label).",
+        "A row's action is href: (a link) or button: true (the activate event); a row with children and neither opens and shuts.",
+        "Seed what is open with expanded: true and the current row with selected: true; the controller keeps what a person opens.",
+        "start_content: and end_content: take markup: poetry_icon(..., class: \"astryx-component-icon-sm\"), a poetry_badge."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_tree_list/component.rb",
+      "target": "app/components/community/astryx_component_tree_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_tree_list/preview.rb",
+      "target": "app/components/community/astryx_component_tree_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_tree_list/style.rb",
+      "target": "app/components/community/astryx_component_tree_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_tree_list_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_tree_list_controller.js"
+    }
+  ],
+  "docs": "astryx_component_tree_list(label: \"Files\", items: [...]) renders a <ul role=\"tree\"> of <li role=\"treeitem\"> rows, each row's children in a <ul role=\"group\"> inside it. items: is the tree as data, as the original takes it: a list of hashes with id: and label: (required), description: (a muted 12px line under the label), start_content: and end_content: (markup before the label and at the row's end: poetry_icon(name: :folder, class: \"astryx-component-icon-sm\") draws the original's 16px icon, a poetry_badge a count), children: (a list of the same), expanded: true (its group open at first; the original's isExpanded), selected: true (aria-selected and the primary at 20%, 25% in dark), disabled: true (half strength, skipped by the arrows, does nothing), href: and target: (the label is a link, and a press anywhere on the row follows it), and button: true (the original's onClick: the label is a button, and a press on the row dispatches community--astryx-component-tree-list:activate from the row's <li> with detail.id). A row with children and no button opens and shuts when pressed; its chevron always does. Opening and shutting dispatches community--astryx-component-tree-list:toggle with detail.id and detail.expanded, so a host can keep the state and render expanded: from it; what a person opened is written again after a Turbo morph. Every row is rendered on the server, a shut group hidden. header: puts body text above the tree and names it (with_heading takes rich content instead); without one, label: is the tree's aria-label. density: :compact, :balanced (the default) or :spacious pads the rows 4, 8 or 12px (rows 28, 36 or 44px, 2px apart). variant: :line_guides (the default) draws a 1px line in the strong border colour under each open row's chevron, down to its last child's row; :no_guides keeps the indent alone. Rows indent 16px a level, and a row without children keeps the chevron's 24px column whenever any row has children, so labels line up. The keyboard is the original's: the tree is one Tab stop (the first selected row, else the first that is not disabled, then whichever row last had focus); Up and Down move over the rows that show, skipping disabled ones; Right opens a shut row and then moves to its first child; Left shuts an open row and then moves to its parent; Home and End go to the ends; Enter and Space follow the row's link or press its button, or open and shut it; typing jumps to the next row whose label starts with the letters. The look is the original's: an 8px corner, a 5% foreground tint on hover and 10% on press, the 2px ring 3px out on keyboard focus, the chevron in the muted colour turning a quarter as it opens. --astryx-component-tree-list-indent and --astryx-component-tree-list-row-gap on the root are the original's --tree-list-indent and --tree-list-row-gap. The root wears the icon restyle's class. From the original's packages/core/src/TreeList/ (TreeList.tsx, TreeListItem.tsx, TreeListBranches.tsx) and hooks/useTreeFocus.ts at v0.7.22. Not ported: animatedLayout and the touch glide, the touch press feedback, and the per-row xstyle, className and style."
+}

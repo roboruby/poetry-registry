@@ -1,0 +1,180 @@
+# frozen_string_literal: true
+
+# An overflow list shows as many of its items as fit its width and hides
+# the rest behind its indicator: after the items when they collapse from
+# the end, before them from the start. The indicator's count reads the
+# hidden number, a cap holds however wide the row grows, two rows wrap
+# before collapsing, and a menu indicator lists exactly the hidden items.
+# A frame that narrows hides more; one that widens brings items back. Each
+# change of the hidden set dispatches overflow-change with its indexes.
+
+# Polls until the block holds or about five seconds pass.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
+# Holds only if the block stays true for a second.
+stays = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1
+  while Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+    return false unless check.call
+
+    sleep 0.1
+  end
+  check.call
+end
+list = ->(name) { "#astryx-component-overflow-list-#{name}" }
+# The words of the items that show, in order.
+shown = lambda do |name|
+  js(%([...document.querySelectorAll(#{"#{list.(name)} > [data-slot='astryx-component-overflow-list-item']".to_json})]
+    .filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.innerText.trim()).join(",")))
+end
+# The indicator's words while it shows, else "".
+indicator = lambda do |name|
+  js(%((() => { const e = document.querySelector(#{"#{list.(name)} > [data-slot='astryx-component-overflow-list-overflow']".to_json});
+    return e && !e.hidden && e.offsetParent !== null ? e.innerText.trim() : ""; })()))
+end
+resize = ->(selector, px) { js(%(void (document.querySelector(#{selector.to_json}).style.width = "#{px}px"))) }
+# The rows of a list's menu that show, wherever the menu's panel is.
+rows = lambda do |name|
+  js(%((() => { const trigger = document.querySelector(#{"#{list.(name)} [data-slot='dropdown-menu-trigger']".to_json});
+    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    return [...panel.querySelectorAll("[role='menuitem']")].filter((row) => !row.hidden).map((row) => row.innerText.trim()).join(","); })()))
+end
+trigger = ->(name) { "#{list.(name)} [data-slot='dropdown-menu-trigger']" }
+
+js(%(void (() => { window.overflowChanges = []; document.addEventListener("community--astryx-component-overflow-list:overflow-change",
+  (event) => window.overflowChanges.push(`${event.target.id}:${event.detail.indexes.join(",")}`)); })()))
+changes = -> { js("window.overflowChanges.join('|')") }
+
+# The showcase: five actions fit the 400px frame, so the indicator hides.
+showcase = "#astryx-component-overflow-list-showcase-frame"
+expect("five actions fit the 400px frame with no indicator") do
+  soon.call { shown.("showcase") == "Edit,Duplicate,Share,Archive,Delete" && indicator.("showcase") == "" }
+end
+expect("an item and the indicator are boxes that keep their width, 8px apart") do
+  js(%((() => { const items = [...document.querySelectorAll(#{"#{list.("showcase")} > [data-slot]".to_json})];
+    const a = items[0].getBoundingClientRect(); const b = items[1].getBoundingClientRect();
+    return Math.round(b.left - a.right) === 8 && getComputedStyle(items[0]).flexShrink === "0" && a.height === 28; })()))
+end
+resize.(showcase, 390)
+expect("a resize that hides nothing dispatches nothing") { stays.call { changes.call == "" && indicator.("showcase") == "" } }
+
+resize.(showcase, 260)
+expect("a 260px frame keeps Edit and Duplicate and reads +3 more after them") do
+  soon.call { shown.("showcase") == "Edit,Duplicate" && indicator.("showcase") == "+3 more" }
+end
+expect("the indicator sits after the last shown item") do
+  js(%((() => { const list = document.querySelector(#{list.("showcase").to_json});
+    const shown = [...list.querySelectorAll("[data-slot='astryx-component-overflow-list-item']")].filter((e) => !e.hidden);
+    const ind = list.querySelector("[data-slot='astryx-component-overflow-list-overflow']");
+    return ind.getBoundingClientRect().left > shown.at(-1).getBoundingClientRect().right && list.lastElementChild === ind; })()))
+end
+expect("the hidden items take no room") do
+  js(%([...document.querySelectorAll(#{"#{list.("showcase")} > [hidden]".to_json})].every((e) => e.getBoundingClientRect().width === 0)))
+end
+expect("overflow-change carries the hidden items' places") { soon.call { changes.call == "astryx-component-overflow-list-showcase:2,3,4" } }
+shot("showcase-260")
+
+resize.(showcase, 120)
+expect("a 120px frame shows the indicator alone, +5 more") { soon.call { shown.("showcase") == "" && indicator.("showcase") == "+5 more" } }
+resize.(showcase, 400)
+expect("widened again, every action comes back and the indicator hides") do
+  soon.call { shown.("showcase") == "Edit,Duplicate,Share,Archive,Delete" && indicator.("showcase") == "" }
+end
+expect("and overflow-change reports an empty set") do
+  soon.call { changes.call.split("|").last(2) == %w[astryx-component-overflow-list-showcase:0,1,2,3,4 astryx-component-overflow-list-showcase:] }
+end
+
+# Badges: three tags and a +2 badge in the 300px card; narrower, one tag.
+expect("the badge card keeps three tags and a +2 badge") do
+  soon.call { shown.("badges") == "React,TypeScript,StyleX" && indicator.("badges") == "+2" }
+end
+resize.("#astryx-component-overflow-list-badges-card", 160)
+expect("a 160px card keeps React and +4") { soon.call { shown.("badges") == "React" && indicator.("badges") == "+4" } }
+resize.("#astryx-component-overflow-list-badges-card", 300)
+expect("back at 300px it shows three again") { soon.call { shown.("badges") == "React,TypeScript,StyleX" && indicator.("badges") == "+2" } }
+
+# The cap: three actions however wide, the other three in the menu.
+expect("the capped toolbar shows three actions and +3") do
+  soon.call { shown.("capped") == "Save,Edit,Duplicate" && indicator.("capped") == "+3" }
+end
+resize.("#astryx-component-overflow-list-capped-frame", 900)
+expect("a 900px frame still caps it at three") { stays.call { shown.("capped") == "Save,Edit,Duplicate" && indicator.("capped") == "+3" } }
+expect("its menu holds exactly the hidden actions") { rows.("capped") == "Share,Archive,Delete" }
+js(%(void document.querySelector(#{trigger.("capped").to_json}).scrollIntoView({ block: "center" })))
+wait(0.3)
+focus trigger.("capped")
+press "Enter"
+expect("Enter opens the menu on its first shown row, Share") do
+  soon.call { attr(trigger.("capped"), "aria-expanded") == "true" && js("document.activeElement.innerText.trim()") == "Share" }
+end
+press "ArrowDown"
+press "ArrowDown"
+expect("two arrows down reach Delete over the shown rows") { soon.call { js("document.activeElement.innerText.trim()") == "Delete" } }
+press "ArrowDown"
+expect("a third never lands on a row that stands for a shown item") do
+  stays.call { %w[Share Delete].include?(js("document.activeElement.innerText.trim()")) }
+end
+shot("capped-menu")
+press "Escape"
+expect("Escape closes it and returns focus to the trigger") do
+  soon.call { attr(trigger.("capped"), "aria-expanded") == "false" && js("document.activeElement === document.querySelector(#{trigger.("capped").to_json})") }
+end
+resize.("#astryx-component-overflow-list-capped-frame", 420)
+
+# From the start: the first steps hide and the indicator comes first.
+expect("collapsing from the start keeps Step 4 and Step 5 behind +3 more") do
+  soon.call { shown.("start") == "Step 4,Step 5" && indicator.("start") == "+3 more" }
+end
+expect("the indicator comes before the shown steps") do
+  js(%((() => { const list = document.querySelector(#{list.("start").to_json});
+    const ind = list.querySelector("[data-slot='astryx-component-overflow-list-overflow']");
+    const first = [...list.querySelectorAll("[data-slot='astryx-component-overflow-list-item']")].find((e) => !e.hidden);
+    return list.firstElementChild === ind && ind.getBoundingClientRect().right < first.getBoundingClientRect().left; })()))
+end
+resize.("#astryx-component-overflow-list-start-frame", 600)
+expect("a 600px frame shows all five steps") { soon.call { shown.("start") == "Step 1,Step 2,Step 3,Step 4,Step 5" && indicator.("start") == "" } }
+resize.("#astryx-component-overflow-list-start-frame", 300)
+expect("back at 300px the first three hide again") { soon.call { shown.("start") == "Step 4,Step 5" && indicator.("start") == "+3 more" } }
+expect("overflow-change reports the first places") { soon.call { changes.call.split("|").last == "astryx-component-overflow-list-start:0,1,2" } }
+
+# A menu of the rest, in a card that resizes.
+expect("the menu card shows Save, Edit and Duplicate and +3") do
+  soon.call { shown.("menu") == "Save,Edit,Duplicate" && indicator.("menu") == "+3" }
+end
+resize.("#astryx-component-overflow-list-menu-card", 220)
+expect("a 220px card keeps Save and Edit and +4") { soon.call { shown.("menu") == "Save,Edit" && indicator.("menu") == "+4" } }
+js(%(void document.querySelector(#{trigger.("menu").to_json}).scrollIntoView({ block: "center" })))
+wait(0.3)
+click trigger.("menu")
+expect("its menu opens listing Duplicate, Share, Archive and Delete") do
+  soon.call { attr(trigger.("menu"), "aria-expanded") == "true" && rows.("menu") == "Duplicate,Share,Archive,Delete" }
+end
+resize.("#astryx-component-overflow-list-menu-card", 350)
+expect("widened while open, the open menu drops Duplicate") { soon.call { rows.("menu") == "Share,Archive,Delete" && indicator.("menu") == "+3" } }
+press "Escape"
+expect("Escape closes the menu") { soon.call { attr(trigger.("menu"), "aria-expanded") == "false" } }
+
+# Two rows, then the indicator.
+expect("ten tags wrap onto two rows, then +5") do
+  soon.call { shown.("rows") == "React,TypeScript,StyleX,Storybook,Vitest" && indicator.("rows") == "+5" }
+end
+expect("the rows are two badge heights and a 4px gap tall, the indicator on the second") do
+  js(%((() => { const list = document.querySelector(#{list.("rows").to_json});
+    const tops = new Set([...list.children].filter((e) => !e.hidden).map((e) => Math.round(e.getBoundingClientRect().top)));
+    return tops.size === 2 && Math.round(list.getBoundingClientRect().height) === 44; })()))
+end
+resize.("#astryx-component-overflow-list-rows-card", 140)
+expect("a 140px card keeps fewer tags, still within two rows") do
+  soon.call do
+    js(%((() => { const list = document.querySelector(#{list.("rows").to_json});
+      const tops = new Set([...list.children].filter((e) => !e.hidden).map((e) => Math.round(e.getBoundingClientRect().top)));
+      return tops.size === 2 && list.querySelectorAll("[data-slot='astryx-component-overflow-list-item']:not([hidden])").length < 5; })()))
+  end
+end
+resize.("#astryx-component-overflow-list-rows-card", 260)
+expect("back at 260px it shows five tags and +5") { soon.call { shown.("rows") == "React,TypeScript,StyleX,Storybook,Vitest" && indicator.("rows") == "+5" } }

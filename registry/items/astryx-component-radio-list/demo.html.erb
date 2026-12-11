@@ -1,0 +1,63 @@
+<%# The original's RadioList and RadioListItem examples at v0.7.22: its showcase (a notification preference with nothing chosen, in a form that posts it), the item showcase (shipping methods with descriptions and a disabled row), the horizontal layout, the pricing tier with end content, the required list with its error, then a disabled list that says why and a small list with start content. %>
+<div class="grid w-full min-w-0 max-w-3xl items-start gap-x-10 gap-y-8 sm:grid-cols-2" id="astryx-radio-list-demo">
+  <%= form_with url: "#", id: "astryx-radio-list-demo-form", class: "min-w-0" do %>
+    <%= astryx_component_radio_list(id: "astryx-radio-list-demo-notifications", label: "Notification preference",
+                                    description: "Choose how you would like to be notified", name: "notification") do |list| %>
+      <%= list.item(label: "Email", value: "email", description: "Receive notifications via email") %>
+      <%= list.item(label: "SMS", value: "sms", description: "Standard messaging rates apply") %>
+      <%= list.item(label: "Push notification", value: "push", description: "Instant alerts on your device") %>
+    <% end %>
+  <% end %>
+
+  <%= astryx_component_radio_list(id: "astryx-radio-list-demo-shipping", label: "Shipping method", name: "shipping", value: "standard") do |list| %>
+    <%= list.item(label: "Standard", value: "standard", description: "5–7 business days") %>
+    <%= list.item(label: "Express", value: "express", description: "2–3 business days") %>
+    <%= list.item(label: "Overnight", value: "overnight", description: "Next business day") %>
+    <%= list.item(label: "Same day", value: "sameday", description: "Not available in your area", disabled: true) %>
+  <% end %>
+
+  <%= astryx_component_radio_list(id: "astryx-radio-list-demo-size", label: "Size", orientation: :horizontal, name: "size", value: "md") do |list| %>
+    <%= list.item(label: "Small", value: "sm") %>
+    <%= list.item(label: "Medium", value: "md") %>
+    <%= list.item(label: "Large", value: "lg") %>
+  <% end %>
+
+  <%= astryx_component_radio_list(id: "astryx-radio-list-demo-plan", label: "Plan", name: "plan") do |list| %>
+    <%= list.item(label: "Free", value: "free") do |row| %>
+      <% row.with_end_content { astryx_component_text(type: :body, color: :secondary) { "$0/mo" } } %>
+    <% end %>
+    <%= list.item(label: "Pro", value: "pro") do |row| %>
+      <% row.with_end_content { astryx_component_text(type: :body, color: :secondary) { "$9/mo" } } %>
+    <% end %>
+    <%= list.item(label: "Enterprise", value: "enterprise") do |row| %>
+      <% row.with_end_content { astryx_component_text(type: :body, color: :secondary) { "Custom" } } %>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: "#", id: "astryx-radio-list-demo-validation-form", class: "flex min-w-0 flex-col gap-4" do %>
+    <%= astryx_component_radio_list(id: "astryx-radio-list-demo-validation", label: "Delivery notice", name: "notice", required: true,
+                                    status: :error, status_message: "Please select a notification method") do |list| %>
+      <%= list.item(label: "Email", value: "email") %>
+      <%= list.item(label: "SMS", value: "sms") %>
+      <%= list.item(label: "Push notification", value: "push") %>
+    <% end %>
+    <div><%= poetry_button(type: "submit", variant: :secondary) { "Save notice" } %></div>
+  <% end %>
+
+  <%= astryx_component_radio_list(id: "astryx-radio-list-demo-managed", label: "Team plan", description: "What your workspace is billed for",
+                                  name: "managed", value: "pro", disabled: true,
+                                  disabled_message: "Plans are managed by your administrator") do |list| %>
+    <%= list.item(label: "Starter", value: "starter") %>
+    <%= list.item(label: "Pro", value: "pro") %>
+  <% end %>
+
+  <%= astryx_component_radio_list(id: "astryx-radio-list-demo-density", label: "Density", size: :sm, optional: true, name: "density",
+                                  value: "comfortable") do |list| %>
+    <%= list.item(label: "Comfortable", value: "comfortable") do |row| %>
+      <% row.with_start_content { poetry_icon(name: :bell, class: "astryx-component-icon-sm") } %>
+    <% end %>
+    <%= list.item(label: "Compact", value: "compact") do |row| %>
+      <% row.with_start_content { poetry_icon(name: :user, class: "astryx-component-icon-sm") } %>
+    <% end %>
+  <% end %>
+</div>

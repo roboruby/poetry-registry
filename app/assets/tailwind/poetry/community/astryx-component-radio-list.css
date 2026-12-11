@@ -1,0 +1,115 @@
+/* astryx-component-radio-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's RadioList and RadioListItem (MIT, Copyright (c)
+   2026 Meta Platforms, Inc.), meta/astryx: packages/core/src/RadioList/
+   RadioList.tsx, RadioListItem.tsx, RadioListReasonContext.ts and
+   utils/radioGroupTabStop.ts at v0.7.22, the ring from
+   utils/focusOutline.stylex.ts. The rows are astryx-component-item rows
+   laid bare (no padding, radius or fill: only the circle tints on hover,
+   through the indicator's scope marker); every rule reads the group's
+   class and the state each row carries. The ring is the theme's ring. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities still win. */
+@layer base {
+  /* The group: a column 8px apart, or a row 20px apart that wraps. */
+  .astryx-component-radio-list[data-slot="astryx-component-radio-list"] {
+    display: flex;
+    min-width: 0;
+  }
+  .astryx-component-radio-list[data-slot="astryx-component-radio-list"][data-orientation="vertical"] {
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-component-radio-list[data-slot="astryx-component-radio-list"][data-orientation="horizontal"] {
+    flex-flow: row wrap;
+    column-gap: calc(var(--spacing) * 5);
+    row-gap: calc(var(--spacing) * 2);
+  }
+
+  /* A row is bare: no padding, radius or fill. */
+  .astryx-component-radio-list .astryx-component-item[data-astryx-component-radio-list-row] {
+    padding: 0;
+    border-radius: 0;
+    min-width: 0;
+    background-color: transparent;
+  }
+  .astryx-component-radio-list .astryx-component-item[data-astryx-component-radio-list-row="interactive"] {
+    cursor: pointer;
+  }
+
+  /* A row's label is the item's label text, and its ::after is the row's
+     hit area: a press on the description or the empty space chooses the
+     radio. */
+  .astryx-component-radio-list label[data-slot="astryx-component-radio-list-label"] {
+    cursor: inherit;
+  }
+  .astryx-component-radio-list label[data-slot="astryx-component-radio-list-label"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The circle and the host's start content sit above the hit area. */
+  .astryx-component-radio-list .astryx-component-item[data-astryx-component-radio-list-row] > [data-slot="item-media"] {
+    position: relative;
+    z-index: 1;
+    gap: calc(var(--spacing) * 2);
+  }
+  .astryx-component-radio-list .astryx-component-item[data-astryx-component-radio-list-row] > [data-slot="item-actions"] :is(a, button, input, select, textarea, [role="button"], [tabindex]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The circle's box is as big as the indicator it holds; the radio is
+     laid over it, transparent, and keeps the full size for its hit area
+     (24px under a coarse pointer). */
+  .astryx-component-radio-list [data-slot="astryx-component-radio-list-control"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    isolation: isolate;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .astryx-component-radio-list [data-slot="astryx-component-radio-list-control"][data-size="sm"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .astryx-component-radio-list [data-slot="astryx-component-radio-list-input"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .astryx-component-radio-list [data-slot="astryx-component-radio-list-input"]:is(:disabled, [aria-disabled="true"]) {
+    cursor: default;
+  }
+  @media (pointer: coarse) {
+    .astryx-component-radio-list [data-slot="astryx-component-radio-list-input"] {
+      min-width: 1.5rem;
+      min-height: 1.5rem;
+    }
+  }
+}
+
+/* A horizontal row keeps its own width, so the rows sit side by side; outside the layer, over the row's w-full. */
+.astryx-component-radio-list[data-slot="astryx-component-radio-list"][data-orientation="horizontal"] > .astryx-component-item[data-astryx-component-radio-list-row] {
+  width: auto;
+  flex: 0 1 auto;
+}
+
+/* Keyboard focus on a radio rings its circle. */
+.astryx-component-radio-list [data-slot="astryx-component-radio-list-control"]:has(> [data-slot="astryx-component-radio-list-input"]:focus-visible) > [data-slot="astryx-component-radio-indicator"] {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+

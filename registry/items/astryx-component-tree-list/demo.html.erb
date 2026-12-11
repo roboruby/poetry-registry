@@ -1,0 +1,118 @@
+<%# The original's showcase and examples, then a tree with a header, descriptions and a disabled row. Icons are Lucide names drawn by the icon restyle; the counts are badges in the badge restyle. %>
+<% icon = ->(name = :folder) { poetry_icon(name: name, class: "astryx-component-icon-sm") } %>
+<% count = ->(number) { poetry_badge(variant: :secondary) { number } } %>
+<% guides = [
+     { id: "src", label: "src", expanded: true, children: [
+       { id: "components", label: "components", expanded: true, children: [
+         { id: "button", label: "Button.tsx", button: true },
+         { id: "card", label: "Card.tsx", button: true }
+       ] },
+       { id: "app", label: "App.tsx", button: true }
+     ] },
+     { id: "readme", label: "README.md", button: true }
+   ] %>
+<div class="astryx-component-badge w-full min-w-0 grid items-start gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+  <%# The showcase: src open, components and public shut. %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Files" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-files", label: "Files", items: [
+          { id: "src", label: "src", expanded: true, children: [
+            { id: "components", label: "components", children: [
+              { id: "button", label: "Button.tsx", button: true },
+              { id: "card", label: "Card.tsx", button: true },
+              { id: "list", label: "List.tsx", button: true }
+            ] },
+            { id: "app", label: "App.tsx", button: true },
+            { id: "index", label: "index.tsx", button: true }
+          ] },
+          { id: "public", label: "public", children: [
+            { id: "favicon", label: "favicon.ico", button: true },
+            { id: "index-html", label: "index.html", button: true }
+          ] },
+          { id: "package", label: "package.json", button: true },
+          { id: "readme", label: "README.md", button: true }
+        ]) %>
+  </div>
+
+  <%# Start content: a folder and its files. %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "With icons" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-icons", label: "Files with icons", items: [
+          { id: "src", label: "src", expanded: true, start_content: icon.call, children: [
+            { id: "app", label: "App.tsx", button: true, start_content: icon.call(:file) },
+            { id: "index", label: "index.tsx", button: true, start_content: icon.call(:file) }
+          ] },
+          { id: "package", label: "package.json", button: true, start_content: icon.call(:file) }
+        ]) %>
+  </div>
+
+  <%# Button rows, and a link row with a chevron at its end. %>
+  <div class="flex min-w-0 flex-col gap-2" id="astryx-component-tree-list-settings-panel">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Settings" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-settings", label: "Settings", items: [
+          { id: "settings", label: "Settings", expanded: true, start_content: icon.call(:settings), children: [
+            { id: "general", label: "General", button: true },
+            { id: "advanced", label: "Advanced", button: true }
+          ] },
+          { id: "docs", label: "Documentation", href: "#astryx-component-tree-list-settings-panel",
+            end_content: poetry_icon(name: :"chevron-right", class: "astryx-component-icon-sm rtl:-scale-x-100") }
+        ]) %>
+  </div>
+
+  <%# End content: unread counts. %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Mailboxes" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-mail", label: "Mailboxes", items: [
+          { id: "inbox", label: "Inbox", expanded: true, end_content: count.call("3"), children: [
+            { id: "unread", label: "Unread", button: true, end_content: count.call("3") },
+            { id: "starred", label: "Starred", button: true }
+          ] },
+          { id: "sent", label: "Sent", button: true },
+          { id: "drafts", label: "Drafts", button: true, end_content: count.call("1") }
+        ]) %>
+  </div>
+
+  <%# A selected row. %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Navigation" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-nav", label: "Site navigation", items: [
+          { id: "nav", label: "Navigation", expanded: true, children: [
+            { id: "home", label: "Home", button: true },
+            { id: "about", label: "About", button: true, selected: true },
+            { id: "contact", label: "Contact", button: true }
+          ] }
+        ]) %>
+  </div>
+
+  <%# A header that names the tree, descriptions, a disabled row and a shut group, compact. %>
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Compact, with a header" } %>
+    <%= astryx_component_tree_list(id: "astryx-component-tree-list-docs", header: "Workspace", density: :compact, items: [
+          { id: "docs", label: "Docs", description: "Guides and reference", expanded: true, children: [
+            { id: "guides", label: "Guides", expanded: true, children: [
+              { id: "install", label: "Installation", href: "#astryx-component-tree-list-install" },
+              { id: "theming", label: "Theming", href: "#astryx-component-tree-list-theming" }
+            ] },
+            { id: "reference", label: "Reference", children: [
+              { id: "api", label: "API", href: "#astryx-component-tree-list-api" }
+            ] },
+            { id: "drafts", label: "Drafts", description: "Not yet published", button: true, disabled: true }
+          ] },
+          { id: "changelog", label: "Changelog", href: "#astryx-component-tree-list-changelog" }
+        ]) %>
+  </div>
+
+  <%# The two guide variants side by side. %>
+  <div class="flex min-w-0 flex-col gap-2 sm:col-span-2 lg:col-span-3">
+    <%= astryx_component_stack(direction: :horizontal, gap: 6, wrap: :wrap, h_align: :start, v_align: :start) do %>
+      <%= astryx_component_stack(gap: 2, class: "w-56") do %>
+        <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "Line guides (default)" } %>
+        <%= astryx_component_tree_list(id: "astryx-component-tree-list-guides", label: "Line guides", items: guides) %>
+      <% end %>
+      <%= astryx_component_stack(gap: 2, class: "w-56") do %>
+        <%= astryx_component_text(type: :supporting, color: :secondary, weight: :bold) { "No guides" } %>
+        <%= astryx_component_tree_list(id: "astryx-component-tree-list-no-guides", label: "No guides", variant: :no_guides, items: guides) %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

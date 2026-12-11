@@ -1,0 +1,89 @@
+<%# The original's showcase (dots, compact, count and numbered pages), its dots carousel of reviews, its page size example without the table, the input variant with first and last, a step of 5 in compact with first and last, small numbered pages, a cursor pagination with no total, a disabled one, and numbered pages as links. %>
+<% reviews = [
+  { name: "Jeannie Grant", date: "June 01, 2025", stars: 5, shown: "group-has-[[role=radio][aria-checked=true]:nth-child(1)]/reviews:block",
+    quote: "A thorough report was done on our financial situation. Better deals were found and processed on our behalf, which took a lot of stress away." },
+  { name: "Derval Russell", date: "November 09, 2025", stars: 5, shown: "group-has-[[role=radio][aria-checked=true]:nth-child(2)]/reviews:block",
+    quote: "I have been a client for 8 years now and have always found the advice provided excellent. They take the time to explain things clearly." },
+  { name: "Claire Dawson", date: "October 15, 2025", stars: 5, shown: "group-has-[[role=radio][aria-checked=true]:nth-child(3)]/reviews:block",
+    quote: "Constantly professional and concise. Our mortgage process was smooth from start to finish thanks to their dedicated team." },
+  { name: "Marcus Webb", date: "September 22, 2025", stars: 4, shown: "group-has-[[role=radio][aria-checked=true]:nth-child(4)]/reviews:block",
+    quote: "Great service overall. The team was responsive and knowledgeable. Would definitely recommend to anyone looking for solid financial advice." }
+] %>
+<div class="astryx-component-card astryx-component-icon flex w-full min-w-0 flex-col items-center gap-10 p-4" id="astryx-pagination-demo">
+  <%# The showcase: the four variants, centred. %>
+  <div class="flex w-full flex-col items-center gap-5">
+    <%= astryx_component_pagination(label: "Dots pagination", page: 3, total_pages: 8, variant: :dots, id: "astryx-pagination-demo-dots") %>
+    <%= astryx_component_pagination(label: "Compact pagination", page: 5, total_pages: 10, variant: :compact, id: "astryx-pagination-demo-compact") %>
+    <%= astryx_component_pagination(label: "Count pagination", page: 2, total_items: 200, page_size: 20, variant: :count, id: "astryx-pagination-demo-count") %>
+    <%= astryx_component_pagination(label: "Pages pagination", page: 3, total_items: 200, page_size: 10, id: "astryx-pagination-demo-pages") %>
+  </div>
+
+  <%# The dots under a review card: the card shown is the checked dot's. %>
+  <div class="group/reviews flex w-full max-w-120 flex-col gap-3">
+    <% reviews.each do |review| %>
+      <div class="hidden <%= review[:shown] %>">
+        <%= poetry_card(class: "astryx-component-card-padding-5") do %>
+          <%= astryx_component_stack(gap: 3) do %>
+            <%= astryx_component_stack(direction: :horizontal, gap: 0) do %>
+              <% review[:stars].times do %>
+                <%= poetry_icon(name: :star, class: "astryx-component-icon-sm astryx-component-icon-warning fill-current") %>
+              <% end %>
+            <% end %>
+            <%= astryx_component_text { review[:quote] } %>
+            <%= astryx_component_stack(direction: :horizontal, gap: 3, v_align: :center, h_align: :start) do %>
+              <%= astryx_component_avatar(name: review[:name], size: :md) %>
+              <%= astryx_component_stack(gap: 0) do %>
+                <%= astryx_component_text(type: :supporting, weight: :bold) { review[:name] } %>
+                <%= astryx_component_text(type: :supporting, color: :secondary) { review[:date] } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <%= astryx_component_pagination(label: "Reviews", page: 1, total_pages: reviews.size, variant: :dots, class: "justify-center pt-1", id: "astryx-pagination-demo-reviews") %>
+  </div>
+
+  <%# A page size selector before the item range, the row reversed. %>
+  <div class="flex w-full max-w-125 flex-col">
+    <%= astryx_component_heading(level: 4) { "Transactions" } %>
+    <%= astryx_component_pagination(page: 1, total_items: 350, page_size: 10, page_size_options: [ 10, 25, 50, 100 ], variant: :count, class: "flex-row-reverse pt-2", id: "astryx-pagination-demo-size") %>
+  </div>
+
+  <div class="flex w-full max-w-125 flex-col items-start gap-6">
+    <%# The page box between first and last. %>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Input</p>
+      <%= astryx_component_pagination(label: "Input pagination", page: 1, total_pages: 10, variant: :input, id: "astryx-pagination-demo-input") %>
+    </div>
+
+    <%# Previous and next move five pages; first and last at the ends. %>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Step of 5, with first and last</p>
+      <%= astryx_component_pagination(label: "Stepped pagination", page: 1, total_pages: 50, variant: :compact, step: 5, first_last: true, id: "astryx-pagination-demo-step") %>
+    </div>
+
+    <%# 28px controls and 16px chevrons. %>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Small</p>
+      <%= astryx_component_pagination(label: "Small pagination", page: 10, total_pages: 20, size: :sm, id: "astryx-pagination-demo-small") %>
+    </div>
+
+    <%# No total: next stays while another page follows. %>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Cursor, no total</p>
+      <%= astryx_component_pagination(label: "Cursor pagination", page: 2, more: true, variant: :none, id: "astryx-pagination-demo-cursor") %>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Disabled</p>
+      <%= astryx_component_pagination(label: "Disabled pagination", page: 2, total_pages: 5, disabled: true, id: "astryx-pagination-demo-disabled") %>
+    </div>
+
+    <%# Each control a link to its page's address. %>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground">Links</p>
+      <%= astryx_component_pagination(label: "Linked pagination", page: 1, total_pages: 12, path: ->(page) { "#results-page-#{page}" }, id: "astryx-pagination-demo-links") %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,175 @@
+name: astryx-component-progress-bar
+type: registry:component
+title: Progress Bar
+description: "A horizontal bar showing the completion progress of a task. Use it for operations where the duration is known, or as an animated indicator when progress can't be calculated. Supports semantic color variants, value labels, and custom formatting."
+source:
+  registry: "@astryx"
+  item: component-progress-bar
+  url: https://astryx.atmeta.com/shadcn/component-progress-bar.json
+  sha256: 348ba6d2d8e668e5e1851772239caeea5559ff5462b89a8140a7592d81bb341a
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+registryDependencies:
+  - astryx-component-tooltip
+demoDependencies:
+  - astryx-component-text
+docs: >-
+  astryx_component_progress_bar(value: 60, label: "Progress") renders
+  Poetry's progress (role=progressbar named by label:, with its value in
+  aria) in the original's look, in a column 4px apart, full width and at
+  least 48px wide (give it a width with a class on the helper). label: shows
+  above the track in 14px medium; label_hidden: true keeps it as the name
+  only. value_label: true shows the value at the row's end in the muted
+  colour, the rounded percent by default; value_format: "%{value} of %{max}"
+  words it over the clamped value and max (a format string stands where the
+  original takes a function) and is also the aria-valuetext. The track is
+  8px, fully round and clipped, the fill fully round and moving over 410ms
+  (at once under reduced motion). variant: is :accent (the primary colour,
+  the default), :success, :warning, :error (the destructive colour), :info
+  or :neutral (the muted foreground). indeterminate: true draws a 40%
+  segment sliding along the track over 1.5s (a full-width pulse in place
+  under reduced motion), with no aria-valuenow, readout or marks. disabled:
+  true dims the track and fill to half and the text to the disabled colour.
+  marks: [{ value: 75, label: "Target" }] draws a 2px by 8px tick centred at
+  each value's place on the track, outside the progressbar, as an image
+  named by its label with a tab stop and a focus ring; its label shows in a
+  tooltip above it on hover and on focus. A mark on the fill takes the colour
+  that reads on the fill (the primary foreground on the accent fill, the
+  surface colour on the others), one on the bare track the foreground (the
+  muted foreground when disabled); a mark exactly at the fill's edge counts
+  as on the fill, except at zero. Values are held to the track, and a mark
+  that is not a number is dropped. The fill's exact width and the marks'
+  places are rules in a <style> block that carries the page's Content
+  Security Policy nonce. From the original's
+  packages/core/src/ProgressBar/ProgressBar.tsx and
+  ProgressBarMarkTooltip.tsx at v0.7.22. Left out: the theme-variant map and
+  forced-colors styling.
+css: |
+  /* Adapted from Astryx's ProgressBar (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/ProgressBar/ProgressBar.tsx
+     at v0.7.22. A restyle of poetry's progress through its data-slot seam,
+     scoped to .astryx-component-progress-bar. The rules sit outside any layer
+     because they must beat the utilities Poetry's progress carries (gap-3,
+     transition-all, the status fills, the indeterminate animation).
+     Colours are Poetry tokens: text-primary -> foreground, text-secondary ->
+     muted-foreground, background-muted -> muted, accent -> primary,
+     on-accent -> primary-foreground, surface -> background. */
+  .astryx-component-progress-bar {
+    --astryx-component-progress-bar-fill: var(--primary);
+    --astryx-component-progress-bar-mark-on-fill: var(--primary-foreground);
+    --astryx-component-progress-bar-mark-on-track: var(--foreground);
+    --astryx-component-progress-bar-disabled-text: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 48px;
+  }
+  .astryx-component-progress-bar[data-variant="success"] { --astryx-component-progress-bar-fill: var(--success-strong, var(--success)); }
+  .astryx-component-progress-bar[data-variant="warning"] { --astryx-component-progress-bar-fill: var(--warning-strong, var(--warning)); }
+  .astryx-component-progress-bar[data-variant="info"] { --astryx-component-progress-bar-fill: var(--info-strong, var(--info)); }
+  .astryx-component-progress-bar[data-variant="error"] { --astryx-component-progress-bar-fill: var(--destructive); }
+  .astryx-component-progress-bar[data-variant="neutral"],
+  .astryx-component-progress-bar[data-disabled] { --astryx-component-progress-bar-fill: var(--muted-foreground); }
+  .astryx-component-progress-bar:not([data-variant="accent"]),
+  .astryx-component-progress-bar[data-disabled] { --astryx-component-progress-bar-mark-on-fill: var(--background); }
+  .astryx-component-progress-bar[data-disabled] { --astryx-component-progress-bar-mark-on-track: var(--muted-foreground); }
+  /* The label row: the label at the start and the value at the end on one
+     baseline, 4px above the track. */
+  .astryx-component-progress-bar [data-slot="progress"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 1);
+    width: 100%;
+  }
+  .astryx-component-progress-bar [data-slot="progress-label"] {
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+  }
+  .astryx-component-progress-bar [data-slot="progress-value"] {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    font-variant-numeric: normal;
+  }
+  .astryx-component-progress-bar[data-disabled] :is([data-slot="progress-label"], [data-slot="progress-value"]) {
+    color: var(--astryx-component-progress-bar-disabled-text);
+  }
+  /* The track and its fill. */
+  .astryx-component-progress-bar [data-slot="progress-track"] {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--muted);
+    overflow: hidden;
+  }
+  .astryx-component-progress-bar[data-disabled] [data-slot="progress-track"] { opacity: 0.5; }
+  .astryx-component-progress-bar [data-slot="progress-indicator"] {
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--astryx-component-progress-bar-fill);
+    transition-property: width;
+    transition-duration: 410ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* Indeterminate: a 40% segment slides in 1.5s, starting and ending
+     outside the track; mirrored along the reading direction. */
+  .astryx-component-progress-bar[data-indeterminate] [data-slot="progress-indicator"] {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 40%;
+    translate: none;
+    opacity: 1;
+    animation: community-astryx-component-progress-bar-slide 1.5s ease-in-out infinite;
+  }
+  .astryx-component-progress-bar[data-indeterminate] [data-slot="progress-indicator"]:dir(rtl) {
+    animation-name: community-astryx-component-progress-bar-slide-rtl;
+  }
+  @keyframes community-astryx-component-progress-bar-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+  @keyframes community-astryx-component-progress-bar-slide-rtl {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-250%); }
+  }
+  @keyframes community-astryx-component-progress-bar-pulse {
+    from { opacity: 1; }
+    to { opacity: 0.84; }
+  }
+  /* The tick: centred on the track's middle (4px above the column's
+     bottom) at the place the <style> block gives it. */
+  .astryx-component-progress-bar [data-mark] {
+    position: absolute;
+    bottom: 4px;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 2px;
+    height: 8px;
+    transform: translate(-50%, 50%);
+    background-color: var(--astryx-component-progress-bar-mark-on-track);
+    outline: none;
+  }
+  .astryx-component-progress-bar [data-mark]:dir(rtl) { transform: translate(50%, 50%); }
+  .astryx-component-progress-bar [data-mark][data-placement="fill"] { background-color: var(--astryx-component-progress-bar-mark-on-fill); }
+  .astryx-component-progress-bar [data-mark]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-progress-bar [data-slot="progress-indicator"] { transition-duration: 0s; }
+    .astryx-component-progress-bar[data-indeterminate] [data-slot="progress-indicator"],
+    .astryx-component-progress-bar[data-indeterminate] [data-slot="progress-indicator"]:dir(rtl) {
+      width: 100%;
+      animation: community-astryx-component-progress-bar-pulse 2s ease-in-out infinite alternate;
+    }
+  }

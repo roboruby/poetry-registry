@@ -1,0 +1,113 @@
+name: astryx-component-radio-indicator
+type: registry:component
+title: Radio Indicator
+description: "The radio visual: a circle with a filled inner dot when selected. Draws in both states; an unselected radio is an empty circle, which is what lets it stand in for a checkmark in a selection slot."
+source:
+  registry: "@astryx"
+  item: component-radio-indicator
+  url: https://astryx.atmeta.com/shadcn/component-radio-indicator.json
+  sha256: 1f95ddad49fdc5ec014e230f7b01bf4af5743a30eab4db35d9f1b66345040812
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
+docs: >-
+  astryx_component_radio_indicator(state: :checked, size: :md, disabled: false)
+  draws the radio circle and nothing else, hidden from assistive tech: state
+  is :unchecked (an empty circle) or :checked (a filled dot). size: :md is
+  24px (the default) and :sm is 20px; the dot is 10px and 8px, kept to whole
+  pixels where the browser has round(). The 1px edge is the foreground at 45%
+  over the background, as the radio input's circle has it; checked fills the
+  circle with the theme's primary and draws the dot in primary-foreground
+  (CanvasText in forced colours). disabled: true dims the circle to half with
+  the plain border, and an unchecked one takes the muted fill. A block
+  replaces the dot inside the circle (a spinner), and the circle keeps its
+  colours. The owning control keeps the input, role, name and focus. Put
+  data-astryx-indicator-scope on the row whose hover should tint the circle
+  (an enabled row only). Left out of the original: the theme's indicator
+  replacement (defineTheme indicators) and the focus ring an owner paints
+  onto the circle. From the original's
+  packages/core/src/Indicator/RadioIndicator.tsx and types.ts at v0.7.22.
+css: |
+  /* Adapted from Astryx's RadioIndicator (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Indicator/RadioIndicator.tsx
+     at v0.7.22. The edge is the foreground at 45% over the background, the
+     3:1 control edge; the accent is the theme's primary. The dot keeps its
+     share of the circle (8/20 and 10/24), rounded to whole pixels where
+     round() is supported. */
+  @layer base {
+    [data-slot="astryx-component-radio-indicator"] {
+      --astryx-component-radio-indicator-box: 1.5rem;
+      --astryx-component-radio-indicator-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: var(--astryx-component-radio-indicator-box);
+      height: var(--astryx-component-radio-indicator-box);
+      border: 1px solid var(--astryx-component-radio-indicator-edge);
+      border-radius: 50%;
+      background-color: var(--background);
+      transition-property: background-color, border-color;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    [data-slot="astryx-component-radio-indicator"][data-size="sm"] {
+      --astryx-component-radio-indicator-box: 1.25rem;
+    }
+    [data-slot="astryx-component-radio-indicator"][data-state="checked"] {
+      border-color: var(--primary);
+      background-color: var(--primary);
+    }
+    [data-slot="astryx-component-radio-indicator"][data-disabled] {
+      opacity: 0.5;
+      border-color: var(--border);
+    }
+    [data-slot="astryx-component-radio-indicator"][data-disabled][data-state="unchecked"] {
+      background-color: var(--muted);
+    }
+    @media (hover: hover) {
+      [data-astryx-indicator-scope]:hover [data-slot="astryx-component-radio-indicator"]:not([data-disabled])[data-state="unchecked"] {
+        border-color: color-mix(in srgb, var(--astryx-component-radio-indicator-edge), var(--foreground) 20%);
+        background-color: color-mix(in srgb, var(--background), var(--foreground) 5%);
+      }
+      [data-astryx-indicator-scope]:hover [data-slot="astryx-component-radio-indicator"]:not([data-disabled])[data-state="checked"] {
+        border-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+        background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+      }
+    }
+    [data-slot="astryx-component-radio-indicator"] > [data-slot="astryx-component-radio-indicator-dot"] {
+      display: none;
+      width: calc((100% + 2px) * 10 / 24);
+      height: calc((100% + 2px) * 10 / 24);
+      border-radius: 50%;
+      background-color: var(--primary-foreground);
+    }
+    [data-slot="astryx-component-radio-indicator"][data-size="sm"] > [data-slot="astryx-component-radio-indicator-dot"] {
+      width: calc((100% + 2px) * 8 / 20);
+      height: calc((100% + 2px) * 8 / 20);
+    }
+    @supports (width: round(1px, 1px)) {
+      [data-slot="astryx-component-radio-indicator"] > [data-slot="astryx-component-radio-indicator-dot"] {
+        width: round(calc((100% + 2px) * 10 / 24), 1px);
+        height: round(calc((100% + 2px) * 10 / 24), 1px);
+      }
+      [data-slot="astryx-component-radio-indicator"][data-size="sm"] > [data-slot="astryx-component-radio-indicator-dot"] {
+        width: round(calc((100% + 2px) * 8 / 20), 1px);
+        height: round(calc((100% + 2px) * 8 / 20), 1px);
+      }
+    }
+    [data-slot="astryx-component-radio-indicator"][data-state="checked"] > [data-slot="astryx-component-radio-indicator-dot"] {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-radio-indicator"] {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-radio-indicator"] > [data-slot="astryx-component-radio-indicator-dot"] {
+      background-color: CanvasText;
+    }
+  }
