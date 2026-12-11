@@ -1,0 +1,68 @@
+/* neobrutalism-badge - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Badge (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/badge.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_badge through its data-slot seam, scoped to
+   .neobrutalism-badge.
+
+   The look reads the --neobrutalism-* properties a host sets on :root to
+   repaint every neobrutalism item at once, each resolved on the badge
+   into a private property with the original's value as its fallback. The
+   default's tint turns navy in dark; the ink (border, focus ring) is the
+   foreground, near-black in light and near-white in dark; the neutral
+   surface is the card. */
+
+@layer base {
+  .neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    --neobrutalism-badge-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-badge-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-badge-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-badge-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-badge-border-radius: var(--neobrutalism-border-radius, 5px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    height: 24px;
+    gap: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2.5);
+    overflow: hidden;
+    white-space: nowrap;
+    border: var(--neobrutalism-badge-border-width) solid var(--neobrutalism-badge-border);
+    border-radius: var(--neobrutalism-badge-border-radius);
+    color: var(--foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    box-shadow: none;
+  }
+  .neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-variant="default"] {
+    background-color: var(--neobrutalism-badge-background);
+  }
+  .neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is([data-variant="secondary"], [data-variant="outline"]) {
+    background-color: var(--neobrutalism-badge-secondary-background);
+  }
+  .neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) svg {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    pointer-events: none;
+  }
+}
+
+/* Outside the layers, where a theme's own hover and ring utilities are
+   outranked: a linked badge keeps its look on hover and draws the ink as
+   a 3px ring at half strength on keyboard focus. */
+.neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is(a):hover {
+  background-color: var(--neobrutalism-badge-background);
+}
+.neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is(a)[data-variant="secondary"]:hover, .neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is(a)[data-variant="outline"]:hover {
+  background-color: var(--neobrutalism-badge-secondary-background);
+}
+.neobrutalism-badge [data-slot="badge"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):focus-visible {
+  border-color: var(--neobrutalism-badge-border);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--neobrutalism-badge-border) 50%, transparent);
+  outline: none;
+}
+

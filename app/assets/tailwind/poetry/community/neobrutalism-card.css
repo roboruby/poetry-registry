@@ -1,0 +1,91 @@
+/* neobrutalism-card - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Card (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/card.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_card through its data-slot seam, scoped to
+   .neobrutalism-card. The host properties (--neobrutalism-*) resolve into
+   this item's own on the card, which its parts inherit: the page tint,
+   and the ink that draws the border and the shadow. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so the card looks the same under
+   any Poetry theme (several clip the card, ring it instead of a border,
+   shrink its type, uppercase its title, mute its description, or tint its
+   footer). */
+@layer base {
+  :is(.neobrutalism-card[data-slot="card"], .neobrutalism-card [data-slot="card"]) {
+    --neobrutalism-card-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-card-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-card-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-card-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-card-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+    --neobrutalism-card-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+    --neobrutalism-card-shadow: var(--neobrutalism-card-box-shadow-x) var(--neobrutalism-card-box-shadow-y) 0 0 var(--neobrutalism-card-border);
+    --neobrutalism-card-spacing: calc(var(--spacing) * 6);
+    --card-spacing: var(--neobrutalism-card-spacing);
+    gap: var(--neobrutalism-card-spacing);
+    padding: var(--neobrutalism-card-spacing) 0;
+    overflow: visible;
+    border-style: solid;
+    border-color: var(--neobrutalism-card-border);
+    border-width: var(--neobrutalism-card-border-width);
+    border-radius: var(--neobrutalism-card-border-radius);
+    background-color: var(--neobrutalism-card-background);
+    color: var(--foreground);
+    box-shadow: var(--neobrutalism-card-shadow);
+    font-size: 1rem;
+    line-height: 1.625;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  /* The original's size sm: 16px of gap and padding. */
+  :is(.neobrutalism-card[data-slot="card"], .neobrutalism-card [data-slot="card"]):is(.neobrutalism-card-sm) {
+    --neobrutalism-card-spacing: calc(var(--spacing) * 4);
+  }
+  /* A card with a picture at its top: no top padding, corners that clip
+     the picture, and the media running to the card's edges. */
+  :is(.neobrutalism-card[data-slot="card"], .neobrutalism-card [data-slot="card"]):is(.neobrutalism-card-cover) {
+    padding-top: 0;
+    overflow: hidden;
+  }
+  :is(.neobrutalism-card[data-slot="card"], .neobrutalism-card [data-slot="card"]):is(.neobrutalism-card-cover) [data-slot="card-media"] {
+    margin-inline: calc(var(--neobrutalism-card-spacing) * -1);
+    margin-bottom: calc(var(--neobrutalism-card-spacing) - 6px);
+  }
+  /* The header is a grid 6px apart, 24px in from the sides. */
+  .neobrutalism-card [data-slot="card-header"] {
+    gap: 6px;
+    padding: 0 var(--neobrutalism-card-spacing);
+    border-radius: 0;
+  }
+  .neobrutalism-card [data-slot="card-title"] {
+    font-size: 1rem;
+    line-height: 1;
+    font-weight: 700;
+    color: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  /* The description is the card's own ink, 14px on a 20px line. */
+  .neobrutalism-card [data-slot="card-description"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--foreground);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .neobrutalism-card [data-slot="card-content"] {
+    padding: 0 var(--neobrutalism-card-spacing);
+  }
+  /* The footer is a row in the card's own surface, with no rule above it. */
+  .neobrutalism-card [data-slot="card-footer"] {
+    padding: 0 var(--neobrutalism-card-spacing);
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+}
+

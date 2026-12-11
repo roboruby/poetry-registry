@@ -1,0 +1,131 @@
+/* neobrutalism-bubble - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Bubble (MIT, Copyright (c) 2023
+   Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/bubble.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_bubble through its data-slot seam, scoped to
+   .neobrutalism-bubble, on the original's four variants (default,
+   secondary, muted, destructive); tinted, outline and ghost stay Poetry's.
+   The host properties (--neobrutalism-*) resolve into this item's own on
+   each bubble, which its content and its reactions inherit: the main fill
+   and its black words, the page tint, the card surface and the ink that
+   draws the borders and the focus outline. The destructive black and its
+   white words are the original's own values in both schemes; in dark the
+   light ink border keeps the black bubble apart from the page. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity (the resting fill outranks a theme's hover too), and
+   a host's utilities still win over it. Every property the look depends on
+   is set, so the bubble looks the same under any Poetry theme (they round
+   it from square to 24px, pad it from 6px to 12px, set its words at 12px
+   or 14px on a relaxed line, and ring the reactions in the card colour). */
+@layer base {
+  /* The bubble: a column 4px apart, at most 80% of its row. */
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) {
+    --neobrutalism-bubble-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-bubble-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-bubble-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-bubble-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-bubble-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-bubble-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-bubble-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-bubble-destructive: oklch(0% 0 0);
+    --neobrutalism-bubble-destructive-foreground: oklch(100% 0 0);
+    gap: calc(var(--spacing) * 1);
+    max-width: 80%;
+  }
+  /* The content: 2px of ink, 5px corners, 10px by 12px of padding, its
+     words 14px on a 20px line at weight 500, and no shadow, so no theme's
+     focus ring either (the outline below draws focus). */
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-content"] {
+    border: var(--neobrutalism-bubble-border-width) solid var(--neobrutalism-bubble-border);
+    border-radius: var(--neobrutalism-bubble-border-radius);
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    text-decoration-line: none;
+    box-shadow: none;
+  }
+  /* The fills. The main blue and black keep their words in both schemes;
+     the card and the tint carry the page's text. */
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="default"] > [data-slot="bubble-content"] {
+    background-color: var(--neobrutalism-bubble-main);
+    color: var(--neobrutalism-bubble-main-foreground);
+  }
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="secondary"] > [data-slot="bubble-content"] {
+    background-color: var(--neobrutalism-bubble-secondary-background);
+    color: var(--foreground);
+  }
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="muted"] > [data-slot="bubble-content"] {
+    background-color: var(--neobrutalism-bubble-background);
+    color: var(--foreground);
+  }
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="destructive"] > [data-slot="bubble-content"] {
+    background-color: var(--neobrutalism-bubble-destructive);
+    color: var(--neobrutalism-bubble-destructive-foreground);
+  }
+  /* A quick reply's hover, only where the pointer can hover: the main and
+     black ease to 80%, secondary takes the tint and muted the card. */
+  @media (hover: hover) {
+    :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="default"] > [data-slot="bubble-content"]:is(button, a):hover {
+      background-color: color-mix(in oklab, var(--neobrutalism-bubble-main) 80%, transparent);
+    }
+    :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="secondary"] > [data-slot="bubble-content"]:is(button, a):hover {
+      background-color: var(--neobrutalism-bubble-background);
+    }
+    :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="muted"] > [data-slot="bubble-content"]:is(button, a):hover {
+      background-color: var(--neobrutalism-bubble-secondary-background);
+    }
+    :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"])[data-variant="destructive"] > [data-slot="bubble-content"]:is(button, a):hover {
+      background-color: color-mix(in oklab, var(--neobrutalism-bubble-destructive) 80%, transparent);
+    }
+  }
+  /* The reactions: a round pill on the card with the same ink border, its
+     words 14px at weight 500, 4px apart, padded 2px by 6px (none round a
+     button). Poetry hangs it 18px off the edge, three quarters of its
+     24px. */
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-reactions"] {
+    gap: calc(var(--spacing) * 1);
+    padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+    border: var(--neobrutalism-bubble-border-width) solid var(--neobrutalism-bubble-border);
+    border-radius: 9999px;
+    background-color: var(--neobrutalism-bubble-secondary-background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    box-shadow: none;
+  }
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-reactions"]:has(button) {
+    padding: 0;
+  }
+  /* A group stacks one sender's bubbles 8px apart. */
+  :is(.neobrutalism-bubble[data-slot="bubble-group"], .neobrutalism-bubble [data-slot="bubble-group"]) {
+    gap: calc(var(--spacing) * 2);
+  }
+}
+
+/* Outside the layers: what Poetry's content sets with its own utility
+   classes on a quick reply (transition-colors, outline-none) is answered
+   here, where it is outranked. The fill and words move over 150ms, at
+   once with motion reduced, where they still change; keyboard focus draws
+   a 2px outline of ink 2px off the bubble. */
+:is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-content"]:is(button, a) {
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-content"]:is(button, a):focus-visible {
+  outline: 2px solid var(--neobrutalism-bubble-border);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.neobrutalism-bubble[data-slot="bubble"], .neobrutalism-bubble [data-slot="bubble"]):is([data-variant="default"], [data-variant="secondary"], [data-variant="muted"], [data-variant="destructive"]) > [data-slot="bubble-content"]:is(button, a) {
+    transition-duration: 0s;
+  }
+}
+

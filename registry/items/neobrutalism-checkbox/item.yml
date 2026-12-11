@@ -1,0 +1,107 @@
+name: neobrutalism-checkbox
+type: registry:style
+title: Neobrutalism checkbox
+description: A restyle of Poetry's checkbox after Neobrutalism components', a 16px square with a 2px ink outline that fills with the main blue and a black check when checked, in an invalid red and a half-strength disabled look.
+traits:
+  - own-colors
+restyles: checkbox
+docs: >-
+  A restyle of poetry_checkbox, applied inside any element carrying the
+  neobrutalism-checkbox class (on body for the whole app). Adapted from
+  Neobrutalism components' Checkbox (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/checkbox.tsx. The box is a
+  16px square with square corners and no fill, drawn with a 2px outline in
+  the ink, so the box itself stays 16px. Checked, it takes the main blue
+  with a 16px check in black; indeterminate takes the same fill and keeps
+  Poetry's minus glyph. disabled: true dims it to half strength with a
+  not-allowed cursor. A checkbox given "aria-invalid": true turns its
+  outline red, the original's red-500, which a host can repoint at its
+  destructive colour by setting --neobrutalism-checkbox-invalid on
+  .neobrutalism-checkbox. Keyboard focus draws a 2px ring in the ink, 2px
+  off the box. The outline and ring are the page's text colour, so they
+  turn light in the dark scheme; the fill and its black check stay. Pair it
+  with a plain label for the box's id. A host repaints every neobrutalism
+  item at once by setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-border and
+  --neobrutalism-border-width on :root. Options and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Checkbox (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/checkbox.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_checkbox through its data-slot seam, scoped to
+     .neobrutalism-checkbox.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved on the box into a
+     private property with the original's value as its fallback. The main
+     fill and the black on it are the same in both schemes; the ink (outline,
+     focus ring) is the foreground, near-black in light and near-white in
+     dark. */
+
+  @layer base {
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"] {
+      --neobrutalism-checkbox-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-checkbox-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-checkbox-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-checkbox-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-checkbox-invalid: oklch(63.7% 0.237 25.331);
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      color: var(--neobrutalism-checkbox-main-foreground);
+    }
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"]:is([data-checked], [data-indeterminate]) {
+      background-color: var(--neobrutalism-checkbox-main);
+      color: var(--neobrutalism-checkbox-main-foreground);
+    }
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"] [data-slot="checkbox-indicator"] {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      color: var(--neobrutalism-checkbox-main-foreground);
+    }
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"] [data-slot="checkbox-indicator"] svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Outside the layers: the outline, the ring Poetry's themes draw as a
+     shadow, and the transition answer what the theme and Poetry's own
+     utilities (outline-none, transition-shadow) set. The 2px outline sits
+     on the box's edge; keyboard focus moves it 2px off and in the ink. With
+     motion reduced the change is at once. */
+  .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"] {
+    outline: var(--neobrutalism-checkbox-border-width) solid var(--neobrutalism-checkbox-border);
+    outline-offset: 0;
+    box-shadow: none;
+    transition-property: background-color, outline-color, outline-offset, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"][aria-invalid="true"] {
+    outline-color: var(--neobrutalism-checkbox-invalid);
+  }
+  .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-checkbox-border);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-checkbox [data-slot="checkbox"][role="checkbox"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: checkbox
+  url: https://www.neobrutalism.dev/r/checkbox.json
+  sha256: 0f07c8d38961c12a16601ffab819e557a5263a5d71ad913af7026301b8d1f998
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

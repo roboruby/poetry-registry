@@ -1,0 +1,114 @@
+name: neobrutalism-breadcrumb
+type: registry:style
+title: Neobrutalism breadcrumb
+description: A restyle of Poetry's breadcrumb after the neobrutalism breadcrumb, the whole trail in the page's foreground at weight 500 with no muted links, no hover change and a current page that looks like its links.
+traits:
+  - own-colors
+restyles: breadcrumb
+docs: >-
+  A restyle of poetry_breadcrumb, applied inside any element carrying the
+  neobrutalism-breadcrumb class (on body for the whole app), or pass class:
+  "neobrutalism-breadcrumb" to one breadcrumb. The slots, options, link and
+  current-page semantics and the ellipsis are Poetry's: with_item("Home",
+  href: "/"), an item without href: for the current page, with_ellipsis for a
+  collapsed middle, with_separator(icon: :dot) for another glyph. The trail is
+  14px on a 20px line at weight 500, links, separators and the current page
+  all in the page's foreground; links never change on hover and the current
+  page is not heavier than them. Crumbs sit 6px apart, 10px from 640px wide,
+  the separator is 14px and the ellipsis a 36px square holding a 16px icon.
+  Keyboard focus on a link draws a 2px outline in the ink. A host repaints
+  every neobrutalism item at once by setting --neobrutalism-border on :root
+  (this item reads only that one, for the focus outline); the text follows
+  the page's own.
+css: |
+  /* Adapted from the neobrutalism breadcrumb (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/breadcrumb.tsx. A restyle of poetry_breadcrumb through
+     its data-slot seam, scoped to .neobrutalism-breadcrumb. Poetry's themes
+     mute the links, darken them on hover, colour the current page and set
+     their own text size; this look answers each of those. The host property
+     --neobrutalism-border resolves into this item's own on the list, which
+     the links inherit. */
+
+  @layer base {
+    /* The trail: 14px on a 20px line at weight 500 in the foreground, 6px
+       between crumbs. */
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-list"] {
+      --neobrutalism-breadcrumb-border: var(--neobrutalism-border, var(--foreground));
+      gap: 0.375rem;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-item"] {
+      gap: 0.375rem;
+    }
+    .neobrutalism-breadcrumb :is([data-slot="breadcrumb-link"], [data-slot="breadcrumb-page"]) {
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-link"] {
+      cursor: pointer;
+    }
+    /* The separator is a 14px chevron (or the custom glyph at the same size)
+       in the text colour. */
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-separator"] {
+      color: var(--foreground);
+    }
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-separator"] > svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+    /* The ellipsis is a 36px square with its 16px icon centred. */
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-ellipsis"] {
+      width: 2.25rem;
+      height: 2.25rem;
+      color: var(--foreground);
+    }
+    .neobrutalism-breadcrumb [data-slot="breadcrumb-ellipsis"] > svg {
+      width: 1rem;
+      height: 1rem;
+    }
+    @media (min-width: 640px) {
+      .neobrutalism-breadcrumb [data-slot="breadcrumb-list"] {
+        gap: 0.625rem;
+      }
+    }
+  }
+
+  /* Outside the layers: the theme's link colour, hover darkening and colour
+     transition, and the current page's weight, are answered here where they
+     are outranked. A link has the same colour and weight at rest and on
+     hover. */
+  .neobrutalism-breadcrumb [data-slot="breadcrumb-link"],
+  .neobrutalism-breadcrumb [data-slot="breadcrumb-link"]:hover {
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration-line: none;
+    transition: none;
+  }
+  .neobrutalism-breadcrumb [data-slot="breadcrumb-page"] {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  /* Keyboard focus is a 2px outline of ink. */
+  .neobrutalism-breadcrumb [data-slot="breadcrumb-link"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-breadcrumb-border);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+source:
+  registry: "@neobrutalism"
+  item: breadcrumb
+  url: https://www.neobrutalism.dev/r/breadcrumb.json
+  sha256: 4a02628f5410d38467d3f9c5a04103d020d93d6445d3d8c23f9a4b7dfcbb2869
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

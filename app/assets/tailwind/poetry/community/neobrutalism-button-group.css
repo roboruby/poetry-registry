@@ -1,0 +1,139 @@
+/* neobrutalism-button-group - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Button Group (MIT, Copyright (c)
+   2023 Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/button-group.tsx, its tokens from the site's
+   globals.css. A restyle of poetry_button_group through its data-slot
+   seam, scoped to .neobrutalism-button-group (on the group or an
+   ancestor). The host properties (--neobrutalism-*) resolve into this
+   item's own on the group, which its members inherit: the card surface
+   of the text member, and the ink, width and corner of every border.
+
+   A member is a direct child with a data-slot, or the trigger inside a
+   dropdown menu's, popover's or select's wrapper: Poetry wraps those
+   triggers in an element of their own, and joins through it. Wrappers
+   themselves are never moved, so a panel placed from them stays put. */
+
+/* The look sits in the base layer with Poetry's theme rules. The joins
+   outrank the neobrutalism-button restyle and the theme's corner chains
+   on specificity. What the original forces with !important is forced
+   here too: no shadow and no slide on any member, and the outer corners,
+   which every theme already forces on the last member. */
+@layer base {
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) {
+    --neobrutalism-button-group-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-button-group-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-button-group-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-button-group-border-radius: var(--neobrutalism-border-radius, 5px);
+  }
+  /* Groups nested in a group sit 8px apart. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]):has(> [data-slot="button-group"]) {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  /* Every member rests flat and stays put, hovered or pressed. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot]:not([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    box-shadow: none !important;
+    translate: 0 0 !important;
+  }
+  /* A wrapped trigger rises when it has keyboard focus, as a direct
+     member does through the group's own rule. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]):focus-visible {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* The text member: the card's surface in the page's text colour, the
+     same border and corner as a button, 14px bold on a 20px line, 10px
+     across, an 8px gap and 16px icons, and none of a theme's capitals,
+     tracking or shadow. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-text"] {
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 2.5);
+    border: var(--neobrutalism-button-group-border-width) solid var(--neobrutalism-button-group-border);
+    border-radius: var(--neobrutalism-button-group-border-radius);
+    background-color: var(--neobrutalism-button-group-secondary-background);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-text"] svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+
+  /* The separator is a line of ink the border's width: a left border
+     standing up, a top border lying down. It covers the theme's fill. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-separator"] {
+    border: 0 solid var(--neobrutalism-button-group-border);
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-separator"][data-orientation="vertical"] {
+    border-left-width: var(--neobrutalism-button-group-border-width);
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-separator"][data-orientation="horizontal"] {
+    border-top-width: var(--neobrutalism-button-group-border-width);
+  }
+
+  /* Horizontal. Every member but the last squares its right corners. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > [data-slot]:has(~ [data-slot]),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):has(~ [data-slot]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  /* Every member after the first squares its left corners and drops its
+     left border, so each join is the one line of the member before. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > [data-slot] ~ [data-slot]:not([data-slot="button-group-separator"]),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > [data-slot] ~ :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left-width: 0;
+  }
+  /* The last keeps its right corners, and a lone member all four. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > [data-slot]:not(:has(~ [data-slot])),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):not(:has(~ [data-slot])) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-right-radius: var(--neobrutalism-button-group-border-radius) !important;
+    border-bottom-right-radius: var(--neobrutalism-button-group-border-radius) !important;
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > [data-slot]:not(:has(~ [data-slot]), [data-slot] ~ *),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="horizontal"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):not(:has(~ [data-slot]), [data-slot] ~ *) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-left-radius: var(--neobrutalism-button-group-border-radius) !important;
+    border-bottom-left-radius: var(--neobrutalism-button-group-border-radius) !important;
+  }
+
+  /* Vertical: the same from top to bottom. */
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > [data-slot]:has(~ [data-slot]),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):has(~ [data-slot]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > [data-slot] ~ [data-slot]:not([data-slot="button-group-separator"]),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > [data-slot] ~ :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top-width: 0;
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > [data-slot]:not(:has(~ [data-slot])),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):not(:has(~ [data-slot])) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-bottom-left-radius: var(--neobrutalism-button-group-border-radius) !important;
+    border-bottom-right-radius: var(--neobrutalism-button-group-border-radius) !important;
+  }
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > [data-slot]:not(:has(~ [data-slot]), [data-slot] ~ *),
+  :is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"])[data-orientation="vertical"] > :is([data-slot="select"], [data-slot="dropdown-menu"], [data-slot="popover"]):not(:has(~ [data-slot]), [data-slot] ~ *) :is([data-slot="select-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    border-top-left-radius: var(--neobrutalism-button-group-border-radius) !important;
+    border-top-right-radius: var(--neobrutalism-button-group-border-radius) !important;
+  }
+}
+
+/* Outside the layers: the separator's margins answer the ones Poetry's
+   separator sets with its own utility classes. A pixel of space either
+   side of the line, none along it. */
+:is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-separator"][data-orientation="vertical"] {
+  margin: 0 1px;
+}
+:is(.neobrutalism-button-group[data-slot="button-group"], .neobrutalism-button-group [data-slot="button-group"]) > [data-slot="button-group-separator"][data-orientation="horizontal"] {
+  margin: 1px 0;
+}
+
