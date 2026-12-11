@@ -1,0 +1,125 @@
+name: neobrutalism-carousel
+type: registry:style
+title: Neobrutalism carousel
+description: A restyle of Poetry's carousel after Neobrutalism components', previous and next controls that are 32px squares in the bright main fill with a 2px ink border and a 5px corner, flat and still, with an arrow each.
+traits:
+  - own-colors
+restyles: carousel
+docs: >-
+  A restyle of poetry_carousel, applied inside any element carrying the
+  neobrutalism-carousel class (on body for the whole app), or pass class:
+  "neobrutalism-carousel" to one carousel. Adapted from Neobrutalism
+  components' Carousel (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/carousel.tsx. The slides,
+  the gutter, the sizes and the vertical orientation are Poetry's own. The
+  previous and next controls are 32px squares in the main blue with an
+  arrow in black, a 2px border, a 5px corner and no shadow, flat in the
+  way of the original's no shadow button: hovering one moves nothing. A
+  control that cannot page (the previous at the first slide) is dimmed to
+  half. Keyboard focus draws a 2px outline in the ink, 2px off the control.
+  Vertical, the controls sit above and below the strip and turn to point
+  up and down. The controls sit 48px outside the strip, so leave 48px of
+  room on each side (px-12 around a horizontal carousel, py-12 around a
+  vertical one). The slides are cards: put neobrutalism-card on the demo's
+  root and give each slide a poetry_card with class: "p-0 gap-0" and
+  content_class: "flex aspect-square items-center justify-center p-4". The
+  border is the page's text colour, so it turns light in the dark scheme;
+  the fill stays. A host repaints every neobrutalism item at once by
+  setting --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root. The options and markup stay
+  Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Carousel (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/carousel.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_carousel through its data-slot seam, scoped to
+     .neobrutalism-carousel: the previous and next controls, which carry
+     the carousel-previous and carousel-next slots (not the button slot, so
+     a neobrutalism-button does not reach them).
+
+     The look reads the --neobrutalism-* properties a host sets on :root,
+     each resolved on the control into a private property with the
+     original's value as its fallback. The main fill and the black on it are
+     the same in both schemes; the ink (border, focus outline) is the
+     foreground, near-black in light and near-white in dark. */
+
+  @layer base {
+    .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+      --neobrutalism-carousel-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-carousel-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-carousel-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-carousel-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-carousel-border-radius: var(--neobrutalism-border-radius, 5px);
+      width: calc(var(--spacing) * 8);
+      height: calc(var(--spacing) * 8);
+      padding: 0;
+      border: var(--neobrutalism-carousel-border-width) solid var(--neobrutalism-carousel-border);
+      border-radius: var(--neobrutalism-carousel-border-radius);
+      background-color: var(--neobrutalism-carousel-main);
+      color: var(--neobrutalism-carousel-main-foreground);
+      box-shadow: none;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* The original's arrows, drawn as a 16px mask in the text colour in
+       place of Poetry's chevrons. */
+    .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) svg {
+      display: none;
+    }
+    .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"])::after {
+      content: "";
+      display: block;
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      background-color: currentColor;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+    .neobrutalism-carousel [data-slot="carousel-previous"]::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 19-7-7 7-7'/%3E%3Cpath d='M19 12H5'/%3E%3C/svg%3E");
+    }
+    .neobrutalism-carousel [data-slot="carousel-next"]::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+    }
+  }
+
+  /* Outside the layers: what Poetry's button sets with its own utility
+     classes (hover fills, transition-all, outline-none, the disabled
+     dimming) is answered here, where it is outranked. A hover changes
+     nothing, a disabled control is half opaque, and the focus ring is the
+     ink. */
+  .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]):is(:hover, :active, :focus) {
+    background-color: var(--neobrutalism-carousel-main);
+    color: var(--neobrutalism-carousel-main-foreground);
+    box-shadow: none;
+  }
+  .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]):disabled {
+    opacity: 0.5;
+  }
+  .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]):focus-visible {
+    outline: 2px solid var(--neobrutalism-carousel-border);
+    outline-offset: 2px;
+  }
+  .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+    transition-property: all;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-carousel :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: carousel
+  url: https://www.neobrutalism.dev/r/carousel.json
+  sha256: 9973c20f1bb7cab83bff84ab2a4f965d7bdb7f5ed070c688f11734c39082fb34
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

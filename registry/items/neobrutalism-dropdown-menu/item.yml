@@ -1,0 +1,226 @@
+name: neobrutalism-dropdown-menu
+type: registry:style
+title: Neobrutalism dropdown menu
+description: A restyle of Poetry's dropdown menu after the neobrutalism dropdown menu, a flat panel on the page tint with a 2px ink frame and 5px corners whose rows light up in the bright main fill inside an ink border, with bold labels, 2px ink separators and its shortcuts and icons in the text colour.
+traits:
+  - own-colors
+restyles: dropdown-menu
+docs: >-
+  A restyle of poetry_dropdown_menu. Poetry moves the open panel to the
+  end of body, so pass content_class: "neobrutalism-dropdown-menu" to the
+  menu, and the same content_class: to every with_sub, whose panel moves
+  there too; with the class on body (the whole app) neither is needed.
+  The panel opens at its trigger's width and never under 8rem: the
+  original's examples widen it to 224px with content_class:
+  "neobrutalism-dropdown-menu w-56". It is the page tint with the page's
+  text, a 2px ink frame, 5px corners, 4px of padding and no shadow, and a
+  submenu's panel is the same. Rows (with_item, with_checkbox_item, a
+  with_radio_group's with_radio_item and a with_sub's with_trigger) are
+  14px at weight 500, 36px high inside a transparent 2px border, so
+  nothing moves when one lights up: under the pointer or the keyboard,
+  and a submenu's row while its submenu is open, a row takes the main
+  fill with black words and its border turns to ink. A poetry_icon before
+  a row's words is 16px in the row's own colour; shortcut: is the 12px
+  hint at the row's end with wide tracking, in the text colour.
+  with_checkbox_item and with_radio_item draw the original's check and
+  8px dot at the left, the row's words 32px in; pass close_on_select:
+  false to keep the menu open as the original does. with_label is a bold
+  heading, inset: true lines a label or a row up with the checkbox and
+  radio words, with_separator is a 2px rule of ink running to the frame,
+  and disabled: true dims a row to half. variant: :destructive keeps
+  Poetry's red row and its own highlight (the original has none). The
+  trigger is a poetry_button: under neobrutalism-button,
+  with_trigger(variant: :default, class: "neobrutalism-button-no-shadow")
+  is the original's flat blue button. Keyboard, focus, dismissal and
+  placement are Poetry's menu as it ships. Adapted from the neobrutalism
+  dropdown menu (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/dropdown-menu.tsx. The
+  frame, separators and a lit row's border are the page's text colour, so
+  they turn light in the dark scheme, where the tint turns navy; the fill
+  and its black words stay. A host repaints every neobrutalism item at
+  once by setting --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root,
+  which this menu reads.
+css: |
+  /* Adapted from the neobrutalism dropdown menu (MIT, Copyright (c) 2023
+     Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/dropdown-menu.tsx, its tokens from the site's
+     globals.css. A restyle of poetry_dropdown_menu through its data-slot
+     seam, scoped to .neobrutalism-dropdown-menu: on the open panel (Poetry
+     moves it to body, so it takes the class through content_class:) or on
+     an element above it. The host properties (--neobrutalism-*) resolve
+     into this item's own on each panel, which its rows inherit: the page
+     tint, main and its black words, and the ink of the frame, the
+     separators and a lit row's border. One rule per slot, so a sibling
+     menu's slots take the same rules. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity or follows them at equal specificity, and a host's
+     utilities still win over it. Every property the look depends on is
+     set, so the menu looks the same under any Poetry theme (several round
+     the panel, ring it, shadow it, frost it, shrink or capitalise the rows,
+     mute the labels, icons and shortcuts, or put the check at the right). */
+  @layer base {
+    /* The panel, the menu's and a submenu's: the page tint with the page's
+       text, a 2px ink frame, 5px corners, 4px of padding, never under 8rem,
+       and no shadow or ring. */
+    :is(.neobrutalism-dropdown-menu :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]), :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).neobrutalism-dropdown-menu) {
+      --neobrutalism-dropdown-menu-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-dropdown-menu-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-dropdown-menu-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-dropdown-menu-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-dropdown-menu-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-dropdown-menu-border-radius: var(--neobrutalism-border-radius, 5px);
+      min-width: 8rem;
+      padding: var(--spacing);
+      border: var(--neobrutalism-dropdown-menu-border-width) solid var(--neobrutalism-dropdown-menu-border);
+      border-radius: var(--neobrutalism-dropdown-menu-border-radius);
+      background-color: var(--neobrutalism-dropdown-menu-background);
+      color: var(--foreground);
+      box-shadow: none;
+      font-weight: 500;
+    }
+    /* The theme frosts a layer under the menu's panel; the original's is
+       solid. */
+    :is(.neobrutalism-dropdown-menu [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-content"].neobrutalism-dropdown-menu)::before {
+      display: none;
+    }
+
+    /* The rows: an action row, a checkbox or radio row and a submenu's row.
+       14px on a 20px line at weight 500, 6px by 8px inside a transparent
+       border the frame's width, 8px between icon and words, 5px corners:
+       36px high, and nothing moves when the border turns to ink. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"] {
+      min-height: 0;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      border: var(--neobrutalism-dropdown-menu-border-width) solid transparent;
+      border-radius: var(--neobrutalism-dropdown-menu-border-radius);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* A checkbox or radio row keeps 32px on the left for its mark. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"] {
+      padding-left: calc(var(--spacing) * 8);
+    }
+    /* inset: lines a row or a label up with the checkbox and radio words. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"][data-inset],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"][data-inset],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-label"][data-inset] {
+      padding-left: calc(var(--spacing) * 8);
+    }
+    /* A lit row: the pointer moves Poetry's focus, so focus is the one
+       highlight, under the pointer and the keyboard alike. The main fill,
+       its black words, and the border in ink. A destructive row keeps
+       Poetry's own. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"]:not([data-variant="destructive"]):focus,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"]:focus,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"]:focus,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"]:focus {
+      border-color: var(--neobrutalism-dropdown-menu-border);
+      background-color: var(--neobrutalism-dropdown-menu-main);
+      color: var(--neobrutalism-dropdown-menu-main-foreground);
+    }
+    /* A submenu's row stays lit while its submenu is open. The theme and
+       the row's own utilities paint it with an important rule here and a
+       utility, so the answer is important too. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"]:is([data-popup-open], [aria-expanded="true"]) {
+      border-color: var(--neobrutalism-dropdown-menu-border);
+      background-color: var(--neobrutalism-dropdown-menu-main) !important;
+      color: var(--neobrutalism-dropdown-menu-main-foreground) !important;
+    }
+    /* Everything in a row takes the row's colour: icons, the shortcut and
+       the marks, at rest and lit (themes mute the icons and shortcut, and
+       paint a lit row's contents the accent's colour). */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"] :is(svg:not([class*="text-"]), [data-slot="dropdown-menu-shortcut"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"] :is(svg:not([class*="text-"]), [data-slot="dropdown-menu-shortcut"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"] :is(svg:not([class*="text-"]), [data-slot="dropdown-menu-shortcut"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"] :is(svg:not([class*="text-"]), [data-slot="dropdown-menu-shortcut"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"]:not([data-variant="destructive"]):focus *,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"]:focus *,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"]:focus *,
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"]:focus * {
+      color: inherit;
+    }
+    /* A row's icons are 16px. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"] svg:not([class*="size-"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"] svg:not([class*="size-"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"] svg:not([class*="size-"]),
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-sub-trigger"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    /* The check and the dot sit in a 14px box 8px in from the row's left
+       edge, where several themes put them at the right. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item-indicator"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item-indicator"] {
+      left: calc(var(--spacing) * 2);
+      right: auto;
+      width: calc(var(--spacing) * 3.5);
+      height: calc(var(--spacing) * 3.5);
+    }
+
+    /* The label: a heading in bold 14px on a 20px line, 6px by 8px, in the
+       page's text. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-label"] {
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      color: inherit;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 700;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* The separator: a rule of ink the frame's width, 4px above and below,
+       running out through the panel's padding to its frame. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-separator"] {
+      height: var(--neobrutalism-dropdown-menu-border-width);
+      margin: var(--spacing) calc(var(--spacing) * -1);
+      background-color: var(--neobrutalism-dropdown-menu-border);
+    }
+    /* The shortcut: 12px on a 16px line at weight 500 with wide tracking,
+       pushed to the row's end. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-shortcut"] {
+      margin-left: auto;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: none;
+    }
+
+    /* An action, checkbox or radio row changes colour over 150ms; a
+       submenu's row lights at once, as the original's does. */
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"] {
+      transition-property: color, background-color, border-color;
+      transition-duration: 150ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  /* With motion reduced a row still lights, at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-checkbox-item"],
+    .neobrutalism-dropdown-menu [data-slot="dropdown-menu-radio-item"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: dropdown-menu
+  url: https://www.neobrutalism.dev/r/dropdown-menu.json
+  sha256: 28a3376c031a04ffeb7bb30d2dbe08ec439b919dc9b6a0b7901921b65afecf2f
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

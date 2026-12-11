@@ -4,6 +4,8 @@ title: Bento features
 description: A product's features section in a bold neobrutalist bento, with an eyebrow and headline over five bordered cells with hard shadows (AI triage, keyboard shortcuts, cycle analytics, integrations and security) and big outlined stars behind.
 traits:
   - own-colors
+registryDependencies:
+  - neobrutalism-avatar
 docs: >-
   A block is a template to adapt in place: change the words and the sample
   arrays at the top of the partial (the triage stats, the issues with their
@@ -11,9 +13,10 @@ docs: >-
   their icon and fill, the security points and the bar heights, which are
   Tailwind height classes). The section keeps id="features" so a navbar can
   link to it; rename it or drop it. The owners are poetry_avatar with their
-  initials, the keys poetry_kbd in a poetry_kbd_group and the icons
-  poetry_icon. The look is this item's stylesheet, scoped to the
-  neobrutalism-saas-features class: 2px ink borders, 5px corners, a hard
+  initials in neobrutalism-avatar's look (the section carries its class; the
+  block keeps its own 28px size and bold initials), the keys poetry_kbd in
+  a poetry_kbd_group and the icons poetry_icon. The look is this item's
+  stylesheet, scoped to the neobrutalism-saas-features class: 2px ink borders, 5px corners, a hard
   4px shadow, a light blue page tint and five bright fills, the same in
   both schemes with black text on them. The ink is the theme's foreground
   and the white surfaces its card, so in the dark scheme the cells turn
@@ -26,11 +29,12 @@ docs: >-
 css: |
   /* Adapted from neobrutalism components' saas-features (MIT, Copyright (c)
      2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components,
-     with its section heading, its decor stars, its avatar and its kbd carried
-     in. The look comes from the original site's globals.css: each value is
-     read from a host-settable --neobrutalism-* property into a private one,
-     falling back to the original's own. The ink is the theme's foreground
-     and the white surfaces its card, so both follow the scheme; the page
+     with its section heading, its decor stars and its kbd carried in; the
+     avatar's look is neobrutalism-avatar's. The look comes from the
+     original site's globals.css: each value is read from a host-settable
+     --neobrutalism-* property into a private one, falling back to the
+     original's own. The ink is the theme's foreground and the white
+     surfaces its card, so both follow the scheme; the page
      tint falls back to the original's light blue and its last dark navy.
      The bright fills, and the black text on them, are the same in both. */
   @layer base {
@@ -124,26 +128,6 @@ css: |
       fill: var(--neobrutalism-saas-features-chart-5);
     }
 
-    /* poetry_avatar as the original's: round whatever the theme's corners,
-       a 2px ink outline in place of the theme's hairline, the initials bold
-       on the white surface. Its 28px is the size-7 on the avatar, and the
-       initials' 12px is the small size's own. */
-    .neobrutalism-saas-features span[data-slot="avatar"] {
-      border-radius: 9999px;
-      outline: var(--neobrutalism-saas-features-border-width) solid var(--neobrutalism-saas-features-border);
-    }
-    .neobrutalism-saas-features span[data-slot="avatar"]::after {
-      display: none;
-    }
-    .neobrutalism-saas-features span[data-slot="avatar-fallback"] {
-      border-radius: 9999px;
-      background-color: var(--neobrutalism-saas-features-secondary-background);
-      color: var(--foreground);
-      font-weight: 700;
-      text-transform: none;
-      letter-spacing: normal;
-    }
-
     /* poetry_kbd as the original's: a 20px key, at least as wide, bordered
        in the ink on the white surface, its 12px label bold. The group keeps
        its keys 4px apart. */
@@ -167,6 +151,20 @@ css: |
       gap: 0.25rem;
     }
   }
+
+  /* The owners' avatars take their ring, round shape and white fallback from
+     neobrutalism-avatar. Two things stay the block's own: the 28px size (the
+     restyle's small size is 32px) and the bold initials (the restyle's are
+     weight 500). They sit outside the layer, behind both root classes, to
+     outrank that restyle. */
+  .neobrutalism-saas-features.neobrutalism-avatar [data-slot="avatar"][data-size="sm"] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .neobrutalism-saas-features.neobrutalism-avatar [data-slot="avatar-fallback"] {
+    font-weight: 700;
+  }
+
 source:
   registry: "@neobrutalism"
   item: saas-features

@@ -1,0 +1,90 @@
+<%# The original's three examples and its button group's menu, each under its title. Every panel, and the submenu's, takes the restyle's class through content_class:, since Poetry moves an open panel to the end of body; the triggers are the original's flat blue button through neobrutalism-button, and the group's through neobrutalism-button-group. %>
+<% panel = "neobrutalism-dropdown-menu w-56" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="neobrutalism-dropdown-menu neobrutalism-button neobrutalism-button-group flex w-full min-w-0 flex-wrap items-start justify-center gap-x-12 gap-y-8">
+  <%# Default: the docs page's menu, with a label, icons and shortcuts, a submenu, a disabled row and four separators. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Default</p>
+    <%= poetry_dropdown_menu(id: "neobrutalism-dropdown-menu-default", content_class: panel) do |menu| %>
+      <% menu.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Open" } %>
+      <% menu.with_label { "My Account" } %>
+      <% menu.with_separator %>
+      <% menu.with_group do |group| %>
+        <% group.with_item(shortcut: "⇧⌘P") do %><%= poetry_icon(name: :user) %><span>Profile</span><% end %>
+        <% group.with_item(shortcut: "⌘B") do %><%= poetry_icon(name: :"credit-card") %><span>Billing</span><% end %>
+        <% group.with_item(shortcut: "⌘S") do %><%= poetry_icon(name: :settings) %><span>Settings</span><% end %>
+        <% group.with_item(shortcut: "⌘K") do %><%= poetry_icon(name: :keyboard) %><span>Keyboard shortcuts</span><% end %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_group do |group| %>
+        <% group.with_item do %><%= poetry_icon(name: :users) %><span>Team</span><% end %>
+        <% group.with_sub(content_class: "neobrutalism-dropdown-menu") do |sub| %>
+          <% sub.with_trigger do %><%= poetry_icon(name: :"user-plus") %><span>Invite users</span><% end %>
+          <% sub.with_item do %><%= poetry_icon(name: :mail) %><span>Email</span><% end %>
+          <% sub.with_item do %><%= poetry_icon(name: :"message-square") %><span>Message</span><% end %>
+          <% sub.with_separator %>
+          <% sub.with_item do %><%= poetry_icon(name: :"circle-plus") %><span>More...</span><% end %>
+        <% end %>
+        <% group.with_item(shortcut: "⌘+T") do %><%= poetry_icon(name: :plus) %><span>New Team</span><% end %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_item do %><%= poetry_icon(name: :"git-branch") %><span>GitHub</span><% end %>
+      <% menu.with_item do %><%= poetry_icon(name: :"life-buoy") %><span>Support</span><% end %>
+      <% menu.with_item(disabled: true) do %><%= poetry_icon(name: :cloud) %><span>API</span><% end %>
+      <% menu.with_separator %>
+      <% menu.with_item(shortcut: "⇧⌘Q") do %><%= poetry_icon(name: :"log-out") %><span>Log out</span><% end %>
+    <% end %>
+  </div>
+
+  <%# Checkboxes: two labelled groups, the second three checkbox rows that keep the menu open, one checked and one disabled. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Checkboxes</p>
+    <%= poetry_dropdown_menu(id: "neobrutalism-dropdown-menu-checkboxes", align: :start, content_class: panel) do |menu| %>
+      <% menu.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Checkboxes" } %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "Account" } %>
+        <% group.with_item do %><%= poetry_icon(name: :user) %>Profile<% end %>
+        <% group.with_item do %><%= poetry_icon(name: :"credit-card") %>Billing<% end %>
+        <% group.with_item do %><%= poetry_icon(name: :"settings-2") %>Settings<% end %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_group do |group| %>
+        <% group.with_label { "Appearance" } %>
+        <% group.with_checkbox_item(checked: true, close_on_select: false) { "Status Bar" } %>
+        <% group.with_checkbox_item(disabled: true, close_on_select: false) { "Activity Bar" } %>
+        <% group.with_checkbox_item(close_on_select: false) { "Panel" } %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_group do |group| %>
+        <% group.with_item do %><%= poetry_icon(name: :"log-out") %>Sign Out<% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Radio Group: an inset label over three radio rows, Bottom chosen and Right disabled. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Radio Group</p>
+    <%= poetry_dropdown_menu(id: "neobrutalism-dropdown-menu-radio", align: :start, content_class: panel) do |menu| %>
+      <% menu.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Radio Group" } %>
+      <% menu.with_label(inset: true) { "Panel Position" } %>
+      <% menu.with_radio_group(value: "bottom", aria: { label: "Panel Position" }) do |radios| %>
+        <% radios.with_radio_item(value: "top", close_on_select: false) { "Top" } %>
+        <% radios.with_radio_item(value: "bottom", close_on_select: false) { "Bottom" } %>
+        <% radios.with_radio_item(value: "right", disabled: true, close_on_select: false) { "Right" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# In a button group: the menu's outline icon trigger joined to Update, its panel wearing the same look. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">In a button group</p>
+    <%= poetry_button_group(id: "neobrutalism-dropdown-menu-group", "aria-label": "Update actions") do %>
+      <%= poetry_button(variant: :outline) { "Update" } %>
+      <%= poetry_dropdown_menu(id: "neobrutalism-dropdown-menu-more", align: :end, content_class: "neobrutalism-dropdown-menu") do |menu| %>
+        <% menu.with_trigger(variant: :outline, size: :icon, label: "More options") { poetry_icon(name: :"chevron-down") } %>
+        <% menu.with_item { "Disable" } %>
+        <% menu.with_item { "Uninstall" } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

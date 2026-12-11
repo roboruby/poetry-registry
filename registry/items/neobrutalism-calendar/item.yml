@@ -1,0 +1,286 @@
+name: neobrutalism-calendar
+type: registry:style
+title: Neobrutalism calendar
+description: A restyle of Poetry's calendar after the neobrutalism calendar, a month in the page tint with a hard ink frame and offset shadow, every day a box on the card's surface with a 2px ink border, the picked day in the bright main fill, and a range drawn as one bar a row.
+traits:
+  - own-colors
+restyles: calendar
+docs: >-
+  A restyle of poetry_calendar, applied inside any element carrying the
+  neobrutalism-calendar class (on body for the whole app), or pass class:
+  "neobrutalism-calendar" to one calendar. Adapted from the neobrutalism
+  Calendar (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/calendar.tsx. Options,
+  markup, keyboard and selection stay Poetry's. The month sits in the page
+  tint (light blue, navy in the dark scheme) inside a 2px ink border with a
+  5px corner and a shadow 4px down and right, its month name 14px in bold.
+  Every day is a 36px box on the card's surface with a 2px ink border and a
+  5px corner; today drops the fill, so the tint shows; the picked day takes
+  the main blue with black figures; the neighbouring months' days and the
+  days min: and max: shut out are at half strength, and nothing changes
+  under the pointer. mode: :range fills every day of the range and joins the
+  days of a row into one bar, its border and corners only at the row's two
+  ends. The month arrows are 28px squares on the card's surface in the same
+  ink, with no shadow, at half strength when aria-disabled; the restyle
+  reaches only the calendar's own arrows, so other ghost icon buttons keep
+  Poetry's look. caption_layout: :dropdown draws
+  the month and the year as two such boxes, 14px in bold. Pass fixed_weeks:
+  false for the original's month, which draws only the weeks it needs.
+  Keyboard focus draws a 2px ink outline 2px off a day or an arrow. One
+  month is shown: the original's numberOfMonths (months side by side from
+  640px, stacked below) has no Poetry option. The calendar inside a
+  poetry_date_picker stays inside the date picker's own element, so the
+  class on any element round the date picker reaches it. A host repaints
+  every neobrutalism item at once by setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-background,
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width, --neobrutalism-border-radius,
+  --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root.
+css: |
+  /* Adapted from the neobrutalism Calendar (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/calendar.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_calendar through its data-slot seam, scoped to
+     .neobrutalism-calendar. The host properties (--neobrutalism-*) resolve
+     into this item's own on the calendar, which its parts inherit: main and
+     its black figures, the page tint, the card surface of the days and the
+     arrows, and the ink that draws every border, the shadow and the focus
+     outline. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a host's utilities still win over it. Every
+     property the look depends on is set, so the calendar looks the same
+     under any Poetry theme (one capitalises and spaces the month name,
+     several round, ring, nudge or tint the arrows, and every theme mutes
+     the weekdays and the neighbouring months' days and tints today, a
+     hovered day and a range). */
+  @layer base {
+    /* The month: the page tint in the page's text, 12px in from a 2px ink
+       border with a 5px corner, the hard shadow 4px down and right, and
+       bold type as the base. */
+    :is(.neobrutalism-calendar[data-slot="calendar"], .neobrutalism-calendar [data-slot="calendar"]) {
+      --neobrutalism-calendar-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-calendar-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-calendar-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-calendar-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-calendar-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-calendar-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-calendar-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-calendar-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-calendar-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-calendar-shadow: var(--neobrutalism-calendar-box-shadow-x) var(--neobrutalism-calendar-box-shadow-y) 0 0 var(--neobrutalism-calendar-border);
+      padding: calc(var(--spacing) * 3);
+      border-style: solid;
+      border-color: var(--neobrutalism-calendar-border);
+      border-width: var(--neobrutalism-calendar-border-width);
+      border-radius: var(--neobrutalism-calendar-border-radius);
+      box-shadow: var(--neobrutalism-calendar-shadow);
+      color: var(--foreground);
+      font-size: 1rem;
+      line-height: 1.625;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* The caption row is 28px high, its arrows 28px squares. */
+    .neobrutalism-calendar [data-slot="calendar-nav"] {
+      --cell-size: calc(var(--spacing) * 7);
+      gap: calc(var(--spacing) * 1);
+    }
+    /* The month name: 14px on a 20px line in bold, centred. */
+    .neobrutalism-calendar [data-slot="calendar-caption"] {
+      margin: 0;
+      color: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* The month arrows: the original's neutral button without a shadow, on
+       the card's surface in the page's text with a 16px chevron, and no
+       change under the pointer or when pressed. data-variant raises the
+       rule over a theme's press nudge and ghost hover. */
+    .neobrutalism-calendar [data-slot="calendar-nav"] > [data-slot="button"][data-variant] {
+      gap: 0;
+      padding: 0;
+      border-style: solid;
+      border-color: var(--neobrutalism-calendar-border);
+      border-width: var(--neobrutalism-calendar-border-width);
+      border-radius: var(--neobrutalism-calendar-border-radius);
+      background-color: var(--neobrutalism-calendar-secondary-background);
+      background-clip: border-box;
+      box-shadow: none;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+      translate: 0 0;
+    }
+    .neobrutalism-calendar [data-slot="calendar-nav"] > [data-slot="button"][data-variant] svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      color: inherit;
+    }
+    /* The grid's columns and rows are 36px. */
+    .neobrutalism-calendar [data-slot="calendar-grid"] {
+      --cell-size: calc(var(--spacing) * 9);
+    }
+    /* The weekdays and the week numbers: 12.8px on a 20.8px line at weight
+       500, in the page's text rather than a muted one. */
+    .neobrutalism-calendar :is([data-slot="calendar-weekday"], [data-slot="calendar-week-number"]) {
+      border-radius: 0;
+      color: var(--foreground);
+      font-size: 0.8rem;
+      line-height: 1.625;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* A day: a box on the card's surface in the page's text, 14px on a 20px
+       line at weight 500, inside a 2px ink border (drawn outside the layer)
+       with a 5px corner, and no ring or tint from the theme. */
+    .neobrutalism-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"] {
+      padding: 0;
+      border-style: solid;
+      border-color: var(--neobrutalism-calendar-border);
+      border-radius: var(--neobrutalism-calendar-border-radius);
+      background-color: var(--neobrutalism-calendar-secondary-background);
+      box-shadow: none;
+      color: var(--foreground);
+      opacity: 1;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+      transition-property: all;
+      transition-duration: 150ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Today has no fill: the tint shows through. */
+    .neobrutalism-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"][data-today] {
+      background-color: transparent;
+    }
+    /* The picked day and every day of a range: the main fill with its own
+       black figures in both schemes. */
+    .neobrutalism-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"]:is([data-selected], [data-range-start], [data-range-middle], [data-range-end]) {
+      background-color: var(--neobrutalism-calendar-main);
+      color: var(--neobrutalism-calendar-main-foreground);
+    }
+    /* A neighbouring month's day and a day min: or max: shuts out are at
+       half strength, border and all. */
+    .neobrutalism-calendar [data-slot="calendar-week"] > [data-slot="calendar-day-cell"] > [data-slot="calendar-day"]:is([data-outside], :disabled) {
+      opacity: 0.5;
+    }
+
+    /* caption_layout: :dropdown. The month and the year are each a box on
+       the card's surface with a 2px ink border and a 5px corner (drawn
+       outside the layer), their label 28px high and 8px in from the sides,
+       14px in bold beside a 14px chevron. The border stands out of the
+       caption row above and below, as the original's does, so the row
+       stays the arrows' 28px. */
+    .neobrutalism-calendar [data-slot="calendar-caption"] > [data-slot="calendar-dropdown"] {
+      margin-block: calc(var(--neobrutalism-calendar-border-width) * -1);
+      border-style: solid;
+      border-color: var(--neobrutalism-calendar-border);
+      border-width: var(--neobrutalism-calendar-border-width);
+      background-color: var(--neobrutalism-calendar-secondary-background);
+      color: var(--foreground);
+    }
+    .neobrutalism-calendar [data-slot="calendar-dropdown"] > [data-slot="calendar-caption-label"] {
+      height: calc(var(--spacing) * 7);
+      gap: calc(var(--spacing) * 1);
+      padding: 0 calc(var(--spacing) * 2);
+      border-radius: var(--neobrutalism-calendar-border-radius);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+  }
+
+  /* Outside the layers: what Poetry's calendar sets with its own utility
+     classes is answered here, where it is outranked: the root's page
+     background, the caption row's 8px foot, the weekday row's 36px
+     height, the day's border-0, outline-none and z-10, the arrow's
+     transition-all and outline-none, and the dropdown caption's medium
+     weight, muted chevron, rounded-md corner and focus ring. */
+  :is(.neobrutalism-calendar[data-slot="calendar"], .neobrutalism-calendar [data-slot="calendar"]) {
+    background-color: var(--neobrutalism-calendar-background);
+  }
+  /* The caption row stands 16px over the weekdays. */
+  .neobrutalism-calendar [data-slot="calendar-nav"] {
+    padding-bottom: calc(var(--spacing) * 4);
+  }
+  /* The weekday row is one line high. */
+  .neobrutalism-calendar [data-slot="calendar-weekdays"] > :is([data-slot="calendar-weekday"], [data-slot="calendar-week-number"]) {
+    height: auto;
+  }
+  .neobrutalism-calendar [data-slot="calendar-day-cell"] > [data-slot="calendar-day"] {
+    border-width: var(--neobrutalism-calendar-border-width);
+  }
+  /* The days of a range in one row share one border: a day drops the
+     border and the corners on each side that faces another day of the
+     range, and pads that side by the border's width so its figure stays
+     centred. The bar is closed only at the row's two ends. The sides are
+     the row's start and end, so a right-to-left page joins them too. */
+  .neobrutalism-calendar [data-slot="calendar-day-cell"]:has(> :is([data-range-start], [data-range-middle], [data-range-end])) + [data-slot="calendar-day-cell"] > :is([data-range-middle], [data-range-end]) {
+    padding-inline-start: var(--neobrutalism-calendar-border-width);
+    border-inline-start-width: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .neobrutalism-calendar [data-slot="calendar-day-cell"]:has(+ [data-slot="calendar-day-cell"] > :is([data-range-start], [data-range-middle], [data-range-end])) > :is([data-range-start], [data-range-middle]) {
+    padding-inline-end: var(--neobrutalism-calendar-border-width);
+    border-inline-end-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  /* Keyboard focus: a 2px ink outline 2px off the day, over its
+     neighbours. */
+  .neobrutalism-calendar [data-slot="calendar-day-cell"] > [data-slot="calendar-day"]:focus-visible {
+    z-index: 20;
+    outline: 2px solid var(--neobrutalism-calendar-border);
+    outline-offset: 2px;
+  }
+  /* The arrows move over 150ms and draw the same outline on focus. */
+  .neobrutalism-calendar [data-slot="calendar-nav"] > [data-slot="button"][data-variant] {
+    transition-property: all;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-calendar [data-slot="calendar-nav"] > [data-slot="button"][data-variant]:focus-visible {
+    outline: 2px solid var(--neobrutalism-calendar-border);
+    outline-offset: 2px;
+  }
+  .neobrutalism-calendar [data-slot="calendar-caption"] > [data-slot="calendar-dropdown"] {
+    border-radius: var(--neobrutalism-calendar-border-radius);
+  }
+  .neobrutalism-calendar [data-slot="calendar-caption"] > [data-slot="calendar-dropdown"]:has(select:focus-visible) {
+    box-shadow: none;
+    outline: 2px solid var(--neobrutalism-calendar-border);
+    outline-offset: 2px;
+  }
+  .neobrutalism-calendar [data-slot="calendar-dropdown"] > [data-slot="calendar-caption-label"] {
+    font-weight: 700;
+  }
+  .neobrutalism-calendar [data-slot="calendar-dropdown"] > [data-slot="calendar-caption-label"] > svg {
+    color: inherit;
+  }
+  /* With motion reduced a pick still fills its day, at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-calendar :is([data-slot="calendar-day-cell"] > [data-slot="calendar-day"], [data-slot="calendar-nav"] > [data-slot="button"][data-variant]) {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: calendar
+  url: https://www.neobrutalism.dev/r/calendar.json
+  sha256: 145fffc6bfa1d66fcf3f7d70a68fc32aac97b9d59f01ea4807c090201436a20b
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

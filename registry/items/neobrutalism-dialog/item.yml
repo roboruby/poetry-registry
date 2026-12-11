@@ -1,0 +1,164 @@
+name: neobrutalism-dialog
+type: registry:style
+title: Neobrutalism dialog
+description: A restyle of Poetry's dialog after the neobrutalism dialog, a panel on the page tint with a hard ink frame and offset shadow over a black 80% backdrop, a bold heading, a foreground description and a bare corner X.
+traits:
+  - own-colors
+restyles: dialog
+docs: >-
+  A restyle of poetry_dialog, applied inside any element carrying the
+  neobrutalism-dialog class (on body for the whole app), or pass class:
+  "neobrutalism-dialog" to one dialog. Poetry's panel is a native <dialog>
+  that stays inside the dialog's root, so the class on the root or any
+  ancestor reaches the panel and its backdrop; a host that renders the panel
+  elsewhere passes content_class: "neobrutalism-dialog". The slots, options,
+  focus handling, Escape and backdrop dismissal and open and close animation
+  are Poetry's. The panel is 32rem wide from 640px up, as the original's
+  default; pass content_class: "sm:max-w-[425px]" for the narrower one the
+  original's examples use. Put a poetry_button in with_footer for each
+  action; under a neobrutalism-button scope a default button is the
+  original's default and variant: :outline its neutral, and with
+  data: { action: "poetry--core--dialog#close" } it closes the dialog. A
+  scrolling body takes -mx-6 px-6 overflow-y-auto with tabindex="0",
+  role="region" and an aria-label, so the keyboard reaches it. A host
+  repaints every neobrutalism item at once by setting --neobrutalism-background,
+  --neobrutalism-border, --neobrutalism-border-width,
+  --neobrutalism-border-radius, --neobrutalism-box-shadow-x and
+  --neobrutalism-box-shadow-y on :root. Unset, the panel is the original's
+  light blue tint (navy in the dark scheme) with the theme's foreground text,
+  and the ink (frame, shadow, focus ring) is the theme's foreground, so it
+  turns light in the dark scheme. The backdrop is black at 80% in both.
+css: |
+  /* Adapted from the neobrutalism dialog (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/dialog.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_dialog through its data-slot seam, scoped to
+     .neobrutalism-dialog. The host properties (--neobrutalism-*) resolve
+     into this item's own on the panel, which its parts and its backdrop
+     inherit. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a host's utilities still win over it. Every
+     property the look depends on is set, so the dialog looks the same under
+     any Poetry theme (they set the panel's radius, ring, shadow, padding,
+     gap, the title's size and weight, a muted description and the backdrop). */
+  @layer base {
+    .neobrutalism-dialog [data-slot="dialog-content"] {
+      --neobrutalism-dialog-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-dialog-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-dialog-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-dialog-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-dialog-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-dialog-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-dialog-shadow: var(--neobrutalism-dialog-box-shadow-x) var(--neobrutalism-dialog-box-shadow-y) 0 0 var(--neobrutalism-dialog-border);
+      --neobrutalism-dialog-overlay: oklch(0% 0 0 / 0.8);
+      width: 100%;
+      max-width: calc(100% - 2rem);
+      gap: 1rem;
+      padding: 1.5rem;
+      border-style: solid;
+      border-color: var(--neobrutalism-dialog-border);
+      border-width: var(--neobrutalism-dialog-border-width);
+      border-radius: var(--neobrutalism-dialog-border-radius);
+      background-color: var(--neobrutalism-dialog-background);
+      color: var(--foreground);
+      box-shadow: var(--neobrutalism-dialog-shadow);
+      font-size: 1rem;
+      line-height: 1.5rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    @media (min-width: 640px) {
+      .neobrutalism-dialog [data-slot="dialog-content"] {
+        max-width: 32rem;
+      }
+    }
+    /* The backdrop is black at 80% in both schemes, with no blur. */
+    .neobrutalism-dialog [data-slot="dialog-content"]::backdrop {
+      background-color: var(--neobrutalism-dialog-overlay);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    /* The header stacks its title and description 8px apart, centred on a
+       phone and left from 640px up. */
+    .neobrutalism-dialog [data-slot="dialog-header"] {
+      gap: 0.5rem;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .neobrutalism-dialog [data-slot="dialog-header"] {
+        text-align: left;
+      }
+    }
+    /* The title is 18px on 18px, bold and slightly tight. */
+    .neobrutalism-dialog [data-slot="dialog-title"] {
+      color: var(--foreground);
+      font-size: 1.125rem;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-transform: none;
+    }
+    /* The description is 14px on 20px in the foreground, not muted. */
+    .neobrutalism-dialog [data-slot="dialog-description"] {
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+
+  /* Outside the layers: what Poetry's footer and its corner button set with
+     their own utility classes (the footer's gap, the ghost icon button's
+     fill, size and hover) is answered here, where it is outranked. The
+     footer is a column (reversed) on a phone and a row at the end from 640px
+     up, 12px apart. */
+  .neobrutalism-dialog [data-slot="dialog-footer"] {
+    gap: 0.75rem;
+  }
+  /* The corner button is a bare 16px X: no fill, no border, full opacity,
+     the foreground colour, 5px corners, 16px from the top and right edges. */
+  .neobrutalism-dialog [data-slot="dialog-content"] [data-slot="dialog-close"] {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 1rem;
+    height: 1rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--neobrutalism-dialog-border-radius);
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+    opacity: 1;
+  }
+  .neobrutalism-dialog [data-slot="dialog-content"] [data-slot="dialog-close"]:is(:hover, :active) {
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+    translate: none;
+  }
+  .neobrutalism-dialog [data-slot="dialog-content"] [data-slot="dialog-close"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* Keyboard focus is a 2px ring of ink, 2px off the button. */
+  .neobrutalism-dialog [data-slot="dialog-content"] [data-slot="dialog-close"]:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--neobrutalism-dialog-border);
+    box-shadow: none;
+  }
+source:
+  registry: "@neobrutalism"
+  item: dialog
+  url: https://www.neobrutalism.dev/r/dialog.json
+  sha256: 775aefb08103510ad5dd614846b47918c8b7dcc69d5f768a228de6a9f24641f9
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

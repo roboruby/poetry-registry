@@ -1,0 +1,45 @@
+<%# The original's two examples, each under its title. Every panel, and the submenu's, takes the restyle's class through content_class:, since Poetry moves an open panel to the end of body; the dashed surfaces are the examples' own markup on the menu's trigger, opened by a right click. %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="neobrutalism-context-menu flex w-full flex-col items-center gap-8">
+  <%# Default: the docs page's menu, with shortcuts, a submenu, a disabled row, a checkbox pair and a radio group. %>
+  <div class="flex w-full flex-col items-center gap-3">
+    <p class="<%= caption %>">Default</p>
+    <%= poetry_context_menu(id: "neobrutalism-context-menu-default", content_class: "neobrutalism-context-menu w-64") do |menu| %>
+      <% menu.with_trigger(tag: :div, class: "flex h-[150px] w-[300px] items-center justify-center rounded-[5px] border border-dashed border-foreground text-sm font-medium") { "Right click here" } %>
+      <% menu.with_item(inset: true, shortcut: "⌘[") { "Back" } %>
+      <% menu.with_item(inset: true, shortcut: "⌘]", disabled: true) { "Forward" } %>
+      <% menu.with_item(inset: true, shortcut: "⌘R") { "Reload" } %>
+      <% menu.with_sub(content_class: "neobrutalism-context-menu w-48") do |sub| %>
+        <% sub.with_trigger(inset: true) { "More Tools" } %>
+        <% sub.with_item(inset: true, shortcut: "⇧⌘S") { "Save Page..." } %>
+        <% sub.with_item do %><%= poetry_icon(name: :plus) %><span>Create Shortcut...</span><% end %>
+        <% sub.with_item(inset: true) { "Name Window..." } %>
+        <% sub.with_separator %>
+        <% sub.with_item do %><%= poetry_icon(name: :"code-xml") %><span>Developer Tools</span><% end %>
+        <% sub.with_separator %>
+        <% sub.with_item do %><%= poetry_icon(name: :trash) %><span>Delete</span><% end %>
+      <% end %>
+      <% menu.with_separator %>
+      <% menu.with_checkbox_item(checked: true, shortcut: "⌘⇧B") { "Show Bookmarks Bar" } %>
+      <% menu.with_checkbox_item { "Show Full URLs" } %>
+      <% menu.with_separator %>
+      <% menu.with_label(inset: true) { "People" } %>
+      <% menu.with_radio_group(value: "pedro", aria: { label: "People" }) do |radios| %>
+        <% radios.with_radio_item(value: "pedro") { "Pedro Duarte" } %>
+        <% radios.with_radio_item(value: "colm") { "Colm Tuite" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Destructive: icons on the rows and a red Delete. %>
+  <div class="flex w-full flex-col items-center gap-3">
+    <p class="<%= caption %>">Destructive</p>
+    <%= poetry_context_menu(id: "neobrutalism-context-menu-destructive", class: "w-full max-w-xs", content_class: "neobrutalism-context-menu") do |menu| %>
+      <% menu.with_trigger(tag: :div, class: "flex aspect-video w-full max-w-xs items-center justify-center rounded-[5px] border-2 border-dashed border-foreground text-sm font-medium") { "Right click here" } %>
+      <% menu.with_item do %><%= poetry_icon(name: :pencil) %><span>Edit</span><% end %>
+      <% menu.with_item do %><%= poetry_icon(name: :share) %><span>Share</span><% end %>
+      <% menu.with_separator %>
+      <% menu.with_item(variant: :destructive) do %><%= poetry_icon(name: :trash) %><span>Delete</span><% end %>
+    <% end %>
+  </div>
+</div>
