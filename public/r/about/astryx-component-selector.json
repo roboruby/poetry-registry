@@ -1,0 +1,259 @@
+{
+  "name": "astryx-component-selector",
+  "type": "registry:component",
+  "title": "Selector",
+  "description": "Dropdown selector for choosing from a list of options.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-tooltip",
+    "astryx-component-check-indicator",
+    "astryx-component-spinner",
+    "button",
+    "icon",
+    "separator",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8ac5a6bed10a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-selector",
+      "url": "https://astryx.atmeta.com/shadcn/component-selector.json",
+      "sha256": "a568481fe9611ffb1edae0407b2c2e9c13123e1e9d0e348a610048d625b17246",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-selector.webp",
+      "width": 1344,
+      "height": 1528
+    },
+    "demo": "<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. The toolbar's buttons wear the astryx-component-button restyle. %>\n<%\n  fruits = %w[Apple Banana Orange Mango Pineapple]\n  visibility = [\n    { value: \"private\", label: \"Private\", icon: :lock, description: \"Only members can access this space and its content.\" },\n    { value: \"public\", label: \"Public\", icon: :globe, description: \"Anyone at the company can find and join this space.\" }\n  ]\n  offices = [\n    { type: :section, title: \"North America\", options: [ { value: \"nyc\", label: \"New York\" }, { value: \"sf\", label: \"San Francisco\" }, { value: \"sea\", label: \"Seattle\" } ] },\n    { type: :section, title: \"Europe\", options: [ { value: \"ldn\", label: \"London\" }, { value: \"ber\", label: \"Berlin\" } ] },\n    { type: :section, title: \"Asia Pacific\", options: [ { value: \"tyo\", label: \"Tokyo\" }, { value: \"sgp\", label: \"Singapore\" } ] }\n  ]\n  departments = [ { value: \"engineering\", label: \"Engineering\" }, { value: \"design\", label: \"Design\" }, { value: \"marketing\", label: \"Marketing\" }, { value: \"sales\", label: \"Sales\" } ]\n  roles = [ { value: \"admin\", label: \"Admin\" }, { value: \"editor\", label: \"Editor\" }, { value: \"viewer\", label: \"Viewer\" } ]\n  described_roles = [\n    { value: \"admin\", label: \"Admin\", description: \"Full access to all resources\" },\n    { value: \"editor\", label: \"Editor\", description: \"Can edit and publish content\" },\n    { value: \"viewer\", label: \"Viewer\", description: \"Read-only access\" }\n  ]\n  countries = [\"Australia\", \"Brazil\", \"Canada\", \"France\", \"Germany\", \"India\", \"Japan\", \"Mexico\", \"Spain\", \"United Kingdom\", \"United States\"].map { |name| { value: name.parameterize, label: name } }\n  priorities = [\n    { value: \"urgent\", label: \"Urgent\", icon: :\"chevrons-up\" }, { value: \"high\", label: \"High\", icon: :\"chevron-up\" },\n    { value: \"medium\", label: \"Medium\", icon: :equal }, { value: \"low\", label: \"Low\", icon: :\"chevron-down\" },\n    { type: :divider },\n    { value: \"none\", label: \"No priority\" }, { value: \"triage\", label: \"Needs triage\", disabled: true }\n  ]\n%>\n<div class=\"astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2\" id=\"astryx-selector-demo\">\n  <div class=\"min-w-0 max-w-xs\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-fruit\", name: \"fruit\", label: \"Fruit\", placeholder: \"Select a fruit...\", options: fruits) %>\n  </div>\n  <div class=\"min-w-0 max-w-xs\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-visibility\", name: \"visibility\", label: \"Visibility\", description: \"Each option has an icon and a description.\", options: visibility, value: \"private\") %>\n  </div>\n  <div class=\"min-w-0 max-w-xs\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-office\", name: \"office\", label: \"Office\", placeholder: \"Choose an office...\", options: offices) %>\n  </div>\n  <div class=\"min-w-0 max-w-xs\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-department\", name: \"department\", label: \"Department\", placeholder: \"Choose a department...\", options: departments, value: \"engineering\", clear: true) %>\n  </div>\n  <div class=\"flex min-w-0 max-w-xs flex-col gap-6\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-role-error\", name: \"role_error\", label: \"Role\", placeholder: \"Choose a role...\", options: roles, status: :error, status_message: \"Please select a role\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-role-warning\", name: \"role_warning\", label: \"Role\", options: roles, value: \"viewer\", status: :warning, status_message: \"Viewer has limited access\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-role-success\", name: \"role_success\", label: \"Role\", options: roles, value: \"admin\", status: :success) %>\n  </div>\n  <div class=\"flex min-w-0 max-w-xs flex-col gap-6\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-role\", name: \"role\", label: \"Role\", placeholder: \"Assign a role...\", options: described_roles, value: \"editor\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-country\", name: \"country\", label: \"Country\", placeholder: \"Select a country...\", options: countries, search: true, search_placeholder: \"Search countries...\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-priority\", name: \"priority\", label: \"Priority\", options: priorities, value: \"medium\", indicator_position: :start) %>\n  </div>\n  <div class=\"flex min-w-0 flex-wrap items-center gap-2 sm:col-span-2\">\n    <%= poetry_button(variant: :ghost) { \"Today\" } %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-view\", name: \"view\", label: \"Calendar view\", label_hidden: true, variant: :ghost, options: [ { value: \"day\", label: \"Day\" }, { value: \"week\", label: \"Week\" }, { value: \"month\", label: \"Month\" } ], value: \"week\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-density\", name: \"density\", label: \"Density\", label_hidden: true, variant: :ghost, options: [ { value: \"compact\", label: \"Compact\" }, { value: \"comfortable\", label: \"Comfortable\" }, { value: \"spacious\", label: \"Spacious\" } ], value: \"comfortable\", status: :warning, status_message: \"This setting affects all users\", status_variant: :tooltip) %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-sort\", name: \"sort\", label: \"Sort\", label_hidden: true, variant: :secondary, size: :sm, start_icon: :\"arrow-down-wide-narrow\", options: [ { value: \"newest\", label: \"Newest\" }, { value: \"oldest\", label: \"Oldest\" } ], value: \"newest\") %>\n    <%= poetry_button(variant: :ghost) { \"Export\" } %>\n  </div>\n  <div class=\"flex min-w-0 max-w-xs flex-col gap-6\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-small\", name: \"small\", label: \"Small\", options: fruits, value: \"Banana\", size: :sm) %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-large\", name: \"large\", label: \"Large\", options: fruits, value: \"Mango\", size: :lg) %>\n  </div>\n  <div class=\"flex min-w-0 max-w-xs flex-col gap-6\">\n    <%= astryx_component_selector(id: \"astryx-selector-demo-owner\", name: \"owner\", label: \"Owner\", options: departments, value: \"design\", disabled: true, disabled_message: \"Only admins can change the owner\") %>\n    <%= astryx_component_selector(id: \"astryx-selector-demo-plan\", name: \"plan\", label: \"Plan\", options: [ { value: \"team\", label: \"Team\" }, { value: \"business\", label: \"Business\" } ], value: \"team\", read_only: true) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_selector",
+      "options": [
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a button that empties the value while one is chosen."
+        },
+        {
+          "name": "default_open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the list when the page loads, without moving focus."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the trigger."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the selector, which keeps its tab stop, opens nothing and posts no value."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the trigger and its description."
+        },
+        {
+          "name": "empty_search_text",
+          "type": "string",
+          "description": "What the list says when the search matches nothing (\"No results found\")."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "description": "What the list says with no options (\"No options\")."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The trigger's DOM id: the label's for, and the start of every other id the selector renders."
+        },
+        {
+          "name": "indicator_position",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "end"
+          ],
+          "default": "end",
+          "description": "Which end of the chosen row carries its check: start or end."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The field's label, always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a spinner in the trigger and holds back the empty text."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the value posts under, from a hidden field."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "default": [],
+          "description": "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name) and disabled:; { type: :divider } draws a rule, { type: :section, title:, options: [...] } a group under a heading."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The trigger's text while nothing is chosen (\"Select…\")."
+        },
+        {
+          "name": "placement",
+          "type": "symbol",
+          "variants": [
+            "below",
+            "above"
+          ],
+          "description": "below or above: opens the list beside the trigger instead of over it."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the value undimmed with no chevron and no list; it still posts."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required."
+        },
+        {
+          "name": "search",
+          "type": "boolean",
+          "default": false,
+          "description": "A search field on top of the list filters the rows by label; the list opens under the trigger."
+        },
+        {
+          "name": "search_placeholder",
+          "type": "string",
+          "description": "The search field's placeholder (\"Search…\")."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The trigger's height: sm 28px, md 32px, lg 36px; the rows follow."
+        },
+        {
+          "name": "start_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon at the trigger's start, by its Lucide name; it replaces the chosen option's icon."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the trigger's edge and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the trigger with a glyph inside it (detached for secondary and ghost); detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen option's value; the placeholder shows without it."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "input",
+            "secondary",
+            "ghost"
+          ],
+          "default": "input",
+          "description": "input is the bordered field; secondary the neutral fill and ghost no fill, both borderless and as wide as their content, for toolbars."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "options: are strings or hashes { value:, label:, description:, icon:, disabled: }, with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique.",
+        "value: is the chosen option's value and name: posts it from a hidden field; a disabled selector posts nothing.",
+        "Listen for community--astryx-component-selector:change (detail { value, label }) to act on a choice.",
+        "variant: :ghost or :secondary is the borderless toolbar trigger; pass label_hidden: true beside other toolbar buttons."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_selector/component.rb",
+      "target": "app/components/community/astryx_component_selector/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_selector/preview.rb",
+      "target": "app/components/community/astryx_component_selector/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_selector/style.rb",
+      "target": "app/components/community/astryx_component_selector/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_selector_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_selector_controller.js"
+    }
+  ],
+  "docs": "astryx_component_selector(id:, label:, options: [...]) is a field for choosing one value: a trigger showing the chosen option's label (or the placeholder, \"Select…\") that opens a list. id: is the trigger's id and the label's for. options: are strings or hashes of value:, label: (the value when left out), description: (a second, muted line), icon: (a Lucide name, shown in the trigger too once chosen) and disabled:; { type: :divider } draws a rule and { type: :section, title:, options: [...] } groups rows under a heading. Values must be unique. A click, or Enter, Space or Arrow Down on the focused trigger, opens the list over the trigger with the chosen row (else the first) on the trigger's line, as a native select does; Arrow Up opens it on the last row. Focus stays on the trigger, a combobox that names the highlighted row (aria-activedescendant). The arrows, Home, End, Page Up and Page Down move the highlight over the rows that can be chosen, Enter, Space or a click chooses and closes, Escape closes with focus on the trigger, Tab and a press outside close; a highlight set by a key is ringed, one set by the pointer is not. A letter jumps to the next row that starts with it; with the list shut it chooses that row, as a native select does, and says so politely. The chosen row is medium weight with a check (indicator_position: :start puts it first). value: is the chosen option's value and name: posts it from a hidden field; each choice dispatches community--astryx-component-selector:change with { value, label } and a change event on the hidden field. clear: true adds a button that empties the value (value and label null in the event), as Delete or Backspace on the shut trigger do. search: true puts a search field on top of the list, which opens under the trigger and gives the field focus; typing filters the rows by label, hides a section with no match and the dividers, says the count politely and shows empty_search_text: (\"No results found\") when nothing matches; a printable key on the trigger opens the list with that key typed; search_placeholder: replaces \"Search…\". empty_text: (\"No options\") shows in an empty list, except while loading: true, which puts a spinner in the trigger and sets aria-busy. placement: :below or :above opens the list beside the trigger instead of over it, flipping when there is no room. size: (:sm, :md, :lg) is 28, 32 or 36px, and the rows tighten or loosen with it. variant: :input (the default) is the bordered field; :secondary is a neutral fill and :ghost no fill, both borderless, medium weight and as wide as their content, for toolbars (pair them with label_hidden: true). start_icon: puts a 16px muted icon at the trigger's start, in place of the chosen option's icon. disabled: dims the selector to half, which keeps its tab stop (aria-disabled), opens nothing and posts no value; disabled_message: adds a tooltip above it on hover and focus and describes the trigger with it. read_only: shows the value with no chevron and no list (aria-readonly) and still posts. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field's status: status_variant: :attached tucks it under the trigger and puts the status glyph in the chevron's place (the borderless looks float it instead), :detached floats it below, and :tooltip shows only the glyph, a button that shows the message. label_hidden:, description:, required:, optional: and label_tooltip: are the field's; aria-invalid follows an error and aria-required a required field. default_open: true opens the list on load without moving focus. The list is a popover-coloured surface at the container radius with the low shadow, opened in the browser's top layer so no ancestor clips it, as wide as the trigger or its widest row, at most 300px tall; it follows the trigger while the page scrolls. Width is a class on a wrapper (w-72). The words are looked up under community.astryx_component_selector (placeholder, search_placeholder, search_label, empty, empty_search, clear with %{label}, result and results with %{count}, read_only, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_selector_controller.js. From the original's packages/core/src/Selector/ at v0.7.22 (Selector.tsx, SelectorOption.tsx, hooks.ts, types.ts, utils.ts)."
+}

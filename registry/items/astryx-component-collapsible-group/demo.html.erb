@@ -1,0 +1,95 @@
+<div class="astryx-component-card w-full min-w-0 flex flex-col items-start gap-8">
+  <%# One open at a time, each in its own card, as the original's showcase. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Single: opening one closes the others</p>
+    <%= astryx_component_collapsible_group(type: :single, value: "shipping") do |group| %>
+      <div class="flex w-full max-w-105 flex-col gap-2" id="astryx-component-collapsible-group-single">
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "shipping", label: "Shipping") do %>
+            <p class="text-muted-foreground">Standard delivery takes 3–5 business days and is free over $50. Express is next business day if you order before 2pm.</p>
+          <% end %>
+        <% end %>
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "returns", label: "Returns") do %>
+            <p class="text-muted-foreground">Return anything within 30 days for a full refund. Items must be unworn, with tags attached.</p>
+          <% end %>
+        <% end %>
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "payment", label: "Payment") do %>
+            <p class="text-muted-foreground">We accept all major cards and bank transfers. You are charged when your order ships.</p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Several open at once, each in a section. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Multiple: each stands alone</p>
+    <%= astryx_component_collapsible_group(type: :multiple, value: %w[features pricing]) do |group| %>
+      <div class="flex w-full max-w-105 flex-col gap-2" id="astryx-component-collapsible-group-multiple">
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "features", label: "Features") do %>
+            <p class="text-muted-foreground">Real-time collaboration, full version history, and granular permissions. Every plan includes unlimited documents.</p>
+          <% end %>
+        <% end %>
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "pricing", label: "Pricing") do %>
+            <div class="flex flex-col gap-2">
+              <p class="text-muted-foreground">Free for up to 5 editors. Pro is $12 per editor per month billed annually, or $15 month to month.</p>
+              <p class="text-xs/5 text-muted-foreground">Non-profit and education pricing is 50% off any paid plan.</p>
+            </div>
+          <% end %>
+        <% end %>
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "integrations", label: "Integrations") do %>
+            <p class="text-muted-foreground">Slack, GitHub, Jira, Figma, and 40 more through pre-built connectors, plus a REST API and outbound webhooks.</p>
+          <% end %>
+        <% end %>
+        <%= poetry_card(class: "w-full") do %>
+          <%= group.collapsible(value: "locked", label: "Audit log", disabled: true) do %>
+            <p class="text-muted-foreground">Available on the enterprise plan.</p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Bare rows ruled apart, in each density; the chevron before the label on the last. %>
+  <% [
+    [:compact, "compact"],
+    [:balanced, "balanced, the default with dividers"],
+    [:spacious, "spacious"]
+  ].each do |density, caption| %>
+    <div class="w-full min-w-0 flex flex-col gap-1.5">
+      <p class="text-xs text-muted-foreground"><%= caption %></p>
+      <div class="w-full max-w-105">
+        <%= astryx_component_collapsible_group(type: :single, value: "a", dividers: true, density: (density unless density == :balanced), id: "astryx-component-collapsible-group-#{density}") do |group| %>
+          <%= group.collapsible(value: "a", label: "Region", label_size: :body) do %>
+            <p class="text-muted-foreground">Where your data is stored and processed. Changing region migrates existing data and can take up to an hour.</p>
+          <% end %>
+          <%= group.collapsible(value: "b", label: "Retention", label_size: :body) do %>
+            <p class="text-muted-foreground">How long deleted items stay recoverable before being purged.</p>
+          <% end %>
+          <%= group.collapsible(value: "c", label: "Audit log", label_size: :body) do %>
+            <p class="text-muted-foreground">Who can read the log, and how far back it reaches.</p>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Chevron at the start</p>
+    <div class="w-full max-w-105">
+      <%= astryx_component_collapsible_group(type: :single, dividers: true, chevron_position: :start, id: "astryx-component-collapsible-group-start") do |group| %>
+        <%= group.collapsible(value: "build", label: "Build cache", label_size: :body) do %>
+          <p class="text-muted-foreground">Dependencies are cached per branch and cleared whenever the lockfile changes.</p>
+        <% end %>
+        <%= group.collapsible(value: "logs", label: "Logs", label_size: :body) do %>
+          <p class="text-muted-foreground">Kept for 30 days, then archived.</p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

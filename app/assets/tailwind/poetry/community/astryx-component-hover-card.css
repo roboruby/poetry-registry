@@ -1,0 +1,106 @@
+/* astryx-component-hover-card - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's HoverCard (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/HoverCard/HoverCard.tsx and
+   useHoverCard.tsx at v0.7.22, the entrance from
+   Layer/layerAnimations.stylex.ts and the tokens from
+   theme/tokens.stylex.ts. A restyle of poetry_hover_card through its
+   data-slot seam, scoped to .astryx-component-hover-card. Colours are
+   Poetry tokens: background-surface -> background, text-primary ->
+   foreground, border-emphasized -> the foreground at 20%. The shadow is
+   the original's medium shadow, deeper in the dark scheme. */
+
+/* The panel's own utilities (its width, padding, border and radius come
+   from Poetry's theme) are answered outside the layer. */
+.astryx-component-hover-card[data-slot="hover-card-content"] {
+  --astryx-component-hover-card-ink: rgb(0 0 0 / 0.1);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100dvw - calc(var(--spacing) * 4));
+  display: block;
+  padding: calc(var(--spacing) * 3);
+  border-width: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px var(--astryx-component-hover-card-ink), 0 4px 12px var(--astryx-component-hover-card-ink);
+  font-size: var(--text-sm);
+  line-height: 1.4286;
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+  animation: none;
+}
+.astryx-component-hover-card[data-slot="hover-card-content"]:where(.dark *) {
+  --astryx-component-hover-card-ink: rgb(0 0 0 / 0.3);
+}
+.astryx-component-hover-card[data-slot="hover-card-content"][hidden] {
+  display: none;
+}
+
+/* The entrance: from 8px toward the trigger and 95% size, faded out, to
+   rest, over 175ms on the standard ease, scaling about the trigger's
+   edge. Closing is immediate. */
+.astryx-component-hover-card[data-slot="hover-card-content"][data-open] {
+  --astryx-component-hover-card-from: 0 -8px;
+  animation: community-astryx-component-hover-card-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+  transform-origin: 50% 0;
+}
+.astryx-component-hover-card[data-slot="hover-card-content"][data-open][data-side="top"] {
+  --astryx-component-hover-card-from: 0 8px;
+  transform-origin: 50% 100%;
+}
+.astryx-component-hover-card[data-slot="hover-card-content"][data-open][data-side="left"] {
+  --astryx-component-hover-card-from: 8px 0;
+  transform-origin: 100% 50%;
+}
+.astryx-component-hover-card[data-slot="hover-card-content"][data-open][data-side="right"] {
+  --astryx-component-hover-card-from: -8px 0;
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-hover-card[data-slot="hover-card-content"][data-open] {
+    animation: none;
+  }
+}
+
+/* The card's root sits inline with the text around it, as the original's
+   trigger wrapper does. */
+@layer base {
+  .astryx-component-hover-card [data-slot="hover-card"] {
+    display: inline-block;
+  }
+}
+
+/* A text trigger: the hover indication is a dashed underline in the
+   emphasized border colour, 2px under the text; a link underlines solid.
+   Both keep the text colour and take the 2px ring, 3px out, from the
+   keyboard. */
+@layer base {
+  [data-slot="hover-card-trigger"].astryx-component-hover-card-text,
+  [data-slot="hover-card-trigger"].astryx-component-hover-card-link {
+    color: inherit;
+    text-decoration-line: underline;
+    cursor: pointer;
+  }
+  [data-slot="hover-card-trigger"].astryx-component-hover-card-text {
+    text-decoration-style: dashed;
+    text-decoration-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    text-underline-offset: calc(var(--spacing) * 0.5);
+  }
+  [data-slot="hover-card-trigger"].astryx-component-hover-card-link {
+    color: var(--primary);
+  }
+}
+[data-slot="hover-card-trigger"].astryx-component-hover-card-text:focus-visible,
+[data-slot="hover-card-trigger"].astryx-component-hover-card-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@keyframes community-astryx-component-hover-card-enter {
+  from {
+    opacity: 0;
+    translate: var(--astryx-component-hover-card-from);
+    scale: 0.95;
+  }
+}
+

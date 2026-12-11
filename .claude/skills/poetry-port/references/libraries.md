@@ -531,6 +531,41 @@ docs pages default to dark under a sticky header).
 - **Citation.** `astryx_component_citation(number:, source: { title:, url:, src:, icon: }, variant: :label | :number)`. The number variant is `poetry_citation` in a `display: contents` wrapper, restyled to the 20px circle unlayered; the label pill is the port's own markup.
 - **Clickable card.** `astryx_component_clickable_card(label:, href:, ...)`: a wrapper wearing `astryx-component-card` around `poetry_card`, and one empty cover `<a>` or `<button>` named by `label:`, whose `::after` covers the card. Nested controls sit at `z-index: 1`.
 - **Code.** `astryx_component_code(color:, size:) { text }` is inline `<code>`; `--text-code-size` is the base 14px. The original's docs panel is the muted token, so its fill does not show there.
+- **Selector:**
+  - `astryx_component_selector(id:, label:, options: [...])` is the field port around its own listbox, not Poetry's select.
+    - Options are strings or hashes of `value:`, `label:`, `description:`, `icon:` and `disabled:`, plus `{ type: :divider }` and `{ type: :section, title:, options: }`.
+    - The list opens over the trigger with the chosen row on the trigger's line. Focus stays on the trigger, a combobox that names the highlighted row through `aria-activedescendant`.
+  - Poetry's select moves focus into the list and copies only the option's text, and its popper cannot lay a panel over the anchor.
+  - `component-selector-option` is a twin.
+- **Complex selector:**
+  - `astryx_component_complex_selector(id:, name:, label:, value:, trigger_label:) { |selector| ... }` is the field port's trigger opening `poetry_popover` in the popover restyle, around host content.
+  - A host control chooses through `selector.choice_attributes(value:, label:)`, or a footer button through `apply_attributes`.
+  - Because of the popover close-action rule above, the port binds its own listeners on the panel and calls the popover's controller.
+  - Grid arrows live in its controller.
+- **Segmented control:**
+  - `astryx_component_segmented_control(label:, value:, size:, layout:, disabled:, disabled_message:) { |control| control.item(value:, label:, icon:, label_hidden:, disabled:) }` is a thin component over `poetry_toggle_group(type: :single)` plus a controller.
+  - The controller makes the arrows select and keeps the value on a re-press.
+  - A disabled group is aria-disabled, not native disabled, so it keeps a Tab stop for its tooltip.
+  - `component-segmented-control-item` is a twin.
+- **Tooltip on a composite trigger.** Poetry's tooltip opens on `focus`, which does not bubble. A trigger whose children take focus (a radiogroup, a checkbox group) rewrites the action to `focusin` and `focusout`, as checkbox-list's `FOCUS_ACTIONS` does.
+- **Collapsible group.** `astryx_component_collapsible_group(type:, value:, dividers:, density:, chevron_position:) { |group| group.collapsible(value:, label:, disabled:, label_size:) { panel } }` renders `poetry_collapsible` in the collapsible restyle. The root is `display: contents` unless it has dividers. In single mode, a 58-line controller closes this group's other collapsibles on `poetry:state-change`. It is a component, not an accordion restyle, because the original coordinates Collapsibles anywhere inside it, such as each in a Section card.
+- **Breadcrumbs:**
+  - `restyles: breadcrumb`. The "/" separator is drawn in CSS over Poetry's chevron, so a host passes nothing, and `-supporting` is the 12px size.
+  - A menu crumb is a block item holding `poetry_dropdown_menu` in the dropdown-menu restyle, its trigger reset to crumb text outside the layer.
+  - Icon and click crumbs are block items whose own element carries `data-slot="breadcrumb-link"`.
+  - `component-breadcrumb-item` is a twin.
+- **Context menu:**
+  - `restyles: context-menu` is the dropdown-menu restyle's CSS on the `context-menu-*` slots (Poetry builds both with one menu builder), put on the panel through `content_class:`.
+  - The touch bottom sheet is a Poetry gap.
+  - `component-context-menu-item` is a twin.
+- **Hover card.** `restyles: hover-card` through `content_class:`. The docs tell the host to pass `side: :top`, `open_delay: 300` and `close_delay: 200`: Poetry's close delay is an option, not a gap. A text trigger takes `astryx-component-hover-card-text` (the dashed underline) and a link `astryx-component-hover-card-link` (solid). The root is a div, so a trigger in running text sits in `astryx_component_text(as: :div)` and the restyle sets the root inline-block. `hook-use-hover-card` is a twin.
+- **Status dot:**
+  - `astryx_component_status_dot(variant:, label:, pulsing:, tooltip:) { icon }` is an 8px `span role="img"`, separate from the avatar's `status:` dot.
+  - With `tooltip:`, it is not a tab stop, as in the original, so the tooltip opens on hover only.
+- **Twins of this batch.** `component-icon-button` is `<Button isIconOnly>`: skip it as a twin of `astryx-component-button`, whose `size: :icon-sm`, `:icon` and `:icon-lg` with `label:` draw the original's squares.
+- **Checkbox input:**
+  - `value:` and `unchecked_value:` reach Poetry's checkbox, so boxes sharing `name: "topics[]"` with `unchecked_value: nil` post one entry for each checked box.
+  - `labelled_by:` renders the box alone, named by another element. Checkbox-list's rows call it that way.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

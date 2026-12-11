@@ -1,0 +1,74 @@
+name: astryx-component-collapsible-group
+type: registry:component
+title: Collapsible Group
+description: Coordinates Astryx-style collapsibles so only one (single) or any number (multiple) is open, with optional hairline dividers, row density and chevron position. Draws no box unless dividers are on.
+registryDependencies:
+  - astryx-component-collapsible
+docs: >-
+  astryx_component_collapsible_group(type: :single, value: "general") do |group| ... end
+  holds collapsibles written as group.collapsible(value: "general", label:
+  "General") { panel }, each rendering poetry_collapsible in the
+  astryx-component-collapsible look. Collapsibles may sit anywhere in the
+  block, each wrapped in a card or a stack if you like. type: :single (the
+  default) closes the others when one opens, and closing the open one leaves
+  none; type: :multiple lets each stand alone. value: is what is open at first,
+  a string for single and a list for multiple; the original's Collapsible
+  opens by default, but inside a group this value decides. The group announces
+  community--astryx-component-collapsible-group:change with the open values in
+  detail.value. dividers: true makes the root a column with a 1px border-colour
+  hairline above every collapsible but the first, and density defaults to
+  balanced; without it the root is a display: contents element and draws
+  nothing. density: :compact, :balanced or :spacious sets each row's trigger
+  block padding to 4, 8 or 12px and the panel's block-end padding to the same.
+  chevron_position: :end (the default) or :start sets where the chevrons sit;
+  a collapsible's own chevron_position: wins. label_size: :body gives a row
+  the 14px label for rows that share a surface; the default :large is the 17px
+  heading of a surface of its own. disabled: locks a collapsible. The panel
+  shows and hides at once, without the original's opt-in height animation. The
+  original is packages/core/src/Collapsible/CollapsibleGroup.tsx,
+  CollapsibleGroupContext.tsx and Collapsible.tsx in meta/astryx at v0.7.22,
+  which the registry item re-exports.
+css: |
+  /* Adapted from Astryx's CollapsibleGroup (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx, packages/core/src/Collapsible at v0.7.22.
+     The root draws no box: display: contents, so the host's markup round
+     each collapsible lays out as if the group were not there. With dividers
+     it is a column, and each collapsible but the first of its parent draws
+     a hairline above itself. Density is the trigger's block padding and the
+     panel's block-end padding: 4, 8 and 12px. */
+  .astryx-component-collapsible-group {
+    display: contents;
+  }
+  .astryx-component-collapsible-group[data-dividers="true"] {
+    display: flex;
+    flex-direction: column;
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-divided="true"]:not(:first-child) {
+    border-block-start: 1px solid var(--border);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="compact"] > [data-slot="collapsible-trigger"] {
+    padding-block: calc(var(--spacing) * 1);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="balanced"] > [data-slot="collapsible-trigger"] {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="spacious"] > [data-slot="collapsible-trigger"] {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="compact"] > [data-slot="collapsible-content"] {
+    padding-block-end: calc(var(--spacing) * 1);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="balanced"] > [data-slot="collapsible-content"] {
+    padding-block-end: calc(var(--spacing) * 2);
+  }
+  .astryx-component-collapsible-group [data-astryx-component-collapsible-group-item][data-density="spacious"] > [data-slot="collapsible-content"] {
+    padding-block-end: calc(var(--spacing) * 3);
+  }
+source:
+  registry: "@astryx"
+  item: component-collapsible-group
+  url: https://astryx.atmeta.com/shadcn/component-collapsible-group.json
+  sha256: a951c86b67d8f8f278cbd27f2ec3c20530772d470d7ae20237a9dbd6c8e04abf
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

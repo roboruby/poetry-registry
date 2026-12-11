@@ -1,0 +1,87 @@
+{
+  "name": "astryx-component-status-dot",
+  "type": "registry:component",
+  "title": "Status Dot",
+  "description": "A small colored dot that communicates status like online/offline presence or severity levels. Supports five semantic variants and an optional pulse animation. Always pair with a visible text label, as color alone should not carry meaning.",
+  "registryDependencies": [
+    "astryx-component-tooltip",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f5711069cac5",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-status-dot",
+      "url": "https://astryx.atmeta.com/shadcn/component-status-dot.json",
+      "sha256": "dec67e9177223ebea98d043ad79d5440cf47ec4f3328c90d4c91cbd2f7bd4ba6",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-status-dot.webp",
+      "width": 1344,
+      "height": 840
+    },
+    "demo": "<%# The original's showcase, its status list, its pulsing row and its tab labels with a dot after them. Each dot sits beside the text that says its status. %>\n<% statuses = [\n     [ :success, \"Online\" ],\n     [ :warning, \"Away\" ],\n     [ :error, \"Offline\" ],\n     [ :neutral, \"Unknown\" ]\n   ] %>\n<div class=\"flex w-full min-w-0 flex-col gap-8 px-2 py-4\" id=\"astryx-component-status-dot-demo\">\n  <div class=\"flex items-center gap-2\" id=\"astryx-component-status-dot-variants\">\n    <%= astryx_component_status_dot(variant: :success, label: \"Positive\") %>\n    <%= astryx_component_status_dot(variant: :warning, label: \"Warning\") %>\n    <%= astryx_component_status_dot(variant: :error, label: \"Negative\") %>\n    <%= astryx_component_status_dot(variant: :accent, label: \"Info\") %>\n    <%= astryx_component_status_dot(variant: :neutral, label: \"Neutral\") %>\n  </div>\n\n  <div class=\"flex flex-col gap-2\">\n    <% statuses.each do |variant, name| %>\n      <div class=\"flex items-center gap-2 text-sm\">\n        <%= astryx_component_status_dot(variant: variant, label: name) %>\n        <span><%= name %></span>\n      </div>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-wrap items-center gap-4 text-sm\" id=\"astryx-component-status-dot-pulsing\">\n    <span class=\"flex items-center gap-2\"><%= astryx_component_status_dot(variant: :success, label: \"Live\", pulsing: true) %>Live</span>\n    <span class=\"flex items-center gap-2\"><%= astryx_component_status_dot(variant: :warning, label: \"Processing\", pulsing: true) %>Processing</span>\n    <span class=\"flex items-center gap-2\"><%= astryx_component_status_dot(variant: :error, label: \"Error\", pulsing: true) %>Error</span>\n  </div>\n\n  <div class=\"flex items-center gap-6 text-sm font-medium\">\n    <span class=\"flex items-center gap-2\">Production <%= astryx_component_status_dot(variant: :success, label: \"Healthy\") %></span>\n    <span class=\"flex items-center gap-2\">Staging <%= astryx_component_status_dot(variant: :warning, label: \"Degraded\") %></span>\n    <span class=\"flex items-center gap-2\">Development</span>\n  </div>\n\n  <div class=\"flex flex-wrap items-center gap-6 pt-10 text-sm\">\n    <span class=\"flex items-center gap-2\">\n      <%= astryx_component_status_dot(variant: :success, label: \"Online\", tooltip: \"Online since 9:00\", id: \"astryx-component-status-dot-tip\") %>\n      Hover the dot\n    </span>\n    <span class=\"flex items-center gap-2\">\n      <%= astryx_component_status_dot(variant: :success, label: \"Verified\") { poetry_icon(name: :check, class: \"size-full stroke-[1.5px]\") } %>\n      Verified\n    </span>\n    <span class=\"flex items-center gap-2\">\n      <%= astryx_component_status_dot(variant: :error, label: \"Failed\") { poetry_icon(name: :x, class: \"size-full stroke-[1.5px]\") } %>\n      Failed\n    </span>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_status_dot",
+      "options": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The status, as the dot's accessible name. Always give it."
+        },
+        {
+          "name": "pulsing",
+          "type": "boolean",
+          "default": false,
+          "description": "Fade the dot between full and half strength every 2s; still under reduced motion."
+        },
+        {
+          "name": "tooltip",
+          "type": "string",
+          "description": "Text shown on hover above the dot, 4px away. Blank shows none."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "success",
+            "warning",
+            "error",
+            "accent",
+            "neutral"
+          ],
+          "default": "neutral",
+          "description": "success, warning, error, accent or neutral."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Colour alone does not carry meaning: put the dot beside visible text that says the status, or pass a different icon block per variant.",
+        "label: is required: it names the dot for a screen reader. Make it the status (Online), not the word dot.",
+        "tooltip: puts the dot in a div, so it cannot sit inside a <p>; use a flex row or a span row round it."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_status_dot/component.rb",
+      "target": "app/components/community/astryx_component_status_dot/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_status_dot/preview.rb",
+      "target": "app/components/community/astryx_component_status_dot/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_status_dot/style.rb",
+      "target": "app/components/community/astryx_component_status_dot/style.rb"
+    }
+  ],
+  "docs": "astryx_component_status_dot(variant: :success, label: \"Online\") renders the standalone 8px status dot: a round span with role img named by label:, that never shrinks in a flex row. variant: is :success, :warning, :error, :accent or :neutral (the status fills, the destructive red, the primary, the muted foreground), each with the page's background as the ink of an icon drawn in it. pulsing: true fades it between full and half strength on a 2s ease-in-out loop, and not at all under reduced motion. tooltip: shows that text above the dot after a 200ms rest, in Poetry's tooltip and the astryx-component-tooltip restyle; the dot is not a tab stop, as the original's, so the tooltip is reached by hover and the status by the label beside the dot. The tooltip's root is a div, so a dot with one cannot sit inside a p. A block draws an icon (poetry_icon) in the same 8px field, hidden from assistive tech: use a different icon per variant so colour is not the only signal. Colour alone does not carry meaning, so put visible text beside the dot. Under forced colours the dot gets a 1px outline in the text colour. Left out: the avatar's status dot, which is the avatar's status:. From the original's packages/core/src/StatusDot/StatusDot.tsx at v0.7.22."
+}

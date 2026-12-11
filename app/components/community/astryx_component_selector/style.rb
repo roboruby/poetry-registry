@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+module Community
+  module AstryxComponentSelector
+    # The control's class scopes the item's stylesheet, which holds the
+    # look in the base layer: the trigger's box in its three looks, its
+    # focus, hover, press, status and disabled states, the popup's surface,
+    # the search row and the rows.
+    class Style < Poetry::Core::Style
+      base "astryx-component-selector"
+
+      element :box, "astryx-component-selector-box"
+      element :start, ""
+      element :trigger, ""
+      element :value_icon, ""
+      element :value_text, ""
+      element :value, ""
+      element :clear, ""
+      element :status, ""
+      element :chevron, ""
+      element :panel, ""
+      element :search_row, ""
+      element :search_field, ""
+      element :search_icon, ""
+      element :search, ""
+      element :search_clear, ""
+      element :list, ""
+      element :empty, ""
+      element :section, ""
+      element :heading, ""
+      element :option, ""
+      element :option_content, ""
+      element :option_icon, ""
+      element :option_text, ""
+      element :option_label, ""
+      element :option_description, ""
+      element :mark, ""
+      element :live, ""
+    end
+  end
+end

@@ -9,8 +9,13 @@ module Community
     # the row. The box is Poetry's checkbox, a button[role=checkbox] that
     # carries the state in aria-checked ("mixed" when checked: is
     # :indeterminate) and, with name:, a hidden checkbox and Rails' hidden
-    # unchecked value that submit it. The label points at it, and a click on
-    # the description toggles it too.
+    # unchecked value that submit it: "1" and "0", or value: and
+    # unchecked_value: where the form wants others. With unchecked_value: nil
+    # an unchecked box posts nothing, so boxes sharing a name: "topics[]"
+    # post one topics[] entry for each checked box. The label points at it,
+    # and a click on the description toggles it too. labelled_by: names the
+    # checkbox by another element's id and renders no label or description
+    # column: the box alone, for a row whose own label does that.
     #
     # Unchecked, the box is the page's background inside a strong edge;
     # checked or indeterminate, it fills with the primary colour and shows
@@ -41,6 +46,10 @@ module Community
     # @example A setting, checked, with a description
     #   <%= astryx_component_checkbox_input(label: "Subscribe", description: "Receive weekly updates", checked: true, name: "subscribed") %>
     #
+    # @example A group that posts topics[]=value for each checked box
+    #   <%= astryx_component_checkbox_input(label: "Design", name: "topics[]", value: "design", unchecked_value: nil, checked: true) %>
+    #   <%= astryx_component_checkbox_input(label: "Research", name: "topics[]", value: "research", unchecked_value: nil) %>
+    #
     # @example A select-all box over a partial selection
     #   <%= astryx_component_checkbox_input(label: "Select all notifications", checked: :indeterminate) %>
     #
@@ -62,7 +71,8 @@ module Community
       AGENT_RULES = [
         "label: is always required; label_hidden: true keeps it for assistive technology only, where the row around the box names it.",
         "checked: is true, false or :indeterminate (a select-all box over a partial selection); no gesture produces :indeterminate.",
-        "Give it name: to submit it with a form: Rails' \"1\" when checked and \"0\" when not. A disabled checkbox submits nothing.",
+        "Give it name: to submit it with a form: Rails' \"1\" when checked and \"0\" when not, or value: and unchecked_value:. A disabled checkbox submits nothing.",
+        "A group that posts name[]=value takes name: \"name[]\", a value: on each box and unchecked_value: nil.",
         "Explain a disabled checkbox with disabled_message:, never by wrapping it in a tooltip.",
         "A setting that takes effect at once is a switch, not a checkbox."
       ].freeze
@@ -80,10 +90,15 @@ module Community
         end
       end
 
-      option :label, :string, required: true, doc: "The label's text, always rendered for assistive technology."
+      option :label, :string, required: true, doc: "The label's text, always rendered for assistive technology (not with labelled_by:)."
       option :checked, ActiveModel::Type::Value.new, default: false, doc: "true, false or :indeterminate."
       option :id, :string, doc: "The checkbox's DOM id, which the label points at; the description's and status's ids start with it."
-      option :name, :string, doc: "The form name: the checkbox then submits \"1\" when checked and \"0\" when not."
+      option :name, :string, doc: "The form name: the checkbox then submits value: when checked and unchecked_value: when not."
+      option :value, :string, default: "1", doc: "What the checkbox submits when checked."
+      option :unchecked_value, :string, default: "0",
+                                        doc: "What it submits when not; nil submits nothing, the checkbox-array idiom (name: \"topics[]\")."
+      option :labelled_by, :string,
+             doc: "The id of the element that names the checkbox: no label or description column renders, and the box is as with label_hidden:."
       option :description, :string, doc: "Help text under the label, which also describes the checkbox."
       option :label_hidden, :boolean, default: false, doc: "Keeps the label and the description for assistive technology only."
       option :disabled, :boolean, default: false,
@@ -142,7 +157,7 @@ module Community
         attrs["data-disabled"] = "true" if disabled
         attrs["data-read-only"] = "true" if read_only
         attrs["data-loading"] = "true" if loading
-        attrs["data-label-hidden"] = "true" if label_hidden
+        attrs["data-label-hidden"] = "true" if label_hidden || labelled_by.present?
         attrs["data-astryx-component-checkbox-input-width"] = width_scope if width_value
         super(attrs)
       end
@@ -192,7 +207,7 @@ module Community
           own = own.except("data-slot")
         end
         attrs = Poetry::Core::HTML::Attributes.merged(own, wiring).symbolize_keys
-        element_tag(:div, safe_join([ box(anchor:), text_column ]), **attrs)
+        element_tag(:div, safe_join([ box(anchor:), (text_column unless labelled_by.present?) ].compact), **attrs)
       end
 
       # Poetry's checkbox, the marks over it and, while loading, the spinner.
@@ -209,10 +224,11 @@ module Community
           "aria-disabled" => ("true" if disabled), "aria-readonly" => ("true" if read_only),
           "aria-busy" => ("true" if loading)
         }.compact
+        own["aria-labelledby"] = labelled_by if labelled_by.present?
         own["data-poetry--core--popper-target"] = "anchor" if anchor
         attrs = Poetry::Core::HTML::Attributes.merged(checkbox_attributes || {}, own).symbolize_keys.except(:id)
         render(Poetry::Ui::Checkbox::Component.new(id: control_id, checked: state, name: (name unless disabled),
-                                                   required: required && !optional, **attrs))
+                                                   value:, unchecked_value:, required: required && !optional, **attrs))
       end
 
       # The original's check (a 10-unit path at a 1.5 stroke) and its bar,

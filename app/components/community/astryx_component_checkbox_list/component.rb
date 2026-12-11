@@ -47,9 +47,6 @@ module Community
       DENSITIES = Community::AstryxComponentItem::Component::DENSITIES
       ALIGNS = Community::AstryxComponentItem::Component::ALIGNS
       STATUSES = %i[error warning success].freeze
-      # The original's check, a 10-unit path at a 1.5 stroke, as the
-      # checkbox input item draws it in its marks.
-      CHECK = "M8.5 2.5L4 7.5L1.5 5"
       # The tooltip's own focus and blur actions move to focusin and
       # focusout, so focus on a checkbox inside the group opens it.
       FOCUS_ACTIONS = { "focus->" => "focusin->", "blur->" => "focusout->" }.freeze
@@ -67,11 +64,6 @@ module Community
       use_stimulus do
         on :root do
           controller :"community--astryx-component-checkbox-list", if: :required_group? do
-            register
-          end
-        end
-        on :box do
-          controller :"community--astryx-component-checkbox-input" do
             register
           end
         end
@@ -110,9 +102,6 @@ module Community
       part "astryx-component-checkbox-list-trigger", "With a disabled message, the tooltip's trigger round the group " \
                                                      "(it takes the tooltip's slot, tooltip-trigger)"
       part "astryx-component-checkbox-list-label", "A row's label: a <label> for its checkbox whose hit area covers the row"
-      part "astryx-component-checkbox-list-box", "A row's box: the checkbox input item's root round Poetry's checkbox, " \
-                                                 "its marks and, while loading, the spinner (it takes that item's slot, " \
-                                                 "astryx-component-checkbox-input)"
       part "astryx-component-checkbox-list-description", "A row description's hidden copy, which describes its checkbox"
       part "astryx-component-checkbox-list-reason", "The disabled message's hidden copy, which describes the group and each checkbox"
       part "astryx-component-checkbox-list-blank", "With name:, the blank name[] posted before the checked values"
@@ -143,7 +132,7 @@ module Community
         raise ArgumentError, "astryx_component_checkbox_list item #{label.inspect} needs value: when the list has value:" if collection? && !row_value
 
         @rows = (@rows || 0) + 1
-        row = Row.new(id: "#{control_id}-option-#{@rows}", value: row_value, description:, disabled: disabled || self.disabled,
+        row = Row.new(id: "#{control_id}-option-#{@rows}", label:, value: row_value, description:, disabled: disabled || self.disabled,
                       loading:, state: row_state(row_value, checked))
         mode = if row.disabled then "disabled"
         elsif read_only then "read-only"
@@ -179,7 +168,7 @@ module Community
       private
 
       # One row's state, worked out once.
-      Row = Struct.new(:id, :value, :description, :disabled, :loading, :state, keyword_init: true) do
+      Row = Struct.new(:id, :label, :value, :description, :disabled, :loading, :state, keyword_init: true) do
         def label_id = "#{id}-label"
         def description_id = "#{id}-description"
       end
@@ -233,49 +222,22 @@ module Community
         element_tag(:label, text, **element_attributes(:label, { "for" => row.id, "id" => row.label_id }))
       end
 
-      # The checkbox input item's root, row and box round Poetry's checkbox,
-      # so the box wears that item's look and its controller holds the
-      # clicks of a read-only or loading row. The checkbox is named by the
-      # row's label and described by the description's copy.
+      # The checkbox input item, as its box alone (labelled_by: the row's
+      # label), so the box wears that item's look and its controller holds
+      # the clicks of a read-only or loading row. With name: and the row's
+      # value it posts name[], with no unchecked value; a disabled row stays
+      # focusable through aria-disabled and posts nothing. The checkbox is
+      # named by the row's label and described by the description's copy.
       def box(row)
-        attrs = {
-          "data-slot" => "astryx-component-checkbox-input", "data-size" => (density == :compact ? "sm" : "md"),
-          "data-label-hidden" => "true", "data-disabled" => ("true" if row.disabled),
-          "data-read-only" => ("true" if read_only), "data-loading" => ("true" if row.loading)
-        }.compact
-        parts = [ checkbox(row), marks, (spinner if row.loading) ]
-        inner = element_tag(:span, safe_join(parts.compact), "data-slot": "astryx-component-checkbox-input-box")
-        line = element_tag(:div, inner, class: "astryx-component-checkbox-input-row", "data-slot": "astryx-component-checkbox-input-row")
-        element_tag(:div, safe_join([ line, description_copy(row) ].compact), **element_attributes(:box, attrs))
-      end
-
-      # Poetry's checkbox. With name: and the row's value it posts name[];
-      # a disabled row stays focusable through aria-disabled and posts
-      # nothing.
-      def checkbox(row)
         described = [ (row.description_id if row.description.present?), (reason_id if tooltip?) ].compact.join(" ").presence
-        own = {
-          "aria-labelledby": row.label_id, "aria-describedby": described, "aria-invalid": ("true" if error?),
-          "aria-disabled": ("true" if row.disabled), "aria-readonly": ("true" if read_only),
-          "aria-busy": ("true" if row.loading)
-        }.compact
-        posted = name.present? && row.value && !row.disabled ? "#{name}[]" : nil
-        render(Poetry::Ui::Checkbox::Component.new(id: row.id, checked: row.state, name: posted, value: row.value.to_s,
-                                                   unchecked_value: nil, **own))
-      end
-
-      # The original's check and its bar, shown by the checkbox input
-      # item's stylesheet from the checkbox's live state.
-      def marks
-        check = content_tag(:svg, tag.path(d: CHECK, stroke: "currentColor", "stroke-width": "1.5", fill: "none",
-                                           "stroke-linecap": "round", "stroke-linejoin": "round"),
-                            viewBox: "0 0 10 10", focusable: "false")
-        element_tag(:span, safe_join([ check, tag.span ]), "data-slot": "astryx-component-checkbox-input-marks", "aria-hidden": "true")
-      end
-
-      def spinner
-        element_tag(:span, render(Community::AstryxComponentSpinner::Component.new(size: :sm, shade: :inherit)),
-                    "data-slot": "astryx-component-checkbox-input-spinner")
+        own = { "aria-describedby": described, "aria-invalid": ("true" if error?) }.compact
+        posted = name.present? && row.value ? "#{name}[]" : nil
+        input = render(Community::AstryxComponentCheckboxInput::Component.new(
+                         id: row.id, label: row.label, labelled_by: row.label_id, checked: row.state, name: posted, value: row.value.to_s,
+                         unchecked_value: nil, size: (density == :compact ? :sm : :md), disabled: row.disabled,
+                         read_only:, loading: row.loading, checkbox_attributes: own
+                       ))
+        safe_join([ input, description_copy(row) ].compact)
       end
 
       # The description's copy that describes the checkbox: hidden, so a

@@ -1,0 +1,237 @@
+name: astryx-component-segmented-control
+type: registry:component
+title: Segmented Control
+description: One choice from a small set of segments on a tinted track, the chosen one raised on a surface pill that slides to the next, chosen by a press or the arrow keys, at three sizes, hugging its segments or filling its container.
+registryDependencies:
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_segmented_control(label: "View mode", value: "grid") do
+  |control| ... end renders Poetry's single toggle group (role="radiogroup",
+  named by label:, which is required and never shown) with one segment per
+  control.item(value:, label:) in the block. An item takes icon: (a Lucide
+  name, drawn at 14, 16 or 18px before the label), label_hidden: true (the
+  icon alone, with label: as the segment's accessible name) and disabled:
+  true (dimmed, skipped by the arrow keys, never chosen). A press selects a
+  segment, and so do ArrowLeft, ArrowRight, Home and End, which move along
+  the segments and wrap; pressing the selected segment keeps it, so the
+  control always holds one value. The selected segment's label turns to the
+  foreground at semibold over a pill in the background colour with a small
+  shadow, which slides to the new segment in 175ms (at once under reduced
+  motion). size: :sm, :md (the default) or :lg gives segments 24, 28 and
+  32px tall inside a 2px track; layout: :fill stretches them equally across
+  the container, where the default :hug sizes the control to its segments
+  and, when it is too narrow, cuts the labels with an ellipsis. disabled:
+  true dims the whole control and blocks every choice while the selected
+  segment keeps the Tab stop; disabled_message: "..." says why in a tooltip
+  above it on hover and on keyboard focus (the astryx-component-tooltip
+  bubble). A choice dispatches poetry:toggle-group:change with the value in
+  its detail; the control is UI state and posts nothing in a form. Includes
+  a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_segmented_control_controller.js
+  for the arrow keys' selection and the guard on the selected segment.
+  Adapted from the original's packages/core/src/SegmentedControl/ at
+  v0.7.22 (SegmentedControl.tsx, SegmentedControlItem.tsx and
+  useSegmentedSelectionMotion.ts).
+css: |
+  /* Adapted from Astryx's SegmentedControl (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/SegmentedControl/
+     SegmentedControl.tsx and SegmentedControlItem.tsx at v0.7.22, the
+     selection's slide from useSegmentedSelectionMotion.ts, the hover and
+     press tints from utils/interactionOverlay.stylex.ts, the focus ring
+     from utils/focusOutline.stylex.ts and the tokens from
+     theme/tokens.stylex.ts. Colours are Poetry tokens: neutral -> secondary
+     (the track), background-surface -> background (the pill),
+     text-primary -> foreground (the selected label), text-secondary ->
+     muted-foreground (the others); the hover and press tints are the
+     foreground at 5% and 10%. The track's look sits in the base layer, so a
+     host's utilities on the control still win; the segments' rules are
+     unlayered, because they must beat the toggle's own utility classes. */
+  @layer base {
+    .astryx-component-segmented-control[role="radiogroup"][data-layout] {
+      --astryx-component-segmented-control-shade: rgb(0 0 0 / 0.1);
+      --astryx-component-segmented-control-inner-radius: max(0px, calc(var(--radius-md) - calc(var(--spacing) * 0.5)));
+      position: relative;
+      isolation: isolate;
+      anchor-scope: --astryx-component-segmented-control-selected;
+      align-items: center;
+      padding: calc(var(--spacing) * 0.5);
+      border-radius: var(--radius-md);
+      background-color: var(--secondary);
+    }
+    /* The dark scheme deepens the pill's shadow, as the original's does. */
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]:where(.dark, .dark *) {
+      --astryx-component-segmented-control-shade: rgb(0 0 0 / 0.2);
+    }
+    /* Hug never runs past its container while a segment has a label to cut;
+       a control of icon-only segments keeps its size. */
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]:has([role="radio"]:not([aria-label])) {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .astryx-component-segmented-control[role="radiogroup"][data-layout][data-disabled] {
+      opacity: 0.5;
+    }
+
+    /* The selected segment's surface: the track's ::after, anchored to the
+       pressed segment, under every segment's content. It comes after the
+       segments in tree order, as an anchor requires, and slides between
+       them on the theme's fast duration and standard ease. */
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      position-anchor: --astryx-component-segmented-control-selected;
+      top: anchor(top, 0px);
+      left: anchor(left, 0px);
+      width: anchor-size(width, 0px);
+      height: anchor-size(height, 0px);
+      border-radius: var(--astryx-component-segmented-control-inner-radius);
+      background-color: var(--background);
+      box-shadow: 0 1px 1px var(--astryx-component-segmented-control-shade), 0 2px 8px var(--astryx-component-segmented-control-shade);
+      pointer-events: none;
+      transition-property: top, left, width, height;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]:not(:has(> [data-pressed]))::after {
+      visibility: hidden;
+    }
+  }
+
+  /* Outside the layers: what Poetry's toggle group and toggles set with
+     their own utility classes (the gap read from an inline variable,
+     w-fit, shrink-0, outline-none, the focus ring, the hover and pressed
+     fills) is answered here. */
+  .astryx-component-segmented-control[role="radiogroup"][data-layout] {
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .astryx-component-segmented-control[role="radiogroup"][data-layout="fill"] {
+    width: 100%;
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"] {
+    position: relative;
+    z-index: 1;
+    flex: 0 1 auto;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    height: max(calc(var(--spacing) * 7), 1lh);
+    padding: 0 calc(var(--spacing) * 3);
+    border: 0;
+    border-radius: var(--astryx-component-segmented-control-inner-radius);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    transition-property: color, background-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* sm is 24px with 8px sides and the 12px supporting type on a 20px line;
+     lg is 32px. A taller label line grows the segment. */
+  .astryx-component-segmented-control [data-slot="toggle-group-item"][data-size="sm"] {
+    height: max(calc(var(--spacing) * 6), 1lh);
+    padding: 0 calc(var(--spacing) * 2);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"][data-size="lg"] {
+    height: max(calc(var(--spacing) * 8), 1lh);
+  }
+  /* An icon-only segment has no label to cut, so it keeps its size. */
+  .astryx-component-segmented-control [data-slot="toggle-group-item"][aria-label] {
+    flex-shrink: 0;
+  }
+  .astryx-component-segmented-control[data-layout="fill"] > [data-slot="toggle-group-item"] {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"][data-pressed] {
+    anchor-name: --astryx-component-segmented-control-selected;
+    color: var(--foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+  /* The hover and press tints, on the segments a press can change. */
+  @media (hover: hover) {
+    .astryx-component-segmented-control [data-slot="toggle-group-item"]:hover:not([data-pressed], [aria-disabled="true"]) {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"]:active:not([data-pressed], [aria-disabled="true"]) {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"][aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .astryx-component-segmented-control [data-slot="toggle-group-item"]:focus-visible {
+    z-index: 2;
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  .astryx-component-segmented-control [data-slot="astryx-component-segmented-control-icon"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .astryx-component-segmented-control [data-size="sm"] > [data-slot="astryx-component-segmented-control-icon"] {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+  .astryx-component-segmented-control [data-size="lg"] > [data-slot="astryx-component-segmented-control-icon"] {
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+  }
+  .astryx-component-segmented-control [data-slot="astryx-component-segmented-control-icon"] > svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.5px;
+  }
+  .astryx-component-segmented-control [data-slot="astryx-component-segmented-control-label"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]::after,
+    .astryx-component-segmented-control [data-slot="toggle-group-item"] {
+      transition-duration: 0s;
+    }
+  }
+  /* Without anchor positioning the selected segment paints its own surface. */
+  @supports not (anchor-name: --a) {
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]::after {
+      display: none;
+    }
+    .astryx-component-segmented-control [data-slot="toggle-group-item"][data-pressed] {
+      background-color: var(--background);
+      box-shadow: 0 1px 1px var(--astryx-component-segmented-control-shade), 0 2px 8px var(--astryx-component-segmented-control-shade);
+    }
+  }
+  /* Forced colours keep the selection: the pill and its label take the
+     platform's selected pair, as the original's do. */
+  @media (forced-colors: active) {
+    .astryx-component-segmented-control[role="radiogroup"][data-layout]::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    .astryx-component-segmented-control [data-slot="toggle-group-item"][data-pressed] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-segmented-control
+  url: https://astryx.atmeta.com/shadcn/component-segmented-control.json
+  sha256: 86d735e5c61254c6b1e8dc5faadfb2600290f1f38902a28476936b360de14792
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+module Community
+  module AstryxComponentSelector
+    class Preview < Poetry::Core::Preview::Base
+      FRUITS = %w[Apple Banana Orange Mango Pineapple].freeze
+      ROLES = [
+        { value: "admin", label: "Admin", description: "Full access to all resources" },
+        { value: "editor", label: "Editor", description: "Can edit and publish content" },
+        { value: "viewer", label: "Viewer", description: "Read-only access" }
+      ].freeze
+
+      def default
+        render_component(id: "preview-fruit", name: "fruit", label: "Fruit", placeholder: "Select a fruit...", options: FRUITS)
+      end
+
+      def chosen
+        render_component(id: "preview-role", name: "role", label: "Role", options: ROLES, value: "editor", clear: true)
+      end
+
+      def searchable
+        render_component(id: "preview-search", label: "Fruit", options: FRUITS, search: true)
+      end
+
+      def error
+        render_component(id: "preview-error", label: "Role", placeholder: "Choose a role...", options: ROLES,
+                         status: :error, status_message: "Please select a role")
+      end
+
+      def ghost
+        render_component(id: "preview-view", label: "Calendar view", label_hidden: true, variant: :ghost,
+                         options: [ { value: "day", label: "Day" }, { value: "week", label: "Week" } ], value: "week")
+      end
+
+      def disabled
+        render_component(id: "preview-locked", label: "Owner", options: FRUITS, value: "Apple", disabled: true,
+                         disabled_message: "You need the Editor role to change this")
+      end
+    end
+  end
+end

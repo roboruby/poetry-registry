@@ -1,0 +1,563 @@
+name: astryx-component-selector
+type: registry:component
+title: Selector
+description: Dropdown selector for choosing from a list of options.
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-tooltip
+  - astryx-component-check-indicator
+  - astryx-component-spinner
+docs: >-
+  astryx_component_selector(id:, label:, options: [...]) is a field for
+  choosing one value: a trigger showing the chosen option's label (or the
+  placeholder, "Select…") that opens a list. id: is the trigger's id and the
+  label's for. options: are strings or hashes of value:, label: (the value
+  when left out), description: (a second, muted line), icon: (a Lucide name,
+  shown in the trigger too once chosen) and disabled:; { type: :divider }
+  draws a rule and { type: :section, title:, options: [...] } groups rows
+  under a heading. Values must be unique. A click, or Enter, Space or Arrow
+  Down on the focused trigger, opens the list over the trigger with the
+  chosen row (else the first) on the trigger's line, as a native select
+  does; Arrow Up opens it on the last row. Focus stays on the trigger, a
+  combobox that names the highlighted row (aria-activedescendant). The
+  arrows, Home, End, Page Up and Page Down move the highlight over the rows
+  that can be chosen, Enter, Space or a click chooses and closes, Escape
+  closes with focus on the trigger, Tab and a press outside close; a
+  highlight set by a key is ringed, one set by the pointer is not. A
+  letter jumps to the next row that starts with it; with the list shut it
+  chooses that row, as a native select does, and says so politely. The
+  chosen row is medium weight with a check (indicator_position: :start
+  puts it first). value: is the chosen option's value and name: posts it
+  from a hidden field; each choice dispatches
+  community--astryx-component-selector:change with { value, label } and a
+  change event on the hidden field. clear: true adds a button that empties
+  the value (value and label null in the event), as Delete or Backspace on
+  the shut trigger do. search: true puts a search field on top of the list,
+  which opens under the trigger and gives the field focus; typing filters
+  the rows by label, hides a section with no match and the dividers, says
+  the count politely and shows empty_search_text: ("No results found") when
+  nothing matches; a printable key on the trigger opens the list with that
+  key typed; search_placeholder: replaces "Search…". empty_text: ("No
+  options") shows in an empty list, except while loading: true, which puts
+  a spinner in the trigger and sets aria-busy. placement: :below or :above
+  opens the list beside the trigger instead of over it, flipping when there
+  is no room. size: (:sm, :md, :lg) is 28, 32 or 36px, and the rows tighten
+  or loosen with it. variant: :input (the default) is the bordered field;
+  :secondary is a neutral fill and :ghost no fill, both borderless, medium
+  weight and as wide as their content, for toolbars (pair them with
+  label_hidden: true). start_icon: puts a 16px muted icon at the trigger's
+  start, in place of the chosen option's icon. disabled: dims the selector
+  to half, which keeps its tab stop (aria-disabled), opens nothing and posts
+  no value; disabled_message: adds a tooltip above it on hover and focus
+  and describes the trigger with it. read_only: shows the value with no
+  chevron and no list (aria-readonly) and still posts. status: (:error,
+  :warning, :success) colours the edge, with status_message: shown as
+  astryx_component_field's status: status_variant: :attached tucks it under
+  the trigger and puts the status glyph in the chevron's place (the
+  borderless looks float it instead), :detached floats it below, and
+  :tooltip shows only the glyph, a button that shows the message.
+  label_hidden:, description:, required:, optional: and label_tooltip: are
+  the field's; aria-invalid follows an error and aria-required a required
+  field. default_open: true opens the list on load without moving focus.
+  The list is a popover-coloured surface at the container radius with the
+  low shadow, opened in the browser's top layer so no ancestor clips it, as
+  wide as the trigger or its widest row, at most 300px tall; it follows the
+  trigger while the page scrolls. Width is a class on a wrapper (w-72). The
+  words are looked up under community.astryx_component_selector
+  (placeholder, search_placeholder, search_label, empty, empty_search, clear
+  with %{label}, result and results with %{count}, read_only, error,
+  warning, success). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_selector_controller.js.
+  From the original's packages/core/src/Selector/ at v0.7.22 (Selector.tsx,
+  SelectorOption.tsx, hooks.ts, types.ts, utils.ts).
+css: |
+  /* Adapted from Astryx's Selector and SelectorOption (MIT, Copyright (c)
+     2026 Meta Platforms, Inc.), meta/astryx: packages/core/src/Selector/
+     Selector.tsx and SelectorOption.tsx at v0.7.22, the trigger's surface
+     from Field/inputStyles.stylex.ts and Field/inputDisabledFocus.ts, the
+     search row from Field/PanelSearchInput.tsx, the states from
+     utils/interactionOverlay.stylex.ts and utils/focusOutline.stylex.ts,
+     the entrance from Layer/layerAnimations.stylex.ts, the tokens from
+     theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+     45% over the background, the accent -> ring, its muted tint -> ring at
+     20%, the surface -> background, the popover -> popover, the hover and
+     press overlays -> the foreground at 5% and 10%, the secondary text ->
+     muted-foreground, the status edges -> destructive, warning and
+     success. The look sits in the base layer, scoped to the control's
+     class and its parts' slots; the buttons inside the trigger and the
+     width of the borderless looks are answered outside it, over Poetry's
+     utilities. */
+  @layer base {
+    /* The control: its edge, height and row padding by size and status. */
+    .astryx-component-selector[data-slot="astryx-component-selector"] {
+      --astryx-component-selector-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-selector-hover: color-mix(in oklab, var(--astryx-component-selector-edge) 30%, transparent);
+      --astryx-component-selector-focus: var(--ring);
+      --astryx-component-selector-height: calc(var(--spacing) * 8);
+      --astryx-component-selector-row: calc(var(--spacing) * 1.5);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-selector[data-slot="astryx-component-selector"][data-size="sm"] {
+      --astryx-component-selector-height: calc(var(--spacing) * 7);
+      --astryx-component-selector-row: calc(var(--spacing) * 1);
+    }
+    .astryx-component-selector[data-slot="astryx-component-selector"][data-size="lg"] {
+      --astryx-component-selector-height: calc(var(--spacing) * 9);
+      --astryx-component-selector-row: calc(var(--spacing) * 2);
+    }
+    .astryx-component-selector[data-slot="astryx-component-selector"][data-status="error"] {
+      --astryx-component-selector-edge: var(--destructive);
+      --astryx-component-selector-focus: var(--destructive);
+      --astryx-component-selector-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-selector[data-slot="astryx-component-selector"][data-status="warning"] {
+      --astryx-component-selector-edge: var(--warning);
+      --astryx-component-selector-focus: var(--warning);
+      --astryx-component-selector-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-selector[data-slot="astryx-component-selector"][data-status="success"] {
+      --astryx-component-selector-edge: var(--success);
+      --astryx-component-selector-focus: var(--success);
+      --astryx-component-selector-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: the start icon, the trigger and the end controls in a row,
+       8px apart and 12px in from each side, at the element corner. */
+    .astryx-component-selector .astryx-component-selector-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-height: var(--astryx-component-selector-height);
+      padding-inline: calc(var(--spacing) * 3);
+      border: 1px solid var(--astryx-component-selector-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      cursor: pointer;
+      transition-property: border-color, box-shadow, background-color, scale;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-selector[data-variant="input"]:not([data-disabled], [data-read-only]) .astryx-component-selector-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-selector-hover);
+      }
+    }
+    .astryx-component-selector[data-variant="input"]:not([data-disabled]) .astryx-component-selector-box:focus-within {
+      border-color: var(--astryx-component-selector-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* Secondary and ghost: no edge, the neutral fill or none, medium
+       weight, the overlays on hover and press, a little press-in while
+       shut, and the ring 3px out on keyboard focus. */
+    .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]) .astryx-component-selector-box {
+      border-color: transparent;
+      background-color: transparent;
+      font-weight: 500;
+    }
+    .astryx-component-selector[data-variant="secondary"] .astryx-component-selector-box {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+    @media (hover: hover) {
+      .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled], [data-read-only]) .astryx-component-selector-box:hover {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      }
+    }
+    .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled], [data-read-only]) .astryx-component-selector-box:active {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+    .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled], [data-read-only], [data-open]) .astryx-component-selector-box:active:not(:has([data-slot="astryx-component-selector-clear"]:active, [data-slot="astryx-component-selector-status"] :active)) {
+      scale: 0.98;
+    }
+    .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]) .astryx-component-selector-box:has(> [data-slot="astryx-component-selector-trigger"]:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    @media (pointer: coarse) {
+      .astryx-component-selector .astryx-component-selector-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-selector .astryx-component-selector-box {
+        transition-duration: 0s;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the trigger has keyboard focus. Read
+       only: the default cursor. */
+    .astryx-component-selector[data-disabled] .astryx-component-selector-box {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+    }
+    .astryx-component-selector[data-variant="input"][data-disabled] .astryx-component-selector-box {
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    }
+    .astryx-component-selector[data-variant="input"][data-disabled] .astryx-component-selector-box:has(> [data-slot="astryx-component-selector-trigger"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    .astryx-component-selector[data-read-only] .astryx-component-selector-box {
+      cursor: default;
+    }
+
+    /* The trigger: the free width, the value icon then the value, cut
+       with an ellipsis; the placeholder is muted. */
+    button[data-slot="astryx-component-selector-trigger"] {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      align-self: stretch;
+      gap: calc(var(--spacing) * 2);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: inherit;
+      outline: none;
+    }
+    [data-slot="astryx-component-selector-value-text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .astryx-component-selector:not([data-has-value]) [data-slot="astryx-component-selector-value-text"] {
+      color: var(--muted-foreground);
+    }
+    :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"]) {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-selector-value-icon"][hidden] {
+      display: none;
+    }
+    :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The chevron turns over while the list is open. */
+    [data-slot="astryx-component-selector-chevron"] {
+      transition: rotate 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-selector[data-open] [data-slot="astryx-component-selector-chevron"] {
+      rotate: 180deg;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-selector-chevron"] {
+        transition-duration: 0s;
+      }
+    }
+
+    /* The status glyph in the chevron's place, in the status colour. */
+    [data-slot="astryx-component-selector-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-selector-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-selector-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-selector-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The popup: a manual popover the controller places; the popover fill
+       at the container corner with the low shadow, deeper in the dark
+       scheme; at least as wide as the trigger, at most the window. */
+    [data-slot="astryx-component-selector-panel"] {
+      --astryx-component-selector-ink: rgb(0 0 0 / 0.1);
+      box-sizing: border-box;
+      position: fixed;
+      inset: auto;
+      width: auto;
+      height: auto;
+      max-width: calc(100vw - calc(var(--spacing) * 4));
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 1px 1px var(--astryx-component-selector-ink), 0 2px 8px var(--astryx-component-selector-ink);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+    [data-slot="astryx-component-selector-panel"]:where(.dark *) {
+      --astryx-component-selector-ink: rgb(0 0 0 / 0.2);
+    }
+    [data-slot="astryx-component-selector-panel"][hidden] {
+      display: none;
+    }
+    [data-slot="astryx-component-selector-panel"][data-open] {
+      animation: community-astryx-component-selector-enter 230ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+      transform-origin: var(--astryx-component-selector-origin, 50% 0);
+    }
+    [data-slot="astryx-component-selector-panel"][data-open][data-side="top"] {
+      --astryx-component-selector-from: 0 8px;
+      transform-origin: 50% 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-selector-panel"][data-open] {
+        animation: none;
+      }
+    }
+
+    /* The search row: a 4px frame (5px at the sides under the bordered
+       trigger) round a field of the magnifier, the input and its clear
+       button, 6px by 8px at the element corner; the ring shows inside it
+       while a key brought focus there. A rule follows it. */
+    [data-slot="astryx-component-selector-search-row"] {
+      padding: calc(var(--spacing) * 1);
+    }
+    .astryx-component-selector[data-variant="input"] [data-slot="astryx-component-selector-search-row"] {
+      padding-inline: 5px;
+    }
+    [data-slot="astryx-component-selector-search-field"] {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+    }
+    [data-slot="astryx-component-selector-panel"][data-keyboard] [data-slot="astryx-component-selector-search-field"]:has(input:focus-visible) {
+      box-shadow: inset 0 0 0 2px var(--ring);
+    }
+    input[data-slot="astryx-component-selector-search"] {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--popover-foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      outline: none;
+    }
+    input[data-slot="astryx-component-selector-search"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+
+    /* The list: 4px of padding (5px at the sides under the bordered
+       trigger), at most 300px or the window, scrolling inside. */
+    [data-slot="astryx-component-selector-list"] {
+      box-sizing: border-box;
+      position: relative;
+      max-height: min(300px, calc(100dvh - calc(var(--spacing) * 4)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: calc(var(--spacing) * 1);
+      outline: none;
+    }
+    .astryx-component-selector[data-variant="input"] [data-slot="astryx-component-selector-list"] {
+      padding-inline: 5px;
+    }
+    [data-slot="astryx-component-selector-list"] > [data-slot="separator"] {
+      margin-block: calc(var(--spacing) * 1);
+    }
+    [data-slot="astryx-component-selector-empty"] {
+      padding: calc(var(--spacing) * 3);
+      text-align: center;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-selector-empty"][hidden],
+    [data-slot="astryx-component-selector-section"][hidden],
+    [data-slot="astryx-component-selector-option"][hidden] {
+      display: none;
+    }
+    [data-slot="astryx-component-selector-heading"] {
+      padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+      user-select: none;
+    }
+
+    /* A row: 8px in from each side, 4, 6 or 8px from top and bottom by
+       size, at the element corner; the highlight is the hover overlay, and
+       a highlight a key set is ringed 2px inside. The chosen row is medium
+       weight; a disabled one is half strength. */
+    [data-slot="astryx-component-selector-option"] {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      padding-block: var(--astryx-component-selector-row);
+      padding-inline: calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+    }
+    [data-slot="astryx-component-selector-option"][data-highlighted] {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    [data-slot="astryx-component-selector-option"][data-highlighted][data-keyboard] {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+    [data-slot="astryx-component-selector-option"][aria-selected="true"] {
+      font-weight: 500;
+    }
+    [data-slot="astryx-component-selector-option"][data-disabled] {
+      opacity: 0.5;
+      cursor: default;
+    }
+    @media (forced-colors: active) {
+      [data-slot="astryx-component-selector-option"][data-highlighted] {
+        outline: 1px solid Highlight;
+      }
+    }
+
+    /* The row's content: the icon, then the label over the description,
+       each on one line. */
+    [data-slot="astryx-component-selector-option-content"] {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-width: 0;
+    }
+    [data-slot="astryx-component-selector-option-text"] {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-width: 0;
+    }
+    [data-slot="astryx-component-selector-option-label"],
+    [data-slot="astryx-component-selector-option-description"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [data-slot="astryx-component-selector-option-description"] {
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      color: var(--muted-foreground);
+    }
+
+    /* The check column: at least 16px, taken out of the row until the row
+       is chosen. */
+    [data-slot="astryx-component-selector-mark"] {
+      display: none;
+      flex-shrink: 0;
+      justify-content: center;
+      min-width: 1rem;
+    }
+    [aria-selected="true"] > [data-slot="astryx-component-selector-mark"] {
+      display: inline-flex;
+    }
+
+    /* The live region, for assistive technology only. */
+    [data-slot="astryx-component-selector-live"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The borderless looks are as wide as their content, field and all;
+     outside the layer, over the field's full-width utility. */
+  .astryx-component-field:has(> .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"])) {
+    width: auto;
+    justify-self: start;
+  }
+  .astryx-component-selector:is([data-variant="secondary"], [data-variant="ghost"]) {
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  /* The clear buttons and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"], [data-slot="astryx-component-selector-status"] button) {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-selector [data-slot="astryx-component-selector-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"]) svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-selector:not([data-has-value]) button[data-slot="astryx-component-selector-clear"],
+  .astryx-component-selector button[data-slot="astryx-component-selector-search-clear"][hidden] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"]):hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"]):active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"], [data-slot="astryx-component-selector-status"] button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-selector :is(button[data-slot="astryx-component-selector-clear"], button[data-slot="astryx-component-selector-search-clear"]) {
+      transition-duration: 0s;
+    }
+  }
+
+  @keyframes community-astryx-component-selector-enter {
+    from {
+      opacity: 0;
+      translate: var(--astryx-component-selector-from, 0 -8px);
+      scale: 0.95;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-selector
+  url: https://astryx.atmeta.com/shadcn/component-selector.json
+  sha256: a568481fe9611ffb1edae0407b2c2e9c13123e1e9d0e348a610048d625b17246
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

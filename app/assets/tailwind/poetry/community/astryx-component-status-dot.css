@@ -1,0 +1,54 @@
+/* astryx-component-status-dot - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's StatusDot (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/StatusDot/StatusDot.tsx
+   at v0.7.22. Colours are Poetry tokens: icon-success and icon-warning ->
+   the strong status fills, icon-error -> destructive, accent -> primary
+   with primary-foreground, icon-secondary -> muted-foreground, and the
+   surface ink -> background. Every rule sits in the base layer, where a
+   host's utilities on the dot still win. The dot is found by its class,
+   since a tooltip makes it the tooltip's trigger slot. */
+@layer base {
+  .astryx-component-status-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--muted-foreground);
+    color: var(--background);
+  }
+  .astryx-component-status-dot[data-variant="success"] { background-color: var(--success-strong, var(--success)); }
+  .astryx-component-status-dot[data-variant="warning"] { background-color: var(--warning-strong, var(--warning)); }
+  .astryx-component-status-dot[data-variant="error"] { background-color: var(--destructive); }
+  .astryx-component-status-dot[data-variant="accent"] { background-color: var(--primary); color: var(--primary-foreground); }
+  .astryx-component-status-dot[data-variant="neutral"] { background-color: var(--muted-foreground); }
+  .astryx-component-status-dot[data-pulsing] {
+    animation: community-astryx-component-status-dot-pulse 2s ease-in-out infinite;
+  }
+  .astryx-component-status-dot-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    width: 8px;
+    height: 8px;
+  }
+  @media (forced-colors: active) {
+    .astryx-component-status-dot {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-status-dot[data-pulsing] { animation-name: none; }
+  }
+}
+@keyframes community-astryx-component-status-dot-pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+

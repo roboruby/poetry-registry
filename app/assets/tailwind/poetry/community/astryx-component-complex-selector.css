@@ -1,0 +1,229 @@
+/* astryx-component-complex-selector - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ComplexSelector (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx:
+   packages/core/src/ComplexSelector/ComplexSelector.tsx at v0.7.22, the
+   trigger's surface from Field/inputStyles.stylex.ts, the focus ring from
+   utils/focusOutline.stylex.ts, the hover and press from
+   utils/interactionOverlay.stylex.ts, the tokens from
+   theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+   45% over the background, the accent -> ring, its muted tint -> ring at
+   20%, the surface -> background, the neutral fill -> secondary, the
+   secondary text and icons -> muted-foreground, the overlays -> the
+   foreground at 5% and 10%. The look sits in the base layer, scoped to
+   the control's class and its parts' slots; the status button is
+   answered outside it, over Poetry's button utilities. */
+@layer base {
+  /* The control: its edge and height by size. */
+  .astryx-component-complex-selector[data-slot="astryx-component-complex-selector"] {
+    --astryx-component-complex-selector-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    --astryx-component-complex-selector-height: calc(var(--spacing) * 8);
+    position: relative;
+    min-width: 0;
+  }
+  .astryx-component-complex-selector[data-slot="astryx-component-complex-selector"][data-size="sm"] {
+    --astryx-component-complex-selector-height: calc(var(--spacing) * 7);
+  }
+  .astryx-component-complex-selector[data-slot="astryx-component-complex-selector"][data-size="lg"] {
+    --astryx-component-complex-selector-height: calc(var(--spacing) * 9);
+  }
+
+  /* The box: the start icon, the trigger and the chevron 8px apart, 12px
+     in from each side, the label's 14/20 type. */
+  .astryx-component-complex-selector .astryx-component-complex-selector-box {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    width: 100%;
+    height: var(--astryx-component-complex-selector-height);
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 3);
+    border: 1px solid var(--astryx-component-complex-selector-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition-property: border-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+      .astryx-component-complex-selector .astryx-component-complex-selector-box {
+        font-size: max(1rem, 0.875rem);
+      }
+    }
+  }
+  .astryx-component-complex-selector[data-placeholder] .astryx-component-complex-selector-box {
+    color: var(--muted-foreground);
+  }
+
+  /* The input look: a 2px inner ring of the edge at 30% on hover; the
+     ring colour and its 20% tint inside while focus is within. */
+  @media (hover: hover) {
+    .astryx-component-complex-selector[data-variant="input"]:not([data-disabled]) .astryx-component-complex-selector-box:hover:not(:focus-within) {
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--astryx-component-complex-selector-edge) 30%, transparent);
+    }
+  }
+  .astryx-component-complex-selector[data-variant="input"]:not([data-disabled]) .astryx-component-complex-selector-box:focus-within {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+
+  /* Secondary and ghost: no edge, medium type, the neutral fill or none,
+     a 5% overlay on hover and 10% with a 98% scale on a press (not while
+     the panel is open). */
+  .astryx-component-complex-selector:is([data-variant="secondary"], [data-variant="ghost"]) .astryx-component-complex-selector-box {
+    border-width: 0;
+    background-color: transparent;
+    background-image: none;
+    font-weight: 500;
+    transition-property: background-image, background-color, color, opacity, transform;
+  }
+  .astryx-component-complex-selector[data-variant="secondary"] .astryx-component-complex-selector-box {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .astryx-component-complex-selector[data-variant="secondary"][data-placeholder] .astryx-component-complex-selector-box {
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .astryx-component-complex-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled]) .astryx-component-complex-selector-box:hover {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+    }
+  }
+  .astryx-component-complex-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled]) .astryx-component-complex-selector-box:active {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  .astryx-component-complex-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled]) .astryx-component-complex-selector-box:active:not(:has([aria-expanded="true"])) {
+    transform: scale(0.98);
+  }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .astryx-component-complex-selector:is([data-variant="secondary"], [data-variant="ghost"]):not([data-disabled]) .astryx-component-complex-selector-box:active:not(:has([aria-expanded="true"])) {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-complex-selector .astryx-component-complex-selector-box {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The ring: 2px, 3px out, while the trigger has keyboard focus. */
+  .astryx-component-complex-selector .astryx-component-complex-selector-box:has(> [role="combobox"]:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Disabled: half strength, the default cursor, the resting edge, no
+     hover or press. */
+  .astryx-component-complex-selector[data-disabled] .astryx-component-complex-selector-box {
+    opacity: 0.5;
+    cursor: default;
+    box-shadow: none;
+    background-image: none;
+    transform: none;
+  }
+
+  /* The trigger: the free width, the label cut with an ellipsis; its
+     hit area covers the box, so a press on the padding, an icon or the
+     chevron presses it. */
+  .astryx-component-complex-selector-box > [role="combobox"] {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: inherit;
+    outline: none;
+  }
+  .astryx-component-complex-selector-box > [role="combobox"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  [data-slot="astryx-component-complex-selector-text"] {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: start;
+  }
+
+  /* The icons: 16px, muted, at the 1.5 stroke; the chevron turns over
+     while the panel is open, at once with motion reduced. */
+  :is([data-slot="astryx-component-complex-selector-start"], [data-slot="astryx-component-complex-selector-chevron"], [data-slot="astryx-component-complex-selector-status"]) {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  :is([data-slot="astryx-component-complex-selector-start"], [data-slot="astryx-component-complex-selector-chevron"], [data-slot="astryx-component-complex-selector-status"]) svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-complex-selector-chevron"] {
+    transition: transform 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-complex-selector-box:has(> [aria-expanded="true"]) > [data-slot="astryx-component-complex-selector-chevron"] {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-complex-selector-chevron"] {
+      transition-duration: 0s;
+    }
+  }
+  [data-slot="astryx-component-complex-selector-status"] {
+    position: relative;
+    z-index: 1;
+  }
+  [data-slot="astryx-component-complex-selector-status"][data-status="error"] { color: var(--destructive); }
+  [data-slot="astryx-component-complex-selector-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+  [data-slot="astryx-component-complex-selector-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+  [data-slot="astryx-component-complex-selector-spinner"] {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+}
+
+/* The panel: at most 480px tall (or the room there is), then it
+   scrolls. */
+.astryx-component-complex-selector-panel[data-slot="popover-content"] {
+  max-height: min(480px, var(--available-height, 480px));
+  overflow: auto;
+}
+
+/* The status button: the 16px glyph, round, the ring 2px out; outside
+   the layer, over Poetry's button utilities and theme. */
+.astryx-component-complex-selector [data-slot="astryx-component-complex-selector-status"] button {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.astryx-component-complex-selector [data-slot="astryx-component-complex-selector-status"] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+

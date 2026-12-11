@@ -1,0 +1,235 @@
+{
+  "name": "astryx-component-complex-selector",
+  "type": "registry:component",
+  "title": "Complex Selector",
+  "description": "An input or toolbar trigger and dialog-popover shell for custom selector content.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-popover",
+    "astryx-component-button",
+    "astryx-component-tooltip",
+    "button",
+    "icon",
+    "popover",
+    "radio-group",
+    "spinner",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "85f223cbefb0",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-complex-selector",
+      "url": "https://astryx.atmeta.com/shadcn/component-complex-selector.json",
+      "sha256": "9d7252832bb25f805f60d78062c05cce80077c6f7cd87c1ae38e6f2ba13b48b2",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-complex-selector.webp",
+      "width": 1344,
+      "height": 1480
+    },
+    "demo": "<%# The original's showcase (a fruit and ripeness grid, the arrow keys moving across it), its deadline picker (presets as a draft, chosen by Apply), its destination picker (a tree of folders whose leaves choose), then the secondary and ghost looks, the three heights, a status, a busy trigger and a disabled one with its reason. %>\n<%\n  fruits = [\n    [ \"Apple\", \"🍎\", \"Bright and balanced\" ], [ \"Pear\", \"🍐\", \"Soft floral sweetness\" ],\n    [ \"Peach\", \"🍑\", \"Round summer flavor\" ], [ \"Plum\", \"🟣\", \"Jammy and tart\" ]\n  ]\n  levels = [ [ \"Crisp\", \"C\", \"Snappy bite\" ], [ \"Tender\", \"T\", \"Easy bite\" ], [ \"Juicy\", \"J\", \"Full juice\" ], [ \"Peak\", \"P\", \"Most intense\" ] ]\n  presets = [ [ \"today\", \"Today\" ], [ \"next-week\", \"Next week\" ], [ \"end-of-month\", \"End of month\" ] ]\n  tree = [\n    [ \"Workspace\", [ [ \"Research\", [ [ \"field-notes\", \"Field notes\", \"/Workspace/Research/Field notes\" ], [ \"interviews\", \"Interviews\", \"/Workspace/Research/Interviews\" ] ] ],\n                     [ nil, [ [ \"roadmap\", \"Roadmap\", \"/Workspace/Roadmap\" ] ] ] ] ],\n    [ \"Teams\", [ [ \"Design systems\", [ [ \"accessibility\", \"Accessibility\", \"/Teams/Design systems/Accessibility\" ] ] ] ] ]\n  ]\n  row_class = \"group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-selected:font-medium\"\n  rows = lambda do |selector, items|\n    safe_join(items.map do |value, text|\n      tag.button(type: \"button\", class: row_class, \"aria-current\": (selector.chosen?(value) ? \"true\" : nil), **selector.choice_attributes(value: value, label: text)) do\n        safe_join([ tag.span(text, class: \"flex-1\"), poetry_icon(name: :check, class: \"invisible size-4 group-data-selected:visible\") ])\n      end\n    end)\n  end\n%>\n<div class=\"flex w-full min-w-0 flex-col gap-8 p-4\" id=\"astryx-complex-selector-demo\">\n  <%= astryx_component_complex_selector(id: \"astryx-complex-selector-fruit\", name: \"fruit_blend\", label: \"Fruit blend\",\n        description: \"Choose a fruit and ripeness in one control. Arrow keys move across the grid.\",\n        value: \"Apple|Juicy\", trigger_label: \"Apple · Juicy\", control_class: \"w-70\") do |selector| %>\n    <div role=\"grid\" aria-label=\"Fruit ripeness choices\" class=\"flex min-w-70 flex-col gap-1\">\n      <% fruits.each do |fruit, emoji, note| %>\n        <div role=\"row\" class=\"grid grid-cols-[minmax(150px,1fr)_repeat(4,44px)] items-center gap-x-1\">\n          <div role=\"rowheader\" class=\"flex min-w-0 items-center gap-2 text-start\">\n            <span aria-hidden=\"true\" class=\"shrink-0 text-lg/none\"><%= emoji %></span>\n            <span class=\"flex min-w-0 flex-col\">\n              <span class=\"text-sm\"><%= fruit %></span>\n              <span class=\"text-xs/5 text-muted-foreground\"><%= note %></span>\n            </span>\n          </div>\n          <% levels.each do |level, short, hint| %>\n            <% value = \"#{fruit}|#{level}\" %>\n            <%= tag.button(short, type: \"button\", role: \"gridcell\", \"aria-label\": \"#{fruit}, #{level}: #{hint}\",\n                  \"aria-selected\": (selector.chosen?(value) ? \"true\" : nil), tabindex: (selector.chosen?(value) ? 0 : -1),\n                  class: \"flex h-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground hover:border-foreground/20 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-ring data-selected:border-primary data-selected:bg-primary data-selected:text-primary-foreground\",\n                  **selector.choice_attributes(value: value, label: \"#{fruit} · #{level}\")) %>\n          <% end %>\n        </div>\n      <% end %>\n    </div>\n  <% end %>\n\n  <div class=\"w-full max-w-80\">\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-deadline\", name: \"deadline\", label: \"Deadline\",\n          description: \"Choose a preset, then apply it.\", value: \"today\", trigger_label: \"Today\") do |selector| %>\n      <div class=\"flex w-72 flex-col gap-4\">\n        <%= astryx_component_field(id: \"astryx-complex-selector-deadline-preset\", label: \"When is it due?\", group: true) do |field| %>\n          <%= poetry_radio_group(name: \"deadline_draft\", value: \"today\", label: \"When is it due?\", **field.control_attributes.except(\"id\").symbolize_keys) do |group| %>\n            <% presets.each do |value, text| %>\n              <% group.with_item(value: value, label: text, **selector.choice_attributes(value: value, label: text)) %>\n            <% end %>\n          <% end %>\n        <% end %>\n        <%= poetry_button(class: \"w-full\", **selector.apply_attributes) { \"Apply\" } %>\n      </div>\n    <% end %>\n  </div>\n\n  <div class=\"w-full max-w-90\">\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-destination\", name: \"destination\", label: \"Destination\",\n          description: \"Browse nested folders.\", value: \"accessibility\", trigger_label: \"/Teams/Design systems/Accessibility\") do |selector| %>\n      <ul class=\"flex w-72 flex-col text-sm\" aria-label=\"Folders\">\n        <% tree.each do |top, groups| %>\n          <li>\n            <span class=\"flex items-center gap-2 px-2 py-1.5 font-medium\"><%= poetry_icon(name: :folder, class: \"size-4 text-muted-foreground\") %><%= top %></span>\n            <ul class=\"flex flex-col ps-4\">\n              <% groups.each do |folder, leaves| %>\n                <li>\n                  <% if folder %>\n                    <span class=\"flex items-center gap-2 px-2 py-1.5 font-medium\"><%= poetry_icon(name: :folder, class: \"size-4 text-muted-foreground\") %><%= folder %></span>\n                  <% end %>\n                  <%= tag.ul(class: [ \"flex flex-col\", (\"ps-4\" if folder) ].compact.join(\" \")) do %>\n                    <% leaves.each do |value, text, path| %>\n                      <li>\n                        <%= tag.button(type: \"button\", class: row_class, \"aria-current\": (selector.chosen?(value) ? \"true\" : nil), **selector.choice_attributes(value: value, label: path)) do %>\n                          <%= poetry_icon(name: :file, class: \"size-4 text-muted-foreground\") %><span class=\"flex-1\"><%= text %></span><%= poetry_icon(name: :check, class: \"invisible size-4 group-data-selected:visible\") %>\n                        <% end %>\n                      </li>\n                    <% end %>\n                  <% end %>\n                </li>\n              <% end %>\n            </ul>\n          </li>\n        <% end %>\n      </ul>\n    <% end %>\n  </div>\n\n  <div class=\"grid w-full min-w-0 grid-cols-1 items-start gap-6 sm:grid-cols-2\">\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-team\", name: \"team\", label: \"Team\", variant: :secondary,\n          placeholder: \"Choose a team\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"design\", \"Design\" ], [ \"engineering\", \"Engineering\" ], [ \"research\", \"Research\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-owner\", name: \"owner\", label: \"Owner\", variant: :ghost,\n          start_icon: :user, value: \"ada\", trigger_label: \"Ada Lovelace\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"ada\", \"Ada Lovelace\" ], [ \"grace\", \"Grace Hopper\" ], [ \"alan\", \"Alan Turing\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-size-sm\", name: \"density\", label: \"Density\", size: :sm,\n          value: \"compact\", trigger_label: \"Compact\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"compact\", \"Compact\" ], [ \"comfortable\", \"Comfortable\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-size-lg\", name: \"plan\", label: \"Plan\", size: :lg,\n          value: \"team\", trigger_label: \"Team plan\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"starter\", \"Starter plan\" ], [ \"team\", \"Team plan\" ], [ \"enterprise\", \"Enterprise plan\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-office\", name: \"office\", label: \"Office\", required: true,\n          status: :error, status_message: \"Please select an office location\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"london\", \"London\" ], [ \"tokyo\", \"Tokyo\" ], [ \"menlo-park\", \"Menlo Park\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-source\", name: \"source\", label: \"Sync source\", loading: true,\n          value: \"drive\", trigger_label: \"Shared drive\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"drive\", \"Shared drive\" ], [ \"inbox\", \"Inbox\" ] ]) %></div>\n    <% end %>\n\n    <%= astryx_component_complex_selector(id: \"astryx-complex-selector-region\", name: \"region\", label: \"Region\", disabled: true,\n          disabled_message: \"You need the Editor role to change this\", value: \"eu\", trigger_label: \"Europe\") do |selector| %>\n      <div class=\"flex w-56 flex-col\"><%= rows.call(selector, [ [ \"eu\", \"Europe\" ], [ \"us\", \"United States\" ] ]) %></div>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_complex_selector",
+      "options": [
+        {
+          "name": "alignment",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "center",
+            "end"
+          ],
+          "default": "start",
+          "description": "The panel's alignment along that side: start, center or end."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes on the panel: the popover restyle's padding steps and widths (astryx-component-popover-padding-0, astryx-component-popover-width-80)."
+        },
+        {
+          "name": "control_class",
+          "type": "string",
+          "description": "Classes on the trigger's box, such as its width (w-70)."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the trigger."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field; the trigger keeps its tab stop (aria-disabled) and opens nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the trigger and its description."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The trigger's DOM id: the label's for, and the start of the field's other ids."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The field's label, which also names the panel."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a spinner in the trigger and sets aria-busy."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the chosen value posts under, from a hidden field."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "What the trigger shows while trigger_label: is blank (\"Select…\")."
+        },
+        {
+          "name": "placement",
+          "type": "symbol",
+          "variants": [
+            "below",
+            "above",
+            "start",
+            "end"
+          ],
+          "default": "below",
+          "description": "Where the panel opens: below, above, start or end."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required on the trigger."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The trigger's height: sm 28px, md 32px, lg 36px."
+        },
+        {
+          "name": "start_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon at the trigger's start, by its Lucide name."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: its glyph takes the chevron's place."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the trigger (detached for secondary and ghost); detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "trigger_label",
+          "type": "string",
+          "description": "What the closed trigger shows for the chosen value."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "The chosen value: the hidden field's, and the one choices are marked against."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "input",
+            "secondary",
+            "ghost"
+          ],
+          "default": "input",
+          "description": "input draws a text input's edge; secondary the neutral fill of a secondary button; ghost no fill until hovered."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The block is the panel: mark each control that chooses with **selector.choice_attributes(value:, label:); never wire poetry--core--popover#close on a control inside it, the panel moves to the end of body.",
+        "trigger_label: is what the closed trigger shows for value:; keep the two in step on the server.",
+        "A radio marked with choice_attributes is a draft: pair it with a control carrying **selector.apply_attributes.",
+        "Listen for community--astryx-component-complex-selector:change (detail { value, label }) to act on a choice."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_complex_selector/component.rb",
+      "target": "app/components/community/astryx_component_complex_selector/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_complex_selector/preview.rb",
+      "target": "app/components/community/astryx_component_complex_selector/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_complex_selector/style.rb",
+      "target": "app/components/community/astryx_component_complex_selector/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_complex_selector_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_complex_selector_controller.js"
+    }
+  ],
+  "docs": "astryx_component_complex_selector(id: \"fruit\", name: \"fruit\", label: \"Fruit blend\", value: \"Apple|Juicy\", trigger_label: \"Apple · Juicy\", control_class: \"w-70\") do |selector| ... end renders a field whose trigger opens a panel holding the block. The trigger is drawn as a text input is: 32px tall (size: :sm 28px, :lg 36px), an edge of the foreground at 45%, the element corner, the chosen label (or placeholder:, \"Select…\" by default, in the muted colour), and a chevron that turns up while the panel is open; variant: :secondary gives it the neutral fill of a secondary button and :ghost no fill until hovered, both in medium type with a 5% hover and a 10% press. start_icon: puts a 16px muted icon first. The panel is poetry_popover under the trigger, 4px off it and start-aligned (placement: :below, :above, :start or :end; alignment: :start, :center or :end), wearing astryx-component-popover: never narrower than the trigger, at most 480px tall, then it scrolls; content_class: takes that restyle's padding steps and widths. The block is given the selector. Spread selector.choice_attributes(value:, label:) on each control that chooses (it adds data-selected to the chosen one): a click or Enter writes value: into the hidden field name: posts, shows label: in the trigger, marks the choice (data-selected, and aria-selected on a gridcell, option, row, tab or treeitem, aria-current on anything else), closes the panel and gives focus back to the trigger. A radio given choice_attributes (a native one, or poetry_radio_group's items) is a draft: a control given selector.apply_attributes chooses the checked radio, and closing the panel any other way puts the radios back on the chosen value. A control given selector.close_attributes closes it. selector.chosen?(value) tells the block which choice is the chosen one. A role=\"grid\" in the panel takes the arrow keys across its gridcells row by row, Home and End to the row's ends (with Ctrl, the grid's), with the chosen cell as its one tab stop. A host's own script inside the panel chooses by dispatching a bubbling community--astryx-component-complex-selector:choose event with { value, label }. Every choice that changes something dispatches community--astryx-component-complex-selector:change with { value, label } and a change event on the hidden field; Poetry's popover dispatches poetry:popover:open and poetry:popover:closed. Enter, Space, a click anywhere on the box and ArrowDown open the panel and move focus into it; Escape and a press outside close it. disabled: dims the field to half; the trigger keeps its tab stop (aria-disabled) and opens nothing, and the hidden field is disabled; disabled_message: shows a tooltip above the trigger on hover and focus and describes it. loading: adds a spinner and aria-busy. status: (:error, :warning, :success) puts its glyph in the chevron's place, with status_message: shown as astryx_component_field's status (status_variant: :attached under an input trigger, :detached below, :tooltip a glyph button that shows the message). label_hidden:, description:, required:, optional: and label_tooltip: are the field's. The placeholder and the status buttons' names are looked up under community.astryx_component_complex_selector (placeholder, error, warning, success) with the original's English as the default. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_complex_selector_controller.js beside Poetry's popover controller. From the original's packages/core/src/ComplexSelector/ComplexSelector.tsx at v0.7.22, the trigger's surface from Field/inputStyles.stylex.ts and the grid keys from hooks/useGridFocus.ts."
+}

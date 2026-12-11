@@ -1,0 +1,132 @@
+<%# The original's showcase (a fruit and ripeness grid, the arrow keys moving across it), its deadline picker (presets as a draft, chosen by Apply), its destination picker (a tree of folders whose leaves choose), then the secondary and ghost looks, the three heights, a status, a busy trigger and a disabled one with its reason. %>
+<%
+  fruits = [
+    [ "Apple", "🍎", "Bright and balanced" ], [ "Pear", "🍐", "Soft floral sweetness" ],
+    [ "Peach", "🍑", "Round summer flavor" ], [ "Plum", "🟣", "Jammy and tart" ]
+  ]
+  levels = [ [ "Crisp", "C", "Snappy bite" ], [ "Tender", "T", "Easy bite" ], [ "Juicy", "J", "Full juice" ], [ "Peak", "P", "Most intense" ] ]
+  presets = [ [ "today", "Today" ], [ "next-week", "Next week" ], [ "end-of-month", "End of month" ] ]
+  tree = [
+    [ "Workspace", [ [ "Research", [ [ "field-notes", "Field notes", "/Workspace/Research/Field notes" ], [ "interviews", "Interviews", "/Workspace/Research/Interviews" ] ] ],
+                     [ nil, [ [ "roadmap", "Roadmap", "/Workspace/Roadmap" ] ] ] ] ],
+    [ "Teams", [ [ "Design systems", [ [ "accessibility", "Accessibility", "/Teams/Design systems/Accessibility" ] ] ] ] ]
+  ]
+  row_class = "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-selected:font-medium"
+  rows = lambda do |selector, items|
+    safe_join(items.map do |value, text|
+      tag.button(type: "button", class: row_class, "aria-current": (selector.chosen?(value) ? "true" : nil), **selector.choice_attributes(value: value, label: text)) do
+        safe_join([ tag.span(text, class: "flex-1"), poetry_icon(name: :check, class: "invisible size-4 group-data-selected:visible") ])
+      end
+    end)
+  end
+%>
+<div class="flex w-full min-w-0 flex-col gap-8 p-4" id="astryx-complex-selector-demo">
+  <%= astryx_component_complex_selector(id: "astryx-complex-selector-fruit", name: "fruit_blend", label: "Fruit blend",
+        description: "Choose a fruit and ripeness in one control. Arrow keys move across the grid.",
+        value: "Apple|Juicy", trigger_label: "Apple · Juicy", control_class: "w-70") do |selector| %>
+    <div role="grid" aria-label="Fruit ripeness choices" class="flex min-w-70 flex-col gap-1">
+      <% fruits.each do |fruit, emoji, note| %>
+        <div role="row" class="grid grid-cols-[minmax(150px,1fr)_repeat(4,44px)] items-center gap-x-1">
+          <div role="rowheader" class="flex min-w-0 items-center gap-2 text-start">
+            <span aria-hidden="true" class="shrink-0 text-lg/none"><%= emoji %></span>
+            <span class="flex min-w-0 flex-col">
+              <span class="text-sm"><%= fruit %></span>
+              <span class="text-xs/5 text-muted-foreground"><%= note %></span>
+            </span>
+          </div>
+          <% levels.each do |level, short, hint| %>
+            <% value = "#{fruit}|#{level}" %>
+            <%= tag.button(short, type: "button", role: "gridcell", "aria-label": "#{fruit}, #{level}: #{hint}",
+                  "aria-selected": (selector.chosen?(value) ? "true" : nil), tabindex: (selector.chosen?(value) ? 0 : -1),
+                  class: "flex h-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground hover:border-foreground/20 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-ring data-selected:border-primary data-selected:bg-primary data-selected:text-primary-foreground",
+                  **selector.choice_attributes(value: value, label: "#{fruit} · #{level}")) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="w-full max-w-80">
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-deadline", name: "deadline", label: "Deadline",
+          description: "Choose a preset, then apply it.", value: "today", trigger_label: "Today") do |selector| %>
+      <div class="flex w-72 flex-col gap-4">
+        <%= astryx_component_field(id: "astryx-complex-selector-deadline-preset", label: "When is it due?", group: true) do |field| %>
+          <%= poetry_radio_group(name: "deadline_draft", value: "today", label: "When is it due?", **field.control_attributes.except("id").symbolize_keys) do |group| %>
+            <% presets.each do |value, text| %>
+              <% group.with_item(value: value, label: text, **selector.choice_attributes(value: value, label: text)) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= poetry_button(class: "w-full", **selector.apply_attributes) { "Apply" } %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="w-full max-w-90">
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-destination", name: "destination", label: "Destination",
+          description: "Browse nested folders.", value: "accessibility", trigger_label: "/Teams/Design systems/Accessibility") do |selector| %>
+      <ul class="flex w-72 flex-col text-sm" aria-label="Folders">
+        <% tree.each do |top, groups| %>
+          <li>
+            <span class="flex items-center gap-2 px-2 py-1.5 font-medium"><%= poetry_icon(name: :folder, class: "size-4 text-muted-foreground") %><%= top %></span>
+            <ul class="flex flex-col ps-4">
+              <% groups.each do |folder, leaves| %>
+                <li>
+                  <% if folder %>
+                    <span class="flex items-center gap-2 px-2 py-1.5 font-medium"><%= poetry_icon(name: :folder, class: "size-4 text-muted-foreground") %><%= folder %></span>
+                  <% end %>
+                  <%= tag.ul(class: [ "flex flex-col", ("ps-4" if folder) ].compact.join(" ")) do %>
+                    <% leaves.each do |value, text, path| %>
+                      <li>
+                        <%= tag.button(type: "button", class: row_class, "aria-current": (selector.chosen?(value) ? "true" : nil), **selector.choice_attributes(value: value, label: path)) do %>
+                          <%= poetry_icon(name: :file, class: "size-4 text-muted-foreground") %><span class="flex-1"><%= text %></span><%= poetry_icon(name: :check, class: "invisible size-4 group-data-selected:visible") %>
+                        <% end %>
+                      </li>
+                    <% end %>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+
+  <div class="grid w-full min-w-0 grid-cols-1 items-start gap-6 sm:grid-cols-2">
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-team", name: "team", label: "Team", variant: :secondary,
+          placeholder: "Choose a team") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "design", "Design" ], [ "engineering", "Engineering" ], [ "research", "Research" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-owner", name: "owner", label: "Owner", variant: :ghost,
+          start_icon: :user, value: "ada", trigger_label: "Ada Lovelace") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "ada", "Ada Lovelace" ], [ "grace", "Grace Hopper" ], [ "alan", "Alan Turing" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-size-sm", name: "density", label: "Density", size: :sm,
+          value: "compact", trigger_label: "Compact") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "compact", "Compact" ], [ "comfortable", "Comfortable" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-size-lg", name: "plan", label: "Plan", size: :lg,
+          value: "team", trigger_label: "Team plan") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "starter", "Starter plan" ], [ "team", "Team plan" ], [ "enterprise", "Enterprise plan" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-office", name: "office", label: "Office", required: true,
+          status: :error, status_message: "Please select an office location") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "london", "London" ], [ "tokyo", "Tokyo" ], [ "menlo-park", "Menlo Park" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-source", name: "source", label: "Sync source", loading: true,
+          value: "drive", trigger_label: "Shared drive") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "drive", "Shared drive" ], [ "inbox", "Inbox" ] ]) %></div>
+    <% end %>
+
+    <%= astryx_component_complex_selector(id: "astryx-complex-selector-region", name: "region", label: "Region", disabled: true,
+          disabled_message: "You need the Editor role to change this", value: "eu", trigger_label: "Europe") do |selector| %>
+      <div class="flex w-56 flex-col"><%= rows.call(selector, [ [ "eu", "Europe" ], [ "us", "United States" ] ]) %></div>
+    <% end %>
+  </div>
+</div>

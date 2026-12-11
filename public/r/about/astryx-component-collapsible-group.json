@@ -1,0 +1,107 @@
+{
+  "name": "astryx-component-collapsible-group",
+  "type": "registry:component",
+  "title": "Collapsible Group",
+  "description": "Coordinates Astryx-style collapsibles so only one (single) or any number (multiple) is open, with optional hairline dividers, row density and chevron position. Draws no box unless dividers are on.",
+  "registryDependencies": [
+    "astryx-component-collapsible",
+    "card",
+    "collapsible",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0fbeb04df8e3",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-collapsible-group",
+      "url": "https://astryx.atmeta.com/shadcn/component-collapsible-group.json",
+      "sha256": "a951c86b67d8f8f278cbd27f2ec3c20530772d470d7ae20237a9dbd6c8e04abf",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-collapsible-group.webp",
+      "width": 1344,
+      "height": 2818
+    },
+    "demo": "<div class=\"astryx-component-card w-full min-w-0 flex flex-col items-start gap-8\">\n  <%# One open at a time, each in its own card, as the original's showcase. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Single: opening one closes the others</p>\n    <%= astryx_component_collapsible_group(type: :single, value: \"shipping\") do |group| %>\n      <div class=\"flex w-full max-w-105 flex-col gap-2\" id=\"astryx-component-collapsible-group-single\">\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"shipping\", label: \"Shipping\") do %>\n            <p class=\"text-muted-foreground\">Standard delivery takes 3–5 business days and is free over $50. Express is next business day if you order before 2pm.</p>\n          <% end %>\n        <% end %>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"returns\", label: \"Returns\") do %>\n            <p class=\"text-muted-foreground\">Return anything within 30 days for a full refund. Items must be unworn, with tags attached.</p>\n          <% end %>\n        <% end %>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"payment\", label: \"Payment\") do %>\n            <p class=\"text-muted-foreground\">We accept all major cards and bank transfers. You are charged when your order ships.</p>\n          <% end %>\n        <% end %>\n      </div>\n    <% end %>\n  </div>\n\n  <%# Several open at once, each in a section. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Multiple: each stands alone</p>\n    <%= astryx_component_collapsible_group(type: :multiple, value: %w[features pricing]) do |group| %>\n      <div class=\"flex w-full max-w-105 flex-col gap-2\" id=\"astryx-component-collapsible-group-multiple\">\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"features\", label: \"Features\") do %>\n            <p class=\"text-muted-foreground\">Real-time collaboration, full version history, and granular permissions. Every plan includes unlimited documents.</p>\n          <% end %>\n        <% end %>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"pricing\", label: \"Pricing\") do %>\n            <div class=\"flex flex-col gap-2\">\n              <p class=\"text-muted-foreground\">Free for up to 5 editors. Pro is $12 per editor per month billed annually, or $15 month to month.</p>\n              <p class=\"text-xs/5 text-muted-foreground\">Non-profit and education pricing is 50% off any paid plan.</p>\n            </div>\n          <% end %>\n        <% end %>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"integrations\", label: \"Integrations\") do %>\n            <p class=\"text-muted-foreground\">Slack, GitHub, Jira, Figma, and 40 more through pre-built connectors, plus a REST API and outbound webhooks.</p>\n          <% end %>\n        <% end %>\n        <%= poetry_card(class: \"w-full\") do %>\n          <%= group.collapsible(value: \"locked\", label: \"Audit log\", disabled: true) do %>\n            <p class=\"text-muted-foreground\">Available on the enterprise plan.</p>\n          <% end %>\n        <% end %>\n      </div>\n    <% end %>\n  </div>\n\n  <%# Bare rows ruled apart, in each density; the chevron before the label on the last. %>\n  <% [\n    [:compact, \"compact\"],\n    [:balanced, \"balanced, the default with dividers\"],\n    [:spacious, \"spacious\"]\n  ].each do |density, caption| %>\n    <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n      <p class=\"text-xs text-muted-foreground\"><%= caption %></p>\n      <div class=\"w-full max-w-105\">\n        <%= astryx_component_collapsible_group(type: :single, value: \"a\", dividers: true, density: (density unless density == :balanced), id: \"astryx-component-collapsible-group-#{density}\") do |group| %>\n          <%= group.collapsible(value: \"a\", label: \"Region\", label_size: :body) do %>\n            <p class=\"text-muted-foreground\">Where your data is stored and processed. Changing region migrates existing data and can take up to an hour.</p>\n          <% end %>\n          <%= group.collapsible(value: \"b\", label: \"Retention\", label_size: :body) do %>\n            <p class=\"text-muted-foreground\">How long deleted items stay recoverable before being purged.</p>\n          <% end %>\n          <%= group.collapsible(value: \"c\", label: \"Audit log\", label_size: :body) do %>\n            <p class=\"text-muted-foreground\">Who can read the log, and how far back it reaches.</p>\n          <% end %>\n        <% end %>\n      </div>\n    </div>\n  <% end %>\n\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Chevron at the start</p>\n    <div class=\"w-full max-w-105\">\n      <%= astryx_component_collapsible_group(type: :single, dividers: true, chevron_position: :start, id: \"astryx-component-collapsible-group-start\") do |group| %>\n        <%= group.collapsible(value: \"build\", label: \"Build cache\", label_size: :body) do %>\n          <p class=\"text-muted-foreground\">Dependencies are cached per branch and cleared whenever the lockfile changes.</p>\n        <% end %>\n        <%= group.collapsible(value: \"logs\", label: \"Logs\", label_size: :body) do %>\n          <p class=\"text-muted-foreground\">Kept for 30 days, then archived.</p>\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_collapsible_group",
+      "options": [
+        {
+          "name": "chevron_position",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "end"
+          ],
+          "default": "end",
+          "description": "start puts the chevron before the label, end after it."
+        },
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "compact",
+            "balanced",
+            "spacious"
+          ],
+          "description": "compact, balanced or spacious: the rows' block padding of 4, 8 or 12px. Unset, the rows are unpadded."
+        },
+        {
+          "name": "dividers",
+          "type": "boolean",
+          "default": false,
+          "description": "A column with a hairline above every collapsible but the first; density defaults to balanced."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "single",
+            "multiple"
+          ],
+          "default": "single",
+          "description": "single closes the others when one opens; multiple lets any number stay open."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "What is open at first: a string for single, a list of strings for multiple."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Render every disclosure with group.collapsible(value:, label:) { panel }, each with its own value.",
+        "A collapsible opens only when the group's value: holds its value; the original's default-open is value:.",
+        "Use type: :single for an accordion and :multiple to let several stay open.",
+        "dividers: true is for bare rows on one surface; give card-wrapped rows none, each card separates itself.",
+        "label_size: :body (14px) is for rows that share a surface; the default :large is a heading of its own surface."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_collapsible_group/component.rb",
+      "target": "app/components/community/astryx_component_collapsible_group/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_collapsible_group/preview.rb",
+      "target": "app/components/community/astryx_component_collapsible_group/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_collapsible_group/style.rb",
+      "target": "app/components/community/astryx_component_collapsible_group/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_collapsible_group_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_collapsible_group_controller.js"
+    }
+  ],
+  "docs": "astryx_component_collapsible_group(type: :single, value: \"general\") do |group| ... end holds collapsibles written as group.collapsible(value: \"general\", label: \"General\") { panel }, each rendering poetry_collapsible in the astryx-component-collapsible look. Collapsibles may sit anywhere in the block, each wrapped in a card or a stack if you like. type: :single (the default) closes the others when one opens, and closing the open one leaves none; type: :multiple lets each stand alone. value: is what is open at first, a string for single and a list for multiple; the original's Collapsible opens by default, but inside a group this value decides. The group announces community--astryx-component-collapsible-group:change with the open values in detail.value. dividers: true makes the root a column with a 1px border-colour hairline above every collapsible but the first, and density defaults to balanced; without it the root is a display: contents element and draws nothing. density: :compact, :balanced or :spacious sets each row's trigger block padding to 4, 8 or 12px and the panel's block-end padding to the same. chevron_position: :end (the default) or :start sets where the chevrons sit; a collapsible's own chevron_position: wins. label_size: :body gives a row the 14px label for rows that share a surface; the default :large is the 17px heading of a surface of its own. disabled: locks a collapsible. The panel shows and hides at once, without the original's opt-in height animation. The original is packages/core/src/Collapsible/CollapsibleGroup.tsx, CollapsibleGroupContext.tsx and Collapsible.tsx in meta/astryx at v0.7.22, which the registry item re-exports."
+}

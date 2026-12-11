@@ -138,3 +138,12 @@ expect("and draws a 2px ring 3px out, with no shadow") do
   %w[outlineStyle outlineWidth outlineOffset boxShadow].map { style.(box.call("notifications"), _1) } == %w[solid 2px 3px none]
 end
 js(%(void document.getElementById("astryx-checkbox-input-probe-before").remove()))
+
+# A group sharing name: "topics[]" posts topics[]=value for each checked box and nothing for an unchecked one.
+js(%(document.addEventListener("submit", (event) => event.preventDefault(), true)))
+topics = -> { js(%(new FormData(document.getElementById("astryx-checkbox-input-demo-topics-form")).getAll("topics[]").join(","))) }
+expect("a group posts topics[]=value for each checked box and nothing for the unchecked one") { topics.call == "design,research" }
+click box.call("topic-engineering")
+expect("checking another adds its value") { topics.call == "design,engineering,research" }
+click box.call("topic-design")
+expect("unchecking one drops it, with no 0 posted") { topics.call == "engineering,research" }

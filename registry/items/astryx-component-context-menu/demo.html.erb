@@ -1,0 +1,75 @@
+<%# The original's examples: its basic menu (Cut, Copy, Paste and Delete after a rule), its row options (icons, descriptions and the destructive row, as its bottom-sheet example has them), a menu with a heading, and the settings rows. Each surface is the examples' dashed box; right-click one. %>
+<% panel = "astryx-component-context-menu" %>
+<% area = "flex items-center justify-center rounded-lg border-2 border-dashed border-input p-12 text-center text-sm text-muted-foreground select-none" %>
+<% cell = "flex min-w-0 flex-col items-stretch gap-1.5" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="astryx-component-context-menu flex w-full min-w-0 flex-col items-stretch gap-6 p-4 pb-64">
+  <div class="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Basic</span>
+      <%= poetry_context_menu(id: "astryx-component-context-menu-basic", content_class: panel) do |menu| %>
+        <% menu.with_trigger(tag: :div, class: area) { "Long-press or right-click this area" } %>
+        <% menu.with_item { "Cut" } %>
+        <% menu.with_item { "Copy" } %>
+        <% menu.with_item { "Paste" } %>
+        <% menu.with_separator %>
+        <% menu.with_item { "Delete" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Rows with icons and descriptions</span>
+      <%= poetry_context_menu(id: "astryx-component-context-menu-rows", label: "Document actions", content_class: panel) do |menu| %>
+        <% menu.with_trigger(tag: :div, class: "flex flex-col gap-2 rounded-xl border border-input p-8 text-sm") do %>
+          <strong>Quarterly plan</strong>
+          <span>Long-press on touch or right-click for document actions.</span>
+        <% end %>
+        <% [["pencil", "Rename document", "Change the title shown to collaborators.", false],
+            ["copy", "Duplicate document", "Create a copy in the same workspace.", false],
+            ["share-2", "Share document", "Invite people or copy a share link.", false],
+            ["trash-2", "Delete document", "Move this document to the trash.", true]].each do |icon, words, hint, destructive| %>
+          <% menu.with_item(variant: destructive ? :destructive : :default) do %>
+            <%= poetry_icon(name: icon.to_sym) %>
+            <span class="astryx-component-context-menu-text">
+              <span><%= words %></span>
+              <span class="astryx-component-context-menu-description"><%= hint %></span>
+            </span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Heading and shortcuts</span>
+      <%= poetry_context_menu(id: "astryx-component-context-menu-heading", content_class: panel) do |menu| %>
+        <% menu.with_trigger(tag: :div, class: area) { "Right-click this area" } %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Edit" } %>
+          <% group.with_item(shortcut: "⌘X") { "Cut" } %>
+          <% group.with_item(shortcut: "⌘C") { "Copy" } %>
+          <% group.with_item(shortcut: "⌘V", disabled: true) { "Paste" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger { "More tools" } %>
+          <% sub.with_item { "Save page as" } %>
+          <% sub.with_item { "Developer tools" } %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %> sm:col-span-2">
+      <span class="<%= caption %>">Selectable rows</span>
+      <%= poetry_context_menu(id: "astryx-component-context-menu-settings", content_class: panel) do |menu| %>
+        <% menu.with_trigger(tag: :div, class: "#{area} !p-6") { "Run settings" } %>
+        <% menu.with_checkbox_item(checked: true, close_on_select: false) { "Notify me" } %>
+        <% menu.with_checkbox_item(checked: false, close_on_select: false) { "Retry on failure" } %>
+        <% menu.with_separator %>
+        <% menu.with_radio_group(value: "balanced") do |group| %>
+          <% group.with_radio_item(value: "fast", close_on_select: false) { "Fast" } %>
+          <% group.with_radio_item(value: "balanced", close_on_select: false) { "Balanced" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

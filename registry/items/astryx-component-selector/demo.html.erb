@@ -1,0 +1,66 @@
+<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. The toolbar's buttons wear the astryx-component-button restyle. %>
+<%
+  fruits = %w[Apple Banana Orange Mango Pineapple]
+  visibility = [
+    { value: "private", label: "Private", icon: :lock, description: "Only members can access this space and its content." },
+    { value: "public", label: "Public", icon: :globe, description: "Anyone at the company can find and join this space." }
+  ]
+  offices = [
+    { type: :section, title: "North America", options: [ { value: "nyc", label: "New York" }, { value: "sf", label: "San Francisco" }, { value: "sea", label: "Seattle" } ] },
+    { type: :section, title: "Europe", options: [ { value: "ldn", label: "London" }, { value: "ber", label: "Berlin" } ] },
+    { type: :section, title: "Asia Pacific", options: [ { value: "tyo", label: "Tokyo" }, { value: "sgp", label: "Singapore" } ] }
+  ]
+  departments = [ { value: "engineering", label: "Engineering" }, { value: "design", label: "Design" }, { value: "marketing", label: "Marketing" }, { value: "sales", label: "Sales" } ]
+  roles = [ { value: "admin", label: "Admin" }, { value: "editor", label: "Editor" }, { value: "viewer", label: "Viewer" } ]
+  described_roles = [
+    { value: "admin", label: "Admin", description: "Full access to all resources" },
+    { value: "editor", label: "Editor", description: "Can edit and publish content" },
+    { value: "viewer", label: "Viewer", description: "Read-only access" }
+  ]
+  countries = ["Australia", "Brazil", "Canada", "France", "Germany", "India", "Japan", "Mexico", "Spain", "United Kingdom", "United States"].map { |name| { value: name.parameterize, label: name } }
+  priorities = [
+    { value: "urgent", label: "Urgent", icon: :"chevrons-up" }, { value: "high", label: "High", icon: :"chevron-up" },
+    { value: "medium", label: "Medium", icon: :equal }, { value: "low", label: "Low", icon: :"chevron-down" },
+    { type: :divider },
+    { value: "none", label: "No priority" }, { value: "triage", label: "Needs triage", disabled: true }
+  ]
+%>
+<div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-selector-demo">
+  <div class="min-w-0 max-w-xs">
+    <%= astryx_component_selector(id: "astryx-selector-demo-fruit", name: "fruit", label: "Fruit", placeholder: "Select a fruit...", options: fruits) %>
+  </div>
+  <div class="min-w-0 max-w-xs">
+    <%= astryx_component_selector(id: "astryx-selector-demo-visibility", name: "visibility", label: "Visibility", description: "Each option has an icon and a description.", options: visibility, value: "private") %>
+  </div>
+  <div class="min-w-0 max-w-xs">
+    <%= astryx_component_selector(id: "astryx-selector-demo-office", name: "office", label: "Office", placeholder: "Choose an office...", options: offices) %>
+  </div>
+  <div class="min-w-0 max-w-xs">
+    <%= astryx_component_selector(id: "astryx-selector-demo-department", name: "department", label: "Department", placeholder: "Choose a department...", options: departments, value: "engineering", clear: true) %>
+  </div>
+  <div class="flex min-w-0 max-w-xs flex-col gap-6">
+    <%= astryx_component_selector(id: "astryx-selector-demo-role-error", name: "role_error", label: "Role", placeholder: "Choose a role...", options: roles, status: :error, status_message: "Please select a role") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-role-warning", name: "role_warning", label: "Role", options: roles, value: "viewer", status: :warning, status_message: "Viewer has limited access") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-role-success", name: "role_success", label: "Role", options: roles, value: "admin", status: :success) %>
+  </div>
+  <div class="flex min-w-0 max-w-xs flex-col gap-6">
+    <%= astryx_component_selector(id: "astryx-selector-demo-role", name: "role", label: "Role", placeholder: "Assign a role...", options: described_roles, value: "editor") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-country", name: "country", label: "Country", placeholder: "Select a country...", options: countries, search: true, search_placeholder: "Search countries...") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-priority", name: "priority", label: "Priority", options: priorities, value: "medium", indicator_position: :start) %>
+  </div>
+  <div class="flex min-w-0 flex-wrap items-center gap-2 sm:col-span-2">
+    <%= poetry_button(variant: :ghost) { "Today" } %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-view", name: "view", label: "Calendar view", label_hidden: true, variant: :ghost, options: [ { value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "Month" } ], value: "week") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-density", name: "density", label: "Density", label_hidden: true, variant: :ghost, options: [ { value: "compact", label: "Compact" }, { value: "comfortable", label: "Comfortable" }, { value: "spacious", label: "Spacious" } ], value: "comfortable", status: :warning, status_message: "This setting affects all users", status_variant: :tooltip) %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-sort", name: "sort", label: "Sort", label_hidden: true, variant: :secondary, size: :sm, start_icon: :"arrow-down-wide-narrow", options: [ { value: "newest", label: "Newest" }, { value: "oldest", label: "Oldest" } ], value: "newest") %>
+    <%= poetry_button(variant: :ghost) { "Export" } %>
+  </div>
+  <div class="flex min-w-0 max-w-xs flex-col gap-6">
+    <%= astryx_component_selector(id: "astryx-selector-demo-small", name: "small", label: "Small", options: fruits, value: "Banana", size: :sm) %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-large", name: "large", label: "Large", options: fruits, value: "Mango", size: :lg) %>
+  </div>
+  <div class="flex min-w-0 max-w-xs flex-col gap-6">
+    <%= astryx_component_selector(id: "astryx-selector-demo-owner", name: "owner", label: "Owner", options: departments, value: "design", disabled: true, disabled_message: "Only admins can change the owner") %>
+    <%= astryx_component_selector(id: "astryx-selector-demo-plan", name: "plan", label: "Plan", options: [ { value: "team", label: "Team" }, { value: "business", label: "Business" } ], value: "team", read_only: true) %>
+  </div>
+</div>

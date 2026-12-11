@@ -1,0 +1,273 @@
+# frozen_string_literal: true
+
+# The selector's behaviour: a search that matches nothing shows the empty
+# text, then a query filters and Enter chooses; a click, Enter, Space and
+# ArrowDown open the list over the trigger on the chosen (or first) row;
+# the arrows move the highlight and Enter chooses, the trigger showing the
+# label and the hidden field carrying the value; Escape shuts the list with
+# focus back on the trigger; a letter on the shut trigger chooses; a
+# disabled row cannot be chosen; the clear button empties the value; a
+# disabled selector and a read-only one open nothing.
+id = ->(name) { "astryx-selector-demo-#{name}" }
+trigger = ->(name) { "##{id.call(name)}" }
+root = ->(name) { %([data-slot="astryx-component-selector"]:has(##{id.call(name)})) }
+box = ->(name) { "#{root.call(name)} .astryx-component-selector-box" }
+panel = ->(name) { "##{id.call(name)}-panel" }
+hidden = ->(name) { "#{root.call(name)} input[type='hidden'][name='#{name}']" }
+open = ->(name) { js(%((() => { const panel = document.querySelector(#{panel.call(name).to_json}); return !!panel && panel.matches(":popover-open"); })())) }
+shown = lambda do |name|
+  js(%(Array.from(document.querySelectorAll("##{id.call(name)}-listbox [role='option'][data-value]")) ) +
+     %(.filter((row) => !row.hidden && !row.closest("[hidden]")).map((row) => row.dataset.label)))
+end
+lit = ->(name) { js(%(document.querySelector("##{id.call(name)}-listbox [data-highlighted]")?.dataset.label ?? null)) }
+said = ->(name) { text("#{root.call(name)} [data-slot='astryx-component-selector-live']") }
+reach = lambda do |name|
+  js(%(void document.getElementById(#{id.call(name).to_json}).scrollIntoView({ block: "center" })))
+  sleep 0.2
+end
+height = ->(name) { js(%(document.querySelector(#{box.call(name).to_json}).getBoundingClientRect().height)).round }
+
+# Polls until the block holds or about five seconds pass.
+soon = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+  until (held = check.call) || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+    sleep 0.1
+  end
+  held
+end
+# Holds only if the block stays true for a second.
+stays = lambda do |&check|
+  deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1
+  while Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+    return false unless check.call
+
+    sleep 0.1
+  end
+  check.call
+end
+
+# Counted on the document, so the events are seen whatever redraws.
+js(%(void (() => { window.astryxSelectorChanges = [];
+  document.addEventListener("community--astryx-component-selector:change", (event) => { window.astryxSelectorChanges.push(event.detail); }); })()))
+changes = -> { js("window.astryxSelectorChanges") }
+
+# The wiring: a combobox button for a listbox, named by the label.
+fruit = trigger.call("fruit")
+expect("the trigger is a combobox button for a listbox, shut") do
+  attr(fruit, "role") == "combobox" && attr(fruit, "aria-haspopup") == "listbox" && attr(fruit, "aria-expanded") == "false" &&
+    attr(fruit, "aria-controls") == "#{id.call("fruit")}-listbox" && js(%(document.querySelector(#{fruit.to_json}).tagName)) == "BUTTON"
+end
+expect("the label names the trigger, which shows the placeholder") do
+  js(%(document.getElementById(#{id.call("fruit").to_json}).labels[0]?.textContent.trim())) == "Fruit" && text(fruit) == "Select a fruit..."
+end
+expect("the trigger is 32px tall at md, 28px small and 36px large") do
+  height.call("fruit") == 32 && height.call("small") == 28 && height.call("large") == 36
+end
+
+# Search: a query that matches nothing, then one that matches.
+reach.call("country")
+click(trigger.call("country"))
+search = "##{id.call("country")}-search"
+expect("a click opens the searchable list under the trigger, focus in its search field") do
+  soon.call { open.call("country") && active.start_with?("input astryx-component-selector-search") }
+end
+expect("the search field is the combobox and nothing is highlighted") do
+  attr(search, "role") == "combobox" && attr(search, "aria-expanded") == "true" && lit.call("country").nil?
+end
+type("zzz")
+expect("a query that matches nothing shows No results found and no row") do
+  soon.call { visible?("##{id.call("country")}-listbox [data-slot='astryx-component-selector-empty']") && shown.call("country").empty? } &&
+    text("##{id.call("country")}-listbox [data-slot='astryx-component-selector-empty']") == "No results found"
+end
+expect("and says so") { soon.call { said.call("country") == "No results found" } }
+shot("search-empty")
+3.times { press("Backspace") }
+type("an")
+expect("the query an keeps Canada, France, Germany and Japan") { soon.call { shown.call("country") == %w[Canada France Germany Japan] } }
+expect("and says 4 results") { soon.call { said.call("country") == "4 results" } }
+press("ArrowDown")
+expect("ArrowDown highlights Canada, named by the search field") do
+  soon.call { lit.call("country") == "Canada" && attr(search, "aria-activedescendant") == "#{id.call("country")}-option-2" }
+end
+press("ArrowDown")
+expect("ArrowDown moves to France") { soon.call { lit.call("country") == "France" } }
+shot("search")
+press("Enter")
+expect("Enter chooses France: the list shuts and focus is back on the trigger") do
+  soon.call { !open.call("country") && active.start_with?("button astryx-component-selector-trigger") }
+end
+expect("the trigger shows France and the hidden field carries france") do
+  text(trigger.call("country")) == "France" && value(hidden.call("country")) == "france"
+end
+expect("the query is emptied for next time, every row back") do
+  value(search) == "" && js(%(document.querySelectorAll("##{id.call("country")}-listbox [role='option'][data-value][hidden]").length)).zero?
+end
+
+# Opened by a click: over the trigger, the first row on its line.
+reach.call("fruit")
+click(fruit)
+expect("a click opens the list, Apple highlighted without a ring") do
+  soon.call { open.call("fruit") && lit.call("fruit") == "Apple" && attr(fruit, "aria-expanded") == "true" } &&
+    attr("##{id.call("fruit")}-option-0", "data-keyboard").nil?
+end
+expect("focus stays on the trigger, which names the highlighted row") do
+  active.start_with?("button astryx-component-selector-trigger") && attr(fruit, "aria-activedescendant") == "#{id.call("fruit")}-option-0"
+end
+expect("the list lies over the trigger, Apple on the trigger's line, at least as wide") do
+  soon.call do
+    js(<<~JS)
+      (() => {
+        const box = document.querySelector(#{box.call("fruit").to_json}).getBoundingClientRect()
+        const row = document.getElementById("#{id.call("fruit")}-option-0").getBoundingClientRect()
+        const panel = document.querySelector(#{panel.call("fruit").to_json}).getBoundingClientRect()
+        const middle = (rect) => rect.top + rect.height / 2
+        return Math.abs(middle(row) - middle(box) + 1) < 1.5 && Math.abs(panel.left - box.left) < 1.5 && panel.width >= box.width - 0.5
+      })()
+    JS
+  end
+end
+shot("open")
+press("Escape")
+expect("Escape shuts it and focus stays on the trigger") do
+  soon.call { !open.call("fruit") && attr(fruit, "aria-expanded") == "false" && active.start_with?("button astryx-component-selector-trigger") }
+end
+
+# Opened by Enter: the arrows move a ringed highlight and Enter chooses.
+reach.call("fruit")
+focus(fruit)
+press("Enter")
+expect("Enter opens the list on Apple, ringed") do
+  soon.call { open.call("fruit") && lit.call("fruit") == "Apple" && attr("##{id.call("fruit")}-option-0", "data-keyboard") == "" }
+end
+press("ArrowDown")
+press("ArrowDown")
+expect("two ArrowDowns move to Orange") { soon.call { lit.call("fruit") == "Orange" } }
+press("Enter")
+expect("Enter chooses Orange and shuts the list") { soon.call { !open.call("fruit") && text(fruit) == "Orange" } }
+expect("the hidden field carries Orange and the row is chosen") do
+  value(hidden.call("fruit")) == "Orange" && attr("##{id.call("fruit")}-option-2", "aria-selected") == "true" &&
+    attr("##{id.call("fruit")}-option-0", "aria-selected") == "false"
+end
+expect("the change event carries the value and the label") { soon.call { changes.call.last == { "value" => "Orange", "label" => "Orange" } } }
+
+# Opened by Space and ArrowDown: on the chosen row.
+reach.call("fruit")
+focus(fruit)
+press(" ")
+expect("Space opens the list on Orange, the chosen row") { soon.call { open.call("fruit") && lit.call("fruit") == "Orange" } }
+expect("Orange sits on the trigger's line") do
+  soon.call do
+    js(<<~JS)
+      (() => {
+        const box = document.querySelector(#{box.call("fruit").to_json}).getBoundingClientRect()
+        const row = document.getElementById("#{id.call("fruit")}-option-2").getBoundingClientRect()
+        return Math.abs(row.top + row.height / 2 - (box.top + box.height / 2) + 1) < 1.5
+      })()
+    JS
+  end
+end
+press("Escape")
+expect("Escape shuts it") { soon.call { !open.call("fruit") } }
+press("ArrowDown")
+expect("ArrowDown opens the list on Orange") { soon.call { open.call("fruit") && lit.call("fruit") == "Orange" } }
+press("ArrowUp")
+expect("ArrowUp moves to Banana") { soon.call { lit.call("fruit") == "Banana" } }
+press("End")
+expect("End moves to Pineapple") { soon.call { lit.call("fruit") == "Pineapple" } }
+press("Escape")
+expect("Escape shuts it without choosing") { soon.call { !open.call("fruit") && text(fruit) == "Orange" } }
+
+# A letter on the shut trigger chooses the next row that starts with it.
+press("p")
+expect("p on the shut trigger chooses Pineapple and says so") do
+  soon.call { text(fruit) == "Pineapple" && value(hidden.call("fruit")) == "Pineapple" && said.call("fruit") == "Pineapple" } &&
+    !open.call("fruit")
+end
+
+# A press outside shuts the list.
+click(fruit)
+expect("a click opens it again") { soon.call { open.call("fruit") } }
+click(text: "Today")
+expect("a press outside shuts it") { soon.call { !open.call("fruit") } }
+
+# Sections: headings over their rows, each a named group.
+reach.call("office")
+click(trigger.call("office"))
+expect("the offices open in three named groups under their headings") do
+  soon.call do
+    open.call("office") && js(%(Array.from(document.querySelectorAll("##{id.call("office")}-listbox [role='group']")).map((group) => group.getAttribute("aria-label")))) == ["North America", "Europe", "Asia Pacific"]
+  end && visible?("##{id.call("office")}-listbox [data-slot='astryx-component-selector-heading']")
+end
+shot("sections")
+click("##{id.call("office")}-option-3")
+expect("a click on London chooses it") { soon.call { !open.call("office") && text(trigger.call("office")) == "London" && value(hidden.call("office")) == "ldn" } }
+
+# A disabled row cannot be chosen, by click or by key.
+reach.call("priority")
+click(trigger.call("priority"))
+triage = "##{id.call("priority")}-option-5"
+expect("the priorities open on Medium; Needs triage is disabled") do
+  soon.call { open.call("priority") && lit.call("priority") == "Medium" } && attr(triage, "aria-disabled") == "true"
+end
+click(triage)
+expect("a click on the disabled row chooses nothing and keeps the list open") do
+  stays.call { open.call("priority") && text(trigger.call("priority")) == "Medium" && attr(triage, "aria-selected") == "false" }
+end
+press("End")
+expect("End stops on No priority, past the divider, never on the disabled row") { soon.call { lit.call("priority") == "No priority" } }
+press("ArrowDown")
+expect("ArrowDown cannot reach it") { stays.call { lit.call("priority") == "No priority" } }
+press("Escape")
+expect("Escape shuts the priorities") { soon.call { !open.call("priority") } }
+
+# The clear button empties the value.
+clear = "#{root.call("department")} button[data-slot='astryx-component-selector-clear']"
+expect("the clear button shows while Engineering is chosen, named Clear Department") do
+  visible?(clear) && attr(clear, "aria-label") == "Clear Department" && text(trigger.call("department")) == "Engineering"
+end
+click(clear)
+expect("it empties the value and shows the placeholder") do
+  soon.call { value(hidden.call("department")) == "" && text(trigger.call("department")) == "Choose a department..." && !visible?(clear) }
+end
+expect("and opens nothing") { stays.call { !open.call("department") } }
+expect("the change event carries null") { soon.call { changes.call.last == { "value" => nil, "label" => nil } } }
+
+# A ghost selector is as wide as its words.
+expect("the ghost trigger is as wide as Week and its chevron, borderless") do
+  width = js(%(document.querySelector(#{box.call("view").to_json}).getBoundingClientRect().width))
+  width < 120 && js(%(getComputedStyle(document.querySelector(#{box.call("view").to_json})).borderTopColor)) == "rgba(0, 0, 0, 0)"
+end
+reach.call("view")
+click(trigger.call("view"))
+expect("a click opens the views on Week") { soon.call { open.call("view") && lit.call("view") == "Week" } }
+click("##{id.call("view")}-option-2")
+expect("a click on Month chooses it") { soon.call { !open.call("view") && text(trigger.call("view")) == "Month" } }
+
+# A disabled selector opens nothing and explains itself.
+owner = trigger.call("owner")
+reach.call("owner")
+click(owner)
+expect("a click on a disabled selector opens nothing") { stays.call { !open.call("owner") } }
+expect("it keeps its tab stop, aria-disabled, and posts nothing") do
+  attr(owner, "aria-disabled") == "true" && js(%(document.querySelectorAll('#{root.call("owner")} input[type="hidden"]').length)).zero?
+end
+js("document.activeElement?.blur()")
+hover(fruit)
+reach.call("owner")
+focus(owner)
+expect("its reason shows in a tooltip on focus") { soon.call { visible?(text: "Only admins can change the owner") } }
+expect("and describes the trigger") { attr(owner, "aria-describedby").to_s.split.include?("#{id.call("owner")}-disabled-reason") }
+press("Enter")
+press(" ")
+press("ArrowDown")
+expect("Enter, Space and ArrowDown open nothing") { stays.call { !open.call("owner") && text(owner) == "Design" } }
+
+# A read-only selector shows its value with no chevron and opens nothing.
+plan = trigger.call("plan")
+reach.call("plan")
+click(plan)
+expect("a read-only selector opens nothing") { stays.call { attr(plan, "aria-expanded") == "false" && count("##{id.call("plan")}-panel").zero? } }
+expect("it is aria-readonly with no chevron, and still posts") do
+  attr(plan, "aria-readonly") == "true" && count("#{root.call("plan")} [data-slot='astryx-component-selector-chevron']").zero? &&
+    value(hidden.call("plan")) == "team"
+end

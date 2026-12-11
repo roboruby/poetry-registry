@@ -1,0 +1,108 @@
+<%# The original's examples, each under its title: the default trail, the supporting size, start icons, a deep path, a menu crumb, the separators, crumbs that act instead of navigating, and a menu crumb as the current page. The links are inert in the saved demo. %>
+<% caption = "text-xs text-muted-foreground" %>
+<% menu_class = "astryx-component-dropdown-menu [--astryx-component-dropdown-menu-width:10rem]" %>
+<% link = 'data-slot="breadcrumb-link"' %>
+<div class="astryx-component-breadcrumbs flex w-full min-w-0 flex-col items-start gap-6 p-4 pb-48">
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Default</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item("Home", href: "#") %>
+      <% crumb.with_item("Projects", href: "#") %>
+      <% crumb.with_item("My Project") %>
+    <% end %>
+  </div>
+
+  <div class="astryx-component-breadcrumbs-supporting flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Supporting</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item("Home", href: "#") %>
+      <% crumb.with_item("Admin", href: "#") %>
+      <% crumb.with_item("Users", href: "#") %>
+      <% crumb.with_item("Permissions") %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">With start icons</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item do %>
+        <a <%= raw link %> href="#"><%= poetry_icon(name: :house) %>Home</a>
+      <% end %>
+      <% crumb.with_item do %>
+        <a <%= raw link %> href="#"><%= poetry_icon(name: :settings) %>Settings</a>
+      <% end %>
+      <% crumb.with_item("Profile") %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Deep path</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item do %>
+        <a <%= raw link %> href="#"><%= poetry_icon(name: :house) %>Home</a>
+      <% end %>
+      <% crumb.with_item("Products", href: "#") %>
+      <% crumb.with_item("Electronics", href: "#") %>
+      <% crumb.with_item("Phones", href: "#") %>
+      <% crumb.with_item("iPhone 15 Pro") %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Menu crumb</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item("Home", href: "#") %>
+      <% crumb.with_item do %>
+        <%= poetry_dropdown_menu(id: "astryx-component-breadcrumbs-teams", align: :start, content_class: menu_class) do |menu| %>
+          <% menu.with_trigger(variant: :ghost, size: :sm) do %>Teams<%= poetry_icon(name: :"chevron-down") %><% end %>
+          <% menu.with_item { "Design" } %>
+          <% menu.with_item { "Engineering" } %>
+          <% menu.with_separator %>
+          <% menu.with_item { "Data" } %>
+        <% end %>
+      <% end %>
+      <% crumb.with_item("Overview") %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Menu crumb as the current page</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item("Home", href: "#") %>
+      <% crumb.with_item("Teams", href: "#") %>
+      <% crumb.with_item do %>
+        <%= poetry_dropdown_menu(id: "astryx-component-breadcrumbs-current", align: :start, content_class: menu_class) do |menu| %>
+          <% menu.with_trigger(variant: :ghost, size: :sm, aria: { current: :page }) do %>Design<%= poetry_icon(name: :"chevron-down") %><% end %>
+          <% menu.with_item { "Design" } %>
+          <% menu.with_item { "Engineering" } %>
+          <% menu.with_item { "Data" } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% [["Chevron", "›"], ["Arrow", "→"], ["Dot", "·"]].each do |name, glyph| %>
+    <div class="flex flex-col items-start gap-1.5">
+      <span class="<%= caption %>"><%= name %> separator</span>
+      <%= poetry_breadcrumb do |crumb| %>
+        <% crumb.with_separator { glyph } %>
+        <% crumb.with_item("Home", href: "#") %>
+        <% crumb.with_item("Docs", href: "#") %>
+        <% crumb.with_item("API Reference") %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col items-start gap-1.5">
+    <span class="<%= caption %>">Crumbs that act</span>
+    <%= poetry_breadcrumb do |crumb| %>
+      <% crumb.with_item do %>
+        <button type="button" <%= raw link %>>Dashboard</button>
+      <% end %>
+      <% crumb.with_item do %>
+        <button type="button" <%= raw link %>>Projects</button>
+      <% end %>
+      <% crumb.with_item("Project Alpha") %>
+    <% end %>
+  </div>
+</div>

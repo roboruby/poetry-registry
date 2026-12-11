@@ -176,3 +176,10 @@ expect("a loading row shows the spinner and is busy") do
 end
 click "#{row.("astryx-checkbox-list-demo-labels", 2)} [data-slot='astryx-component-checkbox-list-label']"
 expect("and refuses a click") { stays.call { checked.("astryx-checkbox-list-demo-labels", 2) == "false" } }
+
+# The box carries no label of its own: its one name is the row's label.
+expect("each checkbox has the row's label as its only name, and no label of its own") do
+  js(%((() => { const box = document.querySelector(#{box.("astryx-checkbox-list-demo-notifications", 2).to_json});
+    return [box.getAttribute("aria-labelledby"), box.labels.length].join("|") })())) ==
+    "astryx-checkbox-list-demo-notifications-option-2-label|1"
+end
