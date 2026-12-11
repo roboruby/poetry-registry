@@ -1,0 +1,66 @@
+<%# The original's showcase and examples, each 300px wide (Volume, ticks with labels, a price range, a temperature shown as text, the three statuses), then a described and required slider with no value display, a budget range shown as text over labelled ticks, a vertical slider and a disabled one that says why. %>
+<% caption = "text-xs text-muted-foreground" %>
+<% cell = "flex w-full min-w-0 max-w-75 flex-col gap-1.5" %>
+<div class="grid w-full min-w-0 items-start gap-x-12 gap-y-10 px-1 py-4 sm:grid-cols-2">
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">Default, its value in a bubble on hover, focus and drag</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-volume", name: "volume", label: "Volume", value: 50) %>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">Ticks with labels</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-marks", name: "volume_marked", label: "Volume", value: 50,
+                                marks: [ 0, 25, 50, 75, 100 ].map { |at| { value: at, label: at.to_s } }) %>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">A range</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-price", name: "price", label: "Price range", values: [ 20, 80 ]) %>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">The value as text, formatted</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-temperature", name: "temperature", label: "Temperature", value: 72,
+                                min: 60, max: 90, value_display: :text, value_format: "%{value}°F") %>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">Statuses</p>
+    <div class="flex flex-col gap-6">
+      <%= astryx_component_slider(id: "astryx-component-slider-cpu", name: "cpu", label: "CPU Usage", value: 95,
+                                  status: :error, status_message: "CPU usage is critically high") %>
+      <%= astryx_component_slider(id: "astryx-component-slider-memory", name: "memory", label: "Memory", value: 50,
+                                  status: :warning, status_message: "Memory usage is moderate") %>
+      <%= astryx_component_slider(id: "astryx-component-slider-disk", name: "disk", label: "Disk", value: 75,
+                                  status: :success, status_message: "Disk usage is healthy") %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 max-w-75 flex-col gap-10">
+    <div class="flex flex-col gap-1.5">
+      <p class="<%= caption %>">A description, required, no value display</p>
+      <%= astryx_component_slider(id: "astryx-component-slider-brightness", name: "brightness", label: "Brightness", value: 70,
+                                  description: "Applies to every connected display", required: true,
+                                  label_tooltip: "Changes apply right away", value_display: :none) %>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <p class="<%= caption %>">A range as text, kept two steps apart</p>
+      <%= astryx_component_slider(id: "astryx-component-slider-budget", name: "budget", label: "Budget", values: [ 200, 800 ],
+                                  max: 1000, step: 50, min_steps_between_thumbs: 2, value_display: :text,
+                                  value_format: "$%{value}",
+                                  marks: [ { value: 0, label: "$0" }, { value: 500, label: "$500" }, { value: 1000, label: "$1000" } ]) %>
+    </div>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">Vertical</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-level", name: "level", label: "Level", value: 40, orientation: :vertical,
+                                marks: [ 0, 50, 100 ].map { |at| { value: at, label: at.to_s } }) %>
+  </div>
+
+  <div class="<%= cell %>">
+    <p class="<%= caption %>">Disabled, with its reason</p>
+    <%= astryx_component_slider(id: "astryx-component-slider-locked", name: "locked", label: "Volume", value: 50, disabled: true,
+                                disabled_message: "Volume is locked while sharing your screen") %>
+  </div>
+</div>

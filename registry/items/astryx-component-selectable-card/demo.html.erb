@@ -1,0 +1,96 @@
+<div class="astryx-component-button w-full min-w-0 flex flex-col gap-6 items-start">
+  <%# Add-ons: each card is a checkbox covering it, posted as addons[]. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Add-ons</p>
+    <%= form_with url: "#", id: "astryx-component-selectable-card-addons-form", class: "w-full min-w-0 flex flex-wrap gap-3 items-start" do %>
+      <% [ [ "storage", "Extra storage", "+$5/mo", "100 GB more space", false ],
+           [ "support", "Priority support", "+$15/mo", "Replies within an hour", false ],
+           [ "backups", "Daily backups", "+$10/mo", "Kept for 30 days", true ] ].each do |id, name, price, desc, selected| %>
+        <%= astryx_component_selectable_card(label: name, name: "addons[]", value: id, selected: selected, class: "w-45 max-w-full", id: "astryx-component-selectable-card-#{id}") do %>
+          <div class="flex flex-col gap-1">
+            <%= astryx_component_heading(level: 4) { name } %>
+            <%= astryx_component_text(type: :large, weight: :bold, display: :block) { price } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { desc } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Elevated</p>
+    <div class="grid grid-cols-2 gap-3 w-105 max-w-full items-start">
+      <% [ [ "email", "Email updates", false ], [ "digest", "Weekly digest", true ] ].each do |id, name, selected| %>
+        <%= astryx_component_selectable_card(label: name, elevation: :low, selected: selected, id: "astryx-component-selectable-card-#{id}") do %>
+          <%= astryx_component_text(type: :body, weight: :bold) { name } %><%= astryx_component_text(type: :supporting, color: :secondary) { "The resting shadow stays put — the selection ring layers on top." } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Tags</p>
+    <div class="grid grid-cols-3 gap-2 w-100 max-w-full items-start">
+      <% [ [ "react", "React", :blue, true ], [ "typescript", "TypeScript", :cyan, true ], [ "node", "Node.js", :green, false ],
+           [ "python", "Python", :yellow, false ], [ "rust", "Rust", :orange, false ], [ "go", "Go", :teal, false ] ].each do |id, name, variant, selected| %>
+        <%= astryx_component_selectable_card(label: name, variant: variant, selected: selected, id: "astryx-component-selectable-card-#{id}") do %>
+          <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">More fills</p>
+    <div class="grid grid-cols-3 gap-2 w-100 max-w-full items-start">
+      <% [ [ "Muted", :muted, true ], [ "Transparent", :transparent, false ], [ "Gray", :gray, true ],
+           [ "Pink", :pink, false ], [ "Purple", :purple, true ], [ "Red", :red, true ] ].each do |name, variant, selected| %>
+        <%= astryx_component_selectable_card(label: name, variant: variant, selected: selected) do %>
+          <%= astryx_component_text(type: :body, weight: :bold) { name } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Disabled</p>
+    <div class="w-full min-w-0 flex flex-wrap gap-3 items-start">
+      <%= astryx_component_selectable_card(label: "Team seats", disabled: true, class: "w-45 max-w-full", id: "astryx-component-selectable-card-seats") do %>
+        <%= astryx_component_text(type: :body, display: :block) { "Team seats are unavailable" } %>
+      <% end %>
+      <%= astryx_component_selectable_card(label: "Audit log", disabled: true, selected: true, class: "w-45 max-w-full", id: "astryx-component-selectable-card-audit") do %>
+        <%= astryx_component_text(type: :body, display: :block) { "Audit log is included" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">With nested controls</p>
+    <%= astryx_component_selectable_card(label: "Analytics", class: "w-80 max-w-full", id: "astryx-component-selectable-card-analytics") do %>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <%= astryx_component_heading(level: 4) { "Analytics" } %>
+          <%= astryx_component_text(type: :body, color: :secondary, display: :block) { "Dashboards for traffic and conversions." } %>
+          <%= astryx_component_text(type: :supporting, display: :block) do %>Read the <%= astryx_component_link(href: "#analytics-terms", type: :inherit, id: "astryx-component-selectable-card-terms") { "terms" } %><% end %>
+        </div>
+        <div>
+          <%= poetry_button(variant: :secondary, id: "astryx-component-selectable-card-preview") { "Preview" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">One choice</p>
+    <%= form_with url: "#", id: "astryx-component-selectable-card-plan-form", class: "w-full min-w-0 flex flex-wrap gap-3 items-start" do %>
+      <% [ [ "monthly", "Monthly", "$12 a month", false ], [ "yearly", "Yearly", "$120 a year", true ] ].each do |id, name, price, selected| %>
+        <%= astryx_component_selectable_card(label: name, type: :radio, name: "plan", value: id, selected: selected, class: "w-45 max-w-full", id: "astryx-component-selectable-card-#{id}") do %>
+          <div class="flex flex-col gap-1">
+            <%= astryx_component_heading(level: 4) { name } %>
+            <%= astryx_component_text(type: :supporting, color: :secondary, display: :block) { price } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

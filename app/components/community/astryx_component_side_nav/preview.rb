@@ -27,6 +27,17 @@ module Community
                       nav.item(label: "Projects", icon: :folder, href: "#") ])
         end
       end
+
+      def heading_links
+        render_component(collapsible: true, button: false) do |nav|
+          nav.with_header do
+            nav.heading(heading: "Analytics", icon: :"layout-grid", href: "#", superheading: "Acme Corp",
+                        superheading_href: "#", subheading: "Production", subheading_href: "#")
+          end
+          nav.with_footer_icons { nav.collapse_button(label: "Toggle navigation") { nav.helpers.poetry_icon(name: :"panel-left") } }
+          nav.item(label: "Overview", icon: :house, href: "#", selected: true)
+        end
+      end
     end
   end
 end

@@ -15,10 +15,12 @@
 //   rows match and every divider, says how many rows match, and shows the
 //   empty text when none do.
 // - A choice writes the hidden field (with a change event a form hears),
-//   shows the label and the row's icon in the trigger, marks the row and
-//   dispatches community--astryx-component-selector:change with
-//   { value, label }. The clear button, or Delete or Backspace on the
-//   shut trigger, empties it (value and label null).
+//   shows the label and the row's icon in the trigger (and the row's
+//   description, when the trigger shows the chosen row stacked or
+//   inline), marks the row and dispatches
+//   community--astryx-component-selector:change with { value, label }.
+//   The clear button, or Delete or Backspace on the shut trigger, empties
+//   it (value and label null).
 //
 // Adapted from Astryx's Selector (MIT, Copyright (c) 2026 Meta Platforms,
 // Inc.), https://github.com/meta/astryx: packages/core/src/Selector/
@@ -31,13 +33,15 @@ const ROW = '[data-slot="astryx-component-selector-option"]'
 const SECTION = '[data-slot="astryx-component-selector-section"]'
 const RULE = '[data-slot="astryx-component-selector-list"] > [data-slot="separator"]'
 const ROW_ICON = '[data-slot="astryx-component-selector-option-icon"]'
+const ROW_DESCRIPTION = '[data-slot="astryx-component-selector-option-description"]'
 const OWN_CONTROLS = '[data-slot="astryx-component-selector-clear"], [data-slot="astryx-component-selector-status"]'
 const GUTTER = 8
 const GAP = 4
 
 export default class extends Controller {
   static targets = [
-    "box", "trigger", "valueIcon", "valueText", "value", "clear", "panel", "search", "searchClear", "list", "empty", "live"
+    "box", "trigger", "valueIcon", "valueText", "valueLabel", "valueDescription", "value", "clear", "panel", "search",
+    "searchClear", "list", "empty", "live"
   ]
   static values = {
     disabled: Boolean,
@@ -605,9 +609,17 @@ export default class extends Controller {
     this.#post(null, null)
   }
 
-  // The label in the trigger, and the row's icon beside it.
+  // The label in the trigger, the row's description under or beside it
+  // when the trigger shows the chosen row, and the row's icon.
   #display(label, row) {
-    if (this.valueTextTarget.textContent !== label) this.valueTextTarget.textContent = label
+    const text = this.hasValueLabelTarget ? this.valueLabelTarget : this.valueTextTarget
+    if (text.textContent !== label) text.textContent = label
+    if (this.hasValueDescriptionTarget) {
+      const line = this.valueDescriptionTarget
+      const description = row?.querySelector(ROW_DESCRIPTION)?.textContent ?? ""
+      if (line.textContent !== description) line.textContent = description
+      if (line.hidden !== (description === "")) line.hidden = description === ""
+    }
     if (!this.hasValueIconTarget) return
 
     const icon = row?.querySelector(ROW_ICON)

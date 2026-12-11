@@ -1,7 +1,9 @@
 // Side navigation: narrows the column to its rail and back, opens and
 // shuts a row's nested rows, and shows a rail row's name. The state is
 // data-collapsed on the root, which the stylesheet reads; every collapse
-// button inside follows it (aria-expanded and its name). A disclosure
+// button inside follows it (aria-expanded and its name), and so does one
+// anywhere on the page whose command (--toggle) names the nav by its id
+// (commandfor) and narrows or widens it. A disclosure
 // flips aria-expanded on each control naming its group, and the group's
 // data-state, aria-hidden and inert. A rail row is the trigger of Poetry's
 // tooltip, whose pointer and focus openers this controller answers: it
@@ -32,7 +34,7 @@ export default class extends Controller {
       this.element.toggleAttribute("data-collapsed", collapsed)
     }
 
-    for (const button of this.element.querySelectorAll(COLLAPSE_BUTTON)) {
+    for (const button of this.#collapseButtons()) {
       this.#write(button, "aria-expanded", String(!collapsed))
       const name = collapsed ? button.dataset.expandLabel : button.dataset.collapseLabel
       if (name) this.#write(button, "aria-label", name)
@@ -47,6 +49,17 @@ export default class extends Controller {
   toggle() {
     this.collapsedValue = !this.collapsedValue
     this.dispatch("toggle", { detail: { collapsed: this.collapsedValue } })
+  }
+
+  /**
+   * A button's command from anywhere on the page (commandfor this nav's
+   * id): --toggle narrows or widens a collapsible nav, as its own collapse
+   * button does.
+   *
+   * @param {CommandEvent} event
+   */
+  command(event) {
+    if (event.command === "--toggle" && this.element.hasAttribute("data-collapsible")) this.toggle()
   }
 
   /**
@@ -90,6 +103,20 @@ export default class extends Controller {
    */
   railFocus(event) {
     if (this.collapsedValue) this.#tooltip(event.currentTarget)?.focusOpen()
+  }
+
+  /**
+   * The collapse buttons inside the nav, and those outside it that command
+   * it by its id.
+   *
+   * @returns {HTMLElement[]}
+   */
+  #collapseButtons() {
+    const buttons = [...this.element.querySelectorAll(COLLAPSE_BUTTON)]
+    if (!this.element.id) return buttons
+
+    const outside = document.querySelectorAll(`${COLLAPSE_BUTTON}[commandfor="${CSS.escape(this.element.id)}"]`)
+    return buttons.concat([...outside].filter((button) => !this.element.contains(button)))
   }
 
   #tooltip(trigger) {

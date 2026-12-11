@@ -27,6 +27,15 @@ module Community
                          status: :error, status_message: "Please select a role")
       end
 
+      def stacked_value
+        render_component(id: "preview-visibility", label: "Visibility", value: "private", value_layout: :stacked,
+                         options: [
+                           { value: "private", label: "Private", icon: :lock, description: "Only members can access this space." },
+                           { value: "public", label: "Public", icon: :globe, description: "Anyone at the company can join.",
+                             layout: :inline, end_content: "12" }
+                         ])
+      end
+
       def ghost
         render_component(id: "preview-view", label: "Calendar view", label_hidden: true, variant: :ghost,
                          options: [ { value: "day", label: "Day" }, { value: "week", label: "Week" } ], value: "week")

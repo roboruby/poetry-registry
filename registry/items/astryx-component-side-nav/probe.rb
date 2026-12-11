@@ -5,7 +5,10 @@
 # the collapse button narrows the column to the 48px rail, hides the
 # labels and shows each row's name in its tooltip on focus (only there);
 # expanding brings the labels back. The rail's row with nested rows opens
-# them in a flyout, and the heading opens its menu.
+# them in a flyout, and the heading opens its menu. A heading whose lines
+# link keeps each link; beside a menu its free area opens the menu. A
+# labelled collapse button keeps its name; one outside the nav commands
+# it by its id and leaves the other navs alone.
 
 # Polls until the block holds or about five seconds pass.
 soon = lambda do |&check|
@@ -154,3 +157,115 @@ expect("the arrows wrap from the first row to the last, as the original's") do
   soon.call { js(%(document.activeElement && document.activeElement.textContent.trim() === "Sign out")) }
 end
 press "Escape"
+
+# A heading whose superheading and subheading link on their own: each
+# line with an address is its own link, and the icon links to href:,
+# named by the heading.
+linked = "#astryx-component-side-nav-links"
+line_href = lambda do |nav, words|
+  js(%([...document.querySelectorAll(#{"#{nav} .astryx-component-side-nav-heading-text a[href]".to_json})].find((a) => a.textContent.trim() === #{words.to_json})?.getAttribute("href") ?? null))
+end
+expect("each linked line of the heading is its own link to its address") do
+  line_href.(linked, "Acme Corp") == "#acme-corp" && line_href.(linked, "Analytics") == "#analytics-home" && line_href.(linked, "Production") == "#production"
+end
+icon_link = "#{linked} a.astryx-component-side-nav-heading-icon-link"
+expect("and the icon is a link to href:, named by the heading") do
+  attr(icon_link, "href") == "#analytics-home" && attr(icon_link, "aria-label") == "Analytics"
+end
+expect("the linked superheading and subheading are 10px and muted, the name 14px semibold") do
+  js(%((() => { const lines = [...document.querySelectorAll(#{"#{linked} .astryx-component-side-nav-heading-text a[href]".to_json})];
+    const size = (a) => { const s = getComputedStyle(a.querySelector(".astryx-component-text") || a); return s.fontSize + " " + s.fontWeight };
+    return lines.map(size).join(", ") })())) == "10px 400, 14px 600, 10px 400"
+end
+
+# A labelled collapse button with its own icon keeps its name in both
+# states, and still collapses.
+labelled = "#{linked} [data-astryx-component-side-nav-collapse-button]"
+expect("a collapse button with label: is named by it, and draws the block's icon, not the chevron") do
+  attr(labelled, "aria-label") == "Toggle navigation" && attr(labelled, "aria-expanded") == "true" &&
+    js(%((() => { const b = document.querySelector(#{labelled.to_json});
+      return b.querySelectorAll('svg path[d="M9 3v18"]').length === 1 && !b.querySelector(".astryx-component-side-nav-collapse-chevron") })()))
+end
+js(%(void document.querySelector(#{labelled.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+click labelled
+expect("it narrows its nav to the rail") { soon.call { width.(linked) == 48 } }
+expect("and keeps its label while the nav is a rail") do
+  soon.call { attr(labelled, "aria-label") == "Toggle navigation" && attr(labelled, "aria-expanded") == "false" }
+end
+expect("in the rail the heading shows its icon link alone") do
+  js(%((() => { const h = document.querySelector(#{"#{linked} .astryx-component-side-nav-heading".to_json});
+    const shown = [...h.querySelectorAll("a[href]")].filter((a) => a.getClientRects().length > 0);
+    return shown.length === 1 && shown[0].classList.contains("astryx-component-side-nav-heading-icon-link") })()))
+end
+click labelled
+expect("and widens it again, its label unchanged") do
+  soon.call { width.(linked) == 260 && attr(labelled, "aria-label") == "Toggle navigation" && attr(labelled, "aria-expanded") == "true" }
+end
+
+# A heading with a menu and links: the name, the superheading and the
+# icon stay links, and the chevron after the name opens the menu, its hit
+# area covering what the links leave.
+outside = "#astryx-component-side-nav-outside"
+trigger = "#{outside} .astryx-component-side-nav-heading-trigger"
+outside_panel = %(document.getElementById(document.querySelector(#{trigger.to_json}).getAttribute("aria-controls")))
+outside_open = -> { js(%(((p) => !!p && !p.hidden && p.hasAttribute("data-open"))(#{outside_panel}))) }
+expect("with a menu, the name, the superheading and the icon stay links") do
+  attr("#{outside} a.astryx-component-side-nav-heading-title", "href") == "#product" && line_href.(outside, "Acme Corp") == "#acme-corp" &&
+    attr("#{outside} a.astryx-component-side-nav-heading-icon-link", "href") == "#product"
+end
+expect("and the chevron after the name is the menu's button, named by the heading") do
+  attr(trigger, "aria-label") == "Product Name, Open menu" && attr(trigger, "aria-haspopup") == "menu" && attr(trigger, "aria-expanded") == "false"
+end
+js(%(void document.querySelector(#{outside.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+# The link a click follows is recorded on the document and held back, so
+# no visit for it can land while the steps go on.
+js(%(void (() => { window.sideNavFollowed = [];
+  document.addEventListener("click", (event) => { const link = event.target.closest(#{"#{outside} .astryx-component-side-nav-heading a[href]".to_json});
+    if (!link) return; window.sideNavFollowed.push(link.getAttribute("href")); event.preventDefault(); }, true); })()))
+click "#{outside} a.astryx-component-side-nav-heading-title"
+expect("a click on the name follows its link") { soon.call { js("window.sideNavFollowed.slice()") == [ "#product" ] } }
+expect("and opens no menu") { stays.call { !outside_open.call } }
+click "#{outside} .astryx-component-side-nav-heading-text a[href='#acme-corp']"
+expect("so does a click on the linked superheading") { soon.call { js("window.sideNavFollowed.slice()") == [ "#product", "#acme-corp" ] } }
+expect("which opens no menu either") { stays.call { !outside_open.call } }
+click "#{outside} .astryx-component-side-nav-heading-sub"
+expect("a click on the heading's free area (the subheading's text) opens the menu") do
+  soon.call { outside_open.call && js(%((#{outside_panel}).textContent)).include?("Personal Account") }
+end
+expect("under the whole heading at its start") do
+  soon.call do
+    js(%((() => { const h = document.querySelector(#{"#{outside} .astryx-component-side-nav-heading".to_json}).getBoundingClientRect();
+      const p = (#{outside_panel}).getBoundingClientRect(); return Math.abs(p.left - h.left) <= 1 && p.top - h.bottom >= 0 && p.top - h.bottom <= 8 })()))
+  end
+end
+expect("the chevron reads open while it is") { soon.call { attr(trigger, "aria-expanded") == "true" } }
+press "Escape"
+expect("Escape closes it and returns focus to the chevron") do
+  soon.call { !outside_open.call && js(%(document.activeElement === document.querySelector(#{trigger.to_json}))) }
+end
+
+# A collapse button outside the nav commands it by its id: it narrows and
+# widens that nav, flips its own aria-expanded, name and chevron, and
+# leaves the other navs alone.
+remote = "[commandfor='astryx-component-side-nav-outside']"
+expect("the outside button names the nav it controls and starts expanded") do
+  attr(remote, "aria-controls") == "astryx-component-side-nav-outside" && attr(remote, "aria-expanded") == "true" &&
+    attr(remote, "aria-label") == "Collapse sidebar"
+end
+js(%(void document.querySelector(#{remote.to_json}).scrollIntoView({ block: "center" })))
+wait 0.3
+click remote
+expect("it narrows its nav to the rail") { soon.call { width.(outside) == 48 } }
+expect("and says it expands now, its chevron turned") do
+  soon.call do
+    attr(remote, "aria-expanded") == "false" && attr(remote, "aria-label") == "Expand sidebar" &&
+      js(%(getComputedStyle(document.querySelector(#{"#{remote} .astryx-component-side-nav-collapse-chevron".to_json})).rotate)) == "180deg"
+  end
+end
+expect("the other navs stay as they were") { width.(app) == 260 && width.(linked) == 260 && width.(rail) == 48 }
+click remote
+expect("a second press widens it again and names the button for collapsing") do
+  soon.call { width.(outside) == 260 && attr(remote, "aria-expanded") == "true" && attr(remote, "aria-label") == "Collapse sidebar" }
+end

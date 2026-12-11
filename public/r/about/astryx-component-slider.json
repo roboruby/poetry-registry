@@ -1,0 +1,204 @@
+{
+  "name": "astryx-component-slider",
+  "type": "registry:component",
+  "title": "Slider",
+  "description": "A labelled slider for one numeric value or a range between two thumbs, with a value bubble or text, tick marks with labels, a formatted value, a vertical form and the field's status.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-field-status",
+    "astryx-component-tooltip",
+    "slider",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "82f3425ca2a2",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-slider",
+      "url": "https://astryx.atmeta.com/shadcn/component-slider.json",
+      "sha256": "aa397bd2a4e10ae7c29135cf6eed9bd6bbf33d50fe148af2d507e9187b7ed27a",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-slider.webp",
+      "width": 1344,
+      "height": 1792
+    },
+    "demo": "<%# The original's showcase and examples, each 300px wide (Volume, ticks with labels, a price range, a temperature shown as text, the three statuses), then a described and required slider with no value display, a budget range shown as text over labelled ticks, a vertical slider and a disabled one that says why. %>\n<% caption = \"text-xs text-muted-foreground\" %>\n<% cell = \"flex w-full min-w-0 max-w-75 flex-col gap-1.5\" %>\n<div class=\"grid w-full min-w-0 items-start gap-x-12 gap-y-10 px-1 py-4 sm:grid-cols-2\">\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">Default, its value in a bubble on hover, focus and drag</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-volume\", name: \"volume\", label: \"Volume\", value: 50) %>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">Ticks with labels</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-marks\", name: \"volume_marked\", label: \"Volume\", value: 50,\n                                marks: [ 0, 25, 50, 75, 100 ].map { |at| { value: at, label: at.to_s } }) %>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">A range</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-price\", name: \"price\", label: \"Price range\", values: [ 20, 80 ]) %>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">The value as text, formatted</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-temperature\", name: \"temperature\", label: \"Temperature\", value: 72,\n                                min: 60, max: 90, value_display: :text, value_format: \"%{value}°F\") %>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">Statuses</p>\n    <div class=\"flex flex-col gap-6\">\n      <%= astryx_component_slider(id: \"astryx-component-slider-cpu\", name: \"cpu\", label: \"CPU Usage\", value: 95,\n                                  status: :error, status_message: \"CPU usage is critically high\") %>\n      <%= astryx_component_slider(id: \"astryx-component-slider-memory\", name: \"memory\", label: \"Memory\", value: 50,\n                                  status: :warning, status_message: \"Memory usage is moderate\") %>\n      <%= astryx_component_slider(id: \"astryx-component-slider-disk\", name: \"disk\", label: \"Disk\", value: 75,\n                                  status: :success, status_message: \"Disk usage is healthy\") %>\n    </div>\n  </div>\n\n  <div class=\"flex w-full min-w-0 max-w-75 flex-col gap-10\">\n    <div class=\"flex flex-col gap-1.5\">\n      <p class=\"<%= caption %>\">A description, required, no value display</p>\n      <%= astryx_component_slider(id: \"astryx-component-slider-brightness\", name: \"brightness\", label: \"Brightness\", value: 70,\n                                  description: \"Applies to every connected display\", required: true,\n                                  label_tooltip: \"Changes apply right away\", value_display: :none) %>\n    </div>\n    <div class=\"flex flex-col gap-1.5\">\n      <p class=\"<%= caption %>\">A range as text, kept two steps apart</p>\n      <%= astryx_component_slider(id: \"astryx-component-slider-budget\", name: \"budget\", label: \"Budget\", values: [ 200, 800 ],\n                                  max: 1000, step: 50, min_steps_between_thumbs: 2, value_display: :text,\n                                  value_format: \"$%{value}\",\n                                  marks: [ { value: 0, label: \"$0\" }, { value: 500, label: \"$500\" }, { value: 1000, label: \"$1000\" } ]) %>\n    </div>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">Vertical</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-level\", name: \"level\", label: \"Level\", value: 40, orientation: :vertical,\n                                marks: [ 0, 50, 100 ].map { |at| { value: at, label: at.to_s } }) %>\n  </div>\n\n  <div class=\"<%= cell %>\">\n    <p class=\"<%= caption %>\">Disabled, with its reason</p>\n    <%= astryx_component_slider(id: \"astryx-component-slider-locked\", name: \"locked\", label: \"Volume\", value: 50, disabled: true,\n                                disabled_message: \"Volume is locked while sharing your screen\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_slider",
+      "options": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, which also describes the thumbs."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the slider and refuses every change; the thumbs keep their tab stop and post nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the track on hover and keyboard focus."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The slider's DOM id; the label's, description's, status's and other ids start with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The label, which names the thumb (or the range's group)."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "marks",
+          "type": null,
+          "default": [],
+          "description": "Ticks across the track: [{ value:, label: }], the label optional."
+        },
+        {
+          "name": "max",
+          "type": "float",
+          "default": 100.0,
+          "description": "The track's upper bound."
+        },
+        {
+          "name": "min",
+          "type": "float",
+          "default": 0.0,
+          "description": "The track's lower bound."
+        },
+        {
+          "name": "min_steps_between_thumbs",
+          "type": "integer",
+          "default": 0,
+          "description": "A range's least gap, in steps."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The form name: one thumb posts name, a range posts name[] twice."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "orientation",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": "horizontal, or vertical: a 160px track, its minimum at the bottom."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and describes the thumbs as required."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success; error sets aria-invalid on every thumb."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message, under the slider with its glyph."
+        },
+        {
+          "name": "step",
+          "type": "float",
+          "default": 1.0,
+          "description": "The step a key moves a thumb by and the grid a value snaps to."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "One thumb's value, held to min:..max:; min: when absent."
+        },
+        {
+          "name": "value_display",
+          "type": "symbol",
+          "variants": [
+            "tooltip",
+            "text",
+            "none"
+          ],
+          "default": "tooltip",
+          "description": "tooltip shows the value in a bubble on hover, keyboard focus and drag; text shows it at the row's end; none shows nothing."
+        },
+        {
+          "name": "value_format",
+          "type": "string",
+          "description": "The value's words, with %{value} for the number (\"%{value}°F\"); also aria-valuetext."
+        },
+        {
+          "name": "values",
+          "type": null,
+          "description": "A range: [low, high], two thumbs."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Pass value: for one thumb or values: [low, high] for a range; name: posts name or name[] per thumb.",
+        "value_format: is a format string holding %{value} (\"%{value}°F\"); it words the shown value and aria-valuetext.",
+        "Explain a disabled slider with disabled_message:, never by wrapping it in a tooltip.",
+        "Listen for poetry:slider:change (every move) and poetry:slider:commit (once per gesture) on the slider."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_slider/component.rb",
+      "target": "app/components/community/astryx_component_slider/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_slider/preview.rb",
+      "target": "app/components/community/astryx_component_slider/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_slider/style.rb",
+      "target": "app/components/community/astryx_component_slider/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_slider_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_slider_controller.js"
+    }
+  ],
+  "docs": "astryx_component_slider(id: \"volume\", name: \"volume\", label: \"Volume\", value: 50) renders astryx_component_field (the label above in 14px medium, the description, the Required or Optional mark, the label's info tip and a detached status) round Poetry's slider in the original's look: a 4px round track in a strong line colour (the foreground at 20% over the page, 35% in dark), its filled span and a 20px round thumb in the primary colour, the thumb kept inside the track's ends, its hover a 15% foreground mix, a drag darkening it by the 10% overlay, and keyboard focus (not a press's) a 2px ring 3px out. The thumb is a role=\"slider\" named by the label; values: [20, 80] draws two thumbs named \"Minimum value\" and \"Maximum value\" in a role=\"group\" named by the label, kept apart by min_steps_between_thumbs: steps. min: (0), max: (100) and step: (1) bound it; arrows move a thumb a step, Page Up and Page Down ten, Home and End to its bounds, and a press on the track moves the nearest thumb there and drags it. orientation: :vertical draws a 160px track with its minimum at the bottom. value_display: is :tooltip (the default: the value in a bubble above the thumb, beside a vertical one, in astryx-component-tooltip's look, while the thumb is hovered, focused by keyboard or dragged; a drag hides the other thumb's, and focus a press gave shows nothing until a key moves it), :text (the value at the row's end in 14px, a range as \"20 – 80\", over room for the widest value a step can show, so the track keeps one length) or :none. value_format: \"%{value}°F\" words the value in both and is each thumb's aria-valuetext (a format string stands where the original takes a function). marks: [{ value: 25, label: \"25\" }] draws a 2px by 8px tick across the track at each value, in the track's colour or the fill's where the fill reaches it, with its label in 12px muted type under it (beside a vertical track); a press on a label sets the nearest thumb to it. name: posts the value as name, a range as name[] twice. status: (:error, :warning, :success) with status_message: shows the status under it, and error sets aria-invalid on the thumbs. required: describes the thumbs as \"Required\" (role=\"slider\" takes no aria-required). disabled: true dims the track, fill, ticks and thumb to half and refuses every change; its thumbs stay tab stops with aria-disabled and post nothing. disabled_message: with it shows why in a tooltip above the track on hover and keyboard focus, describes the thumbs and replaces the value's bubble. Listen for poetry:slider:change (every move, detail { value: [...], index }) and poetry:slider:commit (once per gesture or key) on the slider. Words are looked up under community.astryx_component_slider (minimum_thumb, maximum_thumb, required, range_value with %{start} and %{end}) with the original's English as the default. Give it a width with a wrapper (the original's examples are 300px). The tick places are rules in a <style> block that carries the page's Content Security Policy nonce. A small Stimulus controller tells a press's focus from the keyboard's, colours the ticks, writes the text value and keeps a disabled thumb's tab stop. From the original's packages/core/src/Slider/Slider.tsx at v0.7.22. Left out: the touch and pen tracking (a drag that starts past 10px and follows the finger's travel, the coast on release, the larger touch target, a tap that sets the value on lift) and the press on two coincident thumbs that waits for the first movement."
+}

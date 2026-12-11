@@ -14,14 +14,20 @@ module Community
     # page marked aria-current="page"; an item given a block holds the rows
     # in it as a nested group behind a disclosure (aria-expanded and
     # aria-controls), its rows indented one step per level; nav.heading
-    # (heading:, href:, icon:) is the product's name for the header, and
-    # with a block it opens a menu of its rows. The header, top content,
-    # footer and footer icons are slots.
+    # (heading:, href:, icon:) is the product's name for the header, its
+    # superheading and subheading linking on their own with
+    # superheading_href: and subheading_href:, and with a block it opens a
+    # menu of its rows. The header, top content, footer and footer icons
+    # are slots.
     #
     # collapsible: true adds a collapse button to the footer icons: it
     # narrows the column to a 48px rail of icons, where each row's name
     # shows in a tooltip, a row with nested rows opens them in a flyout
     # beside the rail, and rows without an icon step aside.
+    # nav.collapse_button(label:, size:) { icon } puts one anywhere inside
+    # the nav, and Component.collapse_button_options(controls:) gives
+    # poetry_button the options of one anywhere on the page, which commands
+    # the nav by its id.
     #
     # Adapted from Astryx's SideNav (MIT, Copyright (c) 2026 Meta Platforms,
     # Inc.), https://github.com/meta/astryx, packages/core/src/SideNav/
@@ -49,10 +55,33 @@ module Community
     #   <%= astryx_component_side_nav(collapsible: true) do |nav| %>
     #     <%= nav.item(label: "Home", icon: :house, href: root_path, selected: true) %>
     #   <% end %>
+    # @example A heading whose lines link on their own, and a named collapse button with its own icon
+    #   <%= astryx_component_side_nav(collapsible: true, button: false) do |nav| %>
+    #     <% nav.with_header do %>
+    #       <%= nav.heading(heading: "Analytics", icon: :"layout-grid", href: root_path,
+    #                       superheading: "Acme Corp", superheading_href: org_path,
+    #                       subheading: "Production", subheading_href: environment_path) %>
+    #     <% end %>
+    #     <% nav.with_footer_icons do %>
+    #       <%= nav.collapse_button(label: "Toggle navigation") { poetry_icon(name: :"panel-left") } %>
+    #     <% end %>
+    #     <%= nav.item(label: "Overview", icon: :house, href: root_path, selected: true) %>
+    #   <% end %>
+    # @example A collapse button in a top bar, outside the nav it drives
+    #   <div class="astryx-component-button">
+    #     <%= poetry_button(**Community::AstryxComponentSideNav::Component.collapse_button_options(controls: "app-nav")) do %>
+    #       <%= poetry_icon(name: :"chevron-left", class: "astryx-component-side-nav-collapse-chevron") %>
+    #     <% end %>
+    #   </div>
+    #   <%= astryx_component_side_nav(id: "app-nav", collapsible: true, button: false) do |nav| %>
+    #     <%= nav.item(label: "Home", icon: :house, href: root_path, selected: true) %>
+    #   <% end %>
     class Component < Poetry::Core::Component
       helper :astryx_component_side_nav
 
       SIZES = %i[sm md lg].freeze
+      # Poetry's square icon buttons for the original's sm, md and lg: 28, 32 and 36px.
+      BUTTON_SIZES = { sm: :"icon-sm", md: :icon, lg: :"icon-lg" }.freeze
       # The tooltip's own opening actions the controller answers instead: a
       # rail row's name shows only while the column is a rail.
       GATED = /\A(pointermove|focus)->poetry--core--tooltip#/
@@ -60,7 +89,10 @@ module Community
       AGENT_RULES = [
         "Build the navigation in the block with nav.section(title:) { nav.item(label:, ...) }; nav.item with a block nests rows.",
         "Mark the current page with selected: true on its row; it carries aria-current=\"page\".",
-        "The header slot takes nav.heading(heading:, href:); a block on nav.heading gives it a menu of with_item rows.",
+        "The header slot takes nav.heading(heading:, href:); a block on nav.heading gives it a menu of with_item rows; " \
+        "superheading_href: and subheading_href: make those lines links of their own.",
+        "A collapse button outside the nav is poetry_button(**Community::AstryxComponentSideNav::Component" \
+        ".collapse_button_options(controls: <the nav's id:>)); give that nav collapsible: true and button: false.",
         "Give every row an icon: in a collapsible nav; the rail shows only rows with an icon.",
         "end_content: is passive (a badge, a count); controls go in actions:."
       ].freeze
@@ -87,6 +119,7 @@ module Community
           controller(:"community--astryx-component-side-nav") do
             register
             value :collapsed, from: :rail_now
+            action :command, on: :command
           end
         end
         on :collapse_button do
@@ -121,7 +154,9 @@ module Community
            states: { "data-selected" => "set on the current page's row", "data-size" => "sm, md or lg" }
       part "astryx-component-side-nav-group", "A row's nested rows, role=group",
            states: { "data-state" => "open or closed" }
-      part "astryx-component-side-nav-heading", "The heading: a div, a link, or the menu's button"
+      part "astryx-component-side-nav-heading", "The heading: a div, a link, or the menu's button",
+           states: { "data-links" => "set when a line links on its own, or a menu sits beside a link: the div holds the links",
+                     "data-menu" => "set when the heading has a menu" }
 
       # Reads the block first: it builds the rows and fills the slots.
       # @api private
@@ -219,20 +254,26 @@ module Community
       end
 
       # The heading: the product's name, a link with href:, and with a block
-      # the button that opens a menu of the rows the block adds (with_item,
-      # with_separator, as poetry_dropdown_menu takes them).
+      # a menu of the rows the block adds (with_item, with_separator, as
+      # poetry_dropdown_menu takes them). With superheading_href: or
+      # subheading_href: each line with an address is its own link and the
+      # icon links to href:; with a menu as well, the rest of the heading
+      # opens the menu and the links sit above it.
       # @param heading [String] the name
-      # @param href [String, nil] where the name links (no menu)
+      # @param href [String, nil] where the name links
+      # @param superheading_href [String, nil] where the superheading links, on its own
+      # @param subheading_href [String, nil] where the subheading links, on its own
       # @param icon [Symbol, String, nil] a Lucide name drawn at 20px, or markup
       # @param nav_icon [Symbol, nil] a Lucide name in the original's 32px primary circle
       # @param superheading [String, nil] a muted line above the name
       # @param subheading [String, nil] a muted line below the name
-      # @param end_content [String, nil] content at the heading's end, outside its link
+      # @param end_content [String, nil] content at the heading's end, outside its links and its menu's button
       # @param menu_size [Symbol] with a block, the menu's size (the original's
       #   NavHeadingMenu size): :sm, :md or :lg sets the panel's minimum
       #   width (160, 200 or 240px) and each row's padding
       # @return [ActiveSupport::SafeBuffer]
-      def heading(heading:, href: nil, icon: nil, nav_icon: nil, superheading: nil, subheading: nil, end_content: nil, menu_size: :md, &menu) # rubocop:disable Metrics/ParameterLists -- the original's props
+      def heading(heading:, href: nil, superheading_href: nil, subheading_href: nil, icon: nil, nav_icon: nil, # rubocop:disable Metrics/ParameterLists -- the original's props
+                  superheading: nil, subheading: nil, end_content: nil, menu_size: :md, &menu)
         size = menu_size.to_s.to_sym
         raise ArgumentError, "astryx_component_side_nav heading menu_size: must be one of #{SIZES.inspect}" unless SIZES.include?(size)
 
@@ -243,7 +284,13 @@ module Community
         state["data-menu"] = "" if menu
         inner = ->(chevron) { safe_join([ mark, heading_text(heading, superheading, subheading, chevron) ].compact) }
         end_tag = end_content.present? ? element_tag(:span, end_content, **element_attributes(:heading_end)) : nil
+        links = HeadingLinks.new(heading:, superheading:, subheading:, href: href.presence,
+                                 superheading_href: superheading_href.presence, subheading_href: subheading_href.presence)
 
+        if links.lines? || (menu && links.any?)
+          state["data-links"] = ""
+          return menu ? linked_heading_menu(links, mark, end_tag, state, size:, &menu) : linked_heading(links, mark, end_tag, state)
+        end
         return heading_menu(heading, inner.call(true), end_tag, state, size:, &menu) if menu
         return element_tag(:div, safe_join([ inner.call(false), end_tag ].compact), **element_attributes(:heading, state)) if href.blank?
 
@@ -260,20 +307,61 @@ module Community
 
       # The collapse button: a ghost icon button whose chevron turns as the
       # column narrows. Rendered for you in the footer icons; with
-      # collapse_button: false, put it where the page wants it inside the nav.
+      # button: false, put it where the page wants it inside the nav. A
+      # block replaces the chevron; the button stays icon-only and named.
+      # @param label [String, nil] its name in both states; "Collapse
+      #   sidebar" and "Expand sidebar" (or collapse_label: and
+      #   expand_label:) when blank
+      # @param size [Symbol] :sm, :md or :lg: a 28, 32 or 36px square
       # @return [ActiveSupport::SafeBuffer]
-      def collapse_button
-        collapse = collapse_label.presence || phrase(:collapse, "Collapse sidebar")
-        expand = expand_label.presence || phrase(:expand, "Expand sidebar")
+      def collapse_button(label: nil, size: :sm, &icon)
+        names = self.class.collapse_names(label.presence, collapse_label.presence, expand_label.presence)
         attrs = Poetry::Core::HTML::Attributes.merged(
           stimulus_attributes_for(:collapse_button),
           { "aria-expanded" => (!rail_now).to_s, "aria-controls" => nav_id, "class" => css(:collapse_button),
             "data-astryx-component-side-nav-collapse-button" => "",
-            "data-collapse-label" => collapse, "data-expand-label" => expand }
+            "data-collapse-label" => names[:collapse], "data-expand-label" => names[:expand] }
         )
-        button = Poetry::Ui::Button::Component.new(variant: :ghost, size: :"icon-sm", label: rail_now ? expand : collapse,
-                                                   **attrs.symbolize_keys)
-        render(button) { icon_tag(:"chevron-left", :collapse_chevron) }
+        button = Poetry::Ui::Button::Component.new(variant: :ghost, size: self.class.button_size(size),
+                                                   label: rail_now ? names[:expand] : names[:collapse], **attrs.symbolize_keys)
+        glyph = icon ? capture(&icon) : icon_tag(:"chevron-left", :collapse_chevron)
+        render(button) { glyph }
+      end
+
+      # The options of a collapse button placed anywhere on the page, outside
+      # the nav it drives, for poetry_button: a ghost icon button whose
+      # command (--toggle, commandfor the nav's id) narrows or widens that
+      # nav. The nav's controller keeps its aria-expanded, its name and a
+      # chevron with the class astryx-component-side-nav-collapse-chevron in
+      # step.
+      # @param controls [String] the side nav's id: (the id: given to astryx_component_side_nav)
+      # @param label [String, nil] its name in both states; "Collapse sidebar" and "Expand sidebar" when blank
+      # @param size [Symbol] :sm, :md (the default) or :lg: a 28, 32 or 36px square
+      # @param collapsed [Boolean] the nav's collapsed:, so the first render agrees with it
+      # @return [Hash] options for poetry_button
+      def self.collapse_button_options(controls:, label: nil, size: :md, collapsed: false)
+        raise ArgumentError, "astryx_component_side_nav collapse_button_options needs controls: (the nav's id)" if controls.blank?
+
+        names = collapse_names(label.presence)
+        { variant: :ghost, size: button_size(size), label: collapsed ? names[:expand] : names[:collapse],
+          command: "--toggle", commandfor: controls, "aria-expanded": (!collapsed).to_s, "aria-controls": controls,
+          "data-astryx-component-side-nav-collapse-button": "",
+          "data-collapse-label": names[:collapse], "data-expand-label": names[:expand] }
+      end
+
+      # The collapse button's names while expanded and while a rail.
+      # @api private
+      def self.collapse_names(label, collapse = nil, expand = nil)
+        { collapse: label || collapse || I18n.t("community.astryx_component_side_nav.collapse", default: "Collapse sidebar"),
+          expand: label || expand || I18n.t("community.astryx_component_side_nav.expand", default: "Expand sidebar") }
+      end
+
+      # Poetry's square icon button for the original's sm, md and lg.
+      # @api private
+      def self.button_size(size)
+        BUTTON_SIZES.fetch(size.to_s.to_sym) do
+          raise ArgumentError, "astryx_component_side_nav collapse button size: must be one of #{BUTTON_SIZES.keys.inspect}"
+        end
       end
 
       private
@@ -292,6 +380,16 @@ module Community
 
         # The row's own action is off; a disabled disclosure still opens.
         def action_disabled? = disabled && !row_toggle?
+      end
+
+      # A heading's lines and where each links.
+      HeadingLinks = Struct.new(:heading, :superheading, :subheading, :href, :superheading_href, :subheading_href,
+                                keyword_init: true) do
+        # A supporting line links on its own.
+        def lines? = !!(superheading_href || subheading_href)
+
+        # Any line or the name links.
+        def any? = lines? || !href.nil?
       end
 
       def nav_id = @nav_id ||= poetry_instance_id("astryx-component-side-nav")
@@ -512,6 +610,87 @@ module Community
         return trigger unless end_tag
 
         element_tag(:div, safe_join([ trigger, end_tag ]), **element_attributes(:heading_group, state))
+      end
+
+      # The heading whose lines link on their own, with no menu: the icon is
+      # a link to href: named by the heading, a superheading or subheading
+      # with an address a 10px muted link, the name with href: a 14px
+      # semibold link in the foreground (the original's Link sizes), and
+      # every line without one stays text.
+      def linked_heading(links, mark, end_tag, state)
+        lines = linked_lines(links, title_link(links))
+        element_tag(:div, safe_join([ heading_icon_link(links, mark), lines, end_tag ].compact),
+                    **element_attributes(:heading, state))
+      end
+
+      # The heading with a menu and links, as the original's mixed heading:
+      # the lines with an address stay links, and a chevron after the name
+      # is the button of Poetry's dropdown menu, named "<heading>, Open
+      # menu", whose hit area covers the rest of the heading. The links and
+      # the end content sit above that area. The panel is placed against the
+      # whole heading, under it at its start.
+      def linked_heading_menu(links, mark, end_tag, state, size:, &menu)
+        panel = "astryx-component-dropdown-menu #{css(:menu)} #{css(:"menu_#{size}")}"
+        dropdown = Poetry::Ui::DropdownMenu::Component.new(align: :start, loop: true, class: "contents", content_class: panel)
+        render(dropdown) do |built|
+          built.with_trigger(compose: true) do |wiring|
+            trigger = flat(wiring)
+            anchor = trigger.extract!("data-poetry--core--popper-target")
+            title = links.href ? element_tag(:a, links.heading, **element_attributes(:heading_title, { "href" => links.href })) : nil
+            row = element_tag(:span, safe_join([ title || element_tag(:span, links.heading, **element_attributes(:heading_main)),
+                                                 heading_trigger(trigger, links.heading) ]),
+                              **element_attributes(:heading_row))
+            element_tag(:div, safe_join([ heading_icon_link(links, mark), linked_lines(links, row), end_tag ].compact),
+                        **element_attributes(:heading, state.merge(anchor)))
+          end
+          capture(built, &menu)
+          nil
+        end
+      end
+
+      # The superheading, the name's line and the subheading of a heading
+      # whose lines link on their own.
+      def linked_lines(links, title)
+        lines = []
+        lines << heading_line(links.superheading, links.superheading_href, :heading_super) if links.superheading.present?
+        lines << title
+        lines << heading_line(links.subheading, links.subheading_href, :heading_sub) if links.subheading.present?
+        element_tag(:span, safe_join(lines), **element_attributes(:heading_text))
+      end
+
+      # A supporting line: muted text, or a 10px muted link of its own.
+      def heading_line(text, href, part)
+        return element_tag(:span, text, **element_attributes(part)) unless href
+
+        render(Community::AstryxComponentLink::Component.new(href:, color: :secondary, size: :xsm)) { text }
+      end
+
+      # The name beside linked lines: text, or a 14px semibold link in the
+      # foreground.
+      def title_link(links)
+        return element_tag(:span, links.heading, **element_attributes(:heading_main)) unless links.href
+
+        render(Community::AstryxComponentLink::Component.new(href: links.href, color: :primary, weight: :semibold)) { links.heading }
+      end
+
+      # The icon beside linked lines: a link to href: named by the heading
+      # (in a collapsible nav, its name in the rail's tooltip), or the icon
+      # alone.
+      def heading_icon_link(links, mark)
+        return mark unless mark && links.href
+
+        attrs = element_attributes(:heading_icon_link, { "href" => links.href, "aria-label" => links.heading })
+        return element_tag(:a, mark, **attrs) unless collapsible
+
+        tooltip(links.heading) { |wiring| element_tag(:a, mark, **Poetry::Core::HTML::Attributes.merged(attrs, wiring)) }
+      end
+
+      # The menu's button beside linked lines: a 28px chevron named
+      # "<heading>, Open menu", carrying the dropdown's trigger wiring.
+      def heading_trigger(trigger, heading)
+        own = element_attributes(:heading_trigger, { "type" => "button", "aria-label" => phrase(:open_menu, "%{heading}, Open menu", heading:) })
+        attrs = Poetry::Core::HTML::Attributes.merged(own, trigger)
+        element_tag(:button, icon_tag(:"chevron-down", :heading_chevron_glyph), **attrs.symbolize_keys)
       end
 
       def phrase(key, fallback, **values) = t("community.astryx_component_side_nav.#{key}", default: fallback, **values)

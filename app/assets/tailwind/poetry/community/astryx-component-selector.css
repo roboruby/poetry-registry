@@ -5,8 +5,10 @@
    from Field/inputStyles.stylex.ts and Field/inputDisabledFocus.ts, the
    search row from Field/PanelSearchInput.tsx, the states from
    utils/interactionOverlay.stylex.ts and utils/focusOutline.stylex.ts,
-   the entrance from Layer/layerAnimations.stylex.ts, the tokens from
-   theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+   the entrance from Layer/layerAnimations.stylex.ts, the rows' stacked
+   and inline layouts and end content from Item/Item.tsx (which
+   SelectorOption composes), the tokens from theme/tokens.stylex.ts.
+   Colours: the control edge -> the foreground at
    45% over the background, the accent -> ring, its muted tint -> ring at
    20%, the surface -> background, the popover -> popover, the hover and
    press overlays -> the foreground at 5% and 10%, the secondary text ->
@@ -175,6 +177,52 @@
   }
   [data-slot="astryx-component-selector-value-icon"][hidden] {
     display: none;
+  }
+
+  /* The chosen row in the trigger (value_layout: stacked or inline): the
+     box is sized by its padding round 20px lines, so a stacked value
+     makes it exactly one text line taller; the value takes the free
+     width and clips, its label 14/20 and its description 12/20 muted,
+     each on one line with an ellipsis. Inline, the two share a line 4px
+     apart and the description gives way first. */
+  .astryx-component-selector[data-slot="astryx-component-selector"]:is([data-value-layout="stacked"], [data-value-layout="inline"]) .astryx-component-selector-box {
+    padding-block: calc((var(--astryx-component-selector-height) - 1.25rem - 2px) / 2);
+  }
+  /* A long value clips and never widens the field: the field's grid
+     track would otherwise grow to the trigger's one-line text. */
+  [data-slot="astryx-component-field-control"]:has(> .astryx-component-selector) {
+    min-width: 0;
+  }
+  .astryx-component-selector:is([data-value-layout="stacked"], [data-value-layout="inline"]) [data-slot="astryx-component-selector-value-text"] {
+    display: flex;
+    flex-direction: column;
+    text-align: start;
+  }
+  .astryx-component-selector[data-value-layout="inline"] [data-slot="astryx-component-selector-value-text"] {
+    flex-direction: row;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 1);
+  }
+  :is([data-slot="astryx-component-selector-value-label"], [data-slot="astryx-component-selector-value-description"]) {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="astryx-component-selector-value-description"] {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-selector-value-description"][hidden] {
+    display: none;
+  }
+  .astryx-component-selector[data-value-layout="inline"] [data-slot="astryx-component-selector-value-label"] {
+    flex-shrink: 0;
+  }
+  .astryx-component-selector[data-value-layout="inline"] [data-slot="astryx-component-selector-value-description"] {
+    flex: 0 1 auto;
   }
   :is([data-slot="astryx-component-selector-start"], [data-slot="astryx-component-selector-value-icon"], [data-slot="astryx-component-selector-chevron"], [data-slot="astryx-component-selector-search-icon"], [data-slot="astryx-component-selector-option-icon"], [data-slot="astryx-component-selector-status"]) svg {
     width: calc(var(--spacing) * 4);
@@ -380,6 +428,32 @@
   [data-slot="astryx-component-selector-option-description"] {
     font-size: 0.75rem;
     line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  /* An inline row: the label and description share a line 4px apart,
+     centred, and the description gives way first. */
+  [data-slot="astryx-component-selector-option-content"][data-layout="inline"] > [data-slot="astryx-component-selector-option-text"] {
+    flex-direction: row;
+    align-items: center;
+    column-gap: calc(var(--spacing) * 1);
+  }
+  [data-slot="astryx-component-selector-option-content"][data-layout="inline"] [data-slot="astryx-component-selector-option-label"] {
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-selector-option-content"][data-layout="inline"] [data-slot="astryx-component-selector-option-description"] {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  /* End content: after the text at the row's end, never shrunk; text
+     there is supporting text in the muted foreground. */
+  [data-slot="astryx-component-selector-option-end"] {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    margin-inline-start: auto;
     font-weight: 400;
     color: var(--muted-foreground);
   }

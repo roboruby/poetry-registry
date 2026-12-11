@@ -162,13 +162,14 @@ module Community
 
       # A disabled segment is marked with aria-disabled and kept out of the
       # arrows' path and the Tab order, so the group's controllers pass it
-      # over; in a disabled control the selected segment keeps the Tab stop.
+      # over. The selected segment keeps the Tab stop even when it is disabled
+      # itself or the whole control is; its press is held back by the controller.
       def item_options(segment)
         options = { value: segment[:value] }
         options[:label] = segment[:label] if segment[:label_hidden]
         return options unless disabled || segment[:disabled]
 
-        stop = disabled && segment[:value] == tab_stop_value
+        stop = segment[:value] == (disabled ? tab_stop_value : value.to_s)
         options.merge("aria-disabled" => "true", "data-disabled" => "", "tabindex" => stop ? "0" : "-1")
       end
 

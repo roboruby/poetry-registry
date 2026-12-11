@@ -139,3 +139,36 @@ pill_timing = -> { js(%((() => { const pill = getComputedStyle(document.querySel
 expect("with motion reduced the pill jumps") { pill_timing.().start_with?("0s") }
 @page.command("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
 expect("with motion on it slides in 175ms on the standard ease") { soon.call { pill_timing.().start_with?("0.175s") && pill_timing.().include?("cubic-bezier(0.24, 1, 0.4, 1)") } }
+
+# A selected segment that is disabled in an enabled control still holds the
+# Tab stop; its press is blocked and the arrows leave it for the enabled
+# segments beside it.
+stop = "#astryx-component-segmented-control-stop"
+tab_stops = lambda do |group|
+  js(%(Array.from(document.querySelectorAll('#{group} [role="radio"]')).filter((element) => element.tabIndex === 0).map((element) => element.dataset.value).join(",")))
+end
+expect("a disabled selected segment is the control's one Tab stop") { tab_stops.(stop) == "list" }
+js(%(void document.querySelector("#{stop}").scrollIntoView({ block: "center" })))
+wait 0.4
+focus segment.(disabled, "month")
+press "Tab"
+expect("Tab lands on it, which stays aria-disabled") do
+  soon.call { focused.() == "list" && attr(segment.(stop, "list"), "aria-disabled") == "true" }
+end
+press "Space"
+press "Enter"
+expect("Space and Enter change nothing") { stays.call { checked.(stop) == "list" && focused.() == "list" } }
+press "ArrowRight"
+expect("ArrowRight selects Table and moves focus to it") { soon.call { focused.() == "table" && checked.(stop) == "table" } }
+expect("and there is still exactly one Tab stop, on Table") { soon.call { tab_stops.(stop) == "table" } }
+left = "#astryx-component-segmented-control-stop-left"
+focus segment.(left, "list")
+press "ArrowLeft"
+expect("ArrowLeft from the disabled selected segment selects Grid and moves focus to it") do
+  soon.call { focused.() == "grid" && checked.(left) == "grid" }
+end
+
+unmatched = "#astryx-component-segmented-control-unmatched"
+expect("with no matching value and the first segment disabled, the first enabled one is the Tab stop") do
+  checked.(unmatched) == "" && tab_stops.(unmatched) == "date"
+end

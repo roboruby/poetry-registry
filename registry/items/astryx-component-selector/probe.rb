@@ -7,7 +7,11 @@
 # label and the hidden field carrying the value; Escape shuts the list with
 # focus back on the trigger; a letter on the shut trigger chooses; a
 # disabled row cannot be chosen; the clear button empties the value; a
-# disabled selector and a read-only one open nothing.
+# disabled selector and a read-only one open nothing. Then the rows and
+# the trigger as SelectorOption draws them: a stacked trigger one line
+# taller whose label and description follow each choice, an inline
+# trigger and inline rows on one line (cleared, the description hides),
+# a count at a row's end before the chosen row's check.
 id = ->(name) { "astryx-selector-demo-#{name}" }
 trigger = ->(name) { "##{id.call(name)}" }
 root = ->(name) { %([data-slot="astryx-component-selector"]:has(##{id.call(name)})) }
@@ -271,3 +275,145 @@ expect("it is aria-readonly with no chevron, and still posts") do
   attr(plan, "aria-readonly") == "true" && count("#{root.call("plan")} [data-slot='astryx-component-selector-chevron']").zero? &&
     value(hidden.call("plan")) == "team"
 end
+
+# The original's SelectorOption, drawn by the option hashes and, with
+# value_layout:, by the trigger.
+part = ->(name, slot) { "#{root.call(name)} [data-slot='astryx-component-selector-#{slot}']" }
+rect = ->(selector) { js(%((() => { const box = document.querySelector(#{selector.to_json}).getBoundingClientRect(); return { top: box.top, bottom: box.bottom, left: box.left, right: box.right }; })())) }
+icon_of = ->(selector) { js(%(document.querySelector(#{selector.to_json})?.innerHTML ?? null)) }
+
+# The default trigger shows the chosen row's icon and label on one line.
+expect("the default Visibility trigger shows Private alone, 32px tall") do
+  text(trigger.call("visibility-default")) == "Private" && height.call("visibility-default") == 32 &&
+    count(part.call("visibility-default", "value-description")).zero?
+end
+
+# The stacked trigger: icon, label and description, one line taller.
+stacked = trigger.call("visibility-stacked")
+posted = "#{root.call("visibility-stacked")} input[type='hidden'][name='visibility_stacked']"
+expect("the stacked trigger shows Private over its description, exactly one line taller (52px)") do
+  text(part.call("visibility-stacked", "value-label")) == "Private" &&
+    text(part.call("visibility-stacked", "value-description")) == "Only members can access this space and its content." &&
+    height.call("visibility-stacked") == 52 &&
+    rect.call(part.call("visibility-stacked", "value-description"))["top"] >= rect.call(part.call("visibility-stacked", "value-label"))["bottom"] - 0.5
+end
+expect("its value text is one string, and it is still a combobox named Visibility") do
+  js(%(document.getElementById(#{"#{id.call("visibility-stacked")}-value".to_json}).textContent)) ==
+    "Private Only members can access this space and its content." &&
+    attr(stacked, "role") == "combobox" && attr(stacked, "aria-labelledby").nil? &&
+    js(%(document.getElementById(#{id.call("visibility-stacked").to_json}).labels[0]?.textContent.trim())) == "Visibility"
+end
+expect("the trigger draws the row's lock icon") do
+  icon_of.call(part.call("visibility-stacked", "value-icon")) == icon_of.call("##{id.call("visibility-stacked")}-option-0 [data-slot='astryx-component-selector-option-icon']")
+end
+reach.call("visibility-stacked")
+click(stacked)
+expect("a click opens the visibility list on Private") { soon.call { open.call("visibility-stacked") && lit.call("visibility-stacked") == "Private" } }
+click("##{id.call("visibility-stacked")}-option-1")
+expect("choosing Public shows its label, description and globe in the trigger") do
+  soon.call do
+    !open.call("visibility-stacked") && text(part.call("visibility-stacked", "value-label")) == "Public" &&
+      text(part.call("visibility-stacked", "value-description")) == "Anyone at the company can find and join this space." &&
+      icon_of.call(part.call("visibility-stacked", "value-icon")) == icon_of.call("##{id.call("visibility-stacked")}-option-1 [data-slot='astryx-component-selector-option-icon']")
+  end
+end
+expect("the field posts public, the event says Public, and the trigger keeps its height") do
+  value(posted) == "public" && changes.call.last == { "value" => "public", "label" => "Public" } &&
+    height.call("visibility-stacked") == 52
+end
+shot("stacked-value")
+reach.call("visibility-stacked")
+focus(stacked)
+press("ArrowDown")
+expect("ArrowDown opens the list on Public") { soon.call { open.call("visibility-stacked") && lit.call("visibility-stacked") == "Public" } }
+press("ArrowUp")
+press("Enter")
+expect("ArrowUp and Enter choose Private again, replacing both lines") do
+  soon.call do
+    !open.call("visibility-stacked") && text(stacked) == "Private Only members can access this space and its content." &&
+      value(posted) == "private"
+  end
+end
+
+# The inline trigger and inline rows: the description beside the name.
+assignee = trigger.call("assignee")
+expect("the inline trigger shows Alice Johnson and Owner on one line, 32px tall") do
+  label = rect.call(part.call("assignee", "value-label"))
+  line = rect.call(part.call("assignee", "value-description"))
+  text(assignee) == "Alice Johnson Owner" && height.call("assignee") == 32 &&
+    (label["top"] - line["top"]).abs < 0.5 && line["left"] > label["right"]
+end
+reach.call("assignee")
+click(assignee)
+expect("the assignee list opens on Alice Johnson") { soon.call { open.call("assignee") && lit.call("assignee") == "Alice Johnson" } }
+expect("an inline row keeps its label and description on one line, the description after the label") do
+  row = "##{id.call("assignee")}-option-1"
+  label = rect.call("#{row} [data-slot='astryx-component-selector-option-label']")
+  line = rect.call("#{row} [data-slot='astryx-component-selector-option-description']")
+  attr("#{row} [data-slot='astryx-component-selector-option-content']", "data-layout") == "inline" &&
+    (label["top"] - line["top"]).abs < 0.5 && line["left"] > label["right"]
+end
+shot("inline-rows")
+click("##{id.call("assignee")}-option-1")
+expect("choosing Bob Smith shows Bob Smith and Editor in the trigger") do
+  soon.call { !open.call("assignee") && text(assignee) == "Bob Smith Editor" && value(hidden.call("assignee")) == "bob" }
+end
+click("#{root.call("assignee")} button[data-slot='astryx-component-selector-clear']")
+expect("clearing it shows the placeholder alone, the description hidden") do
+  soon.call do
+    text(assignee) == "Choose a person..." && !visible?(part.call("assignee", "value-description")) &&
+      value(hidden.call("assignee")) == "" && changes.call.last == { "value" => nil, "label" => nil }
+  end
+end
+reach.call("assignee")
+click(assignee)
+expect("the cleared list opens on its first row") { soon.call { open.call("assignee") && lit.call("assignee") == "Alice Johnson" } }
+click("##{id.call("assignee")}-option-2")
+expect("choosing Carol Diaz brings the description back") do
+  soon.call { text(assignee) == "Carol Diaz Viewer" && visible?(part.call("assignee", "value-description")) }
+end
+
+# End content: after the text at the row's end, before the chosen row's check.
+reach.call("folder")
+click(trigger.call("folder"))
+# The folders end the page, so their list is held inside the window above
+# the trigger and the resting pointer may highlight another row.
+expect("the folders open, Inbox chosen") do
+  soon.call { open.call("folder") && attr("##{id.call("folder")}-option-0", "aria-selected") == "true" }
+end
+expect("a row's count sits at the row's end, after its label") do
+  row = "##{id.call("folder")}-option-1"
+  ending = rect.call("#{row} [data-slot='astryx-component-selector-option-end']")
+  content = rect.call("#{row} [data-slot='astryx-component-selector-option-content']")
+  label = rect.call("#{row} [data-slot='astryx-component-selector-option-label']")
+  box = rect.call(row)
+  text("#{row} [data-slot='astryx-component-selector-option-end']") == "3" && (ending["right"] - content["right"]).abs < 0.5 &&
+    (box["right"] - 8 - content["right"]).abs < 0.5 && ending["left"] > label["right"]
+end
+expect("the chosen row's check follows its count, at the row's end") do
+  row = "##{id.call("folder")}-option-0"
+  ending = rect.call("#{row} [data-slot='astryx-component-selector-option-end']")
+  check = rect.call("#{row} [data-slot='astryx-component-selector-mark']")
+  box = rect.call(row)
+  check["left"] >= ending["right"] + 7.5 && (box["right"] - 8 - check["right"]).abs < 0.5
+end
+expect("the count is in the muted foreground, a row without one has none") do
+  js(%(getComputedStyle(document.querySelector("##{id.call("folder")}-option-1 [data-slot='astryx-component-selector-option-end']")).color)) ==
+    js(%(getComputedStyle(document.querySelector("##{id.call("assign")}-option-0 [data-slot='astryx-component-selector-option-description']")).color)) &&
+    count("##{id.call("folder")}-option-3 [data-slot='astryx-component-selector-option-end']").zero?
+end
+shot("end-content")
+press("Escape")
+expect("Escape shuts the folders") { soon.call { !open.call("folder") } }
+
+# The showcase's role picker: a user icon and a description on every row.
+reach.call("assign")
+click(trigger.call("assign"))
+expect("the roles open on Editor, each row with its icon and description") do
+  soon.call { open.call("assign") && lit.call("assign") == "Editor" } &&
+    count("##{id.call("assign")}-listbox [data-slot='astryx-component-selector-option-icon']") == 4 &&
+    count("##{id.call("assign")}-listbox [data-slot='astryx-component-selector-option-description']") == 4
+end
+shot("roles")
+press("Escape")
+expect("Escape shuts the roles") { soon.call { !open.call("assign") } }

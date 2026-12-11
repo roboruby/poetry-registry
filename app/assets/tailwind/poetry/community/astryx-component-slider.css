@@ -1,0 +1,278 @@
+/* astryx-component-slider - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Slider (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Slider/Slider.tsx at v0.7.22, the
+   value bubble after Tooltip/useTooltip.tsx and the focus ring from
+   utils/focusOutline.stylex.ts. Poetry's slider wears the look through its
+   data-slot seam (slider, slider-track, slider-range, slider-anchor,
+   slider-thumb), scoped to the row's class. TRACK_SIZE 4, THUMB_SIZE 20:
+   the thumbs travel half a thumb in from each end (Poetry's edge
+   alignment), and the ticks are placed on the same travel. Colours are
+   Poetry tokens: accent -> primary, track -> the foreground at 20% over
+   the page (35% in dark), the strong line the other ports use for this
+   token; tint-hover -> foreground; overlay-pressed -> the foreground at
+   10%; background-muted -> muted; text-secondary -> muted-foreground; the
+   bubble's inverted surface -> foreground with background text. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity. */
+@layer base {
+  /* The row: the control, then the text value 8px after it. */
+  .astryx-component-slider[data-slot="astryx-component-slider"] {
+    --astryx-component-slider-track: color-mix(in oklab, var(--foreground) 20%, var(--background));
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  .astryx-component-slider[data-slot="astryx-component-slider"]:where(.dark, .dark *) {
+    --astryx-component-slider-track: color-mix(in oklab, var(--foreground) 35%, var(--background));
+  }
+  /* Tick labels hang under the control: the row keeps their line, 4px
+     under the thumb's lower edge. */
+  .astryx-component-slider[data-slot="astryx-component-slider"][data-mark-labels] {
+    padding-block-end: calc(4px + 1.25rem);
+  }
+
+  /* The control: Poetry's slider and the ticks over it. The whole of it
+     takes a press. */
+  .astryx-component-slider [data-astryx-component-slider-control] {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .astryx-component-slider[data-disabled] [data-astryx-component-slider-control] {
+    cursor: default;
+  }
+
+  /* The track and its fill. */
+  .astryx-component-slider [data-slot="slider-track"] {
+    border-radius: 9999px;
+    background-color: var(--astryx-component-slider-track);
+  }
+  .astryx-component-slider [data-slot="slider-track"][data-orientation="horizontal"] {
+    height: 4px;
+  }
+  .astryx-component-slider [data-slot="slider-track"][data-orientation="vertical"] {
+    width: 4px;
+  }
+  .astryx-component-slider [data-slot="slider-range"] {
+    background-color: var(--primary);
+  }
+  .astryx-component-slider[data-disabled] :is([data-slot="slider-track"], [data-slot="astryx-component-slider-marks"]) {
+    opacity: 0.5;
+  }
+
+  /* The thumb, over the ticks. A thumb showing its bubble rises over the
+     other thumb. */
+  .astryx-component-slider [data-slot="slider-anchor"] {
+    z-index: 1;
+  }
+  .astryx-component-slider [data-slot="slider-anchor"]:has(> [data-slot="slider-thumb"]:is(:hover, [data-dragging])),
+  .astryx-component-slider:not([data-astryx-component-slider-pointer]) [data-slot="slider-anchor"]:has(> [data-slot="slider-thumb"]:focus-visible) {
+    z-index: 2;
+  }
+  .astryx-component-slider [data-slot="slider-thumb"] {
+    position: relative;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    box-shadow: none;
+    cursor: grab;
+    transition-property: background-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-slider [data-slot="slider-thumb"]:is(:hover, :focus-visible) {
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-slider:not([data-disabled]) [data-slot="slider-thumb"]:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+    }
+  }
+  .astryx-component-slider:not([data-disabled]) [data-slot="slider-thumb"][data-dragging] {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  .astryx-component-slider[data-disabled] [data-slot="slider-thumb"] {
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
+    cursor: default;
+  }
+  /* The ring shows for keyboard focus only: a press focuses the thumb
+     too, and the row marks that focus as the pointer's until a key. */
+  .astryx-component-slider:not([data-astryx-component-slider-pointer]) [data-slot="slider-thumb"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* The value's bubble: the thumb's own drawing of its words (its
+     aria-valuetext, else its number), so it follows every move. It shows
+     while the thumb is hovered, focused by keyboard or dragged, 4px above
+     the thumb (beside a vertical one), and a drag hides the other
+     thumb's. Its entry slides in from the thumb and grows from 95%; its
+     exit fades. */
+  .astryx-component-slider[data-value-display="tooltip"] [data-slot="slider-thumb"]::after {
+    content: attr(aria-valuenow);
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 300px;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border-radius: var(--radius-xl);
+    background-color: var(--foreground);
+    color: var(--background);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 8px;
+    scale: 0.95;
+    transition: opacity 175ms cubic-bezier(0.3, 0, 0.6, 0.6), translate 0s 175ms, scale 0s 175ms;
+  }
+  .astryx-component-slider[data-value-display="tooltip"] [data-slot="slider-thumb"][aria-valuetext]::after {
+    content: attr(aria-valuetext);
+  }
+  .astryx-component-slider[data-value-display="tooltip"][data-orientation="vertical"] [data-slot="slider-thumb"]::after {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    inset-inline-end: calc(100% + 4px);
+    translate: 8px -50%;
+  }
+  .astryx-component-slider[data-value-display="tooltip"] [data-slot="slider-thumb"][data-dragging]::after,
+  .astryx-component-slider[data-value-display="tooltip"]:not([data-astryx-component-slider-pointer]) [data-slot="slider-thumb"]:focus-visible::after {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    transition: opacity 230ms cubic-bezier(0.24, 1, 0.4, 1), translate 230ms cubic-bezier(0.24, 1, 0.4, 1), scale 230ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-slider[data-value-display="tooltip"] [data-slot="slider-thumb"]:hover::after {
+      opacity: 1;
+      translate: -50% 0;
+      scale: 1;
+      transition: opacity 230ms cubic-bezier(0.24, 1, 0.4, 1), translate 230ms cubic-bezier(0.24, 1, 0.4, 1), scale 230ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-slider[data-value-display="tooltip"][data-orientation="vertical"] [data-slot="slider-thumb"]:hover::after {
+      translate: 0 -50%;
+    }
+  }
+  .astryx-component-slider[data-value-display="tooltip"][data-orientation="vertical"] [data-slot="slider-thumb"][data-dragging]::after,
+  .astryx-component-slider[data-value-display="tooltip"][data-orientation="vertical"]:not([data-astryx-component-slider-pointer]) [data-slot="slider-thumb"]:focus-visible::after {
+    translate: 0 -50%;
+  }
+  .astryx-component-slider[data-value-display="tooltip"] [data-slot="slider"][data-dragging] [data-slot="slider-thumb"]:not([data-dragging])::after {
+    opacity: 0;
+  }
+
+  /* The ticks: 2px by 8px across the track at each value's place on the
+     thumbs' travel, in the track's colour, or the fill's where the fill
+     reaches them. */
+  .astryx-component-slider [data-slot="astryx-component-slider-marks"] {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-mark"] {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(10px + var(--astryx-component-slider-mark-at, 0) * (100% - 20px));
+    width: 2px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--astryx-component-slider-track);
+    transform: translate(-50%, -50%);
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-mark"]:dir(rtl) {
+    transform: translate(50%, -50%);
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-mark"][data-filled] {
+    background-color: var(--primary);
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-mark-label"] {
+    position: absolute;
+    top: calc(50% + 14px);
+    inset-inline-start: calc(10px + var(--astryx-component-slider-mark-at, 0) * (100% - 20px));
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1.25rem;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-mark-label"]:dir(rtl) {
+    transform: translateX(50%);
+  }
+  .astryx-component-slider[data-disabled] [data-slot="astryx-component-slider-mark-label"] {
+    pointer-events: none;
+  }
+  .astryx-component-slider[data-orientation="vertical"] [data-slot="astryx-component-slider-mark"] {
+    top: auto;
+    inset-inline-start: auto;
+    left: 50%;
+    bottom: calc(10px + var(--astryx-component-slider-mark-at, 0) * (100% - 20px));
+    width: 8px;
+    height: 2px;
+    transform: translate(-50%, 50%);
+  }
+  .astryx-component-slider[data-orientation="vertical"] [data-slot="astryx-component-slider-mark-label"] {
+    top: auto;
+    inset-inline-start: calc(50% + 14px);
+    bottom: calc(10px + var(--astryx-component-slider-mark-at, 0) * (100% - 20px));
+    transform: translateY(50%);
+  }
+
+  /* The text value: 14/20 in the foreground at the row's end, over an
+     unseen run of zeros as wide as the widest value, its words at the
+     end. */
+  .astryx-component-slider [data-slot="astryx-component-slider-text"] {
+    display: inline-grid;
+    justify-items: end;
+    flex-shrink: 0;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    white-space: nowrap;
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-text"] > * {
+    grid-area: 1 / 1;
+  }
+  .astryx-component-slider [data-slot="astryx-component-slider-reserve"] {
+    visibility: hidden;
+  }
+}
+
+/* Outside the layer, over the utilities on Poetry's slider: its root is
+   the 20px control (160px tall and as wide as the row when vertical) and
+   is not dimmed as a whole, so a disabled thumb's bubble stays whole. */
+.astryx-component-slider [data-slot="slider"] {
+  opacity: 1;
+}
+.astryx-component-slider [data-slot="slider"][data-orientation="horizontal"] {
+  height: 20px;
+}
+.astryx-component-slider [data-slot="slider"][data-orientation="vertical"] {
+  width: 100%;
+  height: 160px;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-slider [data-slot="slider-thumb"],
+  .astryx-component-slider [data-slot="slider-thumb"]::after,
+  .astryx-component-slider [data-slot="slider-thumb"]:is(:hover, :focus-visible, [data-dragging])::after {
+    transition: none;
+  }
+}
+

@@ -1,0 +1,651 @@
+name: astryx-component-power-search
+type: registry:component
+title: Power Search
+description: "PowerSearch is a structured filter bar where each token represents a field, operator, and value. Use it for complex multi-dimensional filtering when users need to combine multiple search criteria. For simple single-field search, use a text input instead."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-token
+  - astryx-component-tooltip
+  - astryx-component-spinner
+  - astryx-component-popover
+  - astryx-component-button
+  - astryx-component-selector
+  - astryx-component-text-input
+  - astryx-component-number-input
+  - astryx-component-time-input
+  - astryx-component-date-input
+  - astryx-component-date-range-input
+  - astryx-component-tokenizer
+docs: >-
+  astryx_component_power_search(id: "issues", name: "filters", config: {
+  name: "Issues", fields: [...] }, filters: [...]) renders a filter bar:
+  each filter is an astryx_component_token inside the field reading
+  "Status: is" with its value in bold ("Open"), named "Status: is Open",
+  and a search input follows the tokens. config: fields: is a list of
+  hashes with key:, label: and operators:, each operator a hash of key:,
+  label: (or i18n_key:, looked up under
+  community.astryx_component_power_search.operator, so "notContains" reads
+  "does not contain") and value: { type: } where type is string,
+  string_list, integer, float, time, date_absolute, date_relative,
+  date_range, enum, enum_list, entity_list or empty. enum and enum_list
+  take values: [{ value:, label: }]; entity_list takes entities: [{ id:,
+  label: }]; integer and float take min_value:, max_value: and units:;
+  date_relative takes is_past_allowed: and is_future_allowed:. A field may
+  also take description: (a second line in its row), icon: (a Lucide name
+  for its row; else a calendar, clock, menu or search glyph by its type),
+  group: (rows of a group follow the ungrouped ones), default_operator:,
+  typeahead_aliases: (more words that find it),
+  typeahead_min_query_length: and is_value_match_allowed: false. config:
+  content_search_field_key: names a string field the first row searches
+  for whatever was typed ("dashboard" adds Title: contains dashboard).
+  filters: are the filters at load, hashes of field:, operator:, value: {
+  type:, value: } (a date_absolute takes unix_seconds: or an ISO value:,
+  a date_range value: { start:, end: } as ISO days) and read_only: true,
+  which shows the token without its X and keeps it through Clear all.
+  Focus or a click in the input opens the list under the field with
+  every field; typing filters them by label and aliases and adds "Title
+  contains" rows and value matches ("Title contains "foo"", "Status is
+  Open"), at most max_search_results: (10) rows, says how many match or
+  shows and says "No results found". The arrows move the highlight, Enter
+  or a click chooses, Escape and Tab shut the list. A row that carries a
+  value, or a field whose operator takes none, adds its filter at once;
+  any other field opens the editor under the field at its width (at
+  least 400px, or the screen less 2rem): Field and Operator selectors,
+  the value's own editor (a text input, a number input, the time, date
+  or date range input, a selector for enum and relative dates, a
+  tokenizer for the lists, which creates entries for string_list), then
+  Cancel and Apply. The value's editor takes focus; Apply stays disabled
+  until there is a value, choosing an enum or a relative date applies at
+  once, Enter applies and Escape cancels, and focus comes back to the
+  input without reopening the list. Under 400px the editor's row wraps.
+  A click on a token (or Enter on it) opens the editor on that filter,
+  named by the token, with Delete at the footer's start. A token's X
+  (named "Remove Status: is Open"), Delete, Backspace in the empty input
+  and the Clear all button remove filters; "Added …", "Removed …" and
+  "All filters removed" (or "Editable filters removed" when read-only
+  filters stay) are said politely. Each change rewrites the hidden field
+  name: posts, the filters as one JSON array of { field, operator, value,
+  isReadOnly } (a date posts unixSeconds), with a change event a form
+  hears, and dispatches community--astryx-component-power-search:change
+  with { filters, changeType: "add" | "edit" | "remove", index }.
+  max_token_length: (40) cuts a long value with "..." and folds a long
+  list to "3 items". result_count: shows "12 results" (or a string as
+  given) at the field's end and says a new count after a morph;
+  with_end_content holds the host's controls there, before Clear all
+  (clear: false drops it). size: (:sm, :md, :lg) is 28, 32 or 36px tall
+  at one row; start_icon: puts a muted icon at the start; placeholder:
+  shows while no token does; loading: true shows a small spinner and
+  marks the input busy. read_only: shows the tokens with no X, edit or
+  Clear all; disabled: dims the field to half, keeps its tab stop, posts
+  nothing and opens nothing, and disabled_message: adds a tooltip above
+  it and describes the input. status: (:error, :warning, :success) with
+  status_message: and status_variant: (:attached, :detached, :tooltip),
+  label:, label_hidden: (true) and description: are the field's. The
+  list opens in the browser's top layer; the editor is Poetry's popover
+  in the astryx-component-popover restyle. Width is a class on a wrapper
+  (w-[400px]). The words are looked up under
+  community.astryx_component_power_search. Includes a Stimulus controller
+  at app/javascript/controllers/community/astryx_component_power_search_controller.js.
+  From the original's packages/core/src/PowerSearch/ at v0.7.22.
+  Not ported: the bottom sheet presentation, the components overrides,
+  custom and nested value types, async entity sources, values matched
+  without a field's name, date_time values, timezone_id and the
+  one-line token overflow.
+css: |
+  /* Adapted from Astryx's PowerSearch (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/PowerSearch/
+     PowerSearch.tsx, PowerSearchToken.tsx and PowerSearchEditPopover.tsx
+     at v0.7.22, the field and its list from Tokenizer/Tokenizer.tsx and
+     Typeahead/BaseTypeahead.tsx, the field surface from
+     Field/inputStyles.stylex.ts, the popup surface from
+     Popover/usePopover.tsx. Colours: the control edge -> the foreground at
+     45% over the background, the accent -> ring, its muted tint -> ring at
+     20%, the surface -> background, the popover -> popover, the hover
+     overlay -> the foreground at 5%, the secondary text ->
+     muted-foreground, the status borders -> destructive, warning and
+     success. The look sits in the base layer, scoped to the control's
+     class and its parts' slots; the clear and status buttons and the
+     editor's panel are answered outside it, over Poetry's utilities. */
+  @layer base {
+    /* The control: its edge, height and focus colours by size and status. */
+    .astryx-component-power-search[data-slot="astryx-component-power-search"] {
+      --astryx-component-power-search-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-power-search-hover: color-mix(in oklab, var(--astryx-component-power-search-edge) 30%, transparent);
+      --astryx-component-power-search-focus: var(--ring);
+      --astryx-component-power-search-height: calc(var(--spacing) * 8);
+      --astryx-component-power-search-row: calc(var(--spacing) * 1.5);
+      position: relative;
+      min-width: 0;
+    }
+    /* The field's column takes the width it is given, so a long end lane
+       cuts the tokens instead of widening the field. */
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-power-search) {
+      min-width: 0;
+    }
+    .astryx-component-power-search[data-slot="astryx-component-power-search"][data-size="sm"] {
+      --astryx-component-power-search-height: calc(var(--spacing) * 7);
+      --astryx-component-power-search-row: calc(var(--spacing) * 1);
+    }
+    .astryx-component-power-search[data-slot="astryx-component-power-search"][data-size="lg"] {
+      --astryx-component-power-search-height: calc(var(--spacing) * 9);
+      --astryx-component-power-search-row: calc(var(--spacing) * 2);
+    }
+    .astryx-component-power-search[data-slot="astryx-component-power-search"][data-status="error"] {
+      --astryx-component-power-search-edge: var(--destructive);
+      --astryx-component-power-search-focus: var(--destructive);
+      --astryx-component-power-search-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-power-search[data-slot="astryx-component-power-search"][data-status="warning"] {
+      --astryx-component-power-search-edge: var(--warning);
+      --astryx-component-power-search-focus: var(--warning);
+      --astryx-component-power-search-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-power-search[data-slot="astryx-component-power-search"][data-status="success"] {
+      --astryx-component-power-search-edge: var(--success);
+      --astryx-component-power-search-focus: var(--success);
+      --astryx-component-power-search-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: a wrapping row of the start icon, the tokens and the input,
+       4px apart, 8px in from each side and 4px from the top and bottom. */
+    .astryx-component-power-search .astryx-component-power-search-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      min-height: var(--astryx-component-power-search-height);
+      padding-block: calc(var(--spacing) * 1);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-power-search-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: text;
+      container-type: inline-size;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    /* With tokens the box is 3px in on every side, so a token's corner
+       sits concentric with the box's; every row stops short of the end
+       lane, and wrapped rows are 3px apart. */
+    .astryx-component-power-search[data-has-value] .astryx-component-power-search-box {
+      padding: calc(var(--spacing) * 1 - 1px);
+      padding-inline-end: calc(var(--spacing) * 1 - 1px + var(--astryx-component-power-search-reserve, 0px));
+      row-gap: calc(var(--spacing) * 1 - 1px);
+    }
+    @media (hover: hover) {
+      .astryx-component-power-search:not([data-disabled]) .astryx-component-power-search-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-power-search-hover);
+      }
+    }
+    .astryx-component-power-search:not([data-disabled]) .astryx-component-power-search-box:focus-within {
+      border-color: var(--astryx-component-power-search-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-power-search .astryx-component-power-search-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-power-search .astryx-component-power-search-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (forced-colors: active) {
+      .astryx-component-power-search:not([data-disabled]) .astryx-component-power-search-box:focus-within {
+        border-color: Highlight;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the input has keyboard focus. Read
+       only keeps the default cursor. */
+    .astryx-component-power-search[data-disabled] .astryx-component-power-search-box {
+      opacity: 0.5;
+      cursor: default;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-power-search[data-disabled] .astryx-component-power-search-box:has(input[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The start icon: 16px, muted, at the 1.5 stroke; 5px in from the
+       border's 3px inset while tokens show, the usual 8px in all. */
+    [data-slot="astryx-component-power-search-start"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-power-search-start"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    .astryx-component-power-search[data-has-value] [data-slot="astryx-component-power-search-start"] {
+      position: relative;
+      z-index: 1;
+      margin-inline-start: calc(var(--spacing) * 1 + 1px);
+    }
+
+    /* A token: its own width, cut at the row's. Every row stops short of
+       the end lane, but only the first holds it: a token that does not
+       fit beside the start icon or the tokens before it wraps, and on a
+       row below it may run into the lane's room. The box's first child
+       is the one token that can sit alone on the first row, so it is cut
+       at the lane. Its label is read, not shown, so its button takes no
+       room and the gap after it goes. */
+    .astryx-component-power-search-box > [data-slot="astryx-component-token"] {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      max-width: calc(100% + var(--astryx-component-power-search-reserve, 0px));
+    }
+    .astryx-component-power-search-box > [data-slot="astryx-component-token"]:first-child {
+      max-width: 100%;
+    }
+    .astryx-component-power-search-box > [data-slot="astryx-component-token"] > [data-slot="astryx-component-token-control"] {
+      margin-inline-end: calc(var(--spacing) * -1);
+    }
+    /* A token's text: "Field: operator", then the value in bold, 4px
+       apart, on one line. A short token cuts the value with an ellipsis;
+       the label stays whole while 2.25em of the value still shows, and
+       only past that is it cut too, so the value never goes whole. The
+       label's limit is the room its token can have (the box's width,
+       with the lane's for a token below the first row, as above) less
+       the token's 32px of padding and X, the 4px gap and the 2.25em. */
+    [data-slot="astryx-component-power-search-token-text"] {
+      display: inline-flex;
+      gap: calc(var(--spacing) * 1);
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+    [data-slot="astryx-component-power-search-token-label"],
+    [data-slot="astryx-component-power-search-token-value"] {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [data-slot="astryx-component-power-search-token-label"] {
+      flex-shrink: 0;
+    }
+    .astryx-component-power-search-box > [data-slot="astryx-component-token"] [data-slot="astryx-component-power-search-token-label"]:not(:only-child) {
+      max-width: calc(100cqi + var(--astryx-component-power-search-reserve, 0px) - 36px - 2.25em);
+    }
+    .astryx-component-power-search-box > [data-slot="astryx-component-token"]:first-child [data-slot="astryx-component-power-search-token-label"]:not(:only-child) {
+      max-width: calc(100cqi - 36px - 2.25em);
+    }
+    [data-slot="astryx-component-power-search-token-value"] {
+      font-weight: 700;
+    }
+
+    /* The input: the rest of the row, its end clear of the end lane. */
+    input[data-slot="astryx-component-power-search-input"] {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 60px;
+      margin: 0;
+      padding: 0;
+      padding-inline-end: var(--astryx-component-power-search-reserve, 0px);
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      outline: none;
+    }
+    input[data-slot="astryx-component-power-search-input"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+    .astryx-component-power-search:is([data-disabled], [data-read-only]) input[data-slot="astryx-component-power-search-input"] {
+      cursor: default;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        input[data-slot="astryx-component-power-search-input"] {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+    /* After the tokens the input follows the last one, 5px of text inset
+       in from it, and takes at least 40px, wrapping to its own row when
+       the row is full. Empty and unfocused (or read only) it claims no
+       room at all, so it never grows the field a blank row; empty and
+       focused it keeps just the caret's room. */
+    .astryx-component-power-search[data-has-value] input[data-slot="astryx-component-power-search-input"] {
+      position: relative;
+      z-index: 0;
+      box-sizing: border-box;
+      flex: 1 1 40px;
+      width: 0;
+      min-width: 40px;
+      padding-inline-start: calc(var(--spacing) * 1 + 1px);
+      padding-inline-end: 0;
+    }
+    .astryx-component-power-search[data-has-value] input[data-slot="astryx-component-power-search-input"]:placeholder-shown {
+      flex: 1 1 0px;
+    }
+    .astryx-component-power-search[data-has-value] input[data-slot="astryx-component-power-search-input"]:placeholder-shown:is(:not(:focus), :read-only) {
+      min-width: 0;
+      margin-inline-start: calc(var(--spacing) * -1);
+      padding-inline-start: 0;
+    }
+    .astryx-component-power-search[data-has-value] input[data-slot="astryx-component-power-search-input"]:placeholder-shown:focus:not(:read-only) {
+      min-width: calc(var(--spacing) * 1 + 3px);
+      margin-inline-end: -2px;
+    }
+
+    /* The end lane: out of flow at the first row's end, 8px in from the
+       border, its controls 8px apart. */
+    [data-slot="astryx-component-power-search-end"] {
+      position: absolute;
+      z-index: 1;
+      inset-inline-end: calc(var(--spacing) * 2);
+      top: calc(var(--astryx-component-power-search-height) / 2 - 1px);
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      transform: translateY(-50%);
+    }
+    /* The result count: supporting text, muted, on one line. */
+    [data-slot="astryx-component-power-search-count"] {
+      white-space: nowrap;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-power-search-end-content"] {
+      display: inline-flex;
+      align-items: center;
+    }
+    [data-slot="astryx-component-power-search-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-power-search-status"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-power-search-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-power-search-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-power-search-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The list: a manual popover, placed by the popper under the box, as
+       wide as the box or its widest row; the popover fill at the
+       container corner with the low shadow, deeper in the dark scheme. */
+    [data-slot="astryx-component-power-search-menu"] {
+      --astryx-component-power-search-ink: rgb(0 0 0 / 0.1);
+      box-sizing: border-box;
+      inset: auto;
+      width: auto;
+      height: auto;
+      min-width: var(--anchor-width, 0px);
+      max-width: calc(100dvw - calc(var(--spacing) * 4));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 1px 1px var(--astryx-component-power-search-ink), 0 2px 8px var(--astryx-component-power-search-ink);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+    [data-slot="astryx-component-power-search-menu"]:where(.dark *) {
+      --astryx-component-power-search-ink: rgb(0 0 0 / 0.2);
+    }
+    [data-slot="astryx-component-power-search-menu"][hidden] {
+      display: none;
+    }
+    [data-slot="astryx-component-power-search-menu"][data-open] {
+      animation: community-astryx-component-power-search-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+      transform-origin: 0 0;
+    }
+    [data-slot="astryx-component-power-search-menu"][data-open][data-side="top"] {
+      --astryx-component-power-search-from: 0 8px;
+      transform-origin: 0 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-power-search-menu"][data-open] {
+        animation: none;
+      }
+    }
+
+    /* The listbox: 4px of padding, at most 300px (or the room there is). */
+    [data-slot="astryx-component-power-search-list"] {
+      box-sizing: border-box;
+      max-height: min(300px, var(--available-height, 300px));
+      overflow-y: auto;
+      padding: calc(var(--spacing) * 1);
+    }
+    [data-slot="astryx-component-power-search-empty"] {
+      padding: calc(var(--spacing) * 3);
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-power-search-empty"][hidden] {
+      display: none;
+    }
+
+    /* A row: 8px in from each side, 4, 6 or 8px from top and bottom by
+       size, at the element corner; the highlight is the hover overlay. */
+    [data-slot="astryx-component-power-search-option"] {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      width: 100%;
+      padding-block: var(--astryx-component-power-search-row);
+      padding-inline: calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: start;
+      outline: none;
+    }
+    [data-slot="astryx-component-power-search-option"][data-highlighted] {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+    @media (forced-colors: active) {
+      [data-slot="astryx-component-power-search-option"][data-highlighted] {
+        outline: 1px solid Highlight;
+      }
+    }
+
+    /* The row's content: the type's icon, then the label over the
+       description, each on one line and cut with an ellipsis. */
+    [data-slot="astryx-component-power-search-item"] {
+      display: flex;
+      flex: 1 1 0%;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      min-width: 0;
+    }
+    [data-slot="astryx-component-power-search-item-start"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-power-search-item-start"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-power-search-item-text"] {
+      display: flex;
+      flex: 1 1 0%;
+      flex-direction: column;
+      min-width: 0;
+    }
+    [data-slot="astryx-component-power-search-item-label"],
+    [data-slot="astryx-component-power-search-item-description"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    [data-slot="astryx-component-power-search-item-label"] {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 400;
+      color: var(--popover-foreground);
+    }
+    [data-slot="astryx-component-power-search-item-description"] {
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--muted-foreground);
+    }
+
+    /* The editor: the popover's root and its anchor lie over the whole
+       field, so the panel opens under the field; its trigger is never
+       shown. */
+    [data-slot="astryx-component-power-search-editor"],
+    [data-slot="astryx-component-power-search-editor"] > [data-slot="popover"] {
+      display: contents;
+    }
+    [data-slot="astryx-component-power-search-editor"] [data-slot="popover-anchor"] {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-power-search-editor"] [data-slot="popover-trigger"] {
+      display: none;
+    }
+
+    /* The editor's content: 16px round the row, which holds the Field and
+       Operator selectors and the value's editor 8px apart, on one line
+       until the panel is under 400px; the footer is 12px in, Delete at
+       its start and Cancel and Apply at its end. */
+    [data-slot="astryx-component-power-search-editor-frame"] {
+      overflow: hidden;
+      container-type: inline-size;
+    }
+    [data-slot="astryx-component-power-search-editor-body"] {
+      padding: calc(var(--spacing) * 4);
+    }
+    [data-slot="astryx-component-power-search-editor-row"] {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: calc(var(--spacing) * 2);
+    }
+    @container (max-width: 399px) {
+      [data-slot="astryx-component-power-search-editor-row"] {
+        flex-wrap: wrap;
+      }
+    }
+    [data-slot="astryx-component-power-search-cell"][data-cell="field"] {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    [data-slot="astryx-component-power-search-cell"][data-cell="operator"] {
+      flex: 1 0 auto;
+      max-width: 100%;
+    }
+    [data-slot="astryx-component-power-search-cell"][data-cell="value"] {
+      flex: 2 1 auto;
+      min-width: 0;
+    }
+    [data-slot="astryx-component-power-search-cell"]:empty {
+      display: none;
+    }
+    [data-slot="astryx-component-power-search-editor-footer"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 3);
+      padding-top: 0;
+    }
+    [data-slot="astryx-component-power-search-editor-actions"] {
+      display: flex;
+      gap: calc(var(--spacing) * 2);
+    }
+  }
+
+  /* The editor's panel: as wide as the field, at least 400px or the
+     screen less 2rem; outside the layer, over the popover restyle. */
+  .astryx-component-popover.astryx-component-power-search-panel[data-slot="popover-content"] {
+    width: var(--anchor-width, auto);
+    min-width: min(400px, calc(100dvw - calc(var(--spacing) * 8)));
+  }
+  .astryx-component-power-search-panel [data-slot="astryx-component-power-search-editor-start"] > [hidden] {
+    display: none;
+  }
+
+  /* The Clear all button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-power-search [data-slot="astryx-component-power-search-end"] :is(button[data-slot="astryx-component-power-search-clear"], [data-slot="astryx-component-power-search-status"] button) {
+    position: relative;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-power-search [data-slot="astryx-component-power-search-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-power-search button[data-slot="astryx-component-power-search-clear"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-power-search:not([data-has-value]) button[data-slot="astryx-component-power-search-clear"] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-power-search button[data-slot="astryx-component-power-search-clear"]:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-power-search button[data-slot="astryx-component-power-search-clear"]:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-power-search :is(button[data-slot="astryx-component-power-search-clear"], [data-slot="astryx-component-power-search-status"] button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-power-search button[data-slot="astryx-component-power-search-clear"] {
+      transition-duration: 0s;
+    }
+  }
+
+  @keyframes community-astryx-component-power-search-enter {
+    from {
+      opacity: 0;
+      translate: var(--astryx-component-power-search-from, 0 -8px);
+      scale: 0.95;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-power-search
+  url: https://astryx.atmeta.com/shadcn/component-power-search.json
+  sha256: 5a0226020a295520e81546f26770ce61545b1241b7862ac65e296fc622151129
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

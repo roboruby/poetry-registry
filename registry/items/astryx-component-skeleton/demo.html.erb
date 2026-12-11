@@ -1,0 +1,92 @@
+<%
+  # Every skeleton is hidden from assistive technology, as the original's is.
+  skel = lambda do |size, index = 0, radius: nil, id: nil|
+    classes = [ "shrink-0 max-w-full", size, ("astryx-component-skeleton-radius-#{radius}" if radius), ("astryx-component-skeleton-index-#{index}" if index.positive?) ].compact.join(" ")
+    poetry_skeleton(class: classes, id: id, "aria-hidden": "true")
+  end
+  label = "text-xs text-muted-foreground"
+%>
+<div class="astryx-component-skeleton w-full min-w-0 flex flex-col gap-8 items-start">
+  <%# The showcase: an avatar and two lines, then three lines of text. %>
+  <div class="flex w-full min-w-0 flex-col gap-1.5 items-start">
+    <p class="<%= label %>">Default</p>
+    <div class="flex w-[300px] max-w-full flex-col gap-4" aria-busy="true">
+      <div class="flex items-center gap-4">
+        <%= skel.call("size-16", 0, radius: "rounded", id: "astryx-component-skeleton-avatar") %>
+        <div class="flex min-w-0 flex-col gap-2">
+          <%= skel.call("w-40 h-5", 1) %>
+          <%= skel.call("w-20 h-4", 2) %>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <%= skel.call("w-[90%] h-4", 3) %>
+        <%= skel.call("w-full h-4", 4) %>
+        <%= skel.call("w-3/4 h-4", 5) %>
+      </div>
+    </div>
+  </div>
+
+  <%# A card while it loads. %>
+  <div class="flex w-full min-w-0 flex-col gap-1.5 items-start">
+    <p class="<%= label %>">Card loading</p>
+    <div class="astryx-component-card w-full min-w-0">
+      <%= poetry_card(class: "w-80 max-w-full", "aria-busy": "true") do %>
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <%= skel.call("size-10", 0, radius: "rounded") %>
+            <div class="flex min-w-0 flex-col gap-1">
+              <%= skel.call("w-30 h-3.5", 1) %>
+              <%= skel.call("w-20 h-3", 2) %>
+            </div>
+          </div>
+          <%= skel.call("w-full h-3.5", 3) %>
+          <%= skel.call("w-[90%] h-3.5", 4) %>
+          <%= skel.call("w-3/4 h-3.5", 5) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# A staggered list: each line starts a step after the one above it. %>
+  <div class="flex w-full min-w-0 flex-col gap-1.5 items-start">
+    <p class="<%= label %>">Staggered list</p>
+    <div class="flex w-full min-w-0 flex-col gap-2" aria-busy="true">
+      <% [ "w-75", "w-70", "w-80", "w-65", "w-[290px]" ].each_with_index do |width, index| %>
+        <%= skel.call("#{width} h-4", index, id: ("astryx-component-skeleton-stagger-#{index}" if index == 3)) %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Table rows: four cells a row, the index running across each row and on down. %>
+  <div class="flex w-full min-w-0 flex-col gap-1.5 items-start">
+    <p class="<%= label %>">Table rows</p>
+    <div class="w-full min-w-0 overflow-x-auto" tabindex="0" role="region" aria-label="Table rows loading">
+      <div class="flex w-max flex-col gap-2" aria-busy="true">
+        <% 4.times do |row| %>
+          <div class="flex items-center gap-4">
+            <% [ "w-[50px]", "w-45", "w-25", "w-20" ].each_with_index do |width, col| %>
+              <%= skel.call("#{width} h-4", row * 4 + col) %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# One placeholder for each radius. %>
+  <div class="flex w-full min-w-0 flex-col gap-1.5 items-start">
+    <p class="<%= label %>">Radius</p>
+    <div class="flex flex-wrap items-start gap-4">
+      <% [ "none", "0", "1", "2", "3", "4", "rounded" ].each do |radius| %>
+        <div class="flex flex-col items-center gap-2">
+          <%= poetry_skeleton(class: "astryx-component-skeleton-radius-#{radius} size-14", id: "astryx-component-skeleton-radius-#{radius}", "aria-hidden": "true") %>
+          <span class="<%= label %>"><%= radius %></span>
+        </div>
+      <% end %>
+      <div class="flex flex-col items-center gap-2">
+        <%= poetry_skeleton(class: "size-14", id: "astryx-component-skeleton-radius-default", "aria-hidden": "true") %>
+        <span class="<%= label %>">default</span>
+      </div>
+    </div>
+  </div>
+</div>

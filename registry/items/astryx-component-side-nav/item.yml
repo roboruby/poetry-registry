@@ -8,8 +8,7 @@ registryDependencies:
   - astryx-component-tooltip
   - astryx-component-popover
   - astryx-component-dropdown-menu
-demoDependencies:
-  - astryx-component-text
+  - astryx-component-link
 docs: >-
   astryx_component_side_nav do |nav| ... end renders a <nav> named "Side
   navigation" (label: to rename it), 260px wide and as tall as its
@@ -17,58 +16,91 @@ docs: >-
   puts it in its layout's side panel under the top nav). Build the
   navigation in the block: nav.section(title: "Main") { ... } is a group
   named by its small muted title (subtitle: adds a second line,
-  end_content: sits at the title's end, header_hidden: true hides the title
-  but keeps it as the group's name); nav.item(label:, icon:, href:,
+  end_content: sits at the title's end, header_hidden: true hides the
+  title but keeps it as the group's name); nav.item(label:, icon:, href:,
   selected:) is one row, a link with href: and a button without, 32px tall
-  (size: :sm 28, :lg 36), its icon a Lucide name drawn at 16px in the muted
-  colour (or markup), selected: true filling it with the secondary colour in
-  medium weight and marking it aria-current="page", selected_icon: swapping
-  its icon while selected, disabled: true keeping its tab stop with
-  aria-disabled and doing nothing. end_content: is passive content after the
-  label (a poetry_badge, a count); actions: holds controls at the row's end,
-  beside its link, never inside it. nav.item with a block nests the rows the
-  block builds, indented 24px a level: without href: the row itself is the
-  disclosure, with href: a chevron button beside the link is; either carries
-  aria-expanded and aria-controls naming the nested role=group, which opens
-  and shuts on a 410ms grid-row ease and is inert while shut. open: false
-  starts it shut; collapsible: false shows the nested rows always. The
-  header, top_content, footer and footer_icons slots are held at the top and
-  bottom while the rows scroll between. nav.heading(heading:, href:, icon:)
-  is the header's product name in 17px semibold, a link with href:;
-  superheading: and subheading: add muted lines, nav_icon: :box puts a
-  Lucide glyph in the original's 32px primary circle, end_content: sits at
-  its end, and a block gives it a menu: the whole heading becomes the button
-  of poetry_dropdown_menu, and the block adds its rows (|menu|
-  menu.with_item(href:) { "Acme Corp" }), in the dropdown restyle's panel;
-  menu_size: :sm, :md (the default) or :lg is the original's NavHeadingMenu
-  size, setting the panel's minimum width (160, 200 or 240px, never
-  narrower than the heading) and each row's padding (4 by 8, 8 by 8 or 12
-  by 12px).
-  collapsible: true puts a ghost collapse button first in the footer icons
-  (button: false leaves it out, and nav.collapse_button renders it anywhere
-  inside the nav); it narrows the column to a 48px rail, turns its chevron
-  and dispatches community--astryx-component-side-nav:toggle with
-  detail.collapsed. collapsed: true starts as the rail. In the rail each top
-  row with an icon is a 32px square whose name shows in Poetry's tooltip on
-  hover and on focus, through the tooltip restyle; a row with nested rows is
-  a button opening them in a poetry_popover flyout beside the rail under its
-  name; rows without an icon, section titles, end content, actions and the
-  heading's text step aside (the heading keeps its icon). Expanding brings
-  them back. Content in the slots stays in the rail as it is, as in the
-  original, so give a wide control (a Create button) the class
-  astryx-component-side-nav-when-expanded and an icon-only twin the class
-  astryx-component-side-nav-when-collapsed: each shows only in its state,
-  where the original's consumers read useSideNavCollapse. The look is the original's NavItem: rows 2px apart in a
-  section, an 8px corner, a 5% foreground tint on hover and 10% on press,
-  the 2px ring 3px out on keyboard focus. The root wears the button and
-  icon restyles' classes, so icon buttons in the footer take the original's
-  look. From the original's packages/core/src/SideNav/,
+  (size: :sm 28, :lg 36), its icon a Lucide name drawn at 16px in the
+  muted colour (or markup), selected: true filling it with the secondary
+  colour in medium weight and marking it aria-current="page",
+  selected_icon: swapping its icon while selected, disabled: true keeping
+  its tab stop with aria-disabled and doing nothing. end_content: is
+  passive content after the label (a poetry_badge, a count); actions:
+  holds controls at the row's end, beside its link, never inside it.
+  nav.item with a block nests the rows the block builds, indented 24px a
+  level: without href: the row itself is the disclosure, with href: a
+  chevron button beside the link is; either carries aria-expanded and
+  aria-controls naming the nested role=group, which opens and shuts on a
+  410ms grid-row ease and is inert while shut. open: false starts it shut;
+  collapsible: false shows the nested rows always. The header,
+  top_content, footer and footer_icons slots are held at the top and
+  bottom while the rows scroll between. nav.heading(heading:, href:,
+  icon:) is the header's product name in 17px semibold, with href: alone
+  the whole heading one link; superheading: and subheading: add muted
+  lines, and superheading_href: or subheading_href: make each line with an
+  address a link of its own, as the original's Link draws them (a linked
+  superheading or subheading is a 10px muted link, a linked name a 14px
+  semibold one), the icon a link to href: named by the heading, and the
+  lines without an address text. nav_icon: :box puts a Lucide glyph in the
+  original's 32px primary circle, and end_content: sits at the heading's
+  end, beside (never inside) a link or the menu's button. A block gives it
+  a menu, its rows added by the block (|menu| menu.with_item(href:) {
+  "Acme Corp" }) in the dropdown restyle's panel: with no address at all
+  the whole heading is the button of poetry_dropdown_menu; with href:,
+  superheading_href: or subheading_href: the icon and the lines with an
+  address stay links (the name keeping its 17px type), and a 28px chevron
+  after the name, named "<heading>, Open menu", is the menu's button, its
+  hit area covering the rest of the heading, so a click anywhere else on
+  it opens the menu under the heading. menu_size: :sm, :md (the default)
+  or :lg is the original's NavHeadingMenu size, setting the panel's
+  minimum width (160, 200 or 240px, never narrower than the heading) and
+  each row's padding (4 by 8, 8 by 8 or 12 by 12px). collapsible: true
+  puts a ghost collapse button first in the footer icons (button: false
+  leaves it out, the original's hasButton: false), and
+  nav.collapse_button(label:, size:) { icon } renders one anywhere inside
+  the nav: label: names it in both states ("Collapse sidebar" and "Expand
+  sidebar" when blank, or collapse_label: and expand_label: on the nav),
+  size: :sm (28px, the default), :md (32) or :lg (36), and a block
+  (poetry_icon(name: :"panel-left")) replaces the turning chevron while
+  the button stays icon-only and named. The button narrows the column to a
+  48px rail, turns its chevron, keeps aria-expanded and aria-controls
+  naming the nav, and dispatches
+  community--astryx-component-side-nav:toggle with detail.collapsed.
+  collapsed: true starts as the rail. A collapse button anywhere else on
+  the page (a top bar) drives the nav whose id: it names, with no script
+  of its own: give the nav an id: and render
+  poetry_button(**Community::AstryxComponentSideNav::Component.collapse_button_options(controls:
+  "app-nav")) { poetry_icon(name: :"chevron-left", class:
+  "astryx-component-side-nav-collapse-chevron") } inside an
+  astryx-component-button scope. The options (label:, size: :md by
+  default, collapsed: matching the nav's) make a ghost icon button whose
+  command "--toggle", commandfor the nav's id, narrows or widens that nav
+  and no other, so two navs on a page each keep their own buttons; the
+  nav's controller keeps every such button's aria-expanded, name and
+  chevron in step. It needs a browser with invoker commands (command and
+  commandfor). In the rail each top row with an icon is a 32px square
+  whose name shows in Poetry's tooltip on hover and on focus, through the
+  tooltip restyle; a row with nested rows is a button opening them in a
+  poetry_popover flyout beside the rail under its name; rows without an
+  icon, section titles, end content, actions and the heading's text step
+  aside (the heading keeps its icon, a link to href: when its lines link
+  on their own). Expanding brings them back. Content in the slots stays in
+  the rail as it is, as in the original, so give a wide control (a Create
+  button) the class astryx-component-side-nav-when-expanded and an
+  icon-only twin the class astryx-component-side-nav-when-collapsed: each
+  shows only in its state, where the original's consumers read
+  useSideNavCollapse. The look is the original's NavItem: rows 2px apart
+  in a section, an 8px corner, a 5% foreground tint on hover and 10% on
+  press, the 2px ring 3px out on keyboard focus. The root wears the button
+  and icon restyles' classes, so icon buttons in the footer take the
+  original's look. From the original's packages/core/src/SideNav/,
   NavItem/navItemStyles.stylex.ts and NavMenu/NavHeadingMenu.tsx and
   NavHeadingMenuItem.tsx at v0.7.22. Not ported: the resize handle
   (resizable, autoSaveId), the rail's clip-and-fade motion (the width
   changes at once), the mobile drawer and top bar modes (AppShell's), the
-  flyout opening on hover, and the heading's separate superheading and
-  subheading links.
+  flyout opening on hover, the heading menu's panel laid over the heading
+  with a copy of it, and in the rail the menu of a heading whose lines
+  link but whose name does not (the original keeps an icon button for it
+  there).
 css: |
   /* Adapted from Astryx's SideNav (MIT, Copyright (c) 2026 Meta Platforms,
      Inc.), meta/astryx: packages/core/src/SideNav/SideNav.tsx,
@@ -301,7 +333,7 @@ css: |
 
     /* The keyboard ring: 2px of the ring colour, 3px out. A row with
        actions rings whole when its link has focus. */
-    :is(.astryx-component-side-nav-row, .astryx-component-side-nav-primary, .astryx-component-side-nav-toggle, .astryx-component-side-nav-heading, .astryx-component-side-nav-heading-link):focus-visible,
+    :is(.astryx-component-side-nav-row, .astryx-component-side-nav-primary, .astryx-component-side-nav-toggle, .astryx-component-side-nav-heading, .astryx-component-side-nav-heading-link, .astryx-component-side-nav-heading-icon-link, .astryx-component-side-nav-heading-title, .astryx-component-side-nav-heading-trigger):focus-visible,
     .astryx-component-side-nav-row[data-actions]:has(> .astryx-component-side-nav-primary:focus-visible) {
       outline: 2px solid var(--ring);
       outline-offset: 3px;
@@ -523,11 +555,72 @@ css: |
       margin-inline-start: auto;
     }
 
-    /* The collapse button's chevron points the way the column will go. */
+    /* A heading whose lines link on their own (SideNavHeading's
+       superheadingHref and subheadingHref): the icon links to the
+       heading's address, each linked line is clipped on its own box so
+       its ring is not cut, and the name beside a menu keeps its 17px
+       type as a plain link. */
+    .astryx-component-side-nav-heading-icon-link {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      color: inherit;
+      text-decoration: none;
+    }
+    .astryx-component-side-nav-heading-text > [data-slot="astryx-component-link"] {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    a.astryx-component-side-nav-heading-title {
+      text-decoration: none;
+    }
+
+    /* With a menu as well: the chevron after the name is the menu's
+       button, a 28px box holding the 14px glyph in the muted colour. Its
+       hit area covers the heading; the links and the end content sit
+       above it. */
+    .astryx-component-side-nav-heading[data-links][data-menu] {
+      position: relative;
+      cursor: pointer;
+    }
+    .astryx-component-side-nav-heading-trigger {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-width: calc(var(--spacing) * 7);
+      min-height: calc(var(--spacing) * 7);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--muted-foreground);
+      font: inherit;
+      cursor: pointer;
+    }
+    .astryx-component-side-nav-heading-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-md);
+    }
+    .astryx-component-side-nav-heading[data-links][data-menu] :is(a, .astryx-component-side-nav-heading-end) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* The collapse button's chevron points the way the column will go,
+       inside the nav or anywhere on the page: it follows the button's
+       aria-expanded, which the nav's controller keeps in step. */
     .astryx-component-side-nav-collapse-chevron {
       transition: rotate 175ms cubic-bezier(0.24, 1, 0.4, 1);
     }
-    .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-collapse-chevron {
+    [data-astryx-component-side-nav-collapse-button][aria-expanded="false"] .astryx-component-side-nav-collapse-chevron {
       rotate: 180deg;
     }
     .astryx-component-side-nav-collapse-chevron:dir(rtl) {
@@ -613,6 +706,26 @@ css: |
     }
     .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-section-end {
       visibility: hidden;
+    }
+
+    /* In the rail a heading whose lines link on their own shows its icon
+       alone, a link named by the heading when it has href:, as the
+       original's collapsed heading; its lines, their links and its menu's
+       button step aside. */
+    .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-heading[data-links] {
+      cursor: default;
+    }
+    .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-heading[data-links] .astryx-component-side-nav-heading-text {
+      display: none;
+    }
+    .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-heading-icon-link {
+      width: 100%;
+      min-height: calc(var(--spacing) * 8);
+    }
+    @media (hover: hover) {
+      .astryx-component-side-nav[data-collapsed] .astryx-component-side-nav-heading-icon-link:hover {
+        background-color: var(--astryx-component-side-nav-hover);
+      }
     }
 
     @media (forced-colors: active) {

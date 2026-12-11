@@ -19,14 +19,69 @@ import { scopeOf, teardown } from "@poetry/controllers/helpers/scope"
 const SEGMENT = '[data-slot="toggle-group-item"]'
 
 export default class extends Controller {
-  /** Installs the press guard ahead of the group's own click handling. */
+  #observer = null
+
+  /** Installs the press guard ahead of the group's own click handling, and keeps the Tab stop on the selected segment. */
   connect() {
     scopeOf(this).listen(this.element, "click", (event) => this.#hold(event), { capture: true })
+    scopeOf(this).listen(this.element, "keydown", (event) => this.#leave(event), { capture: true })
+    this.#stop()
+    this.#observer = new MutationObserver(() => this.#stop())
+    this.#observer.observe(this.element, { attributes: true, attributeFilter: ["data-pressed"], subtree: true })
   }
 
-  /** Removes the press guard. */
+  /** Removes the press guard and the Tab stop's observer. */
   disconnect() {
+    this.#observer?.disconnect()
+    this.#observer = null
     teardown(this)
+  }
+
+  /**
+   * An arrow key on a disabled selected segment, which the group's roving
+   * focus does not know as one of its items: focus and the selection move to
+   * the enabled segment beside it, wrapping at the ends.
+   *
+   * @param {KeyboardEvent} event
+   */
+  #leave(event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+
+    const from = event.target instanceof Element ? event.target.closest(SEGMENT) : null
+    if (!from || !this.#owns(from) || !from.hasAttribute("data-pressed") || !from.hasAttribute("data-disabled")) return
+    if (this.element.hasAttribute("data-disabled")) return
+
+    const segments = Array.from(this.element.querySelectorAll(SEGMENT)).filter((segment) => this.#owns(segment))
+    const rtl = getComputedStyle(this.element).direction === "rtl"
+    const forward = (event.key === "ArrowRight") !== rtl
+    const here = segments.indexOf(from)
+    const beyond = forward ? segments.slice(here + 1) : segments.slice(0, here).reverse()
+    const wrapped = forward ? segments.slice(0, here) : segments.slice(here + 1).reverse()
+    const target = [...beyond, ...wrapped].find((segment) => !segment.hasAttribute("data-disabled"))
+    if (!target) return
+
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    target.click()
+    target.focus()
+  }
+
+  /**
+   * The selected segment holds the Tab stop, disabled or not. The group's
+   * roving focus passes a disabled segment over and would leave the stop on
+   * an enabled neighbour, so the stop is set here: 0 on the selected
+   * segment, -1 on the others. With no selected segment the group's own
+   * stop stays.
+   */
+  #stop() {
+    const segments = Array.from(this.element.querySelectorAll(SEGMENT)).filter((segment) => this.#owns(segment))
+    const selected = segments.find((segment) => segment.hasAttribute("data-pressed"))
+    if (!selected) return
+
+    for (const segment of segments) {
+      const wanted = segment === selected ? "0" : "-1"
+      if (segment.getAttribute("tabindex") !== wanted) segment.setAttribute("tabindex", wanted)
+    }
   }
 
   /**

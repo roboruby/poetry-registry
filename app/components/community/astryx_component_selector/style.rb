@@ -5,7 +5,8 @@ module Community
     # The control's class scopes the item's stylesheet, which holds the
     # look in the base layer: the trigger's box in its three looks, its
     # focus, hover, press, status and disabled states, the popup's surface,
-    # the search row and the rows.
+    # the search row and the rows (stacked or inline, with end content),
+    # and the chosen row in the trigger as a stacked or inline row.
     class Style < Poetry::Core::Style
       base "astryx-component-selector"
 
@@ -14,6 +15,8 @@ module Community
       element :trigger, ""
       element :value_icon, ""
       element :value_text, ""
+      element :value_label, ""
+      element :value_description, ""
       element :value, ""
       element :clear, ""
       element :status, ""
@@ -34,6 +37,7 @@ module Community
       element :option_text, ""
       element :option_label, ""
       element :option_description, ""
+      element :option_end, ""
       element :mark, ""
       element :live, ""
     end

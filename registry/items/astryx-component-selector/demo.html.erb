@@ -1,4 +1,4 @@
-<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. The toolbar's buttons wear the astryx-component-button restyle. %>
+<%# The original's showcase (Fruit), rows with an icon and a description, offices in sections, a clearable department, the three statuses, the role picker with a description under each role, a calendar toolbar with two ghost selectors (one warning in a tooltip), a searchable country list, priorities with a divider and a disabled row, the three heights, and a disabled and a read-only selector. Then the original's SelectorOption rows: the role picker of its showcase (a user icon and a description on each row), the visibility pair of its descriptions example (the default trigger, then the chosen row stacked in the trigger), an assignee picker whose rows and trigger keep the description beside the name, and folders with a count at each row's end. The toolbar's buttons wear the astryx-component-button restyle. %>
 <%
   fruits = %w[Apple Banana Orange Mango Pineapple]
   visibility = [
@@ -23,6 +23,23 @@
     { value: "medium", label: "Medium", icon: :equal }, { value: "low", label: "Low", icon: :"chevron-down" },
     { type: :divider },
     { value: "none", label: "No priority" }, { value: "triage", label: "Needs triage", disabled: true }
+  ]
+  assignable_roles = [
+    { value: "admin", label: "Admin", icon: :user, description: "Full access to all resources" },
+    { value: "editor", label: "Editor", icon: :user, description: "Can edit and publish content" },
+    { value: "viewer", label: "Viewer", icon: :user, description: "Read-only access" },
+    { value: "billing", label: "Billing", icon: :user, description: "Manage plans and payments" }
+  ]
+  people = [
+    { value: "alice", label: "Alice Johnson", description: "Owner", layout: :inline },
+    { value: "bob", label: "Bob Smith", description: "Editor", layout: :inline },
+    { value: "carol", label: "Carol Diaz", description: "Viewer", layout: :inline }
+  ]
+  folders = [
+    { value: "inbox", label: "Inbox", icon: :inbox, end_content: "12" },
+    { value: "drafts", label: "Drafts", icon: :"file-pen", end_content: "3" },
+    { value: "sent", label: "Sent", icon: :send, end_content: "248" },
+    { value: "archive", label: "Archive", icon: :archive }
   ]
 %>
 <div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-selector-demo">
@@ -62,5 +79,24 @@
   <div class="flex min-w-0 max-w-xs flex-col gap-6">
     <%= astryx_component_selector(id: "astryx-selector-demo-owner", name: "owner", label: "Owner", options: departments, value: "design", disabled: true, disabled_message: "Only admins can change the owner") %>
     <%= astryx_component_selector(id: "astryx-selector-demo-plan", name: "plan", label: "Plan", options: [ { value: "team", label: "Team" }, { value: "business", label: "Business" } ], value: "team", read_only: true) %>
+  </div>
+  <div class="flex min-w-0 flex-col gap-6" id="astryx-selector-demo-rows">
+    <div class="w-75 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-assign", name: "assign", label: "Role", placeholder: "Assign a role...", options: assignable_roles, value: "editor") %>
+    </div>
+    <div class="w-80 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-assignee", name: "assignee", label: "Assignee", placeholder: "Choose a person...", options: people, value: "alice", value_layout: :inline, clear: true) %>
+    </div>
+    <div class="w-80 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-folder", name: "folder", label: "Folder", options: folders, value: "inbox") %>
+    </div>
+  </div>
+  <div class="flex min-w-0 flex-col gap-6">
+    <div class="w-80 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-visibility-default", name: "visibility_default", label: "Visibility", description: "Default trigger: one line at the size token.", options: visibility, value: "private") %>
+    </div>
+    <div class="w-80 max-w-full">
+      <%= astryx_component_selector(id: "astryx-selector-demo-visibility-stacked", name: "visibility_stacked", label: "Visibility", description: "A stacked SelectorOption: the description gets its own line, and the trigger grows by exactly one line.", options: visibility, value: "private", value_layout: :stacked) %>
+    </div>
   </div>
 </div>

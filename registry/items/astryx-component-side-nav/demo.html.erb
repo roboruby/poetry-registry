@@ -1,5 +1,6 @@
-<%# Three columns, each in a framed panel of its own height. The original's showcase: a heading, sections Main and Documents, and a footer section Support with its header hidden. An app's column: a heading with an account menu at NavHeadingMenu's large size, as its showcase has it, a create button, rows with end content and actions, nested rows behind the row itself and behind a chevron beside a link, a footer icon, and the collapse button. And a column that starts as the rail: a linked heading icon, rows whose names show in tooltips, and a row whose nested rows open in a flyout. %>
+<%# Five columns, each in a framed panel of its own height. The original's showcase: a heading, sections Main and Documents, and a footer section Support with its header hidden. An app's column: a heading with an account menu at NavHeadingMenu's large size, as its showcase has it, a create button, rows with end content and actions, nested rows behind the row itself and behind a chevron beside a link, a footer icon, and the collapse button. A column that starts as the rail: a linked heading icon, rows whose names show in tooltips, and a row whose nested rows open in a flyout. The heading showcase's Analytics heading with its superheading and subheading each linking on its own, over a collapse button named "Toggle navigation" that draws a panel icon. And a column driven from outside: a bar above it holds a collapse button that commands the nav by its id, and its heading opens a menu while its name and superheading stay links. %>
 <% frame = "h-[520px] shrink-0 overflow-hidden rounded-xl border bg-background" %>
+<% short = "h-[360px] shrink-0 overflow-hidden rounded-xl border bg-background" %>
 <div class="astryx-component-dropdown-menu astryx-component-badge flex w-full min-w-0 flex-wrap items-start justify-center gap-6 p-4">
   <div class="<%= frame %>">
     <%= astryx_component_side_nav(id: "astryx-component-side-nav-showcase") do |nav| %>
@@ -78,5 +79,47 @@
         <%= nav.item(label: "Archive", href: "#archive") %>
       <% end %>
     <% end %>
+  </div>
+
+  <div class="<%= short %>">
+    <%= astryx_component_side_nav(id: "astryx-component-side-nav-links", collapsible: true, button: false) do |nav| %>
+      <% nav.with_header do %>
+        <%= nav.heading(heading: "Analytics", icon: :"layout-grid", href: "#analytics-home",
+                        superheading: "Acme Corp", superheading_href: "#acme-corp",
+                        subheading: "Production", subheading_href: "#production") %>
+      <% end %>
+      <% nav.with_footer_icons do %>
+        <%= nav.collapse_button(label: "Toggle navigation") { poetry_icon(name: :"panel-left") } %>
+      <% end %>
+      <%= nav.section(title: "Reports") do %>
+        <%= nav.item(label: "Overview", icon: :house, href: "#overview", selected: true) %>
+        <%= nav.item(label: "Funnels", icon: :funnel, href: "#funnels") %>
+        <%= nav.item(label: "Segments", icon: :"chart-pie", href: "#segments") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="flex h-[360px] w-[262px] shrink-0 flex-col overflow-hidden rounded-xl border bg-background">
+    <div class="astryx-component-button flex h-12 shrink-0 items-center gap-2 border-b px-2">
+      <%= poetry_button(**Community::AstryxComponentSideNav::Component.collapse_button_options(controls: "astryx-component-side-nav-outside")) { poetry_icon(name: :"chevron-left", class: "astryx-component-side-nav-collapse-chevron") } %>
+      <%= astryx_component_text(type: :label) { "Workspace" } %>
+    </div>
+    <div class="min-h-0 flex-1">
+      <%= astryx_component_side_nav(id: "astryx-component-side-nav-outside", label: "Workspace navigation", collapsible: true, button: false) do |nav| %>
+        <% nav.with_header do %>
+          <%= nav.heading(heading: "Product Name", href: "#product", superheading: "Acme Corp", superheading_href: "#acme-corp",
+                          subheading: "Business Account", nav_icon: :box) do |menu| %>
+            <% menu.with_item(href: "#personal") { "Personal Account" } %>
+            <% menu.with_item(href: "#acme") { "Acme Corp" } %>
+            <% menu.with_separator %>
+            <% menu.with_item(href: "#sign-out") { "Sign out" } %>
+          <% end %>
+        <% end %>
+        <%= nav.section(title: "Navigation") do %>
+          <%= nav.item(label: "Dashboard", icon: :house, href: "#dashboard", selected: true) %>
+          <%= nav.item(label: "Settings", icon: :settings, href: "#settings") %>
+        <% end %>
+      <% end %>
+    </div>
   </div>
 </div>

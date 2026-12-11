@@ -788,6 +788,28 @@ docs pages default to dark under a sticky header).
   - `component-richtext-rich-text-editor-toolbar` is `editor.with_toolbar(label:, size:, link:)` (with `heading_levels:` and `new_tab_links:` on the editor).
   - `component-richtext-rich-text-editor-auto-link-plugin` is `auto_link: true`.
   - Skip both as twins of `astryx-component-richtext-rich-text-editor`.
+- **Parts that are re-exports.** Check every prop and behaviour of a part against its landed parent's call. A part that adds something becomes a fix to the parent, done in one checkout and reviewed under the parent's name. The part then skips as a twin, naming the call. A behaviour in doubt is a probe check first (segmented-control-item's Tab stop failed that check).
+- **Twins of this batch.**
+  - `component-side-nav-item` and `-section` are twins of `astryx-component-side-nav`: `nav.item(...)` and `nav.section(...)`.
+  - `component-side-nav-heading` is drawn by `nav.heading(heading:, href:, superheading:, superheading_href:, subheading:, subheading_href:, icon:, nav_icon:, end_content:, menu_size:)`.
+  - `component-side-nav-collapse-button` is drawn by `nav.collapse_button(label:, size:) { icon }` inside the nav. Outside it, use `poetry_button(**Community::AstryxComponentSideNav::Component.collapse_button_options(controls:, label:, size:, collapsed:))`.
+  - `component-selector-option` is the selector's option hash (`layout: :stacked | :inline`, `end_content:`) plus `value_layout: :label | :stacked | :inline`.
+  - `component-segmented-control-item` is `control.item(value:, label:, icon:, label_hidden:, disabled:)`.
+- **Track and skeleton fill.** The original's `--color-track` and `--color-skeleton` (`light-dark(#CCD3DB, #5A5E66)`) are `color-mix(in oklab, var(--foreground) 20%, var(--background))`, and 35% under `.dark`.
+- **Slider.**
+  - `astryx_component_slider` wraps `poetry_slider(thumb_alignment: :edge)` in the field port.
+  - The value bubble is the thumb's `::after` reading `aria-valuetext`, so it is CSS only and follows every move.
+  - Poetry's slider focuses its thumb by script on pointerdown, which Chrome counts as `:focus-visible`. The port marks press focus itself, so the ring and bubble show only for keyboard focus.
+- **Selectable card.**
+  - `astryx_component_selectable_card(label:, type: :checkbox | :radio, name:, value:, selected:, disabled:, variant:, elevation:, padding:)` stretches its real input transparent over the card, and the selected look reads `:checked`.
+  - `variant:` takes any lowercase word, so a theme's own variant can set `--selectable-card-ring-color`.
+  - The group item seats cards through `type:` and `name:`, and decides whether a disabled checked radio posts.
+- **Skeleton.**
+  - `restyles: skeleton`, with the stepped fade unlayered to beat `animate-pulse`.
+  - The stagger is `astryx-component-skeleton-index-0` to `-23`, the radius is `-radius-none|0|1|2|3|4|rounded`, and each skeleton passes `"aria-hidden": "true"`.
+- **A field with an end lane.** The box keeps the lane's room on every row. A token below the first row may use that room, and a token's value is cut with an ellipsis, never dropped. Probe this at 390px (power-search).
+- **Composite value editors.** Render each editor control with its own landed port on the server into `<template>`s, and have the controller copy them in, so the browser never builds a control (power-search).
+- **Roving focus and disabled items.** Poetry's toggle-group roving focus skips `data-disabled` items. A disabled item that must keep the Tab stop, or start an arrow move, needs the port's own controller (segmented-control).
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

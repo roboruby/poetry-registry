@@ -1,0 +1,98 @@
+<%# The original's showcase (Status and Title, two filters, 400px wide), then a search with every value type and a content search, preset filters, a read-only filter that Clear all keeps, a result count with end content, the two other sizes, a field with an error, and a disabled field with its reason. The Save button wears the astryx-component-button restyle. %>
+<%
+  statuses = [{ value: "open", label: "Open" }, { value: "in_progress", label: "In Progress" }, { value: "review", label: "In Review" },
+              { value: "closed", label: "Closed" }, { value: "blocked", label: "Blocked" }]
+  priorities = [{ value: "p0", label: "P0 - Critical" }, { value: "p1", label: "P1 - High" }, { value: "p2", label: "P2 - Medium" },
+                { value: "p3", label: "P3 - Low" }]
+  tags = [{ value: "bug", label: "Bug" }, { value: "feature", label: "Feature" }, { value: "docs", label: "Documentation" },
+          { value: "perf", label: "Performance" }, { value: "security", label: "Security" }, { value: "ux", label: "UX" }]
+  people = ["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]
+           .map { |name| { id: name.split.first.downcase, label: name } }
+  title = { key: "title", label: "Title", operators: [{ key: "contains", label: "contains", value: { type: "string" } },
+                                                       { key: "not_contains", label: "does not contain", value: { type: "string" } }] }
+  showcase = { name: "IssueSearch", fields: [
+    { key: "status", label: "Status", operators: [{ key: "is", label: "is", value: { type: "enum", values: statuses.values_at(0, 1, 3) } }] },
+    { key: "title", label: "Title", operators: [{ key: "contains", label: "contains", value: { type: "string" } }] }
+  ] }
+  basic = { name: "Issues", fields: [
+    { key: "status", label: "Status", operators: [{ key: "is", label: "is", value: { type: "enum", values: statuses } },
+                                                  { key: "is_not", label: "is not", value: { type: "enum", values: statuses } }] },
+    title,
+    { key: "priority", label: "Priority", operators: [{ key: "is", label: "is", value: { type: "enum", values: priorities } }] }
+  ] }
+  full = { name: "Issues", content_search_field_key: "title", fields: [
+    { key: "status", label: "Status", operators: [{ key: "any_of", label: "is any of", value: { type: "enum_list", values: statuses } },
+                                                  { key: "none_of", label: "is none of", value: { type: "enum_list", values: statuses } }] },
+    title,
+    { key: "priority", label: "Priority", operators: [{ key: "is", label: "is", value: { type: "enum", values: priorities } }] },
+    { key: "assignee", label: "Assignee", description: "The person working on it",
+      operators: [{ key: "any_of", label: "is any of", value: { type: "entity_list", entities: people } }] },
+    { key: "line_count", label: "Line count", operators: [
+      { key: "gt", label: "is greater than", value: { type: "integer", min_value: 0, max_value: 10_000, units: "lines" } },
+      { key: "lt", label: "is less than", value: { type: "integer", min_value: 0, max_value: 10_000, units: "lines" } }] },
+    { key: "cost", label: "Cost", operators: [{ key: "gt", label: ">", value: { type: "float", min_value: 0, max_value: 100_000, units: "USD" } }] },
+    { key: "created", label: "Created", group: "Dates", operators: [
+      { key: "after", label: "is after", value: { type: "date_absolute" } },
+      { key: "newer_than", label: "is newer than", value: { type: "date_relative", is_future_allowed: false } },
+      { key: "between", label: "is between", value: { type: "date_range" } }] },
+    { key: "start", label: "Start time", group: "Dates", operators: [{ key: "after", label: "is after", value: { type: "time" } }] },
+    { key: "ids", label: "ID", typeahead_aliases: ["number"], operators: [{ key: "in", label: "is any of", value: { type: "string_list" } }] },
+    { key: "unread", label: "Unread only", operators: [{ key: "yes", label: "", value: { type: "empty" } }] }
+  ] }
+%>
+<div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-2xl gap-6 p-4" id="astryx-power-search-demo">
+  <div class="w-full min-w-0 max-w-[400px]">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-showcase", name: "showcase", config: showcase,
+          placeholder: "Search issues...",
+          filters: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } },
+                    { field: "title", operator: "contains", value: { type: "string", value: "dashboard" } }]) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-full", name: "full", config: full, label: "Every value type",
+          label_hidden: false, description: "Type a field, or any text to search titles", placeholder: "Search...",
+          start_icon: :search,
+          filters: [{ field: "priority", operator: "is", value: { type: "enum", value: "p1" } },
+                    { field: "status", operator: "any_of", value: { type: "enum_list", value: %w[open review] } },
+                    { field: "created", operator: "between", value: { type: "date_range", value: { start: "2026-01-05", end: "2026-01-12" } } },
+                    { field: "line_count", operator: "gt", value: { type: "integer", value: 100 } },
+                    { field: "unread", operator: "yes", value: { type: "empty" } }]) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-preset", name: "preset", config: basic, label: "Preset filters",
+          label_hidden: false, placeholder: "Add more filters...",
+          filters: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } },
+                    { field: "priority", operator: "is", value: { type: "enum", value: "p1" } }]) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-locked", name: "locked", config: basic, label: "A read-only filter",
+          label_hidden: false, placeholder: "Search...",
+          filters: [{ field: "status", operator: "is_not", value: { type: "enum", value: "closed" }, read_only: true },
+                    { field: "title", operator: "contains", value: { type: "string", value: "login" } }]) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-count", name: "counted", config: basic, label: "Result count",
+          label_hidden: false, placeholder: "Search...", start_icon: :search, result_count: 1234,
+          filters: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } }]) do |search| %>
+      <% search.with_end_content { poetry_button(size: :sm) { "Save" } } %>
+    <% end %>
+  </div>
+  <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+    <div class="min-w-0">
+      <%= astryx_component_power_search(id: "astryx-power-search-demo-small", config: basic, label: "Small", label_hidden: false,
+            size: :sm, filters: [{ field: "priority", operator: "is", value: { type: "enum", value: "p0" } }]) %>
+    </div>
+    <div class="min-w-0">
+      <%= astryx_component_power_search(id: "astryx-power-search-demo-large", config: basic, label: "Large", label_hidden: false,
+            size: :lg, filters: [{ field: "priority", operator: "is", value: { type: "enum", value: "p0" } }]) %>
+    </div>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-error", config: basic, label: "Error message", label_hidden: false,
+          placeholder: "Search...", status: :error, status_message: "Those filters could not be applied") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_power_search(id: "astryx-power-search-demo-disabled", config: basic, label: "Disabled field", label_hidden: false,
+          disabled: true, disabled_message: "You need the Editor role to filter",
+          filters: [{ field: "status", operator: "is", value: { type: "enum", value: "open" } }]) %>
+  </div>
+</div>
