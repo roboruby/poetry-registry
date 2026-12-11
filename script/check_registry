@@ -219,9 +219,12 @@ items.each do |item|
   fail.(name, "no JavaScript level is stated (script/build_registry)") unless %w[none stimulus island].include?(listed["javascript"])
   target = listed["restyles"]
   if item["type"] == "registry:style"
+    # A component drawn under another slot than its shipped name: the
+    # charts gem ships its frame as charts/container and draws data-slot chart.
+    slot = { "container" => "chart" }.fetch(target, target)
     if !shipped.include?(target)
       fail.(name, "a restyle names the Poetry component it restyles (restyles: card in item.yml), got #{target.inspect}")
-    elsif !item["css"].to_s.match?(/\[data-slot="#{Regexp.escape(target)}(-[a-z0-9-]+)?"\]/)
+    elsif !item["css"].to_s.match?(/\[data-slot="#{Regexp.escape(slot)}(-[a-z0-9-]+)?"\]/)
       # The component's own slot or one of its parts' (dialog-content, popover-content).
       fail.(name, %(its stylesheet never reaches the component it restyles ([data-slot="#{target}"] or one of its parts, [data-slot="#{target}-..."])))
     end
