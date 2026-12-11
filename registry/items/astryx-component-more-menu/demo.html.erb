@@ -1,0 +1,59 @@
+<%# The original's examples, each under its title: the default menu (three rows), secondary with icons and a divider, with sections and its own name, a disabled one, and the three sizes. The sections menu arrives open as the server drew it. %>
+<% cell = "flex flex-col items-start gap-1.5" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="astryx-component-more-menu flex w-full min-w-0 flex-col items-start gap-6 p-4 pb-72">
+  <div class="flex flex-wrap items-start gap-x-8 gap-y-4">
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Default</span>
+      <%= astryx_component_more_menu do |menu| %>
+        <% menu.with_item { "Edit" } %>
+        <% menu.with_item { "Duplicate" } %>
+        <% menu.with_item { "Delete" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">With dividers</span>
+      <%= astryx_component_more_menu(variant: :secondary, label: "File actions") do |menu| %>
+        <% menu.with_item do %><%= poetry_icon(name: :pencil) %>Edit<% end %>
+        <% menu.with_item do %><%= poetry_icon(name: :copy) %>Duplicate<% end %>
+        <% menu.with_separator %>
+        <% menu.with_item do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">With sections</span>
+      <%= astryx_component_more_menu(variant: :secondary, label: "Document actions", open: true, modal: false) do |menu| %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Actions" } %>
+          <% group.with_item do %><%= poetry_icon(name: :pencil) %>Edit<% end %>
+          <% group.with_item do %><%= poetry_icon(name: :copy) %>Duplicate<% end %>
+        <% end %>
+        <% menu.with_group do |group| %>
+          <% group.with_label { "Danger zone" } %>
+          <% group.with_item(variant: :destructive) do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Disabled</span>
+      <%= astryx_component_more_menu(disabled: true, label: "Locked actions") do |menu| %>
+        <% menu.with_item { "Edit" } %>
+      <% end %>
+    </div>
+
+    <div class="<%= cell %>">
+      <span class="<%= caption %>">Sizes</span>
+      <div class="flex items-center gap-2">
+        <% %i[sm md lg].each do |size| %>
+          <%= astryx_component_more_menu(size:, label: "#{size.to_s.upcase} actions", variant: :secondary) do |menu| %>
+            <% menu.with_item { "Edit" } %>
+            <% menu.with_item { "Duplicate" } %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

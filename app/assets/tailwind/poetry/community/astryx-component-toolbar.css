@@ -1,0 +1,163 @@
+/* astryx-component-toolbar - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Toolbar (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/Toolbar/Toolbar.tsx at v0.7.22,
+   the edge compensation from Layout/edgeCompensation.stylex.ts and the
+   hint from hooks/anchoredHint.tsx. The rules sit in the base layer, so a
+   host's utilities on the row and the gap's step class win over them.
+   Colours are Poetry tokens: background-popover -> popover (the hint),
+   text-secondary -> muted-foreground (its words). */
+@layer base {
+  /* The row: lanes in a wrapping flex row, at least the small control
+     height. A two-lane row spreads its lanes to the ends. The edge
+     length is the container's inline padding less the 8px the bar keeps
+     above and below. */
+  [data-slot="astryx-component-toolbar"] {
+    --astryx-component-toolbar-edge: calc(var(--astryx-container-padding-inline-start, calc(var(--spacing) * 4)) - calc(var(--spacing) * 2));
+    anchor-scope: --astryx-component-toolbar-hint;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--astryx-component-toolbar-gap, calc(var(--spacing) * 1));
+    min-height: calc(var(--spacing) * 7);
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="two"] {
+    justify-content: space-between;
+  }
+  /* Vertical: a two-lane bar stacks its lanes; three lanes stay side by
+     side and stretch. */
+  [data-slot="astryx-component-toolbar"][data-layout="two"][data-orientation="vertical"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="three"][data-orientation="vertical"] {
+    align-items: stretch;
+  }
+
+  /* The lanes keep their controls on one line, the gap apart. */
+  [data-slot="astryx-component-toolbar"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-center"], [data-slot="astryx-component-toolbar-end"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--astryx-component-toolbar-gap, calc(var(--spacing) * 1));
+  }
+  [data-slot="astryx-component-toolbar"] > [data-slot="astryx-component-toolbar-end"] {
+    justify-content: flex-end;
+  }
+  /* The center's basis is its minimum width, so the row wraps before its
+     text meets a side lane; alone on a narrower line it shrinks. It never
+     clips, so a focus ring outside its controls still shows. */
+  [data-slot="astryx-component-toolbar"] > [data-slot="astryx-component-toolbar-center"] {
+    justify-content: center;
+    flex: 1000 1 min-content;
+    min-width: 0;
+    max-width: max-content;
+  }
+  /* Three lanes: the side lanes share the width the center leaves, each
+     at least its full row, capped at the toolbar. */
+  [data-slot="astryx-component-toolbar"][data-layout="three"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]) {
+    flex: 1 1 0px;
+    flex-wrap: wrap;
+    min-width: fit-content;
+  }
+  /* Two lanes: a lone start lane fills the row, a lone end lane sits at
+     the end; side by side, each keeps its row and the end lane fills the
+     rest of its line, so its controls stay at the end on a following
+     line too. */
+  [data-slot="astryx-component-toolbar"][data-layout="two"] > [data-slot="astryx-component-toolbar-start"][data-alone] {
+    flex: 1 1 0%;
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="two"] > [data-slot="astryx-component-toolbar-end"][data-alone] {
+    margin-inline-start: auto;
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="two"][data-orientation="horizontal"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]):not([data-alone]) {
+    flex-wrap: wrap;
+    min-width: fit-content;
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="two"][data-orientation="horizontal"] > [data-slot="astryx-component-toolbar-end"]:not([data-alone]) {
+    flex-grow: 1;
+  }
+
+  /* Edge compensation: a lane whose first or last control is a ghost
+     button (or carries data-astryx-edge-comp) reaches out by the edge
+     length on that side. A three-lane side lane takes that width back in
+     its basis, so the center stays at the middle. */
+  [data-slot="astryx-component-toolbar"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]:not([data-alone])):has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):first-child) {
+    margin-inline-start: calc(-1 * var(--astryx-component-toolbar-edge));
+  }
+  [data-slot="astryx-component-toolbar"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]):has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):last-child) {
+    margin-inline-end: calc(-1 * var(--astryx-component-toolbar-edge));
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="three"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]):is(:has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):first-child), :has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):last-child)) {
+    flex-basis: var(--astryx-component-toolbar-edge);
+  }
+  [data-slot="astryx-component-toolbar"][data-layout="three"] > :is([data-slot="astryx-component-toolbar-start"], [data-slot="astryx-component-toolbar-end"]):has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):first-child):has(> :is([data-astryx-edge-comp], :is(button, a)[data-variant="ghost"]):last-child) {
+    flex-basis: calc(2 * var(--astryx-component-toolbar-edge));
+  }
+
+  /* The hint: a small popover-coloured surface 8px below the start of
+     the focused control, kept 16px inside the window, with the low
+     shadow and the supporting type. It takes no pointer events and
+     fades in and out over 150ms. */
+  [data-slot="astryx-component-toolbar-hint"] {
+    --astryx-component-toolbar-shade: rgb(0 0 0 / 0.1);
+    position: fixed;
+    position-anchor: --astryx-component-toolbar-hint;
+    inset: auto;
+    inset-block-start: anchor(end);
+    inset-inline-start: max(calc(var(--spacing) * 4), anchor(inside));
+    inset-inline-end: 0;
+    justify-self: self-start;
+    width: max-content;
+    height: auto;
+    margin: 0;
+    margin-block-start: calc(var(--spacing) * 2);
+    margin-inline-end: calc(var(--spacing) * 4);
+    overflow: visible;
+    border: 0;
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+    background-color: var(--popover);
+    box-shadow: 0 1px 1px var(--astryx-component-toolbar-shade), 0 2px 8px var(--astryx-component-toolbar-shade);
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 150ms;
+    transition-behavior: allow-discrete;
+  }
+  [data-slot="astryx-component-toolbar-hint"]:where(.dark, .dark *) {
+    --astryx-component-toolbar-shade: rgb(0 0 0 / 0.2);
+  }
+  [data-slot="astryx-component-toolbar-hint"]:popover-open {
+    opacity: 1;
+  }
+  @starting-style {
+    [data-slot="astryx-component-toolbar-hint"]:popover-open {
+      opacity: 0;
+    }
+  }
+  [data-slot="astryx-component-toolbar-hint-keys"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing);
+    vertical-align: middle;
+  }
+  [data-slot="astryx-component-toolbar-hint-label"] {
+    margin-inline-start: var(--spacing);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-toolbar-hint"] {
+      transition-duration: 0s;
+    }
+  }
+  /* Without anchor positioning there is nowhere to place it. */
+  @supports not (anchor-name: --a) {
+    [data-slot="astryx-component-toolbar-hint"] {
+      display: none;
+    }
+  }
+}
+

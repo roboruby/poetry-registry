@@ -15,6 +15,17 @@ module Community
         end
       end
 
+      def heading_menu
+        render_component(label: "Platform navigation") do |nav|
+          nav.with_heading(heading: "Acme Platform") { nav.helpers.poetry_icon(name: :"layout-grid") }
+          nav.with_heading_menu(size: :lg) do |menu|
+            menu.with_item(href: "#") { "Dashboard" }
+            menu.with_item(href: "#") { "Settings" }
+          end
+          nil
+        end
+      end
+
       def centered
         render_component(label: "Main navigation") do |nav|
           nav.with_heading(heading: "My App", heading_href: "#")

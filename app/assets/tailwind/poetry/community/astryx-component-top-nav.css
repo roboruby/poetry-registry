@@ -2,7 +2,8 @@
 /* Adapted from Astryx's TopNav, TopNavItem and TopNavHeading (MIT,
    Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
    packages/core/src/TopNav/TopNav.tsx, TopNavItem.tsx and
-   TopNavHeading.tsx at v0.7.22, the item's hover and press from
+   TopNavHeading.tsx, and NavMenu/NavHeadingMenu.tsx and
+   NavHeadingMenuItem.tsx at v0.7.22, the item's hover and press from
    utils/interactionOverlay.stylex.ts, its ring from
    utils/focusOutline.stylex.ts and its disabled text from
    NavItem/navItemStyles.stylex.ts. Every rule reads the bar's class and
@@ -220,10 +221,107 @@
   }
 
   /* Keyboard focus: a 2px ring in the ring colour, 3px out, on the items,
-     the heading's link and the logo's link. */
-  .astryx-component-top-nav :is([data-slot="astryx-component-top-nav-item"], a[data-slot="astryx-component-top-nav-heading-content"], a[data-slot="astryx-component-top-nav-heading-logo"]):focus-visible {
+     the heading's link and the logo's link, and with a menu on the
+     chevron and the name's link. */
+  .astryx-component-top-nav :is([data-slot="astryx-component-top-nav-item"], a[data-slot="astryx-component-top-nav-heading-content"], a[data-slot="astryx-component-top-nav-heading-logo"], a[data-slot="astryx-component-top-nav-heading-title"], .astryx-component-top-nav-heading-chevron):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
+
+  /* A heading with a menu (TopNavHeading's menu): the text track keeps
+     the chevron's 28px box and the 4px before it, so a crowded bar never
+     covers the chevron. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="logo-menu"] {
+    grid-template-columns: auto minmax(calc(var(--spacing) * 8), 1fr);
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-columns="menu"] {
+    grid-template-columns: minmax(calc(var(--spacing) * 8), 1fr);
+  }
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-content"][data-menu] {
+    position: relative;
+    cursor: pointer;
+  }
+  /* The name and the chevron after it, 4px apart; the name gives way. */
+  .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+    min-width: 0;
+  }
+  .astryx-component-top-nav a[data-slot="astryx-component-top-nav-heading-title"] {
+    text-decoration: none;
+  }
+  /* The chevron: the menu's button, a 28px box holding a 14px glyph in
+     the muted colour at the 1.5 stroke, turned up while the menu is
+     open. Its hit area covers the heading; the heading's links sit
+     above it. */
+  .astryx-component-top-nav .astryx-component-top-nav-heading-chevron {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: calc(var(--spacing) * 7);
+    min-height: calc(var(--spacing) * 7);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .astryx-component-top-nav .astryx-component-top-nav-heading-chevron::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+  .astryx-component-top-nav [data-menu] :is(a[data-slot="astryx-component-top-nav-heading-logo"], a[data-slot="astryx-component-top-nav-heading-title"], [data-slot="astryx-component-link"]) {
+    position: relative;
+    z-index: 1;
+  }
+  .astryx-component-top-nav .astryx-component-top-nav-heading-chevron-glyph {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.5px;
+    transition: rotate 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-top-nav .astryx-component-top-nav-heading-chevron[aria-expanded="true"] .astryx-component-top-nav-heading-chevron-glyph {
+    rotate: 180deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-top-nav .astryx-component-top-nav-heading-chevron-glyph {
+      transition-duration: 0s;
+    }
+  }
+}
+
+/* Outside the layer, over the dropdown restyle's panel and rows, which
+   sit outside it too: the menu's size (NavHeadingMenu's size) sets the
+   panel's minimum width, never narrower than the heading it opens
+   under, and each row's padding. Poetry moves the open panel to body,
+   so these read the panel's own classes. */
+.astryx-component-top-nav-menu-sm {
+  --astryx-component-top-nav-menu-min: 160px;
+  --astryx-component-top-nav-menu-row-block: var(--spacing);
+  --astryx-component-top-nav-menu-row-inline: calc(var(--spacing) * 2);
+}
+.astryx-component-top-nav-menu-md {
+  --astryx-component-top-nav-menu-min: 200px;
+  --astryx-component-top-nav-menu-row-block: calc(var(--spacing) * 2);
+  --astryx-component-top-nav-menu-row-inline: calc(var(--spacing) * 2);
+}
+.astryx-component-top-nav-menu-lg {
+  --astryx-component-top-nav-menu-min: 240px;
+  --astryx-component-top-nav-menu-row-block: calc(var(--spacing) * 3);
+  --astryx-component-top-nav-menu-row-inline: calc(var(--spacing) * 3);
+}
+.astryx-component-dropdown-menu.astryx-component-top-nav-menu[data-slot="dropdown-menu-content"] {
+  min-width: min(max(var(--anchor-width, 0px), calc(var(--astryx-component-top-nav-menu-min, 200px) + var(--spacing) * 2)), calc(100dvw - calc(var(--spacing) * 4)));
+}
+.astryx-component-dropdown-menu.astryx-component-top-nav-menu [data-slot="dropdown-menu-item"] {
+  padding: var(--astryx-component-top-nav-menu-row-block, calc(var(--spacing) * 2)) var(--astryx-component-top-nav-menu-row-inline, calc(var(--spacing) * 2));
 }
 

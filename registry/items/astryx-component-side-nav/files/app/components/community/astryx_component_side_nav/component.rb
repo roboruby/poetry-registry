@@ -228,8 +228,14 @@ module Community
       # @param superheading [String, nil] a muted line above the name
       # @param subheading [String, nil] a muted line below the name
       # @param end_content [String, nil] content at the heading's end, outside its link
+      # @param menu_size [Symbol] with a block, the menu's size (the original's
+      #   NavHeadingMenu size): :sm, :md or :lg sets the panel's minimum
+      #   width (160, 200 or 240px) and each row's padding
       # @return [ActiveSupport::SafeBuffer]
-      def heading(heading:, href: nil, icon: nil, nav_icon: nil, superheading: nil, subheading: nil, end_content: nil, &menu) # rubocop:disable Metrics/ParameterLists -- the original's props
+      def heading(heading:, href: nil, icon: nil, nav_icon: nil, superheading: nil, subheading: nil, end_content: nil, menu_size: :md, &menu) # rubocop:disable Metrics/ParameterLists -- the original's props
+        size = menu_size.to_s.to_sym
+        raise ArgumentError, "astryx_component_side_nav heading menu_size: must be one of #{SIZES.inspect}" unless SIZES.include?(size)
+
         mark = heading_mark(icon, nav_icon)
         state = {}
         state["data-has-icon"] = "" if mark
@@ -238,7 +244,7 @@ module Community
         inner = ->(chevron) { safe_join([ mark, heading_text(heading, superheading, subheading, chevron) ].compact) }
         end_tag = end_content.present? ? element_tag(:span, end_content, **element_attributes(:heading_end)) : nil
 
-        return heading_menu(heading, inner.call(true), end_tag, state, &menu) if menu
+        return heading_menu(heading, inner.call(true), end_tag, state, size:, &menu) if menu
         return element_tag(:div, safe_join([ inner.call(false), end_tag ].compact), **element_attributes(:heading, state)) if href.blank?
 
         if end_tag
@@ -490,10 +496,11 @@ module Community
       end
 
       # The heading as the button of Poetry's dropdown menu, its rows the
-      # block's, in the dropdown restyle's panel.
-      def heading_menu(heading, inner, end_tag, state, &menu)
-        dropdown = Poetry::Ui::DropdownMenu::Component.new(align: :start, class: "contents",
-                                                           content_class: "astryx-component-dropdown-menu #{css(:menu)}")
+      # block's, in the dropdown restyle's panel, sized by menu_size:. The
+      # arrows wrap at the ends, as the original NavHeadingMenu's.
+      def heading_menu(heading, inner, end_tag, state, size:, &menu)
+        panel = "astryx-component-dropdown-menu #{css(:menu)} #{css(:"menu_#{size}")}"
+        dropdown = Poetry::Ui::DropdownMenu::Component.new(align: :start, loop: true, class: "contents", content_class: panel)
         trigger = render(dropdown) do |built|
           built.with_trigger(compose: true) do |wiring|
             attrs = Poetry::Core::HTML::Attributes.merged(element_attributes(:heading, state.merge("type" => "button")), flat(wiring))

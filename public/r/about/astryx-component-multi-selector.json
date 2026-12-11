@@ -1,0 +1,296 @@
+{
+  "name": "astryx-component-multi-selector",
+  "type": "registry:component",
+  "title": "Multi Selector",
+  "description": "Multi-select dropdown with checkboxes for choosing multiple items.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-tooltip",
+    "astryx-component-checkbox-indicator",
+    "astryx-component-badge",
+    "astryx-component-spinner",
+    "badge",
+    "button",
+    "icon",
+    "separator",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "134fe1dbb5cd",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-multi-selector",
+      "url": "https://astryx.atmeta.com/shadcn/component-multi-selector.json",
+      "sha256": "8aa445360f9c0aa0f1da96755ae4cfaeda29be26ad290f4bbcbf6c912f2c391c",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-multi-selector.webp",
+      "width": 1344,
+      "height": 1320
+    },
+    "demo": "<%# The original's showcase (Columns), its column-visibility picker (search and select all, the count), its form (labels and badges, required and optional), its ghost toolbar (labels, a warning in a tooltip), its searchable countries and its sectioned permissions; then tags as badges past three with search, create and clear, notifications with the boxes at the end, a divider and a disabled row, an error, and a disabled and a read-only selector. The toolbar's buttons wear the astryx-component-button restyle. %>\n<%\n  columns = [\n    { value: \"name\", label: \"Name\" }, { value: \"email\", label: \"Email\" }, { value: \"role\", label: \"Role\" },\n    { value: \"status\", label: \"Status\" }, { value: \"created\", label: \"Created\" }, { value: \"updated\", label: \"Updated\" },\n    { value: \"actions\", label: \"Actions\" }\n  ]\n  form_columns = [\n    { value: \"name\", label: \"Name\" }, { value: \"email\", label: \"Email\" }, { value: \"role\", label: \"Role\" },\n    { value: \"status\", label: \"Status\" }, { value: \"created\", label: \"Created at\" }\n  ]\n  statuses = %w[Active Inactive Pending Archived]\n  countries = [\"United States\", \"United Kingdom\", \"Canada\", \"Australia\", \"Germany\", \"France\", \"Japan\", \"Brazil\", \"India\", \"Mexico\"]\n  permissions = [\n    { type: :section, title: \"Read\", options: [ { value: \"read_posts\", label: \"Read posts\" }, { value: \"read_comments\", label: \"Read comments\" }, { value: \"read_users\", label: \"Read users\" } ] },\n    { type: :section, title: \"Write\", options: [ { value: \"write_posts\", label: \"Write posts\" }, { value: \"write_comments\", label: \"Write comments\" } ] }\n  ]\n  tags = %w[Bug Docs Design Infra Sales Support]\n  notifications = [\n    { value: \"email\", label: \"Email\" }, { value: \"push\", label: \"Push\" }, { value: \"sms\", label: \"SMS\" },\n    { type: :divider },\n    { value: \"digest\", label: \"Weekly digest\" }, { value: \"beta\", label: \"Beta updates\", disabled: true }\n  ]\n  reviewers = [ \"Ana Ortiz\", \"Ben Carter\", \"Chen Wei\", \"Dana Fox\" ]\n%>\n<div class=\"astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2\" id=\"astryx-multi-selector-demo\">\n  <div class=\"min-w-0 max-w-[300px]\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-columns\", name: \"columns\", label: \"Columns\", placeholder: \"Select columns...\", options: %w[Name Email Role Status Created]) %>\n  </div>\n  <div class=\"min-w-0 max-w-[300px]\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-visible\", name: \"visible\", label: \"Columns\", label_hidden: true, placeholder: \"Columns\", options: columns, value: %w[name email role status], select_all: true, search: true) %>\n  </div>\n  <div class=\"flex min-w-0 max-w-[300px] flex-col gap-4\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-form-columns\", name: \"form_columns\", label: \"Visible columns\", description: \"Choose which columns to display in the table\", options: form_columns, value: %w[name email], select_all: true, required: true, trigger_display: :labels) %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-statuses\", name: \"statuses\", label: \"Status filter\", description: \"Filter by status\", options: statuses, optional: true, trigger_display: :badges, placeholder: \"All statuses\") %>\n  </div>\n  <div class=\"flex min-w-0 max-w-[300px] flex-col gap-6\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-countries\", name: \"countries\", label: \"Countries\", placeholder: \"Select countries...\", options: countries, search: true, select_all: true) %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-permissions\", name: \"permissions\", label: \"Permissions\", placeholder: \"Select permissions...\", options: permissions) %>\n  </div>\n  <div class=\"flex min-w-0 flex-wrap items-center gap-2 sm:col-span-2\">\n    <%= poetry_button(variant: :ghost) { \"Refresh\" } %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-toolbar-columns\", name: \"toolbar_columns\", label: \"Columns\", label_hidden: true, variant: :ghost, trigger_display: :labels, placeholder: \"Columns\", options: %w[Name Email Role Status Created], value: %w[Name Email]) %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-toolbar-status\", name: \"toolbar_status\", label: \"Status\", label_hidden: true, variant: :ghost, trigger_display: :labels, placeholder: \"Status\", options: statuses, value: %w[Active], status: :warning, status_message: \"Some filters hide archived rows\", status_variant: :tooltip) %>\n    <%= poetry_button(variant: :ghost) { \"Export\" } %>\n  </div>\n  <div class=\"flex min-w-0 max-w-[300px] flex-col gap-6\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-tags\", name: \"tags\", label: \"Tags\", description: \"Type a tag that is not listed to create it.\", options: tags, value: %w[Bug Docs Design Infra Sales], trigger_display: :badges, search: true, create: true, clear: true) %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-notifications\", name: \"notifications\", label: \"Notifications\", options: notifications, value: %w[email], indicator_position: :end, trigger_display: :labels) %>\n  </div>\n  <div class=\"flex min-w-0 max-w-[300px] flex-col gap-6\">\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-reviewers\", name: \"reviewers\", label: \"Reviewers\", placeholder: \"Choose reviewers...\", options: reviewers, status: :error, status_message: \"Choose at least one reviewer\") %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-owners\", name: \"owners\", label: \"Owners\", options: reviewers, value: [ \"Ana Ortiz\", \"Chen Wei\" ], trigger_display: :labels, disabled: true, disabled_message: \"Only admins can change the owners\") %>\n    <%= astryx_component_multi_selector(id: \"astryx-multi-selector-demo-plan\", name: \"plan\", label: \"Included plans\", options: %w[Team Business Enterprise], value: %w[Team Business], trigger_display: :labels, read_only: true) %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_multi_selector",
+      "options": [
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a button that empties the choice while there is one."
+        },
+        {
+          "name": "create",
+          "type": "boolean",
+          "default": false,
+          "description": "With search:, a query that names no row offers a first row, Create \"<query>\", that adds it."
+        },
+        {
+          "name": "default_open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the list when the page loads, without moving focus."
+        },
+        {
+          "name": "described_by",
+          "type": "string",
+          "description": "More ids that describe the trigger, after the field's own."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the trigger."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the selector, which keeps its tab stop, opens nothing and posts no value."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the trigger and its description."
+        },
+        {
+          "name": "empty_search_text",
+          "type": "string",
+          "description": "What the list says when the search matches nothing (\"No results found\")."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "description": "What the list says with no options (\"No options\")."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The trigger's DOM id: the label's for, and the start of every other id the selector renders."
+        },
+        {
+          "name": "indicator_position",
+          "type": "symbol",
+          "variants": [
+            "start",
+            "end"
+          ],
+          "default": "start",
+          "description": "Which edge of each row carries its checkbox: start or end."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The field's label, always rendered for assistive technology (required without labelled_by:)."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "labelled_by",
+          "type": "string",
+          "description": "The id of an element that names the trigger: renders the control alone, with no field."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a spinner in the trigger and holds back the empty text."
+        },
+        {
+          "name": "max_badges",
+          "type": "integer",
+          "default": 3,
+          "description": "With trigger_display: :badges, how many badges show before +N."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param: name[] after a blank name[], one per chosen value."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "default": [],
+          "description": "The rows: strings, or hashes of value:, label:, description:, icon: (a Lucide name) and disabled:; { type: :divider } draws a rule, { type: :section, title:, options: [...] } a group under a heading."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The trigger's text while nothing is chosen (\"Select…\")."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the choice undimmed with no chevron and no list; it still posts."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required."
+        },
+        {
+          "name": "search",
+          "type": "boolean",
+          "default": false,
+          "description": "A search field on top of the list filters the rows by label and takes focus on open."
+        },
+        {
+          "name": "search_placeholder",
+          "type": "string",
+          "description": "The search field's placeholder (\"Search…\")."
+        },
+        {
+          "name": "select_all",
+          "type": "boolean",
+          "default": false,
+          "description": "A first row choosing every enabled row the search shows, or none once all are; mixed between."
+        },
+        {
+          "name": "select_all_label",
+          "type": "string",
+          "description": "The select-all row's label (\"Select all\")."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The trigger's height: sm 28px, md 32px, lg 36px; the rows follow."
+        },
+        {
+          "name": "start_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon at the trigger's start, by its Lucide name."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the trigger's edge and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the trigger with a glyph inside it (detached for secondary and ghost); detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "trigger_display",
+          "type": "symbol",
+          "variants": [
+            "count",
+            "labels",
+            "badges"
+          ],
+          "default": "count",
+          "description": "count (\"2 selected\"), labels (the first three, then +N) or badges (max_badges:, then +N)."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "default": [],
+          "description": "The chosen values, in the order they were chosen; the placeholder shows without any."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "input",
+            "secondary",
+            "ghost"
+          ],
+          "default": "input",
+          "description": "input is the bordered field; secondary the neutral fill and ghost no fill, both borderless and as wide as their content, for toolbars."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "options: are strings or hashes { value:, label:, description:, icon:, disabled: }, with { type: :divider } and { type: :section, title:, options: [...] } between them; values are unique.",
+        "value: is an array of chosen values; name: posts them as name[] after a blank name[], so an empty choice posts [\"\"].",
+        "Listen for community--astryx-component-multi-selector:change (detail { value }) to act on a change; a created row adds change: { type: \"create\", query }.",
+        "create: true needs search: true; trigger_display: is count, labels or badges (max_badges: before +N)."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_multi_selector/component.rb",
+      "target": "app/components/community/astryx_component_multi_selector/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_multi_selector/preview.rb",
+      "target": "app/components/community/astryx_component_multi_selector/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_multi_selector/style.rb",
+      "target": "app/components/community/astryx_component_multi_selector/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_multi_selector_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_multi_selector_controller.js"
+    }
+  ],
+  "docs": "astryx_component_multi_selector(id:, label:, options: [...], value: [...]) is a field for choosing several values: a trigger showing the choice (or the placeholder, \"Select…\") that opens a list of rows, each with a checkbox. id: is the trigger's id and the label's for. options: are strings or hashes of value:, label: (the value when left out), description: (a second, muted line), icon: (a Lucide name) and disabled:; { type: :divider } draws a rule and { type: :section, title:, options: [...] } groups rows under a heading. Values must be unique. value: is the chosen values, in the order they were chosen. trigger_display: is :count (the default, \"2 selected\"), :labels (the first three labels, then +N) or :badges (max_badges:, 3 by default, then +N). A click, or Enter, Space or Arrow Down on the focused trigger, opens the list 4px under the trigger (over it when there is no room) on its first row; Arrow Up opens it on the last. Each opening lists the chosen rows first in their run or section. Focus stays on the trigger, a combobox that names the highlighted row (aria-activedescendant). The arrows, Home, End, Page Up and Page Down move the highlight over the rows that can be chosen, Enter, Space or a click toggles a row and keeps the list open, Escape closes with focus on the trigger, Tab and a press outside close; a highlight set by a key is ringed. A letter opens the list on the next row that starts with it. Each change dispatches community--astryx-component-multi-selector:change with { value } (an array) and says the count politely (\"2 of 5 selected\"). name: posts name[] after a blank name[], one per chosen value, as Rails's collection_check_boxes does, with a change event on the hidden fields. select_all: true adds a first row that chooses every enabled row the search shows, or drops them once all are chosen; its box is mixed while some are (select_all_label: replaces \"Select all\"). clear: true adds a button that empties the choice, as Delete or Backspace on the shut trigger do. search: true puts a search field on top of the list, which takes focus when it opens; typing filters the rows by label, hides a section with no match and the dividers, says the count and shows empty_search_text: (\"No results found\") when nothing matches; search_placeholder: replaces \"Search…\". create: true (with search:) puts a first row, Create \"<query>\", under a query that no row's label equals; it, or Enter with no row highlighted, adds a chosen row for the query at the list's end and empties the search, and the change event carries change: { type: \"create\", query }. empty_text: (\"No options\") shows in an empty list, except while loading: true, which puts a spinner in the trigger and sets aria-busy. indicator_position: :end puts each box at the row's far edge. size: (:sm, :md, :lg) is 28, 32 or 36px, and the rows tighten or loosen with it. variant: :input (the default) is the bordered field; :secondary is a neutral fill and :ghost no fill, both borderless, medium weight, for toolbars (pair them with label_hidden: true); ghost is as wide as its content. start_icon: puts a 16px muted icon at the trigger's start. disabled: dims the selector to half, which keeps its tab stop (aria-disabled), opens nothing and posts nothing; disabled_message: adds a tooltip above it on hover and focus and describes the trigger with it. read_only: shows the choice with no chevron and no list (aria-readonly) and still posts. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field's status: status_variant: :attached tucks it under the trigger and puts the status glyph in the chevron's place (the borderless looks float it instead), :detached floats it below, and :tooltip shows only the glyph, a button that shows the message. label_hidden:, description:, required:, optional: and label_tooltip: are the field's. labelled_by: renders the control alone, named by another element, with no field round it; described_by: adds ids that describe the trigger. default_open: true opens the list on load without moving focus. The list is a popover-coloured surface at the container radius with the low shadow, opened in the browser's top layer so no ancestor clips it, as wide as the trigger or its widest row, at most 300px tall; it follows the trigger while the page scrolls. Width is a class on a wrapper (w-72). The words are looked up under community.astryx_component_multi_selector (placeholder, search_placeholder, search_label, empty, empty_search, clear_all with %{label}, clear_search, select_all, partially, selected and overflow with %{count}, create with %{query}, created, result, results, cleared, all_selected, selection with %{count} and %{total}, read_only, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_multi_selector_controller.js. From the original's packages/core/src/MultiSelector/ at v0.7.22 (MultiSelector.tsx, hooks.ts, types.ts, MultiSelector.doc.mjs)."
+}

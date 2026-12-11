@@ -60,6 +60,9 @@ module Community
       element :heading_chevron_glyph, "astryx-component-side-nav-heading-chevron-glyph"
       element :heading_end, "astryx-component-side-nav-heading-end"
       element :menu, "astryx-component-side-nav-menu"
+      element :menu_sm, "astryx-component-side-nav-menu-sm"
+      element :menu_md, "astryx-component-side-nav-menu-md"
+      element :menu_lg, "astryx-component-side-nav-menu-lg"
 
       element :collapse_button, "astryx-component-side-nav-collapse-button"
       element :collapse_chevron, "astryx-component-side-nav-collapse-chevron"

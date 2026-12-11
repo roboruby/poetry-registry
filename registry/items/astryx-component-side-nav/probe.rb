@@ -131,3 +131,26 @@ expect("the heading opens its menu") do
   soon.call { js(%(((m) => m && !m.hidden && m.textContent.includes("Acme Corp"))(document.getElementById((#{heading}).getAttribute("aria-controls"))))) }
 end
 press "Escape"
+expect("Escape closes the heading's menu") do
+  soon.call { js(%(document.getElementById((#{heading}).getAttribute("aria-controls")).hidden)) }
+end
+js(%(void (#{heading}).click()))
+menu_panel = %(document.getElementById((#{heading}).getAttribute("aria-controls")))
+expect("menu_size: :lg makes the panel at least 248px wide and its rows 44px tall with 12px of padding") do
+  soon.call do
+    js(%(((p) => !p.hidden && p.getBoundingClientRect().width >= 248 && [...p.querySelectorAll('[role="menuitem"]')].every((r) =>
+      Math.round(r.getBoundingClientRect().height) === 44 && getComputedStyle(r).padding === "12px"))(#{menu_panel})))
+  end
+end
+press "Escape"
+expect("Escape closes it again") { soon.call { js(%(#{menu_panel}.hidden)) } }
+js(%(void (#{heading}).focus()))
+press "Enter"
+expect("Enter on the heading opens the menu on its first row") do
+  soon.call { js(%(((p) => !p.hidden && document.activeElement && document.activeElement.textContent.trim() === "Personal Account")(#{menu_panel}))) }
+end
+press "ArrowUp"
+expect("the arrows wrap from the first row to the last, as the original's") do
+  soon.call { js(%(document.activeElement && document.activeElement.textContent.trim() === "Sign out")) }
+end
+press "Escape"

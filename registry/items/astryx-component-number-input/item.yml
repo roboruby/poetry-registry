@@ -1,0 +1,428 @@
+name: astryx-component-number-input
+type: registry:component
+title: Number Input
+description: "A typed number field that commits on Enter or blur, clamps to its bounds, refuses text that is no number, and steps with the arrow keys, the wheel and an optional column of chevron steppers."
+registryDependencies:
+  - astryx-component-field
+  - astryx-component-field-status
+  - astryx-component-tooltip
+docs: >-
+  astryx_component_number_input(id: "quantity", name: "quantity", label:
+  "Quantity", value: 0) renders a field for a number, typed as text. What
+  is typed stays a draft until Enter or blur commits it: a number below
+  min: or above max: commits at that bound, a pasted "1,234,567" (grouped,
+  signed, with a currency symbol, in any digit script) reads as 1234567
+  under I18n.locale's separators, and text that reads as no number, a
+  fraction with integer_only: true, or any number while min: is above max:
+  stays as typed and is refused: the edge turns to the error colour, the
+  text to the muted colour, the input to aria-invalid, the error glyph
+  shows at the field's end and "Invalid number" shows as the field's
+  status in place of a warning or success the host set (an error message
+  the host set stays), announced by an alert. An edit that makes the text
+  a number or empty ends the refusal at once. Emptied text clears the
+  number with clear: true and brings it back on blur otherwise. ArrowUp
+  and ArrowDown (with no modifier) step by step: (1) along a grid counted
+  from min:, stopping at the bounds; from an empty field the first step
+  lands on min: (or 0) going up and on max: (or 0) going down. The wheel
+  over the focused input steps too (wheel: false turns it off). steppers:
+  true puts a 16px column of two chevron buttons at the field's end, split
+  by a rule, named "Increment <label>" and "Decrement <label>", out of the
+  tab order and hidden under a coarse pointer, as in the original; each is
+  aria-disabled at its bound. Holding one with a mouse or a pen repeats
+  the step after half a second, faster as it goes, and commits once when
+  let go. value: is a number; name: posts the committed number from a
+  hidden field (never the typed text), empty when none is set and absent
+  while disabled. value_format: "%{value} items" writes the number at rest
+  in words, and aria-valuetext with it; focused, the field shows the plain
+  number with the locale's decimal separator. units: "%" writes a muted
+  unit at the box's end, which also describes the input. start_icon: puts
+  a Lucide icon at the box's start. clear: true puts a 20px clear button,
+  named "Clear <label>", at the end while a number is set; it empties the
+  number and focuses the input. size: (:sm, :md, :lg) is 28, 32 or 36px.
+  disabled: dims the field to half, which keeps its tab stop
+  (aria-disabled, read only) and takes no key; disabled_message: adds a
+  tooltip above the field on hover and focus and describes the input with
+  it. readonly: shows the number at full strength and posts it, with no
+  clear button and no stepping. status: (:error, :warning, :success)
+  colours the edge, with status_message: shown as astryx_component_field's
+  status: status_variant: :attached tucks it under the field with the
+  status glyph inside it, :detached floats it below with no glyph in the
+  field, and :tooltip shows only the glyph as a button that shows the
+  message. label_hidden:, description:, required:, optional:, label_icon:
+  and label_tooltip: are the field's; autofocus: and autocomplete: reach
+  the input. The input is a spinbutton with aria-valuenow, aria-valuemin
+  and aria-valuemax. Each commit and clear dispatches
+  community--astryx-component-number-input:change with { value } (a
+  number, null when cleared) and a change event on the hidden field; a
+  refusal that starts, changes or ends dispatches
+  community--astryx-component-number-input:entry-error with { error } ({
+  kind: "unreadable", "fractional" or "outOfRange", text, value } or
+  null). A host's script sets the number by writing the root's
+  data-community--astryx-component-number-input-number-value ("12", or ""
+  to empty it): the draft is dropped, the field rewritten, and nothing
+  dispatched. labelled_by: "<id>" renders the box alone, named by that
+  element, with no label, description or status of its own (a refusal
+  still sets aria-invalid, the edge and the glyph, and dispatches
+  entry-error), and described_by: adds ids to its description: the seam
+  for a control that composes this one. Width is a class on a wrapper
+  (w-75). The words are looked up under
+  community.astryx_component_number_input (invalid, clear, increment and
+  decrement with %{label}, error, warning, success). Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/astryx_component_number_input_controller.js.
+  From the original's packages/core/src/NumberInput/ at v0.7.22
+  (NumberInput.tsx, numberParser.ts, numberInputCommit.ts); the original's
+  formatValue function is the value_format: template here, and its theme
+  padding tokens are left out.
+css: |
+  /* Adapted from Astryx's NumberInput (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/NumberInput/NumberInput.tsx
+     at v0.7.22, the field surface from Field/inputStyles.stylex.ts and
+     Field/InputClearButton.tsx, the status glyph from
+     hooks/useInputStatusIcon.tsx, the tokens from theme/tokens.stylex.ts.
+     Colours: the control edge -> the foreground at 45% over the background,
+     the emphasized border (the stepper rules) -> the foreground at 20%, the
+     accent -> ring, its muted tint -> ring at 20%, the surface ->
+     background, the hover and press overlays -> the foreground at 5% and
+     10%, the secondary text and icon -> muted-foreground, the disabled icon
+     -> muted-foreground at half, the status borders -> destructive, warning
+     and success. The look sits in the base layer, scoped to the control's
+     class and its parts' slots; the buttons inside the field are answered
+     outside it, over Poetry's button utilities. */
+  @layer base {
+    /* The control: its edge, height and focus colours by size, status and
+       refusal. */
+    .astryx-component-number-input[data-slot="astryx-component-number-input"] {
+      --astryx-component-number-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-number-input-hover: color-mix(in oklab, var(--astryx-component-number-input-edge) 30%, transparent);
+      --astryx-component-number-input-focus: var(--ring);
+      --astryx-component-number-input-height: calc(var(--spacing) * 8);
+      --astryx-component-number-input-rule: color-mix(in oklab, var(--foreground) 20%, transparent);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-number-input[data-slot="astryx-component-number-input"][data-size="sm"] {
+      --astryx-component-number-input-height: calc(var(--spacing) * 7);
+    }
+    .astryx-component-number-input[data-slot="astryx-component-number-input"][data-size="lg"] {
+      --astryx-component-number-input-height: calc(var(--spacing) * 9);
+    }
+    .astryx-component-number-input[data-slot="astryx-component-number-input"]:is([data-status="error"], [data-rejected]) {
+      --astryx-component-number-input-edge: var(--destructive);
+      --astryx-component-number-input-focus: var(--destructive);
+      --astryx-component-number-input-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-number-input[data-slot="astryx-component-number-input"][data-status="warning"]:not([data-rejected]) {
+      --astryx-component-number-input-edge: var(--warning);
+      --astryx-component-number-input-focus: var(--warning);
+      --astryx-component-number-input-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-number-input[data-slot="astryx-component-number-input"][data-status="success"]:not([data-rejected]) {
+      --astryx-component-number-input-edge: var(--success);
+      --astryx-component-number-input-focus: var(--success);
+      --astryx-component-number-input-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: a row of the icon, the input, the units and the end
+       controls, 8px apart, 8px in from each side and 4px from the top and
+       bottom, at the size's height. With steppers the column takes the end
+       itself, flush with the edge. */
+    .astryx-component-number-input .astryx-component-number-input-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      height: var(--astryx-component-number-input-height);
+      padding-block: calc(var(--spacing) * 1);
+      padding-inline: calc(var(--spacing) * 2);
+      border: 1px solid var(--astryx-component-number-input-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: text;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-number-input[data-steppers] .astryx-component-number-input-box {
+      padding-inline-end: 0;
+    }
+    @media (hover: hover) {
+      .astryx-component-number-input:not([data-disabled]) .astryx-component-number-input-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-number-input-hover);
+      }
+    }
+    .astryx-component-number-input:not([data-disabled]) .astryx-component-number-input-box:focus-within {
+      border-color: var(--astryx-component-number-input-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-number-input .astryx-component-number-input-box {
+        transition-duration: 0s;
+      }
+      .astryx-component-number-input[data-steppers] .astryx-component-number-input-box {
+        padding-inline-end: calc(var(--spacing) * 2);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-number-input .astryx-component-number-input-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (forced-colors: active) {
+      .astryx-component-number-input:not([data-disabled]) .astryx-component-number-input-box:focus-within {
+        border-color: Highlight;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the input has keyboard focus. */
+    .astryx-component-number-input[data-disabled] .astryx-component-number-input-box {
+      opacity: 0.5;
+      cursor: default;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-number-input[data-disabled] .astryx-component-number-input-box:has(> input[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The start icon: 16px, muted, at the 1.5 stroke. */
+    [data-slot="astryx-component-number-input-icon"] {
+      display: inline-flex;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-number-input-icon"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The input: the free width, 14/20 in the foreground; a refused draft
+       in the muted colour. The units: 14/20, muted, at the box's end. */
+    input[data-slot="astryx-component-number-input-input"] {
+      display: block;
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      outline: none;
+    }
+    input[data-slot="astryx-component-number-input-input"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+    .astryx-component-number-input[data-rejected] input[data-slot="astryx-component-number-input-input"] {
+      color: var(--muted-foreground);
+    }
+    .astryx-component-number-input[data-disabled] input[data-slot="astryx-component-number-input-input"] {
+      cursor: default;
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        input[data-slot="astryx-component-number-input-input"] {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+    [data-slot="astryx-component-number-input-units"] {
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    /* The status glyphs at the field's end. The refusal's glyph shows in
+       place of the host's while the refusal shows its own status. */
+    [data-slot="astryx-component-number-input-status"],
+    [data-slot="astryx-component-number-input-invalid-glyph"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-number-input-status"] svg,
+    [data-slot="astryx-component-number-input-invalid-glyph"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-number-input-status"][data-status="error"],
+    [data-slot="astryx-component-number-input-invalid-glyph"] { color: var(--destructive); }
+    [data-slot="astryx-component-number-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-number-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+    .astryx-component-number-input:not([data-own-error]) [data-slot="astryx-component-number-input-invalid-glyph"],
+    .astryx-component-number-input[data-own-error] [data-slot="astryx-component-number-input-status"] {
+      display: none;
+    }
+
+    /* The stepper column: 16px wide, the box's full height inside its
+       border, ruled off from the field and between its two buttons, its end
+       corners the field's. A fine pointer's affordance: hidden under a
+       coarse one, where the arrows and typing remain. */
+    [data-slot="astryx-component-number-input-steppers"] {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      width: calc(var(--spacing) * 4);
+      margin-block: calc(var(--spacing) * -1);
+      border-inline-start: 1px solid var(--astryx-component-number-input-rule);
+      border-start-end-radius: var(--radius-md);
+      border-end-end-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    @media (pointer: coarse) {
+      [data-slot="astryx-component-number-input-steppers"] {
+        display: none;
+      }
+    }
+    :is(button[data-slot="astryx-component-number-input-increment"], button[data-slot="astryx-component-number-input-decrement"]) {
+      box-sizing: border-box;
+      display: flex;
+      flex: 1 1 0%;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background-color: var(--background);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      outline: none;
+    }
+    button[data-slot="astryx-component-number-input-decrement"] {
+      border-block-start: 1px solid var(--astryx-component-number-input-rule);
+    }
+    :is(button[data-slot="astryx-component-number-input-increment"], button[data-slot="astryx-component-number-input-decrement"]) > svg {
+      width: 0.75rem;
+      height: 0.75rem;
+      flex-shrink: 0;
+    }
+    button[data-slot="astryx-component-number-input-increment"] > svg {
+      transform: rotate(180deg);
+    }
+    @media (hover: hover) {
+      :is(button[data-slot="astryx-component-number-input-increment"], button[data-slot="astryx-component-number-input-decrement"]):not([aria-disabled="true"]):hover {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      }
+    }
+    :is(button[data-slot="astryx-component-number-input-increment"], button[data-slot="astryx-component-number-input-decrement"]):not([aria-disabled="true"]):active {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+    :is(button[data-slot="astryx-component-number-input-increment"], button[data-slot="astryx-component-number-input-decrement"])[aria-disabled="true"] {
+      color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+      cursor: default;
+      background-image: none;
+    }
+
+    /* The refusal's Invalid number: the field's status in the host's
+       placement. Attached, it tucks under the box and is painted below it,
+       the part under the box covered in the page's background, as the
+       field paints its own status. */
+    [data-slot="astryx-component-number-input-error"] {
+      display: contents;
+    }
+    [data-slot="astryx-component-number-input-error"] > [data-slot="astryx-component-field-status"][data-variant="attached"] {
+      position: relative;
+      z-index: -1;
+    }
+    [data-slot="astryx-component-number-input-error"] > [data-slot="astryx-component-field-status"][data-variant="attached"]::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: var(--astryx-component-field-status-overlap, calc(var(--spacing) * 4));
+      border-end-start-radius: var(--radius-md);
+      border-end-end-radius: var(--radius-md);
+      background-color: var(--background);
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-number-input[data-own-error]) > [data-slot="astryx-component-field-status"],
+    .astryx-component-field:has(> .astryx-component-number-input[data-own-error]) > [data-slot="astryx-component-field-status"] {
+      display: none;
+    }
+
+    /* The alert and the tooltip variant's message, for assistive
+       technology only. */
+    [data-slot="astryx-component-number-input-alert"],
+    [data-slot="astryx-component-number-input-error-message"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The clear button and the status button: 20px, round the glyph, a
+     ghost's hover and press, the ring 2px out; outside the layer, over
+     Poetry's button utilities and theme. */
+  .astryx-component-number-input .astryx-component-number-input-box :is(button[data-slot="astryx-component-number-input-clear"], [data-slot="astryx-component-number-input-status"] button) {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    box-shadow: none;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-number-input [data-slot="astryx-component-number-input-status"] button {
+    border-radius: 9999px;
+    color: inherit;
+  }
+  .astryx-component-number-input button[data-slot="astryx-component-number-input-clear"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-number-input:not([data-has-value]) button[data-slot="astryx-component-number-input-clear"] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .astryx-component-number-input button[data-slot="astryx-component-number-input-clear"]:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--muted-foreground);
+    }
+  }
+  .astryx-component-number-input button[data-slot="astryx-component-number-input-clear"]:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-number-input :is(button[data-slot="astryx-component-number-input-clear"], [data-slot="astryx-component-number-input-status"] button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-number-input button[data-slot="astryx-component-number-input-clear"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-number-input
+  url: https://astryx.atmeta.com/shadcn/component-number-input.json
+  sha256: c3fdf0a6c5baf208f6c3edae4c09c3fc1e133c1ace77bc672d1046e418055380
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

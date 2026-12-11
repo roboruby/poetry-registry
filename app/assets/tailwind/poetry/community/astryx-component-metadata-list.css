@@ -1,0 +1,164 @@
+/* astryx-component-metadata-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's MetadataList and MetadataListItem (MIT, Copyright
+   (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/core/src/MetadataList/MetadataList.tsx, MetadataListItem.tsx
+   and MetadataListContext.tsx at v0.7.22. The <dl>, its items, labels and
+   values are Poetry's metadata list parts inside the root's class.
+   Colours are Poetry tokens: text-secondary -> muted-foreground,
+   text-primary -> foreground, text-accent -> primary. */
+
+/* A count of columns or a label width, written for one list's <dl> by
+   the component's <style> block. It is not inherited, so a list inside a
+   value keeps its own tracks. */
+@property --astryx-component-metadata-list-columns {
+  syntax: "*";
+  inherits: false;
+}
+
+/* The column, the title and the toggle sit in the base layer with
+   Poetry's theme rules, which they outrank on specificity; a host's
+   utilities on them still win. */
+@layer base {
+  .astryx-component-metadata-list[data-slot="astryx-component-metadata-list"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The title: body text, 14/20, 12px over the list. A heading passed in
+     its place keeps its own size. */
+  [data-slot="astryx-component-metadata-list-title"] {
+    margin-bottom: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* Show more and Show less: accent text in 14/20 medium, 8px above and
+     below, no fill or border, at the start of the column. */
+  [data-slot="astryx-component-metadata-list-toggle"] {
+    appearance: none;
+    align-self: flex-start;
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+    padding: calc(var(--spacing) * 2) 0;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+  }
+  [data-slot="astryx-component-metadata-list-toggle"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* An item's icon, before its label in the label's colour. */
+  [data-slot="astryx-component-metadata-list-icon"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--muted-foreground);
+  }
+  :where([data-slot="astryx-component-metadata-list-icon"] > svg) {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5px;
+  }
+}
+
+/* Poetry's list, items, labels and values carry their own utilities, so
+   these rules stay outside the layer to replace them. */
+.astryx-component-metadata-list > [data-slot="metadata-list"] {
+  display: grid;
+  align-items: normal;
+  margin: 0;
+  padding: 0;
+}
+
+/* One column, labels at the start: one shared label track as wide as the
+   widest label (or the label width), values beside them on the same
+   baseline, rows 8px apart and 16px between label and value. */
+.astryx-component-metadata-list[data-orientation="vertical"][data-label-position="start"]:is([data-columns="single"], [data-columns="1"]) > [data-slot="metadata-list"] {
+  grid-template-columns: var(--astryx-component-metadata-list-columns, auto minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  align-items: baseline;
+}
+
+/* Several columns with labels at the start: each label and each value
+   takes a 280px cell, or a count's label and value tracks. */
+.astryx-component-metadata-list[data-orientation="vertical"][data-label-position="start"]:not([data-columns="single"], [data-columns="1"]) > [data-slot="metadata-list"] {
+  grid-template-columns: var(--astryx-component-metadata-list-columns, repeat(auto-fill, minmax(280px, 1fr)));
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Labels on top: one item per cell, 12px apart in one column. */
+.astryx-component-metadata-list[data-orientation="vertical"][data-label-position="top"]:is([data-columns="single"], [data-columns="1"]) > [data-slot="metadata-list"] {
+  grid-template-columns: var(--astryx-component-metadata-list-columns, 1fr);
+  gap: calc(var(--spacing) * 3);
+}
+
+/* Labels on top in several columns: as many 280px columns as fit, or a
+   count, 16px apart. */
+.astryx-component-metadata-list[data-orientation="vertical"][data-label-position="top"]:not([data-columns="single"], [data-columns="1"]) > [data-slot="metadata-list"] {
+  grid-template-columns: var(--astryx-component-metadata-list-columns, repeat(auto-fill, minmax(280px, 1fr)));
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Horizontal: a row of items 16px apart that wraps. */
+.astryx-component-metadata-list[data-orientation="horizontal"] > [data-slot="metadata-list"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Labels at the start: the item's <div> steps out of the layout, so its
+   label and value are cells of the list's own grid. */
+.astryx-component-metadata-list[data-label-position="start"] > [data-slot="metadata-list"] > [data-slot="metadata-list-item"]:not([hidden]) {
+  display: contents;
+}
+
+/* Labels on top: the item stacks its label 2px over its value, and may
+   shrink below its longest word so a long value wraps inside the list. */
+.astryx-component-metadata-list[data-label-position="top"] > [data-slot="metadata-list"] > [data-slot="metadata-list-item"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
+}
+
+/* The label: 14/20 medium in the muted colour, its icon 8px before it;
+   a word longer than its column breaks. */
+.astryx-component-metadata-list > [data-slot="metadata-list"] > [data-slot="metadata-list-item"] > [data-slot="metadata-list-label"] {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+/* The value: 14/20 in the foreground. A word breaks only when it is
+   longer than its line, so an amount beside its label keeps its width. */
+.astryx-component-metadata-list > [data-slot="metadata-list"] > [data-slot="metadata-list-item"] > [data-slot="metadata-list-value"] {
+  min-width: auto;
+  margin: 0;
+  padding: 0;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+
+/* Beside each other, label and value are at least 24px tall. */
+.astryx-component-metadata-list[data-label-position="start"] > [data-slot="metadata-list"] > [data-slot="metadata-list-item"] > :is([data-slot="metadata-list-label"], [data-slot="metadata-list-value"]) {
+  min-height: 24px;
+}
+

@@ -1,4 +1,4 @@
-<%# The original's TopNav examples at v0.7.22: its showcase (My App, Home selected, three icon buttons), the heading as one link, the pages held at the bar's middle, items with icons beside a primary button, a text heading, a heading alone, and a suite heading whose lines link on their own beside an icon-only and a disabled item. Each bar sits in a card-coloured frame as a page header; buttons wear astryx-component-button and icons astryx-component-icon. The logo is a plain icon where the original draws its nav icon's circle. %>
+<%# The original's TopNav examples at v0.7.22: its showcase (My App, Home selected, three icon buttons), the heading as one link, the pages held at the bar's middle, items with icons beside a primary button, a text heading, a heading alone, a suite heading whose lines link on their own beside an icon-only and a disabled item, and two headings with a menu (NavHeadingMenu's showcase rows at size lg under a heading that is all trigger, and a linked heading whose chevron opens a workspace menu with a description, a rule and a disabled row). Each bar sits in a card-coloured frame as a page header; buttons wear astryx-component-button and icons astryx-component-icon. The logo is a plain icon where the original draws its nav icon's circle. %>
 <div class="astryx-component-button astryx-component-icon w-full min-w-0 max-w-3xl flex flex-col gap-6">
   <section class="flex min-w-0 flex-col gap-2">
     <p class="text-xs text-muted-foreground">Default</p>
@@ -103,6 +103,41 @@
           <%= nav.item(label: "Team", data: { top_nav_action: "team" }, id: "astryx-component-top-nav-team") { poetry_icon(name: :users, class: "astryx-component-icon-sm") } %>
           <%= nav.item(label: "Settings", href: "#settings", icon_only: true, id: "astryx-component-top-nav-settings") { poetry_icon(name: :settings, class: "astryx-component-icon-sm") } %>
         <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Heading menu</p>
+    <div class="w-full rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Platform navigation", id: "astryx-component-top-nav-menu") do |nav| %>
+        <% nav.with_heading(heading: "Acme Platform") { poetry_icon(name: :"layout-grid") } %>
+        <% nav.with_heading_menu(size: :lg) do |menu| %>
+          <% menu.with_item(href: "#menu-dashboard") { "Dashboard" } %>
+          <% menu.with_item(href: "#menu-analytics") { "Analytics" } %>
+          <% menu.with_item(href: "#menu-settings") { "Settings" } %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= poetry_button(variant: :ghost, size: :icon, label: "Help") { poetry_icon(name: :"circle-question-mark") } %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="w-full rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Workspace navigation", id: "astryx-component-top-nav-switcher") do |nav| %>
+        <% nav.with_heading(superheading: "Acme Suite", heading: "Analytics", heading_href: "#analytics-home") { poetry_icon(name: :"chart-column") } %>
+        <% nav.with_heading_menu do |menu| %>
+          <% menu.with_item(href: "#workspace-northwind") do %>
+            <span class="astryx-component-dropdown-menu-text">
+              <span>Northwind</span>
+              <span class="astryx-component-dropdown-menu-description">12 members</span>
+            </span>
+          <% end %>
+          <% menu.with_item(href: "#workspace-contoso") { "Contoso" } %>
+          <% menu.with_separator %>
+          <% menu.with_item(href: "#workspace-archive", disabled: true) { "Archived workspaces" } %>
+        <% end %>
+        <%= nav.item(label: "Reports", href: "#reports", selected: true) %>
+        <%= nav.item(label: "Alerts", href: "#alerts") %>
       <% end %>
     </div>
   </section>

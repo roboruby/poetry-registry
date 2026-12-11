@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-nav-icon",
+  "type": "registry:component",
+  "title": "Nav Icon",
+  "description": "NavIcon is a circular icon container with an accent-colored background. Use it in navigation headers such as TopNavHeading and SideNavHeading to visually identify a section or application.",
+  "registryDependencies": [
+    "icon"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_nav_icon/component.rb",
+      "target": "app/components/community/astryx_component_nav_icon/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentNavIcon\n    # A circular mark for a navigation heading: a 32px span in the accent\n    # fill and its on-accent colour, centring one icon, as round in every\n    # theme as the original's. icon: names a Lucide icon drawn at 16px and\n    # stroke 1.5; a block gives any markup in the icon's place.\n    #\n    # Adapted from Astryx's NavIcon (MIT, Copyright (c) 2026 Meta Platforms,\n    # Inc.), https://github.com/meta/astryx, packages/core/src/NavIcon/NavIcon.tsx\n    # at v0.7.22. It adds no role or name: the icon decides what a screen\n    # reader announces, and the mark is not a control.\n    #\n    # @example A logo mark\n    #   <%= astryx_component_nav_icon(icon: :box) %>\n    # @example Markup in the icon's place\n    #   <%= astryx_component_nav_icon { tag.strong(\"M\") } %>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_nav_icon\n\n      AGENT_RULES = [\n        \"icon: takes a Lucide name (:search); a block takes markup instead. Give one or the other.\",\n        \"The mark is display only: for a link or a button, wrap it in one.\"\n      ].freeze\n\n      option :icon, ActiveModel::Type::Value.new, default: nil,\n                                                  doc: \"A Lucide icon name drawn at 16px, stroke 1.5; a block replaces it.\"\n\n      part \"astryx-component-nav-icon\", \"The 32px accent circle holding the icon\"\n\n      # Enforces an icon or a block.\n      # @api private\n      def before_render\n        raise ArgumentError, \"astryx_component_nav_icon needs icon: or a block\" if icon.blank? && content.blank?\n      end\n\n      # The circle with its icon or markup.\n      # @api private\n      def call\n        inner = content.presence || render(Poetry::Ui::Icon::Component.new(name: icon.to_sym, class: css(:glyph)))\n        element_tag(:span, inner, **root_attributes)\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_nav_icon/preview.rb",
+      "target": "app/components/community/astryx_component_nav_icon/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentNavIcon\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(icon: :search)\n      def markup = render_component { \"M\" }\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_nav_icon/style.rb",
+      "target": "app/components/community/astryx_component_nav_icon/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentNavIcon\n    # A 32px round span in the primary fill; its glyph is 16px at stroke 1.5.\n    class Style < Poetry::Core::Style\n      base \"flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground\"\n\n      element :glyph, \"size-4 [stroke-width:1.5px]\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "A 32px round mark for a navigation heading, in the accent fill and its on-accent color: astryx_component_nav_icon(icon: :search) draws a Lucide icon at 16px and stroke 1.5, and a block gives any markup in its place. It is a span with no role or name, so the icon decides what a screen reader announces, and it is not a control. As a top nav heading's logo the circle sits on the bar's edge: nav.with_heading(heading: \"My App\") { astryx_component_nav_icon(icon: :box) }. Its circle is round in every theme. From the original's packages/core/src/NavIcon/NavIcon.tsx at v0.7.22.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-nav-icon",
+      "url": "https://astryx.atmeta.com/shadcn/component-nav-icon.json",
+      "sha256": "9fc43702e65793f2335f1c14007c724684570a184dd5777e760084f678192fb9",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "e9c64e6b370e"
+  }
+}

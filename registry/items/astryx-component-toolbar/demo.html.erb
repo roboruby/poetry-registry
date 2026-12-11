@@ -1,0 +1,100 @@
+<%# The original's Toolbar examples at v0.7.22: its three-lane showcase (Back, a centred title, Discard and Save over a rule), the three sizes, a small card header, the docs playground's controls with a segmented control in place of the tab list, and a vertical bar. Each toolbar opens an Astryx card, so its section reaches the card's edges; the original hands size: to the controls, so each control here takes the matching size. Buttons wear astryx-component-button and icons astryx-component-icon. %>
+<div class="astryx-component-card astryx-component-button astryx-component-icon w-full min-w-0 flex flex-col gap-8">
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Three lanes</p>
+    <%= poetry_card(class: "w-[600px] max-w-full", content_class: "flex flex-col") do %>
+      <%= astryx_component_toolbar(label: "Document toolbar", dividers: [ :bottom ], id: "astryx-component-toolbar-document") do |toolbar| %>
+        <% toolbar.with_start_content do %>
+          <%= poetry_button(variant: :ghost, size: :icon, label: "Back") { poetry_icon(name: :"arrow-left", class: "rtl:-scale-x-100") } %>
+        <% end %>
+        <% toolbar.with_center_content { astryx_component_heading(level: 4) { "Title" } } %>
+        <% toolbar.with_end_content do %>
+          <%= poetry_button(variant: :secondary) { "Discard" } %>
+          <%= poetry_button { "Save" } %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_section(variant: :transparent, class: "min-h-32") do %>
+        <p class="text-sm text-muted-foreground">Quarterly planning notes. Edits stay in this draft until you save them.</p>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Sizes</p>
+    <div class="flex w-[500px] max-w-full flex-col gap-4">
+      <% [ [ :sm, "Small", :sm, :"icon-sm" ], [ :md, "Medium", :default, :icon ], [ :lg, "Large", :lg, :"icon-lg" ] ].each do |size, name, button_size, icon_size| %>
+        <%= poetry_card(content_class: "flex flex-col") do %>
+          <%= astryx_component_toolbar(label: "#{name} toolbar", size: size, id: "astryx-component-toolbar-#{size}") do |toolbar| %>
+            <% toolbar.with_start_content { astryx_component_heading(level: 4) { name } } %>
+            <% toolbar.with_end_content do %>
+              <%= poetry_button(variant: :ghost, size: icon_size, label: "Filter") { poetry_icon(name: :funnel) } %>
+              <%= poetry_button(variant: :secondary, size: button_size) do |button| %>
+                <% button.with_leading { poetry_icon(name: :plus) } %>
+                Add
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Card header</p>
+    <%= poetry_card(class: "w-[500px] max-w-full", content_class: "flex flex-col") do %>
+      <%= astryx_component_toolbar(label: "User list actions", size: :sm, dividers: [ :bottom ], id: "astryx-component-toolbar-users") do |toolbar| %>
+        <% toolbar.with_start_content { astryx_component_heading(level: 4) { "Card title" } } %>
+        <% toolbar.with_end_content do %>
+          <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Filter") { poetry_icon(name: :funnel) } %>
+          <%= poetry_button(variant: :secondary, size: :"icon-sm", label: "Add user") { poetry_icon(name: :plus) } %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_section(variant: :transparent) do %>
+        <ul class="flex flex-col gap-1 text-sm">
+          <li>Maya Chen</li>
+          <li>Jordan Okafor</li>
+          <li>Priya Raman</li>
+        </ul>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">With a segmented control and a selector</p>
+    <%= poetry_card(class: "w-[600px] max-w-full", content_class: "flex flex-col") do %>
+      <%= astryx_component_toolbar(label: "Table actions", size: :sm, dividers: [ :bottom ], id: "astryx-component-toolbar-table") do |toolbar| %>
+        <% toolbar.with_start_content do %>
+          <%= astryx_component_segmented_control(label: "View", value: "list", size: :sm, id: "astryx-component-toolbar-view") do |control| %>
+            <% control.item(value: "list", label: "List") %>
+            <% control.item(value: "grid", label: "Grid") %>
+          <% end %>
+        <% end %>
+        <% toolbar.with_end_content do %>
+          <div class="w-32">
+            <%= astryx_component_selector(id: "astryx-component-toolbar-status", label: "Status", label_hidden: true, placeholder: "Status", size: :sm, options: [ "Open", "In progress", "Done" ]) %>
+          </div>
+          <%= poetry_button(size: :sm) { "New item" } %>
+        <% end %>
+      <% end %>
+      <%= astryx_component_section(variant: :transparent) do %>
+        <p class="text-sm text-muted-foreground">24 items, 9 open.</p>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Vertical</p>
+    <%= poetry_card(class: "w-fit max-w-full", content_class: "flex flex-col") do %>
+      <%= astryx_component_toolbar(label: "Text formatting", size: :sm, orientation: :vertical, id: "astryx-component-toolbar-vertical") do |toolbar| %>
+        <% toolbar.with_start_content do %>
+          <div class="flex flex-col gap-1">
+            <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Bold") { poetry_icon(name: :bold) } %>
+            <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Italic") { poetry_icon(name: :italic) } %>
+            <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Underline") { poetry_icon(name: :underline) } %>
+            <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Clear formatting") { poetry_icon(name: :"remove-formatting") } %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+</div>
