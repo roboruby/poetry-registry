@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-qt",
+  "type": "registry:component",
+  "title": "Qt logo",
+  "description": "The Qt logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_qt/component.html.erb",
+      "target": "app/components/community/svgl_qt/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-qt-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(54, 43) %>\" height=\"<%= size %>\" viewBox=\"0 0 54 43\" aria-hidden=\"true\" focusable=\"false\">\n    <path fill=\"#0c0\" d=\"M1 42V10l9-9h43v33l-9 9z\"/>\n    <text x=\"9\" y=\"32\" fill=\"#FFF\" font-family=\"Arial\" font-size=\"32\">Qt</text>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_qt/component.rb",
+      "target": "app/components/community/svgl_qt/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglQt\n    # The Qt logo as inline SVG, one drawing for light and dark backgrounds. It\n    # is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's qt (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_qt(size: 24, decorative: true) %> Qt\n    class Component < Poetry::Core::Component\n      helper :svgl_qt\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Qt\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-qt\", \"The inline root: an image named by label:\"\n      part \"svgl-qt-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_qt/preview.rb",
+      "target": "app/components/community/svgl_qt/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglQt\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_qt/style.rb",
+      "target": "app/components/community/svgl_qt/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglQt\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_qt. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Qt; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "qt",
+      "url": "https://svgl.app/r/qt.json",
+      "sha256": "5cda7696b1dbc41d9b2ff8e5068198e2bf11ad20e9ed2dab9a59aef7190b5df4",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "fc0cc784a47f"
+  }
+}

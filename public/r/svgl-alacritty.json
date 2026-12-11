@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-alacritty",
+  "type": "registry:component",
+  "title": "Alacritty logo",
+  "description": "The Alacritty logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_alacritty/component.html.erb",
+      "target": "app/components/community/svgl_alacritty/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-alacritty-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(64, 64) %>\" height=\"<%= size %>\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 64 64\" version=\"1.1\" xml:space=\"preserve\" clip-rule=\"evenodd\" fill-rule=\"evenodd\" stroke-linejoin=\"round\" stroke-miterlimit=\"1.41420996\" id=\"<%= uid %>-logo-svg3967\" aria-hidden=\"true\" focusable=\"false\">\n    <defs id=\"<%= uid %>-logo-defs3965\">\n      <linearGradient id=\"<%= uid %>-logo-red-orange\" x1=\"0.025171699\" y1=\"0.079489581\" x2=\"1\" y2=\"0\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"matrix(0,473.895,-473.895,0,547.884,192.222)\">\n        <stop offset=\"0\" stop-color=\"#ec2802\" stop-opacity=\"1\" id=\"<%= uid %>-logo-stop926\"/>\n        <stop offset=\"1\" stop-color=\"#fcb200\" stop-opacity=\"1\" id=\"<%= uid %>-logo-stop928\"/>\n      </linearGradient>\n      <linearGradient xlink:href=\"#<%= uid %>-logo-red-orange\" id=\"<%= uid %>-logo-linearGradient11006\" x1=\"19.0625\" y1=\"0\" x2=\"19\" y2=\"43.25\" gradientUnits=\"userSpaceOnUse\" gradientTransform=\"matrix(1.4018804,0,0,1.3482131,21.364273,-32.960592)\"/>\n      <clipPath clipPathUnits=\"userSpaceOnUse\" id=\"<%= uid %>-logo-clipPath3639\">\n        <path id=\"<%= uid %>-logo-path3641\" d=\"M 14.813062,26.75 19,15.945 23.186938,26.75 19,43.25 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\".03779528\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" stroke-miterlimit=\"1.41420996\" stroke-dasharray=\"none\" stroke-opacity=\"1\"/>\n      </clipPath>\n      <filter color-interpolation-filters=\"sRGB\" id=\"<%= uid %>-logo-filter1378\" x=\"-0.096199476\" width=\"1.192399\" y=\"-0.074239448\" height=\"1.1484789\">\n        <feGaussianBlur stdDeviation=\"1.0020779\" id=\"<%= uid %>-logo-feGaussianBlur1380\"/>\n      </filter>\n    </defs>\n    <g id=\"<%= uid %>-logo-layer1\" display=\"inline\" transform=\"translate(-16,35.820639)\">\n      <g id=\"<%= uid %>-logo-g4199\">\n        <path clip-path=\"none\" id=\"<%= uid %>-logo-path5352\" d=\"M 43.566236,2.9721345 42.175119,6.3426951 C 45.913195,17.853356 45.913195,17.853356 48,27.894557 50.086805,17.853356 50.086805,17.853356 53.824881,6.3426951 L 52.433764,2.9721345 48,-7.7705098 Z\" clip-rule=\"evenodd\" fill=\"#069efe\" fill-opacity=\"1\" fill-rule=\"evenodd\" stroke=\"none\" stroke-width=\".26960364\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" stroke-miterlimit=\"1.41420996\" stroke-dasharray=\"none\" stroke-opacity=\".4330357\" paint-order=\"stroke markers fill\"/>\n        <path id=\"<%= uid %>-logo-path5336\" d=\"m 43.09342,-32.960595 h 9.81316 l 21.729148,53.92852 H 65.523505 L 48,-20.221038 30.476495,20.967925 h -9.112223 z\" clip-rule=\"evenodd\" fill=\"url(#<%= uid %>-logo-linearGradient11006)\" fill-opacity=\"1\" fill-rule=\"evenodd\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" stroke-miterlimit=\"1.41420996\" stroke-dasharray=\"none\" stroke-opacity=\"1\"/>\n        <path transform=\"matrix(1.3912031,0,0,1.3379446,21.567141,-29.104025)\" clip-path=\"url(#<%= uid %>-logo-clipPath3639)\" clip-rule=\"evenodd\" display=\"inline\" fill=\"#fff\" fill-opacity=\"1\" fill-rule=\"evenodd\" stroke=\"none\" stroke-width=\"0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-miterlimit=\"0\" stroke-dasharray=\"none\" stroke-dashoffset=\"0\" stroke-opacity=\"1\" paint-order=\"markers fill stroke\" filter=\"url(#<%= uid %>-logo-filter1378)\" d=\"M 19,32.395 31.5,0 6.5,0.13313911 Z\" id=\"<%= uid %>-logo-path9580\"/>\n      </g>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_alacritty/component.rb",
+      "target": "app/components/community/svgl_alacritty/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAlacritty\n    # The Alacritty logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's alacritty (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_alacritty(size: 24, decorative: true) %> Alacritty\n    class Component < Poetry::Core::Component\n      helper :svgl_alacritty\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Alacritty\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-alacritty\", \"The inline root: an image named by label:\"\n      part \"svgl-alacritty-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n\n      # The prefix of every id in the drawings, one per instance. Asked for\n      # once: poetry_instance_id answers a new id on every call, and each id\n      # and what names it must agree. The light and dark drawings' ids differ\n      # too: a reference into the hidden drawing does not apply.\n      def uid = @uid ||= poetry_instance_id(\"svgl-alacritty\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_alacritty/preview.rb",
+      "target": "app/components/community/svgl_alacritty/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAlacritty\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_alacritty/style.rb",
+      "target": "app/components/community/svgl_alacritty/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAlacritty\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_alacritty. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Alacritty; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "alacritty",
+      "url": "https://svgl.app/r/alacritty.json",
+      "sha256": "246d3a096b1b52c97f1f5b21373a79be3257b1b18d08fc80527f99f6ac3fcb93",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "4db1b7cf04fb"
+  }
+}

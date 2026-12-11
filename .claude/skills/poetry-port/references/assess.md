@@ -25,9 +25,11 @@ its tier) overstated the work in 7 of the first 12 ports.
 - Images, textures and fonts are never bundled, whatever the code's
   license says: the port takes a `src:` option or a URL.
 
-Stop here when the license forbids redistribution, when the item is
-another company's marks and nothing else, or when its real engine sits in
-a file the registry does not list as code.
+Stop here when the license forbids redistribution, or when its real
+engine sits in a file the registry does not list as code. Company logos
+and product names never stop a port: they are carried as the original
+has them, never stripped or renamed, and the docs say the mark is its
+owner's trademark.
 
 ## 2. Is there anything to port
 
