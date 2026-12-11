@@ -1,0 +1,162 @@
+/* neobrutalism-button - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Button (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/button.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_button through its data-slot seam, scoped to
+   .neobrutalism-button. A button that is a tooltip's, popover's, dropdown
+   menu's, collapsible's, hover card's or date picker's trigger keeps
+   data-variant and data-size but its data-slot becomes that component's
+   trigger slot, and an alert dialog's Cancel and action carry the
+   alert-dialog-cancel and alert-dialog-action slots, so every selector
+   matches all of them; the :where() keeps each rule's specificity.
+
+   The look reads the --neobrutalism-* properties a host sets on :root to
+   repaint every neobrutalism item at once, each resolved on the button
+   into a private property with the original's value as its fallback. The
+   main fill and the black on it are the same in both schemes; the ink
+   (border, shadow, focus outline) is the foreground, near-black in light
+   and near-white in dark; the neutral surface is the card. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a caller's own utilities (w-full, a height, an
+   icon's size class) still win over it. */
+@layer base {
+  /* The variants that take the look: default is the original's default,
+     secondary and outline its neutral. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    --neobrutalism-button-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-button-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-button-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-button-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-button-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-button-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-button-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+    --neobrutalism-button-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+    --neobrutalism-button-shadow: var(--neobrutalism-button-box-shadow-x) var(--neobrutalism-button-box-shadow-y) 0 0 var(--neobrutalism-button-border);
+    border: var(--neobrutalism-button-border-width) solid var(--neobrutalism-button-border);
+    border-radius: var(--neobrutalism-button-border-radius);
+    box-shadow: var(--neobrutalism-button-shadow);
+    translate: 0 0;
+  }
+  /* Text on the bright fill is the main foreground in both schemes. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"]))[data-variant="default"] {
+    background-color: var(--neobrutalism-button-main);
+    color: var(--neobrutalism-button-main-foreground);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="secondary"], [data-variant="outline"]) {
+    background-color: var(--neobrutalism-button-secondary-background);
+    color: var(--foreground);
+  }
+  /* No shadow and reverse rest flat. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is(.neobrutalism-button-no-shadow, .neobrutalism-button-reverse) {
+    box-shadow: none;
+  }
+  /* A press alone moves nothing: several themes nudge a pressed button
+     down a pixel. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):active {
+    translate: 0 0;
+  }
+  /* Hover, only where the pointer can hover and never on a disabled
+     button: the default and the neutral slide onto their shadow, reverse
+     lifts onto one, and no shadow stays put. */
+  @media (hover: hover) {
+    .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):hover:not(:disabled, [aria-disabled="true"]) {
+      translate: var(--neobrutalism-button-box-shadow-x) var(--neobrutalism-button-box-shadow-y);
+      box-shadow: none;
+    }
+    .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]).neobrutalism-button-reverse:hover:not(:disabled, [aria-disabled="true"]) {
+      translate: calc(-1 * var(--neobrutalism-button-box-shadow-x)) calc(-1 * var(--neobrutalism-button-box-shadow-y));
+      box-shadow: var(--neobrutalism-button-shadow);
+    }
+    .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]).neobrutalism-button-no-shadow:hover:not(:disabled, [aria-disabled="true"]) {
+      translate: 0 0;
+    }
+  }
+  /* The link form is disabled by aria-disabled, not the native attribute. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* The size axis, on the same three variants: the label's 14px on a
+     20px line at weight 500, an 8px gap and 16px icons, and none of a
+     theme's capitals or tracking. A ghost, link or destructive button
+     keeps Poetry's sizes, so the ghost icon buttons inside Poetry's own
+     composites (an input group's, a calendar's) keep their places. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size] {
+    gap: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* 32, 36, 40 and 44px high. The padding stays the same with an icon. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="xs"] {
+    height: calc(var(--spacing) * 8);
+    gap: calc(var(--spacing) * 1.5);
+    padding: 0 calc(var(--spacing) * 2.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="sm"] {
+    height: calc(var(--spacing) * 9);
+    padding: 0 calc(var(--spacing) * 3);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="default"] {
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="lg"] {
+    height: calc(var(--spacing) * 11);
+    padding: 0 calc(var(--spacing) * 8);
+  }
+  /* The icon buttons are squares of the same four heights. */
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is([data-size="icon-xs"], [data-size="icon-sm"], [data-size="icon"], [data-size="icon-lg"]) {
+    padding: 0;
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="icon-xs"] {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="icon-sm"] {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="icon"] {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size="icon-lg"] {
+    width: calc(var(--spacing) * 11);
+    height: calc(var(--spacing) * 11);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])[data-size] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):is([data-size="xs"], [data-size="icon-xs"]) svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+}
+
+/* Outside the layers: what Poetry's button sets with its own utility
+   classes (transition-all, outline-none) is answered here, where it is
+   outranked. Every property moves over 150ms, at once with motion
+   reduced, where the button still moves. */
+.neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+  transition-property: all;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):focus-visible {
+  outline: 2px solid var(--neobrutalism-button-border);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-button :is([data-slot="button"], :where([data-slot="tooltip-trigger"][data-variant]), :where([data-slot="popover-trigger"][data-variant]), :where([data-slot="dropdown-menu-trigger"][data-variant], [data-slot="collapsible-trigger"][data-variant], [data-slot="hover-card-trigger"][data-variant], [data-slot="date-picker-trigger"][data-variant]), :where([data-slot="alert-dialog-cancel"], [data-slot="alert-dialog-action"])):is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    transition-duration: 0s;
+  }
+}
+

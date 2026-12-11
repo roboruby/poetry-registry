@@ -1,0 +1,151 @@
+name: neobrutalism-accordion
+type: registry:style
+title: Neobrutalism accordion
+description: A restyle of Poetry's accordion after the neobrutalism accordion, each item a card with a hard ink frame and offset shadow, a bright trigger in bold type that takes a 2px ink rule when open, and its panel on the card surface.
+traits:
+  - own-colors
+restyles: accordion
+docs: >-
+  A restyle of poetry_accordion, applied inside any element carrying the
+  neobrutalism-accordion class (on body for the whole app), or pass class:
+  "neobrutalism-accordion" to one accordion. The slots, options, keyboard and
+  open and close animation are Poetry's. Pass collapsible: true, so the open
+  item closes again on its own trigger as the original's does; type:
+  :multiple lets several stay open, open: %w[...] opens items on load, and
+  with_item(disabled: true) dims one trigger to half while its frame keeps
+  full ink. The original spaces its items 16px apart from outside the
+  component: give the accordion class: "space-y-4". Every neobrutalism item
+  reads the same host properties, so setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width,
+  --neobrutalism-border-radius, --neobrutalism-box-shadow-x and
+  --neobrutalism-box-shadow-y on :root repaints them all. Unset, the fill is
+  the original's blue with black words in both schemes, the panel is the
+  theme's card, and the ink (frame, shadow, focus ring) is the theme's
+  foreground, so it turns light in the dark scheme.
+css: |
+  /* Adapted from the neobrutalism accordion (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/accordion.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_accordion through its data-slot seam, scoped to
+     .neobrutalism-accordion. The host properties (--neobrutalism-*) resolve
+     into this item's own on each item, which the trigger and panel inherit:
+     main and its black words, the card surface, and the ink that draws the
+     frame, the shadow and the focus ring. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a host's utilities still win over it. Every
+     property the look depends on is set, so the accordion looks the same
+     under any Poetry theme (several box the root, tint an open item, pad
+     the panel, square or shrink the trigger). */
+  @layer base {
+    /* The root draws nothing and clips nothing, so the items' shadows show. */
+    :is(.neobrutalism-accordion[data-slot="accordion"], .neobrutalism-accordion [data-slot="accordion"]) {
+      overflow: visible;
+      border-width: 0;
+      border-radius: 0;
+      background-color: transparent;
+    }
+    /* Each item is a card: 2px of ink on three sides and 1px below, as the
+       original's border-2 border-b leaves it, 5px corners that clip the
+       trigger and panel, and the shadow 4px down and right. */
+    .neobrutalism-accordion [data-slot="accordion-item"] {
+      --neobrutalism-accordion-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-accordion-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-accordion-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-accordion-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-accordion-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-accordion-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-accordion-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-accordion-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-accordion-shadow: var(--neobrutalism-accordion-box-shadow-x) var(--neobrutalism-accordion-box-shadow-y) 0 0 var(--neobrutalism-accordion-border);
+      overflow: hidden;
+      border-style: solid;
+      border-color: var(--neobrutalism-accordion-border);
+      border-width: var(--neobrutalism-accordion-border-width);
+      border-bottom-width: 1px;
+      border-radius: var(--neobrutalism-accordion-border-radius);
+      background-color: transparent;
+      box-shadow: var(--neobrutalism-accordion-shadow);
+    }
+    /* The trigger: the main fill, 16px on a 24px line in bold, 16px of
+       padding all round, square inside the item's corners. */
+    .neobrutalism-accordion [data-slot="accordion-trigger"] {
+      justify-content: space-between;
+      gap: 0;
+      padding: 1rem;
+      border-radius: 0;
+      background-color: var(--neobrutalism-accordion-main);
+      color: var(--neobrutalism-accordion-main-foreground);
+      font-size: 1rem;
+      line-height: 1.5rem;
+      font-weight: 700;
+      text-align: left;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* Keyboard focus is a 3px ring of ink, drawn inside the trigger's edge:
+       the item clips anything drawn outside it. */
+    .neobrutalism-accordion [data-slot="accordion-trigger"]:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--neobrutalism-accordion-border);
+    }
+    /* The chevron is 20px, in the trigger's own colour, level with the
+       words; Poetry turns it half a turn when the item opens. */
+    .neobrutalism-accordion [data-slot="accordion-trigger-icon"] {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: inherit;
+      translate: none;
+    }
+    /* The panel sits on the card surface, 14px on a 20px line at weight 500,
+       with the item's corners at its foot and 16px of padding inside. */
+    .neobrutalism-accordion [data-slot="accordion-content"] {
+      padding: 0;
+      border-bottom-left-radius: var(--neobrutalism-accordion-border-radius);
+      border-bottom-right-radius: var(--neobrutalism-accordion-border-radius);
+      background-color: var(--neobrutalism-accordion-secondary-background);
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .neobrutalism-accordion [data-slot="accordion-content"] > div {
+      padding: 1rem;
+    }
+  }
+
+  /* Outside the layers: what Poetry's trigger sets with its own utility
+     classes (items-start, a transparent 1px border) and the theme's hover
+     underline are answered here, where they are outranked. Closed, the
+     trigger has no border; open, a rule of ink the frame's width runs
+     under it. */
+  .neobrutalism-accordion [data-slot="accordion-trigger"] {
+    align-items: center;
+    border-style: solid;
+    border-color: var(--neobrutalism-accordion-border);
+    border-width: 0;
+    text-decoration-line: none;
+  }
+  .neobrutalism-accordion [data-slot="accordion-trigger"][aria-expanded="true"] {
+    border-bottom-width: var(--neobrutalism-accordion-border-width);
+  }
+  /* With motion reduced the item still opens and the chevron still turns,
+     at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-accordion :is([data-slot="accordion-trigger"], [data-slot="accordion-trigger-icon"]) {
+      transition-duration: 0s;
+    }
+    .neobrutalism-accordion [data-slot="accordion-content"] {
+      animation: none;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: accordion
+  url: https://www.neobrutalism.dev/r/accordion.json
+  sha256: 759d0e982dfcd4c4018fc3cc458921e90a8123903a5f3d773a7cd269e1616123
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

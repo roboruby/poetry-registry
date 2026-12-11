@@ -824,3 +824,62 @@ docs pages default to dark under a sticky header).
 - **Dark on dark is the original's:** a logo svgl serves as one drawing for both schemes keeps it (solidity black, disney navy on the dark panel; Open WebUI's PNG carries its own white disc).
 - **Copy:** `svgl-github` (logo and wordmark, light and dark), `svgl-1password` (ids), `svgl-nuxt-ui` (one form, light and dark). But write with the generator.
 - **The generator cannot write** `developer-student-club`, `open-webui` and `powertoys`: each embeds a PNG as a `data:` `<image>`. A worker decides whether the drawing stands without it; the rule against bundled images says the PNG does not ship.
+
+## One look over shadcn's primitives (@neobrutalism)
+
+Settled by n10-neobrutalism-00 (button, accordion, saas-features) against
+the originals on neobrutalism.dev.
+
+- **Where the look is.** No registry item carries it. It lives in the site's `src/styling/globals.css` (ekmas/neobrutalism-components). The `/r/styling/<palette>.json` items are theme files and are never ported. Upstream removed dark mode on 2026-09-08; its last dark scheme is in globals.css at e55e9d09d2. Copies of both are in `orch/n10-neobrutalism-00/upstream/`.
+- **Carrier: tokens scoped by each item's class, not a theme.**
+  - Each port's `css:` resolves host-settable `--neobrutalism-*` properties into private `--<name>-*` ones, with the same fallbacks in every port. It does so on the elements it paints (on a block's root). A host repaints every port at once by setting the public names on `:root`, as the original's styling page does with its palettes.
+  - Why not a theme:
+    - Poetry's themes are whole-install cn-* stylesheets that Poetry ships, so a community item cannot add one, and no item may be invented to share one.
+    - Mapping main onto `--primary` would paint the bright fills near-black under the default theme and repaint every primary button in the host.
+  - Poetry gap: no community item can ship a theme or a token stylesheet that other items share. A neobrutalism Poetry theme would be the natural home for this map.
+- **Token map.** Every item takes `own-colors`.
+
+  | In the original | In the port (public name, fallback) |
+  |---|---|
+  | `--main` | `--neobrutalism-main`, `hsl(217 100% 66%)` |
+  | `--main-foreground` | `--neobrutalism-main-foreground`, `oklch(0% 0 0)`. Text on any bright fill (main or a chart) uses it in both schemes, never `--foreground` |
+  | `--background` (the page tint) | `--neobrutalism-background`, `light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86))`, the last dark navy |
+  | `--secondary-background` (white surfaces) | `--neobrutalism-secondary-background`, `var(--card)`, with `var(--foreground)` text |
+  | `--border`, `--ring` and the shadow colour (the ink) | `--neobrutalism-border`, `var(--foreground)`: near-black in light, near-white in dark (black ink vanishes on Poetry's dark page) |
+  | `border-2` | `--neobrutalism-border-width`, `2px`. The section rule `border-b-4` stays 4px |
+  | `--border-radius` (`rounded-base`) | `--neobrutalism-border-radius`, `5px` |
+  | `--box-shadow-x/y` (`shadow-shadow`, `translate-*-boxShadow*`) | `--neobrutalism-box-shadow-x` and `-y`, `4px`. The shadow is `x y 0 0 ink`, and reverse uses their negatives |
+  | `--chart-1..5` | `--neobrutalism-chart-1..5`: `#5294ff #ff4d50 #facc00 #05e17a #7a83ff`, never Poetry's blue `--chart-N` |
+  | `font-heading`, `font-base` | 700 and 500. The font family is the host's (the original's is DM Sans) |
+
+- **Shapes.**
+  - A `ui` primitive Poetry ships is a restyle: `type: registry:style`, `restyles: <component>`, scoped `.neobrutalism-<item>`, the look in `@layer base`.
+    - Rules that must beat the component's own utilities go outside the layer: the transition, `outline-none`, the accordion trigger's `items-start` and transparent border, and a theme's `hover:underline`.
+    - Every property the look depends on is set (radius, border, height, padding, size, weight, `text-transform`, `letter-spacing`, `translate`), so the look holds under lyra, sera, mira and the other Poetry themes.
+  - `saas-*` sections are blocks: one partial with sample arrays at its top, and the look in the item's `css:` as a few scoped classes (`-box`, `-edge`, `-shadow`, `-fill-<token>`). A fill class sets its text colour too.
+  - What a block builds on that has not landed is carried inline: Poetry's `poetry_avatar`, `poetry_kbd`/`poetry_kbd_group` and `poetry_icon` with the look in the block's css, and the stars as inline SVGs of the sources' paths (the library's own MIT art), stroked with `vector-effect: non-scaling-stroke`.
+  - Bar heights and similar data are literal arbitrary classes in the arrays, never a style attribute.
+- **Button variants.** Poetry's list is closed:
+  - default is `:default`;
+  - neutral is `:secondary` and `:outline`, so Poetry composites that draw an outline button where the original draws neutral (the alert dialog's Cancel) take it;
+  - noShadow and reverse are the classes `neobrutalism-button-no-shadow` and `neobrutalism-button-reverse` on the button;
+  - ghost, link and destructive stay wholly Poetry's, sizes included, so the 24px ghost icon buttons inside Poetry's date picker and input groups keep their places;
+  - the eight sizes match Poetry's by name: 32, 36, 40 and 44px, and squares.
+  - The button matches astryx's trigger and alert-dialog slot list, so composed triggers keep the look.
+- **Motion.**
+  - Transitions are 150ms on `cubic-bezier(0.4,0,0.2,1)`, with no transition under reduced motion; the move itself still happens.
+  - The hover slide (onto the shadow, and the reverse lift) applies only under `(hover: hover)`, never on a disabled control, and headless Chrome matches it, so probes can hover.
+  - At rest a button sits at `translate: 0 0`, and an `:active` rule cancels the 1px press nudge that eight themes add.
+  - The accordion keeps Poetry's 200ms height keyframes and chevron turn.
+- **Defaults that differ.** The original's single accordion closes its open item: pass `collapsible: true`. Items sit 16px apart from outside: `class: "space-y-4"`.
+- **Traps met.**
+  - The original writes `border-2 border-b` on accordion items, which leaves a 1px foot: port it as measured. It beats the default theme's `last:border-b-0` on source order at equal specificity, since community CSS imports after the theme.
+  - A ring drawn outside a trigger inside an `overflow-hidden` frame is clipped, so the original shows no keyboard focus on the accordion. Draw the ring inset.
+  - `group-data-[size=sm]` on the original's avatar outranks an item's `text-[10px]`, so trust the page, which measures 12px.
+  - Poetry's `rounded-*-sm` follows the theme radius, so the original's fixed 4px is `rounded-t-[0.25rem]`.
+  - The site's docs pages put a sticky banner and header over the preview, and the 390 page lays out about 460px wide. Shoot with `orch/n10-neobrutalism-00/bin/shoot.rb` (it hides fixed and sticky bars, takes `SELECTOR@N`, `hover:`, `click:`, `tab`, `shifttab` and `dump:` steps, and grows the window for tall sections). Docs previews are `[role="tabpanel"]@N` (3 onwards are the examples in page order), and the SaaS sections are `https://www.neobrutalism.dev/templates/saas` with `#<section>`.
+  - A window-keyed breakpoint (`min-[360px]:`) runs tighter in the 302px phone frame than on a real 390 page. That is the original's own query, not a fault to fix.
+- **Copy:**
+  - a restyle of a control: `neobrutalism-button`;
+  - a restyle of a composite: `neobrutalism-accordion`;
+  - a landing section: `neobrutalism-saas-features`.
