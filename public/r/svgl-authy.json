@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-authy",
+  "type": "registry:component",
+  "title": "Authy logo",
+  "description": "The Authy logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_authy/component.html.erb",
+      "target": "app/components/community/svgl_authy/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-authy-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(256, 256) %>\" height=\"<%= size %>\" viewBox=\"0 0 256 256\" preserveAspectRatio=\"xMidYMid\" aria-hidden=\"true\" focusable=\"false\">\n    <title>Authy</title>\n    <g>\n      <path d=\"M256,127.997518 C256,198.696135 198.694024,256 127.996691,256 C57.3043214,256 1.42108547e-14,198.696135 1.42108547e-14,127.997518 C1.42108547e-14,57.3046917 57.3043214,0 127.996691,0 C198.694024,0 256,57.3046917 256,127.997518 L256,127.997518 Z\" fill=\"#F22E46\"/>\n      <path d=\"M117.024206,100.8896 L147.715303,131.570787 C152.145755,136.006194 159.337703,136.006194 163.77889,131.570787 C168.210168,127.134555 168.220077,119.948387 163.77889,115.512155 L133.086142,84.8194065 C111.124645,62.8537806 75.6306581,62.5003355 53.2042323,83.7037419 C52.9969548,83.8779871 52.7896774,84.0613161 52.5989161,84.2520774 C52.501471,84.3503484 52.4213677,84.4544 52.3239226,84.5419355 C52.2231742,84.637729 52.1224258,84.7244387 52.0266323,84.8202323 C51.8333935,85.013471 51.6558452,85.2157935 51.4865548,85.4172903 C30.2724129,107.854452 30.6374194,143.349265 52.5997419,165.314065 L83.2924903,195.998555 C87.7320258,200.43231 94.9148903,200.43231 99.3536,195.998555 C103.796439,191.562323 103.796439,184.366245 99.3651613,179.939923 L68.6724129,149.248 C55.2737032,135.855071 55.1836903,114.119019 68.3941161,100.611303 C81.9001806,87.4008774 103.624671,87.496671 117.024206,100.8896 Z\" fill=\"#FFFFFF\"/>\n      <path d=\"M156.63649,60.0171355 C152.201084,64.4541935 152.201084,71.6395355 156.648052,76.0757677 L187.329239,106.768516 C200.71969,120.161445 200.8064,141.894194 187.5968,155.405213 C174.086606,168.604077 152.369548,168.517368 138.974142,155.122787 L108.282219,124.434168 C103.84351,119.99711 96.6490839,119.99711 92.2161548,124.434168 C87.7733161,128.867097 87.7733161,136.075561 92.2161548,140.499406 L122.898168,171.192981 C144.866271,193.157781 180.356129,193.515355 202.786684,172.308645 C202.994787,172.125316 203.191329,171.954374 203.397781,171.76031 C203.491097,171.665342 203.578632,171.567897 203.670297,171.470452 C203.769394,171.375484 203.866839,171.287123 203.960155,171.181419 C204.156697,170.99809 204.325161,170.796594 204.500232,170.586839 C225.7152,148.158761 225.360929,112.67551 203.397781,90.6983226 L172.705858,60.0163097 C168.270452,55.573471 161.067768,55.573471 156.63649,60.0171355 Z\" fill=\"#F5B1B2\"/>\n    </g>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_authy/component.rb",
+      "target": "app/components/community/svgl_authy/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAuthy\n    # The Authy logo as inline SVG, one drawing for light and dark backgrounds.\n    # It is an image named by label:, or hidden from assistive technology with\n    # decorative: true.\n    #\n    # Adapted from svgl's authy (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_authy(size: 24, decorative: true) %> Authy\n    class Component < Poetry::Core::Component\n      helper :svgl_authy\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Authy\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-authy\", \"The inline root: an image named by label:\"\n      part \"svgl-authy-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_authy/preview.rb",
+      "target": "app/components/community/svgl_authy/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAuthy\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_authy/style.rb",
+      "target": "app/components/community/svgl_authy/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAuthy\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_authy. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Authy; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "authy",
+      "url": "https://svgl.app/r/authy.json",
+      "sha256": "b1524b454d1d29df67449751e78f53accdbee7fda74c3f80a962e39e3efbd06f",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "d44389c96ad8"
+  }
+}

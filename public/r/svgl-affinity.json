@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "svgl-affinity",
+  "type": "registry:component",
+  "title": "Affinity logo",
+  "description": "The Affinity logo as inline SVG, one drawing for light and dark backgrounds.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/svgl_affinity/component.html.erb",
+      "target": "app/components/community/svgl_affinity/component.html.erb",
+      "content": "<%= element_tag(:span, **root_attributes) do %>\n  <svg data-slot=\"svgl-affinity-logo\" class=\"h-auto max-w-full\" width=\"<%= width_for(240, 240) %>\" height=\"<%= size %>\" xml:space=\"preserve\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" stroke-linejoin=\"round\" stroke-miterlimit=\"2\" viewBox=\"0 0 240 240\" aria-hidden=\"true\" focusable=\"false\">\n    <rect width=\"48\" height=\"48\" rx=\"12\" ry=\"12\" fill=\"#a7f175\" transform=\"scale(5)\"/>\n    <path d=\"M112.908 165.979c-10.413 0-17.037-6.317-17.037-14.329 0-34.287 90.164-41.151 90.164-77.563 0-22.213-25.731-31.787-58.577-31.787-19.98 0-42.571 3.698-63.552 10.315v43.438c30.919-22.52 65.272-32.16 87.4-32.16 13.914 0 23.355 3.882 23.355 10.838 0 28.658-124.353 24.117-124.353 86.042 0 23.736 16.321 37.335 39.283 37.335 34.732 0 61.003-33.753 80.657-74.897l3.982 1.43c-10.351 25.143-31.771 52.712-35.943 70.434h44.715V103.39h-10.327c-14.99 32.574-36.957 62.59-59.767 62.59\" fill=\"#0e1318\" fill-rule=\"nonzero\"/>\n  </svg>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/svgl_affinity/component.rb",
+      "target": "app/components/community/svgl_affinity/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAffinity\n    # The Affinity logo as inline SVG, one drawing for light and dark\n    # backgrounds. It is an image named by label:, or hidden from assistive\n    # technology with decorative: true.\n    #\n    # Adapted from svgl's affinity (MIT, Copyright (c) 2022 Pablo Hdez),\n    # https://github.com/pheralb/svgl.\n    #\n    # @example Beside its name, at 24 px\n    #   <%= svgl_affinity(size: 24, decorative: true) %> Affinity\n    class Component < Poetry::Core::Component\n      helper :svgl_affinity\n\n      AGENT_RULES = [\n        \"size: is the height in px; the width follows the logo's proportions.\",\n        \"It is an image named by label:; pass decorative: true when the logo sits beside its own name.\"\n      ].freeze\n\n      option :size, :integer, default: 40, doc: \"Height in px; the width follows the logo's proportions.\"\n      option :label, :string, default: \"Affinity\", doc: \"The accessible name.\"\n      option :decorative, :boolean, default: false,\n                                    doc: \"Hidden from assistive technology, for a logo beside its own name.\"\n\n      part \"svgl-affinity\", \"The inline root: an image named by label:\"\n      part \"svgl-affinity-logo\", \"The logo, one drawing for light and dark backgrounds\"\n\n      private\n\n      def root_attributes\n        # An image named by label:, or hidden when decorative.\n        super(decorative ? { \"aria-hidden\" => \"true\" } : { \"role\" => \"img\", \"aria-label\" => label })\n      end\n\n      # The width for the height asked for, in the viewBox's proportions.\n      def width_for(width, height) = (size * width.to_f / height).round(2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_affinity/preview.rb",
+      "target": "app/components/community/svgl_affinity/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAffinity\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component\n      def small = render_component(size: 24)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/svgl_affinity/style.rb",
+      "target": "app/components/community/svgl_affinity/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module SvglAffinity\n    # Layout only: the root sits inline beside text and never grows wider\n    # than its container. The drawings' colours are the logo's own.\n    class Style < Poetry::Core::Style\n      base \"inline-flex max-w-full shrink-0 items-center\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "Render it with svgl_affinity. size: sets the height in px (40 by default); the width follows the logo's proportions. It is an image named Affinity; label: names it otherwise, and decorative: true hides it from assistive technology beside its own name. class: goes on the root. The logo is its owner's trademark.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@svgl",
+      "item": "affinity",
+      "url": "https://svgl.app/r/affinity.json",
+      "sha256": "22b5462e5942e86b18a031bb4b3a076717faa31c66fd6d6e4cac74f2d54e44e5",
+      "repository": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 Pablo Hdez",
+      "notice": "MIT License\n\nCopyright (c) 2022 Pablo Hdez\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "490047aecac1"
+  }
+}
