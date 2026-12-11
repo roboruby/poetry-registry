@@ -1,0 +1,67 @@
+{
+  "name": "astryx-component-richtext-rich-text-view",
+  "type": "registry:component",
+  "title": "Rich Text View",
+  "description": "A stored rich text document drawn read-only in the rich text editor's look, without its field, from the editor's serialized state.",
+  "registryDependencies": [
+    "astryx-component-richtext-rich-text-editor"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "62122f489375",
+    "javascript": "none",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-richtext-rich-text-view",
+      "url": "https://astryx.atmeta.com/shadcn/component-richtext-rich-text-view.json",
+      "sha256": "43c8a51b4e4151a0fc2b22914c50e77cf1f8effb39c9cd483fa3eae8fadd3b1f",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-richtext-rich-text-view.webp",
+      "width": 1344,
+      "height": 1722
+    },
+    "demo": "<%# The original's RichTextView at v0.7.22: a stored document read-only, and the fallback for a value that cannot be read. %>\n<%\n  text = ->(words, format = 0) { { type: \"text\", text: words, format:, detail: 0, mode: \"normal\", style: \"\", version: 1 } }\n  block = ->(type, children, **extra) { { type:, version: 1, format: \"\", indent: 0, direction: \"ltr\", children:, **extra } }\n  para = ->(*children) { block.(\"paragraph\", children, textFormat: 0, textStyle: \"\") }\n  item = ->(value, children, **extra) { block.(\"listitem\", children, value:, **extra) }\n  code_line = ->(words) { { type: \"code-highlight\", text: words, highlightType: nil, detail: 0, format: 0, mode: \"normal\", style: \"\", version: 1 } }\n  note = { root: block.(\"root\", [\n    block.(\"heading\", [ text.(\"Release notes: 2.4\") ], tag: \"h2\"),\n    para.(\n      text.(\"This release is \"), text.(\"faster\", 1), text.(\", a little \"), text.(\"calmer\", 2), text.(\" and \"), text.(\"tidier\", 8), text.(\", never \"), text.(\"slower\", 4),\n      text.(\". Read the \"),\n      block.(\"link\", [ text.(\"migration guide\") ], url: \"https://example.com/migrate\", target: \"_blank\", rel: \"noopener noreferrer\", title: nil),\n      text.(\" before you upgrade, and run \"), text.(\"bin/rails db:migrate\", 16), text.(\" afterwards.\")\n    ),\n    block.(\"heading\", [ text.(\"What changed\") ], tag: \"h3\"),\n    block.(\"list\", [\n      item.(1, [ text.(\"Search answers in under 50 ms\") ]),\n      item.(2, [ text.(\"Exports keep your column order\") ]),\n      item.(3, [ text.(\"Dark mode follows the system\") ])\n    ], listType: \"bullet\", start: 1, tag: \"ul\"),\n    block.(\"list\", [\n      item.(1, [ text.(\"Back up your data\") ]),\n      item.(2, [ text.(\"Deploy the release\") ]),\n      item.(3, [ text.(\"Check the dashboard\") ])\n    ], listType: \"number\", start: 1, tag: \"ol\"),\n    block.(\"list\", [\n      item.(1, [ text.(\"Tell support\") ], checked: true),\n      item.(2, [ text.(\"Post the changelog\") ], checked: false)\n    ], listType: \"check\", start: 1, tag: \"ul\"),\n    block.(\"quote\", [ text.(\"Small details, repeated, make a product feel calm.\") ]),\n    block.(\"code\", [ code_line.(\"bin/rails db:migrate\"), { type: \"linebreak\", version: 1 }, code_line.(\"bin/deploy --stage beta\") ], language: \"shell\"),\n    block.(\"horizontalrule\", []),\n    para.(text.(\"Questions go to the team channel.\"))\n  ]) }.to_json\n%>\n<div class=\"w-full min-w-0 flex flex-col gap-10\">\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">A stored document</p>\n    <%= astryx_component_richtext_rich_text_view(value: note) %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">A value that cannot be read, with the fallback text</p>\n    <%= astryx_component_richtext_rich_text_view(value: \"{ stale content\", error_fallback: \"This content could not be shown.\") %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">The same, with a block</p>\n    <%= astryx_component_richtext_rich_text_view(value: \"{ stale content\") do %>\n      <p class=\"text-sm text-muted-foreground\">Nothing to show yet. Edit the post to add content.</p>\n    <% end %>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_richtext_rich_text_view",
+      "options": [
+        {
+          "name": "error_fallback",
+          "type": "string",
+          "description": "Text shown instead when value does not parse. A block takes its place; with neither, nothing shows."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The document: Lexical's serialized editor state, as a JSON String or a Hash."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "value: is the editor's serialized state (a JSON String or a Hash), the same value astryx_component_richtext_rich_text_editor posts.",
+        "It is content, not a field: give it a heading or label of your own where one is needed.",
+        "An unreadable value draws nothing unless error_fallback: or a block is given."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/component.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/preview.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/style.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/style.rb"
+    }
+  ],
+  "docs": "astryx_component_richtext_rich_text_view(value: @post.body_json) draws the document the rich text editor stores (Lexical's serialized editor state, as a JSON String or a Hash) as read-only content: headings, paragraphs, bold, italic, underline, strikethrough and inline code, links, bulleted, numbered and check lists, quotes, code blocks, rules and tables, in the editor's type, spacing and 680px measure, with no label, border or field. It is document content, not a control: no role, no tab stop, no script. The server draws it, so it needs no JavaScript. A value that does not parse draws nothing, or error_fallback: text, or the block given (a block wins); the failure is logged with Rails.logger. The root takes the full width of its container and the class of the editor's document, so its look is the editor item's stylesheet. Left out of the original: nodes, markdown_extensions, code_languages, plugins, namespace and on_parse_error, which belong to Lexical's client runtime. Adapted from packages/richtext/src/RichTextView.tsx at v0.7.22 of meta/astryx."
+}

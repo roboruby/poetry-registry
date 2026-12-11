@@ -1,0 +1,217 @@
+name: astryx-component-outline
+type: registry:component
+title: Outline
+description: A table of contents for one page, its links indented by heading level along a track whose bar slides to the active heading, which follows the scroll unless the host owns it, with a compact density and items read from an article's headings.
+demoDependencies:
+  - astryx-component-text
+  - astryx-component-heading
+docs: >-
+  astryx_component_outline(items: [{ id: "overview", label: "Overview",
+  level: 2 }, ...]) renders a <nav> named "Table of contents" (label:
+  renames it; a caller's aria: { label: } wins) holding a <ul role="list">
+  of href="#id" links, one for each heading of the page, indented by level
+  (levels 1 and 2 12px, 3 28px, 4 44px, 5 and 6 48px), beside a 2px track
+  whose bar marks the active link. The server draws the active link (in the
+  foreground colour at 600, with aria-current="location") and the bar
+  beside it: active_id:, else the first item. CSS anchor positioning keeps
+  the bar on the active link and slides it there in 130ms; a browser
+  without it draws the bar on the link itself. Uncontrolled (no
+  active_id:), the controller follows the scroll of the nearest scrolling
+  ancestor, of scroll_container: (a CSS selector, for an article that
+  scrolls in its own pane beside the outline), or of the window: the active
+  link is the last heading whose top has passed its resting line, the
+  scroller's top plus offset: (the height of a fixed header over the
+  content) plus the heading's own scroll-margin-top, with the first active
+  at the top and the last at the end of the scroll. A click on a link, or
+  Space on it, scrolls its heading to that same line (smoothly, at once
+  under reduced motion), pushes #id onto the address and moves focus to
+  the heading without scrolling (a heading that takes no focus gets
+  tabindex="-1"), and the link becomes active when the scroll settles;
+  scroll_on_click: false leaves the scrolling to the host and does the
+  rest. A modified click, or one whose heading is not on the page, is left
+  to the browser. Each navigation dispatches
+  community--astryx-component-outline:navigate-start, then :navigate-end
+  once when the scroll settles or a person scrolls it away, and every new
+  active item :active-change, each with detail.id. With active_id: the
+  outline is controlled: it never follows the scroll, a click only
+  dispatches :active-change, and a host's script sets
+  data-community--astryx-component-outline-active-id-value; a button with
+  command: "--previous" or "--next" and commandfor: the outline's id moves
+  it one step. from: "#article" lists the h1-h6 with text inside that
+  container in the browser, at their levels, and lists them again when
+  headings are added, removed, renamed or given an id; a heading without an
+  id is left out, as in the original: give headings ids on the server. Beside
+  astryx-component-markdown, pass the items its
+  Community::AstryxComponentMarkdown::Component.outline(text) returns: their
+  ids are the ones its headings carry, so the links reach them.
+  density: :compact pads each link 4px top and bottom instead of 8. Links
+  are in the Tab order; there are no arrow keys between them. The look is
+  the original's: the muted foreground at rest, the foreground on hover
+  with a 5% tint (10% while pressed), an 8px corner, the 2px ring 3px out
+  on keyboard focus, labels cut with an ellipsis. From the original's
+  packages/core/src/Outline/ (Outline.tsx, useScrollSpy.ts,
+  useOutlineFromDOM.ts, types.ts) at v0.7.22. Not ported: the touch press
+  feedback, and the xstyle, className and style props.
+css: |
+  /* Adapted from Astryx's Outline (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Outline/Outline.tsx at v0.7.22.
+     Every rule reads the item's classes and the data attributes beside
+     them. Colours are Poetry tokens: text-secondary -> muted-foreground,
+     text-primary and icon-primary -> foreground, border -> border, the
+     hover and press overlays -> the foreground at 5% and 10%, the focus
+     ring -> ring. The element radius -> radius-md. */
+  @layer base {
+    /* The list, then the track drawn before it, 2px apart; the bar lies
+       over the track. The anchor name stays inside each outline. */
+    .astryx-component-outline {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      gap: calc(var(--spacing) * 0.5);
+      width: 100%;
+      anchor-scope: --astryx-component-outline-active;
+    }
+    .astryx-component-outline-list {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 0.5);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .astryx-component-outline-item {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* A link: body text in the muted colour, 8px (compact 4px) above and
+       below, 8px at the end, indented by its level. */
+    .astryx-component-outline-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      padding-block: calc(var(--spacing) * 2);
+      padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+      border-radius: var(--radius-md);
+      color: var(--muted-foreground);
+      font-size: var(--text-sm);
+      font-weight: 400;
+      line-height: var(--text-sm--line-height);
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+      outline: none;
+      transition-property: background-color, color;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-outline[data-density="compact"] .astryx-component-outline-link {
+      padding-block: var(--spacing);
+    }
+    .astryx-component-outline-link[data-level="3"] {
+      padding-inline-start: calc(var(--spacing) * 7);
+    }
+    .astryx-component-outline-link[data-level="4"] {
+      padding-inline-start: calc(var(--spacing) * 11);
+    }
+    .astryx-component-outline-link:is([data-level="5"], [data-level="6"]) {
+      padding-inline-start: calc(var(--spacing) * 12);
+    }
+    @media (hover: hover) {
+      .astryx-component-outline-link:hover {
+        background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+        color: var(--foreground);
+      }
+    }
+    .astryx-component-outline-link:active {
+      background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+    .astryx-component-outline-link:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    /* The active link: the foreground at 600, and the anchor of the bar. */
+    .astryx-component-outline-link[data-active] {
+      color: var(--foreground);
+      font-weight: 600;
+      anchor-name: --astryx-component-outline-active;
+    }
+    .astryx-component-outline-label {
+      overflow: hidden;
+      text-align: match-parent;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* The track: a 2px rule the height of the list, before it. */
+    .astryx-component-outline-track {
+      position: relative;
+      order: -1;
+      flex-shrink: 0;
+      width: 2px;
+    }
+    .astryx-component-outline-line {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 2px;
+      border-radius: 9999px;
+      background-color: var(--border);
+      pointer-events: none;
+    }
+
+    /* The bar: on the track beside the active link, sliding to the next. */
+    .astryx-component-outline-indicator {
+      position: absolute;
+      z-index: 1;
+      inset-inline-start: 0;
+      width: 2px;
+      border-radius: 9999px;
+      background-color: var(--foreground);
+      pointer-events: none;
+      position-anchor: --astryx-component-outline-active;
+      top: anchor(--astryx-component-outline-active top, 0px);
+      height: anchor-size(--astryx-component-outline-active height, 0px);
+      transition-property: top, height;
+      transition-duration: 130ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+
+    /* Without anchor positioning the active link draws its own bar on the
+       track, 4px before it (the track and the gap). */
+    @supports not (anchor-name: --astryx-component-outline-active) {
+      .astryx-component-outline-indicator {
+        display: none;
+      }
+      .astryx-component-outline-link[data-active]::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(-2px - var(--spacing) * 0.5);
+        width: 2px;
+        border-radius: 9999px;
+        background-color: var(--foreground);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-outline-link,
+      .astryx-component-outline-indicator {
+        transition-duration: 0s;
+      }
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-outline
+  url: https://astryx.atmeta.com/shadcn/component-outline.json
+  sha256: 9a3d4cf4ad26b3c4dda08858aa460e2e38e02334c84659da955683c7dabf47a6
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

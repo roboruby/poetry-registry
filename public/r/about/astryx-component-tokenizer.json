@@ -1,0 +1,252 @@
+{
+  "name": "astryx-component-tokenizer",
+  "type": "registry:component",
+  "title": "Tokenizer",
+  "description": "Tokenizer is a multi-select input that lets users search, select, and manage multiple items displayed as removable chips. Use it when users need to build a set of selections from a searchable data source, like adding team members, applying tags, or choosing filters.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-token",
+    "astryx-component-tooltip",
+    "astryx-component-spinner",
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8af66efaeab6",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-tokenizer",
+      "url": "https://astryx.atmeta.com/shadcn/component-tokenizer.json",
+      "sha256": "365686175b3049993a71229b5781d9aa6232cf2088eca099aabd07f4554fc49c",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-tokenizer.webp",
+      "width": 1344,
+      "height": 1310
+    },
+    "demo": "<%# The original's showcase (Tags, Design and Engineering chosen), people with Clear all, a field that creates tags, people with an Apply button at the end, a search icon, skills capped at three, a field folded to one line with \"+N more\" (held to 256px, so it folds alike at every width), and the states: disabled with its reason, an error, a warning and a success. The Apply button wears the astryx-component-button restyle. %>\n<%\n  tags = %w[Design Engineering Marketing Product Research Sales].map { |name| { id: name.downcase, label: name } }\n  people = [\"Alice Johnson\", \"Bob Smith\", \"Charlie Brown\", \"Diana Prince\", \"Eve Williams\", \"Frank Miller\"]\n           .map { |name| { id: name.split.first.downcase, label: name } }\n  skills = %w[React TypeScript GraphQL Node.js Python Rust Go Swift].map { |name| { id: name.downcase.delete(\".\"), label: name } }\n%>\n<div class=\"astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2\" id=\"astryx-tokenizer-demo\">\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-tags\", name: \"tags\", label: \"Tags\", placeholder: \"Search...\", items: tags, value: %w[design engineering]) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-team\", name: \"team\", label: \"Team Members\", placeholder: \"Search people...\", items: people.first(5), value: %w[alice bob], clear: true) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-labels\", name: \"labels\", label: \"Labels\", placeholder: \"Type a tag and press Enter...\", items: [], create: true) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-invite\", name: \"invite\", label: \"Invite\", placeholder: \"Search or type a new name...\", items: people.first(5), create: true, entries_on_focus: true) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-share\", name: \"share\", label: \"Share with\", placeholder: \"Search people...\", items: people, value: %w[alice charlie]) do |tokenizer| %>\n      <% tokenizer.with_end_content { poetry_button(size: :sm) { \"Apply\" } } %>\n    <% end %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-search\", name: \"search\", label: \"With icon\", placeholder: \"Search people...\", items: people.first(5), value: %w[alice charlie], start_icon: :search) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-skills\", name: \"skills\", label: \"Top Skills\", description: \"Choose up to 3 skills\", placeholder: \"Search skills...\", items: skills, value: %w[react typescript], max_entries: 3) %>\n  </div>\n  <div class=\"min-w-0 max-w-64\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-overflow\", name: \"overflow\", label: \"Inline Overflow\", placeholder: \"Add more...\", items: people, value: people.map { it[:id] }, token_overflow: :unfocused_inline) %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-disabled\", name: \"locked\", label: \"Disabled field\", items: people.first(5), value: %w[alice charlie], disabled: true, disabled_message: \"You need the Editor role to change this\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-error\", name: \"reviewers\", label: \"Error message\", placeholder: \"Search people...\", items: people.first(5), required: true, status: :error, status_message: \"At least one reviewer is required\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-warning\", name: \"approvers\", label: \"Warning message\", placeholder: \"Search people...\", items: people.first(5), value: %w[alice], status: :warning, status_message: \"Consider adding at least 2 approvers\") %>\n  </div>\n  <div class=\"min-w-0\">\n    <%= astryx_component_tokenizer(id: \"astryx-tokenizer-demo-success\", name: \"required\", label: \"Success message\", placeholder: \"Search people...\", items: people.first(5), value: %w[bob diana], status: :success, status_message: \"All required reviewers added\") %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_tokenizer",
+      "options": [
+        {
+          "name": "autofocus",
+          "type": "boolean",
+          "default": false,
+          "description": "Focuses the input when the page loads."
+        },
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a Clear all button at the field's end while a token shows."
+        },
+        {
+          "name": "create",
+          "type": "boolean",
+          "default": false,
+          "description": "Offers a Create \"query\" row, after the matches, for text no item or token holds."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the field."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field, which keeps its tab stop, reads only, posts nothing and removes nothing."
+        },
+        {
+          "name": "disabled_message",
+          "type": "string",
+          "description": "With disabled:, why: a tooltip above the field and the input's description."
+        },
+        {
+          "name": "empty_text",
+          "type": "string",
+          "description": "What the list says when nothing matches (\"No results found\")."
+        },
+        {
+          "name": "entries_on_focus",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the list on focus, before anything is typed, and keeps it open after each pick."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The input's DOM id: the label's for, and the start of every other id the tokenizer renders."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The source: hashes of id:, label: and optionally description:, icon: (a Lucide name) and keywords:."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The field's label, always rendered for assistive technology; it also names the token group."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows a spinner named Loading at the field's end and marks the input busy."
+        },
+        {
+          "name": "max_entries",
+          "type": "integer",
+          "description": "The most tokens: at the limit the input hides and the list shuts."
+        },
+        {
+          "name": "max_menu_items",
+          "type": "integer",
+          "default": 10,
+          "description": "The most rows the list shows."
+        },
+        {
+          "name": "min_query_length",
+          "type": "integer",
+          "default": 1,
+          "description": "The shortest query that searches."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param: name[] after a blank name[], one per chosen id."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The input's placeholder while no token shows."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required on the input."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "The field's height: sm 28px, md 32px, lg 36px; the tokens and rows follow."
+        },
+        {
+          "name": "start_icon",
+          "type": "symbol",
+          "format": "icon-name",
+          "description": "An icon at the field's start, by its Lucide name."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the field's edge and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the field with a glyph inside it; detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "token_overflow",
+          "type": "symbol",
+          "variants": [
+            "none",
+            "unfocused_inline"
+          ],
+          "default": "none",
+          "description": "none lets the tokens wrap; unfocused_inline keeps an unfocused field to one line with \"+N more\", and focus shows every token."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "default": [],
+          "description": "The chosen ids in order; a { id:, label: } hash stands for a value items: does not hold."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "end_content",
+          "many": false,
+          "description": "Content at the field's end, before the clear button: an action button, a count."
+        }
+      ],
+      "agent_rules": [
+        "items: is the whole source: [{ id:, label:, description:, icon:, keywords: }]; the browser filters it, so render fewer items from the server for a large list.",
+        "value: is an array of chosen ids (or { id:, label: } hashes for values outside items:); name: posts them as name[] after a blank name[], so an empty choice posts [\"\"].",
+        "Listen for community--astryx-component-tokenizer:change (detail { value, change: { type, item, query } }) to act on a change; type is add, create or remove.",
+        "Put an action button in with_end_content; use max_entries: rather than refusing values on the server."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_tokenizer/component.rb",
+      "target": "app/components/community/astryx_component_tokenizer/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_tokenizer/preview.rb",
+      "target": "app/components/community/astryx_component_tokenizer/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_tokenizer/style.rb",
+      "target": "app/components/community/astryx_component_tokenizer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_tokenizer_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_tokenizer_controller.js"
+    }
+  ],
+  "docs": "astryx_component_tokenizer(id: \"tags\", name: \"tags\", label: \"Tags\", placeholder: \"Search...\", items: [{ id: \"design\", label: \"Design\" }, ...], value: [\"design\"]) renders a field for choosing several items by typing: each chosen item is an astryx_component_token of the field's size inside the field, before the input, and the rows wrap under the first as tokens are added. items: is the whole source, rendered by the server and filtered in the browser: each hash takes id: and label:, and may take description: (a second line in 12/20 muted type), icon: (a Lucide name) and keywords: (more words that match). Typing filters by label and keywords, case-blind, leaving out the chosen items; the list opens under the field with its first row highlighted and says \"3 results\" (or shows and says \"No results found\"). The arrows move the highlight round the rows, Enter or a click adds the row as a token, empties the query and keeps focus in the input; Escape and Tab shut the list and keep the query. Backspace in an empty input removes the last token, and each token's X (named \"Remove Design\") removes it and gives the input focus; \"Added Design\" and \"Removed Design\" are said politely. Tab reaches the input in one step, and Shift+Tab from it walks back over the tokens' X buttons. value: is the chosen ids in order (a { id:, label: } hash stands for a value items: does not hold); name: posts them as name[] after a blank name[], so an empty field posts [\"\"]. Each change dispatches community--astryx-component-tokenizer:change with { value: [ids], change: { type: \"add\" | \"create\" | \"remove\", item: { id, label }, query } } and a change event on the first hidden field. entries_on_focus: true opens the list on focus before any typing and keeps it open after each pick; max_menu_items: (10) caps the rows; min_query_length: (1) searches nothing for a shorter query; empty_text: replaces \"No results found\". max_entries: stops at a count: the input hides and the list shuts until a token goes. create: true offers a last row, Create \"query\", for text that no row, token id or token label equals, and adds a token whose id and label are the text (change type \"create\"). clear: true shows a Clear all button at the field's end while a token shows (\"All items removed\"). with_end_content holds the host's controls at the first row's end (poetry_button(size: :sm) { \"Apply\" }), before the clear button; the tokens and the input keep clear of that end lane, which the browser measures. token_overflow: :unfocused_inline keeps an unfocused field to one line, the tokens that fit then \"+3 more\", and shows every token on focus. size: (:sm, :md, :lg) is 28, 32 or 36px tall at one row, with tokens of 20, 24 or 28px; start_icon: puts a 16px muted icon at the field's start. loading: true shows a small spinner named Loading in the end lane and marks the input aria-busy. disabled: dims the field to half, which keeps its tab stop (aria-disabled, read only), shows the tokens without their X, posts nothing and opens nothing; disabled_message: adds a tooltip above the field on hover and focus and describes the input with it. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field's status: status_variant: :attached tucks it under the field and puts the status glyph at the field's end, :detached floats it below with no glyph in the field, and :tooltip shows only the glyph as a button that shows the message. label_hidden:, description:, required:, optional: and label_tooltip: are the field's; aria-invalid follows an error and aria-required a required field. The box is a group named by the label; the input is a combobox over a listbox named Search results, opened in the browser's top layer so no ancestor clips it, as wide as the field or its widest row. Width is a class on a wrapper (w-96). The words are looked up under community.astryx_component_tokenizer (empty, results_label, clear_all, added, removed, all_removed, create with %{value}, result, results, more with %{count}, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_tokenizer_controller.js. From the original's packages/core/src/Tokenizer/ at v0.7.22 (Tokenizer.tsx, useEndLaneReserve.ts), with the list from Typeahead/BaseTypeahead.tsx."
+}

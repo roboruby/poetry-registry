@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "astryx-component-richtext-rich-text-view",
+  "type": "registry:component",
+  "title": "Rich Text View",
+  "description": "A stored rich text document drawn read-only in the rich text editor's look, without its field, from the editor's serialized state.",
+  "registryDependencies": [
+    "astryx-component-richtext-rich-text-editor"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/component.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentRichtextRichTextView\n    # A stored rich text document, drawn read-only: the serialized Lexical\n    # editor state the rich text editor writes, shown in the editor's look\n    # without its field, label or surface. It is document content, not a\n    # form control: no role, no tab stop, nothing editable, and no script.\n    #\n    # The server draws the document with the editor's Document and wraps it\n    # in an element wearing the class that scopes the document's type,\n    # spacing and 680px measure, so it reads exactly like the text inside\n    # the editor. A value that does not parse (stale or foreign content)\n    # draws nothing, or the block given, or error_fallback:, never an error;\n    # the parse failure is logged.\n    #\n    # Left out of the original: its nodes, markdown_extensions,\n    # code_languages, plugins, namespace and on_parse_error options, which\n    # belong to Lexical's client runtime.\n    #\n    # Adapted from Astryx's RichTextView (MIT, Copyright (c) 2026 Meta\n    # Platforms, Inc.), https://github.com/meta/astryx,\n    # packages/richtext/src/RichTextView.tsx at v0.7.22.\n    #\n    # @example A saved post body\n    #   <%= astryx_component_richtext_rich_text_view(value: @post.body_json) %>\n    #\n    # @example Text for a value that cannot be read\n    #   <%= astryx_component_richtext_rich_text_view(value: @post.body_json, error_fallback: \"This content could not be shown.\") %>\n    class Component < Poetry::Core::Component\n      helper :astryx_component_richtext_rich_text_view\n\n      Document = Community::AstryxComponentRichtextRichTextEditor::Document\n\n      AGENT_RULES = [\n        \"value: is the editor's serialized state (a JSON String or a Hash), the same value astryx_component_richtext_rich_text_editor posts.\",\n        \"It is content, not a field: give it a heading or label of your own where one is needed.\",\n        \"An unreadable value draws nothing unless error_fallback: or a block is given.\"\n      ].freeze\n\n      option :value, ActiveModel::Type::Value.new, doc: \"The document: Lexical's serialized editor state, as a JSON String or a Hash.\"\n      option :error_fallback, :string, doc: \"Text shown instead when value does not parse. A block takes its place; with neither, nothing shows.\"\n\n      part \"astryx-component-richtext-rich-text-view\", \"The document's root: a block wearing the editor's document class, with no role.\"\n\n      # The document, or what stands in for an unreadable one.\n      # @api private\n      def call\n        element_tag(:div, body, **root_attributes)\n      end\n\n      private\n\n      def document = @document ||= Document.new(value)\n\n      def readable? = value.present? && document.valid?\n\n      def body\n        return document.to_html if readable?\n\n        Rails.logger.warn(\"#{self.class.name}: the value could not be read as a rich text document\")\n        content.presence || error_fallback.to_s\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/preview.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentRichtextRichTextView\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(value: Community::AstryxComponentRichtextRichTextEditor::Preview::SAMPLE)\n      def unreadable = render_component(value: \"{ not json\", error_fallback: \"This content could not be shown.\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_view/style.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_view/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module AstryxComponentRichtextRichTextView\n    # The root wears the editor's document class, which scopes the type,\n    # spacing and measure of every block, plus the box the original's view\n    # sets: the full width of its container, positioned for the code block\n    # headers and check boxes drawn over the content.\n    class Style < Poetry::Core::Style\n      base \"astryx-component-richtext-rich-text-view \" \\\n           \"#{Community::AstryxComponentRichtextRichTextEditor::Document::SCOPE} relative block w-full min-w-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "astryx_component_richtext_rich_text_view(value: @post.body_json) draws the document the rich text editor stores (Lexical's serialized editor state, as a JSON String or a Hash) as read-only content: headings, paragraphs, bold, italic, underline, strikethrough and inline code, links, bulleted, numbered and check lists, quotes, code blocks, rules and tables, in the editor's type, spacing and 680px measure, with no label, border or field. It is document content, not a control: no role, no tab stop, no script. The server draws it, so it needs no JavaScript. A value that does not parse draws nothing, or error_fallback: text, or the block given (a block wins); the failure is logged with Rails.logger. The root takes the full width of its container and the class of the editor's document, so its look is the editor item's stylesheet. Left out of the original: nodes, markdown_extensions, code_languages, plugins, namespace and on_parse_error, which belong to Lexical's client runtime. Adapted from packages/richtext/src/RichTextView.tsx at v0.7.22 of meta/astryx.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@astryx",
+      "item": "component-richtext-rich-text-view",
+      "url": "https://astryx.atmeta.com/shadcn/component-richtext-rich-text-view.json",
+      "sha256": "43c8a51b4e4151a0fc2b22914c50e77cf1f8effb39c9cd483fa3eae8fadd3b1f",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc.",
+      "notice": "MIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "62122f489375"
+  }
+}

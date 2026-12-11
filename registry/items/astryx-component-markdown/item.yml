@@ -1,0 +1,230 @@
+name: astryx-component-markdown
+type: registry:component
+title: Markdown
+description: "Renders a markdown string as Astryx-styled components. Use Markdown for user-generated content, AI responses, and documentation; it handles headings, lists, tables, code blocks, and citations with consistent styling."
+registryDependencies:
+  - astryx-component-heading
+  - astryx-component-text
+  - astryx-component-list
+  - astryx-component-table
+  - astryx-component-code
+  - astryx-component-code-block
+  - astryx-component-blockquote
+  - astryx-component-link
+  - astryx-component-citation
+  - astryx-component-divider
+docs: >-
+  astryx_component_markdown(text: reply.text) renders Markdown as Astryx
+  components, read by the item's own parser (no Markdown gem needed): ATX
+  headings, paragraphs, **strong**, *emphasis*, ~~strikethrough~~, `code`,
+  links, images, fenced code, nested bulleted and numbered lists, task
+  lists (- [x]), quotes, rules, pipe tables with :-: alignment, hard breaks,
+  backslash escapes and character references. Headings are
+  astryx_component_heading (# is h1; heading_level_start: 3 makes # an h3,
+  none past h6), each top-level one with an id slugged from its text
+  ("Key Facts" is key-facts, a repeat key-facts-1);
+  Community::AstryxComponentMarkdown::Component.outline(text) returns those
+  headings as [{ id:, label:, level: }] for a table of contents. Paragraphs
+  are divs with role="paragraph" in the 14/20 body type; lists are
+  astryx_component_list, marked disc, circle, square (or 1., a., i.) by
+  depth; a list of nothing but task items is a read-only checkbox list named
+  "Task list"; tables are astryx_component_table with grid rules and an
+  outer border, 8px cells, each column at least as wide as its longest cell
+  over two lines, scrolling sideways in their own box when they do not fit;
+  fenced code is poetry_code_block in the code block's look, its lines
+  wrapping, the language (or "diff", "ts diff" for a diff or diff-ts fence)
+  in the header beside Copy; quotes are astryx_component_blockquote, rules
+  poetry_separator in the divider's look, inline code astryx_component_code
+  and links astryx_component_link, underlined in the accent colour, a web
+  address opening in a new tab. density: :compact tightens the space
+  between blocks (a paragraph's 12px to 4px). content_width: holds prose to
+  680px (a number of pixels or a CSS length such as "40rem"; false for
+  none), with content_align: :center to centre it; tables and code take the
+  whole width. sources: { "abc1" => { title:, url:, icon: } } turns [abc1]
+  and 【abc1】 into astryx_component_citation, numbered in the order they
+  first appear, citation_style: :number for numbered circles. autolink: :gfm
+  links bare https:// and www. addresses and e-mail addresses. display:
+  :inline renders the inline marks in a span inside a sentence.
+  streaming: true closes what the last block of a reply still being written
+  has left open (Poetry::Ui::MarkdownTail) and fades in each new block,
+  list row and table row over 410ms (none under reduced motion): re-render
+  it through a Turbo morph, so the blocks already shown stay put. Nothing in
+  the text reaches the page as markup; a javascript:, vbscript: or data:
+  address renders as the text it was written as. Images load as the
+  original draws them, so a reply shaped by untrusted content can make the
+  reader's browser fetch a remote address. Not carried: plugins and
+  inlinePlugins, components overrides, extra codeLanguages, math,
+  onLinkClick, reference-style links, the code block's collapse past ten
+  lines, per-character streaming fade and right-to-left detection. From
+  the original's packages/core/src/Markdown/ at v0.7.22.
+css: |
+  /* Adapted from Astryx's Markdown (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Markdown/Markdown.tsx at v0.7.22.
+     The body type is the original's 14/20 in the foreground colour; the
+     space between blocks is its spacing table, keyed on density, with the
+     first block's top and the last block's bottom margin dropped in every
+     container. Strong is semibold, strikethrough the muted foreground,
+     images the element corner (radius-md). The look sits in the base layer;
+     the code block's width and the table cells' box stay outside it, since
+     Poetry's code block sets its width with utilities. */
+  @layer base {
+    .astryx-component-markdown {
+      --astryx-component-markdown-prose-width: 680px;
+      --astryx-component-markdown-block-width: min(680px, 100%);
+    }
+    .astryx-component-markdown[data-content-width="none"] {
+      --astryx-component-markdown-prose-width: none;
+      --astryx-component-markdown-block-width: 0px;
+    }
+    .astryx-component-markdown[data-display="block"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: 1.4286;
+      overflow-wrap: break-word;
+    }
+
+    /* Prose keeps to the content width; code and tables may take the whole
+       width, and never less than the content width while there is room. */
+    .astryx-component-markdown :is([data-astryx-component-markdown-block="heading"], [data-astryx-component-markdown-block="paragraph"], [data-astryx-component-markdown-block="list"], [data-astryx-component-markdown-block="quote"]) {
+      max-width: var(--astryx-component-markdown-prose-width);
+    }
+    .astryx-component-markdown :is([data-astryx-component-markdown-block="code"], [data-astryx-component-markdown-block="table"]) {
+      max-width: 100%;
+    }
+    .astryx-component-markdown[data-content-align="center"] [data-astryx-component-markdown-block],
+    .astryx-component-markdown[data-content-align="center"] [data-astryx-component-markdown-block="code"] > [data-slot="code-block"] {
+      margin-inline: auto;
+    }
+
+    /* The space between blocks: margin-block start and end, collapsing. */
+    .astryx-component-markdown [data-astryx-component-markdown-block="heading"] {
+      margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block="heading"]:where([data-astryx-component-markdown-heading="major"]) {
+      margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+    }
+    .astryx-component-markdown :is([data-astryx-component-markdown-block="paragraph"], [data-astryx-component-markdown-block="list"], [data-astryx-component-markdown-block="image"]) {
+      margin-block: calc(var(--spacing) * 3);
+    }
+    .astryx-component-markdown :is([data-astryx-component-markdown-block="code"], [data-astryx-component-markdown-block="quote"], [data-astryx-component-markdown-block="table"]) {
+      margin-block: calc(var(--spacing) * 4);
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block="rule"] {
+      margin-block: calc(var(--spacing) * 6);
+    }
+    .astryx-component-markdown:where([data-density="compact"]) [data-astryx-component-markdown-block="heading"] {
+      margin-block: calc(var(--spacing) * 3) var(--spacing);
+    }
+    .astryx-component-markdown:where([data-density="compact"]) [data-astryx-component-markdown-block="heading"]:where([data-astryx-component-markdown-heading="major"]) {
+      margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+    }
+    .astryx-component-markdown:where([data-density="compact"]) :is([data-astryx-component-markdown-block="paragraph"], [data-astryx-component-markdown-block="list"]) {
+      margin-block: var(--spacing);
+    }
+    .astryx-component-markdown:where([data-density="compact"]) :is([data-astryx-component-markdown-block="code"], [data-astryx-component-markdown-block="quote"], [data-astryx-component-markdown-block="table"], [data-astryx-component-markdown-block="image"]) {
+      margin-block: calc(var(--spacing) * 2);
+    }
+    .astryx-component-markdown:where([data-density="compact"]) [data-astryx-component-markdown-block="rule"] {
+      margin-block: calc(var(--spacing) * 3);
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block]:first-child {
+      margin-block-start: 0;
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block]:last-child {
+      margin-block-end: 0;
+    }
+
+    /* Marks and images. */
+    .astryx-component-markdown strong {
+      font-weight: var(--font-weight-semibold);
+    }
+    .astryx-component-markdown del {
+      color: var(--muted-foreground);
+    }
+    .astryx-component-markdown [data-slot="astryx-component-markdown-image"] {
+      max-width: 100%;
+      border-radius: var(--radius-md);
+    }
+
+    /* Tables: no container padding to reach into, 8px cells, headings that
+       wrap, the grid closed by an outer border, inline code kept whole. */
+    .astryx-component-markdown [data-astryx-component-markdown-block="table"] {
+      --astryx-container-padding-inline-start: 0px;
+      --astryx-container-padding-inline-end: 0px;
+      --astryx-container-padding-block-start: 0px;
+      --astryx-container-padding-block-end: 0px;
+      min-width: var(--astryx-component-markdown-block-width);
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block="table"] > .astryx-component-table[data-slot="astryx-component-table"] {
+      --astryx-component-table-pad-block: calc(var(--spacing) * 2);
+      --astryx-component-table-pad-inline: calc(var(--spacing) * 2);
+      --astryx-component-table-head-white-space: normal;
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block="table"] table {
+      border: 1px solid var(--border);
+    }
+    .astryx-component-markdown [data-astryx-component-markdown-block="table"] .astryx-component-code {
+      word-break: normal;
+    }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="4"] { min-width: 4ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="5"] { min-width: 5ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="6"] { min-width: 6ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="7"] { min-width: 7ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="8"] { min-width: 8ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="9"] { min-width: 9ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="10"] { min-width: 10ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="11"] { min-width: 11ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="12"] { min-width: 12ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="13"] { min-width: 13ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="14"] { min-width: 14ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="15"] { min-width: 15ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="16"] { min-width: 16ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="17"] { min-width: 17ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="18"] { min-width: 18ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="19"] { min-width: 19ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="20"] { min-width: 20ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="21"] { min-width: 21ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="22"] { min-width: 22ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="23"] { min-width: 23ch; }
+    .astryx-component-markdown th[data-astryx-component-markdown-min-ch="24"] { min-width: 24ch; }
+
+    /* While streaming, each block, list row and table row fades in as it
+       arrives; the finished text shows at once under reduced motion. */
+    .astryx-component-markdown[data-streaming] :is([data-astryx-component-markdown-block], li, tr) {
+      animation: community-astryx-component-markdown-fade-in 410ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+  }
+  @keyframes community-astryx-component-markdown-fade-in {
+    from { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-markdown[data-streaming] :is([data-astryx-component-markdown-block], li, tr) {
+      animation: none;
+    }
+  }
+
+  /* Poetry's code block fills its row with utilities: here it shrinks to
+     its longest line, at least the content width while there is room. The
+     cells keep the original's content box, so their floors count text, and
+     let what overflows them show. */
+  .astryx-component-markdown [data-astryx-component-markdown-block="code"] > [data-slot="code-block"] {
+    width: fit-content;
+    max-width: 100%;
+    min-width: var(--astryx-component-markdown-block-width);
+  }
+  .astryx-component-markdown [data-astryx-component-markdown-block="table"] :is(td[data-slot="table-cell"], th[data-slot="table-head"]) {
+    box-sizing: content-box;
+    overflow: visible;
+  }
+source:
+  registry: "@astryx"
+  item: component-markdown
+  url: https://astryx.atmeta.com/shadcn/component-markdown.json
+  sha256: 5aafb7e24a48a411d445e1cdb7122c9c60240ed978b580d3810a657dfe46fab5
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

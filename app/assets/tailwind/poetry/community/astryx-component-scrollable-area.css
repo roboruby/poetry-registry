@@ -1,0 +1,95 @@
+/* astryx-component-scrollable-area - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's ScrollableArea (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx:
+   packages/core/src/ScrollableArea/ScrollableArea.tsx at v0.7.22, its
+   overflow rules from hooks/useScrollableArea.ts. The rules sit in the
+   base layer, so a host's utilities on the viewport win. */
+@layer base {
+  /* The viewport is the scroll container. The requested logical axes
+     scroll and the other is hidden, as the original writes them; its
+     controller adds data-fits while nothing overflows, and the viewport
+     then clips, so a sticky child passes to an outer container. */
+  [data-slot="astryx-component-scrollable-area"] {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    scrollbar-color: var(--secondary) transparent;
+    overflow-x: hidden;
+    overflow-y: hidden;
+  }
+  [data-slot="astryx-component-scrollable-area"]:is([data-axis="block"], [data-axis="both"]) {
+    overflow-y: auto;
+  }
+  [data-slot="astryx-component-scrollable-area"]:is([data-axis="inline"], [data-axis="both"]) {
+    overflow-x: auto;
+  }
+  @supports (overflow-inline: auto) {
+    [data-slot="astryx-component-scrollable-area"] {
+      overflow-inline: hidden;
+      overflow-block: hidden;
+    }
+    [data-slot="astryx-component-scrollable-area"]:is([data-axis="block"], [data-axis="both"]) {
+      overflow-block: auto;
+    }
+    [data-slot="astryx-component-scrollable-area"]:is([data-axis="inline"], [data-axis="both"]) {
+      overflow-inline: auto;
+    }
+  }
+  [data-slot="astryx-component-scrollable-area"][data-fits] {
+    overflow: clip;
+  }
+  @media (pointer: coarse), (forced-colors: active) {
+    [data-slot="astryx-component-scrollable-area"] {
+      scrollbar-color: auto;
+    }
+  }
+  @supports (container-type: scroll-state) {
+    [data-slot="astryx-component-scrollable-area"] {
+      container-type: scroll-state;
+    }
+  }
+  /* Containment applies to an axis that scrolls, as measured. */
+  [data-slot="astryx-component-scrollable-area"][data-overscroll="contain"][data-scrolls-inline] {
+    overscroll-behavior-inline: contain;
+  }
+  [data-slot="astryx-component-scrollable-area"][data-overscroll="contain"][data-scrolls-block] {
+    overscroll-behavior-block: contain;
+  }
+  /* The ring is two pixels of the focus colour, three outside the edge. */
+  [data-slot="astryx-component-scrollable-area"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Escapes the padding the container around it publishes. */
+  [data-slot="astryx-component-scrollable-area"][data-full-bleed] {
+    margin-inline-start: calc(-1 * var(--astryx-container-padding-inline-start, 0px));
+    margin-inline-end: calc(-1 * var(--astryx-container-padding-inline-end, 0px));
+    max-inline-size: calc(100% + var(--astryx-container-padding-inline-start, 0px) + var(--astryx-container-padding-inline-end, 0px));
+  }
+  [data-slot="astryx-component-scrollable-area"][data-full-bleed]:first-child {
+    margin-block-start: calc(-1 * var(--astryx-container-padding-block-start, 0px));
+  }
+  [data-slot="astryx-component-scrollable-area"][data-full-bleed]:last-child {
+    margin-block-end: calc(-1 * var(--astryx-container-padding-block-end, 0px));
+  }
+  /* The content box: a normal block box at least as big as the viewport,
+     padded by the four edges it also publishes. Inline and both-axis
+     areas size it to its content, so it can be wider than the viewport. */
+  [data-slot="astryx-component-scrollable-area-content"] {
+    --astryx-container-padding-inline-start: 0px;
+    --astryx-container-padding-inline-end: 0px;
+    --astryx-container-padding-block-start: 0px;
+    --astryx-container-padding-block-end: 0px;
+    box-sizing: border-box;
+    min-inline-size: 100%;
+    min-block-size: 100%;
+    padding-inline-start: var(--astryx-container-padding-inline-start);
+    padding-inline-end: var(--astryx-container-padding-inline-end);
+    padding-block-start: var(--astryx-container-padding-block-start);
+    padding-block-end: var(--astryx-container-padding-block-end);
+  }
+  [data-slot="astryx-component-scrollable-area-content"]:is([data-axis="inline"], [data-axis="both"]) {
+    inline-size: max-content;
+  }
+}
+

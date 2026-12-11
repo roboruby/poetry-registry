@@ -1,0 +1,118 @@
+<%# The original's showcase (Markdown in a 400px column) and its four examples: rich content with code and a task list, cited content with sources in the compact density, a compact AI response, and a data table with aligned columns. Code blocks wear the code block restyle and rules the divider restyle, whose scope classes the markdown's root carries. %>
+<% caption = "text-xs text-muted-foreground" %>
+<% showcase = <<~'MD'
+  # Markdown Demo
+
+  Renders **markdown** with *design-system-consistent* styling.
+
+  ## Features
+
+  - Headings mapped to the Astryx type scale
+  - **Bold**, *italic*, and ~~strikethrough~~ text
+  - [Links](https://example.com) with external detection
+
+  > Block quote indented text
+MD
+%>
+<% rich = <<~'MD'
+  # Markdown Demo
+
+  Renders **markdown** with *Astryx* styling.
+
+  ## Features
+
+  - **Bold**, *italic*, `code`
+  - [Links](https://example.com)
+
+  ```typescript
+  interface User {name: string;}
+  ```
+
+  - [x] Parser
+  - [ ] Stories
+MD
+%>
+<% sources = {
+     "abc1" => { title: "Tokyo - Wikipedia", url: "https://en.wikipedia.org/wiki/Tokyo", icon: "book-open" },
+     "def2" => { title: "Japan Statistics Bureau - Population", url: "https://www.stat.go.jp/english/" },
+     "ghi3" => { title: "World Population Review", url: "https://worldpopulationreview.com/world-cities/tokyo-population" },
+     "jkl4" => { title: "Reuters — Tokyo GDP", url: "https://www.reuters.com/markets/", icon: "newspaper" },
+     "mno5" => { title: "UN Urbanization Prospects", url: "https://population.un.org/wup/" }
+   } %>
+<% cited = <<~'MD'
+  ## Tokyo Overview
+
+  Tokyo is the capital of Japan with a population of over 14 million[abc1].
+  It's the most populous metropolitan area in the world[def2][ghi3].
+
+  ### Key Facts
+
+  - Population: 13.96 million (city proper)[abc1]
+  - Metro area: 37.4 million[def2]
+  - GDP: $1.93 trillion[jkl4]
+MD
+%>
+<% compact = <<~'MD'
+  ## Design Tokens
+
+  Tokens are the **shared language** between design and code.
+
+  ```typescript
+  const tokens = {
+    primary: '#0066FF',
+    spacing: '8px',
+  };
+  ```
+
+  - **Composable** — small pieces
+  - **Accessible** — built-in a11y
+
+  > Opinionated enough for consistency, *flexible* enough for edge cases.
+MD
+%>
+<% table = <<~'MD'
+  ## Comparison Table
+
+  | Feature | React | Vue | Svelte |
+  |:--------|:-----:|:---:|-------:|
+  | Virtual DOM | Yes | Yes | No |
+  | Bundle Size | ~40KB | ~30KB | ~2KB |
+  | TypeScript | Native | Plugin | Native |
+  | Learning Curve | Medium | Easy | Easy |
+MD
+%>
+<div class="flex w-full min-w-0 flex-col gap-10" id="astryx-component-markdown-demo">
+  <div class="flex w-full min-w-0 flex-col items-center">
+    <div class="w-100 max-w-full">
+      <%= astryx_component_markdown(text: showcase, id: "astryx-component-markdown-showcase") %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Rich content</p>
+    <div class="w-full max-w-112.5">
+      <%= astryx_component_markdown(text: rich, id: "astryx-component-markdown-rich") %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Cited content, compact</p>
+    <div class="w-full max-w-112.5">
+      <%= astryx_component_markdown(text: cited, sources: sources, density: :compact, heading_level_start: 3, id: "astryx-component-markdown-cited") %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Compact AI response</p>
+    <div class="w-full max-w-112.5">
+      <%= astryx_component_markdown(text: compact, density: :compact, heading_level_start: 3, id: "astryx-component-markdown-compact") %>
+    </div>
+  </div>
+
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <p class="<%= caption %>">Data table</p>
+    <div class="w-full max-w-112.5">
+      <%= astryx_component_markdown(text: table, id: "astryx-component-markdown-table") %>
+    </div>
+  </div>
+</div>

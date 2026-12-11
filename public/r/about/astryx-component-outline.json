@@ -1,0 +1,114 @@
+{
+  "name": "astryx-component-outline",
+  "type": "registry:component",
+  "title": "Outline",
+  "description": "A table of contents for one page, its links indented by heading level along a track whose bar slides to the active heading, which follows the scroll unless the host owns it, with a compact density and items read from an article's headings.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f21d3c60f27c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-outline",
+      "url": "https://astryx.atmeta.com/shadcn/component-outline.json",
+      "sha256": "9a3d4cf4ad26b3c4dda08858aa460e2e38e02334c84659da955683c7dabf47a6",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-text",
+      "astryx-component-heading"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-outline.webp",
+      "width": 1344,
+      "height": 2592
+    },
+    "demo": "<%# The original's showcase (Theming active), then its from-the-DOM example as an article that scrolls in its own box, its outline built from its headings and following its scroll (a heading without an id is left out, as in the original), then its controlled, deep nesting and density examples. The controlled outline's Previous and Next send the outline a command, where the original's example sets its state from a script. Buttons wear astryx-component-button. %>\n<% showcase = [\n     { id: \"showcase-overview\", label: \"Overview\", level: 2 },\n     { id: \"showcase-installation\", label: \"Installation\", level: 2 },\n     { id: \"showcase-theming\", label: \"Theming\", level: 2 },\n     { id: \"showcase-tokens\", label: \"Tokens\", level: 3 },\n     { id: \"showcase-accessibility\", label: \"Accessibility\", level: 2 }\n   ] %>\n<% sections = [\n     [ 2, \"before-you-start\", \"Before you start\", \"Read the release notes for the version you are moving to, and set aside time when few people use the app.\" ],\n     [ 3, \"back-up-your-data\", \"Back up your data\", \"Take a backup of the database and the uploaded files, and check that the backup opens.\" ],\n     [ 2, \"run-the-upgrade\", \"Run the upgrade\", \"Update the version in the Gemfile, run bundle update, and run the migrations the new version brings.\" ],\n     [ 2, \"check-the-result\", \"Check the result\", \"Open the pages people use most, sign in and out, and read the logs for warnings that were not there before.\" ],\n     [ 2, \"roll-back\", \"Roll back\", \"If something is wrong, restore the backup and the old Gemfile.lock, then deploy the previous release again.\" ]\n   ] %>\n<% density = [\n     { id: \"density-getting-started\", label: \"Getting started\", level: 2 },\n     { id: \"density-configuration\", label: \"Configuration\", level: 2 },\n     { id: \"density-api\", label: \"API reference\", level: 3 },\n     { id: \"density-examples\", label: \"Examples\", level: 3 },\n     { id: \"density-faq\", label: \"FAQ\", level: 2 }\n   ] %>\n<div class=\"astryx-component-button flex w-full min-w-0 flex-col gap-10\">\n  <div class=\"w-60 max-w-full\">\n    <%= astryx_component_outline(id: \"astryx-component-outline-showcase\", items: showcase, active_id: \"showcase-theming\") %>\n  </div>\n\n  <div class=\"flex min-w-0 flex-col gap-3\">\n    <%= astryx_component_text(type: :supporting, color: :secondary, weight: :medium) { \"From the article's headings\" } %>\n    <div class=\"flex min-w-0 flex-col items-start gap-6 sm:flex-row\">\n      <div id=\"astryx-component-outline-article\" class=\"h-80 w-full min-w-0 overflow-y-auto rounded-xl border p-4 sm:flex-1\"\n           tabindex=\"0\" role=\"region\" aria-label=\"Article\">\n        <div class=\"flex flex-col gap-6\">\n          <% sections.each do |level, id, title, body| %>\n            <div class=\"flex flex-col gap-1\">\n              <%= astryx_component_heading(level: level, id: id) { title } %>\n              <%= astryx_component_text(as: :p, display: :block) { body } %>\n              <%= astryx_component_text(as: :p, display: :block, color: :secondary) { \"The outline reads this heading from the article.\" } %>\n            </div>\n          <% end %>\n        </div>\n      </div>\n      <div class=\"w-56 max-w-full shrink-0\">\n        <%= astryx_component_outline(id: \"astryx-component-outline-article-outline\", label: \"Article contents\",\n                                     from: \"#astryx-component-outline-article\", scroll_container: \"#astryx-component-outline-article\",\n                                     offset: 8) %>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"grid min-w-0 items-start gap-x-10 gap-y-8 sm:grid-cols-2\">\n    <div class=\"flex min-w-0 flex-col gap-4\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, weight: :medium) { \"Controlled\" } %>\n      <%= astryx_component_outline(id: \"astryx-component-outline-controlled\", label: \"Report contents\", active_id: \"ctrl-details\", items: [\n            { id: \"ctrl-summary\", label: \"Summary\", level: 2 },\n            { id: \"ctrl-details\", label: \"Details\", level: 2 },\n            { id: \"ctrl-results\", label: \"Results\", level: 2 },\n            { id: \"ctrl-next-steps\", label: \"Next steps\", level: 2 }\n          ]) %>\n      <div class=\"flex gap-2\">\n        <%= poetry_button(variant: :secondary, size: :sm, type: \"button\", command: \"--previous\",\n                          commandfor: \"astryx-component-outline-controlled\") { \"Previous\" } %>\n        <%= poetry_button(variant: :secondary, size: :sm, type: \"button\", command: \"--next\",\n                          commandfor: \"astryx-component-outline-controlled\") { \"Next\" } %>\n      </div>\n    </div>\n\n    <div class=\"flex min-w-0 flex-col gap-4\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, weight: :medium) { \"Deep nesting\" } %>\n      <%= astryx_component_outline(id: \"astryx-component-outline-deep\", label: \"Design system contents\", active_id: \"deep-color\", items: [\n            { id: \"deep-introduction\", label: \"Introduction\", level: 1 },\n            { id: \"deep-concepts\", label: \"Core concepts\", level: 2 },\n            { id: \"deep-tokens\", label: \"Tokens\", level: 3 },\n            { id: \"deep-color\", label: \"Color\", level: 4 },\n            { id: \"deep-spacing\", label: \"Spacing\", level: 4 },\n            { id: \"deep-components\", label: \"Components\", level: 2 },\n            { id: \"deep-primitives\", label: \"Primitives\", level: 3 },\n            { id: \"deep-patterns\", label: \"Patterns\", level: 3 },\n            { id: \"deep-resources\", label: \"Resources\", level: 1 }\n          ]) %>\n    </div>\n\n    <div class=\"flex min-w-0 flex-col gap-3\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, weight: :medium) { \"Default\" } %>\n      <%= astryx_component_outline(id: \"astryx-component-outline-default-density\", label: \"Table of contents, default density\",\n                                   items: density, active_id: \"density-configuration\") %>\n    </div>\n\n    <div class=\"flex min-w-0 flex-col gap-3\">\n      <%= astryx_component_text(type: :supporting, color: :secondary, weight: :medium) { \"Compact\" } %>\n      <%= astryx_component_outline(id: \"astryx-component-outline-compact-density\", label: \"Table of contents, compact density\",\n                                   items: density, active_id: \"density-configuration\", density: :compact) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_outline",
+      "options": [
+        {
+          "name": "active_id",
+          "type": "string",
+          "description": "The active heading's id. Set, the outline is controlled and never follows the scroll."
+        },
+        {
+          "name": "density",
+          "type": "symbol",
+          "variants": [
+            "default",
+            "compact"
+          ],
+          "default": "default",
+          "description": "default pads each link 8px top and bottom; compact 4px."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "description": "A CSS selector of a container whose h1-h6 become the items in the browser, a heading without an id left out."
+        },
+        {
+          "name": "items",
+          "type": null,
+          "default": [],
+          "description": "The headings, in order: hashes of id: (the heading's id), label: and level: (1 to 6)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The nav landmark's name; \"Table of contents\" when blank. A caller's aria-label wins."
+        },
+        {
+          "name": "offset",
+          "type": "integer",
+          "default": 0,
+          "description": "The height in px of a fixed header over the top of the scroller: headings activate and land that far lower, below their own scroll-margin-top."
+        },
+        {
+          "name": "scroll_container",
+          "type": "string",
+          "description": "A CSS selector of the element whose scroll the outline follows, in place of its nearest scrolling ancestor."
+        },
+        {
+          "name": "scroll_on_click",
+          "type": "boolean",
+          "default": true,
+          "description": "false leaves the scroll to the host: a click still sets the active item, the hash and the events."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "Give items: as a list of hashes { id:, label:, level: }; each id: is the id of a heading on the page.",
+        "Or pass from: a CSS selector of the article; its h1-h6 become the items in the browser.",
+        "Leave active_id: unset to follow the scroll; set it only when a script of the page owns the active item.",
+        "When the article scrolls in its own box beside the outline, pass scroll_container: that box's selector.",
+        "Set offset: to the height of a fixed header over the content, so headings land below it.",
+        "Listen for community--astryx-component-outline:active-change, :navigate-start and :navigate-end ({ id })."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_outline/component.rb",
+      "target": "app/components/community/astryx_component_outline/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_outline/preview.rb",
+      "target": "app/components/community/astryx_component_outline/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_outline/style.rb",
+      "target": "app/components/community/astryx_component_outline/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_outline_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_outline_controller.js"
+    }
+  ],
+  "docs": "astryx_component_outline(items: [{ id: \"overview\", label: \"Overview\", level: 2 }, ...]) renders a <nav> named \"Table of contents\" (label: renames it; a caller's aria: { label: } wins) holding a <ul role=\"list\"> of href=\"#id\" links, one for each heading of the page, indented by level (levels 1 and 2 12px, 3 28px, 4 44px, 5 and 6 48px), beside a 2px track whose bar marks the active link. The server draws the active link (in the foreground colour at 600, with aria-current=\"location\") and the bar beside it: active_id:, else the first item. CSS anchor positioning keeps the bar on the active link and slides it there in 130ms; a browser without it draws the bar on the link itself. Uncontrolled (no active_id:), the controller follows the scroll of the nearest scrolling ancestor, of scroll_container: (a CSS selector, for an article that scrolls in its own pane beside the outline), or of the window: the active link is the last heading whose top has passed its resting line, the scroller's top plus offset: (the height of a fixed header over the content) plus the heading's own scroll-margin-top, with the first active at the top and the last at the end of the scroll. A click on a link, or Space on it, scrolls its heading to that same line (smoothly, at once under reduced motion), pushes #id onto the address and moves focus to the heading without scrolling (a heading that takes no focus gets tabindex=\"-1\"), and the link becomes active when the scroll settles; scroll_on_click: false leaves the scrolling to the host and does the rest. A modified click, or one whose heading is not on the page, is left to the browser. Each navigation dispatches community--astryx-component-outline:navigate-start, then :navigate-end once when the scroll settles or a person scrolls it away, and every new active item :active-change, each with detail.id. With active_id: the outline is controlled: it never follows the scroll, a click only dispatches :active-change, and a host's script sets data-community--astryx-component-outline-active-id-value; a button with command: \"--previous\" or \"--next\" and commandfor: the outline's id moves it one step. from: \"#article\" lists the h1-h6 with text inside that container in the browser, at their levels, and lists them again when headings are added, removed, renamed or given an id; a heading without an id is left out, as in the original: give headings ids on the server. Beside astryx-component-markdown, pass the items its Community::AstryxComponentMarkdown::Component.outline(text) returns: their ids are the ones its headings carry, so the links reach them. density: :compact pads each link 4px top and bottom instead of 8. Links are in the Tab order; there are no arrow keys between them. The look is the original's: the muted foreground at rest, the foreground on hover with a 5% tint (10% while pressed), an 8px corner, the 2px ring 3px out on keyboard focus, labels cut with an ellipsis. From the original's packages/core/src/Outline/ (Outline.tsx, useScrollSpy.ts, useOutlineFromDOM.ts, types.ts) at v0.7.22. Not ported: the touch press feedback, and the xstyle, className and style props."
+}

@@ -1,0 +1,241 @@
+{
+  "name": "astryx-component-richtext-rich-text-editor",
+  "type": "registry:component",
+  "title": "Rich Text Editor",
+  "description": "A rich text field on the Lexical editor engine, with headings, quotes, lists, links, inline formats, code blocks, Markdown shortcuts and an optional formatting toolbar, whose value is the document's JSON.",
+  "registryDependencies": [
+    "astryx-component-field",
+    "astryx-component-field-status",
+    "astryx-component-text-input",
+    "astryx-component-toolbar",
+    "astryx-component-selector",
+    "astryx-component-tooltip",
+    "astryx-component-popover",
+    "astryx-component-button",
+    "astryx-component-divider",
+    "button",
+    "icon",
+    "popover",
+    "separator",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "89dc50ddeba5",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-richtext-rich-text-editor",
+      "url": "https://astryx.atmeta.com/shadcn/component-richtext-rich-text-editor.json",
+      "sha256": "9ed23a4106fc056ae8f8ba4f5657c0280f76fcf758df9945ea0a7bea276fc3e8",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-richtext-rich-text-editor.webp",
+      "width": 1344,
+      "height": 5120
+    },
+    "demo": "<%# The original's RichTextEditor examples at v0.7.22: release notes with the formatting toolbar (the docs' lead example), a stored document (with a check list) opened for editing with addresses turned into links, the three sizes, the three statuses, read-only and disabled, and a counted bio. %>\n<%\n  text = ->(words, format = 0) { { type: \"text\", text: words, format:, detail: 0, mode: \"normal\", style: \"\", version: 1 } }\n  block = ->(type, children, **extra) { { type:, version: 1, format: \"\", indent: 0, direction: \"ltr\", children:, **extra } }\n  item = ->(value, children) { block.(\"listitem\", children, value:) }\n  task = ->(value, checked, words) { block.(\"listitem\", [ text.(words) ], value:, checked:) }\n  code_line = ->(words) { { type: \"code-highlight\", text: words, highlightType: nil, detail: 0, format: 0, mode: \"normal\", style: \"\", version: 1 } }\n  linebreak = { type: \"linebreak\", version: 1 }\n  plan = { root: block.(\"root\", [\n    block.(\"heading\", [ text.(\"Launch checklist\") ], tag: \"h2\"),\n    block.(\"paragraph\", [\n      text.(\"The beta ships on \"), text.(\"Friday\", 1), text.(\". Read the \"),\n      block.(\"link\", [ text.(\"rollout plan\") ], url: \"https://example.com/rollout\", target: \"_blank\", rel: \"noopener noreferrer\", title: nil),\n      text.(\" before you merge, and keep \"), text.(\"main\", 16), text.(\" green.\")\n    ], textFormat: 0, textStyle: \"\"),\n    block.(\"list\", [\n      item.(1, [ text.(\"Freeze the API\") ]),\n      item.(2, [ text.(\"Write the changelog\") ]),\n      item.(3, [ text.(\"Tell support\", 2) ])\n    ], listType: \"number\", start: 1, tag: \"ol\"),\n    block.(\"list\", [ task.(1, true, \"Draft the release notes\"), task.(2, false, \"Record the demo\") ],\n           listType: \"check\", start: 1, tag: \"ul\"),\n    block.(\"code\", [ code_line.(\"bin/rails db:migrate\"), linebreak, code_line.(\"bin/deploy --stage beta\") ], language: \"shell\")\n  ]) }.to_json\n  bio = { root: block.(\"root\", [\n    block.(\"paragraph\", [ text.(\"Designer and front-end engineer. I write about type, color and the small details that make interfaces feel calm.\") ],\n           textFormat: 0, textStyle: \"\")\n  ]) }.to_json\n%>\n<div class=\"w-full min-w-0 flex flex-col gap-10\">\n  <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-release-notes\", name: \"release_notes\", label: \"Release notes\",\n                                                 description: \"Capture formatted context for your team.\", placeholder: \"Write an update…\",\n                                                 min_height: 112, width: 480) do |editor| %>\n    <% editor.with_toolbar %>\n  <% end %>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">A stored document, addresses typed into it become links</p>\n    <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-plan\", name: \"plan\", label: \"Launch plan\", value: plan, auto_link: true,\n                                                   width: 480) do |editor| %>\n      <% editor.with_toolbar %>\n    <% end %>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Sizes</p>\n    <div class=\"flex min-w-0 flex-col gap-4\">\n      <% [ [ :sm, \"Small\" ], [ :md, \"Medium\" ], [ :lg, \"Large\" ] ].each do |size, name| %>\n        <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-#{size}\", label: \"#{name} note\", size:, placeholder: \"Add a note…\",\n                                                       min_height: 40, width: 480) %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Statuses</p>\n    <div class=\"flex min-w-0 flex-col gap-4\">\n      <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-error\", label: \"Summary\", min_height: 40, width: 480,\n                                                     status: :error, status_message: \"Add a summary before publishing.\") %>\n      <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-warning\", label: \"Internal notes\", min_height: 40, width: 480,\n                                                     status: :warning, status_message: \"Customers can read these notes.\") %>\n      <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-success\", label: \"Announcement\", min_height: 40, width: 480,\n                                                     status: :success, status_message: \"Saved a moment ago.\", status_variant: :detached) %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Read-only and disabled</p>\n    <div class=\"flex min-w-0 flex-col gap-4\">\n      <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-read-only\", label: \"Published plan\", value: plan, read_only: true, width: 480) %>\n      <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-disabled\", label: \"Archived plan\", value: plan, disabled: true, width: 480) %>\n    </div>\n  </section>\n\n  <section class=\"flex min-w-0 flex-col gap-2\">\n    <p class=\"text-xs text-muted-foreground\">A character limit</p>\n    <%= astryx_component_richtext_rich_text_editor(id: \"astryx-rte-bio\", name: \"bio\", label: \"Bio\", value: bio, max_length: 140,\n                                                   min_height: 40, width: 480) %>\n  </section>\n</div>",
+    "component": {
+      "helper": "astryx_component_richtext_rich_text_editor",
+      "options": [
+        {
+          "name": "auto_link",
+          "type": "boolean",
+          "default": false,
+          "description": "Turns typed or pasted web addresses and email addresses into links that open in a new tab."
+        },
+        {
+          "name": "autofocus",
+          "type": "boolean",
+          "default": false,
+          "description": "Focuses the editor once it is ready."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Help text under the label, above the editor."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Dims the field, takes it out of the tab order, makes its links inert and posts nothing."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The editable surface's DOM id, and the start of every other id the field renders."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The field's label, always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label and the description for assistive technology only."
+        },
+        {
+          "name": "label_tooltip",
+          "type": "string",
+          "description": "Help shown by an info tip after the label."
+        },
+        {
+          "name": "library",
+          "type": "string",
+          "default": "https://cdn.jsdelivr.net/npm/%{package}@0.52.0/+esm",
+          "description": "Where Lexical loads from, with %{package} for each package's name; \"%{package}\" loads the bare names a host pins in its importmap."
+        },
+        {
+          "name": "max_length",
+          "type": "integer",
+          "description": "Shows a \"count/max\" counter under the field, in the error colour past the limit; typing is not stopped."
+        },
+        {
+          "name": "min_height",
+          "type": null,
+          "default": "4.5rem",
+          "description": "The writing area's minimum height: pixels or a CSS length."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form param the document's JSON posts under, from a hidden field; absent while disabled."
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Optional mark; it wins over required:."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "Shown while the document is one empty paragraph."
+        },
+        {
+          "name": "read_only",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the document at full strength, in the tab order and announced read-only; nothing edits it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the Required mark and sets aria-required."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "description": "sm, md or lg: lg adds 4px above and below the text."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "variants": [
+            "error",
+            "warning",
+            "success"
+          ],
+          "description": "error, warning or success: the edge colour and the status message's tint."
+        },
+        {
+          "name": "status_message",
+          "type": "string",
+          "description": "The status's message."
+        },
+        {
+          "name": "status_variant",
+          "type": "symbol",
+          "variants": [
+            "attached",
+            "detached",
+            "tooltip"
+          ],
+          "default": "attached",
+          "description": "attached tucks the message under the field with a glyph inside it; detached floats it below; tooltip shows only the glyph, a button that shows the message."
+        },
+        {
+          "name": "tab_escape_hint",
+          "type": "string",
+          "description": "The hidden hint about Escape then Tab; \"\" leaves it out."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The document at load: Lexical's serialized editor state, as a JSON String or a Hash. Blank is empty."
+        },
+        {
+          "name": "width",
+          "type": null,
+          "description": "The field's width: a number of pixels or a CSS length (\"32rem\"); never wider than its container."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "toolbar",
+          "many": false,
+          "description": "The formatting toolbar along the top: label: (\"Text formatting\"), heading_levels: (h1, h2, h3), size: (:sm, :md, :lg; sm), link: (true) and new_tab_links: (true); the block is controls after the built-in ones.",
+          "setter_args": {
+            "toolbar": 0
+          },
+          "setter_kwargs": {
+            "toolbar": [
+              "label",
+              "heading_levels",
+              "size",
+              "link",
+              "new_tab_links"
+            ]
+          },
+          "yieldless": [
+            "toolbar"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "value: is the Lexical editor state JSON (a String or a Hash); name: posts the edited JSON from a hidden field.",
+        "Render stored content elsewhere with Community::AstryxComponentRichtextRichTextEditor::Document.new(json).to_html inside an element with the class Document::SCOPE.",
+        "with_toolbar adds the formatting toolbar; its block is extra controls after the built-in ones."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_editor/component.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_editor/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_editor/document.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_editor/document.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_editor/preview.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_editor/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_richtext_rich_text_editor/style.rb",
+      "target": "app/components/community/astryx_component_richtext_rich_text_editor/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_richtext_rich_text_editor_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_richtext_rich_text_editor_controller.js"
+    }
+  ],
+  "docs": "astryx_component_richtext_rich_text_editor(id: \"notes\", name: \"post[body]\", label: \"Release notes\", placeholder: \"Write an update…\") renders a rich text field: the label, description, marks, label tooltip and status of astryx-component-field round a bordered surface (the text input's edge, hover, focus and status looks) where text is written as paragraphs, headings, quotes, bulleted, numbered and check lists, links, bold, italic, underline, strikethrough, inline code, code blocks and horizontal rules. Markdown shortcuts work as you type (\"# \" to \"###### \" a heading, \"- \" or \"1. \" a list, \"[ ] \" a check list, \"> \" a quote, \"``` \" a code block, \"---\" a rule, **bold**, *italic*, ~~strike~~, `code`, [text](url)); Tab at the start of a line indents it (Shift+Tab outdents) and inside text writes a tab, and Escape then Tab moves focus out, which a hidden hint says (tab_escape_hint:, \"\" leaves it out). A check list's items (and the original's task items in a bulleted list, kept in its astryxTask node state) stay list items, each owning a real checkbox at its start, named by its text and with no tab stop: pressing the box, or Mod+Enter in the item, checks or unchecks it; read-only the box refuses, disabled it is disabled. value: is the document as Lexical serializes it, the JSON of editorState.toJSON(), as a String or a Hash; blank is empty, and a value that does not parse starts empty. name: posts the current JSON from a hidden field (absent while disabled), and every change dispatches community--astryx-component-richtext-rich-text-editor:change with { value }. The server draws the document first, so it shows before the script runs: Community::AstryxComponentRichtextRichTextEditor::Document.new(json).to_html returns those blocks (html_safe) for any page that shows stored content read-only; put them in an element with the class Community::AstryxComponentRichtextRichTextEditor::Document::SCOPE (\"astryx-component-richtext-rich-text-editor-document\") for the type, and Document#text, #empty? and #valid? answer the plain text (as Lexical counts it), whether the placeholder would show, and whether the value parsed. Only http, https, mailto, tel and relative link targets keep their address there. placeholder: shows over an empty document. size: :sm, :md or :lg (lg adds 4px above and below the text); width: (pixels or a CSS length, capped at the container) and min_height: (the writing area's floor, 4.5rem by default) are written in a style block that carries the page's Content Security Policy nonce. read_only: keeps the document at full strength, in the tab order and announced read-only; disabled: dims it, takes it out of the tab order, makes its links inert and posts nothing. status: (:error, :warning, :success) colours the edge with status_message: as the field's status, status_variant: :attached, :detached or :tooltip as in astryx_component_text_input. max_length: shows \"count/max\" under the field, in the error colour past the limit, and says what is left from 80% of it; typing is not stopped. auto_link: true turns typed or pasted web and email addresses into links that open in a new tab. autofocus: focuses it once ready. editor.with_toolbar adds the formatting toolbar along the top: Undo, Redo, a block format selector (Paragraph, the heading_levels: from h1, h2, h3, Bulleted list, Numbered list, Block quote), the Bold, Italic, Underline, Strikethrough and Inline code toggles, pressed while the selection has the format, and Link, which (or Cmd/Ctrl+K in the editor) opens a popover above it with the address field: Enter or Add link writes it, Remove link unlinks, Cancel or Escape closes, and focus goes back to the editor; a refused address shows its error under the field. Links written there open in a new tab unless new_tab_links: false. with_toolbar takes label: (\"Text formatting\"), size: (:sm by default, the controls' size), link: false to leave Link out, and a block whose controls follow the built-in ones after a divider. Lexical 0.52.0 (MIT, Meta) loads in the browser as ES modules from cdn.jsdelivr.net, so a strict Content Security Policy must allow that host in script-src; library: is the address pattern with %{package} for each package name (lexical, @lexical/rich-text, @lexical/history, @lexical/list, @lexical/link, @lexical/code, @lexical/markdown, @lexical/selection, @lexical/utils, @lexical/extension, @lexical/table), and library: \"%{package}\" loads the bare names a host pins in its importmap. Until it loads (or if it cannot), the document shows and is not editable. The words are looked up under community.astryx_component_richtext_rich_text_editor. Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_richtext_rich_text_editor_controller.js. From the original's packages/richtext at v0.7.22; its nodes, plugins, transformers, markdownExtensions and codeLanguages props, the ref's Markdown and HTML methods, code highlighting and the code block's copy button are left out."
+}

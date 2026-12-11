@@ -1,0 +1,203 @@
+<%
+  recent = [
+    { title: "Q3 launch brief", meta: "Edited 2 days ago" }, { title: "Pricing rework", meta: "Edited 3 days ago" },
+    { title: "Onboarding flow v4", meta: "Edited 4 days ago" }, { title: "Support macros", meta: "Edited last week" }
+  ]
+  shared = [
+    { title: "Brand refresh", meta: "Priya Raman" }, { title: "Checkout audit", meta: "Tomas Lindqvist" },
+    { title: "Partner deck", meta: "Ines Okafor" }, { title: "Research synthesis", meta: "Mei Watanabe" }
+  ]
+  more_shared = shared + [ { title: "Tax region notes", meta: "Hugo Bernard" }, { title: "SSO rollout plan", meta: "Sofia Marchetti" } ]
+  templates = [
+    { title: "Weekly report", meta: "Used 24 times" }, { title: "Launch checklist", meta: "Used 18 times" },
+    { title: "Design review", meta: "Used 11 times" }, { title: "Retro board", meta: "Used 9 times" }
+  ]
+  more_templates = templates + [ { title: "Project brief", meta: "Used 7 times" }, { title: "Postmortem", meta: "Used 4 times" } ]
+  archived = [
+    { title: "2025 roadmap", meta: "Archived in March" }, { title: "Legacy pricing", meta: "Archived in March" },
+    { title: "Old brand kit", meta: "Archived in January" }, { title: "Beta feedback", meta: "Archived in January" }
+  ]
+  more_archived = archived + [ { title: "Q4 survey results", meta: "Archived in January" }, { title: "Offsite agenda", meta: "Archived last year" } ]
+  sections = [ [ "Recently opened", recent ], [ "Shared with you", shared ], [ "Archived", archived ] ]
+
+  # One muted file card: the title over its detail line.
+  file_card = lambda do |file|
+    poetry_card(class: "astryx-component-card-muted astryx-component-card-padding-3") do
+      astryx_component_v_stack(gap: 1) do
+        safe_join([
+          astryx_component_text(weight: :medium, max_lines: 1, truncate_tooltip: false) { file[:title] },
+          astryx_component_text(type: :supporting, max_lines: 1, truncate_tooltip: false) { file[:meta] }
+        ])
+      end
+    end
+  end
+  file_grid = lambda do |files|
+    astryx_component_grid(columns: 2, gap: 2) { safe_join(files.map { |file| file_card.call(file) }) }
+  end
+  # A section label that pins to the top of the scroller it sits in.
+  sticky_label = lambda do |text|
+    tag.div(class: "sticky top-0 z-1 bg-card py-2") { astryx_component_text(type: :label, color: :secondary) { text } }
+  end
+  heading = lambda do |subtitle|
+    astryx_component_v_stack(gap: 0.5) do
+      safe_join([ astryx_component_heading(level: 3) { "Workspace files" }, astryx_component_text(type: :supporting) { subtitle } ])
+    end
+  end
+%>
+<div class="astryx-component-card w-full min-w-0 flex flex-col gap-8">
+  <%# The original's showcase: a block area named as a region, 300px tall, padded 4 steps, scrolling the heading away with the content. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Default: a block area, a named region, a tab stop while it scrolls</p>
+    <%= poetry_card(class: "w-95 max-w-full astryx-component-card-padding-0", id: "astryx-component-scrollable-area-default-card") do %>
+      <%= astryx_component_scrollable_area(label: "Workspace files", role: :region, height: 300, padding: 4, id: "astryx-component-scrollable-area-default") do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= heading.call("12 files across 3 sections") %>
+          <% sections.each do |name, files| %>
+            <%= astryx_component_v_stack(gap: 2) do %>
+              <%= astryx_component_text(type: :label, color: :secondary) { name } %>
+              <%= file_grid.call(files) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# An area whose content fits: it clips, takes no tab stop and has no scrollbar. It is still a named group. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Content that fits: not a tab stop</p>
+    <%= poetry_card(class: "w-95 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Pinned files", height: 300, padding: 4, id: "astryx-component-scrollable-area-fits") do %>
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <%= astryx_component_text(type: :label, color: :secondary) { "Pinned" } %>
+          <%= file_grid.call(recent.first(2)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# The inline rail reaches the card's edges with full_bleed; the inline padding keeps the first card under the heading's edge and the block end padding leaves room for the scrollbar. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Inline rail, full bleed</p>
+    <%= poetry_card(class: "w-115 max-w-full", id: "astryx-component-scrollable-area-rail-card") do %>
+      <%= astryx_component_v_stack(gap: 3) do %>
+        <%= astryx_component_h_stack(h_align: :between, v_align: :center) do %>
+          <%= heading.call("Recently opened") %>
+          <%= astryx_component_link(href: "#files") { "View all" } %>
+        <% end %>
+        <%= astryx_component_scrollable_area(label: "Recently opened files", role: :region, axis: :inline, full_bleed: true, padding_inline: 4,
+                                             padding_block_start: 0.5, padding_block_end: 4, id: "astryx-component-scrollable-area-rail") do %>
+          <%= astryx_component_h_stack(gap: 2) do %>
+            <% (recent + shared.first(3)).each do |file| %>
+              <div class="w-42.5 shrink-0"><%= file_card.call(file) %></div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Two nested areas: the first passes a gesture at its end to the panel, the second contains it. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Overscroll: allow and contain</p>
+    <%= poetry_card(class: "w-100 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Workspace panel", role: :region, height: 300, padding: 4, id: "astryx-component-scrollable-area-panel") do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= heading.call("Two sections, two edge policies") %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= astryx_component_text(type: :label, color: :secondary) { "Shared with you" } %>
+            <%= astryx_component_scrollable_area(label: "Shared with you", height: 150, padding: 2, id: "astryx-component-scrollable-area-allow",
+                                                 class: "rounded-md border") do %>
+              <%= file_grid.call(more_shared) %>
+            <% end %>
+            <%= astryx_component_text(type: :supporting) { "Scroll past the end and the panel keeps going." } %>
+          <% end %>
+          <%= astryx_component_v_stack(gap: 2) do %>
+            <%= astryx_component_text(type: :label, color: :secondary) { "Archived" } %>
+            <%= astryx_component_scrollable_area(label: "Archived", overscroll: :contain, height: 150, padding: 2, id: "astryx-component-scrollable-area-contain",
+                                                 class: "rounded-md border") do %>
+              <%= file_grid.call(more_archived) %>
+            <% end %>
+            <%= astryx_component_text(type: :supporting) { "Scroll past the end and the panel stays where it is." } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A fitting area clips, so its sticky label passes out to the panel; one with sticky_containment: :always stays the boundary and its label leaves with it. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Sticky labels passing outward</p>
+    <%= poetry_card(class: "w-100 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Workspace sections", role: :region, height: 300, padding: 4, id: "astryx-component-scrollable-area-passthrough") do %>
+        <%= astryx_component_v_stack(gap: 0.5, padding_block_end: 2) do %>
+          <%= astryx_component_heading(level: 3) { "Workspace files" } %>
+          <%= astryx_component_text(type: :supporting) { "18 files across 3 sections" } %>
+        <% end %>
+        <%= astryx_component_scrollable_area(label: "Shared with you list", id: "astryx-component-scrollable-area-passes") do %>
+          <%= sticky_label.call("Shared with you") %>
+          <%= file_grid.call(more_shared) %>
+        <% end %>
+        <%= astryx_component_scrollable_area(label: "Templates list", sticky_containment: :always, id: "astryx-component-scrollable-area-keeps") do %>
+          <%= sticky_label.call("Templates") %>
+          <%= file_grid.call(more_templates) %>
+        <% end %>
+        <%= sticky_label.call("Archived") %>
+        <%= file_grid.call(more_archived) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Sticky section labels</p>
+    <%= poetry_card(class: "w-95 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Workspace sections with labels", role: :region, height: 300, padding: 4, id: "astryx-component-scrollable-area-labels") do %>
+        <%= astryx_component_v_stack(gap: 0.5, padding_block_end: 2) do %>
+          <%= astryx_component_heading(level: 3) { "Workspace files" } %>
+          <%= astryx_component_text(type: :supporting) { "12 files across 3 sections" } %>
+        <% end %>
+        <% sections.each do |name, files| %>
+          <section>
+            <%= sticky_label.call(name) %>
+            <%= file_grid.call(files) %>
+          </section>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# axis: :both lets the board be wider than the viewport on both axes. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">Two axes: a board</p>
+    <%= poetry_card(class: "w-105 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Workspace board", role: :region, axis: :both, height: 300, padding: 4, id: "astryx-component-scrollable-area-board") do %>
+        <%= astryx_component_v_stack(gap: 4) do %>
+          <%= heading.call("16 files across 4 sections") %>
+          <%= astryx_component_h_stack(gap: 3, v_align: :start) do %>
+            <% [ [ "Recently opened", recent ], [ "Shared with you", shared ], [ "Templates", templates ], [ "Archived", archived ] ].each do |name, files| %>
+              <div class="w-45 shrink-0">
+                <%= astryx_component_v_stack(gap: 2) do %>
+                  <%= astryx_component_text(type: :label, color: :secondary) { name } %>
+                  <%= safe_join(files.map { |file| file_card.call(file) }) %>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A resizable shell for the probe: the same area, its box set to the content's and then smaller, and one holding a button. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5 items-start">
+    <p class="text-xs text-muted-foreground">With a control inside: still a tab stop while it scrolls</p>
+    <%= poetry_card(class: "w-95 max-w-full astryx-component-card-padding-0") do %>
+      <%= astryx_component_scrollable_area(label: "Files with an action", height: 120, padding: 4, id: "astryx-component-scrollable-area-control") do %>
+        <%= astryx_component_v_stack(gap: 2) do %>
+          <%= safe_join(recent.map { |file| astryx_component_text { file[:title] } }) %>
+          <%= poetry_button(variant: :secondary, size: :sm, id: "astryx-component-scrollable-area-action") { "Open all" } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+<%# The original's showcase (Tags, Design and Engineering chosen), people with Clear all, a field that creates tags, people with an Apply button at the end, a search icon, skills capped at three, a field folded to one line with "+N more" (held to 256px, so it folds alike at every width), and the states: disabled with its reason, an error, a warning and a success. The Apply button wears the astryx-component-button restyle. %>
+<%
+  tags = %w[Design Engineering Marketing Product Research Sales].map { |name| { id: name.downcase, label: name } }
+  people = ["Alice Johnson", "Bob Smith", "Charlie Brown", "Diana Prince", "Eve Williams", "Frank Miller"]
+           .map { |name| { id: name.split.first.downcase, label: name } }
+  skills = %w[React TypeScript GraphQL Node.js Python Rust Go Swift].map { |name| { id: name.downcase.delete("."), label: name } }
+%>
+<div class="astryx-component-button mx-auto grid w-full min-w-0 max-w-3xl gap-x-8 gap-y-6 p-4 sm:grid-cols-2" id="astryx-tokenizer-demo">
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-tags", name: "tags", label: "Tags", placeholder: "Search...", items: tags, value: %w[design engineering]) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-team", name: "team", label: "Team Members", placeholder: "Search people...", items: people.first(5), value: %w[alice bob], clear: true) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-labels", name: "labels", label: "Labels", placeholder: "Type a tag and press Enter...", items: [], create: true) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-invite", name: "invite", label: "Invite", placeholder: "Search or type a new name...", items: people.first(5), create: true, entries_on_focus: true) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-share", name: "share", label: "Share with", placeholder: "Search people...", items: people, value: %w[alice charlie]) do |tokenizer| %>
+      <% tokenizer.with_end_content { poetry_button(size: :sm) { "Apply" } } %>
+    <% end %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-search", name: "search", label: "With icon", placeholder: "Search people...", items: people.first(5), value: %w[alice charlie], start_icon: :search) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-skills", name: "skills", label: "Top Skills", description: "Choose up to 3 skills", placeholder: "Search skills...", items: skills, value: %w[react typescript], max_entries: 3) %>
+  </div>
+  <div class="min-w-0 max-w-64">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-overflow", name: "overflow", label: "Inline Overflow", placeholder: "Add more...", items: people, value: people.map { it[:id] }, token_overflow: :unfocused_inline) %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-disabled", name: "locked", label: "Disabled field", items: people.first(5), value: %w[alice charlie], disabled: true, disabled_message: "You need the Editor role to change this") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-error", name: "reviewers", label: "Error message", placeholder: "Search people...", items: people.first(5), required: true, status: :error, status_message: "At least one reviewer is required") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-warning", name: "approvers", label: "Warning message", placeholder: "Search people...", items: people.first(5), value: %w[alice], status: :warning, status_message: "Consider adding at least 2 approvers") %>
+  </div>
+  <div class="min-w-0">
+    <%= astryx_component_tokenizer(id: "astryx-tokenizer-demo-success", name: "required", label: "Success message", placeholder: "Search people...", items: people.first(5), value: %w[bob diana], status: :success, status_message: "All required reviewers added") %>
+  </div>
+</div>

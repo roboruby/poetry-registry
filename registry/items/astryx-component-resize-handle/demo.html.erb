@@ -1,0 +1,86 @@
+<div class="astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8">
+  <%# The original's InvoicePreviewSplit: a card 320px wide (240 to 480) beside text that takes the rest. The pill sits on the card's side of the line. The row keeps 560px and scrolls sideways on a phone. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">A card sized by its handle, beside text</p>
+    <div class="w-full min-w-0 overflow-x-auto pb-1" tabindex="0" role="region" aria-label="Invoice preview split">
+      <div class="flex h-28 min-w-140">
+        <%= poetry_card(id: "astryx-component-resize-handle-invoice", class: "h-full") do %>
+          <p class="text-sm font-medium">Invoice INV-2041</p>
+          <p class="text-sm text-muted-foreground">$1,280.00, due Nov 18</p>
+        <% end %>
+        <%= astryx_component_resize_handle(controls: "astryx-component-resize-handle-invoice", id: "astryx-component-resize-handle-invoice-handle",
+                                           default_size: 320, min_size: 240, max_size: 480, label: "Resize invoice preview") %>
+        <p class="min-w-0 flex-1 ps-6 pt-6 text-sm">Line items, payments and notes for the selected invoice.</p>
+      </div>
+    </div>
+  </div>
+
+  <%# The original's workspace template, in small: a file explorer at the start of a layout, sized by a handle with a divider whose pill shows only on hover, focus and drag, collapsible, its size kept across reloads; and a terminal under the editor, sized by a vertical handle from below. The header's buttons collapse and expand the explorer through the handle's commands. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">A layout panel and a terminal, collapsible</p>
+    <%= poetry_card(class: "h-88 w-full", content_class: "flex-1 min-h-0", id: "astryx-component-resize-handle-workspace-card") do %>
+      <%= astryx_component_layout(id: "astryx-component-resize-handle-workspace") do |layout| %>
+        <% layout.with_header do %>
+          <div class="flex items-center gap-2 border-b px-4 py-2">
+            <h4 class="text-sm font-semibold">Workspace</h4>
+            <div class="ms-auto flex gap-1">
+              <%= poetry_button(variant: :ghost, size: :sm, type: "button", command: "--collapse",
+                                commandfor: "astryx-component-resize-handle-files-handle") { "Hide files" } %>
+              <%= poetry_button(variant: :ghost, size: :sm, type: "button", command: "--expand",
+                                commandfor: "astryx-component-resize-handle-files-handle") { "Show files" } %>
+            </div>
+          </div>
+        <% end %>
+        <% layout.with_start do %>
+          <%= astryx_component_layout_panel(id: "astryx-component-resize-handle-files", padding: 2, label: "Files") do %>
+            <%= astryx_component_list(aria: { label: "Files" }) do |list| %>
+              <%= list.item(label: "application.rb") %>
+              <%= list.item(label: "invoice.rb", selected: true) %>
+              <%= list.item(label: "routes.rb") %>
+              <%= list.item(label: "schema.rb") %>
+            <% end %>
+          <% end %>
+          <%= astryx_component_resize_handle(controls: "astryx-component-resize-handle-files", id: "astryx-component-resize-handle-files-handle",
+                                             divider: true, always_visible: false, default_size: 180, min_size: 120, max_size: 280,
+                                             collapsible: true, collapsed_size: 50, auto_save_id: "astryx-component-resize-handle-demo-files",
+                                             label: "Resize file explorer") %>
+        <% end %>
+        <div class="flex h-full min-h-0 flex-col">
+          <pre class="min-h-0 flex-1 overflow-hidden p-4 font-mono text-xs leading-5" id="astryx-component-resize-handle-editor">class Invoice &lt; ApplicationRecord
+  has_many :line_items
+
+  def total
+    line_items.sum(&amp;:amount)
+  end
+end</pre>
+          <%= astryx_component_resize_handle(controls: "astryx-component-resize-handle-terminal", id: "astryx-component-resize-handle-terminal-handle",
+                                             direction: :vertical, reversed: true, divider: true, always_visible: false,
+                                             default_size: 96, min_size: 56, collapsible: true, label: "Resize terminal") %>
+          <pre class="overflow-hidden bg-muted p-3 font-mono text-xs leading-5" id="astryx-component-resize-handle-terminal">$ bin/rails test test/models/invoice_test.rb
+4 runs, 9 assertions, 0 failures, 0 errors</pre>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# A disabled handle keeps its tab stop and refuses drags and keys; its pill sits on the line. Beside it, a share of the row: 40% of the row, never under 120px, the pill on the content's side. %>
+  <div class="w-full min-w-0 flex flex-col gap-1.5">
+    <p class="text-xs text-muted-foreground">Disabled, and a share of its row</p>
+    <div class="grid w-full min-w-0 items-start gap-4 sm:grid-cols-2">
+      <div class="flex h-32 w-full min-w-0 overflow-hidden rounded-xl border bg-card" id="astryx-component-resize-handle-locked-row">
+        <div id="astryx-component-resize-handle-locked" class="bg-muted p-3 text-sm">Locked at 140px</div>
+        <%= astryx_component_resize_handle(controls: "astryx-component-resize-handle-locked", id: "astryx-component-resize-handle-locked-handle",
+                                           disabled: true, divider: true, pill_placement: :center, default_size: 140, min_size: 140, max_size: 140,
+                                           label: "Resize locked panel") %>
+        <p class="min-w-0 flex-1 p-3 text-sm">The split is fixed.</p>
+      </div>
+      <div class="flex h-32 w-full min-w-0 overflow-hidden rounded-xl border bg-card" id="astryx-component-resize-handle-share-row">
+        <div id="astryx-component-resize-handle-share" class="bg-muted p-3 text-sm">40% of the row</div>
+        <%= astryx_component_resize_handle(controls: "astryx-component-resize-handle-share", id: "astryx-component-resize-handle-share-handle",
+                                           container: "astryx-component-resize-handle-share-row", divider: true, pill_placement: :end,
+                                           default_size: { percent: 40, min: 120 }, min_size: 120, label: "Resize summary") %>
+        <p class="min-w-0 flex-1 p-3 text-sm">The rest of the row.</p>
+      </div>
+    </div>
+  </div>
+</div>

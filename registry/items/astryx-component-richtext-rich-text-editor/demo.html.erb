@@ -1,0 +1,80 @@
+<%# The original's RichTextEditor examples at v0.7.22: release notes with the formatting toolbar (the docs' lead example), a stored document (with a check list) opened for editing with addresses turned into links, the three sizes, the three statuses, read-only and disabled, and a counted bio. %>
+<%
+  text = ->(words, format = 0) { { type: "text", text: words, format:, detail: 0, mode: "normal", style: "", version: 1 } }
+  block = ->(type, children, **extra) { { type:, version: 1, format: "", indent: 0, direction: "ltr", children:, **extra } }
+  item = ->(value, children) { block.("listitem", children, value:) }
+  task = ->(value, checked, words) { block.("listitem", [ text.(words) ], value:, checked:) }
+  code_line = ->(words) { { type: "code-highlight", text: words, highlightType: nil, detail: 0, format: 0, mode: "normal", style: "", version: 1 } }
+  linebreak = { type: "linebreak", version: 1 }
+  plan = { root: block.("root", [
+    block.("heading", [ text.("Launch checklist") ], tag: "h2"),
+    block.("paragraph", [
+      text.("The beta ships on "), text.("Friday", 1), text.(". Read the "),
+      block.("link", [ text.("rollout plan") ], url: "https://example.com/rollout", target: "_blank", rel: "noopener noreferrer", title: nil),
+      text.(" before you merge, and keep "), text.("main", 16), text.(" green.")
+    ], textFormat: 0, textStyle: ""),
+    block.("list", [
+      item.(1, [ text.("Freeze the API") ]),
+      item.(2, [ text.("Write the changelog") ]),
+      item.(3, [ text.("Tell support", 2) ])
+    ], listType: "number", start: 1, tag: "ol"),
+    block.("list", [ task.(1, true, "Draft the release notes"), task.(2, false, "Record the demo") ],
+           listType: "check", start: 1, tag: "ul"),
+    block.("code", [ code_line.("bin/rails db:migrate"), linebreak, code_line.("bin/deploy --stage beta") ], language: "shell")
+  ]) }.to_json
+  bio = { root: block.("root", [
+    block.("paragraph", [ text.("Designer and front-end engineer. I write about type, color and the small details that make interfaces feel calm.") ],
+           textFormat: 0, textStyle: "")
+  ]) }.to_json
+%>
+<div class="w-full min-w-0 flex flex-col gap-10">
+  <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-release-notes", name: "release_notes", label: "Release notes",
+                                                 description: "Capture formatted context for your team.", placeholder: "Write an update…",
+                                                 min_height: 112, width: 480) do |editor| %>
+    <% editor.with_toolbar %>
+  <% end %>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A stored document, addresses typed into it become links</p>
+    <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-plan", name: "plan", label: "Launch plan", value: plan, auto_link: true,
+                                                   width: 480) do |editor| %>
+      <% editor.with_toolbar %>
+    <% end %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Sizes</p>
+    <div class="flex min-w-0 flex-col gap-4">
+      <% [ [ :sm, "Small" ], [ :md, "Medium" ], [ :lg, "Large" ] ].each do |size, name| %>
+        <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-#{size}", label: "#{name} note", size:, placeholder: "Add a note…",
+                                                       min_height: 40, width: 480) %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Statuses</p>
+    <div class="flex min-w-0 flex-col gap-4">
+      <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-error", label: "Summary", min_height: 40, width: 480,
+                                                     status: :error, status_message: "Add a summary before publishing.") %>
+      <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-warning", label: "Internal notes", min_height: 40, width: 480,
+                                                     status: :warning, status_message: "Customers can read these notes.") %>
+      <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-success", label: "Announcement", min_height: 40, width: 480,
+                                                     status: :success, status_message: "Saved a moment ago.", status_variant: :detached) %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Read-only and disabled</p>
+    <div class="flex min-w-0 flex-col gap-4">
+      <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-read-only", label: "Published plan", value: plan, read_only: true, width: 480) %>
+      <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-disabled", label: "Archived plan", value: plan, disabled: true, width: 480) %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A character limit</p>
+    <%= astryx_component_richtext_rich_text_editor(id: "astryx-rte-bio", name: "bio", label: "Bio", value: bio, max_length: 140,
+                                                   min_height: 40, width: 480) %>
+  </section>
+</div>

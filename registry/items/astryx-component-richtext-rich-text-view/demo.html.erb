@@ -1,0 +1,54 @@
+<%# The original's RichTextView at v0.7.22: a stored document read-only, and the fallback for a value that cannot be read. %>
+<%
+  text = ->(words, format = 0) { { type: "text", text: words, format:, detail: 0, mode: "normal", style: "", version: 1 } }
+  block = ->(type, children, **extra) { { type:, version: 1, format: "", indent: 0, direction: "ltr", children:, **extra } }
+  para = ->(*children) { block.("paragraph", children, textFormat: 0, textStyle: "") }
+  item = ->(value, children, **extra) { block.("listitem", children, value:, **extra) }
+  code_line = ->(words) { { type: "code-highlight", text: words, highlightType: nil, detail: 0, format: 0, mode: "normal", style: "", version: 1 } }
+  note = { root: block.("root", [
+    block.("heading", [ text.("Release notes: 2.4") ], tag: "h2"),
+    para.(
+      text.("This release is "), text.("faster", 1), text.(", a little "), text.("calmer", 2), text.(" and "), text.("tidier", 8), text.(", never "), text.("slower", 4),
+      text.(". Read the "),
+      block.("link", [ text.("migration guide") ], url: "https://example.com/migrate", target: "_blank", rel: "noopener noreferrer", title: nil),
+      text.(" before you upgrade, and run "), text.("bin/rails db:migrate", 16), text.(" afterwards.")
+    ),
+    block.("heading", [ text.("What changed") ], tag: "h3"),
+    block.("list", [
+      item.(1, [ text.("Search answers in under 50 ms") ]),
+      item.(2, [ text.("Exports keep your column order") ]),
+      item.(3, [ text.("Dark mode follows the system") ])
+    ], listType: "bullet", start: 1, tag: "ul"),
+    block.("list", [
+      item.(1, [ text.("Back up your data") ]),
+      item.(2, [ text.("Deploy the release") ]),
+      item.(3, [ text.("Check the dashboard") ])
+    ], listType: "number", start: 1, tag: "ol"),
+    block.("list", [
+      item.(1, [ text.("Tell support") ], checked: true),
+      item.(2, [ text.("Post the changelog") ], checked: false)
+    ], listType: "check", start: 1, tag: "ul"),
+    block.("quote", [ text.("Small details, repeated, make a product feel calm.") ]),
+    block.("code", [ code_line.("bin/rails db:migrate"), { type: "linebreak", version: 1 }, code_line.("bin/deploy --stage beta") ], language: "shell"),
+    block.("horizontalrule", []),
+    para.(text.("Questions go to the team channel."))
+  ]) }.to_json
+%>
+<div class="w-full min-w-0 flex flex-col gap-10">
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A stored document</p>
+    <%= astryx_component_richtext_rich_text_view(value: note) %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">A value that cannot be read, with the fallback text</p>
+    <%= astryx_component_richtext_rich_text_view(value: "{ stale content", error_fallback: "This content could not be shown.") %>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">The same, with a block</p>
+    <%= astryx_component_richtext_rich_text_view(value: "{ stale content") do %>
+      <p class="text-sm text-muted-foreground">Nothing to show yet. Edit the post to add content.</p>
+    <% end %>
+  </section>
+</div>

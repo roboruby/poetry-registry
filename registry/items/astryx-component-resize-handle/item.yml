@@ -1,0 +1,249 @@
+name: astryx-component-resize-handle
+type: registry:component
+title: Resize Handle
+description: "A draggable separator that sizes one region beside content that takes the rest, by pointer and keyboard, within a minimum and a maximum, collapsible, with a pill grip shown at rest or only on hover, focus and drag."
+demoDependencies:
+- astryx-component-layout
+- astryx-component-layout-panel
+- astryx-component-list
+docs: >-
+  astryx_component_resize_handle(controls: "files", default_size: 256,
+  min_size: 160, max_size: 400, label: "Resize file explorer") is a
+  role="separator" that sizes the element whose id controls: names: put it
+  right after that element in the same flex row (before it with reversed:
+  true, for a region at the end), and give the region no width of its own.
+  In an Astryx layout the region is an astryx_component_layout_panel(id:)
+  without width:, and the panel and the handle both go in with_start (or
+  with_end, handle first, reversed: true); any other element works too
+  (the original's invoice preview card). direction: :vertical sizes a
+  height (a terminal under an editor). Sizes are pixels (320 or "320px"),
+  "40%", or { percent: 40, min: 333 } / { percent: 10, max: 400 }, a
+  percentage with one pixel floor or ceiling: a share of the window, or of
+  the element container: names. default_size: (250) resolves once;
+  min_size: (50) and max_size: (none) follow their basis. snaps: [200, 320,
+  440] makes the region rest only on those sizes. collapsible: true lets a
+  drag released under collapsed_size: (40 px), or thrown toward it, Enter
+  and a double-click collapse the region to 0; the same restore the size it
+  had. collapsed: true starts it collapsed. auto_save_id: keeps the size
+  and the collapse state in localStorage under "astryx-resizable:<id>", in
+  the original's format. The server writes the starting size in a <style>
+  block carrying the page's CSP nonce (#id { flex-shrink: 0; width: ... }),
+  so the first paint has it, and the separator's aria-valuenow, -min and
+  -max. A Stimulus controller then writes the size as an inline style,
+  steps 10px with the arrows (50 with Shift, from snap to snap with
+  snaps:), goes to the bounds with Home and End, marks a collapsed region
+  inert (moving focus inside it to the handle first) and dispatches
+  community--astryx-component-resize-handle:resize with { size, collapsed
+  }, :collapse and :expand with { size }. Buttons command it with command:
+  "--collapse", "--expand" or "--resize" (value: pixels) and commandfor:
+  the handle's id. divider: true draws the 1px line through the handle
+  (leave the layout panel's divider: off beside it); always_visible: false
+  shows the 3px by 32px pill only on hover, focus and drag; pill_placement:
+  is :start, :end, :center or :auto (the region's side, the other while
+  collapsed). disabled: true refuses drags and keys and keeps the tab stop.
+  label: names it ("Resize handle" by default); collapsed_label: is what it
+  announces while collapsed ("Collapsed"). A block replaces the pill. From
+  the original's packages/core/src/Resizable/ at v0.7.22: ResizeHandle.tsx
+  and the useResizable hook it is given (useResizable.ts,
+  createResizable.ts, resizableModel.ts, resizeGesture.ts,
+  separatorAttributes.ts, utils.ts).
+css: |
+  /* Adapted from Astryx's ResizeHandle (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/Resizable/ResizeHandle.tsx
+     at v0.7.22. The separator is 1px with a divider and 0px without; a 16px
+     grab zone is centred on it and the 3px by 32px pill sits beside it, 4px
+     off the line, or on it with pill_placement: :center. The look is in the
+     base layer, so a host's utilities on the handle win. */
+  @layer base {
+    [data-slot="astryx-component-resize-handle"] {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--border);
+      transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    [data-slot="astryx-component-resize-handle"][data-direction="horizontal"] {
+      width: 1px;
+      height: 100%;
+      cursor: col-resize;
+    }
+    [data-slot="astryx-component-resize-handle"][data-direction="vertical"] {
+      width: 100%;
+      height: 1px;
+      cursor: row-resize;
+    }
+    [data-slot="astryx-component-resize-handle"]:not([data-divider]) {
+      background-color: transparent;
+    }
+    [data-slot="astryx-component-resize-handle"][data-direction="horizontal"]:not([data-divider]) {
+      width: 0;
+    }
+    [data-slot="astryx-component-resize-handle"][data-direction="vertical"]:not([data-divider]) {
+      height: 0;
+    }
+    /* While a pointer drags it, the line takes the strong line colour. */
+    [data-slot="astryx-component-resize-handle"][data-divider][data-resizing] {
+      background-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    }
+    [data-slot="astryx-component-resize-handle"][aria-disabled="true"] {
+      cursor: default;
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-resize-handle"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+
+    /* The grab zone: 16px across, centred on the line, never more than the
+       region's size. */
+    [data-slot="astryx-component-resize-handle-zone"] {
+      position: absolute;
+      z-index: 1;
+      touch-action: none;
+      user-select: none;
+    }
+    [data-direction="horizontal"] > [data-slot="astryx-component-resize-handle-zone"] {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: min(calc(var(--spacing) * 4), var(--astryx-component-resize-handle-pane, calc(var(--spacing) * 4)));
+      transform: translate(-50%, 0);
+      cursor: col-resize;
+    }
+    [data-direction="vertical"] > [data-slot="astryx-component-resize-handle-zone"] {
+      top: 50%;
+      inset-inline: 0;
+      height: min(calc(var(--spacing) * 4), var(--astryx-component-resize-handle-pane, calc(var(--spacing) * 4)));
+      transform: translateY(-50%);
+      cursor: row-resize;
+    }
+
+    /* The pill. Its side is a physical translate, as in the original. */
+    [data-slot="astryx-component-resize-handle-pill"] {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      touch-action: none;
+      user-select: none;
+      border-radius: 9999px;
+      background-color: var(--border);
+      transition-property: opacity, background-color, transform;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    [data-direction="horizontal"] > [data-slot="astryx-component-resize-handle-pill"] {
+      width: 3px;
+      height: calc(var(--spacing) * 8);
+      cursor: col-resize;
+    }
+    [data-direction="vertical"] > [data-slot="astryx-component-resize-handle-pill"] {
+      width: calc(var(--spacing) * 8);
+      height: 3px;
+      cursor: row-resize;
+    }
+    [data-pill="center"] > [data-slot="astryx-component-resize-handle-pill"] {
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    [data-direction="horizontal"][data-pill="start"] > [data-slot="astryx-component-resize-handle-pill"] {
+      inset-inline-start: 0;
+      transform: translate(calc(-1 * (100% + var(--spacing))), -50%);
+    }
+    [data-direction="horizontal"][data-pill="end"] > [data-slot="astryx-component-resize-handle-pill"] {
+      inset-inline-start: 0;
+      transform: translate(calc(100% + var(--spacing)), -50%);
+    }
+    [data-direction="vertical"][data-pill="start"] > [data-slot="astryx-component-resize-handle-pill"] {
+      top: 0;
+      transform: translate(-50%, calc(-1 * (100% + var(--spacing))));
+    }
+    [data-direction="vertical"][data-pill="end"] > [data-slot="astryx-component-resize-handle-pill"] {
+      top: 0;
+      transform: translate(-50%, calc(100% + var(--spacing)));
+    }
+
+    /* always_visible: false hides the pill at rest; it then takes no
+       pointer. A bridge toward the line keeps the hover on the way to a
+       pill drawn outside the grab zone. */
+    [data-slot="astryx-component-resize-handle"]:not([data-always-visible]) > [data-slot="astryx-component-resize-handle-pill"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-resize-handle"]:not([data-always-visible]):not([data-pill="center"]) > [data-slot="astryx-component-resize-handle-pill"]::before {
+      content: "";
+      position: absolute;
+    }
+    [data-direction="horizontal"]:not([data-always-visible])[data-pill="start"] > [data-slot="astryx-component-resize-handle-pill"]::before {
+      inset-block: 0;
+      left: 0;
+      right: calc(-1 * var(--spacing) - 1px);
+    }
+    [data-direction="horizontal"]:not([data-always-visible])[data-pill="end"] > [data-slot="astryx-component-resize-handle-pill"]::before {
+      inset-block: 0;
+      left: calc(-1 * var(--spacing) - 1px);
+      right: 0;
+    }
+    [data-direction="vertical"]:not([data-always-visible])[data-pill="start"] > [data-slot="astryx-component-resize-handle-pill"]::before {
+      inset-inline: 0;
+      top: 0;
+      bottom: calc(-1 * var(--spacing) - 1px);
+    }
+    [data-direction="vertical"]:not([data-always-visible])[data-pill="end"] > [data-slot="astryx-component-resize-handle-pill"]::before {
+      inset-inline: 0;
+      top: calc(-1 * var(--spacing) - 1px);
+      bottom: 0;
+    }
+
+    /* Hover on the zone or the pill, or focus: the pill shows. A drag:
+       it takes the strong line colour. */
+    [data-slot="astryx-component-resize-handle"]:is(:focus, :has(> [data-slot="astryx-component-resize-handle-zone"]:hover, > [data-slot="astryx-component-resize-handle-pill"]:hover)):not([data-resizing]) > [data-slot="astryx-component-resize-handle-pill"] {
+      opacity: 1;
+      pointer-events: auto;
+      background-color: var(--border);
+    }
+    [data-slot="astryx-component-resize-handle"][data-resizing] > [data-slot="astryx-component-resize-handle-pill"] {
+      opacity: 1;
+      pointer-events: auto;
+      background-color: color-mix(in oklab, var(--foreground) 20%, transparent);
+    }
+    [aria-disabled="true"] > :is([data-slot="astryx-component-resize-handle-zone"], [data-slot="astryx-component-resize-handle-pill"]) {
+      cursor: default;
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-resize-handle"],
+    [data-slot="astryx-component-resize-handle-pill"] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* A collapsed region: 0 across on its axis, nothing drawn or reached.
+     Unlayered, so it beats a layout panel's padding and a host's
+     utilities. */
+  [data-astryx-component-resize-handle-collapsed="horizontal"] {
+    padding-inline: 0;
+    margin-inline: 0;
+    border-inline-width: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+  [data-astryx-component-resize-handle-collapsed="vertical"] {
+    padding-block: 0;
+    margin-block: 0;
+    border-block-width: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+source:
+  registry: "@astryx"
+  item: component-resize-handle
+  url: https://astryx.atmeta.com/shadcn/component-resize-handle.json
+  sha256: 444c872f79486a07dec15424d7465e2dd0c130bcd99ddf77e02ebda0e130003e
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

@@ -1,0 +1,181 @@
+{
+  "name": "astryx-component-resize-handle",
+  "type": "registry:component",
+  "title": "Resize Handle",
+  "description": "A draggable separator that sizes one region beside content that takes the rest, by pointer and keyboard, within a minimum and a maximum, collapsible, with a pill grip shown at rest or only on hover, focus and drag.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "6ea47ed9e1d7",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-resize-handle",
+      "url": "https://astryx.atmeta.com/shadcn/component-resize-handle.json",
+      "sha256": "444c872f79486a07dec15424d7465e2dd0c130bcd99ddf77e02ebda0e130003e",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "demoDependencies": [
+      "astryx-component-layout",
+      "astryx-component-layout-panel",
+      "astryx-component-list"
+    ],
+    "screenshot": {
+      "path": "screenshots/astryx-component-resize-handle.webp",
+      "width": 1344,
+      "height": 1548
+    },
+    "demo": "<div class=\"astryx-component-card astryx-component-button w-full min-w-0 flex flex-col gap-8\">\n  <%# The original's InvoicePreviewSplit: a card 320px wide (240 to 480) beside text that takes the rest. The pill sits on the card's side of the line. The row keeps 560px and scrolls sideways on a phone. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">A card sized by its handle, beside text</p>\n    <div class=\"w-full min-w-0 overflow-x-auto pb-1\" tabindex=\"0\" role=\"region\" aria-label=\"Invoice preview split\">\n      <div class=\"flex h-28 min-w-140\">\n        <%= poetry_card(id: \"astryx-component-resize-handle-invoice\", class: \"h-full\") do %>\n          <p class=\"text-sm font-medium\">Invoice INV-2041</p>\n          <p class=\"text-sm text-muted-foreground\">$1,280.00, due Nov 18</p>\n        <% end %>\n        <%= astryx_component_resize_handle(controls: \"astryx-component-resize-handle-invoice\", id: \"astryx-component-resize-handle-invoice-handle\",\n                                           default_size: 320, min_size: 240, max_size: 480, label: \"Resize invoice preview\") %>\n        <p class=\"min-w-0 flex-1 ps-6 pt-6 text-sm\">Line items, payments and notes for the selected invoice.</p>\n      </div>\n    </div>\n  </div>\n\n  <%# The original's workspace template, in small: a file explorer at the start of a layout, sized by a handle with a divider whose pill shows only on hover, focus and drag, collapsible, its size kept across reloads; and a terminal under the editor, sized by a vertical handle from below. The header's buttons collapse and expand the explorer through the handle's commands. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">A layout panel and a terminal, collapsible</p>\n    <%= poetry_card(class: \"h-88 w-full\", content_class: \"flex-1 min-h-0\", id: \"astryx-component-resize-handle-workspace-card\") do %>\n      <%= astryx_component_layout(id: \"astryx-component-resize-handle-workspace\") do |layout| %>\n        <% layout.with_header do %>\n          <div class=\"flex items-center gap-2 border-b px-4 py-2\">\n            <h4 class=\"text-sm font-semibold\">Workspace</h4>\n            <div class=\"ms-auto flex gap-1\">\n              <%= poetry_button(variant: :ghost, size: :sm, type: \"button\", command: \"--collapse\",\n                                commandfor: \"astryx-component-resize-handle-files-handle\") { \"Hide files\" } %>\n              <%= poetry_button(variant: :ghost, size: :sm, type: \"button\", command: \"--expand\",\n                                commandfor: \"astryx-component-resize-handle-files-handle\") { \"Show files\" } %>\n            </div>\n          </div>\n        <% end %>\n        <% layout.with_start do %>\n          <%= astryx_component_layout_panel(id: \"astryx-component-resize-handle-files\", padding: 2, label: \"Files\") do %>\n            <%= astryx_component_list(aria: { label: \"Files\" }) do |list| %>\n              <%= list.item(label: \"application.rb\") %>\n              <%= list.item(label: \"invoice.rb\", selected: true) %>\n              <%= list.item(label: \"routes.rb\") %>\n              <%= list.item(label: \"schema.rb\") %>\n            <% end %>\n          <% end %>\n          <%= astryx_component_resize_handle(controls: \"astryx-component-resize-handle-files\", id: \"astryx-component-resize-handle-files-handle\",\n                                             divider: true, always_visible: false, default_size: 180, min_size: 120, max_size: 280,\n                                             collapsible: true, collapsed_size: 50, auto_save_id: \"astryx-component-resize-handle-demo-files\",\n                                             label: \"Resize file explorer\") %>\n        <% end %>\n        <div class=\"flex h-full min-h-0 flex-col\">\n          <pre class=\"min-h-0 flex-1 overflow-hidden p-4 font-mono text-xs leading-5\" id=\"astryx-component-resize-handle-editor\">class Invoice &lt; ApplicationRecord\n  has_many :line_items\n\n  def total\n    line_items.sum(&amp;:amount)\n  end\nend</pre>\n          <%= astryx_component_resize_handle(controls: \"astryx-component-resize-handle-terminal\", id: \"astryx-component-resize-handle-terminal-handle\",\n                                             direction: :vertical, reversed: true, divider: true, always_visible: false,\n                                             default_size: 96, min_size: 56, collapsible: true, label: \"Resize terminal\") %>\n          <pre class=\"overflow-hidden bg-muted p-3 font-mono text-xs leading-5\" id=\"astryx-component-resize-handle-terminal\">$ bin/rails test test/models/invoice_test.rb\n4 runs, 9 assertions, 0 failures, 0 errors</pre>\n        </div>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# A disabled handle keeps its tab stop and refuses drags and keys; its pill sits on the line. Beside it, a share of the row: 40% of the row, never under 120px, the pill on the content's side. %>\n  <div class=\"w-full min-w-0 flex flex-col gap-1.5\">\n    <p class=\"text-xs text-muted-foreground\">Disabled, and a share of its row</p>\n    <div class=\"grid w-full min-w-0 items-start gap-4 sm:grid-cols-2\">\n      <div class=\"flex h-32 w-full min-w-0 overflow-hidden rounded-xl border bg-card\" id=\"astryx-component-resize-handle-locked-row\">\n        <div id=\"astryx-component-resize-handle-locked\" class=\"bg-muted p-3 text-sm\">Locked at 140px</div>\n        <%= astryx_component_resize_handle(controls: \"astryx-component-resize-handle-locked\", id: \"astryx-component-resize-handle-locked-handle\",\n                                           disabled: true, divider: true, pill_placement: :center, default_size: 140, min_size: 140, max_size: 140,\n                                           label: \"Resize locked panel\") %>\n        <p class=\"min-w-0 flex-1 p-3 text-sm\">The split is fixed.</p>\n      </div>\n      <div class=\"flex h-32 w-full min-w-0 overflow-hidden rounded-xl border bg-card\" id=\"astryx-component-resize-handle-share-row\">\n        <div id=\"astryx-component-resize-handle-share\" class=\"bg-muted p-3 text-sm\">40% of the row</div>\n        <%= astryx_component_resize_handle(controls: \"astryx-component-resize-handle-share\", id: \"astryx-component-resize-handle-share-handle\",\n                                           container: \"astryx-component-resize-handle-share-row\", divider: true, pill_placement: :end,\n                                           default_size: { percent: 40, min: 120 }, min_size: 120, label: \"Resize summary\") %>\n        <p class=\"min-w-0 flex-1 p-3 text-sm\">The rest of the row.</p>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_resize_handle",
+      "options": [
+        {
+          "name": "always_visible",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the pill at rest; false shows it only on hover, focus and drag."
+        },
+        {
+          "name": "auto_save_id",
+          "type": "string",
+          "description": "The localStorage key that keeps the size and the collapse state across reloads."
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "default": false,
+          "description": "Starts collapsed (with collapsible:). A saved state wins."
+        },
+        {
+          "name": "collapsed_label",
+          "type": "string",
+          "default": "Collapsed",
+          "description": "What the separator announces while the region is collapsed."
+        },
+        {
+          "name": "collapsed_size",
+          "type": "float",
+          "default": 40,
+          "description": "Pixels under which a released drag or a key step collapses the region."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": false,
+          "description": "Lets the region collapse to 0."
+        },
+        {
+          "name": "container",
+          "type": "string",
+          "description": "The id of the element a percentage is a share of; the window without it."
+        },
+        {
+          "name": "controls",
+          "type": "string",
+          "required": true,
+          "description": "The id of the element the handle sizes (its aria-controls). Required."
+        },
+        {
+          "name": "default_size",
+          "type": null,
+          "default": 250,
+          "description": "The starting size: pixels, \"40%\", or { percent:, min: } / { percent:, max: }. A percentage resolves once."
+        },
+        {
+          "name": "direction",
+          "type": "symbol",
+          "variants": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal",
+          "description": ":horizontal sizes a width (a handle between side-by-side regions); :vertical a height."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Refuses drags and keys; keeps its tab stop and says it is disabled."
+        },
+        {
+          "name": "divider",
+          "type": "boolean",
+          "default": false,
+          "description": "Draws a 1px line through the handle, for regions on one background."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Resize handle",
+          "description": "The separator's accessible name."
+        },
+        {
+          "name": "max_size",
+          "type": null,
+          "description": "The maximum, in the same forms; unbounded when unset."
+        },
+        {
+          "name": "min_size",
+          "type": null,
+          "default": 50,
+          "description": "The minimum, in the same forms; a percentage follows its basis."
+        },
+        {
+          "name": "pill_placement",
+          "type": "symbol",
+          "variants": [
+            "auto",
+            "start",
+            "end",
+            "center"
+          ],
+          "default": "auto",
+          "description": "Which side of the line the pill sits on: :start, :end, :center, or :auto (the region's side, the other while it is collapsed)."
+        },
+        {
+          "name": "reversed",
+          "type": "boolean",
+          "default": false,
+          "description": "The region is after the handle (an end or bottom panel): a drag toward the start grows it."
+        },
+        {
+          "name": "snaps",
+          "type": null,
+          "default": [],
+          "description": "Pixel sizes the region rests on; the arrows move from one to the next."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "controls: is the id of the element the handle sizes; put the handle right beside it, after it (before it with reversed: true for a region at the end), in the same flex row or column.",
+        "Do not give the region a width (or a height for direction: :vertical): the handle owns it. In an Astryx layout, leave the layout panel's width: unset.",
+        "Sizes are pixels (320, \"320px\"), \"40%\", or { percent: 40, min: 333 } / { percent: 10, max: 400 }; a percentage is a share of the window, or of container: (an id).",
+        "collapsible: true lets a drag released under collapsed_size:, Enter or a double-click collapse the region to 0.",
+        "Give each handle its own label: when a page has more than one (\"Resize sidebar\", \"Resize terminal\")."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_resize_handle/component.rb",
+      "target": "app/components/community/astryx_component_resize_handle/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_resize_handle/preview.rb",
+      "target": "app/components/community/astryx_component_resize_handle/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_resize_handle/style.rb",
+      "target": "app/components/community/astryx_component_resize_handle/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_resize_handle_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_resize_handle_controller.js"
+    }
+  ],
+  "docs": "astryx_component_resize_handle(controls: \"files\", default_size: 256, min_size: 160, max_size: 400, label: \"Resize file explorer\") is a role=\"separator\" that sizes the element whose id controls: names: put it right after that element in the same flex row (before it with reversed: true, for a region at the end), and give the region no width of its own. In an Astryx layout the region is an astryx_component_layout_panel(id:) without width:, and the panel and the handle both go in with_start (or with_end, handle first, reversed: true); any other element works too (the original's invoice preview card). direction: :vertical sizes a height (a terminal under an editor). Sizes are pixels (320 or \"320px\"), \"40%\", or { percent: 40, min: 333 } / { percent: 10, max: 400 }, a percentage with one pixel floor or ceiling: a share of the window, or of the element container: names. default_size: (250) resolves once; min_size: (50) and max_size: (none) follow their basis. snaps: [200, 320, 440] makes the region rest only on those sizes. collapsible: true lets a drag released under collapsed_size: (40 px), or thrown toward it, Enter and a double-click collapse the region to 0; the same restore the size it had. collapsed: true starts it collapsed. auto_save_id: keeps the size and the collapse state in localStorage under \"astryx-resizable:<id>\", in the original's format. The server writes the starting size in a <style> block carrying the page's CSP nonce (#id { flex-shrink: 0; width: ... }), so the first paint has it, and the separator's aria-valuenow, -min and -max. A Stimulus controller then writes the size as an inline style, steps 10px with the arrows (50 with Shift, from snap to snap with snaps:), goes to the bounds with Home and End, marks a collapsed region inert (moving focus inside it to the handle first) and dispatches community--astryx-component-resize-handle:resize with { size, collapsed }, :collapse and :expand with { size }. Buttons command it with command: \"--collapse\", \"--expand\" or \"--resize\" (value: pixels) and commandfor: the handle's id. divider: true draws the 1px line through the handle (leave the layout panel's divider: off beside it); always_visible: false shows the 3px by 32px pill only on hover, focus and drag; pill_placement: is :start, :end, :center or :auto (the region's side, the other while collapsed). disabled: true refuses drags and keys and keeps the tab stop. label: names it (\"Resize handle\" by default); collapsed_label: is what it announces while collapsed (\"Collapsed\"). A block replaces the pill. From the original's packages/core/src/Resizable/ at v0.7.22: ResizeHandle.tsx and the useResizable hook it is given (useResizable.ts, createResizable.ts, resizableModel.ts, resizeGesture.ts, separatorAttributes.ts, utils.ts)."
+}

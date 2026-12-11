@@ -1,0 +1,452 @@
+/* astryx-component-tokenizer - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Tokenizer (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Tokenizer/
+   Tokenizer.tsx and useEndLaneReserve.ts at v0.7.22, the list from
+   Typeahead/BaseTypeahead.tsx and TypeaheadItem.tsx, the field surface
+   from Field/inputStyles.stylex.ts and Field/InputClearButton.tsx, the
+   popup surface from Popover/usePopover.tsx, the tokens from
+   theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+   45% over the background, the accent -> ring, its muted tint -> ring at
+   20%, the surface -> background, the popover -> popover, the hover
+   overlay -> the foreground at 5%, the secondary text ->
+   muted-foreground, the status borders -> destructive, warning and
+   success. The look sits in the base layer, scoped to the control's
+   class and its parts' slots; the clear and status buttons are answered
+   outside it, over Poetry's button utilities. */
+@layer base {
+  /* The control: its edge, height and focus colours by size and status. */
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"] {
+    --astryx-component-tokenizer-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    --astryx-component-tokenizer-hover: color-mix(in oklab, var(--astryx-component-tokenizer-edge) 30%, transparent);
+    --astryx-component-tokenizer-focus: var(--ring);
+    --astryx-component-tokenizer-height: calc(var(--spacing) * 8);
+    --astryx-component-tokenizer-row: calc(var(--spacing) * 1.5);
+    position: relative;
+    min-width: 0;
+  }
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"][data-size="sm"] {
+    --astryx-component-tokenizer-height: calc(var(--spacing) * 7);
+    --astryx-component-tokenizer-row: calc(var(--spacing) * 1);
+  }
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"][data-size="lg"] {
+    --astryx-component-tokenizer-height: calc(var(--spacing) * 9);
+    --astryx-component-tokenizer-row: calc(var(--spacing) * 2);
+  }
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"][data-status="error"] {
+    --astryx-component-tokenizer-edge: var(--destructive);
+    --astryx-component-tokenizer-focus: var(--destructive);
+    --astryx-component-tokenizer-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+  }
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"][data-status="warning"] {
+    --astryx-component-tokenizer-edge: var(--warning);
+    --astryx-component-tokenizer-focus: var(--warning);
+    --astryx-component-tokenizer-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+  }
+  .astryx-component-tokenizer[data-slot="astryx-component-tokenizer"][data-status="success"] {
+    --astryx-component-tokenizer-edge: var(--success);
+    --astryx-component-tokenizer-focus: var(--success);
+    --astryx-component-tokenizer-hover: color-mix(in oklab, var(--success) 30%, transparent);
+  }
+
+  /* The box: a wrapping row of the start icon, the tokens and the input,
+     4px apart, 8px in from each side and 4px from the top and bottom. */
+  .astryx-component-tokenizer .astryx-component-tokenizer-box {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-height: var(--astryx-component-tokenizer-height);
+    padding-block: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 2);
+    border: 1px solid var(--astryx-component-tokenizer-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    cursor: text;
+    transition-property: border-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  /* With tokens the box is 3px in on every side, so a token's corner
+     sits concentric with the box's; every row stops short of the end
+     lane, and wrapped rows are 3px apart. */
+  .astryx-component-tokenizer[data-has-value] .astryx-component-tokenizer-box {
+    padding: calc(var(--spacing) * 1 - 1px);
+    padding-inline-end: calc(var(--spacing) * 1 - 1px + var(--astryx-component-tokenizer-reserve, 0px));
+    row-gap: calc(var(--spacing) * 1 - 1px);
+  }
+  /* An unfocused inline-overflow field: one line at the field's height,
+     its width the column's alone, so the hidden tokens never widen it. */
+  .astryx-component-tokenizer[data-truncated] .astryx-component-tokenizer-box {
+    flex-wrap: nowrap;
+    height: var(--astryx-component-tokenizer-height);
+    overflow: hidden;
+    contain: inline-size;
+  }
+  @media (hover: hover) {
+    .astryx-component-tokenizer:not([data-disabled]) .astryx-component-tokenizer-box:hover:not(:focus-within) {
+      box-shadow: inset 0 0 0 2px var(--astryx-component-tokenizer-hover);
+    }
+  }
+  .astryx-component-tokenizer:not([data-disabled]) .astryx-component-tokenizer-box:focus-within {
+    border-color: var(--astryx-component-tokenizer-focus);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+  @media (pointer: coarse) {
+    .astryx-component-tokenizer .astryx-component-tokenizer-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-tokenizer .astryx-component-tokenizer-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-tokenizer:not([data-disabled]) .astryx-component-tokenizer-box:focus-within {
+      border-color: Highlight;
+    }
+  }
+
+  /* Disabled: half strength, the default cursor, the resting edge; the
+     focus look comes back while the input has keyboard focus. */
+  .astryx-component-tokenizer[data-disabled] .astryx-component-tokenizer-box {
+    opacity: 0.5;
+    cursor: default;
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    box-shadow: none;
+  }
+  .astryx-component-tokenizer[data-disabled] .astryx-component-tokenizer-box:has(input[aria-disabled="true"]:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+
+  /* The start icon: 16px, muted, at the 1.5 stroke; 5px in from the
+     border's 3px inset while tokens show, the usual 8px in all. */
+  [data-slot="astryx-component-tokenizer-start"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-tokenizer-start"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-tokenizer[data-has-value] [data-slot="astryx-component-tokenizer-start"] {
+    position: relative;
+    z-index: 1;
+    margin-inline-start: calc(var(--spacing) * 1 + 1px);
+  }
+
+  /* A token: its own width, cut at the row's. */
+  .astryx-component-tokenizer-box > [data-slot="astryx-component-token"] {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .astryx-component-tokenizer-box > [data-slot="astryx-component-token"][hidden],
+  [data-slot="astryx-component-tokenizer-more"][hidden] {
+    display: none !important;
+  }
+
+  /* "+N more": supporting text, muted, 4px in. */
+  [data-slot="astryx-component-tokenizer-more"] {
+    flex-shrink: 0;
+    padding-inline: calc(var(--spacing) * 1);
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  /* The input: the rest of the row, its end clear of the end lane. */
+  input[data-slot="astryx-component-tokenizer-input"] {
+    display: block;
+    flex: 1 1 0%;
+    min-width: 60px;
+    margin: 0;
+    padding: 0;
+    padding-inline-end: var(--astryx-component-tokenizer-reserve, 0px);
+    border: 0;
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    outline: none;
+  }
+  input[data-slot="astryx-component-tokenizer-input"]::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .astryx-component-tokenizer[data-disabled] input[data-slot="astryx-component-tokenizer-input"] {
+    cursor: default;
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+      input[data-slot="astryx-component-tokenizer-input"] {
+        font-size: max(1rem, 0.875rem);
+      }
+    }
+  }
+  /* After the tokens the input follows the last one, 5px of text inset
+     in from it, and takes at least 40px, wrapping to its own row when
+     the row is full. Empty and unfocused (or read only) it claims no
+     room at all, so it never grows the field a blank row; empty and
+     focused it keeps just the caret's room. */
+  .astryx-component-tokenizer[data-has-value]:not([data-at-max], [data-truncated]) input[data-slot="astryx-component-tokenizer-input"] {
+    position: relative;
+    z-index: 0;
+    box-sizing: border-box;
+    flex: 1 1 40px;
+    width: 0;
+    min-width: 40px;
+    padding-inline-start: calc(var(--spacing) * 1 + 1px);
+    padding-inline-end: 0;
+  }
+  .astryx-component-tokenizer[data-has-value]:not([data-at-max], [data-truncated]) input[data-slot="astryx-component-tokenizer-input"]:placeholder-shown {
+    flex: 1 1 0px;
+  }
+  .astryx-component-tokenizer[data-has-value]:not([data-at-max], [data-truncated]) input[data-slot="astryx-component-tokenizer-input"]:placeholder-shown:is(:not(:focus), :read-only) {
+    min-width: 0;
+    margin-inline-start: calc(var(--spacing) * -1);
+    padding-inline-start: 0;
+  }
+  .astryx-component-tokenizer[data-has-value]:not([data-at-max], [data-truncated]) input[data-slot="astryx-component-tokenizer-input"]:placeholder-shown:focus:not(:read-only) {
+    min-width: calc(var(--spacing) * 1 + 3px);
+    margin-inline-end: -2px;
+  }
+  /* At the limit, or folded to one line, the input takes no room and
+     shows nothing. */
+  .astryx-component-tokenizer:is([data-at-max], [data-truncated]) input[data-slot="astryx-component-tokenizer-input"] {
+    position: absolute;
+    flex: 0 0 0px;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    opacity: 0;
+  }
+
+  /* The end lane: out of flow at the first row's end, 8px in from the
+     border, its controls 8px apart. */
+  [data-slot="astryx-component-tokenizer-end"] {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: calc(var(--spacing) * 2);
+    top: calc(var(--astryx-component-tokenizer-height) / 2 - 1px);
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    transform: translateY(-50%);
+  }
+  [data-slot="astryx-component-tokenizer-end-content"] {
+    display: inline-flex;
+    align-items: center;
+  }
+  [data-slot="astryx-component-tokenizer-status"] {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-tokenizer-status"] svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-tokenizer-status"][data-status="error"] { color: var(--destructive); }
+  [data-slot="astryx-component-tokenizer-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+  [data-slot="astryx-component-tokenizer-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+  /* The list: a manual popover, placed by the popper under the box, as
+     wide as the box or its widest row; the popover fill at the
+     container corner with the low shadow, deeper in the dark scheme. */
+  [data-slot="astryx-component-tokenizer-menu"] {
+    --astryx-component-tokenizer-ink: rgb(0 0 0 / 0.1);
+    box-sizing: border-box;
+    inset: auto;
+    width: auto;
+    height: auto;
+    min-width: var(--anchor-width, 0px);
+    max-width: calc(100dvw - calc(var(--spacing) * 4));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--radius-xl);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 1px 1px var(--astryx-component-tokenizer-ink), 0 2px 8px var(--astryx-component-tokenizer-ink);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  [data-slot="astryx-component-tokenizer-menu"]:where(.dark *) {
+    --astryx-component-tokenizer-ink: rgb(0 0 0 / 0.2);
+  }
+  [data-slot="astryx-component-tokenizer-menu"][hidden] {
+    display: none;
+  }
+  [data-slot="astryx-component-tokenizer-menu"][data-open] {
+    animation: community-astryx-component-tokenizer-enter 175ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+    transform-origin: 0 0;
+  }
+  [data-slot="astryx-component-tokenizer-menu"][data-open][data-side="top"] {
+    --astryx-component-tokenizer-from: 0 8px;
+    transform-origin: 0 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="astryx-component-tokenizer-menu"][data-open] {
+      animation: none;
+    }
+  }
+
+  /* The listbox: 4px of padding, at most 300px (or the room there is). */
+  [data-slot="astryx-component-tokenizer-list"] {
+    box-sizing: border-box;
+    max-height: min(300px, var(--available-height, 300px));
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 1);
+  }
+  [data-slot="astryx-component-tokenizer-empty"] {
+    padding: calc(var(--spacing) * 3);
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-tokenizer-empty"][hidden] {
+    display: none;
+  }
+
+  /* A row: 8px in from each side, 4, 6 or 8px from top and bottom by
+     size, at the element corner; the highlight is the hover overlay. */
+  [data-slot="astryx-component-tokenizer-option"] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    width: 100%;
+    padding-block: var(--astryx-component-tokenizer-row);
+    padding-inline: calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: start;
+    outline: none;
+  }
+  [data-slot="astryx-component-tokenizer-option"][hidden] {
+    display: none;
+  }
+  [data-slot="astryx-component-tokenizer-option"][data-highlighted] {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  @media (forced-colors: active) {
+    [data-slot="astryx-component-tokenizer-option"][data-highlighted] {
+      outline: 1px solid Highlight;
+    }
+  }
+
+  /* The row's content: the icon, then the label over the description,
+     each on one line and cut with an ellipsis. */
+  [data-slot="astryx-component-tokenizer-item"] {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  [data-slot="astryx-component-tokenizer-item-start"] {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-tokenizer-item-start"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-tokenizer-item-text"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-width: 0;
+  }
+  [data-slot="astryx-component-tokenizer-item-label"],
+  [data-slot="astryx-component-tokenizer-item-description"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="astryx-component-tokenizer-item-label"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--popover-foreground);
+  }
+  [data-slot="astryx-component-tokenizer-item-description"] {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+}
+
+/* The Clear all button and the status button: 20px, round the glyph, a
+   ghost's hover and press, the ring 2px out; outside the layer, over
+   Poetry's button utilities and theme. */
+.astryx-component-tokenizer [data-slot="astryx-component-tokenizer-end"] :is(button[data-slot="astryx-component-tokenizer-clear"], [data-slot="astryx-component-tokenizer-status"] button) {
+  position: relative;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  transition-property: background-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-tokenizer [data-slot="astryx-component-tokenizer-status"] button {
+  border-radius: 9999px;
+  color: inherit;
+}
+.astryx-component-tokenizer button[data-slot="astryx-component-tokenizer-clear"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+.astryx-component-tokenizer:not([data-has-value]) button[data-slot="astryx-component-tokenizer-clear"] {
+  display: none;
+}
+@media (hover: hover) {
+  .astryx-component-tokenizer button[data-slot="astryx-component-tokenizer-clear"]:hover {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    color: var(--muted-foreground);
+  }
+}
+.astryx-component-tokenizer button[data-slot="astryx-component-tokenizer-clear"]:active {
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.astryx-component-tokenizer :is(button[data-slot="astryx-component-tokenizer-clear"], [data-slot="astryx-component-tokenizer-status"] button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-tokenizer button[data-slot="astryx-component-tokenizer-clear"] {
+    transition-duration: 0s;
+  }
+}
+
+@keyframes community-astryx-component-tokenizer-enter {
+  from {
+    opacity: 0;
+    translate: var(--astryx-component-tokenizer-from, 0 -8px);
+    scale: 0.95;
+  }
+}
+

@@ -1,0 +1,533 @@
+/* astryx-component-richtext-rich-text-editor - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's RichTextEditor and RichTextEditorToolbar (MIT,
+   Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
+   packages/richtext/src/RichTextEditor.tsx, RichTextEditorToolbar.tsx and
+   editorTheme.ts at v0.7.22, the surface from
+   packages/core/src/Field/inputStyles.stylex.ts, the tokens from
+   theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+   45% over the background, the accent -> ring (focus) and primary (link
+   text), its muted tint -> ring at 20%, the surface -> background,
+   secondary text -> muted-foreground, the emphasized border -> the
+   foreground at 20%, muted and syntax backgrounds -> muted, the pressed
+   overlay -> the foreground at 10%, the status borders -> destructive,
+   warning and success. The look sits in the base layer, scoped to the
+   item's class and its parts' slots; the document's rules are scoped to
+   the document class, so a page showing stored content takes them too. */
+@layer base {
+  /* The field: its edge and focus colours by status, and the width the
+     sizing block may give it, never wider than its container. */
+  .astryx-component-richtext-rich-text-editor[data-slot="astryx-component-richtext-rich-text-editor"] {
+    --astryx-component-richtext-rich-text-editor-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    --astryx-component-richtext-rich-text-editor-hover: color-mix(in oklab, var(--astryx-component-richtext-rich-text-editor-edge) 30%, transparent);
+    --astryx-component-richtext-rich-text-editor-focus: var(--ring);
+    --astryx-component-richtext-rich-text-editor-pad-block: var(--spacing);
+    --astryx-component-richtext-rich-text-editor-pad-inline: calc(var(--spacing) * 2);
+    --astryx-component-richtext-rich-text-editor-pad-end: calc(var(--spacing) * 2);
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .astryx-component-richtext-rich-text-editor[data-size="lg"] {
+    --astryx-component-richtext-rich-text-editor-pad-block: calc(var(--spacing) * 2);
+  }
+  .astryx-component-richtext-rich-text-editor[data-status="error"] {
+    --astryx-component-richtext-rich-text-editor-edge: var(--destructive);
+    --astryx-component-richtext-rich-text-editor-focus: var(--destructive);
+    --astryx-component-richtext-rich-text-editor-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+  }
+  .astryx-component-richtext-rich-text-editor[data-status="warning"] {
+    --astryx-component-richtext-rich-text-editor-edge: var(--warning);
+    --astryx-component-richtext-rich-text-editor-focus: var(--warning);
+    --astryx-component-richtext-rich-text-editor-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+  }
+  .astryx-component-richtext-rich-text-editor[data-status="success"] {
+    --astryx-component-richtext-rich-text-editor-edge: var(--success);
+    --astryx-component-richtext-rich-text-editor-focus: var(--success);
+    --astryx-component-richtext-rich-text-editor-hover: color-mix(in oklab, var(--success) 30%, transparent);
+  }
+  .astryx-component-richtext-rich-text-editor:has([data-slot="astryx-component-richtext-rich-text-editor-status"]) {
+    --astryx-component-richtext-rich-text-editor-pad-end: calc(var(--spacing) * 8);
+  }
+
+  /* The surface: a column with the control edge, an 8px corner and the
+     background; a 2px inner ring on hover, the ring colour and its tint
+     inside while focus is within. A section inside publishes no padding
+     out of it. */
+  .astryx-component-richtext-rich-text-editor .astryx-component-richtext-rich-text-editor-box {
+    --astryx-container-padding-inline-start: 0px;
+    --astryx-container-padding-inline-end: 0px;
+    --astryx-container-padding-block-start: 0px;
+    --astryx-container-padding-block-end: 0px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--astryx-component-richtext-rich-text-editor-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    cursor: text;
+    transition-property: border-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-richtext-rich-text-editor:not([data-disabled]) .astryx-component-richtext-rich-text-editor-box:hover:not(:focus-within) {
+      box-shadow: inset 0 0 0 2px var(--astryx-component-richtext-rich-text-editor-hover);
+    }
+  }
+  .astryx-component-richtext-rich-text-editor:not([data-disabled]) .astryx-component-richtext-rich-text-editor-box:focus-within {
+    border-color: var(--astryx-component-richtext-rich-text-editor-focus);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .astryx-component-richtext-rich-text-editor .astryx-component-richtext-rich-text-editor-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-richtext-rich-text-editor:not([data-disabled]) .astryx-component-richtext-rich-text-editor-box:focus-within {
+      border-color: Highlight;
+    }
+  }
+  /* Disabled: half strength, the default cursor, the resting edge. */
+  .astryx-component-richtext-rich-text-editor[data-disabled] .astryx-component-richtext-rich-text-editor-box {
+    opacity: 0.5;
+    cursor: default;
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    box-shadow: none;
+  }
+
+  /* The toolbar: its section overlaps 4px of its own 8px above and
+     below and keeps 4px at the sides, so the controls sit in a 4px
+     gutter; a rule separates it from the writing area. */
+  .astryx-component-richtext-rich-text-editor .astryx-component-richtext-rich-text-editor-box > [data-slot="astryx-component-section"] {
+    --astryx-section-padding-inline-start: var(--spacing);
+    --astryx-section-padding-inline-end: var(--spacing);
+    margin: calc(var(--spacing) * -1) 0;
+    min-width: 0;
+  }
+  .astryx-component-richtext-rich-text-editor .astryx-component-richtext-rich-text-editor-box > [data-slot="astryx-component-section"] + [data-slot="astryx-component-richtext-rich-text-editor-body"] {
+    border-top: 1px solid var(--border);
+  }
+  .astryx-component-richtext-rich-text-editor [data-slot="astryx-component-toolbar-start"]:has(> [data-slot="astryx-component-richtext-rich-text-editor-actions"]) {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  /* The controls keep their widths and the row scrolls sideways when it
+     runs out of room. */
+  [data-slot="astryx-component-richtext-rich-text-editor-actions"] {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    gap: var(--spacing);
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-actions"] > * {
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-block"] {
+    display: flex;
+    flex-shrink: 0;
+  }
+  /* A pressed toggle: the 10% overlay over the ghost's fill. */
+  .astryx-component-richtext-rich-text-editor [data-astryx-component-richtext-rich-text-editor-action][aria-pressed="true"] {
+    background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+  }
+  /* Undo and Redo turn with the writing direction. */
+  .astryx-component-richtext-rich-text-editor :is([data-astryx-component-richtext-rich-text-editor-action="undo"], [data-astryx-component-richtext-rich-text-editor-action="redo"]) svg:dir(rtl) {
+    scale: -1 1;
+  }
+
+  /* The writing area: 4px above and below (8px at lg), 8px at the sides,
+     32px at the end beside the status glyph. */
+  [data-slot="astryx-component-richtext-rich-text-editor-body"] {
+    position: relative;
+    min-width: 0;
+    padding-block: var(--astryx-component-richtext-rich-text-editor-pad-block);
+    padding-inline-start: var(--astryx-component-richtext-rich-text-editor-pad-inline);
+    padding-inline-end: var(--astryx-component-richtext-rich-text-editor-pad-end);
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-content"] {
+    position: relative;
+    min-height: var(--astryx-component-richtext-rich-text-editor-min-height, 4.5rem);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    outline: none;
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+      [data-slot="astryx-component-richtext-rich-text-editor-content"],
+      [data-slot="astryx-component-richtext-rich-text-editor-placeholder"] {
+        font-size: max(1rem, 0.875rem);
+      }
+    }
+  }
+  .astryx-component-richtext-rich-text-editor[data-disabled] [data-slot="astryx-component-richtext-rich-text-editor-content"] {
+    cursor: default;
+  }
+  .astryx-component-richtext-rich-text-editor[data-disabled] [data-slot="astryx-component-richtext-rich-text-editor-content"] a {
+    pointer-events: none;
+    cursor: default;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-placeholder"] {
+    position: absolute;
+    inset-block-start: var(--astryx-component-richtext-rich-text-editor-pad-block);
+    inset-inline-start: var(--astryx-component-richtext-rich-text-editor-pad-inline);
+    inset-inline-end: var(--astryx-component-richtext-rich-text-editor-pad-end);
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* The status glyph: 8px from the top and the end, over the text. */
+  [data-slot="astryx-component-richtext-rich-text-editor-status"] {
+    position: absolute;
+    top: calc(var(--spacing) * 2);
+    inset-inline-end: calc(var(--spacing) * 2);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-status"] svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-status"][data-status="error"] { color: var(--destructive); }
+  [data-slot="astryx-component-richtext-rich-text-editor-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+  [data-slot="astryx-component-richtext-rich-text-editor-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+  /* The counter: at the end, 4px under the field, 12px muted text; the
+     error colour past the limit. */
+  [data-slot="astryx-component-richtext-rich-text-editor-counter"] {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--spacing);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-counter"][data-over] {
+    color: var(--destructive);
+  }
+
+  /* The link popover's row: the address field fills it, its error under
+     it, and the icon buttons 4px apart. */
+  [data-slot="astryx-component-richtext-rich-text-editor-link-form"] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing);
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-link-field"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: var(--spacing);
+    min-width: 0;
+  }
+  [data-astryx-component-richtext-rich-text-editor-button]:not([hidden]) {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  /* The document: 14/20 text, blocks at a 680px measure, 12px between
+     paragraphs and lists, 16px round quotes and code, 24px round rules,
+     and no outer margin at the document's edges. */
+  .astryx-component-richtext-rich-text-editor-document {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    overflow-wrap: break-word;
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-p, .astryx-component-richtext-rich-text-editor-ul, .astryx-component-richtext-rich-text-editor-ol) {
+    margin-block: calc(var(--spacing) * 3);
+    max-width: 680px;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-p {
+    font-weight: inherit;
+    color: inherit;
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-h1, .astryx-component-richtext-rich-text-editor-h2, .astryx-component-richtext-rich-text-editor-h3, .astryx-component-richtext-rich-text-editor-h4, .astryx-component-richtext-rich-text-editor-h5, .astryx-component-richtext-rich-text-editor-h6) {
+    max-width: 680px;
+    font-weight: 600;
+    color: inherit;
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-h1, .astryx-component-richtext-rich-text-editor-h2, .astryx-component-richtext-rich-text-editor-h3) {
+    margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-h4, .astryx-component-richtext-rich-text-editor-h5, .astryx-component-richtext-rich-text-editor-h6) {
+    margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h1 { font-size: 1.5rem; line-height: 2rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h2 { font-size: 1.25rem; line-height: 1.75rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h3 { font-size: 1.0625rem; line-height: 1.5rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h4 { font-size: 0.875rem; line-height: 1.25rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h5 { font-size: 0.75rem; line-height: 1.25rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-h6 { font-size: 0.625rem; line-height: 1rem; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-quote {
+    margin-block: calc(var(--spacing) * 4);
+    margin-inline: 0;
+    max-width: 680px;
+    padding-inline-start: calc(var(--spacing) * 4);
+    border-inline-start: 2px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+    color: var(--muted-foreground);
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-ul, .astryx-component-richtext-rich-text-editor-ol) {
+    padding-inline: 0;
+    list-style-position: outside;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-disc { list-style-type: disc; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-circle { list-style-type: circle; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-square { list-style-type: square; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-decimal { list-style-type: decimal; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-alpha { list-style-type: lower-alpha; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-roman { list-style-type: lower-roman; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-li {
+    position: relative;
+    margin-block: 0 2px;
+    margin-inline-start: calc(var(--spacing) * 6);
+    padding-block: var(--spacing);
+    list-style-type: inherit;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-li:last-child {
+    margin-bottom: 0;
+  }
+  /* An item holding a nested list shows no marker of its own. */
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-li-nested {
+    margin-top: calc(var(--spacing) * 2);
+    padding-top: 0;
+    list-style-type: none;
+  }
+  /* A task item (a check list's, or the original's task in a bulleted
+     list): no marker, its text 28px in, after the 20px checkbox and an
+     8px gap. The item stays a list item; the checkbox is its own. */
+  .astryx-component-richtext-rich-text-editor-document :is([data-astryx-component-richtext-rich-text-editor-task], .astryx-component-richtext-rich-text-editor-li-checked, .astryx-component-richtext-rich-text-editor-li-unchecked) {
+    margin-inline-start: 0;
+    padding-inline-start: calc(var(--spacing) * 7);
+    list-style-type: none;
+    outline: none;
+  }
+  /* The checkbox: a 20px box over the start of its item's first line.
+     Drawn on the server it sits in the item; in the editor it sits beside
+     the editable text, where the controller writes its place. */
+  .astryx-component-richtext-rich-text-editor-task-box {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    color: var(--primary-foreground);
+  }
+  .astryx-component-richtext-rich-text-editor-document li > .astryx-component-richtext-rich-text-editor-task-box {
+    inset-inline-start: 0;
+    top: var(--spacing);
+  }
+  [data-slot="astryx-component-richtext-rich-text-editor-body"] > .astryx-component-richtext-rich-text-editor-task-box {
+    top: 0;
+    left: 0;
+  }
+  /* The box: the control edge round the background and a 4px corner; the
+     primary fill when checked, with the original's check over it. */
+  .astryx-component-richtext-rich-text-editor-task-box > input {
+    appearance: none;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 1px solid color-mix(in oklab, var(--foreground) 45%, var(--background));
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-richtext-rich-text-editor-task-box > input:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  @media (hover: hover) {
+    .astryx-component-richtext-rich-text-editor-task-box > input:not(:disabled, [aria-readonly="true"]):hover {
+      border-color: color-mix(in srgb, color-mix(in oklab, var(--foreground) 45%, var(--background)), var(--foreground) 20%);
+      background-color: color-mix(in srgb, var(--background), var(--foreground) 5%);
+    }
+    .astryx-component-richtext-rich-text-editor-task-box > input:not(:disabled, [aria-readonly="true"]):checked:hover {
+      border-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+      background-color: color-mix(in srgb, var(--primary), var(--foreground) 15%);
+    }
+  }
+  /* Read-only and disabled boxes take no press. */
+  .astryx-component-richtext-rich-text-editor-task-box:has(> input:is(:disabled, [aria-readonly="true"])) {
+    pointer-events: none;
+  }
+  .astryx-component-richtext-rich-text-editor-task-box > input:disabled {
+    border-color: var(--border);
+  }
+  .astryx-component-richtext-rich-text-editor-task-box > input:disabled:not(:checked) {
+    background-color: var(--muted);
+  }
+  .astryx-component-richtext-rich-text-editor-task-box > svg {
+    position: absolute;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .astryx-component-richtext-rich-text-editor-task-box > input:checked + svg {
+    opacity: 1;
+  }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .astryx-component-richtext-rich-text-editor-task-box > input {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-richtext-rich-text-editor-task-box > input {
+      appearance: auto;
+    }
+    .astryx-component-richtext-rich-text-editor-task-box > svg {
+      display: none;
+    }
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-link {
+    color: var(--primary);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-link[aria-disabled="true"] {
+    cursor: default;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-bold { font-weight: 600; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-italic { font-style: italic; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-underline { text-decoration: underline; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-strike { text-decoration: line-through; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-underline-strike { text-decoration: underline line-through; }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-code {
+    padding-inline: var(--spacing);
+    border-radius: var(--radius-sm);
+    background-color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  /* A code block: monospace on the muted fill in a bordered 8px box, at
+     least the measure wide, its language named at the top. */
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-code-block {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: min(680px, 100%);
+    max-width: 100%;
+    margin-block: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    overflow-wrap: break-word;
+    unicode-bidi: plaintext;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-code-block:is([data-language]:not([data-language=""], [data-language="plaintext"])) {
+    padding-top: calc(var(--spacing) * 12);
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-code-block:is([data-language]:not([data-language=""], [data-language="plaintext"]))::before {
+    content: attr(data-language);
+    position: absolute;
+    top: calc(var(--spacing) * 3);
+    inset-inline-start: calc(var(--spacing) * 4);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    user-select: none;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-hr {
+    margin-block: calc(var(--spacing) * 6);
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-hr-selected {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+    margin-block: calc(var(--spacing) * 4);
+    overflow-x: auto;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-row {
+    border-bottom: 1px solid var(--border);
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-row:last-child {
+    border-bottom-color: transparent;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-cell {
+    box-sizing: content-box;
+    padding: calc(var(--spacing) * 2);
+    border-inline-end: 1px solid var(--border);
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-cell:last-child {
+    border-inline-end-width: 0;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-cell-header {
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  .astryx-component-richtext-rich-text-editor-document .astryx-component-richtext-rich-text-editor-table-cell-selected {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* A block first or last in its parent takes no outer margin there. */
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-p, .astryx-component-richtext-rich-text-editor-h1, .astryx-component-richtext-rich-text-editor-h2, .astryx-component-richtext-rich-text-editor-h3, .astryx-component-richtext-rich-text-editor-h4, .astryx-component-richtext-rich-text-editor-h5, .astryx-component-richtext-rich-text-editor-h6, .astryx-component-richtext-rich-text-editor-quote, .astryx-component-richtext-rich-text-editor-ul, .astryx-component-richtext-rich-text-editor-ol, .astryx-component-richtext-rich-text-editor-code-block, .astryx-component-richtext-rich-text-editor-hr, .astryx-component-richtext-rich-text-editor-table-wrapper):first-child {
+    margin-top: 0;
+  }
+  .astryx-component-richtext-rich-text-editor-document :is(.astryx-component-richtext-rich-text-editor-p, .astryx-component-richtext-rich-text-editor-h1, .astryx-component-richtext-rich-text-editor-h2, .astryx-component-richtext-rich-text-editor-h3, .astryx-component-richtext-rich-text-editor-h4, .astryx-component-richtext-rich-text-editor-h5, .astryx-component-richtext-rich-text-editor-h6, .astryx-component-richtext-rich-text-editor-quote, .astryx-component-richtext-rich-text-editor-ul, .astryx-component-richtext-rich-text-editor-ol, .astryx-component-richtext-rich-text-editor-code-block, .astryx-component-richtext-rich-text-editor-hr, .astryx-component-richtext-rich-text-editor-table-wrapper):last-child {
+    margin-bottom: 0;
+  }
+  /* Indentation and alignment drawn on the server; the editor writes the
+     same as inline style once it runs. */
+  [data-astryx-component-richtext-rich-text-editor-indent="1"] { padding-inline-start: calc(1 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-indent="2"] { padding-inline-start: calc(2 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-indent="3"] { padding-inline-start: calc(3 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-indent="4"] { padding-inline-start: calc(4 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-indent="5"] { padding-inline-start: calc(5 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-indent="6"] { padding-inline-start: calc(6 * var(--lexical-indent-base-value, 40px)); }
+  [data-astryx-component-richtext-rich-text-editor-align="left"] { text-align: left; }
+  [data-astryx-component-richtext-rich-text-editor-align="center"] { text-align: center; }
+  [data-astryx-component-richtext-rich-text-editor-align="right"] { text-align: right; }
+  [data-astryx-component-richtext-rich-text-editor-align="justify"] { text-align: justify; }
+  [data-astryx-component-richtext-rich-text-editor-align="start"] { text-align: start; }
+  [data-astryx-component-richtext-rich-text-editor-align="end"] { text-align: end; }
+}
+
