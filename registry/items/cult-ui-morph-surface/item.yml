@@ -1,0 +1,131 @@
+name: cult-ui-morph-surface
+type: registry:component
+title: Morph surface
+description: A bar that springs open into a small feedback form, its dot travelling to the form's corner, with Cmd+Enter to send and a check in the dot after.
+traits:
+  - animated
+docs: >-
+  Render cult_ui_morph_surface for the original's 360 by 44 bar, a dot, "Morph
+  Surface" (title:) and a trigger reading "Feedback" (trigger_label:, also the
+  field's label), and pass url: for the form to post its field as "message"
+  (name:). A click anywhere on the bar, or Enter on its trigger, springs it
+  open to 360 by 200 (expanded_width: and expanded_height:; the root keeps
+  that box, up to its container's width) and focuses the field, whose hint is
+  placeholder:. collapsed_width: takes pixels or "auto" for the bar's own
+  width, and collapsed_height: its height. Escape in the field, a press that
+  starts and ends outside the surface, or a send closes it; Cmd+Enter sends and
+  a blank field is refused. With url: the surface closes and shows a check in
+  its dot once the post succeeds (a Turbo form submission); without it nothing
+  is posted and the check shows at once. Every send first dispatches
+  community--cult-ui-morph-surface:submit with detail.message (cancel it to keep
+  the post back), then :success; :open and :close follow every change.
+  open: true renders it open. Give it an id: and a button with commandfor: that
+  id and command: "--toggle" (or "--open", "--close") moves it; the controller
+  keeps aria-expanded on every such button, so the button can show its words
+  with group-aria-expanded classes. with_trigger_icon puts an icon before the
+  trigger's words. animation_speed: divides every spring's stiffness (2 is
+  slower). trigger_class: and content_class: add classes to the trigger and the
+  form. A Turbo morph puts back the state the server renders. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_morph_surface_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Under reduced motion
+  (the visitor's setting, or data-motion="reduce" on the html element, unless
+  data-motion="full") every change lands at once.
+css: |
+  /* Adapted from cult-ui's morph-surface (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The root keeps the open size's box, up to its container's width, and
+     holds the springs: the surface's (stiffness 550, damping 45, mass 0.7:
+     447 ms) and the check's (500, 22: 568 ms). The controller writes them
+     again when animation_speed: is not 1; the component writes a size
+     that differs from the original's. */
+  [data-slot="cult-ui-morph-surface"] {
+    --cult-ui-morph-surface-surface-duration: 447ms;
+    --cult-ui-morph-surface-surface-spring: linear(0, 0.057, 0.175, 0.305, 0.427, 0.534, 0.624, 0.699, 0.759, 0.808, 0.847, 0.878, 0.903, 0.923, 0.938, 0.951, 0.961, 0.969, 0.975, 0.98, 0.984, 0.988, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
+    --cult-ui-morph-surface-check-duration: 568ms;
+    --cult-ui-morph-surface-check-spring: linear(0, 0.068, 0.234, 0.445, 0.659, 0.848, 0.995, 1.095, 1.151, 1.169, 1.16, 1.133, 1.098, 1.061, 1.029, 1.003, 0.985, 0.975, 0.971, 0.973, 0.977, 0.983, 0.989, 0.995, 0.999, 1.002, 1.004, 1.005, 1.005, 1.004, 1.003, 1.002, 1);
+    width: var(--cult-ui-morph-surface-expanded-width, 360px);
+    max-width: 100%;
+    height: var(--cult-ui-morph-surface-expanded-height, 200px);
+    container-type: inline-size;
+  }
+
+  /* The surface springs between the bar's size and corners and the
+     form's. It opens at once and closes 80 ms late; closed, a hover
+     brightens it over 200 ms. */
+  [data-slot="cult-ui-morph-surface-panel"] {
+    width: var(--cult-ui-morph-surface-collapsed-width, 360px);
+    max-width: 100%;
+    height: var(--cult-ui-morph-surface-collapsed-height, 44px);
+    border-radius: 20px;
+    interpolate-size: allow-keywords;
+    box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.05), 0px 1px 1px 0px rgba(255, 252, 240, 0.5) inset, 0px 0px 0px 1px hsla(0, 0%, 100%, 0.1) inset, 0px 0px 1px 0px rgba(28, 27, 26, 0.5);
+    transition-property: width, height, border-radius, filter;
+    transition-duration: var(--cult-ui-morph-surface-surface-duration), var(--cult-ui-morph-surface-surface-duration), var(--cult-ui-morph-surface-surface-duration), 200ms;
+    transition-timing-function: var(--cult-ui-morph-surface-surface-spring), var(--cult-ui-morph-surface-surface-spring), var(--cult-ui-morph-surface-surface-spring), cubic-bezier(0.4, 0, 0.2, 1);
+    transition-delay: 80ms, 80ms, 80ms, 0s;
+  }
+  :where(.dark) [data-slot="cult-ui-morph-surface-panel"] {
+    box-shadow: 0px 1px 0px 0px hsla(0, 0%, 0%, 0.02) inset, 0px 0px 0px 1px hsla(0, 0%, 0%, 0.02) inset, 0px 0px 0px 1px rgba(255, 255, 255, 0.25);
+  }
+  [data-slot="cult-ui-morph-surface"][data-open="true"] > [data-slot="cult-ui-morph-surface-panel"] {
+    width: var(--cult-ui-morph-surface-expanded-width, 360px);
+    height: var(--cult-ui-morph-surface-expanded-height, 200px);
+    border-radius: 14px;
+    transition-delay: 0s;
+  }
+
+  /* The form takes the open size, centred at the surface's foot, and its
+     content fades in and out on the surface's spring. Hidden while
+     closed, once the fade is done. */
+  [data-slot="cult-ui-morph-surface-form"] {
+    width: min(var(--cult-ui-morph-surface-expanded-width, 360px), 100cqw);
+    height: var(--cult-ui-morph-surface-expanded-height, 200px);
+  }
+  [data-slot="cult-ui-morph-surface-content"] {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--cult-ui-morph-surface-surface-duration) var(--cult-ui-morph-surface-surface-spring), visibility 0s linear var(--cult-ui-morph-surface-surface-duration);
+  }
+  [data-slot="cult-ui-morph-surface"][data-open="true"] [data-slot="cult-ui-morph-surface-content"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--cult-ui-morph-surface-surface-duration) var(--cult-ui-morph-surface-surface-spring), visibility 0s;
+  }
+
+  /* After a send the check springs into the dot 0.3 s later, scaling from
+     half its size, and leaves the same way. */
+  [data-slot="cult-ui-morph-surface-check"] {
+    opacity: 0;
+    scale: 0.5;
+    transition-property: opacity, scale;
+    transition-duration: var(--cult-ui-morph-surface-check-duration);
+    transition-timing-function: var(--cult-ui-morph-surface-check-spring);
+    transition-delay: 300ms;
+  }
+  [data-slot="cult-ui-morph-surface"][data-success="true"] [data-slot="cult-ui-morph-surface-check"] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* Reduced motion: every change lands at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-morph-surface-panel"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-morph-surface-content"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-morph-surface-check"] {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-morph-surface-panel"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-morph-surface-content"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-morph-surface-check"] {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: morph-surface
+  url: https://cult-ui.com/r/morph-surface.json
+  sha256: 3bcb9772e7ea24ea9d38de27ceadca6e1b52736063283ca9112e5b96f264f5c0
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

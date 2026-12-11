@@ -1,0 +1,55 @@
+/* cult-ui-mock-browser-window - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's mock-browser-window (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The window's shadows, light and dark, and the address bar's inset
+   shadow, in the base layer so a host's shadow class wins. */
+@layer base {
+  [data-slot="cult-ui-mock-browser-window"] {
+    box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.05), 0px 1px 1px 0px rgba(255, 252, 240, 0.5) inset, 0px 0px 0px 1px hsla(0, 0%, 100%, 0.1) inset, 0px 0px 1px 0px rgba(28, 27, 26, 0.5);
+  }
+  :where(.dark) [data-slot="cult-ui-mock-browser-window"] {
+    box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.3) inset, 0px 0px 0px 1px hsla(0, 0%, 0%, 0.2) inset, 0px 0px 1px 0px rgba(255, 255, 255, 0.1);
+  }
+  [data-slot="cult-ui-mock-browser-window-address-bar"] {
+    box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.03) inset;
+  }
+}
+
+/* The window lights are the original's own colours in every scheme.
+   Under a minimal header they are grey rings (the theme's muted
+   surface); chrome, or a full header, lights them red, yellow and
+   green, a shade darker under the pointer. */
+[data-slot="cult-ui-mock-browser-window-close"] {
+  --cult-ui-mock-browser-window-lit: oklch(63.7% 0.237 25.331);
+  --cult-ui-mock-browser-window-hover: oklch(57.7% 0.245 27.325);
+}
+[data-slot="cult-ui-mock-browser-window-minimize"] {
+  --cult-ui-mock-browser-window-lit: oklch(79.5% 0.184 86.047);
+  --cult-ui-mock-browser-window-hover: oklch(68.1% 0.162 75.834);
+}
+[data-slot="cult-ui-mock-browser-window-zoom"] {
+  --cult-ui-mock-browser-window-lit: oklch(72.3% 0.219 149.579);
+  --cult-ui-mock-browser-window-hover: oklch(62.7% 0.194 149.214);
+}
+[data-slot="cult-ui-mock-browser-window"]:is([data-variant="chrome"], [data-header-style="full"]) [data-slot="cult-ui-mock-browser-window-lights"] > * {
+  background-color: var(--cult-ui-mock-browser-window-lit);
+}
+[data-slot="cult-ui-mock-browser-window"]:is([data-variant="chrome"], [data-header-style="full"]) [data-slot="cult-ui-mock-browser-window-lights"] > *:hover {
+  background-color: var(--cult-ui-mock-browser-window-hover);
+}
+
+/* Lit outside chrome, each light shows its mark under the pointer: a
+   dash, a dash and a square, in a dark shade of its colour. */
+[data-slot="cult-ui-mock-browser-window"][data-header-style="full"]:not([data-variant="chrome"]) [data-slot="cult-ui-mock-browser-window-lights"] > * > * {
+  display: block;
+}
+[data-slot="cult-ui-mock-browser-window-close-mark"] {
+  background-color: oklch(39.6% 0.141 25.723 / 0.6);
+}
+[data-slot="cult-ui-mock-browser-window-minimize-mark"] {
+  background-color: oklch(42.1% 0.095 57.708 / 0.6);
+}
+[data-slot="cult-ui-mock-browser-window-zoom-mark"] {
+  border-color: oklch(39.3% 0.095 152.535 / 0.6);
+}
+

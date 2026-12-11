@@ -1,0 +1,34 @@
+<%# The root keeps the open size's box; the surface sits at its foot and
+    grows upward. The bar is the surface's last row, and the form lies over
+    it at the open size, clipped while the surface is smaller. Both dots
+    are always rendered: the root's data-open shows one, and the controller
+    moves the shown one from where the other was drawn. %>
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:panel)) do %>
+    <%= element_tag(:div, **dock_attributes) do %>
+      <%= element_tag(:div, **element_attributes(:row)) do %>
+        <%= element_tag(:div, **element_attributes(:brand)) do %>
+          <%= element_tag(:span, check, **element_attributes(:dot, { "aria-hidden" => "true" })) %>
+          <%= element_tag(:span, title_text, **element_attributes(:title)) %>
+        <% end %>
+        <%= element_tag(:button, **trigger_attributes) do %>
+          <% if trigger_icon? %><%= element_tag(:span, trigger_icon, **element_attributes(:trigger_icon, { "aria-hidden" => "true" })) %><% end %>
+          <%= element_tag(:span, trigger_text, **element_attributes(:trigger_label)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= form_with(url: url.presence || "#", method: :post, html: form_attributes) do %>
+      <%= element_tag(:div, **element_attributes(:content)) do %>
+        <%= element_tag(:div, **element_attributes(:header)) do %>
+          <%= element_tag(:label, trigger_text, **element_attributes(:label, { "for" => field_id })) %>
+          <%= element_tag(:button, **element_attributes(:submit, { "type" => "submit" })) do %>
+            <%= element_tag(:kbd, "⌘", **element_attributes(:kbd)) %>
+            <%= element_tag(:kbd, "Enter", **element_attributes(:kbd, { "class" => css(:kbd_wide) })) %>
+          <% end %>
+        <% end %>
+        <%= text_area_tag(name, nil, field_attributes) %>
+      <% end %>
+      <%= element_tag(:span, "", **element_attributes(:form_dot, { "aria-hidden" => "true" })) %>
+    <% end %>
+  <% end %>
+<% end %>

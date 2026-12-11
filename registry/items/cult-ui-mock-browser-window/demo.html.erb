@@ -1,0 +1,78 @@
+<%# The original's demo: the window in a muted box under Preview, then the
+    Window Settings that change it at once. Each control names the window
+    (data-cult-ui-mock-browser-window-for: its id) and one of its options,
+    and the window's controller takes the setting. The presets are
+    buttons whose --configure command sets several options and moves the
+    controls with them. Sidebar Position shows while Show Sidebar is on,
+    as in the original. %>
+<% window = "browser-window" %>
+<% bind = ->(option) { { "data-cult-ui-mock-browser-window-for": window, "data-cult-ui-mock-browser-window-option": option.to_s } } %>
+<% items = [{ label: "Overview", active: true }, { label: "Users", badge: "12" },
+            { label: "Analytics", badge: "new" }, { label: "Settings" }] %>
+<% choice = lambda do |option, label, value, choices|
+     id = "#{window}-#{option.to_s.tr("_", "-")}"
+     safe_join([ poetry_label(for_id: id) { label },
+                 poetry_select(id: id, value: value, trigger_class: "w-full", **bind.(option)) do |select|
+                   choices.each { |word, text| select.with_item(value: word) { text } }
+                 end ])
+   end %>
+<div class="group/settings w-full min-w-0 space-y-12">
+  <div class="space-y-8">
+    <div>
+      <h2 class="mb-6 text-lg font-semibold">Preview</h2>
+      <div class="flex justify-center rounded-xl border bg-muted/30 p-4 sm:p-8">
+        <%= cult_ui_mock_browser_window(id: window, variant: :chrome, header_style: :full, size: :lg, show_sidebar: true,
+                                        sidebar_position: :left, url: "https://example.com/dashboard",
+                                        sidebar_items: items, class: "w-full") %>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-8">
+    <h2 class="text-lg font-semibold">Window Settings</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div class="space-y-2">
+        <%= choice.(:variant, "Browser", "chrome", { "chrome" => "Chrome", "safari" => "Safari" }) %>
+      </div>
+
+      <div class="space-y-2">
+        <%= choice.(:header_style, "Header Style", "full", { "minimal" => "Minimal", "full" => "Address Bar" }) %>
+      </div>
+
+      <div class="space-y-2">
+        <%= choice.(:size, "Size", "lg", { "sm" => "Small", "md" => "Medium", "lg" => "Large", "xl" => "Extra Large" }) %>
+      </div>
+
+      <div class="space-y-2 md:col-span-2 lg:col-span-1">
+        <%= poetry_label(for_id: "#{window}-url") { "URL" } %>
+        <%= poetry_input(id: "#{window}-url", value: "https://example.com/dashboard", placeholder: "https://example.com",
+                         **bind.(:url)) %>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <%= poetry_label(for_id: "#{window}-show-sidebar") { "Show Sidebar" } %>
+          <%= poetry_switch(id: "#{window}-show-sidebar", checked: true, **bind.(:show_sidebar)) %>
+        </div>
+      </div>
+
+      <div class="hidden space-y-2 group-has-[#browser-window-show-sidebar[aria-checked=true]]/settings:block">
+        <%= choice.(:sidebar_position, "Sidebar Position", "left", { "left" => "Left", "right" => "Right" }) %>
+      </div>
+
+      <div class="space-y-2 md:col-span-2 lg:col-span-1">
+        <%= poetry_label(id: "#{window}-presets") { "Quick Presets" } %>
+        <div role="group" aria-labelledby="browser-window-presets" class="flex gap-2">
+          <%= poetry_button(variant: :outline, size: :sm, class: "flex-1 bg-transparent", command: "--configure",
+                            commandfor: window, value: "variant=chrome&header_style=full&show_sidebar=true&size=lg") do %>
+            Chrome Dashboard
+          <% end %>
+          <%= poetry_button(variant: :outline, size: :sm, class: "flex-1 bg-transparent", command: "--configure",
+                            commandfor: window, value: "variant=safari&header_style=minimal&show_sidebar=false&size=md") do %>
+            Safari Minimal
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

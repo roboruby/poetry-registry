@@ -1,0 +1,58 @@
+name: cult-ui-onboarding
+type: registry:component
+title: Onboarding
+description: A multi-step onboarding card with a step's title, dots for the steps, Back and Next, and parts for its steps' content (a feature carousel beside a picture, questions answered with choice cards, a numbered tips list), made to sit in a dialog.
+docs: >-
+  cult_ui_onboarding(complete_label: "Start Creating") { |onboarding| ... }
+  renders a card; each onboarding.with_step(title:, description:) { ... } is
+  a step, its title and description heading the card while it shows over a
+  row of dots (indicator: :pills for pills), its block the step's content.
+  The parts build that content: onboarding.feature_carousel([{ icon:, title:,
+  description:, image:, alt: }]) renders the features as tabs beside the
+  chosen one's picture, and its tabs are the step's sub-steps, which Next
+  walks before it leaves the step and Back comes back to from the step
+  after; onboarding.questions([{ title:, name:, label:, choices: [{ value:,
+  label:, icon: }], required:, columns: 3 }]) shows one question at a time,
+  a choice moving on after 0.3 s (the last question's to the next step);
+  onboarding.choice_group(name:, choices:, label:, required:, columns:,
+  advance:) is one group alone; onboarding.tips(["...", "..."], title:
+  "Tips", image: url, alt: "...") numbers tips beside a picture. A choice is
+  a native radio named name:, so a form round the card posts it, and
+  required: true keeps Next disabled until something is chosen. Back is
+  disabled on the first tab of the first step; the last step's button reads
+  complete_label: (back_label: and next_label: name the others). step: and
+  sub_step: open it elsewhere. Put it in poetry_dialog(show_close_button:
+  false): the shown step's title names the dialog, whose own header is not
+  drawn, and the complete button closes it, bringing the card back to its
+  first step. A step or tab change dispatches
+  community--cult-ui-onboarding:change with { step, subStep }, and the
+  complete button community--cult-ui-onboarding:complete. Pictures are
+  addresses, never bundled. Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_onboarding_controller.js.
+css: |
+  /* Adapted from cult-ui's onboarding (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. In a Poetry
+     dialog, sheet or drawer the onboarding's header is the overlay's:
+     the overlay's own header (its required title, which still names it
+     until the controller points it at the shown step's title) is not
+     drawn. */
+  dialog:has([data-slot="cult-ui-onboarding"]) > :is([data-slot="dialog-header"], [data-slot="sheet-header"], [data-slot="drawer-header"]) {
+    display: none;
+  }
+  /* Reduced motion: the dots, tabs and choices change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is([data-slot="cult-ui-onboarding-dot"], [data-slot="cult-ui-onboarding-tab"], [data-slot="cult-ui-onboarding-choice"]) {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] :is([data-slot="cult-ui-onboarding-dot"], [data-slot="cult-ui-onboarding-tab"], [data-slot="cult-ui-onboarding-choice"]) {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: onboarding
+  url: https://cult-ui.com/r/onboarding.json
+  sha256: 24e1d993e503bb2a27bec43fb5ac4af44c8e4a27a6c442dcaa9b9dd7b6d194a1
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

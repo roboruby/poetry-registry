@@ -1,0 +1,133 @@
+{
+  "name": "cult-ui-mock-browser-window",
+  "type": "registry:component",
+  "title": "Mock browser window",
+  "description": "A browser window mockup round a page, in a generic, Chrome or Safari look, with an address bar, a sidebar on any side and four sizes.",
+  "registryDependencies": [
+    "icon",
+    "select",
+    "switch"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "24b5ec5d872d",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "mock-browser-window",
+      "url": "https://cult-ui.com/r/mock-browser-window.json",
+      "sha256": "6f90c71902f78f60573515c16d2361a32a1700b494047d0c293be4d10a25dfbe",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "device-frame",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-mock-browser-window.webp",
+      "width": 1344,
+      "height": 1752
+    },
+    "demo": "<%# The original's demo: the window in a muted box under Preview, then the\n    Window Settings that change it at once. Each control names the window\n    (data-cult-ui-mock-browser-window-for: its id) and one of its options,\n    and the window's controller takes the setting. The presets are\n    buttons whose --configure command sets several options and moves the\n    controls with them. Sidebar Position shows while Show Sidebar is on,\n    as in the original. %>\n<% window = \"browser-window\" %>\n<% bind = ->(option) { { \"data-cult-ui-mock-browser-window-for\": window, \"data-cult-ui-mock-browser-window-option\": option.to_s } } %>\n<% items = [{ label: \"Overview\", active: true }, { label: \"Users\", badge: \"12\" },\n            { label: \"Analytics\", badge: \"new\" }, { label: \"Settings\" }] %>\n<% choice = lambda do |option, label, value, choices|\n     id = \"#{window}-#{option.to_s.tr(\"_\", \"-\")}\"\n     safe_join([ poetry_label(for_id: id) { label },\n                 poetry_select(id: id, value: value, trigger_class: \"w-full\", **bind.(option)) do |select|\n                   choices.each { |word, text| select.with_item(value: word) { text } }\n                 end ])\n   end %>\n<div class=\"group/settings w-full min-w-0 space-y-12\">\n  <div class=\"space-y-8\">\n    <div>\n      <h2 class=\"mb-6 text-lg font-semibold\">Preview</h2>\n      <div class=\"flex justify-center rounded-xl border bg-muted/30 p-4 sm:p-8\">\n        <%= cult_ui_mock_browser_window(id: window, variant: :chrome, header_style: :full, size: :lg, show_sidebar: true,\n                                        sidebar_position: :left, url: \"https://example.com/dashboard\",\n                                        sidebar_items: items, class: \"w-full\") %>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"space-y-8\">\n    <h2 class=\"text-lg font-semibold\">Window Settings</h2>\n    <div class=\"grid gap-6 md:grid-cols-2 lg:grid-cols-3\">\n      <div class=\"space-y-2\">\n        <%= choice.(:variant, \"Browser\", \"chrome\", { \"chrome\" => \"Chrome\", \"safari\" => \"Safari\" }) %>\n      </div>\n\n      <div class=\"space-y-2\">\n        <%= choice.(:header_style, \"Header Style\", \"full\", { \"minimal\" => \"Minimal\", \"full\" => \"Address Bar\" }) %>\n      </div>\n\n      <div class=\"space-y-2\">\n        <%= choice.(:size, \"Size\", \"lg\", { \"sm\" => \"Small\", \"md\" => \"Medium\", \"lg\" => \"Large\", \"xl\" => \"Extra Large\" }) %>\n      </div>\n\n      <div class=\"space-y-2 md:col-span-2 lg:col-span-1\">\n        <%= poetry_label(for_id: \"#{window}-url\") { \"URL\" } %>\n        <%= poetry_input(id: \"#{window}-url\", value: \"https://example.com/dashboard\", placeholder: \"https://example.com\",\n                         **bind.(:url)) %>\n      </div>\n\n      <div class=\"space-y-2\">\n        <div class=\"flex items-center justify-between\">\n          <%= poetry_label(for_id: \"#{window}-show-sidebar\") { \"Show Sidebar\" } %>\n          <%= poetry_switch(id: \"#{window}-show-sidebar\", checked: true, **bind.(:show_sidebar)) %>\n        </div>\n      </div>\n\n      <div class=\"hidden space-y-2 group-has-[#browser-window-show-sidebar[aria-checked=true]]/settings:block\">\n        <%= choice.(:sidebar_position, \"Sidebar Position\", \"left\", { \"left\" => \"Left\", \"right\" => \"Right\" }) %>\n      </div>\n\n      <div class=\"space-y-2 md:col-span-2 lg:col-span-1\">\n        <%= poetry_label(id: \"#{window}-presets\") { \"Quick Presets\" } %>\n        <div role=\"group\" aria-labelledby=\"browser-window-presets\" class=\"flex gap-2\">\n          <%= poetry_button(variant: :outline, size: :sm, class: \"flex-1 bg-transparent\", command: \"--configure\",\n                            commandfor: window, value: \"variant=chrome&header_style=full&show_sidebar=true&size=lg\") do %>\n            Chrome Dashboard\n          <% end %>\n          <%= poetry_button(variant: :outline, size: :sm, class: \"flex-1 bg-transparent\", command: \"--configure\",\n                            commandfor: window, value: \"variant=safari&header_style=minimal&show_sidebar=false&size=md\") do %>\n            Safari Minimal\n          <% end %>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_mock_browser_window",
+      "options": [
+        {
+          "name": "header_style",
+          "type": "symbol",
+          "variants": [
+            "minimal",
+            "full"
+          ],
+          "default": "minimal",
+          "description": "minimal draws the lights alone (grey rings, but in chrome); full lights them and adds the address bar."
+        },
+        {
+          "name": "show_sidebar",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the sidebar."
+        },
+        {
+          "name": "sidebar_items",
+          "type": null,
+          "description": "The sidebar's items, hashes of label:, active:, badge: and icon: (a Poetry icon name); without them the original's four (Dashboard, Analytics, Settings, Profile)."
+        },
+        {
+          "name": "sidebar_position",
+          "type": "symbol",
+          "variants": [
+            "left",
+            "right",
+            "top",
+            "bottom"
+          ],
+          "default": "left",
+          "description": "Where the sidebar sits: left, right, or top or bottom as a 4rem bar with the items in a row."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "default": "md",
+          "description": "The window's height and widest width: sm (16rem, 24rem), md (20rem, 42rem), lg (24rem, 56rem) or xl (32rem, 72rem); the sidebar is 8 to 16rem wide with it."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "default": "https://example.com",
+          "description": "The address bar's text."
+        },
+        {
+          "name": "variant",
+          "type": "symbol",
+          "variants": [
+            "generic",
+            "chrome",
+            "safari"
+          ],
+          "default": "generic",
+          "description": "The window's look: generic and safari draw ringed lights and a rounded address bar, chrome bare lights and a pill."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The content block fills the window's main area, which has no padding of its own: give the content its own padding. size: sets the height (sm 16rem to xl 32rem) and the widest width; add w-full where it sits in a flex row.",
+        "sidebar_items: are hashes of label:, active:, badge: and icon: (a Poetry icon name). The sidebar is drawn when show_sidebar: is true or sidebar_items: are given, so a control can show it later.",
+        "With an id:, a control with data-cult-ui-mock-browser-window-for: the id and data-cult-ui-mock-browser-window-option: an option's name (variant, header_style, size, show_sidebar, sidebar_position, url) changes it at once: a poetry_select, a poetry_switch or a text input. A button with command: \"--configure\", commandfor: the id and a value such as \"variant=safari&size=md\" sets several."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_mock_browser_window/component.html.erb",
+      "target": "app/components/community/cult_ui_mock_browser_window/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_mock_browser_window/component.rb",
+      "target": "app/components/community/cult_ui_mock_browser_window/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_mock_browser_window/preview.rb",
+      "target": "app/components/community/cult_ui_mock_browser_window/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_mock_browser_window/style.rb",
+      "target": "app/components/community/cult_ui_mock_browser_window/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_mock_browser_window_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_mock_browser_window_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_mock_browser_window with a block: the block fills the window's main area, which has no padding of its own. variant: takes generic (the default), chrome or safari; header_style: minimal (the lights alone, grey but in chrome) or full (lit lights and an address bar showing url:, https://example.com when not given); size: sm, md (the default), lg or xl sets the height (16 to 32rem) and the widest width (24 to 72rem), so give it w-full where it sits in a flex row. show_sidebar: true shows a sidebar of sidebar_items: (hashes of label:, active:, badge: and icon:, a Poetry icon name; the original's four without them) at sidebar_position: left (the default), right, or top or bottom as a bar with the items in a row. The window fades out over its lower half. Every look is drawn on the server from data attributes on the root, so it renders right with no JavaScript; the sidebar is drawn when show_sidebar: is true or sidebar_items: are given. With an id:, a poetry_select, poetry_switch or input with data-cult-ui-mock-browser-window-for: the id and data-cult-ui-mock-browser-window-option: an option's name (variant, header_style, size, show_sidebar, sidebar_position, url) changes the window at once, and a button with command: \"--configure\", commandfor: the id and a value such as variant=safari&header_style=minimal sets several options and moves the bound controls with them. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_mock_browser_window_controller.js; poetry:add adds it to config/controllers_manifest.json."
+}

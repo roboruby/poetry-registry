@@ -1,0 +1,64 @@
+/* cult-ui-organic-card - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's organic-card (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+   The surface: one colour on the root, the card token unless
+   background_color: sets it, that the body and the band both fill from. */
+[data-slot="cult-ui-organic-card"] {
+  --cult-ui-organic-card-surface: var(--card);
+}
+
+/* While the card is hovered (or focused as a link) the band's slope moves
+   from x 518.6 to 470 of its 670 units over 300ms, and the badge in the
+   notch grows by a tenth, on the same ease. */
+[data-slot="cult-ui-organic-card-band-path"] {
+  transition: d 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-slot="cult-ui-organic-card"]:is(:hover, :focus-visible) [data-slot="cult-ui-organic-card-band-path"] {
+  d: path("M670 0H0V91C0 102.046 8.9543 111 20 111H470C477.575 111 484.499 106.721 487.888 99.9469L522.347 31.0531C525.736 24.2789 532.66 20 540.234 20H650C661.046 20 670 11.0457 670 0Z");
+}
+[data-slot="cult-ui-organic-card-footer-icon"] {
+  transition: scale 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-slot="cult-ui-organic-card"]:is(:hover, :focus-visible) [data-slot="cult-ui-organic-card-footer-icon"] {
+  scale: 1.1;
+}
+
+/* The entrance: each part fades in from 10px below over 0.5s, the image
+   first and the badge last, 50ms apart after 150ms. The keyframe ends at
+   the element's own style, so the finished card is what renders. */
+@keyframes community-cult-ui-organic-card-fade-in-up {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+[data-slot="cult-ui-organic-card"][data-entrance="true"] :is(
+  [data-slot="cult-ui-organic-card-image"],
+  [data-slot="cult-ui-organic-card-eyebrow"],
+  [data-slot="cult-ui-organic-card-title"],
+  [data-slot="cult-ui-organic-card-description"],
+  [data-slot="cult-ui-organic-card-footer-label"],
+  [data-slot="cult-ui-organic-card-footer-icon"]
+) {
+  animation: community-cult-ui-organic-card-fade-in-up 0.5s ease-out 150ms backwards;
+}
+[data-slot="cult-ui-organic-card"][data-entrance="true"] [data-slot="cult-ui-organic-card-eyebrow"] { animation-delay: 200ms; }
+[data-slot="cult-ui-organic-card"][data-entrance="true"] [data-slot="cult-ui-organic-card-title"] { animation-delay: 250ms; }
+[data-slot="cult-ui-organic-card"][data-entrance="true"] [data-slot="cult-ui-organic-card-description"] { animation-delay: 300ms; }
+[data-slot="cult-ui-organic-card"][data-entrance="true"] [data-slot="cult-ui-organic-card-footer-label"] { animation-delay: 350ms; }
+[data-slot="cult-ui-organic-card"][data-entrance="true"] [data-slot="cult-ui-organic-card-footer-icon"] { animation-delay: 400ms; }
+
+/* Under reduced motion (the visitor's setting, or data-motion="reduce" on
+   the html element, unless data-motion="full") the parts show at rest and
+   the hover shape and the badge's size land at once. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) [data-slot="cult-ui-organic-card"] [data-slot^="cult-ui-organic-card-"] {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-motion="reduce"] [data-slot="cult-ui-organic-card"] [data-slot^="cult-ui-organic-card-"] {
+  animation: none;
+  transition: none;
+}
+

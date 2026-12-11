@@ -1,0 +1,140 @@
+{
+  "name": "cult-ui-pixel-heading-character",
+  "type": "registry:component",
+  "title": "Pixel heading character",
+  "description": "A heading whose every character wears one of five pixel faces and moves through them on hover, on focus or on its own, in four modes.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "8de1867b9642",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "pixel-heading-character",
+      "url": "https://cult-ui.com/r/pixel-heading-character.json",
+      "sha256": "b4a9e2ca1f026675c91120a93399ea1c89e3153a2c3b80b12e63ef9ed3539fca",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "pixel"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-pixel-heading-character.webp",
+      "width": 1344,
+      "height": 1120
+    },
+    "demo": "<%# The original's configurator: the heading in a bordered frame, then the\n    twelve controls. Each control names the heading\n    (data-cult-ui-pixel-heading-character-for: its id) and an option, and\n    the heading's controller takes the setting at once; the outputs in the\n    slider labels show theirs. The mode buttons and Restart are commands to\n    the heading, which starts again from 0 as the original's demo remounts\n    it. The characters field and the face select show while Isolate\n    Characters is on, as in the original. The five Geist Pixel faces are\n    loaded here by address (OFL-1.1, from the geist package on jsDelivr)\n    and named by the custom properties the item reads; an app defines them\n    in its own stylesheet. %>\n<% heading = \"pixel-heading\" %>\n<% names = ->(option) { { \"data-cult-ui-pixel-heading-character-for\": heading, \"data-cult-ui-pixel-heading-character-option\": option.to_s } } %>\n<% caption = \"text-xs font-medium uppercase tracking-wider text-muted-foreground\" %>\n<% slider = lambda do |option, label, value, min, max, step, unit|\n     tag.div(class: \"space-y-2\") do\n       safe_join([ poetry_label(id: \"#{heading}-#{option}-label\", class: caption) do\n                     tag.span { safe_join([ \"#{label}: \", tag.output(value.to_s, **names.(option)), unit ]) }\n                   end,\n                   poetry_slider(name: option.to_s, value: value, min: min, max: max, step: step,\n                                 labelled_by: \"#{heading}-#{option}-label\", **names.(option)) ])\n     end\n   end %>\n<% switch = lambda do |option, label, checked|\n     tag.div(class: \"space-y-2\") do\n       safe_join([ poetry_label(for_id: \"#{heading}-#{option}\", class: caption) { label },\n                   poetry_switch(id: \"#{heading}-#{option}\", checked: checked, **names.(option)) ])\n     end\n   end %>\n<div id=\"pixel-heading-demo\" class=\"w-full min-w-0 space-y-8 py-4\">\n  <%= tag.style(nonce: content_security_policy_nonce) do %>\n    @font-face { font-family: \"GeistPixelSquare\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelGrid\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Grid.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelCircle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Circle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelTriangle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Triangle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelLine\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Line.woff2\") format(\"woff2\"); }\n    #pixel-heading-demo {\n      --pixel-heading-demo-fallback: \"Geist Mono\", ui-monospace, SFMono-Regular, \"Roboto Mono\", Menlo, Monaco, \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace;\n      --font-pixel-square: \"GeistPixelSquare\", var(--pixel-heading-demo-fallback);\n      --font-pixel-grid: \"GeistPixelGrid\", var(--pixel-heading-demo-fallback);\n      --font-pixel-circle: \"GeistPixelCircle\", var(--pixel-heading-demo-fallback);\n      --font-pixel-triangle: \"GeistPixelTriangle\", var(--pixel-heading-demo-fallback);\n      --font-pixel-line: \"GeistPixelLine\", var(--pixel-heading-demo-fallback);\n    }\n  <% end %>\n  <div class=\"flex min-h-[160px] items-center justify-center rounded-lg border border-border/40 bg-background p-8\">\n    <%= cult_ui_pixel_heading_character(id: heading, text: \"Pixel Fonts\", mode: :wave, auto_play: true, show_label: true,\n                                        cycle_interval: 340, stagger_delay: 200, default_font_index: 3,\n                                        class: \"text-5xl tracking-tight md:text-7xl\") %>\n  </div>\n  <div class=\"grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3\">\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-text\", class: caption) { \"Text\" } %>\n      <%= poetry_input(id: \"#{heading}-text\", value: \"Pixel Fonts\", placeholder: \"Enter heading text\", **names.(:text)) %>\n    </div>\n    <div class=\"space-y-2\">\n      <span id=\"pixel-heading-mode-label\" class=\"block text-xs leading-none font-medium uppercase tracking-wider text-muted-foreground\">Mode</span>\n      <div role=\"group\" aria-labelledby=\"pixel-heading-mode-label\" class=\"flex flex-wrap gap-1.5\">\n        <% %w[uniform multi wave random].each do |mode| %>\n          <%= poetry_button(variant: :secondary, size: :xs, command: \"--mode\", commandfor: heading, value: mode,\n                            aria: { pressed: (mode == \"wave\").to_s },\n                            class: \"bg-muted text-muted-foreground hover:bg-muted/80 aria-pressed:bg-foreground \" \\\n                                   \"aria-pressed:text-background aria-pressed:hover:bg-foreground/90\") { mode } %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-heading_level\", class: caption) { \"Heading Level\" } %>\n      <%= poetry_select(id: \"#{heading}-heading_level\", value: \"h1\", trigger_class: \"w-full\", **names.(:heading_level)) do |select| %>\n        <% %w[h1 h2 h3 h4 h5 h6].each do |level| %>\n          <% select.with_item(value: level) { level } %>\n        <% end %>\n      <% end %>\n    </div>\n    <%= slider.(:cycle_interval, \"Cycle Interval\", 340, 30, 500, 10, \"ms\") %>\n    <%= slider.(:stagger_delay, \"Stagger Delay\", 200, 0, 200, 5, \"ms\") %>\n    <%= slider.(:default_font_index, \"Default Font Index\", 3, 0, 4, 1, \"\") %>\n    <%= switch.(:auto_play, \"Auto Play\", true) %>\n    <%= switch.(:show_label, \"Show Label\", true) %>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-prefix\", class: caption) { \"Prefix\" } %>\n      <%= poetry_input(id: \"#{heading}-prefix\", value: \"\", placeholder: \"e.g. Shadcn,\", **names.(:prefix)) %>\n    </div>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-prefix_font\", class: caption) { \"Prefix Font\" } %>\n      <%= poetry_select(id: \"#{heading}-prefix_font\", value: \"none\", trigger_class: \"w-full\", **names.(:prefix_font)) do |select| %>\n        <% %w[none square grid circle triangle line].each do |face| %>\n          <% select.with_item(value: face) { face } %>\n        <% end %>\n      <% end %>\n    </div>\n    <div class=\"group/isolate space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-isolate\", class: caption) { \"Isolate Characters\" } %>\n      <div class=\"space-y-2\">\n        <%= poetry_switch(id: \"#{heading}-isolate\", checked: false, **names.(:isolate)) %>\n        <div class=\"hidden gap-2 group-has-[#pixel-heading-isolate[aria-checked=true]]/isolate:flex\">\n          <%= poetry_label(for_id: \"#{heading}-isolate_characters\", class: \"sr-only\") { \"Isolated characters\" } %>\n          <%= poetry_input(id: \"#{heading}-isolate_characters\", value: \"x\", placeholder: \"chars\", class: \"w-20\",\n                           **names.(:isolate_characters)) %>\n          <%= poetry_label(for_id: \"#{heading}-isolate_font\", class: \"sr-only\") { \"Isolated characters' font\" } %>\n          <%= poetry_select(id: \"#{heading}-isolate_font\", value: \"sans\", class: \"flex-1\", trigger_class: \"w-full\",\n                            **names.(:isolate_font)) do |select| %>\n            <% select.with_item(value: \"sans\") { \"sans\" } %>\n            <% select.with_item(value: \"mono\") { \"mono\" } %>\n          <% end %>\n        </div>\n      </div>\n    </div>\n    <div class=\"space-y-2\">\n      <span class=\"block text-xs leading-none font-medium uppercase tracking-wider text-muted-foreground\">Reset Animation</span>\n      <%= poetry_button(variant: :outline, command: \"--restart\", commandfor: heading) { \"Restart\" } %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_pixel_heading_character",
+      "options": [
+        {
+          "name": "auto_play",
+          "type": "boolean",
+          "default": false,
+          "description": "Runs the faces from the start, with no hover or focus."
+        },
+        {
+          "name": "cycle_interval",
+          "type": "integer",
+          "default": 150,
+          "description": "Milliseconds between one face and the next, per character."
+        },
+        {
+          "name": "default_font_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The face uniform starts on, 0 to 4: square, grid, circle, triangle, line."
+        },
+        {
+          "name": "heading_level",
+          "type": "symbol",
+          "variants": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ],
+          "default": "h1",
+          "description": "The element the heading renders as, :h1 to :h6."
+        },
+        {
+          "name": "isolate",
+          "type": null,
+          "description": "Characters that never move, each to \"sans\" or \"mono\": { \"x\" => \"sans\" }."
+        },
+        {
+          "name": "mode",
+          "type": "symbol",
+          "variants": [
+            "uniform",
+            "multi",
+            "wave",
+            "random"
+          ],
+          "default": "multi",
+          "description": "How the faces spread and move: :uniform (one face for all, cycling), :multi (golden-ratio spread, each character cycling after the one before), :wave (the faces flow left to right) or :random (each character scrambles)."
+        },
+        {
+          "name": "prefix",
+          "type": "string",
+          "description": "Still text before the moving characters, followed by a space."
+        },
+        {
+          "name": "prefix_font",
+          "type": "symbol",
+          "default": "none",
+          "description": "The prefix's face: :none (the heading's own) or a pixel face."
+        },
+        {
+          "name": "show_label",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the mode's name under the heading while it runs."
+        },
+        {
+          "name": "stagger_delay",
+          "type": "integer",
+          "default": 50,
+          "description": "Milliseconds each character starts after the one before (multi, wave and random)."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The heading's words; the block's text when not given."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (Geist Pixel's five faces in the original); where one is missing the heading's own font shows.",
+        "Size the heading with class: on the root (text-5xl tracking-tight md:text-7xl); the heading inherits it.",
+        "With an id:, controls on the page tune it at once: data-cult-ui-pixel-heading-character-for: the id and data-cult-ui-pixel-heading-character-option: an option's name (text, cycle_interval, stagger_delay, default_font_index, auto_play, show_label, prefix, prefix_font, heading_level; isolate, isolate_characters and isolate_font build isolate: from a switch, a field and a select). A button with commandfor: the id and command: \"--mode\" (value: the mode) or \"--restart\" starts it again."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_character/component.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_character/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_character/preview.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_character/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_character/style.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_character/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_pixel_heading_character_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_pixel_heading_character_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_pixel_heading_character(text: \"Pixel Fonts\", class: \"text-5xl tracking-tight md:text-7xl\") (or give the words as the block) and each character wears a pixel face; the heading inherits the type class: gives its root. The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (the original loads Geist Pixel's five faces, GeistPixelSquare and the rest, from the geist package) in the app's stylesheet; where one is missing the heading's own font shows. mode: is :multi (the golden-ratio spread, each character cycling after the one before), :wave (the faces flow left to right), :random (each character scrambles) or :uniform (one face for the whole heading, starting on default_font_index:, 0 to 4). cycle_interval: (150) and stagger_delay: (50) are milliseconds. Hovering or focusing the heading runs the faces from the start, leaving or blurring it stops them where they are, and Enter or Space steps once; auto_play: runs them from the start. show_label: shows the mode's name (or uniform's face) under the heading while it runs, from the host's translations (community.cult_ui_pixel_heading_character.modes.* and .faces.*). prefix: is still text before the words, in prefix_font: (:none or a face); isolate: { \"x\" => \"sans\" } keeps characters in a sans or mono face. heading_level: picks h1 to h6. In uniform mode each new face dispatches community--cult-ui-pixel-heading-character:change with { index, face }. With an id:, controls on the page tune it at once: a poetry_slider, poetry_switch, poetry_select or input with data-cult-ui-pixel-heading-character-for: the id and data-cult-ui-pixel-heading-character-option: the option's name (isolate, isolate_characters and isolate_font build isolate: from a switch, a field and a select); an <output> with the same pair shows the setting; a button with commandfor: the id and command: \"--mode\" (value: the mode) or \"--restart\" starts it again, and the --mode buttons wear aria-pressed. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_pixel_heading_character_controller.js; poetry:add adds it to config/controllers_manifest.json. The faces move only while the heading is on screen and the tab is visible, and reduced motion holds them still."
+}

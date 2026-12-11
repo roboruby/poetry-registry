@@ -1,0 +1,139 @@
+name: cult-ui-neumorph-button
+type: registry:component
+title: Neumorph button
+description: Neumorphic button component with soft shadows and tactile interaction effects
+traits:
+  - own-colors
+docs: >-
+  Render cult_ui_neumorph_button(intent: :primary) { "Save" }: Poetry's button
+  with a solid face, a darker line along its bottom edge and a glow under it.
+  intent: is :default (dark brown), :primary (blue), :secondary (white with a
+  grey border) or :danger (red); size: is :small, :medium (the default, upper
+  case) or :large; full_width: true spans its container. disabled: makes it
+  paler, flat and half opaque; loading: true, set by the server, disables it,
+  shows a spinner before the label and dims the label. type: is :button by
+  default (:submit for a form); href: makes it a real link, and every other
+  keyword (id:, class:, data:, aria:) lands on it. The colours are the item's
+  own, the same in light and dark; a host recolours an intent by setting its
+  custom properties (--cult-ui-neumorph-button-bg, -bg-hover, -bg-active,
+  -bg-disabled, -fg, -border, -edge, -glow and their -hover and -active
+  forms) in a class. Hovering grows the button to 1.02 and pressing shrinks
+  it to 0.98 on a bouncy spring, in CSS; under reduced motion (the visitor's
+  setting, or data-motion="reduce" on the html element, unless
+  data-motion="full") it does not grow or shrink.
+css: |
+  /* Adapted from cult-ui's neumorph-button (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     Each intent's palette, the same in light and dark: the face at rest,
+     hovered, pressed and disabled, the text, the border, the line along
+     the bottom edge (an inset shadow) and the glow under the button, with
+     the three shadows built from them. In the base layer, so a host's
+     class can set any of them. */
+  @layer base {
+    [data-slot="cult-ui-neumorph-button"] {
+      --cult-ui-neumorph-button-bg: #36322f;
+      --cult-ui-neumorph-button-bg-hover: #4a4542;
+      --cult-ui-neumorph-button-bg-active: #2a2724;
+      --cult-ui-neumorph-button-bg-disabled: #8c8885;
+      --cult-ui-neumorph-button-fg: #fff;
+      --cult-ui-neumorph-button-border: transparent;
+      --cult-ui-neumorph-button-edge: #171310;
+      --cult-ui-neumorph-button-edge-hover: #171310;
+      --cult-ui-neumorph-button-edge-active: #171310;
+      --cult-ui-neumorph-button-glow: rgba(58, 33, 8, 58%);
+      --cult-ui-neumorph-button-glow-hover: rgba(58, 33, 8, 64%);
+      --cult-ui-neumorph-button-glow-active: rgba(58, 33, 8, 70%);
+      --cult-ui-neumorph-button-shadow: inset 0px -2.108433723449707px 0px 0px var(--cult-ui-neumorph-button-edge),
+        0px 1.2048193216323853px 6.325301647186279px 0px var(--cult-ui-neumorph-button-glow);
+      --cult-ui-neumorph-button-shadow-hover: inset 0px -2.53012px 0px 0px var(--cult-ui-neumorph-button-edge-hover),
+        0px 1.44578px 7.59036px 0px var(--cult-ui-neumorph-button-glow-hover);
+      --cult-ui-neumorph-button-shadow-active: inset 0px -1.5px 0px 0px var(--cult-ui-neumorph-button-edge-active),
+        0px 0.5px 2px 0px var(--cult-ui-neumorph-button-glow-active);
+    }
+    [data-slot="cult-ui-neumorph-button"][data-intent="primary"] {
+      --cult-ui-neumorph-button-bg: #2c7be5;
+      --cult-ui-neumorph-button-bg-hover: #3d8df5;
+      --cult-ui-neumorph-button-bg-active: #1a68d1;
+      --cult-ui-neumorph-button-bg-disabled: #9fc3f5;
+      --cult-ui-neumorph-button-edge: #1a68d1;
+      --cult-ui-neumorph-button-edge-hover: #2c7be5;
+      --cult-ui-neumorph-button-edge-active: #1554ab;
+      --cult-ui-neumorph-button-glow: rgba(28, 100, 242, 58%);
+      --cult-ui-neumorph-button-glow-hover: rgba(28, 100, 242, 64%);
+      --cult-ui-neumorph-button-glow-active: rgba(28, 100, 242, 70%);
+    }
+    [data-slot="cult-ui-neumorph-button"][data-intent="secondary"] {
+      --cult-ui-neumorph-button-bg: #ffffff;
+      --cult-ui-neumorph-button-bg-hover: #f8f8f8;
+      --cult-ui-neumorph-button-bg-active: #f0f0f0;
+      --cult-ui-neumorph-button-bg-disabled: #f0f0f0;
+      --cult-ui-neumorph-button-fg: #36322f;
+      --cult-ui-neumorph-button-border: #e0e0e0;
+      --cult-ui-neumorph-button-edge: #e0e0e0;
+      --cult-ui-neumorph-button-edge-hover: #e8e8e8;
+      --cult-ui-neumorph-button-edge-active: #d8d8d8;
+      --cult-ui-neumorph-button-glow: rgba(0, 0, 0, 10%);
+      --cult-ui-neumorph-button-glow-hover: rgba(0, 0, 0, 12%);
+      --cult-ui-neumorph-button-glow-active: rgba(0, 0, 0, 15%);
+    }
+    [data-slot="cult-ui-neumorph-button"][data-intent="danger"] {
+      --cult-ui-neumorph-button-bg: #e6492d;
+      --cult-ui-neumorph-button-bg-hover: #f05b41;
+      --cult-ui-neumorph-button-bg-active: #d63a1f;
+      --cult-ui-neumorph-button-bg-disabled: #f5a799;
+      --cult-ui-neumorph-button-edge: #d63a1f;
+      --cult-ui-neumorph-button-edge-hover: #e6492d;
+      --cult-ui-neumorph-button-edge-active: #b22e17;
+      --cult-ui-neumorph-button-glow: rgba(214, 58, 31, 58%);
+      --cult-ui-neumorph-button-glow-hover: rgba(214, 58, 31, 64%);
+      --cult-ui-neumorph-button-glow-active: rgba(214, 58, 31, 70%);
+    }
+  }
+
+  /* The motion. The face and the shadow change on the default transition,
+     and at once while pressed. Hovering an enabled button grows it to 1.02
+     and pressing shrinks it to 0.98, on the original's spring (stiffness
+     400, damping 10, mass 1: it overshoots and settles in 1.344 s). */
+  [data-slot="cult-ui-neumorph-button"] {
+    --cult-ui-neumorph-button-hover-scale: 1.02;
+    --cult-ui-neumorph-button-press-scale: 0.98;
+    transition-property: background-color, box-shadow, scale;
+    transition-duration: var(--default-transition-duration, 150ms), var(--default-transition-duration, 150ms), 1.344s;
+    transition-timing-function: var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1)),
+      var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1)),
+      linear(0, 0.14, 0.474, 0.867, 1.2, 1.398, 1.441, 1.357, 1.198, 1.025, 0.888, 0.814, 0.808, 0.854, 0.928,
+        1.003, 1.059, 1.086, 1.083, 1.059, 1.025, 0.992, 0.97, 0.961, 0.965, 0.977, 0.992, 1.006, 1.015, 1.017,
+        1.015, 1.009, 1.002, 0.996, 0.993, 0.992, 0.994, 0.997, 1, 1.002, 1.003, 1.003, 1.002, 1.001, 1, 0.999,
+        0.999, 0.999, 1);
+  }
+  @media (hover: hover) {
+    [data-slot="cult-ui-neumorph-button"]:hover:not(:disabled, [aria-disabled="true"]) {
+      scale: var(--cult-ui-neumorph-button-hover-scale);
+    }
+  }
+  [data-slot="cult-ui-neumorph-button"]:active:not(:disabled, [aria-disabled="true"]) {
+    scale: var(--cult-ui-neumorph-button-press-scale);
+    transition-duration: 0s, 0s, 1.344s;
+  }
+
+  /* Under reduced motion (the visitor's setting, or data-motion="reduce"
+     on the html element, unless data-motion="full") the button keeps its
+     size; the face and the shadow still change. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-neumorph-button"] {
+      --cult-ui-neumorph-button-hover-scale: 1;
+      --cult-ui-neumorph-button-press-scale: 1;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-neumorph-button"] {
+    --cult-ui-neumorph-button-hover-scale: 1;
+    --cult-ui-neumorph-button-press-scale: 1;
+  }
+source:
+  registry: "@cult-ui"
+  item: neumorph-button
+  url: https://cult-ui.com/r/neumorph-button.json
+  sha256: c53dbfecffe353cc33897ca97d550e72f76ce49ca98a5b811f1265099ca0b606
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

@@ -1,0 +1,74 @@
+name: cult-ui-pixel-heading-word
+type: registry:component
+title: Pixel heading word
+description: A heading whose whole word wears one of five pixel faces and swaps or cycles through them on hover and focus.
+traits:
+  - animated
+  - pixel
+docs: >-
+  Render cult_ui_pixel_heading_word(text: "Pixel Fonts", show_label: true,
+  class: "text-5xl tracking-tight md:text-7xl") (or give the words as the
+  block) and the word wears a pixel face; the heading inherits the type
+  class: gives its root. The faces are the host's fonts, never bundled:
+  define --font-pixel-square, --font-pixel-grid, --font-pixel-circle,
+  --font-pixel-triangle and --font-pixel-line (the original loads Geist
+  Pixel's five faces from the geist package) in the app's stylesheet; where
+  one is missing the heading's own font shows. initial_font: (:square, :grid,
+  :circle, :triangle or :line; default_font_index:, 0 to 4, when it is not
+  given) is the resting face. With hover_font: set, hovering or focusing the
+  heading swaps to that face and leaving or blurring returns to the resting
+  one. Without it, hovering steps through every face every cycle_interval:
+  (300) milliseconds from the current one, leaving stops it where it is,
+  focus marks it active without starting the steps, and Enter or Space
+  steps once. disable_hover: ignores hover, focus and the keys;
+  disable_cycling: keeps swapping but stops the timer and the key step.
+  show_label: shows the face's name under the heading while it is active,
+  from the host's translations (community.cult_ui_pixel_heading_word.faces.*).
+  heading_level: picks h1 to h6. Each new face dispatches
+  community--cult-ui-pixel-heading-word:change with { index, face }. With an
+  id:, controls on the page tune it at once: a poetry_switch, poetry_select
+  or input with data-cult-ui-pixel-heading-word-for: the id and
+  data-cult-ui-pixel-heading-word-option: the option's name (text,
+  initial_font, default_font_index, hover_font, cycle_interval, show_label,
+  disable_hover, disable_cycling, heading_level); an <output> with the same
+  pair shows the setting; a button with commandfor: the id and command:
+  "--initial" (value: a face) or "--hover" (value: a face, or cycle) sets the
+  resting face or the hover behavior and wears aria-pressed. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_pixel_heading_word_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The cycling timer
+  runs only while the heading is on screen and the tab is visible, and
+  reduced motion holds it still; a swap still happens.
+css: |
+  /* Adapted from cult-ui's pixel-heading-word (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Each pixel
+     face is the host's font, read from a custom property: where the
+     property is not defined, the declaration falls away and the heading's
+     own font shows. */
+  [data-slot="cult-ui-pixel-heading-word-heading"][data-face="square"] {
+    font-family: var(--font-pixel-square);
+  }
+
+  [data-slot="cult-ui-pixel-heading-word-heading"][data-face="grid"] {
+    font-family: var(--font-pixel-grid);
+  }
+
+  [data-slot="cult-ui-pixel-heading-word-heading"][data-face="circle"] {
+    font-family: var(--font-pixel-circle);
+  }
+
+  [data-slot="cult-ui-pixel-heading-word-heading"][data-face="triangle"] {
+    font-family: var(--font-pixel-triangle);
+  }
+
+  [data-slot="cult-ui-pixel-heading-word-heading"][data-face="line"] {
+    font-family: var(--font-pixel-line);
+  }
+source:
+  registry: "@cult-ui"
+  item: pixel-heading-word
+  url: https://cult-ui.com/r/pixel-heading-word.json
+  sha256: a76ac8103949a96809022d10e1ba1dc23e581034478b1578451d60289b166ec4
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

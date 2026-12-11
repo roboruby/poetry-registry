@@ -1,0 +1,91 @@
+name: cult-ui-pixel-heading-character
+type: registry:component
+title: Pixel heading character
+description: A heading whose every character wears one of five pixel faces and moves through them on hover, on focus or on its own, in four modes.
+traits:
+  - animated
+  - pixel
+docs: >-
+  Render cult_ui_pixel_heading_character(text: "Pixel Fonts", class: "text-5xl
+  tracking-tight md:text-7xl") (or give the words as the block) and each
+  character wears a pixel face; the heading inherits the type class: gives
+  its root. The faces are the host's fonts, never bundled: define
+  --font-pixel-square, --font-pixel-grid, --font-pixel-circle,
+  --font-pixel-triangle and --font-pixel-line (the original loads Geist
+  Pixel's five faces, GeistPixelSquare and the rest, from the geist
+  package) in the app's stylesheet; where one is missing the heading's own
+  font shows. mode: is :multi (the golden-ratio spread, each character
+  cycling after the one before), :wave (the faces flow left to right),
+  :random (each character scrambles) or :uniform (one face for the whole
+  heading, starting on default_font_index:, 0 to 4). cycle_interval: (150)
+  and stagger_delay: (50) are milliseconds. Hovering or focusing the heading
+  runs the faces from the start, leaving or blurring it stops them where
+  they are, and Enter or Space steps once; auto_play: runs them from the
+  start. show_label: shows the mode's name (or uniform's face) under the
+  heading while it runs, from the host's translations
+  (community.cult_ui_pixel_heading_character.modes.* and .faces.*).
+  prefix: is still text before the words, in prefix_font: (:none or a
+  face); isolate: { "x" => "sans" } keeps characters in a sans or mono face.
+  heading_level: picks h1 to h6. In uniform mode each new face dispatches
+  community--cult-ui-pixel-heading-character:change with { index, face }.
+  With an id:, controls on the page tune it at once: a poetry_slider,
+  poetry_switch, poetry_select or input with
+  data-cult-ui-pixel-heading-character-for: the id and
+  data-cult-ui-pixel-heading-character-option: the option's name (isolate,
+  isolate_characters and isolate_font build isolate: from a switch, a field
+  and a select); an <output> with the same pair shows the setting; a button
+  with commandfor: the id and command: "--mode" (value: the mode) or
+  "--restart" starts it again, and the --mode buttons wear aria-pressed.
+  Includes a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_pixel_heading_character_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. The faces move
+  only while the heading is on screen and the tab is visible, and reduced
+  motion holds them still.
+css: |
+  /* Adapted from cult-ui's pixel-heading-character (MIT, Copyright (c)
+     2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Each
+     pixel face is the host's font, read from a custom property: where the
+     property is not defined, the declaration falls away and the heading's
+     own font shows. The heading wears the face itself in uniform mode; a
+     character, or the prefix, wears its own otherwise. Isolated characters
+     keep the theme's sans or mono. */
+  [data-slot="cult-ui-pixel-heading-character-heading"][data-face="square"],
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="square"] {
+    font-family: var(--font-pixel-square);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"][data-face="grid"],
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="grid"] {
+    font-family: var(--font-pixel-grid);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"][data-face="circle"],
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="circle"] {
+    font-family: var(--font-pixel-circle);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"][data-face="triangle"],
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="triangle"] {
+    font-family: var(--font-pixel-triangle);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"][data-face="line"],
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="line"] {
+    font-family: var(--font-pixel-line);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="sans"] {
+    font-family: var(--font-sans);
+  }
+
+  [data-slot="cult-ui-pixel-heading-character-heading"] [data-face="mono"] {
+    font-family: var(--font-mono);
+  }
+source:
+  registry: "@cult-ui"
+  item: pixel-heading-character
+  url: https://cult-ui.com/r/pixel-heading-character.json
+  sha256: b4a9e2ca1f026675c91120a93399ea1c89e3153a2c3b80b12e63ef9ed3539fca
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

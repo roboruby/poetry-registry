@@ -1,0 +1,70 @@
+name: cult-ui-organic-button
+type: registry:component
+title: Organic button
+description: "A link with sculpted SVG end caps, one surface colour, and an arrow cell that opens up on hover, in four colours, three sizes and three speeds."
+traits:
+  - animated
+  - own-colors
+docs: >-
+  cult_ui_organic_button(href: "/signup") { "Get started" } renders the
+  link. variant_color: is primary (white on near-black), secondary (the
+  secondary tokens), dither (cream on plum) or toggle_off (grey on white,
+  dark grey in the dark scheme); the fixed colours are the same in every
+  theme. size: is sm, md or lg (36, 44 or 56px high, label and icon scaled),
+  animation_speed: slow, normal or fast (500, 400 or 300ms). The text is label: or
+  the block (label: wins when both are given); with_icon replaces the arrow
+  and is sized by the button. With no target:, an
+  address starting http://, https:// or // opens in a new tab with rel
+  noopener noreferrer, any other in the same tab. The label takes the
+  theme's font. Hovering opens padding round the icon and turns the arrow;
+  pressing shrinks the button; a keyboard focus shows the ring. It is CSS
+  only; reduced motion (the visitor's setting, or data-motion="reduce" on
+  the html element, unless data-motion="full") lands the hover at once.
+css: |
+  /* Adapted from cult-ui's organic-button (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The surface and the label colour are two custom properties on the link,
+     set per colour; the end caps and the cells fill from them. */
+  [data-slot="cult-ui-organic-button"] {
+    --cult-ui-organic-button-duration: 400ms;
+    --cult-ui-organic-button-fg: oklch(1 0 0);
+    --cult-ui-organic-button-surface: oklch(0.145 0 0);
+  }
+  [data-slot="cult-ui-organic-button"][data-variant-color="secondary"] {
+    --cult-ui-organic-button-fg: var(--secondary-foreground);
+    --cult-ui-organic-button-surface: var(--secondary);
+  }
+  [data-slot="cult-ui-organic-button"][data-variant-color="dither"] {
+    --cult-ui-organic-button-fg: #f4f8e8;
+    --cult-ui-organic-button-surface: #301c2a;
+  }
+  [data-slot="cult-ui-organic-button"][data-variant-color="toggle_off"] {
+    --cult-ui-organic-button-fg: oklch(0.371 0 0);
+    --cult-ui-organic-button-surface: oklch(1 0 0);
+  }
+  .dark [data-slot="cult-ui-organic-button"][data-variant-color="toggle_off"] {
+    --cult-ui-organic-button-fg: oklch(0.708 0 0);
+    --cult-ui-organic-button-surface: oklch(0.269 0 0);
+  }
+  [data-slot="cult-ui-organic-button"][data-speed="slow"] { --cult-ui-organic-button-duration: 500ms; }
+  [data-slot="cult-ui-organic-button"][data-speed="fast"] { --cult-ui-organic-button-duration: 300ms; }
+
+  /* Under reduced motion the hover lands at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-organic-button"],
+    :root:not([data-motion="full"]) [data-slot="cult-ui-organic-button"] * {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-organic-button"],
+  :root[data-motion="reduce"] [data-slot="cult-ui-organic-button"] * {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: organic-button
+  url: https://cult-ui.com/r/organic-button.json
+  sha256: eee7c427bb9b4f473a979db11197c105afe3903c9431b0c9da46fa8f1ba5157b
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

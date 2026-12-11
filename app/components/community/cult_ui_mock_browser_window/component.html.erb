@@ -1,0 +1,35 @@
+<%= element_tag(:div, **window_attributes) do %>
+  <%= element_tag(:div, **element_attributes(:header)) do %>
+    <%= element_tag(:div, **element_attributes(:lights, { "aria-hidden" => "true" })) do %>
+      <% LIGHTS.each do |light| %>
+        <%= element_tag(:span, **light_attributes(light)) do %><%= element_tag(:span, "", **mark_attributes(light)) %><% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:address)) do %>
+      <%= element_tag(:div, **element_attributes(:address_bar)) do %>
+        <%= tag.svg(viewBox: "0 0 12 12", fill: "currentColor", role: "img", focusable: "false", class: css(:lock), "data-slot": "cult-ui-mock-browser-window-lock") do %><title>Secure</title><path d="M6 1a2.5 2.5 0 0 1 2.5 2.5V5h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h.5V3.5A2.5 2.5 0 0 1 6 1z"/><% end %>
+        <%= element_tag(:span, address, **element_attributes(:url)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:body)) do %>
+    <% if sidebar? %>
+      <%= element_tag(:div, **element_attributes(:sidebar)) do %>
+        <%= element_tag(:div, **element_attributes(:sidebar_list)) do %>
+          <% items.each do |item| %>
+            <%= element_tag(:div, **item_attributes(item)) do %>
+              <% if item[:icon].present? %>
+                <%= render Poetry::Ui::Icon::Component.new(name: item[:icon].to_sym, class: css(:sidebar_icon), "data-slot": "cult-ui-mock-browser-window-sidebar-icon") %>
+              <% end %>
+              <%= element_tag(:span, item[:label].to_s, **element_attributes(:sidebar_label)) %>
+              <% if badge?(item) %>
+                <%= element_tag(:span, item[:badge].to_s, **element_attributes(:sidebar_badge)) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, content.to_s, **element_attributes(:content)) %>
+  <% end %>
+<% end %>

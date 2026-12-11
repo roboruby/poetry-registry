@@ -1,0 +1,94 @@
+name: cult-ui-mock-browser-window
+type: registry:component
+title: Mock browser window
+description: A browser window mockup round a page, in a generic, Chrome or Safari look, with an address bar, a sidebar on any side and four sizes.
+traits:
+  - device-frame
+  - own-colors
+docs: >-
+  Render cult_ui_mock_browser_window with a block: the block fills the
+  window's main area, which has no padding of its own. variant: takes
+  generic (the default), chrome or safari; header_style: minimal (the
+  lights alone, grey but in chrome) or full (lit lights and an address bar
+  showing url:, https://example.com when not given); size: sm, md (the
+  default), lg or xl sets the height (16 to 32rem) and the widest width
+  (24 to 72rem), so give it w-full where it sits in a flex row.
+  show_sidebar: true shows a sidebar of sidebar_items: (hashes of label:,
+  active:, badge: and icon:, a Poetry icon name; the original's four
+  without them) at sidebar_position: left (the default), right, or top or
+  bottom as a bar with the items in a row. The window fades out over its
+  lower half. Every look is drawn on the server from data attributes on
+  the root, so it renders right with no JavaScript; the sidebar is drawn
+  when show_sidebar: is true or sidebar_items: are given. With an id:, a
+  poetry_select, poetry_switch or input with
+  data-cult-ui-mock-browser-window-for: the id and
+  data-cult-ui-mock-browser-window-option: an option's name (variant,
+  header_style, size, show_sidebar, sidebar_position, url) changes the
+  window at once, and a button with command: "--configure", commandfor:
+  the id and a value such as variant=safari&header_style=minimal sets
+  several options and moves the bound controls with them. Includes a
+  Stimulus controller at
+  app/javascript/controllers/community/cult_ui_mock_browser_window_controller.js;
+  poetry:add adds it to config/controllers_manifest.json.
+css: |
+  /* Adapted from cult-ui's mock-browser-window (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui.
+     The window's shadows, light and dark, and the address bar's inset
+     shadow, in the base layer so a host's shadow class wins. */
+  @layer base {
+    [data-slot="cult-ui-mock-browser-window"] {
+      box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.05), 0px 1px 1px 0px rgba(255, 252, 240, 0.5) inset, 0px 0px 0px 1px hsla(0, 0%, 100%, 0.1) inset, 0px 0px 1px 0px rgba(28, 27, 26, 0.5);
+    }
+    :where(.dark) [data-slot="cult-ui-mock-browser-window"] {
+      box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.3) inset, 0px 0px 0px 1px hsla(0, 0%, 0%, 0.2) inset, 0px 0px 1px 0px rgba(255, 255, 255, 0.1);
+    }
+    [data-slot="cult-ui-mock-browser-window-address-bar"] {
+      box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.03) inset;
+    }
+  }
+
+  /* The window lights are the original's own colours in every scheme.
+     Under a minimal header they are grey rings (the theme's muted
+     surface); chrome, or a full header, lights them red, yellow and
+     green, a shade darker under the pointer. */
+  [data-slot="cult-ui-mock-browser-window-close"] {
+    --cult-ui-mock-browser-window-lit: oklch(63.7% 0.237 25.331);
+    --cult-ui-mock-browser-window-hover: oklch(57.7% 0.245 27.325);
+  }
+  [data-slot="cult-ui-mock-browser-window-minimize"] {
+    --cult-ui-mock-browser-window-lit: oklch(79.5% 0.184 86.047);
+    --cult-ui-mock-browser-window-hover: oklch(68.1% 0.162 75.834);
+  }
+  [data-slot="cult-ui-mock-browser-window-zoom"] {
+    --cult-ui-mock-browser-window-lit: oklch(72.3% 0.219 149.579);
+    --cult-ui-mock-browser-window-hover: oklch(62.7% 0.194 149.214);
+  }
+  [data-slot="cult-ui-mock-browser-window"]:is([data-variant="chrome"], [data-header-style="full"]) [data-slot="cult-ui-mock-browser-window-lights"] > * {
+    background-color: var(--cult-ui-mock-browser-window-lit);
+  }
+  [data-slot="cult-ui-mock-browser-window"]:is([data-variant="chrome"], [data-header-style="full"]) [data-slot="cult-ui-mock-browser-window-lights"] > *:hover {
+    background-color: var(--cult-ui-mock-browser-window-hover);
+  }
+
+  /* Lit outside chrome, each light shows its mark under the pointer: a
+     dash, a dash and a square, in a dark shade of its colour. */
+  [data-slot="cult-ui-mock-browser-window"][data-header-style="full"]:not([data-variant="chrome"]) [data-slot="cult-ui-mock-browser-window-lights"] > * > * {
+    display: block;
+  }
+  [data-slot="cult-ui-mock-browser-window-close-mark"] {
+    background-color: oklch(39.6% 0.141 25.723 / 0.6);
+  }
+  [data-slot="cult-ui-mock-browser-window-minimize-mark"] {
+    background-color: oklch(42.1% 0.095 57.708 / 0.6);
+  }
+  [data-slot="cult-ui-mock-browser-window-zoom-mark"] {
+    border-color: oklch(39.3% 0.095 152.535 / 0.6);
+  }
+source:
+  registry: "@cult-ui"
+  item: mock-browser-window
+  url: https://cult-ui.com/r/mock-browser-window.json
+  sha256: 6f90c71902f78f60573515c16d2361a32a1700b494047d0c293be4d10a25dfbe
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

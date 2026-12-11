@@ -1,0 +1,119 @@
+{
+  "name": "cult-ui-onboarding",
+  "type": "registry:component",
+  "title": "Onboarding",
+  "description": "A multi-step onboarding card with a step's title, dots for the steps, Back and Next, and parts for its steps' content (a feature carousel beside a picture, questions answered with choice cards, a numbered tips list), made to sit in a dialog.",
+  "registryDependencies": [
+    "button",
+    "dialog",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "017753ec2f85",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "onboarding",
+      "url": "https://cult-ui.com/r/onboarding.json",
+      "sha256": "24e1d993e503bb2a27bec43fb5ac4af44c8e4a27a6c442dcaa9b9dd7b6d194a1",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "screenshot": {
+      "path": "screenshots/cult-ui-onboarding.webp",
+      "width": 1344,
+      "height": 168
+    },
+    "demo": "<%# The original's demo: \"Open Headless Onboarding\" opens the onboarding in a dialog with no close button, inside a muted frame. Step 1 walks three features, step 2 asks two questions (Next waits for the second), step 3 lists tips beside a picture, and Start Creating closes the dialog. The pictures are the original's own. %>\n<% image = ->(name) { \"https://www.cult-ui.com/component-images/onboarding/onboarding-#{name}.png\" } %>\n<div class=\"flex w-full min-w-0 flex-col items-center gap-4\">\n  <%= poetry_dialog(id: \"onboarding-dialog\", show_close_button: false,\n                    content_class: \"w-full max-w-[calc(100dvw-2rem)] border-none bg-transparent p-0 shadow-none sm:max-w-3xl\") do |dialog| %>\n    <% dialog.with_trigger(variant: :outline) { \"Open Headless Onboarding\" } %>\n    <% dialog.with_title { \"Welcome to AI SDK Agents\" } %>\n    <div class=\"w-full rounded-2xl bg-muted p-[2px] md:p-2\">\n      <%= cult_ui_onboarding(id: \"onboarding\", complete_label: \"Start Creating\", class: \"relative overflow-hidden\") do |onboarding| %>\n        <% onboarding.with_step(title: \"Welcome to AI SDK Agents\", description: \"Start shipping ai agents that actually work.\") do %>\n          <%= onboarding.feature_carousel([\n                { icon: :\"code-xml\", title: \"Full Stack Source Code\",\n                  description: \"Browse and copy the complete source code for every pattern directly from the Source Code tab.\",\n                  image: image.(\"source-code\") },\n                { icon: :\"book-open\", title: \"Copy Skills & Critical Files\",\n                  description: \"Copy agent skills and critical files to supercharge your AI-powered workflows.\",\n                  image: image.(\"skills\") },\n                { icon: :download, title: \"Download as Next.js App\",\n                  description: \"Download any pattern as a fully working Next.js application, ready to run locally.\",\n                  image: image.(\"nextjs\") }\n              ]) %>\n        <% end %>\n        <% onboarding.with_step(title: \"Personalize your experience\", description: \"Tell us about yourself so we can tailor the experience\") do %>\n          <%= onboarding.questions([\n                { title: \"What best describes you?\", name: \"role\", label: \"Select your role\", columns: 3,\n                  choices: [\n                    { value: \"designer\", label: \"Designer\", icon: :palette },\n                    { value: \"founder\", label: \"Founder\", icon: :rocket },\n                    { value: \"sales\", label: \"Sales\", icon: :\"trending-up\" },\n                    { value: \"freelancer\", label: \"Freelancer\", icon: :\"building-complex\" },\n                    { value: \"marketing\", label: \"Marketing\", icon: :megaphone },\n                    { value: \"developer\", label: \"Developer\", icon: :\"code-xml\" },\n                    { value: \"agency\", label: \"Agency\", icon: :building },\n                    { value: \"other\", label: \"Other\", icon: :\"circle-dashed\" }\n                  ] },\n                { title: \"What do you want to create?\", name: \"goal\", label: \"Select your goal\", required: true,\n                  choices: [\n                    { value: \"ai-agents\", label: \"Building AI agents\" },\n                    { value: \"chatbots\", label: \"Chatbots & assistants\" },\n                    { value: \"automation\", label: \"Workflow automation\" },\n                    { value: \"rag\", label: \"RAG & search\" },\n                    { value: \"prototyping\", label: \"Rapid prototyping\" },\n                    { value: \"other\", label: \"Something else\" }\n                  ] }\n              ]) %>\n        <% end %>\n        <% onboarding.with_step(title: \"You're ready to go!\", description: \"A few tips to get the most out of AI SDK Agents\") do %>\n          <%= onboarding.tips([\n                \"Browse patterns by use case to find the right agent architecture for your project.\",\n                \"Use the Download as Next.js App button to get a fully working local project in seconds.\",\n                \"Copy skills and critical files to quickly skill up claude code and cursor.\"\n              ], title: \"Tips\", image: image.(\"tip1\"), alt: \"Onboarding\") %>\n        <% end %>\n      <% end %>\n    </div>\n  <% end %>\n</div>",
+    "component": {
+      "helper": "cult_ui_onboarding",
+      "options": [
+        {
+          "name": "back_label",
+          "type": "string",
+          "description": "The back button's words; \"Back\" when blank."
+        },
+        {
+          "name": "complete_label",
+          "type": "string",
+          "description": "The last step's button's words; \"Start Creating\" when blank."
+        },
+        {
+          "name": "indicator",
+          "type": "symbol",
+          "variants": [
+            "dots",
+            "pills"
+          ],
+          "default": "dots",
+          "description": "The step indicator: :dots or :pills."
+        },
+        {
+          "name": "next_label",
+          "type": "string",
+          "description": "The next button's words; \"Next\" when blank."
+        },
+        {
+          "name": "step",
+          "type": "integer",
+          "default": 1,
+          "description": "The step shown when the page arrives, from 1."
+        },
+        {
+          "name": "sub_step",
+          "type": "integer",
+          "default": 0,
+          "description": "The tab of that step's feature carousel shown when the page arrives, from 0."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "steps",
+          "many": true,
+          "description": "One step: title: and description: head it while it shows; the block is its content. class: and other attributes land on the step's element.",
+          "setter_args": {
+            "step": 0
+          },
+          "yieldless": [
+            "step"
+          ]
+        }
+      ],
+      "agent_rules": [
+        "Each with_step(title:, description:) { ... } is a step; its block is the step's content, usually one of the parts: feature_carousel(features), questions(list), choice_group(...) or tips(items, image:).",
+        "feature_carousel takes [{ icon:, title:, description:, image:, alt: }]: its tabs are the step's sub-steps, which Next walks before it leaves the step and Back returns to from the step after.",
+        "questions takes [{ title:, name:, label:, choices:, value:, required:, columns: }], one shown at a time; a choice moves on after 0.3 s, the last question's to the next step. A choice is { value:, label:, icon: }.",
+        "required: true on a choice group (or a question) keeps Next disabled on its step until something is chosen.",
+        "Put it in poetry_dialog(show_close_button: false): the step's title names the dialog, the dialog's own header is not drawn, and the complete button closes it.",
+        "Listen for community--cult-ui-onboarding:change ({ step, subStep }) and :complete; a choice is a native radio, so its change event bubbles and a surrounding form posts it under name:."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_onboarding/component.html.erb",
+      "target": "app/components/community/cult_ui_onboarding/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_onboarding/component.rb",
+      "target": "app/components/community/cult_ui_onboarding/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_onboarding/preview.rb",
+      "target": "app/components/community/cult_ui_onboarding/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_onboarding/style.rb",
+      "target": "app/components/community/cult_ui_onboarding/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_onboarding_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_onboarding_controller.js"
+    }
+  ],
+  "docs": "cult_ui_onboarding(complete_label: \"Start Creating\") { |onboarding| ... } renders a card; each onboarding.with_step(title:, description:) { ... } is a step, its title and description heading the card while it shows over a row of dots (indicator: :pills for pills), its block the step's content. The parts build that content: onboarding.feature_carousel([{ icon:, title:, description:, image:, alt: }]) renders the features as tabs beside the chosen one's picture, and its tabs are the step's sub-steps, which Next walks before it leaves the step and Back comes back to from the step after; onboarding.questions([{ title:, name:, label:, choices: [{ value:, label:, icon: }], required:, columns: 3 }]) shows one question at a time, a choice moving on after 0.3 s (the last question's to the next step); onboarding.choice_group(name:, choices:, label:, required:, columns:, advance:) is one group alone; onboarding.tips([\"...\", \"...\"], title: \"Tips\", image: url, alt: \"...\") numbers tips beside a picture. A choice is a native radio named name:, so a form round the card posts it, and required: true keeps Next disabled until something is chosen. Back is disabled on the first tab of the first step; the last step's button reads complete_label: (back_label: and next_label: name the others). step: and sub_step: open it elsewhere. Put it in poetry_dialog(show_close_button: false): the shown step's title names the dialog, whose own header is not drawn, and the complete button closes it, bringing the card back to its first step. A step or tab change dispatches community--cult-ui-onboarding:change with { step, subStep }, and the complete button community--cult-ui-onboarding:complete. Pictures are addresses, never bundled. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_onboarding_controller.js."
+}

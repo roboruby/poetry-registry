@@ -1,0 +1,148 @@
+{
+  "name": "cult-ui-morph-surface",
+  "type": "registry:component",
+  "title": "Morph surface",
+  "description": "A bar that springs open into a small feedback form, its dot travelling to the form's corner, with Cmd+Enter to send and a check in the dot after.",
+  "registryDependencies": [
+    "button",
+    "icon"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "0d97f5453fa0",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "morph-surface",
+      "url": "https://cult-ui.com/r/morph-surface.json",
+      "sha256": "3bcb9772e7ea24ea9d38de27ceadca6e1b52736063283ca9112e5b96f264f5c0",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-morph-surface.webp",
+      "width": 1344,
+      "height": 5436
+    },
+    "demo": "<%# The original's demo, section by section. A saved demo has no server, so\n    no surface posts: each one shows its check at once after a send. The\n    controlled surface is moved by a button of the page's own, which\n    commands it by its id; the controller keeps the button's aria-expanded,\n    and its words follow that. %>\n<div class=\"w-full min-w-0 space-y-12 p-4 sm:p-8\">\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Default Usage</h2>\n    <p class=\"text-sm text-muted-foreground\">The component works out of the box with no configuration needed</p>\n    <div class=\"flex min-h-[300px] items-center justify-center rounded-lg py-8 sm:p-8\">\n      <%= cult_ui_morph_surface(id: \"morph-surface-default\") %>\n    </div>\n  </section>\n\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Custom Labels &amp; Content</h2>\n    <p class=\"text-sm text-muted-foreground\">Customize trigger label, placeholder, and submit behavior</p>\n    <div class=\"flex min-h-[300px] items-center justify-center rounded-lg py-8 sm:p-8\">\n      <%= cult_ui_morph_surface(id: \"morph-surface-labels\", trigger_label: \"Send Feedback\", placeholder: \"Share your thoughts...\") %>\n    </div>\n  </section>\n\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Custom Dimensions</h2>\n    <p class=\"text-sm text-muted-foreground\">Adjust the size when collapsed and expanded</p>\n    <div class=\"flex min-h-[300px] items-center justify-center rounded-lg py-8 sm:p-8\">\n      <%= cult_ui_morph_surface(id: \"morph-surface-size\", collapsed_width: \"auto\", collapsed_height: 48,\n                                expanded_width: 400, expanded_height: 250,\n                                trigger_label: \"Custom Size\", placeholder: \"This surface is larger...\") %>\n    </div>\n  </section>\n\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Custom Trigger Icon</h2>\n    <p class=\"text-sm text-muted-foreground\">Add an icon to the trigger button</p>\n    <div class=\"flex min-h-[300px] items-center justify-center rounded-lg py-8 sm:p-8\">\n      <%= cult_ui_morph_surface(id: \"morph-surface-icon\", trigger_label: \"Help\", placeholder: \"How can we help you?\") do |surface| %>\n        <% surface.with_trigger_icon { poetry_icon(name: :\"circle-help\", class: \"size-4\") } %>\n      <% end %>\n    </div>\n  </section>\n\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Controlled State</h2>\n    <p class=\"text-sm text-muted-foreground\">Control the open/close state externally</p>\n    <div class=\"flex min-h-[300px] flex-col items-center gap-12 rounded-lg py-8 sm:p-8\">\n      <%= poetry_button(type: \"button\", command: \"--toggle\", commandfor: \"morph-surface-controlled\",\n                        \"aria-expanded\": \"false\", class: \"group/morph-toggle\") do %>\n        <span><span class=\"group-aria-expanded/morph-toggle:hidden\">Open</span><span class=\"hidden group-aria-expanded/morph-toggle:inline\">Close</span> Morph Surface</span>\n      <% end %>\n      <%= cult_ui_morph_surface(id: \"morph-surface-controlled\", trigger_label: \"Controlled\",\n                                placeholder: \"This surface is controlled externally...\") %>\n    </div>\n  </section>\n\n  <section class=\"space-y-4\">\n    <h2 class=\"text-2xl font-semibold\">Custom Animation Speed</h2>\n    <p class=\"text-sm text-muted-foreground\">Speed up or slow down animations (higher values = slower animations)</p>\n    <div class=\"flex min-h-[300px] items-center justify-center rounded-lg py-8 sm:p-8\">\n      <%= cult_ui_morph_surface(id: \"morph-surface-slow\", animation_speed: 2, trigger_label: \"Slow Animation\",\n                                placeholder: \"Animations are slower...\") %>\n    </div>\n  </section>\n</div>",
+    "component": {
+      "helper": "cult_ui_morph_surface",
+      "options": [
+        {
+          "name": "animation_speed",
+          "type": "float",
+          "default": 1.0,
+          "description": "Divides every spring's stiffness: 2 is slower, 0.5 quicker."
+        },
+        {
+          "name": "collapsed_height",
+          "type": "integer",
+          "default": 44,
+          "description": "The bar's height in pixels."
+        },
+        {
+          "name": "collapsed_width",
+          "type": null,
+          "default": 360,
+          "description": "The bar's width in pixels, or \"auto\" for its content's."
+        },
+        {
+          "name": "content_class",
+          "type": "string",
+          "description": "Classes for the form."
+        },
+        {
+          "name": "expanded_height",
+          "type": "integer",
+          "default": 200,
+          "description": "The open form's height in pixels; the root takes it too."
+        },
+        {
+          "name": "expanded_width",
+          "type": "integer",
+          "default": 360,
+          "description": "The open form's width in pixels; the root takes it too, up to its container's."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "message",
+          "description": "The field's param key."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Renders the surface open."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "The field's hint; \"What's on your mind?\" when blank."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The words beside the dot; \"Morph Surface\" when blank."
+        },
+        {
+          "name": "trigger_class",
+          "type": "string",
+          "description": "Classes for the trigger."
+        },
+        {
+          "name": "trigger_label",
+          "type": "string",
+          "description": "The trigger's words, also the form's label; \"Feedback\" when blank."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Where the form posts the field; without it nothing is posted and the check shows at once."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "trigger_icon",
+          "many": false,
+          "description": "An icon before the trigger's label (poetry_icon, size-4)."
+        }
+      ],
+      "agent_rules": [
+        "url: is where the form posts the field (named name:, \"message\"); the surface shows its check once the post succeeds. Without url: nothing is posted and the check shows at once.",
+        "A send dispatches community--cult-ui-morph-surface:submit with detail.message, cancelable; :open, :close and :success follow. Cmd+Enter in the field sends.",
+        "Give it an id: to drive it from a button: poetry_button(command: \"--toggle\", commandfor: id); \"--open\" and \"--close\" too. The controller writes aria-expanded on those buttons.",
+        "collapsed_width: takes a number of pixels or \"auto\" (the bar's own width); the other sizes are pixels."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_morph_surface/component.html.erb",
+      "target": "app/components/community/cult_ui_morph_surface/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_morph_surface/component.rb",
+      "target": "app/components/community/cult_ui_morph_surface/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_morph_surface/preview.rb",
+      "target": "app/components/community/cult_ui_morph_surface/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_morph_surface/style.rb",
+      "target": "app/components/community/cult_ui_morph_surface/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_morph_surface_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_morph_surface_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_morph_surface for the original's 360 by 44 bar, a dot, \"Morph Surface\" (title:) and a trigger reading \"Feedback\" (trigger_label:, also the field's label), and pass url: for the form to post its field as \"message\" (name:). A click anywhere on the bar, or Enter on its trigger, springs it open to 360 by 200 (expanded_width: and expanded_height:; the root keeps that box, up to its container's width) and focuses the field, whose hint is placeholder:. collapsed_width: takes pixels or \"auto\" for the bar's own width, and collapsed_height: its height. Escape in the field, a press that starts and ends outside the surface, or a send closes it; Cmd+Enter sends and a blank field is refused. With url: the surface closes and shows a check in its dot once the post succeeds (a Turbo form submission); without it nothing is posted and the check shows at once. Every send first dispatches community--cult-ui-morph-surface:submit with detail.message (cancel it to keep the post back), then :success; :open and :close follow every change. open: true renders it open. Give it an id: and a button with commandfor: that id and command: \"--toggle\" (or \"--open\", \"--close\") moves it; the controller keeps aria-expanded on every such button, so the button can show its words with group-aria-expanded classes. with_trigger_icon puts an icon before the trigger's words. animation_speed: divides every spring's stiffness (2 is slower). trigger_class: and content_class: add classes to the trigger and the form. A Turbo morph puts back the state the server renders. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_morph_surface_controller.js; poetry:add adds it to config/controllers_manifest.json. Under reduced motion (the visitor's setting, or data-motion=\"reduce\" on the html element, unless data-motion=\"full\") every change lands at once."
+}

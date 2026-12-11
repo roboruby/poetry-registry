@@ -1,0 +1,122 @@
+{
+  "name": "cult-ui-pixel-heading-word",
+  "type": "registry:component",
+  "title": "Pixel heading word",
+  "description": "A heading whose whole word wears one of five pixel faces and swaps or cycles through them on hover and focus.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "35dcbdff0bef",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "pixel-heading-word",
+      "url": "https://cult-ui.com/r/pixel-heading-word.json",
+      "sha256": "a76ac8103949a96809022d10e1ba1dc23e581034478b1578451d60289b166ec4",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "pixel"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-pixel-heading-word.webp",
+      "width": 1344,
+      "height": 856
+    },
+    "demo": "<%# The original's configurator: the heading in a bordered frame, then Text,\n    Initial Font, Hover Behavior, Heading Level and Show Label. Each control\n    names the heading (data-cult-ui-pixel-heading-word-for: its id) and an\n    option, or is a button commanding it, and the heading's controller takes\n    the setting at once. The five Geist Pixel faces are loaded here by\n    address (OFL-1.1, from the geist package on jsDelivr) and named by the\n    custom properties the item reads; an app defines them in its own\n    stylesheet. %>\n<% heading = \"pixel-heading-word\" %>\n<% names = ->(option) { { \"data-cult-ui-pixel-heading-word-for\": heading, \"data-cult-ui-pixel-heading-word-option\": option.to_s } } %>\n<% caption = \"text-xs font-medium uppercase tracking-wider text-muted-foreground\" %>\n<% faces = %w[square grid circle triangle line] %>\n<% choice = lambda do |command, value, pressed|\n     poetry_button(variant: :secondary, size: :xs, command: command, commandfor: heading, value: value,\n                   aria: { pressed: pressed.to_s },\n                   class: \"bg-muted text-muted-foreground hover:bg-muted/80 aria-pressed:bg-foreground \" \\\n                          \"aria-pressed:text-background aria-pressed:hover:bg-foreground/90\") { value == \"cycle\" ? \"cycle all\" : value }\n   end %>\n<div id=\"pixel-heading-word-demo\" class=\"w-full min-w-0 space-y-8 py-4\">\n  <%= tag.style(nonce: content_security_policy_nonce) do %>\n    @font-face { font-family: \"GeistPixelSquare\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelGrid\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Grid.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelCircle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Circle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelTriangle\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Triangle.woff2\") format(\"woff2\"); }\n    @font-face { font-family: \"GeistPixelLine\"; font-display: swap; src: url(\"https://cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-Line.woff2\") format(\"woff2\"); }\n    #pixel-heading-word-demo {\n      --pixel-heading-word-demo-fallback: \"Geist Mono\", ui-monospace, SFMono-Regular, \"Roboto Mono\", Menlo, Monaco, \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace;\n      --font-pixel-square: \"GeistPixelSquare\", var(--pixel-heading-word-demo-fallback);\n      --font-pixel-grid: \"GeistPixelGrid\", var(--pixel-heading-word-demo-fallback);\n      --font-pixel-circle: \"GeistPixelCircle\", var(--pixel-heading-word-demo-fallback);\n      --font-pixel-triangle: \"GeistPixelTriangle\", var(--pixel-heading-word-demo-fallback);\n      --font-pixel-line: \"GeistPixelLine\", var(--pixel-heading-word-demo-fallback);\n    }\n  <% end %>\n  <div class=\"flex min-h-[160px] items-center justify-center rounded-lg border border-border/40 bg-background p-8\">\n    <%= cult_ui_pixel_heading_word(id: heading, text: \"Pixel Fonts\", initial_font: :square, hover_font: :triangle,\n                                   show_label: true, class: \"text-5xl tracking-tight md:text-7xl\") %>\n  </div>\n  <div class=\"grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3\">\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-text\", class: caption) { \"Text\" } %>\n      <%= poetry_input(id: \"#{heading}-text\", value: \"Pixel Fonts\", placeholder: \"Enter heading text\", **names.(:text)) %>\n    </div>\n    <div class=\"space-y-2\">\n      <span id=\"<%= heading %>-initial-label\" class=\"block text-xs leading-none font-medium uppercase tracking-wider text-muted-foreground\">Initial Font</span>\n      <div role=\"group\" aria-labelledby=\"<%= heading %>-initial-label\" class=\"flex flex-wrap gap-1.5\">\n        <% faces.each do |face| %>\n          <%= choice.(\"--initial\", face, face == \"square\") %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"space-y-2\">\n      <span id=\"<%= heading %>-hover-label\" class=\"block text-xs leading-none font-medium uppercase tracking-wider text-muted-foreground\">Hover Behavior</span>\n      <div role=\"group\" aria-labelledby=\"<%= heading %>-hover-label\" class=\"flex flex-wrap gap-1.5\">\n        <% (%w[cycle] + faces).each do |value| %>\n          <%= choice.(\"--hover\", value, value == \"triangle\") %>\n        <% end %>\n      </div>\n    </div>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-heading_level\", class: caption) { \"Heading Level\" } %>\n      <%= poetry_select(id: \"#{heading}-heading_level\", value: \"h1\", trigger_class: \"w-full\", **names.(:heading_level)) do |select| %>\n        <% %w[h1 h2 h3 h4 h5 h6].each do |level| %>\n          <% select.with_item(value: level) { level } %>\n        <% end %>\n      <% end %>\n    </div>\n    <div class=\"space-y-2\">\n      <%= poetry_label(for_id: \"#{heading}-show_label\", class: caption) { \"Show Label\" } %>\n      <%= poetry_switch(id: \"#{heading}-show_label\", checked: true, **names.(:show_label)) %>\n    </div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_pixel_heading_word",
+      "options": [
+        {
+          "name": "cycle_interval",
+          "type": "integer",
+          "default": 300,
+          "description": "Milliseconds between faces while hovering in cycle mode."
+        },
+        {
+          "name": "default_font_index",
+          "type": "integer",
+          "default": 0,
+          "description": "The resting face by number, 0 to 4, when initial_font: is not given."
+        },
+        {
+          "name": "disable_cycling",
+          "type": "boolean",
+          "default": false,
+          "description": "Stops the timer and the key step in cycle mode; swapping still works."
+        },
+        {
+          "name": "disable_hover",
+          "type": "boolean",
+          "default": false,
+          "description": "Ignores hover, focus and the keys: the heading keeps its resting face."
+        },
+        {
+          "name": "heading_level",
+          "type": "symbol",
+          "variants": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ],
+          "default": "h1",
+          "description": "The element the heading renders as, :h1 to :h6."
+        },
+        {
+          "name": "hover_font",
+          "type": "symbol",
+          "description": "The face shown while hovered or focused; swaps to it. Not given: hovering cycles."
+        },
+        {
+          "name": "initial_font",
+          "type": "symbol",
+          "description": "The resting face: :square, :grid, :circle, :triangle or :line."
+        },
+        {
+          "name": "show_label",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the face's name under the heading while it is active."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": "The heading's words; the block's text when not given."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (Geist Pixel's five faces in the original); where one is missing the heading's own font shows.",
+        "Size the heading with class: on the root (text-5xl tracking-tight md:text-7xl); the heading inherits it.",
+        "With an id:, controls on the page tune it at once: data-cult-ui-pixel-heading-word-for: the id and data-cult-ui-pixel-heading-word-option: an option's name (text, initial_font, default_font_index, hover_font, cycle_interval, show_label, disable_hover, disable_cycling, heading_level). A button with commandfor: the id and command: \"--initial\" or \"--hover\" (value: a face, or cycle for --hover) sets the resting face or the hover behavior, and wears aria-pressed."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_word/component.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_word/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_word/preview.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_word/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_pixel_heading_word/style.rb",
+      "target": "app/components/community/cult_ui_pixel_heading_word/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_pixel_heading_word_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_pixel_heading_word_controller.js"
+    }
+  ],
+  "docs": "Render cult_ui_pixel_heading_word(text: \"Pixel Fonts\", show_label: true, class: \"text-5xl tracking-tight md:text-7xl\") (or give the words as the block) and the word wears a pixel face; the heading inherits the type class: gives its root. The faces are the host's fonts, never bundled: define --font-pixel-square, --font-pixel-grid, --font-pixel-circle, --font-pixel-triangle and --font-pixel-line (the original loads Geist Pixel's five faces from the geist package) in the app's stylesheet; where one is missing the heading's own font shows. initial_font: (:square, :grid, :circle, :triangle or :line; default_font_index:, 0 to 4, when it is not given) is the resting face. With hover_font: set, hovering or focusing the heading swaps to that face and leaving or blurring returns to the resting one. Without it, hovering steps through every face every cycle_interval: (300) milliseconds from the current one, leaving stops it where it is, focus marks it active without starting the steps, and Enter or Space steps once. disable_hover: ignores hover, focus and the keys; disable_cycling: keeps swapping but stops the timer and the key step. show_label: shows the face's name under the heading while it is active, from the host's translations (community.cult_ui_pixel_heading_word.faces.*). heading_level: picks h1 to h6. Each new face dispatches community--cult-ui-pixel-heading-word:change with { index, face }. With an id:, controls on the page tune it at once: a poetry_switch, poetry_select or input with data-cult-ui-pixel-heading-word-for: the id and data-cult-ui-pixel-heading-word-option: the option's name (text, initial_font, default_font_index, hover_font, cycle_interval, show_label, disable_hover, disable_cycling, heading_level); an <output> with the same pair shows the setting; a button with commandfor: the id and command: \"--initial\" (value: a face) or \"--hover\" (value: a face, or cycle) sets the resting face or the hover behavior and wears aria-pressed. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_pixel_heading_word_controller.js; poetry:add adds it to config/controllers_manifest.json. The cycling timer runs only while the heading is on screen and the tab is visible, and reduced motion holds it still; a swap still happens."
+}

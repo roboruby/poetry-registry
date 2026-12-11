@@ -320,6 +320,33 @@ screenshot is kept unless the item's look changed.
   - Every card is a tab stop. ArrowLeft/ArrowRight move it between columns and announce the move in a polite live region.
   - A `move` event carries the card and both column ids.
 
+
+- **cult-ui neumorph-* family:** copy `cult-ui-neumorph-button` and the "Neumorph family shape" in its notes.
+  - A button is Poetry's button as the root (`root_attributes.except("data-component")` with `identity:`).
+  - Colours are per-intent custom properties in `@layer base`, keyed `[data-slot="<item>"][data-intent="..."]` (`--<item>-bg`, `-fg`, `-border`, `-edge`, `-glow`, with `-hover`, `-active` and `-disabled` where the item changes them).
+  - Shadows are composed from those properties into one property applied with `shadow-(--<item>-shadow)`.
+  - They are `own-colors`, the same in both schemes, with Tailwind palette colours as oklch.
+  - An eyebrow is its own `div`, not Poetry's badge, whose size, type and border it would only undo.
+- **cult-ui organic-* family:** copy `cult-ui-organic-card` and the "Organic family shape" in its notes.
+  - The surface is one property `--<item>-surface` on the root. Its default is in the item css, and the component writes `style=` only for another colour.
+  - The body is `bg-(--<item>-surface)` and every SVG path is `fill-(--<item>-surface)` (a class, so the property resolves).
+  - The band is an inline SVG (`viewBox="0 0 670 111"`, `preserveAspectRatio="none"`, aria-hidden). Its hover is a CSS `d: path(...)` transition in the item css, on `:hover` with `:focus-visible` (organic-card) or `:focus` (organic-card-small). A bounce-0 spring becomes `linear()`.
+  - A demo surface the original fixes under token text is `light-dark(#f0eee9, var(--card))`, so dark text stays readable. A light-only original keeps its stone colours in both schemes.
+  - organic-button carries surface and label as two properties per `variant_color:`, with the caps' paths verbatim.
+- **cult-ui pixel-heading-* family:** copy `cult-ui-pixel-heading-character` and the "Pixel heading family shape" in its notes.
+  - Faces are `data-face` (`square`, `grid`, `circle`, `triangle`, `line`, plus `sans` and `mono` for isolated units). Item css maps each to `var(--font-pixel-<face>)`, never `font-pixel-*` utilities.
+  - The demo loads Geist Pixel in a nonce-carrying `tag.style`: `@font-face` from `cdn.jsdelivr.net/npm/geist@1.10.0/dist/fonts/geist-pixel/GeistPixel-<Face>.woff2` (OFL-1.1, CORS open). The five properties are set on the demo root's id with the original's mono fallbacks. The docs tell a host to define them, as hero-dithering's do.
+  - Leaving freezes the faces where the run stopped, as the original's page does.
+  - The timer holds still under reduced motion, off screen and in a hidden tab, and key steps still work.
+  - The configurator binds as the bg family's. Mode and font buttons are commands that wear `aria-pressed`, and `heading_level:` swaps the element at runtime.
+- **A filter list the browser rejects** (organic-card-small: a `drop-shadow` with a fourth length): the page draws nothing (computed `filter: none`). Read the computed value, port no shadow and say so.
+- **Poetry's dialog holding a whole flow** (onboarding; family-drawer's rule for the dialog): the required `with_title` header is hidden by `dialog:has([data-slot="<item>"]) > [data-slot="dialog-header"] { display: none }`. The controller points `aria-labelledby` at the shown step's title.
+- **A React-node prop beside text** (organic-button's `icon`): the node is a `renders_one` slot that replaces the default glyph, and `label:` or the block is the text, as in Poetry's button.
+- **Configurator presets** (mock-browser-window's Quick Presets): one `--configure` command whose value is a query string (`variant=safari&header_style=minimal`). The controller sets each option and moves the bound controls: a select by its value, a field by its value, a switch by `click()` (Poetry's switch has no value a script can set). Every look is a data attribute on the root, so the item renders right with no JavaScript.
+- **A demo link to a page the pilot lacks** (organic-card's `/north`): Turbo prefetches it on hover and the 404 fails the probe. The probe first adds `<meta name="turbo-prefetch" content="false">`, or the demo links point at its own id (organic-button).
+- **An auto width that springs** (morph-surface's `collapsed_width: "auto"`): `interpolate-size: allow-keywords` on the root lets a CSS `linear()` transition run between auto and a fixed width. A speed option divides the stiffness. The controller works out the spring and writes the custom properties with `style.setProperty`, which a CSP allows.
+- **`mask-b-from-50%`** compiles in the pilot host (Tailwind 4.3.3): keep it a class.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages
