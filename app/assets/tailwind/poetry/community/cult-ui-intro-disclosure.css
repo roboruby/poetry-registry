@@ -1,0 +1,130 @@
+/* cult-ui-intro-disclosure - installed by bin/rails g poetry:add */
+/* Adapted from cult-ui's intro-disclosure (MIT, Copyright (c) 2023
+   Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Poetry's
+   dialog and drawer stay inside this item's root in the page while they
+   show in the top layer, so these rules reach them. Unlayered, so they
+   win over the theme's cn-dialog-* and cn-drawer-* rules and the
+   components' own utilities. */
+/* The dialog's header is a muted band with a rule under it; with the
+   progress bar, the bar's band below it carries the rule. */
+[data-slot="cult-ui-intro-disclosure"] [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+  @apply border-b bg-muted p-6;
+}
+[data-slot="cult-ui-intro-disclosure"] [data-slot="dialog-content"]:has(> [data-slot="cult-ui-intro-disclosure-band"]) > [data-slot="dialog-header"] {
+  @apply border-b-0 pb-0;
+}
+[data-slot="cult-ui-intro-disclosure-band"] [data-slot="progress-track"] {
+  @apply h-1;
+}
+/* The drawer is 95 % of the window tall. Its header (Poetry's required
+   title) is not drawn: the drawer shows the step's own title and is named
+   by it. Its body does not scroll itself; the middle of the content does.
+   Its footer is a rule and the buttons' own padding. */
+[data-slot="cult-ui-intro-disclosure-panel"][data-variant="mobile"] [data-slot="drawer-content"] {
+  height: 95vh;
+  max-height: 95vh;
+}
+[data-slot="cult-ui-intro-disclosure-panel"][data-variant="mobile"] [data-slot="drawer-content"] > [data-slot="drawer-header"] {
+  display: none;
+}
+[data-slot="cult-ui-intro-disclosure-panel"][data-variant="mobile"] [data-slot="drawer-content"] > [data-slot="drawer-body"] {
+  @apply overflow-hidden p-0;
+}
+[data-slot="cult-ui-intro-disclosure-panel"][data-variant="mobile"] [data-slot="drawer-content"] > [data-slot="drawer-footer"] {
+  @apply gap-0 border-t p-0;
+}
+/* A horizontal swipe in the drawer: the content follows the pointer at
+   half its travel (the controller writes the distance) and springs home
+   on release (stiffness 500, damping 25: 562 ms). Vertical drags stay the
+   page's and the drawer's. */
+[data-slot="cult-ui-intro-disclosure-frame"],
+[data-slot="cult-ui-intro-disclosure-foot"] {
+  touch-action: pan-y;
+  translate: var(--cult-ui-intro-disclosure-swipe, 0px) 0;
+  transition: translate 562ms linear(0, 0.111, 0.353, 0.619, 0.844, 1.001, 1.089, 1.119, 1.112, 1.086, 1.053, 1.025, 1.004, 0.991, 0.986, 0.986, 0.989, 0.993, 0.996, 0.999, 1.001, 1.002, 1.002, 1.001, 1);
+}
+[data-slot="cult-ui-intro-disclosure-panel"][data-swiping] :is([data-slot="cult-ui-intro-disclosure-frame"], [data-slot="cult-ui-intro-disclosure-foot"]) {
+  transition: none;
+  user-select: none;
+}
+/* A tab grows 1 % under the pointer and shrinks to 95 % while pressed,
+   over 0.2 s; its colours change over 0.15 s. A done tab's check fades
+   and grows in from 95 % over 0.2 s when it appears. */
+[data-slot="cult-ui-intro-disclosure-tab"] {
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), scale 200ms cubic-bezier(0, 0, 0.58, 1);
+}
+@media (hover: hover) {
+  [data-slot="cult-ui-intro-disclosure-tab"]:hover {
+    scale: 1.01;
+  }
+}
+[data-slot="cult-ui-intro-disclosure-tab"]:active {
+  scale: 0.95;
+}
+[data-slot="cult-ui-intro-disclosure-tab"]:not([data-completed]) > [data-slot="cult-ui-intro-disclosure-check"] {
+  display: none;
+}
+[data-slot="cult-ui-intro-disclosure-check"] {
+  animation: community-cult-ui-intro-disclosure-check 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+/* The dialog's tabs rise 20 px into place over 0.5 s as it opens. */
+[data-slot="cult-ui-intro-disclosure-tabs"] {
+  animation: community-cult-ui-intro-disclosure-rise 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+/* A step change in the dialog: the step's controls and its picture fade
+   and slide 20 px away over 0.3 s, then the next step's fade and slide in
+   from 20 px the other side, forward from the right and back from the
+   left. A picture's box and words then rise 20 px into place over 0.3 s,
+   0.2 s after the picture comes in (in the drawer, as it opens). */
+[data-slot="cult-ui-intro-disclosure-block"][data-direction="back"],
+[data-slot="cult-ui-intro-disclosure-preview"][data-direction="back"] {
+  --cult-ui-intro-disclosure-direction: -1;
+}
+[data-slot="cult-ui-intro-disclosure-block"][data-transition="leaving"],
+[data-slot="cult-ui-intro-disclosure-preview"][data-transition="leaving"] {
+  animation: community-cult-ui-intro-disclosure-exit 300ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+[data-slot="cult-ui-intro-disclosure-block"][data-transition="entering"],
+[data-slot="cult-ui-intro-disclosure-preview"][data-transition="entering"] {
+  animation: community-cult-ui-intro-disclosure-enter 300ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+[data-slot="cult-ui-intro-disclosure-preview"][data-transition="entering"] :is([data-slot="cult-ui-intro-disclosure-rise"], [data-slot="cult-ui-intro-disclosure-caption"], [data-slot="cult-ui-intro-disclosure-plain-words"]) {
+  animation: community-cult-ui-intro-disclosure-rise 300ms cubic-bezier(0, 0, 0.58, 1) 200ms both;
+}
+@keyframes community-cult-ui-intro-disclosure-exit {
+  to {
+    opacity: 0;
+    translate: calc(-20px * var(--cult-ui-intro-disclosure-direction, 1)) 0;
+  }
+}
+@keyframes community-cult-ui-intro-disclosure-enter {
+  from {
+    opacity: 0;
+    translate: calc(20px * var(--cult-ui-intro-disclosure-direction, 1)) 0;
+  }
+}
+@keyframes community-cult-ui-intro-disclosure-rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@keyframes community-cult-ui-intro-disclosure-check {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+/* Reduced motion: nothing slides, rises, grows or follows a swipe. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is([data-slot="cult-ui-intro-disclosure-tabs"], [data-slot="cult-ui-intro-disclosure-tab"], [data-slot="cult-ui-intro-disclosure-check"], [data-slot="cult-ui-intro-disclosure-block"], [data-slot="cult-ui-intro-disclosure-preview"], [data-slot="cult-ui-intro-disclosure-rise"], [data-slot="cult-ui-intro-disclosure-caption"], [data-slot="cult-ui-intro-disclosure-plain-words"], [data-slot="cult-ui-intro-disclosure-frame"], [data-slot="cult-ui-intro-disclosure-foot"]) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduce"] :is([data-slot="cult-ui-intro-disclosure-tabs"], [data-slot="cult-ui-intro-disclosure-tab"], [data-slot="cult-ui-intro-disclosure-check"], [data-slot="cult-ui-intro-disclosure-block"], [data-slot="cult-ui-intro-disclosure-preview"], [data-slot="cult-ui-intro-disclosure-rise"], [data-slot="cult-ui-intro-disclosure-caption"], [data-slot="cult-ui-intro-disclosure-plain-words"], [data-slot="cult-ui-intro-disclosure-frame"], [data-slot="cult-ui-intro-disclosure-foot"]) {
+  animation: none !important;
+  transition: none !important;
+}
+

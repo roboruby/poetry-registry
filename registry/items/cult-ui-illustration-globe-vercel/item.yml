@@ -1,0 +1,61 @@
+name: cult-ui-illustration-globe-vercel
+type: registry:component
+title: Illustration globe vercel
+description: A deployment drawn on a wireframe globe, arcs of light running from the north pole to each node and pulsing there, under a badge with the deploy's status and a replay button.
+traits:
+  - animated
+  - illustration
+  - own-colors
+docs: >-
+  cult_ui_illustration_globe_vercel draws the upper half of a wireframe
+  globe, as wide as its box up to 800 px, with six nodes by default. Each
+  node of nodes: ({ id:, trajectory:, icon: }) sits at the end of its
+  trajectory, a list of [meridian, row] steps (meridians -4 to 4 from left
+  to right, rows from 0 at the north pole down), and an arc of light runs
+  to it from the pole along those steps, the node pulsing when it arrives;
+  icon: is triangle, server, database, globe, shield, zap, cloud or
+  hexagon, or { d:, view_box: } for any SVG path, and a node without one is
+  a dot. status: :deploying, :deployed or :error picks the badge's word;
+  :error drops the arcs and pulses in the destructive colour. accent_color:
+  (the original's teal) takes any CSS colour, theme tokens included, and
+  duration: is one run in seconds. The words are options (status_labels:,
+  replay_label:, label: for the figure's name) with locale keys under
+  community.cult_ui_illustration_globe_vercel. The globe draws its lower
+  half below its box, as the original does: lay a fade over it or clip it.
+  The arcs run on SVG animation elements; the Stimulus controller at
+  app/javascript/controllers/community/cult_ui_illustration_globe_vercel_controller.js
+  (poetry:add adds it to config/controllers_manifest.json) replays them
+  from the badge's button, dispatching
+  community--cult-ui-illustration-globe-vercel:replay, and holds them on
+  one still moment under reduced motion. With an id:, a button on the page
+  with data-cult-ui-illustration-globe-vercel-for: the id,
+  data-cult-ui-illustration-globe-vercel-option: status, accent_color or
+  icons and the setting as its value changes the globe at once (icons is a
+  JSON list, one entry per node); the buttons of one option that carry
+  aria-pressed are pressed as a group.
+css: |
+  /* Adapted from cult-ui's illustration-globe-vercel (MIT, Copyright (c)
+     2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     badge lifts off the globe on the original's two soft shadows. A
+     failed deploy shows no arcs, and its pulses draw in the destructive
+     colour: the arcs and pulses take the accent as their colour, which
+     this overrides. */
+  [data-slot="cult-ui-illustration-globe-vercel-status"] {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.04);
+  }
+
+  [data-slot="cult-ui-illustration-globe-vercel"][data-status="error"] [data-slot="cult-ui-illustration-globe-vercel-paths"] {
+    display: none;
+  }
+
+  [data-slot="cult-ui-illustration-globe-vercel"][data-status="error"] [data-slot="cult-ui-illustration-globe-vercel-accent"] {
+    color: var(--destructive);
+  }
+source:
+  registry: "@cult-ui"
+  item: illustration-globe-vercel
+  url: https://cult-ui.com/r/illustration-globe-vercel.json
+  sha256: 828d093590a394a85b357ec152da3ef34b2cb4325136c70019875b33b594fb9f
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

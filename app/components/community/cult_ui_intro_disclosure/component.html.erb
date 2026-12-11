@@ -1,0 +1,63 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if desktop? %>
+    <%= element_tag(:div, **panel_attributes(:desktop)) do %>
+      <%= render(dialog) do |window| %>
+        <% window.with_title { tour_title } %>
+        <% if show_progress_bar %>
+          <%= element_tag(:div, progress_bar(:band_progress), **element_attributes(:band)) %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:body)) do %>
+          <%= element_tag(:div, **element_attributes(:aside)) do %>
+            <%= element_tag(:div, **element_attributes(:column)) do %>
+              <%= element_tag(:div, **element_attributes(:tabs_frame)) do %>
+                <%= element_tag(:div, safe_join(step_list.each_with_index.map { |step, index| tab(step, index) }), **element_attributes(:tabs)) %>
+              <% end %>
+              <%= element_tag(:div, **element_attributes(:block)) do %>
+                <%= element_tag(:div, safe_join(step_list.each_with_index.map { |step, index| desktop_action(step, index) }), **element_attributes(:actions)) %>
+                <%= element_tag(:div, **element_attributes(:nav)) do %>
+                  <%= skip_button %>
+                  <%= element_tag(:div, safe_join([previous_button, next_button]), **element_attributes(:moves)) %>
+                <% end %>
+                <%= remember(:desktop) %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <%= element_tag(:div, safe_join(step_list.each_with_index.map { |step, index| preview(step, index) }), **element_attributes(:stage)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if mobile? %>
+    <%= element_tag(:div, **panel_attributes(:mobile)) do %>
+      <%= render(drawer) do |sheet| %>
+        <% sheet.with_title { tour_title } %>
+        <% sheet.with_footer do %>
+          <%= element_tag(:div, **element_attributes(:foot)) do %>
+            <%= element_tag(:div, **element_attributes(:foot_nav)) do %>
+              <%= skip_button %>
+              <%= element_tag(:div, safe_join([previous_button, next_button]), **element_attributes(:moves)) %>
+            <% end %>
+            <%= remember(:mobile) %>
+          <% end %>
+        <% end %>
+        <%= element_tag(:div, **element_attributes(:frame)) do %>
+          <%= element_tag(:div, **element_attributes(:head)) do %>
+            <% if show_progress_bar %>
+              <%= progress_bar(:head_progress) %>
+            <% end %>
+            <%= element_tag(:h2, safe_join(step_list.each_with_index.map { |step, index| heading_title(step, index) }), **heading_attributes) %>
+          <% end %>
+          <%= element_tag(:div, **element_attributes(:scroller)) do %>
+            <%= element_tag(:div, **element_attributes(:sheet)) do %>
+              <%= element_tag(:div, safe_join(step_list.each_with_index.map { |step, index| tab(step, index) }), **element_attributes(:grid)) %>
+              <%= render(Poetry::Ui::AspectRatio::Component.new(ratio: "16/9", class: css(:window))) do %>
+                <%= safe_join(step_list.each_with_index.map { |step, index| preview(step, index) }) %>
+              <% end %>
+              <%= safe_join(step_list.each_with_index.map { |step, index| card(step, index) }) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,127 @@
+name: cult-ui-hover-video-player
+type: registry:component
+title: Hover video player
+description: A video that plays while the pointer rests on it, over its thumbnail, with overlays for its states and an optional controls bar that rises in on hover.
+traits:
+  - animated
+demoDependencies:
+  - cult-ui-gradient-heading
+docs: >-
+  cult_ui_hover_video_player(video_src: clip.url, thumbnail_src:
+  clip.poster_url, enable_controls: true) renders a 16:9 box (class: sizes
+  it) showing the thumbnail. A mouse resting on it plays the video after
+  playback_start_delay: (ms), and the thumbnail crossfades out once it
+  plays; leaving pauses it, back to playback_range_start: (or the start)
+  with restart_on_paused: true. On touch a tap shows the controls and plays,
+  and the next tap hides them and pauses. enable_controls: adds a bar that
+  rises in on hover and on keyboard focus, with Play video (Pause video),
+  Mute (Unmute), a Volume slider, Enter picture in picture and a Video
+  progress slider that seeks. muted:, loop: (true) and preload: ("metadata")
+  are the video's; browsers refuse sound before the visitor has clicked on
+  the page, so pass muted: true for a preview that always plays on hover.
+  crop_top: and crop_bottom: hide that percentage of the video's height.
+  The hover_overlay, paused_overlay and loading_overlay slots show over the
+  video in those states. The video takes its source only once the player
+  is near the window, and pauses when it leaves it. A Vimeo address
+  (vimeo.com/<id>, player.vimeo.com/video/<id>, or vimeo: true) plays in
+  Vimeo's own player, driven by its postMessage commands, with no script
+  from Vimeo on the page. Each hover dispatches
+  community--cult-ui-hover-video-player:hover-start and :hover-end. Includes
+  a Stimulus controller at
+  app/javascript/controllers/community/cult_ui_hover_video_player_controller.js.
+  The demo's growing frame is this item's stylesheet: a row with the class
+  cult-ui-hover-video-player-stage holding an element with the class
+  cult-ui-hover-video-player-grow, which is half the row's width and springs
+  to all of it while the pointer is over the row or focus is in it.
+  Reduced motion changes everything at once.
+css: |
+  /* Adapted from cult-ui's hover-video-player (MIT, Copyright (c) 2023
+     Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. The
+     thumbnail and the overlays fade over 0.18 s; the controls rise and
+     fade in on the original's spring (duration 0.3, no bounce: stiffness
+     947, damping 61.6, 301 ms) from 12 px below, and leave 8 px down. */
+
+  /* A crop: the video and the thumbnail reach past the top and bottom by
+     the percentages the component sets, and the player clips them. */
+  [data-slot="cult-ui-hover-video-player-video"],
+  [data-slot="cult-ui-hover-video-player-thumbnail"] {
+    top: calc(var(--cult-ui-hover-video-player-crop-top, 0%) * -1);
+    height: calc(100% + var(--cult-ui-hover-video-player-crop-top, 0%) + var(--cult-ui-hover-video-player-crop-bottom, 0%));
+  }
+
+  /* The thumbnail stays until the video really plays. */
+  [data-slot="cult-ui-hover-video-player-thumbnail"] {
+    transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1), scale 0.18s cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-slot="cult-ui-hover-video-player"][data-playing]:not([data-loading]) > [data-slot="cult-ui-hover-video-player-thumbnail"] {
+    opacity: 0;
+    scale: 1.01;
+  }
+
+  /* The paused overlay at rest, the loading overlay while loading, the
+     hover overlay on hover once loaded. */
+  [data-slot="cult-ui-hover-video-player-paused-overlay"],
+  [data-slot="cult-ui-hover-video-player-loading-overlay"],
+  [data-slot="cult-ui-hover-video-player-hover-overlay"] {
+    transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1), visibility 0.18s;
+  }
+  [data-slot="cult-ui-hover-video-player"]:is([data-playing], [data-loading], [data-hovering]) > [data-slot="cult-ui-hover-video-player-paused-overlay"],
+  [data-slot="cult-ui-hover-video-player"]:not([data-loading]) > [data-slot="cult-ui-hover-video-player-loading-overlay"],
+  [data-slot="cult-ui-hover-video-player"]:is(:not([data-hovering]), [data-loading]) > [data-slot="cult-ui-hover-video-player-hover-overlay"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* The controls show on hover, after a touch and while keyboard focus is
+     in the player; hidden, they still take focus, which shows them. The
+     way in starts 12 px down and the way out ends 8 px down: translate
+     carries 8 px both ways, and the bar drops 4 px more once it has gone. */
+  [data-slot="cult-ui-hover-video-player-controls"] {
+    transition: opacity 301ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1),
+      translate 301ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1),
+      bottom 301ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+  [data-slot="cult-ui-hover-video-player"]:not([data-hovering], [data-touched], :has(:focus-visible)) [data-slot="cult-ui-hover-video-player-controls"] {
+    opacity: 0;
+    translate: 0 8px;
+    bottom: -4px;
+    pointer-events: none;
+    transition: opacity 301ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1),
+      translate 301ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1),
+      bottom 0s linear 301ms;
+  }
+
+  /* The demo's frame: half its row at rest, the whole row while the
+     pointer is over it or focus is in it, on the original demo's spring
+     (duration 0.42, no bounce: stiffness 483, damping 44, 421 ms). */
+  .cult-ui-hover-video-player-grow {
+    width: 50%;
+    transition: width 421ms linear(0, 0.058, 0.181, 0.321, 0.456, 0.574, 0.672, 0.751, 0.813, 0.861, 0.897, 0.924, 0.945, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  }
+  .cult-ui-hover-video-player-stage:is(:hover, :has(:focus-visible)) .cult-ui-hover-video-player-grow {
+    width: 100%;
+  }
+
+  /* Reduced motion: every change at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) [data-slot="cult-ui-hover-video-player"] :is([data-slot="cult-ui-hover-video-player-thumbnail"], [data-slot="cult-ui-hover-video-player-paused-overlay"], [data-slot="cult-ui-hover-video-player-loading-overlay"], [data-slot="cult-ui-hover-video-player-hover-overlay"], [data-slot="cult-ui-hover-video-player-controls"]) {
+      transition: none;
+    }
+    :root:not([data-motion="full"]) .cult-ui-hover-video-player-grow {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduce"] [data-slot="cult-ui-hover-video-player"] :is([data-slot="cult-ui-hover-video-player-thumbnail"], [data-slot="cult-ui-hover-video-player-paused-overlay"], [data-slot="cult-ui-hover-video-player-loading-overlay"], [data-slot="cult-ui-hover-video-player-hover-overlay"], [data-slot="cult-ui-hover-video-player-controls"]) {
+    transition: none;
+  }
+  :root[data-motion="reduce"] .cult-ui-hover-video-player-grow {
+    transition: none;
+  }
+source:
+  registry: "@cult-ui"
+  item: hover-video-player
+  url: https://cult-ui.com/r/hover-video-player.json
+  sha256: d62fc9399fde3e2740a92d48604f85b79e3ba7670c5d00a09b220bfea6ac2544
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam

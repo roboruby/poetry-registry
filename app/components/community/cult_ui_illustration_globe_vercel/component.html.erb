@@ -1,0 +1,65 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <%= element_tag(:svg, **element_attributes(:svg, { "viewBox" => "-1 -1 #{WIDTH + 2} #{HEIGHT + 2}", "role" => "img", "aria-label" => figure_label })) do %>
+    <title><%= figure_label %></title>
+    <g data-slot="cult-ui-illustration-globe-vercel-wireframe" opacity="0.75">
+      <circle cx="<%= CX %>" cy="<%= CY %>" fill="none" r="<%= RADIUS %>" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <% MERIDIANS.each do |meridian| %>
+        <path d="<%= meridian_d(meridian) %>" fill="none" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <% end %>
+      <% ROWS.each do |row| %>
+        <% span = horizontal_span(row) %>
+        <line stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" x1="<%= fixed(span[:x1], 2) %>" x2="<%= fixed(span[:x2], 2) %>" y1="<%= fixed(span[:y], 2) %>" y2="<%= fixed(span[:y], 2) %>"/>
+      <% end %>
+    </g>
+    <%= element_tag(:g, **element_attributes(:accent, { "color" => accent_color })) do %>
+      <g data-slot="cult-ui-illustration-globe-vercel-paths">
+        <% node_data.each_with_index do |node, index| %>
+          <% animation = path_animation(node[:waypoints]) %>
+          <g data-slot="cult-ui-illustration-globe-vercel-path">
+            <path d="<%= node[:path_d] %>" fill="none" stroke="url(#<%= gradient_id(index) %>)" stroke-linecap="round" stroke-width="2" vector-effect="non-scaling-stroke">
+              <animate attributeName="opacity" dur="<%= dur %>" keyTimes="<%= animation[:key_times] %>" repeatCount="indefinite" values="<%= animation[:opacity] %>"/>
+            </path>
+            <defs>
+              <radialGradient cx="<%= number(animation[:origin][:x]) %>" cy="<%= number(animation[:origin][:y]) %>" gradientUnits="userSpaceOnUse" id="<%= gradient_id(index) %>" r="0">
+                <stop offset="0" stop-color="currentColor"/>
+                <stop offset="0.4" stop-color="currentColor"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                <animate attributeName="cx" dur="<%= dur %>" keyTimes="<%= animation[:key_times] %>" repeatCount="indefinite" values="<%= animation[:cx] %>"/>
+                <animate attributeName="cy" dur="<%= dur %>" keyTimes="<%= animation[:key_times] %>" repeatCount="indefinite" values="<%= animation[:cy] %>"/>
+                <animate attributeName="r" dur="<%= dur %>" keyTimes="<%= animation[:key_times] %>" repeatCount="indefinite" values="<%= animation[:r] %>"/>
+              </radialGradient>
+            </defs>
+          </g>
+        <% end %>
+      </g>
+      <% node_data.each do |node| %>
+        <% x = node[:waypoints].last[:x] %>
+        <% y = node[:waypoints].last[:y] %>
+        <% key_times = pulse_key_times(node[:waypoints].size) %>
+        <% mark = icon_mark(node[:icon], x, y) %>
+        <%= element_tag(:g, **element_attributes(:node_marker)) do %>
+          <circle data-slot="cult-ui-illustration-globe-vercel-pulse" cx="<%= number(x) %>" cy="<%= number(y) %>" fill="none" opacity="0" r="0" stroke="currentColor" stroke-width="2">
+            <animate attributeName="r" dur="<%= dur %>" keyTimes="<%= key_times %>" repeatCount="indefinite" values="<%= PULSE_RADII %>"/>
+            <animate attributeName="opacity" dur="<%= dur %>" keyTimes="<%= key_times %>" repeatCount="indefinite" values="<%= PULSE_OPACITIES %>"/>
+          </circle>
+          <circle data-slot="cult-ui-illustration-globe-vercel-face" cx="<%= number(x) %>" cy="<%= number(y) %>" fill="var(--background)" r="16" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          <g data-slot="cult-ui-illustration-globe-vercel-icon">
+            <% if mark %>
+              <path clip-rule="evenodd" d="<%= mark[:d] %>" fill="var(--muted-foreground)" fill-rule="evenodd" transform="<%= mark[:transform] %>"/>
+            <% else %>
+              <circle cx="<%= number(x) %>" cy="<%= number(y) %>" fill="var(--muted-foreground)" r="8"/>
+            <% end %>
+          </g>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **element_attributes(:status)) do %>
+    <div class="px-4 py-2">
+      <%= element_tag(:span, status_word, **element_attributes(:word)) %>
+    </div>
+    <%= element_tag(:button, **element_attributes(:replay, { "type" => "button", "aria-label" => replay_name })) do %>
+      <svg aria-hidden="true" fill="currentColor" focusable="false" height="14" viewBox="0 0 16 16" width="14"><path clip-rule="evenodd" d="M2.5 8C2.5 4.966 4.974 2.5 8.035 2.5c2.537 0 4.671 1.694 5.328 4H10.75V8h4.5a.75.75 0 0 0 .75-.75v-4.5H14.5v2.483C13.422 2.742 10.932 1 8.035 1 4.154 1 1 4.13 1 8s3.154 7 7.035 7c2.34 0 4.416-1.138 5.694-2.888l.443-.606-1.211-.885-.443.606A5.543 5.543 0 0 1 8.035 13.5C4.974 13.5 2.5 11.034 2.5 8Z" fill-rule="evenodd"/></svg>
+    <% end %>
+  <% end %>
+<% end %>

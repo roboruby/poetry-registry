@@ -1,0 +1,77 @@
+<%# The original's demo: Status, Icons and Color controls over the globe,
+    starting deployed, with Vercel triangles and the blue accent. Each
+    control names the globe (data-cult-ui-illustration-globe-vercel-for:
+    its id) and an option, and the globe's controller takes its value at
+    once and presses it in its row. The six trajectories are the demo's;
+    the icon presets are JSON lists, one entry per node. A fade in the
+    background colour washes out the globe's lower part and hides the half
+    the globe draws below its box. %>
+<% globe = "globe-vercel" %>
+<% bind = ->(option) { { "data-cult-ui-illustration-globe-vercel-for": globe, "data-cult-ui-illustration-globe-vercel-option": option } } %>
+<% trajectories = [
+     [ [ 3, 0 ], [ 3, 1 ], [ 3, 2 ], [ 3, 3 ] ],
+     [ [ -3, 0 ], [ -3, 1 ], [ -3, 2 ], [ -3, 3 ], [ -3, 4 ] ],
+     [ [ 1, 0 ], [ 1, 1 ], [ 1, 2 ] ],
+     [ [ -1, 0 ], [ -1, 1 ], [ -2, 1 ] ],
+     [ [ 0, 0 ], [ 0, 1 ], [ 0, 2 ], [ 0, 3 ], [ -1, 3 ] ],
+     [ [ 2, 0 ], [ 2, 1 ] ]
+   ] %>
+<% presets = {
+     "Dots" => [],
+     "Vercel" => %w[triangle] * 6,
+     "Infra" => %w[server database cloud shield globe zap],
+     "Custom" => [
+       { d: "M12 2L2 22h20L12 2z", view_box: "0 0 24 24" },
+       { d: "M4 4h16v16H4z", view_box: "0 0 24 24" },
+       { d: "M12 3a9 9 0 100 18 9 9 0 000-18z", view_box: "0 0 24 24" },
+       { d: "M12 2l8 4v6c0 5-3.8 9.7-8 10-4.2-.3-8-5-8-10V6l8-4z", view_box: "0 0 24 24" },
+       { d: "M12 2v8h8v4h-8v8h-4v-8H0v-4h8V2z", view_box: "0 0 24 24" },
+       { d: "M12 1l10 6v10l-10 6L2 17V7l10-6z", view_box: "0 0 24 24" }
+     ]
+   } %>
+<% colors = { "Blue" => "#3B82F6", "Teal" => "#45DEC4", "Purple" => "#A855F7", "Rose" => "#F43F5E", "Amber" => "#F59E0B" } %>
+<% swatches = {
+     "Blue" => "bg-[#3B82F6] aria-pressed:ring-[#3B82F6]",
+     "Teal" => "bg-[#45DEC4] aria-pressed:ring-[#45DEC4]",
+     "Purple" => "bg-[#A855F7] aria-pressed:ring-[#A855F7]",
+     "Rose" => "bg-[#F43F5E] aria-pressed:ring-[#F43F5E]",
+     "Amber" => "bg-[#F59E0B] aria-pressed:ring-[#F59E0B]"
+   } %>
+<% row = "flex flex-wrap items-center justify-center gap-1.5" %>
+<% heading = "mr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground" %>
+<% pill = "cursor-pointer rounded-full bg-muted px-[13px] py-[5px] font-mono text-xs font-medium tracking-[0.02em] " \
+          "text-muted-foreground transition-[background-color,color,scale] duration-160 ease-out active:scale-95 " \
+          "aria-pressed:bg-foreground aria-pressed:text-background" %>
+<div class="relative flex w-full min-w-0 flex-col items-center overflow-hidden px-5 py-8">
+  <div class="mb-7 flex flex-col items-center gap-3">
+    <div class="<%= row %>">
+      <span class="<%= heading %>">Status</span>
+      <% %w[deploying deployed error].each do |status| %>
+        <%= tag.button(status, type: "button", value: status, class: pill, "aria-pressed": (status == "deployed").to_s, **bind.(:status)) %>
+      <% end %>
+    </div>
+    <div class="<%= row %>">
+      <span class="<%= heading %>">Icons</span>
+      <% presets.each do |name, icons| %>
+        <%= tag.button(name, type: "button", value: icons.to_json, class: pill, "aria-pressed": (name == "Vercel").to_s, **bind.(:icons)) %>
+      <% end %>
+    </div>
+    <div class="<%= row %>">
+      <span class="<%= heading %>">Color</span>
+      <% colors.each do |name, color| %>
+        <%= tag.button(type: "button", value: color, title: name, "aria-label": name, "aria-pressed": (name == "Blue").to_s,
+                       class: "size-6 cursor-pointer rounded-full ring-1 ring-border transition-[box-shadow,scale] duration-160 " \
+                              "ease-out active:scale-[0.88] aria-pressed:ring-2 aria-pressed:ring-offset-2 " \
+                              "aria-pressed:ring-offset-background #{swatches.fetch(name)}",
+                       **bind.(:accent_color)) %>
+      <% end %>
+    </div>
+  </div>
+  <div class="relative w-full max-w-[680px]">
+    <%= cult_ui_illustration_globe_vercel(id: globe, status: :deployed, accent_color: colors["Blue"], duration: 4.5,
+                                          nodes: trajectories.each_with_index.map { |trajectory, index|
+                                            { id: ("a".ord + index).chr, trajectory: trajectory, icon: "triangle" }
+                                          }) %>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-[48.5%] h-[152%] bg-background mask-t-from-62%"></div>
+  </div>
+</div>

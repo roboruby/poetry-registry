@@ -1,0 +1,228 @@
+{
+  "name": "cult-ui-illustration-globe-vercel",
+  "type": "registry:component",
+  "title": "Illustration globe vercel",
+  "description": "A deployment drawn on a wireframe globe, arcs of light running from the north pole to each node and pulsing there, under a badge with the deploy's status and a replay button.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1e1bffd4bb5c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "illustration-globe-vercel",
+      "url": "https://cult-ui.com/r/illustration-globe-vercel.json",
+      "sha256": "828d093590a394a85b357ec152da3ef34b2cb4325136c70019875b33b594fb9f",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated",
+      "illustration",
+      "own-colors"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-illustration-globe-vercel.webp",
+      "width": 1344,
+      "height": 1065
+    },
+    "demo": "<%# The original's demo: Status, Icons and Color controls over the globe,\n    starting deployed, with Vercel triangles and the blue accent. Each\n    control names the globe (data-cult-ui-illustration-globe-vercel-for:\n    its id) and an option, and the globe's controller takes its value at\n    once and presses it in its row. The six trajectories are the demo's;\n    the icon presets are JSON lists, one entry per node. A fade in the\n    background colour washes out the globe's lower part and hides the half\n    the globe draws below its box. %>\n<% globe = \"globe-vercel\" %>\n<% bind = ->(option) { { \"data-cult-ui-illustration-globe-vercel-for\": globe, \"data-cult-ui-illustration-globe-vercel-option\": option } } %>\n<% trajectories = [\n     [ [ 3, 0 ], [ 3, 1 ], [ 3, 2 ], [ 3, 3 ] ],\n     [ [ -3, 0 ], [ -3, 1 ], [ -3, 2 ], [ -3, 3 ], [ -3, 4 ] ],\n     [ [ 1, 0 ], [ 1, 1 ], [ 1, 2 ] ],\n     [ [ -1, 0 ], [ -1, 1 ], [ -2, 1 ] ],\n     [ [ 0, 0 ], [ 0, 1 ], [ 0, 2 ], [ 0, 3 ], [ -1, 3 ] ],\n     [ [ 2, 0 ], [ 2, 1 ] ]\n   ] %>\n<% presets = {\n     \"Dots\" => [],\n     \"Vercel\" => %w[triangle] * 6,\n     \"Infra\" => %w[server database cloud shield globe zap],\n     \"Custom\" => [\n       { d: \"M12 2L2 22h20L12 2z\", view_box: \"0 0 24 24\" },\n       { d: \"M4 4h16v16H4z\", view_box: \"0 0 24 24\" },\n       { d: \"M12 3a9 9 0 100 18 9 9 0 000-18z\", view_box: \"0 0 24 24\" },\n       { d: \"M12 2l8 4v6c0 5-3.8 9.7-8 10-4.2-.3-8-5-8-10V6l8-4z\", view_box: \"0 0 24 24\" },\n       { d: \"M12 2v8h8v4h-8v8h-4v-8H0v-4h8V2z\", view_box: \"0 0 24 24\" },\n       { d: \"M12 1l10 6v10l-10 6L2 17V7l10-6z\", view_box: \"0 0 24 24\" }\n     ]\n   } %>\n<% colors = { \"Blue\" => \"#3B82F6\", \"Teal\" => \"#45DEC4\", \"Purple\" => \"#A855F7\", \"Rose\" => \"#F43F5E\", \"Amber\" => \"#F59E0B\" } %>\n<% swatches = {\n     \"Blue\" => \"bg-[#3B82F6] aria-pressed:ring-[#3B82F6]\",\n     \"Teal\" => \"bg-[#45DEC4] aria-pressed:ring-[#45DEC4]\",\n     \"Purple\" => \"bg-[#A855F7] aria-pressed:ring-[#A855F7]\",\n     \"Rose\" => \"bg-[#F43F5E] aria-pressed:ring-[#F43F5E]\",\n     \"Amber\" => \"bg-[#F59E0B] aria-pressed:ring-[#F59E0B]\"\n   } %>\n<% row = \"flex flex-wrap items-center justify-center gap-1.5\" %>\n<% heading = \"mr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground\" %>\n<% pill = \"cursor-pointer rounded-full bg-muted px-[13px] py-[5px] font-mono text-xs font-medium tracking-[0.02em] \" \\\n          \"text-muted-foreground transition-[background-color,color,scale] duration-160 ease-out active:scale-95 \" \\\n          \"aria-pressed:bg-foreground aria-pressed:text-background\" %>\n<div class=\"relative flex w-full min-w-0 flex-col items-center overflow-hidden px-5 py-8\">\n  <div class=\"mb-7 flex flex-col items-center gap-3\">\n    <div class=\"<%= row %>\">\n      <span class=\"<%= heading %>\">Status</span>\n      <% %w[deploying deployed error].each do |status| %>\n        <%= tag.button(status, type: \"button\", value: status, class: pill, \"aria-pressed\": (status == \"deployed\").to_s, **bind.(:status)) %>\n      <% end %>\n    </div>\n    <div class=\"<%= row %>\">\n      <span class=\"<%= heading %>\">Icons</span>\n      <% presets.each do |name, icons| %>\n        <%= tag.button(name, type: \"button\", value: icons.to_json, class: pill, \"aria-pressed\": (name == \"Vercel\").to_s, **bind.(:icons)) %>\n      <% end %>\n    </div>\n    <div class=\"<%= row %>\">\n      <span class=\"<%= heading %>\">Color</span>\n      <% colors.each do |name, color| %>\n        <%= tag.button(type: \"button\", value: color, title: name, \"aria-label\": name, \"aria-pressed\": (name == \"Blue\").to_s,\n                       class: \"size-6 cursor-pointer rounded-full ring-1 ring-border transition-[box-shadow,scale] duration-160 \" \\\n                              \"ease-out active:scale-[0.88] aria-pressed:ring-2 aria-pressed:ring-offset-2 \" \\\n                              \"aria-pressed:ring-offset-background #{swatches.fetch(name)}\",\n                       **bind.(:accent_color)) %>\n      <% end %>\n    </div>\n  </div>\n  <div class=\"relative w-full max-w-[680px]\">\n    <%= cult_ui_illustration_globe_vercel(id: globe, status: :deployed, accent_color: colors[\"Blue\"], duration: 4.5,\n                                          nodes: trajectories.each_with_index.map { |trajectory, index|\n                                            { id: (\"a\".ord + index).chr, trajectory: trajectory, icon: \"triangle\" }\n                                          }) %>\n    <div aria-hidden=\"true\" class=\"pointer-events-none absolute inset-x-0 top-[48.5%] h-[152%] bg-background mask-t-from-62%\"></div>\n  </div>\n</div>",
+    "component": {
+      "helper": "cult_ui_illustration_globe_vercel",
+      "options": [
+        {
+          "name": "accent_color",
+          "type": "string",
+          "default": "#45DEC4",
+          "description": "The arcs' and pulses' colour: any CSS colour, a theme token included."
+        },
+        {
+          "name": "duration",
+          "type": "float",
+          "default": 4.5,
+          "description": "Seconds one run of the arcs and pulses takes; it repeats."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The figure's accessible name (default: Deployment globe)."
+        },
+        {
+          "name": "nodes",
+          "type": null,
+          "default": [
+            {
+              "id": "n1",
+              "trajectory": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "id": "n2",
+              "trajectory": [
+                [
+                  -3,
+                  0
+                ],
+                [
+                  -3,
+                  1
+                ],
+                [
+                  -3,
+                  2
+                ],
+                [
+                  -3,
+                  3
+                ],
+                [
+                  -3,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "n3",
+              "trajectory": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "id": "n4",
+              "trajectory": [
+                [
+                  -1,
+                  0
+                ],
+                [
+                  -1,
+                  1
+                ],
+                [
+                  -2,
+                  1
+                ]
+              ]
+            },
+            {
+              "id": "n5",
+              "trajectory": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  3
+                ],
+                [
+                  -1,
+                  3
+                ]
+              ]
+            },
+            {
+              "id": "n6",
+              "trajectory": [
+                [
+                  2,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            }
+          ],
+          "description": "The nodes: { id:, trajectory: [[meridian, row], ...], icon: }."
+        },
+        {
+          "name": "replay_label",
+          "type": "string",
+          "description": "The replay button's name (default: Replay globe animation)."
+        },
+        {
+          "name": "status",
+          "type": "symbol",
+          "default": "deployed",
+          "description": "The deploy's state: :deploying, :deployed or :error."
+        },
+        {
+          "name": "status_labels",
+          "type": null,
+          "description": "The badge's words by status, { deploying:, deployed:, error: } (default: deploying…, deployed, failed)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "status: is :deploying, :deployed or :error; :error drops the arcs and draws the pulses in the destructive colour.",
+        "nodes: is a list of { id:, trajectory:, icon: }. A trajectory is [[meridian, row], ...]: meridians run from -4 (left edge) to 4 (right edge) with 0 in the middle, rows from 0 (the north pole) to 5 (the equator, the base of the box). The arc runs from the pole along those steps; the node sits at the last.",
+        "icon: is a built-in name (triangle, server, database, globe, shield, zap, cloud, hexagon) or { d:, view_box: } for any SVG path; a node without one is a dot.",
+        "The globe draws its lower half below its box, as the original does: put it above a fade or in a box that clips it.",
+        "With an id:, a button with data-cult-ui-illustration-globe-vercel-for: the id, data-cult-ui-illustration-globe-vercel-option: status, accent_color or icons, and the setting as its value changes the globe at once; icons takes a JSON list, one entry per node."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_illustration_globe_vercel/component.html.erb",
+      "target": "app/components/community/cult_ui_illustration_globe_vercel/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_illustration_globe_vercel/component.rb",
+      "target": "app/components/community/cult_ui_illustration_globe_vercel/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_illustration_globe_vercel/preview.rb",
+      "target": "app/components/community/cult_ui_illustration_globe_vercel/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_illustration_globe_vercel/style.rb",
+      "target": "app/components/community/cult_ui_illustration_globe_vercel/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_illustration_globe_vercel_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_illustration_globe_vercel_controller.js"
+    }
+  ],
+  "docs": "cult_ui_illustration_globe_vercel draws the upper half of a wireframe globe, as wide as its box up to 800 px, with six nodes by default. Each node of nodes: ({ id:, trajectory:, icon: }) sits at the end of its trajectory, a list of [meridian, row] steps (meridians -4 to 4 from left to right, rows from 0 at the north pole down), and an arc of light runs to it from the pole along those steps, the node pulsing when it arrives; icon: is triangle, server, database, globe, shield, zap, cloud or hexagon, or { d:, view_box: } for any SVG path, and a node without one is a dot. status: :deploying, :deployed or :error picks the badge's word; :error drops the arcs and pulses in the destructive colour. accent_color: (the original's teal) takes any CSS colour, theme tokens included, and duration: is one run in seconds. The words are options (status_labels:, replay_label:, label: for the figure's name) with locale keys under community.cult_ui_illustration_globe_vercel. The globe draws its lower half below its box, as the original does: lay a fade over it or clip it. The arcs run on SVG animation elements; the Stimulus controller at app/javascript/controllers/community/cult_ui_illustration_globe_vercel_controller.js (poetry:add adds it to config/controllers_manifest.json) replays them from the badge's button, dispatching community--cult-ui-illustration-globe-vercel:replay, and holds them on one still moment under reduced motion. With an id:, a button on the page with data-cult-ui-illustration-globe-vercel-for: the id, data-cult-ui-illustration-globe-vercel-option: status, accent_color or icons and the setting as its value changes the globe at once (icons is a JSON list, one entry per node); the buttons of one option that carry aria-pressed are pressed as a group."
+}

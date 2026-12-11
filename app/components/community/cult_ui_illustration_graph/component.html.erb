@@ -1,0 +1,58 @@
+<%= element_tag(:svg, **root_attributes(width: width, height: height, viewBox: "0 0 450 185", fill: "none", role: "img", "aria-label" => label)) do %>
+  <title><%= label %></title>
+  <rect data-slot="cult-ui-illustration-graph-background" width="450" height="185" fill="<%= background_color %>"/>
+  <defs data-slot="cult-ui-illustration-graph-defs">
+    <% [ [ footer_shadow_id, 142.589, 42 ], [ chart_shadow_id, 0, 141.178 ] ].each do |filter_id, y, filter_height| %>
+      <filter id="<%= filter_id %>" x="0" y="<%= y %>" width="450" height="<%= filter_height %>" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+        <feOffset dy="1"/>
+        <feGaussianBlur stdDeviation="1"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0"/>
+        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+        <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+      </filter>
+    <% end %>
+  </defs>
+  <g data-slot="cult-ui-illustration-graph-footer" filter="url(#<%= footer_shadow_id %>)">
+    <path d="<%= FOOTER_FILL %>" fill="<%= card_fill %>"/>
+    <path d="<%= FOOTER_OUTLINE %>" stroke="<%= card_stroke %>"/>
+    <% FOOTER_DOTS.each do |cx, cy, strength| %>
+      <circle cx="<%= cx %>" cy="<%= cy %>" r="0.786" fill="<%= dot_fill(strength) %>"/>
+    <% end %>
+    <text x="31" y="166" fill="<%= muted_text_color %>" font-size="8"><%= footer_text %></text>
+  </g>
+  <g data-slot="cult-ui-illustration-graph-chart" filter="url(#<%= chart_shadow_id %>)">
+    <path d="<%= CHART_FILL %>" fill="<%= card_fill %>"/>
+    <path d="<%= CHART_OUTLINE %>" stroke="<%= card_stroke %>"/>
+    <path data-slot="cult-ui-illustration-graph-badge" d="<%= BADGE_OUTLINE %>" stroke="<%= error_badge_color %>" fill="none"/>
+    <% if show_badge_icon? %>
+      <g data-slot="cult-ui-illustration-graph-badge-icon" transform="translate(19, 18)" color="<%= text_color %>"><%= badge_icon %></g>
+    <% end %>
+    <text x="31" y="28" fill="<%= error_badge_text_color %>" font-size="10" text-anchor="middle"><%= badge_text %></text>
+    <text x="55" y="28" fill="<%= muted_text_color %>" font-size="10"><%= header_text %></text>
+    <% Y_LABEL_BASELINES.each_with_index do |y, index| %>
+      <text x="25" y="<%= y %>" fill="<%= muted_text_color %>" font-size="9" text-anchor="middle"><%= Array(y_axis_labels)[index] %></text>
+    <% end %>
+    <% if show_highlight_area %>
+      <rect data-slot="cult-ui-illustration-graph-highlight" opacity="0.5" x="<%= region_start %>" y="50.589" width="<%= region_end - region_start %>" height="56" fill="<%= highlight_area_color %>"/>
+    <% end %>
+    <% GRID_LINES.each do |d| %>
+      <path d="<%= d %>" stroke="<%= grid_line_color %>"/>
+    <% end %>
+    <% if show_highlight_area %>
+      <% [ region_start, region_end ].each do |x| %>
+        <line x1="<%= x + 0.5 %>" y1="107.589" x2="<%= x + 0.5 %>" y2="51.589" stroke="<%= highlight_border_color %>" stroke-dasharray="1 3"/>
+      <% end %>
+    <% end %>
+    <% X_LABEL_CENTRES.each_with_index do |x, index| %>
+      <text x="<%= x %>" y="121" fill="<%= muted_text_color %>" font-size="8" text-anchor="middle"><%= Array(x_axis_labels)[index] %></text>
+    <% end %>
+  </g>
+  <g data-slot="cult-ui-illustration-graph-lines">
+    <path d="<%= full_path %>" stroke="<%= primary_line_color %>" stroke-width="2" fill="none"/>
+    <% if show_highlight_area && error_path.present? %>
+      <path d="<%= error_path %>" stroke="<%= error_line_color %>" stroke-width="2" fill="none"/>
+    <% end %>
+  </g>
+<% end %>

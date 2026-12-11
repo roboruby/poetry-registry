@@ -1,0 +1,76 @@
+<%= element_tag(:svg, **root_attributes(width: width, height: height, viewBox: "0 0 448 195", fill: "none", role: "img", "aria-label" => label)) do %>
+  <title><%= label %></title>
+  <defs data-slot="cult-ui-illustration-fluid-rendering-defs">
+    <filter id="<%= shadow_filter_id %>" x="-10" y="0" width="470" height="210" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur"/>
+    </filter>
+  </defs>
+  <g data-slot="cult-ui-illustration-fluid-rendering-shadow-layer" filter="url(#<%= shadow_filter_id %>)" opacity="0.04">
+    <rect x="2" y="32.67" width="163" height="130.39" rx="12" fill="black"/>
+    <% SHADOW_RECTS.each do |d| %>
+      <path d="<%= d %>" fill="black"/>
+    <% end %>
+  </g>
+  <g data-slot="cult-ui-illustration-fluid-rendering-browser">
+    <rect x="1.5" y="30.5" width="164" height="131" rx="12.5" fill="<%= card_fill %>"/>
+    <rect x="1.5" y="30.5" width="164" height="131" rx="12.5" stroke="<%= card_stroke %>"/>
+    <% BROWSER_DOTS.each do |cx| %>
+      <circle cx="<%= cx %>" cy="43.76" r="3.26" fill="<%= browser_dot_color %>"/>
+    <% end %>
+    <rect x="82.78" y="77.18" width="70.28" height="28.16" rx="1.12" stroke="<%= dashed_stroke %>" stroke-dasharray="3.24 3.24" fill="none"/>
+    <rect x="82.78" y="112.82" width="70.28" height="28.16" rx="1.12" stroke="<%= placeholder_stroke %>" fill="none"/>
+    <rect x="12.5" y="54.5" width="141.56" height="15.2" rx="1.12" stroke="<%= dashed_stroke %>" stroke-dasharray="3.24 3.24" fill="none"/>
+    <rect x="15.74" y="57.74" width="28.16" height="8.72" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <% [ 90.26, 106.46, 122.66 ].each do |x| %>
+      <rect x="<%= x %>" y="59.36" width="11.96" height="5.48" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <% end %>
+    <rect x="138.36" y="58.86" width="12.96" height="6.48" rx="1.62" fill="<%= image_placeholder_fill %>"/>
+    <rect x="138.86" y="59.36" width="11.96" height="5.48" rx="1.12" stroke="<%= dashed_stroke %>" fill="none"/>
+    <rect x="12.5" y="77.18" width="63.8" height="63.8" rx="1.12" stroke="<%= placeholder_stroke %>" fill="none"/>
+    <rect x="16.05" y="80.73" width="56.7" height="56.7" rx="1.62" fill="<%= image_placeholder_fill %>"/>
+    <mask id="<%= image_mask_id %>" mask-type="alpha" maskUnits="userSpaceOnUse" x="16" y="87" width="57" height="51">
+      <rect x="16.05" y="87.21" width="56.7" height="50.22" rx="1.62" fill="#F2F2F2"/>
+    </mask>
+    <g mask="url(#<%= image_mask_id %>)">
+      <path d="<%= MOUNTAINS %>" fill="<%= card_fill %>"/>
+      <circle cx="27.77" cy="104.39" r="5.86" fill="<%= card_fill %>"/>
+    </g>
+    <rect x="87.83" y="81.23" width="18.44" height="5.48" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <rect x="87.83" y="116.87" width="18.44" height="5.48" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <rect x="87.83" y="90.95" width="41.12" height="2.24" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <rect x="87.83" y="126.59" width="41.12" height="2.24" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+    <rect x="87.33" y="96.93" width="25.92" height="3.24" rx="1.62" fill="<%= image_placeholder_fill %>"/>
+    <rect x="87.83" y="97.43" width="24.92" height="2.24" rx="1.12" stroke="<%= dashed_stroke %>" fill="none"/>
+    <rect x="87.33" y="132.57" width="25.92" height="3.24" rx="1.62" fill="<%= image_placeholder_fill %>"/>
+    <rect x="87.83" y="133.07" width="24.92" height="2.24" rx="1.12" fill="<%= placeholder_fill %>" stroke="<%= placeholder_stroke %>"/>
+  </g>
+  <g data-slot="cult-ui-illustration-fluid-rendering-lines">
+    <% LINES.each do |color_option, d| %>
+      <path d="<%= d %>" stroke="<%= public_send(color_option) %>" stroke-width="2"/>
+    <% end %>
+    <path d="M166.05 95.86H191.35" stroke="<%= connector_line_color %>" stroke-width="1.63"/>
+  </g>
+  <g data-slot="cult-ui-illustration-fluid-rendering-centre">
+    <path d="<%= CENTRE_CARD %>" fill="<%= card_fill %>"/>
+    <path d="<%= CENTRE_CARD %>" stroke="<%= card_stroke %>" stroke-width="0.82"/>
+    <path d="M224 86.47L233.79 103.61H214.2L224 86.47Z" fill="<%= logo_color %>" fill-rule="evenodd" clip-rule="evenodd"/>
+  </g>
+  <% DESTINATIONS.each do |slot_name, card, (icon_x, icon_y), label_index, label_y, dot_x, dot_y| %>
+    <g data-slot="cult-ui-illustration-fluid-rendering-destination">
+      <path d="<%= card %>" fill="<%= card_fill %>"/>
+      <path d="<%= card %>" stroke="<%= card_stroke %>"/>
+      <% if public_send(:"#{slot_name}?") %>
+        <g data-slot="cult-ui-illustration-fluid-rendering-<%= slot_name.to_s.tr("_", "-") %>" transform="translate(<%= icon_x %> <%= icon_y %>)" color="<%= text_color %>">
+          <%= public_send(slot_name) %>
+        </g>
+      <% else %>
+        <% logo_path, logo_fill = default_logo(slot_name) %>
+        <%= element_tag(:path, "", d: logo_path, fill: logo_fill, "data-slot" => "cult-ui-illustration-fluid-rendering-logo", **logo_rule(slot_name)) %>
+      <% end %>
+      <text x="340" y="<%= label_y %>" fill="<%= muted_text_color %>" font-size="9"><%= label_for(label_index) %></text>
+      <circle cx="<%= dot_x %>" cy="<%= dot_y %>" r="3.77" fill="<%= connector_fill %>" stroke="<%= connector_stroke %>"/>
+    </g>
+  <% end %>
+<% end %>

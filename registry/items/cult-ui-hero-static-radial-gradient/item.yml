@@ -1,0 +1,84 @@
+name: cult-ui-hero-static-radial-gradient
+type: registry:component
+title: Hero static radial gradient
+description: A split hero section, heading, paragraph, call to action and tech-stack badges beside a tall pill in which Paper's Static Radial Gradient shader draws a round blob of pink, lime and mint on a fine grain, with a band of the same gradient behind the hero on a phone.
+traits:
+  - own-colors
+docs: >-
+  Render cult_ui_hero_static_radial_gradient for the original's hero: "AI
+  SDK Agents / Copy and Paste", its paragraph, a large button and two
+  badges, beside a pill (from lg: up) in which a round blob runs from mint
+  at its centre through lime to pink at its rim over a fine grain, straight
+  on the page's background; below lg: a band of the same gradient sits
+  behind the hero's foot instead. Nothing moves. sr_title: (a hidden h1),
+  title:, subtitle: and description: replace the words, and
+  hero.with_description { ... } takes markup for the paragraph. show_cta:
+  false drops the button; cta: { label:, href:, target:, rel: } goes over
+  the original's (Check it out today, https://aisdkagents.com, a new tab;
+  nil drops target or rel). show_badges: false drops the badges; tech_stack:
+  is a list of { name:, version:, logo: } where logo: :nextjs or :ai_sdk
+  draws the original's logo. The shader's settings go in desktop_shader:
+  { ... } for the pill and mobile_shader: { ... } for the phone's band,
+  each merged over that visual's defaults as the original merges them:
+  colors: (one to ten CSS colours, rim first, centre last), color_back:
+  (clear), radius: (0.98), focal_distance: (0), focal_angle: (0, in
+  degrees), falloff: (0.9), mixing: (0.7), distortion: (0),
+  distortion_shift: (0), distortion_freq: (12), grain_mixer: (1) and
+  grain_overlay: (0.5); desktop_shader: also takes width: and height: (1280
+  by 720), the pill's box, whose middle the pill shows. Includes a Stimulus
+  controller at
+  app/javascript/controllers/community/cult_ui_hero_static_radial_gradient_controller.js;
+  poetry:add adds it to config/controllers_manifest.json. Only the visual
+  the breakpoint shows takes a WebGL context; it draws on load, on a resize
+  and on a change of setting, with no frame loop. Without WebGL2 a soft
+  blob of the palette shows. The section isolates its layers, so the
+  phone's band draws behind the copy.
+css: |
+  /* Adapted from cult-ui's hero-static-radial-gradient (MIT, Copyright (c)
+     2023 Jordan-Gilliam), https://github.com/nolly-studio/cult-ui. Under
+     each visual's canvas, until the shader has drawn: the shader's back
+     colour (clear on both visuals) and a soft round blob of the palette,
+     its centre the last colour, about the size the shader draws it at
+     (the radius of the visual's shorter side). The component sets each
+     custom property on a visual only where its value is not the default. */
+  [data-slot="cult-ui-hero-static-radial-gradient-desktop"],
+  [data-slot="cult-ui-hero-static-radial-gradient-mobile"] {
+    --community-cult-ui-hero-static-radial-gradient-back: transparent;
+    --community-cult-ui-hero-static-radial-gradient-radius: 0.98;
+  }
+
+  [data-slot="cult-ui-hero-static-radial-gradient-fallback"] {
+    container-type: size;
+    background-color: var(--community-cult-ui-hero-static-radial-gradient-back);
+  }
+
+  [data-slot="cult-ui-hero-static-radial-gradient-blob"] {
+    width: calc(min(100cqw, 100cqh) * var(--community-cult-ui-hero-static-radial-gradient-radius));
+    height: calc(min(100cqw, 100cqh) * var(--community-cult-ui-hero-static-radial-gradient-radius));
+    background-image: radial-gradient(circle closest-side,
+      var(--community-cult-ui-hero-static-radial-gradient-colors, #6ef7cc, #adfa1e, #ed40b3));
+  }
+source:
+  registry: "@cult-ui"
+  item: hero-static-radial-gradient
+  url: https://cult-ui.com/r/hero-static-radial-gradient.json
+  sha256: fff16869ee7c6fe40cd68ed39a765d30f07e62bf0cd4d6d5eb65a165fae53f50
+  repository: nolly-studio/cult-ui
+  license: MIT
+  copyright: Copyright (c) 2023 Jordan-Gilliam
+sources:
+  - registry: "@cult-ui"
+    item: hero-static-radial-gradient
+    url: https://cult-ui.com/r/hero-static-radial-gradient.json
+    sha256: fff16869ee7c6fe40cd68ed39a765d30f07e62bf0cd4d6d5eb65a165fae53f50
+    repository: nolly-studio/cult-ui
+    license: MIT
+    copyright: Copyright (c) 2023 Jordan-Gilliam
+  - registry: npm
+    item: "@paper-design/shaders"
+    url: https://registry.npmjs.org/@paper-design/shaders/0.0.81
+    sha256: 32b1c63c5af3dfa3bc5997b41207807b769f1a02a65b9886f73c2b0ad931d488
+    repository: paper-design/shaders
+    license: Apache-2.0
+    copyright: Copyright 2026 Paper
+    notice: LICENSE-paper-design-shaders

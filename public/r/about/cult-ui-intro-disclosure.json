@@ -1,0 +1,109 @@
+{
+  "name": "cult-ui-intro-disclosure",
+  "type": "registry:component",
+  "title": "Intro disclosure",
+  "description": "A feature tour that walks through a few steps, each with a picture and an action, in a dialog on a wide screen and a swipeable drawer on a phone, remembering when a person asks not to see it again.",
+  "registryDependencies": [
+    "aspect-ratio",
+    "button",
+    "checkbox",
+    "dialog",
+    "drawer",
+    "icon",
+    "progress"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "f2198f0fec2a",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "intro-disclosure",
+      "url": "https://cult-ui.com/r/intro-disclosure.json",
+      "sha256": "de1dbea2d081fbd11829535422e3ac9e249fb554120d4e603f9755c98728c0c4",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-intro-disclosure.webp",
+      "width": 1344,
+      "height": 1206
+    },
+    "demo": "<%# The original's page: a card with the tour as a dialog (Desktop View, its progress bar off) and pinned to the drawer (Mobile View), each opened by its Start Demo button, a status line that reads Active while it is open, toasts when a tour is completed or skipped, and the stored \"Don't show again\" values with a reset for each. Both tours load closed, as the original's page shows them. %>\n<% steps = [\n     { title: \"Welcome to Cult UI\", short_description: \"Discover our modern component library\",\n       full_description: \"Welcome to Cult UI! Let's explore how our beautifully crafted components can help you build stunning user interfaces with ease.\",\n       media: { type: :image, src: \"https://www.cult-ui.com/feature-3.png\", alt: \"Cult UI components overview\" } },\n     { title: \"Customizable Components\", short_description: \"Style and adapt to your needs\",\n       full_description: \"Every component is built with customization in mind. Use our powerful theming system with Tailwind CSS to match your brand perfectly.\",\n       media: { type: :image, src: \"https://www.cult-ui.com/feature-2.png\", alt: \"Component customization interface\" },\n       action: { label: \"View Theme Builder\", href: \"https://www.cult-ui.com/docs/theming\" } },\n     { title: \"Responsive & Accessible\", short_description: \"Built for everyone\",\n       full_description: \"All components are fully responsive and follow WAI-ARIA guidelines, ensuring your application works seamlessly across all devices and is accessible to everyone.\",\n       media: { type: :image, src: \"https://www.cult-ui.com/feature-1.png\", alt: \"Responsive design demonstration\" } },\n     { title: \"Start Building\", short_description: \"Create your next project\",\n       full_description: \"You're ready to start building! Check out our comprehensive documentation and component examples to create your next amazing project.\",\n       action: { label: \"View Components\", href: \"https://www.cult-ui.com/docs/components\" } }\n   ] %>\n<% panel = \"flex flex-col gap-6 rounded-lg border-2 border-muted bg-muted/50 p-6 transition-colors has-[dialog[open]]:border-primary has-[dialog[open]]:bg-transparent\" %>\n<% code = \"rounded bg-background px-2 py-1\" %>\n<div class=\"group/intro-demo w-full min-w-0 space-y-8\">\n  <div class=\"rounded-lg border bg-card text-card-foreground shadow-sm\">\n    <div class=\"p-6\">\n      <h2 class=\"mb-4 text-2xl leading-none font-semibold tracking-tight\">IntroDisclosure Demo</h2>\n      <p class=\"mb-6 text-muted-foreground\">Experience our feature introduction component in both desktop and mobile variants. Click the reset buttons to restart the demos.</p>\n    </div>\n\n    <div class=\"grid grid-cols-1 gap-8 p-6 pt-0 md:grid-cols-2\">\n      <div class=\"flex flex-col\">\n        <div class=\"group/intro-desktop <%= panel %>\" data-controller=\"poetry--core--toast-trigger\" data-poetry--core--toast-trigger-template-value=\"intro-desktop-completed\" data-action=\"community--cult-ui-intro-disclosure:complete->poetry--core--toast-trigger#fire\">\n          <div class=\"flex flex-col items-center justify-between gap-4 md:flex-row\">\n            <div class=\"flex flex-col\">\n              <p class=\"text-left text-sm text-muted-foreground\">(Disclosure)</p>\n              <h3 class=\"text-xl font-semibold\">Desktop View</h3>\n            </div>\n            <%= poetry_button(class: \"rounded-full\", command: \"--open\", commandfor: \"intro-desktop\") do %>\n              <%= poetry_icon(name: :\"rotate-ccw\") %>\n              Start Demo\n            <% end %>\n          </div>\n          <%= cult_ui_intro_disclosure(id: \"intro-desktop\", feature_id: \"intro-demo\", show_progress_bar: false, steps: steps) %>\n          <div class=\"text-sm text-muted-foreground\">Status: <span class=\"group-has-[dialog[open]]/intro-desktop:hidden\">Completed/Skipped</span><span class=\"hidden group-has-[dialog[open]]/intro-desktop:inline\">Active</span></div>\n        </div>\n      </div>\n\n      <div class=\"flex flex-col\">\n        <div class=\"group/intro-mobile <%= panel %>\" data-controller=\"poetry--core--toast-trigger\" data-poetry--core--toast-trigger-template-value=\"intro-mobile-completed\" data-action=\"community--cult-ui-intro-disclosure:complete->poetry--core--toast-trigger#fire\">\n          <div class=\"flex flex-col items-center justify-between gap-4 md:flex-row\">\n            <div class=\"flex flex-col\">\n              <p class=\"text-sm text-muted-foreground\">(Drawer + Swipe)</p>\n              <h3 class=\"text-xl font-semibold\">Mobile View</h3>\n            </div>\n            <%= poetry_button(class: \"rounded-full\", command: \"--open\", commandfor: \"intro-mobile\") do %>\n              <%= poetry_icon(name: :\"rotate-ccw\") %>\n              Start Demo\n            <% end %>\n          </div>\n          <%= cult_ui_intro_disclosure(id: \"intro-mobile\", feature_id: \"intro-demo\", force_variant: :mobile, steps: steps) %>\n          <div class=\"text-sm text-muted-foreground\">Status: <span class=\"group-has-[dialog[open]]/intro-mobile:hidden\">Completed/Skipped</span><span class=\"hidden group-has-[dialog[open]]/intro-mobile:inline\">Active</span></div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"border-t p-4\">\n      <%= poetry_collapsible(class: \"w-full\") do |collapsible| %>\n        <% collapsible.with_trigger(variant: :ghost, class: \"h-auto w-full items-center justify-between rounded-lg p-2 text-sm font-normal whitespace-normal hover:bg-muted/50 dark:hover:bg-muted/50\") do %>\n          <span class=\"flex flex-col items-start text-left\">\n            <span class=\"flex items-center gap-2 text-sm font-semibold\"><%= poetry_icon(name: :database, class: \"size-4\") %><span class=\"text-muted-foreground\">Browser Local Storage State</span></span>\n            <span class=\"mb-4 max-w-xl text-sm text-muted-foreground\">These values represent the \"Don't show again\" checkbox state.<br>- When set to <code class=\"bg-background px-1\">true</code>, the intro will be hidden. <br> - When <code class=\"bg-background px-1\">null</code>, the intro will be shown.</span>\n          </span>\n          <%= poetry_icon(name: :\"chevron-down\", class: \"size-8 transition-transform duration-200 group-aria-expanded/button:rotate-180\") %>\n        <% end %>\n        <div class=\"space-y-2\">\n          <div class=\"rounded-md bg-muted p-4 text-sm\">\n            <div class=\"space-y-4\">\n              <div class=\"flex items-center justify-between gap-4\">\n                <div class=\"flex-1\">\n                  <span class=\"text-muted-foreground\">Desktop State: </span>\n                  <code class=\"<%= code %>\"><span class=\"group-has-[#intro-desktop[data-feature-hidden~=desktop]]/intro-demo:hidden\">null</span><span class=\"hidden group-has-[#intro-desktop[data-feature-hidden~=desktop]]/intro-demo:inline\">false</span></code>\n                </div>\n                <%= poetry_toast_trigger(template: \"intro-desktop-cleared\", variant: :default, size: :sm, command: \"--forget\", commandfor: \"intro-desktop\", value: \"desktop\") { \"Reset Local Storage\" } %>\n              </div>\n              <div class=\"flex items-center justify-between gap-4\">\n                <div class=\"flex-1\">\n                  <span class=\"text-muted-foreground\">Mobile State: </span>\n                  <code class=\"<%= code %>\"><span class=\"group-has-[#intro-mobile[data-feature-hidden~=mobile]]/intro-demo:hidden\">null</span><span class=\"hidden group-has-[#intro-mobile[data-feature-hidden~=mobile]]/intro-demo:inline\">false</span></code>\n                </div>\n                <%= poetry_toast_trigger(template: \"intro-mobile-cleared\", variant: :default, size: :sm, command: \"--forget\", commandfor: \"intro-mobile\", value: \"mobile\") { \"Reset Local Storage\" } %>\n              </div>\n            </div>\n          </div>\n        </div>\n      <% end %>\n    </div>\n  </div>\n\n  <% { \"intro-desktop-completed\" => [ :success, \"Tour completed\" ], \"intro-skipped\" => [ :info, \"Tour skipped\" ],\n       \"intro-mobile-completed\" => [ :success, \"Mobile tour completed\" ],\n       \"intro-desktop-cleared\" => [ :success, \"Desktop storage cleared\" ], \"intro-mobile-cleared\" => [ :success, \"Mobile storage cleared\" ] }.each do |id, (variant, words)| %>\n    <template id=\"<%= id %>\">\n      <%= poetry_toast(variant: variant, duration: 4000) do |toast| %>\n        <% toast.with_title { words } %>\n      <% end %>\n    </template>\n  <% end %>\n  <%# A tour's events reach the nearest toast trigger round it, which says it was completed; the skip toast listens on the window, so both tours share it. %>\n  <div hidden data-controller=\"poetry--core--toast-trigger\" data-poetry--core--toast-trigger-template-value=\"intro-skipped\" data-action=\"community--cult-ui-intro-disclosure:skip@window->poetry--core--toast-trigger#fire\"></div>\n  <%= poetry_toaster %>\n</div>",
+    "component": {
+      "helper": "cult_ui_intro_disclosure",
+      "options": [
+        {
+          "name": "feature_id",
+          "type": "string",
+          "required": true,
+          "description": "Names the localStorage key feature_<id>_<desktop|mobile> that \"Don't show this again\" sets to false."
+        },
+        {
+          "name": "force_variant",
+          "type": "symbol",
+          "variants": [
+            "desktop",
+            "mobile"
+          ],
+          "description": ":desktop for the dialog or :mobile for the drawer at every width; by the window's width (768 px) when blank."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "description": "Opens the tour when the page arrives, unless the person chose \"Don't show this again\"."
+        },
+        {
+          "name": "show_progress_bar",
+          "type": "boolean",
+          "default": true,
+          "description": "Shows the bar of the steps done (in the dialog's header and above the drawer's title)."
+        },
+        {
+          "name": "steps",
+          "type": null,
+          "required": true,
+          "description": "The steps, each { title:, short_description:, full_description:, action: { label:, href: }, media: { type: :image or :video, src:, alt: } }; action and media are optional."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "steps: is an array of { title:, short_description:, full_description: }, each with an optional action: { label:, href: } and media: { type: :image or :video, src:, alt: }.",
+        "feature_id: names the localStorage key feature_<id>_<desktop|mobile> that \"Don't show this again\" sets.",
+        "Open it with a button's command: poetry_button(command: \"--open\", commandfor: \"<its id>\"); open: true opens it when the page arrives. Neither opens it once the person chose \"Don't show this again\"; command: \"--forget\" clears that choice (value: \"desktop\" or \"mobile\" clears one).",
+        "It is a dialog at 768 px and wider and a drawer below; force_variant: :desktop or :mobile pins one.",
+        "Done dispatches community--cult-ui-intro-disclosure:complete, Skip all :skip, and an action with no href: :action with { step }."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_intro_disclosure/component.html.erb",
+      "target": "app/components/community/cult_ui_intro_disclosure/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_intro_disclosure/component.rb",
+      "target": "app/components/community/cult_ui_intro_disclosure/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_intro_disclosure/preview.rb",
+      "target": "app/components/community/cult_ui_intro_disclosure/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_intro_disclosure/style.rb",
+      "target": "app/components/community/cult_ui_intro_disclosure/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_intro_disclosure_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_intro_disclosure_controller.js"
+    }
+  ],
+  "docs": "cult_ui_intro_disclosure(id: \"tour\", feature_id: \"onboarding\", steps: [{ title: \"Welcome\", short_description: \"What is new\", full_description: \"A quick look at what changed.\", media: { type: :image, src: url, alt: \"The dashboard\" }, action: { label: \"Read the docs\", href: url } }, ...]) renders a tour, closed. A button opens it with its command: poetry_button(command: \"--open\", commandfor: \"tour\"), and open: true opens it when the page arrives. From 768 px it is Poetry's dialog: the step tabs (a done step marked with a check), the step's action, Skip all, Previous, Next (Done on the last step) and \"Don't show this again\" on the left, the step's picture or its centred words on the right; below 768 px it is Poetry's drawer, where a horizontal swipe of more than 100 px moves between steps. force_variant: :desktop or :mobile pins one; show_progress_bar: false drops the progress bar. An action with href: opens in a new tab; one without dispatches community--cult-ui-intro-disclosure:action with { step }. Done dispatches community--cult-ui-intro-disclosure:complete and Skip all community--cult-ui-intro-disclosure:skip. \"Don't show this again\" stores false under localStorage feature_<feature_id>_<desktop|mobile> and the tour no longer opens there (the root's data-feature-hidden then lists the variants turned off); command: \"--forget\" clears it, value: \"desktop\" or \"mobile\" for one. Focus goes to Next on opening and on every step, the arrow keys move between steps, Escape closes it and returns focus to the button that opened it. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_intro_disclosure_controller.js; reduced motion changes steps at once."
+}

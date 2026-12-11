@@ -1,0 +1,85 @@
+<%= element_tag(:section, **root_attributes) do %>
+  <h1 class="sr-only"><%= sr_title %></h1>
+  <%= element_tag(:div, **element_attributes(:container)) do %>
+    <%= element_tag(:div, **element_attributes(:content)) do %>
+      <%= element_tag(:div, **element_attributes(:heading_wrap)) do %>
+        <div class="relative">
+          <%= element_tag(:h2, **element_attributes(:heading)) do %><%= title %> <br><%= subtitle %><% end %>
+        </div>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:description_wrap)) do %>
+        <%= element_tag(:p, **element_attributes(:description)) do %>
+          <% if (given = description_content) %>
+            <%= given %>
+          <% else %>
+            Full-stack vercel ai sdk patterns for workflows, tool calling, and agent orchestration. Built with
+            <span class="font-medium tracking-tight">ai sdk v6</span> and
+            <span class="font-medium tracking-tight">shadcn/ui</span>.<span class="hidden sm:inline"> Headless, themable, practical.</span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if show_cta %>
+        <% cta = call_to_action %>
+        <%= element_tag(:div, **element_attributes(:cta_wrap)) do %>
+          <%= element_tag(:div, **element_attributes(:cta)) do %>
+            <%= render(Poetry::Ui::Button::Component.new(href: cta[:href], size: :lg, target: cta[:target], rel: cta[:rel])) { cta[:label] } %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= element_tag(:div, **element_attributes(:badges_wrap)) do %>
+        <% if show_badges %>
+          <%= element_tag(:div, **element_attributes(:badges)) do %>
+            <% badges.each_with_index do |tech, index| %>
+              <%= render(Poetry::Ui::Badge::Component.new(variant: :outline, class: css(:badge), key: icon_id(index, "badge"))) do %>
+                <% case tech[:logo]&.to_sym %>
+                <% when :nextjs %>
+                  <svg data-slot="cult-ui-hero-static-radial-gradient-badge-icon" class="<%= css(:badge_icon) %>" aria-hidden="true" fill="none" height="1em" viewBox="0 0 180 180" width="1em" xmlns="http://www.w3.org/2000/svg">
+                    <mask id="<%= icon_id(index, "mask") %>" height="180" mask-type="alpha" maskUnits="userSpaceOnUse" width="180" x="0" y="0">
+                      <circle cx="90" cy="90" fill="black" r="90"/>
+                    </mask>
+                    <g mask="url(#<%= icon_id(index, "mask") %>)">
+                      <circle cx="90" cy="90" fill="black" r="87" stroke="white" stroke-width="6"/>
+                      <path d="M149.508 157.52L69.142 54H54V125.97H66.1136V69.3836L139.999 164.845C143.333 162.614 146.509 160.165 149.508 157.52Z" fill="url(#<%= icon_id(index, "paint0") %>)"/>
+                      <rect fill="url(#<%= icon_id(index, "paint1") %>)" height="72" width="12" x="115" y="54"/>
+                    </g>
+                    <defs>
+                      <linearGradient gradientUnits="userSpaceOnUse" id="<%= icon_id(index, "paint0") %>" x1="109" x2="144.5" y1="116.5" y2="160.5">
+                        <stop stop-color="white"/>
+                        <stop offset="1" stop-color="white" stop-opacity="0"/>
+                      </linearGradient>
+                      <linearGradient gradientUnits="userSpaceOnUse" id="<%= icon_id(index, "paint1") %>" x1="121" x2="120.799" y1="54" y2="106.875">
+                        <stop stop-color="white"/>
+                        <stop offset="1" stop-color="white" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                <% when :ai_sdk %>
+                  <svg data-slot="cult-ui-hero-static-radial-gradient-badge-icon" class="<%= css(:badge_icon) %>" aria-hidden="true" height="1em" stroke-linejoin="round" viewBox="0 0 16 16" width="1em">
+                    <path d="M2.5.5V0h1v.5a2 2 0 002 2H6v1h-.5a2 2 0 00-2 2V6h-1v-.5a2 2 0 00-2-2H0v-1h.5a2 2 0 002-2zM14.5 4.5V5h-1v-.5a1 1 0 00-1-1H12v-1h.5a1 1 0 001-1V1h1v.5a1 1 0 001 1h.5v1h-.5a1 1 0 00-1 1zM8.407 4.93L8.5 4h1l.093.93a5 5 0 004.478 4.477L15 9.5v1l-.93.093a5 5 0 00-4.477 4.478L9.5 16h-1l-.093-.93a5 5 0 00-4.478-4.477L3 10.5v-1l.93-.093A5 5 0 008.406 4.93z" fill="currentColor"/>
+                  </svg>
+                <% end %>
+                <span class="font-semibold tracking-tight"><%= tech[:name] %></span>
+                <% if tech[:version].present? %><span class="font-mono text-xs opacity-50"><%= tech[:version] %></span><% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= element_tag(:div, **element_attributes(:visual)) do %>
+      <%= element_tag(:div, **visual_attributes(:desktop)) do %>
+        <%= element_tag(:div, **element_attributes(:fallback)) do %>
+          <%= element_tag(:div, "", **element_attributes(:blob)) %>
+        <% end %>
+        <%= element_tag(:canvas, "", **element_attributes(:canvas)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= element_tag(:div, **visual_attributes(:mobile)) do %>
+    <%= element_tag(:div, **element_attributes(:fallback)) do %>
+      <%= element_tag(:div, "", **element_attributes(:blob)) %>
+    <% end %>
+    <%= element_tag(:canvas, "", **element_attributes(:canvas)) %>
+    <%= element_tag(:div, "", **element_attributes(:fade)) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,163 @@
+{
+  "name": "cult-ui-hover-video-player",
+  "type": "registry:component",
+  "title": "Hover video player",
+  "description": "A video that plays while the pointer rests on it, over its thumbnail, with overlays for its states and an optional controls bar that rises in on hover.",
+  "registryDependencies": [
+    "button",
+    "icon",
+    "slider"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "c3b38bbb0ac2",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@cult-ui",
+      "item": "hover-video-player",
+      "url": "https://cult-ui.com/r/hover-video-player.json",
+      "sha256": "d62fc9399fde3e2740a92d48604f85b79e3ba7670c5d00a09b220bfea6ac2544",
+      "repository": "https://github.com/nolly-studio/cult-ui",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Jordan-Gilliam"
+    },
+    "traits": [
+      "animated"
+    ],
+    "demoDependencies": [
+      "cult-ui-gradient-heading"
+    ],
+    "screenshot": {
+      "path": "screenshots/cult-ui-hover-video-player.webp",
+      "width": 1344,
+      "height": 1310
+    },
+    "demo": "<%# cult-ui's hover-video-player demo: a gradient heading, then a row whose\n    frame springs from half its width to all of it while the pointer is\n    over the row (the item's stage and grow classes), holding the player\n    with its controls, and the link the original's demo ends on. The\n    original's demo plays a Vimeo video with sound; this one plays a\n    public-domain file, so the framed demo loads nothing from a\n    third-party player, and starts muted, since a browser refuses to play\n    sound on a hover before the visitor has clicked on the page. %>\n<div class=\"flex w-full min-w-0 flex-col items-center justify-center gap-12 py-12\">\n  <div class=\"text-center\">\n    <%= cult_ui_gradient_heading { \"Hover video player\" } %>\n  </div>\n  <div class=\"cult-ui-hover-video-player-stage flex aspect-video w-full max-w-4xl items-center justify-center\">\n    <div class=\"cult-ui-hover-video-player-grow relative flex transform-gpu flex-col overflow-hidden rounded-lg bg-card shadow-sm ring-1 ring-foreground/5 dark:ring-foreground/15\">\n      <%= cult_ui_hover_video_player(video_src: \"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\n                                     thumbnail_src: \"https://www.cult-ui.com/placeholders/newcopy-thumbnail.png\",\n                                     muted: true, enable_controls: true) %>\n    </div>\n  </div>\n  <a href=\"https://www.newcult.co\" target=\"_blank\" rel=\"noreferrer\">newcopy.ai</a>\n</div>",
+    "component": {
+      "helper": "cult_ui_hover_video_player",
+      "options": [
+        {
+          "name": "crop_bottom",
+          "type": "float",
+          "default": 0.0,
+          "description": "Hides this percentage of the video's height at the bottom."
+        },
+        {
+          "name": "crop_top",
+          "type": "float",
+          "default": 0.0,
+          "description": "Hides this percentage of the video's height at the top."
+        },
+        {
+          "name": "enable_controls",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the controls bar on hover and focus: play, mute, volume, picture in picture, progress."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": true,
+          "description": "Plays again from the start at the end."
+        },
+        {
+          "name": "muted",
+          "type": "boolean",
+          "default": false,
+          "description": "Starts muted."
+        },
+        {
+          "name": "playback_range_start",
+          "type": "float",
+          "description": "The second restart_on_paused: returns to; the start when blank."
+        },
+        {
+          "name": "playback_start_delay",
+          "type": "integer",
+          "default": 0,
+          "description": "How long the pointer rests before the video plays, in ms."
+        },
+        {
+          "name": "preload",
+          "type": "string",
+          "variants": [
+            "auto",
+            "metadata",
+            "none"
+          ],
+          "default": "metadata",
+          "description": "How much of the video loads ahead: auto, metadata or none."
+        },
+        {
+          "name": "restart_on_paused",
+          "type": "boolean",
+          "default": false,
+          "description": "Leaving returns the video to its start."
+        },
+        {
+          "name": "thumbnail_src",
+          "type": "string",
+          "description": "The image shown until the video plays."
+        },
+        {
+          "name": "video_src",
+          "type": "string",
+          "required": true,
+          "description": "The video file, or a Vimeo address."
+        },
+        {
+          "name": "vimeo",
+          "type": "boolean",
+          "description": "Plays video_src: in Vimeo's player; read from the address when blank."
+        }
+      ],
+      "styles": [],
+      "slots": [
+        {
+          "name": "hover_overlay",
+          "many": false,
+          "description": "Shown over the video while the pointer rests on it."
+        },
+        {
+          "name": "paused_overlay",
+          "many": false,
+          "description": "Shown over the video while it is paused and not hovered."
+        },
+        {
+          "name": "loading_overlay",
+          "many": false,
+          "description": "Shown over the video while it loads."
+        }
+      ],
+      "agent_rules": [
+        "video_src: is the video file, or a Vimeo address (vimeo.com/<id> or player.vimeo.com/video/<id>), which plays in Vimeo's player.",
+        "Size it with class: (aspect-video w-full by default). Browsers refuse to play sound before the visitor has clicked on the page: pass muted: true for a preview that always plays on hover.",
+        "hover_overlay, paused_overlay and loading_overlay are slots shown over the video in those states."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/cult_ui_hover_video_player/component.html.erb",
+      "target": "app/components/community/cult_ui_hover_video_player/component.html.erb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hover_video_player/component.rb",
+      "target": "app/components/community/cult_ui_hover_video_player/component.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hover_video_player/preview.rb",
+      "target": "app/components/community/cult_ui_hover_video_player/preview.rb"
+    },
+    {
+      "path": "app/components/community/cult_ui_hover_video_player/style.rb",
+      "target": "app/components/community/cult_ui_hover_video_player/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/cult_ui_hover_video_player_controller.js",
+      "target": "app/javascript/controllers/community/cult_ui_hover_video_player_controller.js"
+    }
+  ],
+  "docs": "cult_ui_hover_video_player(video_src: clip.url, thumbnail_src: clip.poster_url, enable_controls: true) renders a 16:9 box (class: sizes it) showing the thumbnail. A mouse resting on it plays the video after playback_start_delay: (ms), and the thumbnail crossfades out once it plays; leaving pauses it, back to playback_range_start: (or the start) with restart_on_paused: true. On touch a tap shows the controls and plays, and the next tap hides them and pauses. enable_controls: adds a bar that rises in on hover and on keyboard focus, with Play video (Pause video), Mute (Unmute), a Volume slider, Enter picture in picture and a Video progress slider that seeks. muted:, loop: (true) and preload: (\"metadata\") are the video's; browsers refuse sound before the visitor has clicked on the page, so pass muted: true for a preview that always plays on hover. crop_top: and crop_bottom: hide that percentage of the video's height. The hover_overlay, paused_overlay and loading_overlay slots show over the video in those states. The video takes its source only once the player is near the window, and pauses when it leaves it. A Vimeo address (vimeo.com/<id>, player.vimeo.com/video/<id>, or vimeo: true) plays in Vimeo's own player, driven by its postMessage commands, with no script from Vimeo on the page. Each hover dispatches community--cult-ui-hover-video-player:hover-start and :hover-end. Includes a Stimulus controller at app/javascript/controllers/community/cult_ui_hover_video_player_controller.js. The demo's growing frame is this item's stylesheet: a row with the class cult-ui-hover-video-player-stage holding an element with the class cult-ui-hover-video-player-grow, which is half the row's width and springs to all of it while the pointer is over the row or focus is in it. Reduced motion changes everything at once."
+}

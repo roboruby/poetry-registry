@@ -253,6 +253,36 @@ screenshot is kept unless the item's look changed.
 - **cult-ui halo-toggle-group** is halo-segmented's source line for line. Skip it with no worker as "same UI as cult-ui-halo-segmented".
 - **Plural docs and demo names:** hero-color-panel's page is `hero-color-panels`, and its demo source is `hero-color-panels-demo.json`, which items.json does not list under the item. Look for the plural before calling a demo missing.
 
+
+- **cult-ui illustration-* family** (graph, fluid-rendering, cursor, comment-bubble, card-grid, globe-vercel): not one shape.
+  - SVG members copy `cult-ui-illustration-graph` and the "Illustration family shape" in its notes. That shape extends the gateway shape:
+    - options in the order width, height, label, colours, words, data, then `show_*`;
+    - words drawn in SVG text are options (`labels:`, `x_axis_labels:`), and the text drops `font-family` for the root's `font-sans` (style `base "block max-w-full font-sans"`);
+    - filter, mask and gradient ids come from one memoized `poetry_instance_id`, `maskType` becomes the `mask-type` attribute, and nothing is set through `style=`;
+    - the demo is `flex w-full min-w-0 items-center justify-center p-6` round the `-demo`'s frame, and passes `class: "h-auto"` to the helper.
+  - HTML members:
+    - **cursor:** one cursor per helper, its colour one custom property on the root (as collab-avatar), a CSS delayed reveal with no timer, and a time-based float paused off screen, in a hidden tab and under reduced motion.
+    - **comment-bubble:** collab-toolbar's device glyphs, `<code>` in the body taking the chip look from one scoped rule, and a `cursor` slot.
+  - card-grid composes the three gateway ports through their helpers and names them under `registryDependencies:`.
+  - globe-vercel is its own: an SVG computed on the server with SMIL.
+- **A demo laid out by a seeded random:** replay the seed once in a script, check the result against the live page, and write it as a data list in the demo. Do not port the random.
+- **SMIL accent and replay** (globe-vercel, adds to the SMIL rule):
+  - An accent the demo changes at runtime is the `color` presentation attribute on one group, with stops and strokes in `currentColor`. That needs no `style=`, and a controller changes one attribute.
+  - Replay is `svg.setCurrentTime(0)`, not a remount.
+  - The reduced-motion still moment is read from the animations' own `dur`.
+- **A video that plays on hover:**
+  - Its demo passes `muted: true`, because Chrome refuses unmuted `play()` before a click.
+  - A domain-restricted Vimeo video answers 401 off its site, and Vimeo's iframe logs console errors that fail `loads`. The demo plays a public-domain file instead.
+  - Vimeo works through its player iframe and postMessage commands, with no SDK script.
+- **Reduced motion removes the transition, not the rest layout.** A demo frame that grows on hover still rests at the original's size, and grows at once.
+- **The CSS build drops `translate` from a rule that also sets `transform`.** Carry the extra offset on another property (hover-video-player puts its 4 px on `bottom`).
+- **Springs with no bounce:** `spring_from_duration.rb` returns NaN at bounce 0. Use the critically damped branch instead (`n10-cult-ui-09-scratch/spring_critical.rb`): 0.3 s gives 947/61.6 (301 ms), and 0.42 s gives 483/44 (421 ms).
+- **cult-ui hero-* family:** hero-static-radial-gradient joins with color-panel's shape. Its probe wraps `drawArrays` in a counter to prove that nothing draws while idle (also under `data-motion="full"`) and that a resize draws once.
+- **A dialog on desktop and a drawer on a phone** (intro-disclosure):
+  - Render both. The controller picks one by `matchMedia` each time it opens, and `force_variant:` pins one.
+  - `command="--open"` opens it from any button.
+  - Events from two instances reach only the nearest toast trigger, so one window-level trigger serves both.
+
 ## Shadcn primitives and free blocks (@creative-tim)
 
 Settled by n10-creative-tim-00 against the originals' own view pages

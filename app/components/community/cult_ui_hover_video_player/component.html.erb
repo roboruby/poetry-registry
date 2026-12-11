@@ -1,0 +1,39 @@
+<%= element_tag(:div, **root_attributes) do %>
+  <% if cropped? %><%= crop_style %><% end %>
+  <% if vimeo? %>
+    <%= element_tag(:iframe, "", **element_attributes(:frame, { src: vimeo_embed_url, title: phrase(:video, "Video player"), loading: "lazy",
+                                                                allow: "autoplay; fullscreen; picture-in-picture; encrypted-media" })) %>
+  <% else %>
+    <%= element_tag(:video, "", **element_attributes(:video, { muted: muted, loop: loop, preload: preload, playsinline: true, crossorigin: "anonymous",
+                                                               "aria-label": phrase(:video, "Video player") })) %>
+  <% end %>
+  <% if thumbnail_src.present? %>
+    <div data-slot="cult-ui-hover-video-player-thumbnail" class="<%= css(:thumbnail) %>">
+      <%= element_tag(:img, "", src: thumbnail_src, alt: phrase(:thumbnail, "Video thumbnail"), decoding: "async", class: css(:image)) %>
+    </div>
+  <% end %>
+  <% if paused_overlay? %>
+    <div data-slot="cult-ui-hover-video-player-paused-overlay" class="<%= css(:paused_overlay) %>"><%= paused_overlay %></div>
+  <% end %>
+  <% if loading_overlay? %>
+    <div data-slot="cult-ui-hover-video-player-loading-overlay" class="<%= css(:loading_overlay) %>"><%= loading_overlay %></div>
+  <% end %>
+  <% if hover_overlay? %>
+    <div data-slot="cult-ui-hover-video-player-hover-overlay" class="<%= css(:hover_overlay) %>"><%= hover_overlay %></div>
+  <% end %>
+  <% if enable_controls %>
+    <div data-slot="cult-ui-hover-video-player-controls" class="<%= css(:controls) %>">
+      <div class="<%= css(:bar) %>">
+        <%= control_button(:toggle, play_label, play: :play_icon, pause: :pause_icon) %>
+        <%= element_tag(:div, **element_attributes(:volume)) do %>
+          <%= control_button(:mute, muted ? unmute_label : mute_label, "volume-2": :sound_icon, "volume-x": :muted_icon) %>
+          <%= slider(:volume, muted ? 0 : 100, step: 1, label: phrase(:volume, "Volume"), style: :volume_slider) %>
+        <% end %>
+        <%= control_button(:pip, enter_pip_label, maximize: :enter_pip_icon, minimize: :exit_pip_icon) %>
+      </div>
+      <%= element_tag(:div, **element_attributes(:progress)) do %>
+        <%= slider(:progress, 0, step: 0.1, label: phrase(:progress, "Video progress"), style: :progress_slider) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
