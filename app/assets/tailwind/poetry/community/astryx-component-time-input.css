@@ -1,0 +1,276 @@
+/* astryx-component-time-input - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TimeInput (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/TimeInput/TimeInput.tsx
+   at v0.7.22, the field surface from Field/inputStyles.stylex.ts,
+   Field/inputDisabledFocus.ts and Field/InputClearButton.tsx, the status
+   glyph from hooks/useInputStatusIcon.tsx, the tokens from
+   theme/tokens.stylex.ts. Colours: the control edge -> the foreground at
+   45% over the background, the accent -> ring, its muted tint -> ring at
+   20%, the surface -> background, the hover overlay -> the foreground at
+   5%, the secondary text and icon -> muted-foreground, the status borders
+   -> destructive, warning and success. The look sits in the base layer,
+   scoped to the control's class and its parts' slots; the two buttons
+   inside the field are answered outside it, over Poetry's button
+   utilities. */
+@layer base {
+  /* The control: its edge, height and focus colours by size, status and
+     refusal. */
+  .astryx-component-time-input[data-slot="astryx-component-time-input"] {
+    --astryx-component-time-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    --astryx-component-time-input-hover: color-mix(in oklab, var(--astryx-component-time-input-edge) 30%, transparent);
+    --astryx-component-time-input-focus: var(--ring);
+    --astryx-component-time-input-height: calc(var(--spacing) * 8);
+    position: relative;
+    min-width: 0;
+  }
+  .astryx-component-time-input[data-slot="astryx-component-time-input"][data-size="sm"] {
+    --astryx-component-time-input-height: calc(var(--spacing) * 7);
+  }
+  .astryx-component-time-input[data-slot="astryx-component-time-input"][data-size="lg"] {
+    --astryx-component-time-input-height: calc(var(--spacing) * 9);
+  }
+  .astryx-component-time-input[data-slot="astryx-component-time-input"]:is([data-status="error"], [data-rejected]) {
+    --astryx-component-time-input-edge: var(--destructive);
+    --astryx-component-time-input-focus: var(--destructive);
+    --astryx-component-time-input-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+  }
+  .astryx-component-time-input[data-slot="astryx-component-time-input"][data-status="warning"]:not([data-rejected]) {
+    --astryx-component-time-input-edge: var(--warning);
+    --astryx-component-time-input-focus: var(--warning);
+    --astryx-component-time-input-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+  }
+  .astryx-component-time-input[data-slot="astryx-component-time-input"][data-status="success"]:not([data-rejected]) {
+    --astryx-component-time-input-edge: var(--success);
+    --astryx-component-time-input-focus: var(--success);
+    --astryx-component-time-input-hover: color-mix(in oklab, var(--success) 30%, transparent);
+  }
+
+  /* The box: a row of the clock, the input and the end controls, 8px
+     apart, 8px in from each side and 4px from the top and bottom, at the
+     size's height and at least 120px wide. */
+  .astryx-component-time-input .astryx-component-time-input-box {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    height: var(--astryx-component-time-input-height);
+    min-width: 120px;
+    padding-block: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 2);
+    border: 1px solid var(--astryx-component-time-input-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    cursor: text;
+    transition-property: border-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-time-input:not([data-disabled]) .astryx-component-time-input-box:hover:not(:focus-within) {
+      box-shadow: inset 0 0 0 2px var(--astryx-component-time-input-hover);
+    }
+  }
+  .astryx-component-time-input:not([data-disabled]) .astryx-component-time-input-box:focus-within {
+    border-color: var(--astryx-component-time-input-focus);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+  @media (pointer: coarse) {
+    .astryx-component-time-input .astryx-component-time-input-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-time-input .astryx-component-time-input-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (forced-colors: active) {
+    .astryx-component-time-input:not([data-disabled]) .astryx-component-time-input-box:focus-within {
+      border-color: Highlight;
+    }
+  }
+
+  /* Disabled: half strength, the default cursor, the resting edge; the
+     focus look comes back while the input has keyboard focus. */
+  .astryx-component-time-input[data-disabled] .astryx-component-time-input-box {
+    opacity: 0.5;
+    cursor: default;
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    box-shadow: none;
+  }
+  .astryx-component-time-input[data-disabled] .astryx-component-time-input-box:has(> input[aria-disabled="true"]:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+
+  /* The clock: 16px, muted, at the 1.5 stroke. */
+  [data-slot="astryx-component-time-input-icon"] {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  [data-slot="astryx-component-time-input-icon"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+
+  /* The input: the free width, 14/20 in the foreground; a refused draft
+     in the muted colour. */
+  input[data-slot="astryx-component-time-input-input"] {
+    display: block;
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    outline: none;
+  }
+  input[data-slot="astryx-component-time-input-input"]::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .astryx-component-time-input[data-rejected] input[data-slot="astryx-component-time-input-input"] {
+    color: var(--muted-foreground);
+  }
+  .astryx-component-time-input[data-disabled] input[data-slot="astryx-component-time-input-input"] {
+    cursor: default;
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+      input[data-slot="astryx-component-time-input-input"] {
+        font-size: max(1rem, 0.875rem);
+      }
+    }
+  }
+
+  /* The spinner and the status glyphs at the field's end. The refusal's
+     glyph shows in place of the host's while the refusal shows its own
+     status. */
+  [data-slot="astryx-component-time-input-spinner"] {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-time-input-status"],
+  [data-slot="astryx-component-time-input-invalid-glyph"] {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  [data-slot="astryx-component-time-input-status"] svg,
+  [data-slot="astryx-component-time-input-invalid-glyph"] svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-time-input-status"][data-status="error"],
+  [data-slot="astryx-component-time-input-invalid-glyph"] { color: var(--destructive); }
+  [data-slot="astryx-component-time-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+  [data-slot="astryx-component-time-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+  .astryx-component-time-input:not([data-own-error]) [data-slot="astryx-component-time-input-invalid-glyph"],
+  .astryx-component-time-input[data-own-error] [data-slot="astryx-component-time-input-status"] {
+    display: none;
+  }
+
+  /* The refusal's Invalid time: the field's status in the host's
+     placement. Attached, it tucks under the box and is painted below it,
+     the part under the box covered in the page's background, as the
+     field paints its own status. */
+  [data-slot="astryx-component-time-input-error"] {
+    display: contents;
+  }
+  [data-slot="astryx-component-time-input-error"] > [data-slot="astryx-component-field-status"][data-variant="attached"] {
+    position: relative;
+    z-index: -1;
+  }
+  [data-slot="astryx-component-time-input-error"] > [data-slot="astryx-component-field-status"][data-variant="attached"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--astryx-component-field-status-overlap, calc(var(--spacing) * 4));
+    border-end-start-radius: var(--radius-md);
+    border-end-end-radius: var(--radius-md);
+    background-color: var(--background);
+    pointer-events: none;
+  }
+  [data-slot="astryx-component-field-control"]:has(> .astryx-component-time-input[data-own-error]) > [data-slot="astryx-component-field-status"],
+  .astryx-component-field:has(> .astryx-component-time-input[data-own-error]) > [data-slot="astryx-component-field-status"] {
+    display: none;
+  }
+
+  /* The regions and the tooltip variant's message, for assistive
+     technology only. */
+  [data-slot="astryx-component-time-input-alert"],
+  [data-slot="astryx-component-time-input-live"],
+  [data-slot="astryx-component-time-input-error-message"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* The clear button and the status button: 20px, round the glyph, a
+   ghost's hover and press, the ring 2px out; outside the layer, over
+   Poetry's button utilities and theme. */
+.astryx-component-time-input .astryx-component-time-input-box :is(button[data-slot="astryx-component-time-input-clear"], [data-slot="astryx-component-time-input-status"] button) {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  transition-property: background-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-time-input [data-slot="astryx-component-time-input-status"] button {
+  border-radius: 9999px;
+  color: inherit;
+}
+.astryx-component-time-input button[data-slot="astryx-component-time-input-clear"] svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+.astryx-component-time-input:not([data-has-value]) button[data-slot="astryx-component-time-input-clear"] {
+  display: none;
+}
+@media (hover: hover) {
+  .astryx-component-time-input button[data-slot="astryx-component-time-input-clear"]:hover {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    color: var(--muted-foreground);
+  }
+}
+.astryx-component-time-input button[data-slot="astryx-component-time-input-clear"]:active {
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.astryx-component-time-input :is(button[data-slot="astryx-component-time-input-clear"], [data-slot="astryx-component-time-input-status"] button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-time-input button[data-slot="astryx-component-time-input-clear"] {
+    transition-duration: 0s;
+  }
+}
+

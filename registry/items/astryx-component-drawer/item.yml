@@ -47,7 +47,20 @@ docs: >-
   keeps the room for it that the host names with
   --astryx-component-drawer-end-space on the drawer
   (class: "[--astryx-component-drawer-end-space:76px]"). The original's
-  startContent has no seat here. The original's purposes are options: info
+  startContent goes in a div.astryx-component-drawer-start in the body, the
+  same way: it floats at the header's start, its top edge on the header's
+  padding line (one padding in from the panel's, 8px below the close
+  button, which bleeds up into the padding), a ghost icon button there (a poetry_button with variant: :ghost,
+  size: :"icon-sm", a label and a poetry_icon, as the close button) wears the
+  close button's look, and the header keeps 44px clear of it, the 32px
+  button and a 12px gap, plus any extra room the host names with
+  --astryx-component-drawer-start-space
+  (class: "[--astryx-component-drawer-start-space:40px]"). The original's
+  hasDivider is the class astryx-component-drawer-header-divider on the
+  drawer (poetry_drawer(class: "astryx-component-drawer-header-divider")): a
+  1px border-colour rule under the header across the panel's full width,
+  the title block one padding less 6px above it and the body one padding
+  below. The original's purposes are options: info
   is the default (Escape and a click on the scrim close it); form is
   dismissible: false, which keeps the scrim click from closing it; Poetry's
   drawer still closes a required drawer on Escape, which the original's
@@ -61,7 +74,7 @@ css: |
   /* Adapted from Astryx's Drawer and DrawerHeader (MIT, Copyright (c) 2026
      Meta Platforms, Inc.), meta/astryx: packages/core/src/Drawer/Drawer.tsx
      (the panel, the width budget, the scrim) and DrawerHeader.tsx (the
-     header row and the close button's seat) at v0.7.22, the padding chain
+     header row, its divider, the start content and the close button's seat) at v0.7.22, the padding chain
      from Layout/container.stylex.ts, the tokens from theme/tokens.stylex.ts.
      A restyle of poetry_drawer's left and right edges through its data-slot
      seam, scoped to .astryx-component-drawer; the bottom edge stays the
@@ -137,6 +150,21 @@ css: |
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]):has(.astryx-component-drawer-end) > [data-slot="drawer-header"] {
       padding-inline-end: calc(var(--astryx-container-padding-inline-end) + var(--spacing) * 9 + var(--astryx-component-drawer-end-space, 0px));
     }
+    /* A start corner keeps the header's start clear of the start button, a
+       12px gap after it, and whatever else the host names with
+       --astryx-component-drawer-start-space. */
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]):has(.astryx-component-drawer-start) > [data-slot="drawer-header"] {
+      padding-inline-start: calc(var(--astryx-container-padding-inline-start) + var(--spacing) * 8 + var(--spacing) * 3 + var(--astryx-component-drawer-start-space, 0px));
+    }
+    /* The divider: the header already spans the panel, so its block-end
+       border runs the panel's full width. The rule sits one padding less the
+       title's 6px offset under the title block, and the body one padding
+       under the rule. */
+    .astryx-component-drawer [data-slot="drawer"].astryx-component-drawer-header-divider > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) > [data-slot="drawer-header"] {
+      margin-block-end: 0;
+      padding-block-end: max(calc(var(--astryx-component-drawer-padding-block-start) + var(--astryx-component-drawer-title-offset)), 0px);
+      border-block-end: 1px solid var(--border);
+    }
     /* The title is a level-2 heading: 20px on a 28px line, semibold. */
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) > [data-slot="drawer-header"] > [data-slot="drawer-title"] {
       margin: 0;
@@ -188,6 +216,21 @@ css: |
       inset: auto;
       inset-block-start: calc(var(--astryx-component-drawer-padding-block-start) - var(--spacing) * 2);
       inset-inline-end: calc(var(--astryx-container-padding-inline-end) - var(--spacing) * 2);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+    }
+
+    /* The start corner: the original's start content before the title, at the
+       header's start, its top edge on the padding line: the original's start
+       slot cancels the row's offset, so it does not bleed up as the close
+       button does. */
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]) .astryx-component-drawer-start {
+      position: absolute;
+      inset: auto;
+      inset-block-start: var(--astryx-component-drawer-padding-block-start);
+      inset-inline-start: var(--astryx-container-padding-inline-start);
       z-index: 1;
       display: flex;
       align-items: center;
@@ -254,7 +297,7 @@ css: |
      fill at rest, a 16px glyph at stroke 1.5 in the text colour. It keeps
      none of the composed Button's own fill, border, shadow, radius, size or
      padding. */
-  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close {
+  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]) {
     display: inline-flex;
     width: calc(var(--spacing) * 8);
     height: calc(var(--spacing) * 8);
@@ -276,7 +319,7 @@ css: |
     transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
     -webkit-tap-highlight-color: transparent;
   }
-  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close svg {
+  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]) svg {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
     stroke-width: 1.5px;
@@ -284,22 +327,22 @@ css: |
   /* Hover paints the foreground at 5% where the pointer can hover; a press
      paints it at 10% and scales the button to 98%. */
   @media (hover: hover) {
-    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close:hover {
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]):hover {
       background-color: transparent;
       background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
       color: var(--foreground);
     }
   }
-  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close:active {
+  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]):active {
     background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
     translate: 0 0;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close:active {
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]):active {
       transform: scale(0.98);
     }
   }
-  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close:focus-visible {
+  .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
     box-shadow: none;
@@ -325,7 +368,7 @@ css: |
   @media (prefers-reduced-motion: reduce) {
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"]),
     .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"]:is([data-swipe-direction="left"], [data-swipe-direction="right"])::backdrop,
-    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] .astryx-component-drawer-close {
+    .astryx-component-drawer [data-slot="drawer"] > [data-slot="drawer-content"] :is(.astryx-component-drawer-close, .astryx-component-drawer-start > [data-slot="button"]) {
       transition-duration: 0s;
     }
   }

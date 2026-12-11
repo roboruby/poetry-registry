@@ -155,6 +155,33 @@ end
 press "Escape"
 closes.call
 
+click text: "Open header with divider"
+expect("a header with a divider is ruled off across the panel's width, the body one padding below it") do
+  opens.call("Host details") &&
+    part_style.call('[data-slot="drawer-header"]', "borderBottomWidth") == "1px" &&
+    part_style.call('[data-slot="drawer-header"]', "borderBottomColor") == border &&
+    js(%(((panel, header) => { const p = panel.getBoundingClientRect(); const h = header.getBoundingClientRect(); return Math.abs(h.left - (p.left + 1)) <= 1 && Math.abs(h.right - p.right) <= 1; })(#{panel}, #{panel}.querySelector('[data-slot="drawer-header"]'))))
+end
+expect("its rule sits at the original's 66px, under the subtitle, and the body's content one padding below") do
+  header = box.call('[data-slot="drawer-header"]')
+  (header[1] + header[3]).round == 66 && box.call(".bg-muted")[1].round == 82
+end
+press "Escape"
+closes.call
+
+click text: "Open start content"
+expect("the start button sits before the title, its top 6px under the title's, and the close button stays at the end") do
+  opens.call("Instance") &&
+    js(%(((back, title, close) => back.right <= title.left && Math.abs(back.top - title.top - 6) <= 1 && back.width === 32 && back.height === 32 && title.right <= close.left)(#{panel}.querySelector(".astryx-component-drawer-start [data-slot=button]").getBoundingClientRect(), #{panel}.querySelector('[data-slot="drawer-title"]').getBoundingClientRect(), #{panel}.querySelector("#{close_button}").getBoundingClientRect())))
+end
+expect("the start button sits 16px in and 16px down, on the padding line, wears the ghost look and is named") do
+  box.call(".astryx-component-drawer-start [data-slot=button]")[0, 2] == [17, 16] &&
+    part_style.call(".astryx-component-drawer-start [data-slot=button]", "backgroundColor") == "rgba(0, 0, 0, 0)" &&
+    attr("#{open_panel} .astryx-component-drawer-start [data-slot=button]", "aria-label") == "Back"
+end
+press "Escape"
+closes.call
+
 { "320px" => 320, "32rem" => 512, "50%" => (window.call[0] / 2.0).round }.each do |label, width|
   click text: label
   expect("the #{label} budget is #{width}px wide") { opens.call("Width budget") && rect.call[2] == width }

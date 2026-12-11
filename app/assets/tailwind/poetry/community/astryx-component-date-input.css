@@ -1,0 +1,272 @@
+/* astryx-component-date-input - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's DateInput (MIT, Copyright (c) 2026 Meta Platforms,
+   Inc.), meta/astryx: packages/core/src/DateInput/DateInput.tsx at
+   v0.7.22, the field surface from Field/inputStyles.stylex.ts and
+   Field/InputClearButton.tsx, the status glyph from
+   hooks/useInputStatusIcon.tsx, the focus ring from
+   utils/focusOutline.stylex.ts, the tokens from theme/tokens.stylex.ts.
+   Colours: the control edge -> the foreground at 45% over the
+   background, the accent -> ring, its muted tint -> ring at 20%, the
+   surface -> background, the secondary text and icons ->
+   muted-foreground, the hover overlay -> the foreground at 5%, the press
+   overlay -> the foreground at 10%, the status borders -> destructive,
+   warning and success. The look sits in the base layer, scoped to the
+   control's class and its parts' slots; the buttons inside the field
+   and the calendar's panel are answered outside it, over Poetry's
+   button utilities and the popover restyle. */
+@layer base {
+  /* The control: its edge, height and focus colours by size and status. */
+  .astryx-component-date-input[data-slot="astryx-component-date-input"] {
+    --astryx-component-date-input-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    --astryx-component-date-input-hover: color-mix(in oklab, var(--astryx-component-date-input-edge) 30%, transparent);
+    --astryx-component-date-input-focus: var(--ring);
+    --astryx-component-date-input-height: calc(var(--spacing) * 8);
+    position: relative;
+    min-width: 0;
+  }
+  .astryx-component-date-input[data-slot="astryx-component-date-input"][data-size="sm"] {
+    --astryx-component-date-input-height: calc(var(--spacing) * 7);
+  }
+  .astryx-component-date-input[data-slot="astryx-component-date-input"][data-size="lg"] {
+    --astryx-component-date-input-height: calc(var(--spacing) * 9);
+  }
+  .astryx-component-date-input[data-slot="astryx-component-date-input"]:is([data-status="error"], [data-rejected]) {
+    --astryx-component-date-input-edge: var(--destructive);
+    --astryx-component-date-input-focus: var(--destructive);
+    --astryx-component-date-input-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+  }
+  .astryx-component-date-input[data-slot="astryx-component-date-input"][data-status="warning"]:not([data-rejected]) {
+    --astryx-component-date-input-edge: var(--warning);
+    --astryx-component-date-input-focus: var(--warning);
+    --astryx-component-date-input-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+  }
+  .astryx-component-date-input[data-slot="astryx-component-date-input"][data-status="success"]:not([data-rejected]) {
+    --astryx-component-date-input-edge: var(--success);
+    --astryx-component-date-input-focus: var(--success);
+    --astryx-component-date-input-hover: color-mix(in oklab, var(--success) 30%, transparent);
+  }
+
+  /* The box: the calendar button, the input and the end controls, 8px
+     apart, 8px in from each side and 4px from the top and bottom. */
+  .astryx-component-date-input .astryx-component-date-input-box {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 180px;
+    height: var(--astryx-component-date-input-height);
+    padding-block: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 2);
+    border: 1px solid var(--astryx-component-date-input-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--background);
+    color: var(--foreground);
+    cursor: text;
+    transition-property: border-color, box-shadow;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-date-input:not([data-disabled]) .astryx-component-date-input-box:hover:not(:focus-within) {
+      box-shadow: inset 0 0 0 2px var(--astryx-component-date-input-hover);
+    }
+  }
+  .astryx-component-date-input:not([data-disabled]) .astryx-component-date-input-box:focus-within {
+    border-color: var(--astryx-component-date-input-focus);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+  @media (pointer: coarse) {
+    .astryx-component-date-input .astryx-component-date-input-box {
+      transition-duration: 0s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-date-input .astryx-component-date-input-box {
+      transition-duration: 0s;
+    }
+  }
+
+  /* Disabled: half strength, the default cursor, the resting edge; the
+     focus look comes back while the input has keyboard focus. */
+  .astryx-component-date-input[data-disabled] .astryx-component-date-input-box {
+    opacity: 0.5;
+    cursor: default;
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    box-shadow: none;
+  }
+  .astryx-component-date-input[data-disabled] .astryx-component-date-input-box:has(:is(input, button)[aria-disabled="true"]:focus-visible) {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+  }
+
+  /* The calendar button: the bare 16px glyph in the secondary colour, at
+     the 1.5 stroke, with the ring 3px out on keyboard focus. */
+  .astryx-component-date-input-box > :is([data-slot="popover-trigger"], [data-slot="astryx-component-date-input-toggle"]) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    outline: none;
+  }
+  .astryx-component-date-input-box > :is([data-slot="popover-trigger"], [data-slot="astryx-component-date-input-toggle"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-component-date-input-box > [data-slot="astryx-component-date-input-toggle"] {
+    cursor: default;
+  }
+  .astryx-component-date-input-box > :is([data-slot="popover-trigger"], [data-slot="astryx-component-date-input-toggle"]) > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    stroke-width: 1.5px;
+  }
+
+  /* The input: the free width, 14/20 in the text colour; a rejected
+     entry is written in the secondary colour. */
+  input[data-slot="astryx-component-date-input-input"] {
+    display: block;
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    outline: none;
+  }
+  input[data-slot="astryx-component-date-input-input"]::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .astryx-component-date-input[data-rejected] input[data-slot="astryx-component-date-input-input"] {
+    color: var(--muted-foreground);
+  }
+  .astryx-component-date-input:is([data-disabled], [data-loading]) input[data-slot="astryx-component-date-input-input"] {
+    cursor: default;
+  }
+  @supports (-webkit-touch-callout: none) {
+    @media (pointer: coarse) {
+      input[data-slot="astryx-component-date-input-input"] {
+        font-size: max(1rem, 0.875rem);
+      }
+    }
+  }
+
+  /* The end: the clear button while a date is set, the spinner, then the
+     status glyph; a rejected entry's error glyph takes the status
+     glyph's place. */
+  :is([data-slot="astryx-component-date-input-clear"], [data-slot="astryx-component-date-input-spinner"]) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .astryx-component-date-input:not([data-has-value]) [data-slot="astryx-component-date-input-clear"] {
+    display: none;
+  }
+  :is([data-slot="astryx-component-date-input-status"], [data-slot="astryx-component-date-input-entry-glyph"]) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  /* A tooltip round a button there lays it out as a flex item, off the
+     text baseline. */
+  :is([data-slot="astryx-component-date-input-clear"], [data-slot="astryx-component-date-input-status"]) > [data-slot="tooltip"] {
+    display: flex;
+  }
+  :is([data-slot="astryx-component-date-input-status"], [data-slot="astryx-component-date-input-entry-glyph"]) svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    stroke-width: 1.5px;
+  }
+  [data-slot="astryx-component-date-input-status"][data-status="error"],
+  [data-slot="astryx-component-date-input-entry-glyph"] { color: var(--destructive); }
+  [data-slot="astryx-component-date-input-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+  [data-slot="astryx-component-date-input-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+  .astryx-component-date-input:not([data-rejected]) [data-slot="astryx-component-date-input-entry-glyph"],
+  .astryx-component-date-input[data-rejected] [data-slot="astryx-component-date-input-status"] {
+    display: none;
+  }
+
+  /* The live region, for assistive technology only. */
+  [data-slot="astryx-component-date-input-alert"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* The clear button and the status button: 20px, round the glyph, a
+   ghost's hover and press, the ring 2px out; outside the layer, over
+   Poetry's button utilities and theme. */
+.astryx-component-date-input :is([data-slot="astryx-component-date-input-clear"], [data-slot="astryx-component-date-input-status"]) button {
+  position: relative;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  transition-property: background-color;
+  transition-duration: 175ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.astryx-component-date-input [data-slot="astryx-component-date-input-status"] button {
+  border-radius: 9999px;
+  color: inherit;
+}
+.astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button svg {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  stroke-width: 1.5px;
+}
+.astryx-component-date-input [data-slot="astryx-component-date-input-status"] button svg {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  stroke-width: 1.5px;
+}
+@media (hover: hover) {
+  .astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button:hover {
+    background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    color: var(--muted-foreground);
+  }
+}
+.astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button:active {
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.astryx-component-date-input :is([data-slot="astryx-component-date-input-clear"], [data-slot="astryx-component-date-input-status"]) button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-component-date-input [data-slot="astryx-component-date-input-clear"] button {
+    transition-duration: 0s;
+  }
+}
+
+/* The calendar's panel is as wide as the calendar, not the field. */
+.astryx-component-popover[data-slot="popover-content"].astryx-component-date-input-panel {
+  min-width: 0;
+}
+

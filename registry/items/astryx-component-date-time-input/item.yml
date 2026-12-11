@@ -1,0 +1,128 @@
+name: astryx-component-date-time-input
+type: registry:component
+title: Date Time Input
+description: "A date and a time under one label: a typed date with a calendar and a typed time, side by side, joined into one value."
+registryDependencies:
+  - astryx-component-date-input
+  - astryx-component-time-input
+  - astryx-component-field
+  - astryx-component-field-status
+docs: >-
+  astryx_component_date_time_input(id: "meeting", name: "meeting_at", label:
+  "Meeting time", placeholder: "Select a date", clear: true) renders one
+  label over a row of two boxes 8px apart: the date box
+  (astryx_component_date_input, a calendar button and a typed date, the
+  calendar opening under it) and the time box (astryx_component_time_input,
+  a clock glyph and a typed time). Each grows from a 196px basis, so the two
+  sit side by side from 400px and each takes its own row below that. The
+  label names the date input; the time input is named "<label> time"
+  (time_label: replaces it). value: is a local wall time, an ISO date-time
+  ("2026-03-21T14:30", or "2026-03-21T14:30:45") or a Time, and name: posts
+  it from one hidden field as "YYYY-MM-DDTHH:MM" (":SS" with seconds: true),
+  with or without JavaScript; the field is empty until both the date and the
+  time are set. A date that commits (typed, picked, or cleared) is joined to
+  the field's time, or, with none yet, to the browser's clock; clearing the
+  date clears the whole value, an emptied time keeps the time it had, and a
+  time typed before any date is dropped when the time box loses focus (the
+  arrows step nothing without a date). min: and max: are ISO date-times:
+  their dates bound the calendar and the typed date, and on those days the
+  time is pulled inside the bound and the time box refuses times beyond it.
+  A rejected date ("Invalid date", "Enter a real date", the range) or a
+  refused time ("Invalid time") shows under the row in place of the host's
+  status, the date's first; a host's error with a message stays over a
+  refused time. Each change dispatches
+  community--astryx-component-date-time-input:change with { value }, the
+  date-time or null, and a change event on the hidden field. placeholder:
+  and time_placeholder: are the empty boxes' text ("Select a date", "Select
+  a time"); date_format: (:date_long, :date, :date_weekday, :system_date) is
+  the date box's, hour_format: (:h12, :h24; unset, the locale's clock),
+  seconds: and time_increment: (1, 5, 10, 15 or 30 minutes for the arrows)
+  the time box's; today: and week_start: are the calendar's. clear: true
+  puts the clear button, "Clear <label>", in the date box while a value is
+  set. size: (:sm, :md, :lg) is 28, 32 or 36px. disabled: dims both boxes,
+  which keep their tab stops (aria-disabled, read only); disabled_message:
+  shows a tooltip above the box hovered or focused and describes both
+  inputs. loading: shows the spinner in the date box, dims both boxes and
+  holds typing and picking. status: (:error, :warning, :success) colours
+  both edges, with status_message: under the row; status_variant: is
+  :detached (the original's, the default), :attached (tucked under the row,
+  the glyph in the date box) or :tooltip (the glyph in the date box, a
+  button that shows the message). label_hidden:, description:, required:,
+  optional:, label_tooltip: and entry_error_behavior: are the field's and
+  the boxes'; the description and the status describe both inputs. The time
+  label and the calendar's name are looked up under
+  community.astryx_component_date_time_input (time_label, "%{label} time";
+  calendar_label, "Choose date and time"); the boxes' own words under
+  theirs. Width is a class on a wrapper
+  (max-w-[400px]). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_date_time_input_controller.js
+  beside the two boxes' controllers. From the original's
+  packages/core/src/DateTimeInput/DateTimeInput.tsx at v0.7.22, the
+  fine-pointer typed surface only.
+css: |
+  /* Adapted from Astryx's DateTimeInput (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx:
+     packages/core/src/DateTimeInput/DateTimeInput.tsx at v0.7.22: the row
+     and the two segments' basis (styles.row, dateWrapper, timeWrapper),
+     the disabled look of a busy field from Field/inputStyles.stylex.ts. The
+     boxes are the date input's and the time input's own; the look sits in
+     the base layer, scoped to the control's class. */
+  @layer base {
+    .astryx-component-date-time-input[data-slot="astryx-component-date-time-input"] {
+      min-width: 0;
+    }
+
+    /* The row: the two boxes 8px apart, each growing from 196px, so they
+       sit side by side from 400px and wrap onto their own rows below it. */
+    .astryx-component-date-time-input .astryx-component-date-time-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--spacing) * 2);
+    }
+    .astryx-component-date-time-input-row > :is([data-slot="astryx-component-date-input"], [data-slot="astryx-component-time-input"]) {
+      flex: 1 1 196px;
+      min-width: 0;
+    }
+
+    /* Detached, the message box carries the glyph: none in the date box. */
+    .astryx-component-date-time-input[data-status-variant="detached"] [data-slot="astryx-component-date-input-entry-glyph"] {
+      display: none;
+    }
+
+    /* The tooltip variant's message is for assistive technology only. */
+    [data-slot="astryx-component-date-time-input-entry-message"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* A rejection's message takes the host's status's place. */
+    .astryx-component-field:has(> .astryx-component-date-time-input[data-entry-error]) > [data-slot="astryx-component-field-status"]:not([data-astryx-component-date-time-input-entry]),
+    [data-slot="astryx-component-field-control"]:has(> .astryx-component-date-time-input[data-entry-error]) > [data-slot="astryx-component-field-status"]:not([data-astryx-component-date-time-input-entry]) {
+      display: none;
+    }
+  }
+
+  /* Busy: the date box at half strength with the resting edge and no
+     hover, as the time box is; outside the layer, over the date input's
+     own hover. */
+  .astryx-component-date-time-input[data-loading] .astryx-component-date-input-box {
+    opacity: 0.5;
+    cursor: default;
+    border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+    box-shadow: none;
+  }
+source:
+  registry: "@astryx"
+  item: component-date-time-input
+  url: https://astryx.atmeta.com/shadcn/component-date-time-input.json
+  sha256: 9ef00ded77e6b7ad7fb18a0a5713e358ba2199a3e31df2c955bd0785be0bb1c3
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
