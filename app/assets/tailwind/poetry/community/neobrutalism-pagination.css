@@ -1,0 +1,103 @@
+/* neobrutalism-pagination - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Pagination (MIT, Copyright (c)
+   2023 Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/pagination.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_pagination through its data-slot seam, scoped to
+   .neobrutalism-pagination. Poetry renders every link as its Button with
+   the slot pagination-link, so the button restyle does not reach them and
+   the flat button look is drawn here. The host properties resolve into this
+   item's private ones on the list, which the links and the gap inherit. */
+
+@layer base {
+  .neobrutalism-pagination [data-slot="pagination-content"] {
+    --neobrutalism-pagination-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-pagination-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-pagination-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-pagination-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-pagination-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-pagination-border-radius: var(--neobrutalism-border-radius, 5px);
+    gap: 0.25rem;
+  }
+  /* A link: the flat button. */
+  .neobrutalism-pagination [data-slot="pagination-link"] {
+    height: 2.5rem;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem;
+    border: var(--neobrutalism-pagination-border-width) solid var(--neobrutalism-pagination-border);
+    border-radius: var(--neobrutalism-pagination-border-radius);
+    background-color: var(--neobrutalism-pagination-background);
+    color: var(--foreground);
+    box-shadow: none;
+    translate: 0 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-pagination [data-slot="pagination-link"][data-size="icon"] {
+    width: 2.5rem;
+    padding: 0;
+  }
+  /* The edges pad their chevron side 10px; the themes' own padding on these
+  two classes is important, so this answers in kind. */
+  .neobrutalism-pagination [data-slot="pagination-link"].cn-pagination-previous:not([data-size="icon"]) {
+    padding: 0.5rem 1rem 0.5rem 0.625rem !important;
+  }
+  .neobrutalism-pagination [data-slot="pagination-link"].cn-pagination-next:not([data-size="icon"]) {
+    padding: 0.5rem 0.625rem 0.5rem 1rem !important;
+  }
+  .neobrutalism-pagination [data-slot="pagination-link"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* The current page. */
+  .neobrutalism-pagination [data-slot="pagination-link"][aria-current="page"] {
+    background-color: var(--neobrutalism-pagination-main);
+    color: var(--neobrutalism-pagination-main-foreground);
+  }
+  /* A link rests where it is on hover and on press. */
+  .neobrutalism-pagination [data-slot="pagination-link"]:is(:hover, :active) {
+    translate: 0 0;
+    box-shadow: none;
+    background-color: var(--neobrutalism-pagination-background);
+    color: var(--foreground);
+  }
+  .neobrutalism-pagination [data-slot="pagination-link"][aria-current="page"]:is(:hover, :active) {
+    background-color: var(--neobrutalism-pagination-main);
+    color: var(--neobrutalism-pagination-main-foreground);
+  }
+  .neobrutalism-pagination [data-slot="pagination-link"][aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  /* The gap: a 36px square with a 16px icon in the ink. */
+  .neobrutalism-pagination [data-slot="pagination-ellipsis"] {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    color: var(--foreground);
+  }
+  .neobrutalism-pagination [data-slot="pagination-ellipsis"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* Outside the layers: the button's own transition and outline-none are
+   answered here, where they are outranked. */
+.neobrutalism-pagination [data-slot="pagination-link"] {
+  transition-property: all;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-pagination [data-slot="pagination-link"]:focus-visible {
+  outline: 2px solid var(--neobrutalism-pagination-border);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-pagination [data-slot="pagination-link"] {
+    transition-duration: 0s;
+  }
+}
+

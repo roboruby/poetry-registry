@@ -1,0 +1,107 @@
+name: neobrutalism-popover
+type: registry:style
+title: Neobrutalism popover
+description: A restyle of Poetry's popover after the neobrutalism popover, a flat panel on the page tint inside a 2px ink border with 5px corners and no shadow.
+traits:
+  - own-colors
+restyles: popover
+docs: >-
+  A restyle of poetry_popover, applied inside any element carrying the
+  neobrutalism-popover class. Poetry moves the open panel to the end of
+  body, out of that element, so pass content_class: "neobrutalism-popover"
+  to each popover as well; with the class on body it is not needed. A panel
+  that holds other restyled parts (a label, an input, a field) needs their
+  classes too, as the demo's content_class: does, since the root's classes
+  do not follow the panel to body. The panel is the page tint with the
+  page's text, a 2px ink border, 5px corners, no shadow, 16px of padding,
+  a 16px gap between its parts, 16px on a 24px line at weight 500, and
+  Poetry's 288px width (content_class: "w-80" widens it), and it opens 4px
+  from its trigger, below and centred unless side: or align: says otherwise;
+  Poetry's own entrance and exit animation stays. Its header is a column
+  with a 4px gap; the title is 16px bold on a 16px line and the description
+  is 14px at weight 500 in the page's text, not muted. The trigger is
+  Poetry's: with variant: it is a button that neobrutalism-button restyles
+  (wear both classes, as the demo's root does). Poetry moves focus to the
+  panel's first tabbable element when it opens, as the original does for the
+  first input. Adapted from the neobrutalism popover (MIT, Copyright (c)
+  2023 Samuel Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/popover.tsx. The border is the page's text colour, so it
+  turns light in the dark scheme, where the tint turns navy. A host repaints
+  every neobrutalism item at once by setting --neobrutalism-background,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root, which this popover reads.
+css: |
+  /* Adapted from the neobrutalism popover (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/popover.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_popover through its data-slot seam, scoped to
+     .neobrutalism-popover: the open panel either carries the class itself
+     (Poetry moves it to body, so it takes the class through content_class:)
+     or sits under an element that does. The host properties
+     (--neobrutalism-*) resolve into this item's own on the panel. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity or follows them at equal specificity, and a host's
+     utilities (a width) still win over it. Every property the look depends
+     on is set, so the panel looks the same under any Poetry theme (they
+     round, ring, shadow, pad, space and shrink it). The width stays
+     Poetry's utility. */
+  @layer base {
+    :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) {
+      --neobrutalism-popover-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-popover-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-popover-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-popover-border-radius: var(--neobrutalism-border-radius, 5px);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 4);
+      padding: calc(var(--spacing) * 4);
+      border: var(--neobrutalism-popover-border-width) solid var(--neobrutalism-popover-border);
+      border-radius: var(--neobrutalism-popover-border-radius);
+      background-color: var(--neobrutalism-popover-background);
+      color: var(--foreground);
+      box-shadow: none;
+      font-size: var(--text-base);
+      line-height: var(--text-base--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+      text-align: start;
+    }
+
+    :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-header"] {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 1);
+      font-size: var(--text-base);
+      line-height: var(--text-base--line-height);
+    }
+
+    :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-title"] {
+      font-size: var(--text-base);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-description"] {
+      margin: 0;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+
+source:
+  registry: "@neobrutalism"
+  item: popover
+  url: https://www.neobrutalism.dev/r/popover.json
+  sha256: bd710123c1be8c8d14f4603156eeeb85f71618f257a04b9db54189e70b46af05
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

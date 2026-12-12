@@ -1,0 +1,53 @@
+<%# The docs page's one example: a bar of two panels and a link, in the shared popup that moves between triggers. The original hides Getting started below 640px (hidden sm:block on its item); Poetry's items take no class, so the root hides it with an arbitrary variant. The Components panel is 400px wide, 500px from md and 600px from lg, as the original's is. Every link keeps the original's address. %>
+<%
+  components = [
+    ["Alert Dialog", "https://ui.shadcn.com/docs/primitives/alert-dialog", "A modal dialog that interrupts the user with important content and expects a response."],
+    ["Hover Card", "https://ui.shadcn.com/docs/primitives/hover-card", "For sighted users to preview content available behind a link."],
+    ["Progress", "https://ui.shadcn.com/docs/primitives/progress", "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar."],
+    ["Scroll-area", "https://ui.shadcn.com/docs/primitives/scroll-area", "Visually or semantically separates content."],
+    ["Tabs", "https://ui.shadcn.com/docs/primitives/tabs", "A set of layered sections of content—known as tab panels—that are displayed one at a time."],
+    ["Tooltip", "https://ui.shadcn.com/docs/primitives/tooltip", "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."]
+  ]
+  started = [
+    ["Introduction", "https://ui.shadcn.com/docs", "Re-usable components built using Base UI and Tailwind CSS."],
+    ["Installation", "https://ui.shadcn.com/docs/installation", "How to install dependencies and structure your app."],
+    ["Typography", "https://ui.shadcn.com/docs/primitives/typography", "Styles for headings, paragraphs, lists...etc"]
+  ]
+  title = "text-base font-bold leading-none"
+  description = "mt-1 line-clamp-2 text-sm font-medium leading-snug"
+%>
+<div class="neobrutalism-navigation-menu flex min-h-96 w-full min-w-0 items-start justify-center max-sm:[&_[data-value=getting-started]]:hidden">
+  <%= poetry_navigation_menu(label: "Main", viewport: true) do |nav| %>
+    <% nav.with_item("Getting started", value: "getting-started") do %>
+      <ul class="grid w-[500px] gap-3 p-2 lg:grid-cols-[.75fr_1fr]">
+        <li class="row-span-3">
+          <%= poetry_navigation_menu_link(href: "https://ui.shadcn.com", class: "neobrutalism-navigation-menu-feature h-full w-full select-none") do %>
+            <div class="mt-4 mb-2 text-lg font-bold">shadcn/ui</div>
+            <p class="text-sm font-medium leading-tight">Beautifully designed components that you can copy and paste into your apps. Accessible. Customizable. Open Source.</p>
+          <% end %>
+        </li>
+        <% started.each do |name, href, text| %>
+          <li>
+            <%= poetry_navigation_menu_link(href: href, class: "select-none") do %>
+              <div class="<%= title %>"><%= name %></div>
+              <p class="<%= description %>"><%= text %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% nav.with_item("Components", value: "components") do %>
+      <ul class="grid w-[400px] gap-3 p-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+        <% components.each do |name, href, text| %>
+          <li>
+            <%= poetry_navigation_menu_link(href: href, class: "select-none") do %>
+              <div class="<%= title %>"><%= name %></div>
+              <p class="<%= description %>"><%= text %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% nav.with_link("Documentation", href: "https://ui.shadcn.com/docs") %>
+  <% end %>
+</div>

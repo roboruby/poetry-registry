@@ -1,0 +1,70 @@
+/* neobrutalism-resizable - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Resizable (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/resizable.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_resizable through its data-slot seam, scoped to
+   .neobrutalism-resizable.
+
+   Each --neobrutalism-* property a host sets on :root is resolved into a
+   private property on the group, with the original's value as its
+   fallback. The ink (lines, grip, ring, shadow) is the foreground. */
+
+@layer base {
+  .neobrutalism-resizable [data-slot="resizable-panel-group"] {
+    --neobrutalism-resizable-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-resizable-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-resizable-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-resizable-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-resizable-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+    --neobrutalism-resizable-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+    --neobrutalism-resizable-shadow: var(--neobrutalism-resizable-box-shadow-x) var(--neobrutalism-resizable-box-shadow-y) 0 0 var(--neobrutalism-resizable-border);
+    font-weight: 500;
+  }
+}
+
+/* The splitter line: 2px in the ink, across the group's axis. Outside the
+   layer so it beats Poetry's 1px width and the theme's handle colour. */
+.neobrutalism-resizable [data-slot="resizable-handle"] {
+  width: var(--neobrutalism-resizable-border-width);
+  background-color: var(--neobrutalism-resizable-border);
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+.neobrutalism-resizable [data-slot="resizable-handle"][aria-orientation="horizontal"] {
+  width: 100%;
+  height: var(--neobrutalism-resizable-border-width);
+}
+.neobrutalism-resizable [data-slot="resizable-handle"]:focus-visible {
+  box-shadow: 0 0 0 1px var(--background), 0 0 0 2px var(--neobrutalism-resizable-border);
+}
+
+/* The grip: a 12px by 16px ink box with a 5px corner; Poetry turns it a
+   quarter on a horizontal handle. */
+.neobrutalism-resizable [data-slot="resizable-handle"] > div {
+  width: calc(var(--spacing) * 3);
+  height: calc(var(--spacing) * 4);
+  border-radius: var(--neobrutalism-resizable-border-radius);
+  background-color: var(--neobrutalism-resizable-border);
+}
+
+/* The example's own frame and panel tint, as two classes. */
+.neobrutalism-resizable .neobrutalism-resizable-frame {
+  height: auto;
+  overflow: hidden;
+  border: var(--neobrutalism-resizable-border-width) solid var(--neobrutalism-resizable-border);
+  border-radius: var(--neobrutalism-resizable-border-radius);
+  box-shadow: var(--neobrutalism-resizable-shadow);
+}
+.neobrutalism-resizable .neobrutalism-resizable-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing) * 6);
+  background-color: var(--neobrutalism-resizable-background);
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+

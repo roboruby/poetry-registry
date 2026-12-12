@@ -1,0 +1,106 @@
+name: neobrutalism-resizable
+type: registry:style
+title: Neobrutalism resizable
+description: A restyle of Poetry's resizable after Neobrutalism components', 2px ink splitter lines with a 4px grab area, an ink grip box and a 1px ink focus ring, plus a framed variant with the 4px ink shadow.
+traits:
+  - own-colors
+restyles: resizable
+docs: >-
+  A restyle of poetry_resizable, applied inside any element carrying the
+  neobrutalism-resizable class (on body for the whole app). Adapted from
+  Neobrutalism components' Resizable (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/resizable.tsx. A splitter handle is a 2px line in the
+  ink, vertical in a side-by-side group and horizontal in a stacked one,
+  with a 4px grab area centred on it; keyboard focus draws a 1px ink ring
+  with a 1px gap. With grip: true the handle carries a 12px by 16px ink
+  box with a 5px corner, turned a quarter on a horizontal handle. The
+  group and its panels paint nothing, as in the original. Its own example
+  frames the group and tints the panels, so two classes carry those:
+  neobrutalism-resizable-frame on poetry_resizable(class:) draws the 2px
+  ink border, the 5px corner, the card's clipping and the 4px ink shadow,
+  and neobrutalism-resizable-panel on a panel's content centres it with
+  24px of padding on the page tint. Panel sizes, nesting, dragging and the
+  arrow, Home and End keys stay Poetry's. The ink is the page's text
+  colour, so it turns light in the dark scheme and the page tint turns
+  navy. A host repaints every neobrutalism item at once by setting
+  --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-radius, --neobrutalism-border-width,
+  --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root.
+css: |
+  /* Adapted from Neobrutalism components' Resizable (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/resizable.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_resizable through its data-slot seam, scoped to
+     .neobrutalism-resizable.
+
+     Each --neobrutalism-* property a host sets on :root is resolved into a
+     private property on the group, with the original's value as its
+     fallback. The ink (lines, grip, ring, shadow) is the foreground. */
+
+  @layer base {
+    .neobrutalism-resizable [data-slot="resizable-panel-group"] {
+      --neobrutalism-resizable-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-resizable-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-resizable-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-resizable-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-resizable-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-resizable-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-resizable-shadow: var(--neobrutalism-resizable-box-shadow-x) var(--neobrutalism-resizable-box-shadow-y) 0 0 var(--neobrutalism-resizable-border);
+      font-weight: 500;
+    }
+  }
+
+  /* The splitter line: 2px in the ink, across the group's axis. Outside the
+     layer so it beats Poetry's 1px width and the theme's handle colour. */
+  .neobrutalism-resizable [data-slot="resizable-handle"] {
+    width: var(--neobrutalism-resizable-border-width);
+    background-color: var(--neobrutalism-resizable-border);
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+  }
+  .neobrutalism-resizable [data-slot="resizable-handle"][aria-orientation="horizontal"] {
+    width: 100%;
+    height: var(--neobrutalism-resizable-border-width);
+  }
+  .neobrutalism-resizable [data-slot="resizable-handle"]:focus-visible {
+    box-shadow: 0 0 0 1px var(--background), 0 0 0 2px var(--neobrutalism-resizable-border);
+  }
+
+  /* The grip: a 12px by 16px ink box with a 5px corner; Poetry turns it a
+     quarter on a horizontal handle. */
+  .neobrutalism-resizable [data-slot="resizable-handle"] > div {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 4);
+    border-radius: var(--neobrutalism-resizable-border-radius);
+    background-color: var(--neobrutalism-resizable-border);
+  }
+
+  /* The example's own frame and panel tint, as two classes. */
+  .neobrutalism-resizable .neobrutalism-resizable-frame {
+    height: auto;
+    overflow: hidden;
+    border: var(--neobrutalism-resizable-border-width) solid var(--neobrutalism-resizable-border);
+    border-radius: var(--neobrutalism-resizable-border-radius);
+    box-shadow: var(--neobrutalism-resizable-shadow);
+  }
+  .neobrutalism-resizable .neobrutalism-resizable-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--spacing) * 6);
+    background-color: var(--neobrutalism-resizable-background);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+source:
+  registry: "@neobrutalism"
+  item: resizable
+  url: https://www.neobrutalism.dev/r/resizable.json
+  sha256: ffbd8545ef06c2dccfabb27ed985b0d91f39ade026a07296098637517ffa9178
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

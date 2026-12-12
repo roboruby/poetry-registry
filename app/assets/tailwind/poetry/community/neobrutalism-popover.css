@@ -1,0 +1,67 @@
+/* neobrutalism-popover - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism popover (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/popover.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_popover through its data-slot seam, scoped to
+   .neobrutalism-popover: the open panel either carries the class itself
+   (Poetry moves it to body, so it takes the class through content_class:)
+   or sits under an element that does. The host properties
+   (--neobrutalism-*) resolve into this item's own on the panel. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity or follows them at equal specificity, and a host's
+   utilities (a width) still win over it. Every property the look depends
+   on is set, so the panel looks the same under any Poetry theme (they
+   round, ring, shadow, pad, space and shrink it). The width stays
+   Poetry's utility. */
+@layer base {
+  :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) {
+    --neobrutalism-popover-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-popover-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-popover-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-popover-border-radius: var(--neobrutalism-border-radius, 5px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 4);
+    border: var(--neobrutalism-popover-border-width) solid var(--neobrutalism-popover-border);
+    border-radius: var(--neobrutalism-popover-border-radius);
+    background-color: var(--neobrutalism-popover-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: start;
+  }
+
+  :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-header"] {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-title"] {
+    font-size: var(--text-base);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  :is(.neobrutalism-popover [data-slot="popover-content"], [data-slot="popover-content"].neobrutalism-popover) [data-slot="popover-description"] {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+

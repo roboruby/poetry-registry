@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-popover",
+  "type": "registry:style",
+  "title": "Neobrutalism popover",
+  "description": "A restyle of Poetry's popover after the neobrutalism popover, a flat panel on the page tint inside a 2px ink border with 5px corners and no shadow.",
+  "registryDependencies": [
+    "popover"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "b1fe2c510023",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "popover",
+      "url": "https://www.neobrutalism.dev/r/popover.json",
+      "sha256": "bd710123c1be8c8d14f4603156eeeb85f71618f257a04b9db54189e70b46af05",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "popover",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-popover.webp",
+      "width": 2304,
+      "height": 712
+    },
+    "demo": "<%# The original's four examples. Every popover passes the restyle's class, and the restyles its panel holds, through content_class:, since Poetry moves an open panel to the end of body. %>\n<% panel = \"neobrutalism-popover\" %>\n<% form_panel = \"neobrutalism-popover neobrutalism-label neobrutalism-input\" %>\n<div class=\"neobrutalism-popover neobrutalism-button neobrutalism-label neobrutalism-input neobrutalism-field mx-auto flex w-full min-w-0 flex-col items-center gap-10 py-4\">\n  <%# Default: a header and four label and input rows on a three-column grid. %>\n  <%= poetry_popover(label: \"Dimensions\", content_class: \"#{form_panel} w-80\") do |popover| %>\n    <% popover.with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow\") { \"Open popover\" } %>\n    <div class=\"grid gap-4\">\n      <div class=\"space-y-2\">\n        <h4 class=\"font-bold leading-none\">Dimensions</h4>\n        <p class=\"text-sm\">Set the dimensions for the layer.</p>\n      </div>\n      <div class=\"grid gap-2\">\n        <% [[\"Width\", \"100%\"], [\"Max. width\", \"300px\"], [\"Height\", \"25px\"], [\"Max. height\", \"none\"]].each do |caption, value| %>\n          <% id = \"neobrutalism-popover-#{caption.parameterize}\" %>\n          <div class=\"grid grid-cols-3 items-center gap-4\">\n            <%= poetry_label(for_id: id) { caption } %>\n            <%= poetry_input(id: id, name: id, value: value, class: \"col-span-2 h-8\") %>\n          </div>\n        <% end %>\n      </div>\n    </div>\n  <% end %>\n\n  <%# Basic: a title and a description. %>\n  <%= poetry_popover(align: :start, content_class: panel) do |popover| %>\n    <% popover.with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow w-fit\") { \"Open Popover\" } %>\n    <% popover.with_title { \"Dimensions\" } %>\n    <% popover.with_description { \"Set the dimensions for the layer.\" } %>\n  <% end %>\n\n  <%# Align: three small no-shadow buttons, panels aligned to start, centre and end. %>\n  <div class=\"flex gap-6\">\n    <% [[:start, \"Start\"], [:center, \"Center\"], [:end, \"End\"]].each do |align, caption| %>\n      <%= poetry_popover(align: align, label: \"Aligned to #{align}\", content_class: \"#{panel} w-40\") do |popover| %>\n        <% popover.with_trigger(variant: :default, size: :sm, class: \"neobrutalism-button-no-shadow\") { caption } %>\n        Aligned to <%= align %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# With Form: a header and two horizontal fields. %>\n  <%= poetry_popover(align: :start, content_class: \"#{form_panel} neobrutalism-field w-64\") do |popover| %>\n    <% popover.with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow\") { \"Open Popover\" } %>\n    <% popover.with_title { \"Dimensions\" } %>\n    <% popover.with_description { \"Set the dimensions for the layer.\" } %>\n    <%= poetry_field_group do %>\n      <%= poetry_field(id: \"neobrutalism-popover-form-width\", label_text: \"Width\", orientation: :horizontal) do |field| %>\n        <%= poetry_input(name: \"width\", value: \"100%\", **field.control_attributes.transform_keys(&:to_sym)) %>\n      <% end %>\n      <%= poetry_field(id: \"neobrutalism-popover-form-height\", label_text: \"Height\", orientation: :horizontal) do |field| %>\n        <%= poetry_input(name: \"height\", value: \"25px\", **field.control_attributes.transform_keys(&:to_sym)) %>\n      <% end %>\n    <% end %>\n  <% end %>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_popover, applied inside any element carrying the neobrutalism-popover class. Poetry moves the open panel to the end of body, out of that element, so pass content_class: \"neobrutalism-popover\" to each popover as well; with the class on body it is not needed. A panel that holds other restyled parts (a label, an input, a field) needs their classes too, as the demo's content_class: does, since the root's classes do not follow the panel to body. The panel is the page tint with the page's text, a 2px ink border, 5px corners, no shadow, 16px of padding, a 16px gap between its parts, 16px on a 24px line at weight 500, and Poetry's 288px width (content_class: \"w-80\" widens it), and it opens 4px from its trigger, below and centred unless side: or align: says otherwise; Poetry's own entrance and exit animation stays. Its header is a column with a 4px gap; the title is 16px bold on a 16px line and the description is 14px at weight 500 in the page's text, not muted. The trigger is Poetry's: with variant: it is a button that neobrutalism-button restyles (wear both classes, as the demo's root does). Poetry moves focus to the panel's first tabbable element when it opens, as the original does for the first input. Adapted from the neobrutalism popover (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/popover.tsx. The border is the page's text colour, so it turns light in the dark scheme, where the tint turns navy. A host repaints every neobrutalism item at once by setting --neobrutalism-background, --neobrutalism-border, --neobrutalism-border-width and --neobrutalism-border-radius on :root, which this popover reads."
+}

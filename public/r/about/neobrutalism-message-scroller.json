@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-message-scroller",
+  "type": "registry:style",
+  "title": "Neobrutalism message scroller",
+  "description": "A restyle of Poetry's message scroller after the neobrutalism message scroller, a bare scrolling column of messages 24px apart with a flat round white jump-to-latest button with a 2px ink border.",
+  "registryDependencies": [
+    "message-scroller"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "1ffa939cbdd0",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "message-scroller",
+      "url": "https://www.neobrutalism.dev/r/message-scroller.json",
+      "sha256": "6d8e67e1216704d30b57a5da62c8248f8d52ff487cd9a80fc8303152090b0ff0",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "message-scroller",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-message-scroller.webp",
+      "width": 2304,
+      "height": 816
+    },
+    "demo": "<%\n  messages = [\n    [\"me\", \"Deploying to prod real quick.\"],\n    [\"them\", \"It's 4:55 PM. On a Friday.\"],\n    [\"me\", \"Ship it.\"],\n    [\"them\", \"Did the registry build go through?\"],\n    [\"me\", \"Yes, one stale route showed up though.\"],\n    [\"them\", \"Which one?\"],\n    [\"me\", \"The old toast page, still in the sidebar.\"],\n    [\"them\", \"Remove it and rebuild.\"],\n    [\"me\", \"Done. Lint and tsc are clean.\"],\n    [\"them\", \"Charts render fine with recharts 3?\"],\n    [\"me\", \"They do. Pushing the fix now.\"],\n    [\"them\", \"Perfect, that is exactly what I had in mind.\"]\n  ]\n%>\n<div class=\"neobrutalism-message-scroller neobrutalism-message neobrutalism-bubble neobrutalism-avatar neobrutalism-button mx-auto flex w-full max-w-md flex-col gap-4\">\n  <%# The frame is the example's own markup: the card's surface, a 2px ink border and a 5px corner round a header, a rule and the scroller. %>\n  <div class=\"flex h-[360px] w-full flex-col overflow-hidden rounded-[5px] border-2 border-foreground bg-card text-foreground\">\n    <div class=\"flex items-center gap-3 p-4\">\n      <div class=\"flex min-w-0 flex-1 flex-col gap-0.5 text-sm\">\n        <span class=\"truncate font-bold\">New Chat</span>\n        <span class=\"truncate font-medium\">How can I help you today?</span>\n      </div>\n      <%= poetry_button(variant: :outline, size: :\"icon-sm\", label: \"Reset chat\", class: \"neobrutalism-button-no-shadow\") { poetry_icon(name: :\"rotate-cw\") } %>\n    </div>\n    <div class=\"h-0.5 w-full shrink-0 bg-foreground\"></div>\n    <%# The original resets a React state list here; a host would answer with a Turbo Stream append, which the scroller follows. %>\n    <%= poetry_message_scroller(id: \"neobrutalism-message-scroller-demo\", class: \"p-4 [--neobrutalism-message-scroller-gap:1rem]\") do %>\n      <% messages.each_with_index do |(from, text), index| %>\n        <%= poetry_message_scroller_item(id: \"message-#{index}\") do %>\n          <%= poetry_message(align: from == \"me\" ? :end : :start) do |message| %>\n            <% message.with_avatar { poetry_avatar(label: \"Bruno F\") { \"BF\" } } %>\n            <%= poetry_bubble(variant: from == \"me\" ? :default : :muted) { text } %>\n          <% end %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_message_scroller, applied inside any element carrying the neobrutalism-message-scroller class (on body for the whole app), or pass class: \"neobrutalism-message-scroller\" to one scroller. Adapted from Neobrutalism components' Message Scroller (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/message-scroller.tsx. The options, parts and behaviour are Poetry's: it opens at the newest message, follows new ones, lets go when the reader scrolls up and offers the jump button. The scroller itself paints nothing, no border and no fill, so a frame round it is the page's own markup. The rows in the column sit 24px apart, and set --neobrutalism-message-scroller-gap on the scroller (a class like [--neobrutalism-message-scroller-gap:1rem]) for a different gap. The jump button is a 32px circle on the card's surface in the page's text colour with a 2px ink border and no shadow, a 16px arrow pointing down, and it does not slide on hover. Hidden it is small, clear and cannot be clicked, and Poetry's own show and hide motion is kept. The rows are the looks of neobrutalism-message, neobrutalism-bubble and neobrutalism-avatar: put those scope classes beside this one on the root. The ink and the surface turn light and dark in the dark scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-secondary-background, --neobrutalism-border and --neobrutalism-border-width on :root."
+}

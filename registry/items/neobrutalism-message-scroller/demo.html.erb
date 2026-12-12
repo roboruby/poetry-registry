@@ -1,0 +1,40 @@
+<%
+  messages = [
+    ["me", "Deploying to prod real quick."],
+    ["them", "It's 4:55 PM. On a Friday."],
+    ["me", "Ship it."],
+    ["them", "Did the registry build go through?"],
+    ["me", "Yes, one stale route showed up though."],
+    ["them", "Which one?"],
+    ["me", "The old toast page, still in the sidebar."],
+    ["them", "Remove it and rebuild."],
+    ["me", "Done. Lint and tsc are clean."],
+    ["them", "Charts render fine with recharts 3?"],
+    ["me", "They do. Pushing the fix now."],
+    ["them", "Perfect, that is exactly what I had in mind."]
+  ]
+%>
+<div class="neobrutalism-message-scroller neobrutalism-message neobrutalism-bubble neobrutalism-avatar neobrutalism-button mx-auto flex w-full max-w-md flex-col gap-4">
+  <%# The frame is the example's own markup: the card's surface, a 2px ink border and a 5px corner round a header, a rule and the scroller. %>
+  <div class="flex h-[360px] w-full flex-col overflow-hidden rounded-[5px] border-2 border-foreground bg-card text-foreground">
+    <div class="flex items-center gap-3 p-4">
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+        <span class="truncate font-bold">New Chat</span>
+        <span class="truncate font-medium">How can I help you today?</span>
+      </div>
+      <%= poetry_button(variant: :outline, size: :"icon-sm", label: "Reset chat", class: "neobrutalism-button-no-shadow") { poetry_icon(name: :"rotate-cw") } %>
+    </div>
+    <div class="h-0.5 w-full shrink-0 bg-foreground"></div>
+    <%# The original resets a React state list here; a host would answer with a Turbo Stream append, which the scroller follows. %>
+    <%= poetry_message_scroller(id: "neobrutalism-message-scroller-demo", class: "p-4 [--neobrutalism-message-scroller-gap:1rem]") do %>
+      <% messages.each_with_index do |(from, text), index| %>
+        <%= poetry_message_scroller_item(id: "message-#{index}") do %>
+          <%= poetry_message(align: from == "me" ? :end : :start) do |message| %>
+            <% message.with_avatar { poetry_avatar(label: "Bruno F") { "BF" } } %>
+            <%= poetry_bubble(variant: from == "me" ? :default : :muted) { text } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

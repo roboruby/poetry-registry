@@ -1,0 +1,21 @@
+<%# The original's three examples: Default, Simple and Icons Only, whose edges sit beside a Rows per page select. The select's panel takes the restyle through content_class:, since Poetry moves it to the end of body. %>
+<div class="neobrutalism-pagination neobrutalism-select neobrutalism-field neobrutalism-label mx-auto flex w-full min-w-0 flex-col items-center gap-10">
+  <%# Default: Previous, 1, 2 current, 3, a gap and Next. %>
+  <%= poetry_pagination(current: 2, total: 10, path: ->(page) { "#neobrutalism-pagination-page-#{page}" }) %>
+
+  <%# Simple: a bare list of five numbers. %>
+  <%= poetry_pagination(current: 2, total: 5, edges: :none, path: ->(page) { "#neobrutalism-pagination-page-#{page}" }) %>
+
+  <%# Icons Only: Previous and Next with a Rows per page field beside them. %>
+  <div class="flex max-w-full items-center justify-between gap-4">
+    <%= poetry_field(id: "neobrutalism-pagination-rows", orientation: :horizontal, class: "w-fit") do %>
+      <%= poetry_label(for_id: "neobrutalism-pagination-rows-select") { "Rows per page" } %>
+      <%= poetry_select(id: "neobrutalism-pagination-rows-select", value: "25", trigger_class: "w-20", content_class: "neobrutalism-select") do |select| %>
+        <% %w[10 25 50 100].each do |rows| %>
+          <% select.with_item(value: rows) { rows } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= poetry_pagination(current: 2, total: 3, pages: false, class: "mx-0 w-auto", path: ->(page) { "#neobrutalism-pagination-page-#{page}" }) %>
+  </div>
+</div>

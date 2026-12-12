@@ -1010,6 +1010,25 @@ the originals on neobrutalism.dev.
   - an app template: `neobrutalism-dashboard`;
   - a loop: `neobrutalism-marquee`;
   - a key: `neobrutalism-kbd`.
+- **Stars (new):** s1 to s40 are the library's Stars, forty SVG shapes, one path each on a 200 by 200 viewBox. They are not sections and not pages.
+  - Each is a component with options (`registry:component`): no css, no JavaScript, no probe, no `own-colors`. The svg is the root, `class:` and other attributes pass through Poetry's `root_attributes`, and the path is literal in the template.
+  - The options are the original's props: `color:` (default `currentColor`), `size:` (wins over `width:`/`height:`), `stroke:`, `stroke_width:`, `path_class:`. `label:` names it; without it the star is `aria-hidden`.
+  - A demo paints it in the library's colours by passing `var(--neobrutalism-main, hsl(217 100% 66%))` and `var(--neobrutalism-border, var(--foreground))` to `color:`/`stroke:`. poetry check accepts the fallback inside the string.
+  - Copy `neobrutalism-s1`, and write s2 to s40 with a generator from it, never with workers.
+- **Buttons Poetry re-slots (new):** a Poetry composite that renders Poetry's Button but overrides its data-slot is not reached by neobrutalism-button. Examples are questionnaire-previous, -skip, -next and -submit, pagination-link, and message-scroller-button. The composite's restyle draws the button look itself, value for value with neobrutalism-button's variant (default, noShadow, or the flat round neutral), at the original's size. Find them with `grep -n 'slot' component.rb` before briefing.
+- **Popups, by component (add):**
+  - poetry_popover portals its open panel to body. Pass `content_class:` with the popover's class and the scope classes of the restyles the panel holds (`neobrutalism-label neobrutalism-input`, `neobrutalism-field`). Copy `neobrutalism-popover`.
+  - poetry_navigation_menu keeps every panel inside the `<nav>`. With `viewport: true` the panels are adopted into a positioner, popup and viewport shell that Poetry renders inside the nav. The root's class reaches them, and there is no `content_class:`.
+    - The original's shared popup is `viewport: true`.
+    - The positioner takes `transition: none`, since the shots check refuses a panel that travels to its place.
+    - Hover opens a panel. Copy `neobrutalism-navigation-menu`.
+- **An example's own look (add):** an example's frame or row layout that the demo would otherwise paint with raw values becomes a modifier class in the item's namespace, named in the docs. Examples: `neobrutalism-resizable-frame` and `-panel`, `neobrutalism-radio-group-rows`, `neobrutalism-navigation-menu-feature`.
+- **A part with no class seam (add):** where Poetry gives a part no class and the restyle's rule must sit outside the layer, a per-instance custom property named for the port is the knob, as `--neobrutalism-message-scroller-gap` is. The docs name it as that knob, never in the repaint sentence.
+- **Copy (add):**
+  - a popup on body holding form parts: `neobrutalism-popover`;
+  - a navigation bar with panels: `neobrutalism-navigation-menu`;
+  - a stepped composite whose buttons Poetry re-slots: `neobrutalism-questionnaire`;
+  - a star (an svg component with options): `neobrutalism-s1`.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;

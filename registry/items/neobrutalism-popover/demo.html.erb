@@ -1,0 +1,56 @@
+<%# The original's four examples. Every popover passes the restyle's class, and the restyles its panel holds, through content_class:, since Poetry moves an open panel to the end of body. %>
+<% panel = "neobrutalism-popover" %>
+<% form_panel = "neobrutalism-popover neobrutalism-label neobrutalism-input" %>
+<div class="neobrutalism-popover neobrutalism-button neobrutalism-label neobrutalism-input neobrutalism-field mx-auto flex w-full min-w-0 flex-col items-center gap-10 py-4">
+  <%# Default: a header and four label and input rows on a three-column grid. %>
+  <%= poetry_popover(label: "Dimensions", content_class: "#{form_panel} w-80") do |popover| %>
+    <% popover.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Open popover" } %>
+    <div class="grid gap-4">
+      <div class="space-y-2">
+        <h4 class="font-bold leading-none">Dimensions</h4>
+        <p class="text-sm">Set the dimensions for the layer.</p>
+      </div>
+      <div class="grid gap-2">
+        <% [["Width", "100%"], ["Max. width", "300px"], ["Height", "25px"], ["Max. height", "none"]].each do |caption, value| %>
+          <% id = "neobrutalism-popover-#{caption.parameterize}" %>
+          <div class="grid grid-cols-3 items-center gap-4">
+            <%= poetry_label(for_id: id) { caption } %>
+            <%= poetry_input(id: id, name: id, value: value, class: "col-span-2 h-8") %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <%# Basic: a title and a description. %>
+  <%= poetry_popover(align: :start, content_class: panel) do |popover| %>
+    <% popover.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow w-fit") { "Open Popover" } %>
+    <% popover.with_title { "Dimensions" } %>
+    <% popover.with_description { "Set the dimensions for the layer." } %>
+  <% end %>
+
+  <%# Align: three small no-shadow buttons, panels aligned to start, centre and end. %>
+  <div class="flex gap-6">
+    <% [[:start, "Start"], [:center, "Center"], [:end, "End"]].each do |align, caption| %>
+      <%= poetry_popover(align: align, label: "Aligned to #{align}", content_class: "#{panel} w-40") do |popover| %>
+        <% popover.with_trigger(variant: :default, size: :sm, class: "neobrutalism-button-no-shadow") { caption } %>
+        Aligned to <%= align %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# With Form: a header and two horizontal fields. %>
+  <%= poetry_popover(align: :start, content_class: "#{form_panel} neobrutalism-field w-64") do |popover| %>
+    <% popover.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Open Popover" } %>
+    <% popover.with_title { "Dimensions" } %>
+    <% popover.with_description { "Set the dimensions for the layer." } %>
+    <%= poetry_field_group do %>
+      <%= poetry_field(id: "neobrutalism-popover-form-width", label_text: "Width", orientation: :horizontal) do |field| %>
+        <%= poetry_input(name: "width", value: "100%", **field.control_attributes.transform_keys(&:to_sym)) %>
+      <% end %>
+      <%= poetry_field(id: "neobrutalism-popover-form-height", label_text: "Height", orientation: :horizontal) do |field| %>
+        <%= poetry_input(name: "height", value: "25px", **field.control_attributes.transform_keys(&:to_sym)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

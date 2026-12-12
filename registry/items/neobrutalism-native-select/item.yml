@@ -1,0 +1,118 @@
+name: neobrutalism-native-select
+type: registry:style
+title: Neobrutalism native select
+description: A restyle of Poetry's native select after Neobrutalism components', a 40px platform select on the card's surface with a 2px ink border, a 5px corner, an ink chevron and a 2px ink focus ring.
+traits:
+  - own-colors
+restyles: native-select
+docs: >-
+  A restyle of poetry_native_select, applied inside any element carrying the
+  neobrutalism-native-select class (on body for the whole app). Adapted from
+  Neobrutalism components' Native Select (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/native-select.tsx. The select is 40px high (36px at
+  size: :sm) with 12px of padding on the left and 36px on the right for the
+  chevron, a 2px border and a 5px corner, on the card's surface in the page's
+  text colour, set in 14px on 20px at weight 500, flat with no shadow. The
+  chevron is 16px, 12px from the right edge and centred, in the same ink.
+  Selected text takes the main blue with black words. Keyboard focus draws a
+  2px ring in the ink, 2px off the select. disabled: true dims the wrapper to
+  half strength with a not-allowed cursor. Options and groups keep the
+  browser's own list colours. The border, ring, chevron and text are the
+  page's text colour, so they turn light in the dark scheme. Pair a select
+  with poetry_label(for_id:) under neobrutalism-label. A host repaints every
+  neobrutalism item at once by setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root. Options and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Native Select (MIT, Copyright (c)
+     2023 Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/native-select.tsx, its tokens from the site's
+     globals.css. A restyle of poetry_native_select through its data-slot
+     seam, scoped to .neobrutalism-native-select.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved on the element it
+     paints into a private property with the original's value as its
+     fallback. The selection's blue and the black on it are the same in both
+     schemes; the ink (border, focus ring, chevron) and the text are the
+     foreground, near-black in light and near-white in dark; the surface is
+     the card. */
+
+  @layer base {
+    .neobrutalism-native-select [data-slot="native-select"] {
+      --neobrutalism-native-select-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-native-select-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-native-select-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-native-select-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-native-select-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-native-select-border-radius: var(--neobrutalism-border-radius, 5px);
+      color: var(--foreground);
+    }
+    .neobrutalism-native-select [data-slot="native-select"]::selection {
+      background-color: var(--neobrutalism-native-select-main);
+      color: var(--neobrutalism-native-select-main-foreground);
+    }
+  }
+
+  /* Outside the layers: the size, padding, corner, type, the fill, the border, the ring and the transition
+     answer what the theme's cn-native-select utilities and Poetry's own set
+     (a tinted dark fill, a shadow, a ring, an invalid border). The border and
+     focus ring stay in the ink on every state, an invalid select included.
+     With motion reduced the change is at once. */
+  .neobrutalism-native-select [data-slot="native-select"] {
+    border: var(--neobrutalism-native-select-border-width) solid var(--neobrutalism-native-select-border);
+    background-color: var(--neobrutalism-native-select-secondary-background);
+    box-shadow: none;
+    outline: 0 solid var(--neobrutalism-native-select-border);
+    outline-offset: 0;
+    transition-property: outline-color, outline-offset;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-native-select [data-slot="native-select"] {
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 9) calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-radius: var(--neobrutalism-native-select-border-radius);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-native-select [data-slot="native-select"][data-size="sm"] {
+    height: calc(var(--spacing) * 9);
+    padding-top: calc(var(--spacing) * 1);
+    padding-bottom: calc(var(--spacing) * 1);
+  }
+  .neobrutalism-native-select [data-slot="native-select-icon"] {
+    top: 50%;
+    right: calc(var(--spacing) * 3);
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    translate: 0 -50%;
+    color: var(--foreground);
+  }
+  .neobrutalism-native-select [data-slot="native-select"]:is(:hover, :focus, :disabled, [aria-invalid="true"]) {
+    border-color: var(--neobrutalism-native-select-border);
+    background-color: var(--neobrutalism-native-select-secondary-background);
+    box-shadow: none;
+  }
+  .neobrutalism-native-select [data-slot="native-select"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-native-select-border);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-native-select [data-slot="native-select"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: native-select
+  url: https://www.neobrutalism.dev/r/native-select.json
+  sha256: 4e6ef4bf1b2f7c9e9f62f139783dd3883fb23b2cb2c719277276e3ada66d1a76
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

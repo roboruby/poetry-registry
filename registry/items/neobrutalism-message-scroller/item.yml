@@ -1,0 +1,79 @@
+name: neobrutalism-message-scroller
+type: registry:style
+title: Neobrutalism message scroller
+description: A restyle of Poetry's message scroller after the neobrutalism message scroller, a bare scrolling column of messages 24px apart with a flat round white jump-to-latest button with a 2px ink border.
+traits:
+  - own-colors
+restyles: message-scroller
+docs: 'A restyle of poetry_message_scroller, applied inside any element carrying the neobrutalism-message-scroller class (on body for the whole app), or pass class: "neobrutalism-message-scroller" to one scroller. Adapted from Neobrutalism components'' Message Scroller (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/message-scroller.tsx. The options, parts and behaviour are Poetry''s: it opens at the newest message, follows new ones, lets go when the reader scrolls up and offers the jump button. The scroller itself paints nothing, no border and no fill, so a frame round it is the page''s own markup. The rows in the column sit 24px apart, and set --neobrutalism-message-scroller-gap on the scroller (a class like [--neobrutalism-message-scroller-gap:1rem]) for a different gap. The jump button is a 32px circle on the card''s surface in the page''s text colour with a 2px ink border and no shadow, a 16px arrow pointing down, and it does not slide on hover. Hidden it is small, clear and cannot be clicked, and Poetry''s own show and hide motion is kept. The rows are the looks of neobrutalism-message, neobrutalism-bubble and neobrutalism-avatar: put those scope classes beside this one on the root. The ink and the surface turn light and dark in the dark scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-secondary-background, --neobrutalism-border and --neobrutalism-border-width on :root.'
+css: |
+  /* Adapted from Neobrutalism components' Message Scroller (MIT, Copyright (c)
+     2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/message-scroller.tsx, its tokens from the site's
+     globals.css. A restyle of poetry_message_scroller through its data-slot
+     seam, scoped to .neobrutalism-message-scroller. The scroller, its
+     viewport and its rows paint nothing; only the column's gap and the jump
+     button have a look. The host properties (--neobrutalism-*) resolve into
+     this item's own on the button. The messages inside keep their own
+     restyles (neobrutalism-message, -bubble, -avatar). */
+
+  /* The column: rows 24px apart, whatever gap a theme sets (lyra and mira use
+     24px, the rest 32px). The scroller's own caller may set its own gap. */
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-content"], .neobrutalism-message-scroller [data-slot="message-scroller-content"]) {
+    gap: var(--neobrutalism-message-scroller-gap, 1.5rem);
+  }
+
+  /* The viewport draws its rows to the edge: Poetry's soft fade at the foot of
+  the scroll area is not part of the original. */
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-viewport"], .neobrutalism-message-scroller [data-slot="message-scroller-viewport"]) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  
+  /* The jump button: a 32px flat circle on the card's surface in the text
+     colour with a 2px ink border. Unlayered, so it beats the button's own
+     size, corner, fill and ring utilities under every theme. Its position and
+     its show and hide motion stay Poetry's. */
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-button"], .neobrutalism-message-scroller [data-slot="message-scroller-button"]) {
+    --neobrutalism-message-scroller-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-message-scroller-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-message-scroller-border-width: var(--neobrutalism-border-width, 2px);
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    padding: 0;
+    border: var(--neobrutalism-message-scroller-border-width) solid var(--neobrutalism-message-scroller-border);
+    border-radius: 9999px;
+    background-color: var(--neobrutalism-message-scroller-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-button"], .neobrutalism-message-scroller [data-slot="message-scroller-button"]) svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  /* Hovered, pressed or focused it keeps its fill and its place. */
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-button"], .neobrutalism-message-scroller [data-slot="message-scroller-button"]):is(:hover, :active, [aria-expanded="true"]) {
+    background-color: var(--neobrutalism-message-scroller-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  :is(.neobrutalism-message-scroller[data-slot="message-scroller-button"], .neobrutalism-message-scroller [data-slot="message-scroller-button"]):focus-visible {
+    outline: var(--neobrutalism-message-scroller-border-width) solid var(--neobrutalism-message-scroller-border);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+source:
+  registry: "@neobrutalism"
+  item: message-scroller
+  url: https://www.neobrutalism.dev/r/message-scroller.json
+  sha256: 6d8e67e1216704d30b57a5da62c8248f8d52ff487cd9a80fc8303152090b0ff0
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

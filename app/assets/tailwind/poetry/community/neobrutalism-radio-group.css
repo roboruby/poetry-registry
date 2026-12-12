@@ -1,0 +1,176 @@
+/* neobrutalism-radio-group - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' RadioGroup (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/radio-group.tsx, its tokens from the site's globals.css
+   and its choice card from the Field's card label. A restyle of
+   poetry_radio_group through its data-slot seams, scoped to
+   .neobrutalism-radio-group.
+
+   The look reads the --neobrutalism-* properties a host sets on :root to
+   repaint every neobrutalism item at once, each resolved on the group into
+   a private property with the original's value as its fallback. The main
+   fill and the black on it are the same in both schemes; the ink (circle,
+   dot, card border, focus ring) is the foreground, near-black in light and
+   near-white in dark, where the original's black would vanish. The red of
+   an invalid group is the original's red-500, held in a private property.
+   The rules a theme also writes (size, border colour, fill, ring, checked
+   fill) sit outside the layer so every theme answers the same. */
+
+@layer base {
+  .neobrutalism-radio-group [data-slot="radio-group"] {
+    --neobrutalism-radio-group-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-radio-group-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-radio-group-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-radio-group-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-radio-group-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-radio-group-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-radio-group-invalid: oklch(63.7% 0.237 25.331);
+    display: grid;
+    gap: 0.5rem;
+  }
+}
+
+/* Outside the layers: the circle, its dot and the card answer what each
+   theme's cn-radio-group-* and cn-field-* rules set. */
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"] {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: var(--neobrutalism-radio-group-border-width) solid var(--neobrutalism-radio-group-border);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--neobrutalism-radio-group-border);
+  box-shadow: none;
+  outline: 0 solid transparent;
+  outline-offset: 0;
+  transition-property: border-color, color, opacity, outline-offset;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"]:focus-visible {
+  outline: 2px solid var(--neobrutalism-radio-group-border);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-color: var(--neobrutalism-radio-group-border);
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"][data-checked] {
+  background-color: transparent;
+  border-color: var(--neobrutalism-radio-group-border);
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"] [data-slot="radio-group-indicator"] > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background-color: currentColor;
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"]:is(:disabled, [data-disabled]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"][aria-invalid="true"] {
+  border-color: var(--neobrutalism-radio-group-invalid);
+  color: var(--neobrutalism-radio-group-invalid);
+  box-shadow: none;
+}
+
+.neobrutalism-radio-group [data-slot="radio-group"] > div:not([data-slot]) {
+  gap: 0.5rem;
+}
+
+/* The label beside a dot: a field row's caption is regular weight, a
+   disabled row's is half strength and an invalid row's is red. */
+.neobrutalism-radio-group-field-labels [data-slot="radio-group-item"] ~ label[data-slot="label"] {
+  font-weight: 500;
+  line-height: 1.375;
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"]:is(:disabled, [data-disabled]) ~ label[data-slot="label"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][aria-invalid="true"] ~ label[data-slot="label"] {
+  color: var(--neobrutalism-radio-group-invalid);
+}
+
+/* The choice card: the whole label, with the circle at the end. */
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-card"] {
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 10px;
+  border: var(--neobrutalism-radio-group-border-width) solid var(--neobrutalism-radio-group-border);
+  border-radius: var(--neobrutalism-radio-group-border-radius);
+  background-color: var(--neobrutalism-radio-group-secondary-background);
+  color: var(--foreground);
+  box-shadow: none;
+  font-size: 0.875rem;
+  line-height: 1.375;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  transition-property: background-color, color, border-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-card"]:has([data-slot="radio-group-item"][data-checked]) {
+  border-color: var(--neobrutalism-radio-group-border);
+  background-color: var(--neobrutalism-radio-group-main);
+  color: var(--neobrutalism-radio-group-main-foreground);
+}
+.neobrutalism-radio-group [data-slot="radio-group"]:not(.neobrutalism-radio-group-rows) [data-slot="radio-group-card"]:has([data-slot="radio-group-item"][data-checked]) [data-slot="radio-group-item"][role="radio"]:not([aria-invalid="true"]) {
+  border-color: var(--neobrutalism-radio-group-main-foreground);
+  color: var(--neobrutalism-radio-group-main-foreground);
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-card"]:has([data-slot="radio-group-item"]:is(:disabled, [data-disabled])) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-card"] [data-slot="radio-group-item"][role="radio"] {
+  margin-top: 0.125rem;
+}
+.neobrutalism-radio-group [data-slot="radio-group-card-content"] {
+  gap: 0.125rem;
+  line-height: 1.375;
+}
+.neobrutalism-radio-group [data-slot="radio-group-card-title"] {
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.375;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.neobrutalism-radio-group [data-slot="radio-group-card-description"] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+
+/* A card item drawn as a plain row: no surface, the dot first. */
+.neobrutalism-radio-group [data-slot="radio-group"].neobrutalism-radio-group-rows [data-slot="radio-group-card"],
+.neobrutalism-radio-group [data-slot="radio-group"].neobrutalism-radio-group-rows [data-slot="radio-group-card"]:has([data-slot="radio-group-item"][data-checked]) {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  width: auto;
+  padding: 0;
+  border-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"][role="radio"],
+  .neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-card"],
+  .neobrutalism-radio-group [data-slot="radio-group"] [data-slot="radio-group-item"] ~ label[data-slot="label"] {
+    transition-duration: 0s;
+  }
+}
+

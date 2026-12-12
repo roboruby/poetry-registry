@@ -1,0 +1,71 @@
+<div class="neobrutalism-questionnaire neobrutalism-progress mx-auto flex w-full min-w-0 max-w-md flex-col gap-16">
+  <%# Default: a required single answer with descriptions, an optional multiple answer and a free answer, with letter keys. %>
+  <%= poetry_questionnaire(url: "#", http_method: :get, id: "neobrutalism-default", shortcuts: :letters, class: "w-full") do |q| %>
+    <% q.with_progress %>
+    <% q.with_item(name: "framework", title: "Which framework do you use?",
+                   description: "Pick the one you use most of the time.", required: true) do |item| %>
+      <% item.with_choice(value: "next", label: "Next.js", description: "App router with React Server Components") %>
+      <% item.with_choice(value: "vite", label: "Vite", description: "Single page application") %>
+      <% item.with_choice(value: "astro", label: "Astro", description: "Content focused sites") %>
+    <% end %>
+    <% q.with_item(name: "features", title: "What do you use from the library?",
+                   description: "Select all that apply, or skip this question.", multiple: true) do |item| %>
+      <% item.with_choice(value: "docs", label: "Documentation") %>
+      <% item.with_choice(value: "registry", label: "Registry") %>
+      <% item.with_choice(value: "themes", label: "Themes") %>
+    <% end %>
+    <% q.with_item(name: "feedback", title: "Anything else?",
+                   description: "Tell us what you would like to see next.") do |item| %>
+      <% item.with_input(label: "Feedback", placeholder: "Type your answer...") %>
+    <% end %>
+  <% end %>
+
+  <%# Validation: free answers that must be filled before Next or Submit. %>
+  <%= poetry_questionnaire(url: "#", http_method: :get, id: "neobrutalism-validation", class: "w-full") do |q| %>
+    <% q.with_progress %>
+    <% q.with_item(name: "name", title: "What should we call you?", required: true,
+                   error: "Enter your name to continue.") do |item| %>
+      <% item.with_input(label: "Name", placeholder: "Your name") %>
+    <% end %>
+    <% q.with_item(name: "email", title: "Where can we reach you?",
+                   description: "We only use this to send you the results.", required: true,
+                   error: "Enter your email to continue.") do |item| %>
+      <% item.with_input(label: "Email", placeholder: "you@example.com") %>
+    <% end %>
+  <% end %>
+
+  <%# Controlled: the step drives a progress bar above the questions, through the live data-current. %>
+  <%= poetry_questionnaire(url: "#", http_method: :get, id: "neobrutalism-controlled", class: "w-full") do |q| %>
+    <% q.with_progress(class: "flex w-full flex-col gap-2") do %>
+      <span class="text-sm font-bold">Step <span data-progress-count>1 of 3</span></span>
+      <%= poetry_progress(value: 1, max: 3, label: "Step progress", show_label: false, show_value: false, "aria-hidden": "true",
+                          class: "w-full in-data-[current=2]:[&_[data-slot=progress-indicator]]:w-2/3! in-data-[current=3]:[&_[data-slot=progress-indicator]]:w-full!") %>
+    <% end %>
+    <% q.with_item(name: "role", title: "What best describes you?", required: true) do |item| %>
+      <% item.with_choice(value: "designer", label: "Designer") %>
+      <% item.with_choice(value: "developer", label: "Developer") %>
+      <% item.with_choice(value: "founder", label: "Founder") %>
+    <% end %>
+    <% q.with_item(name: "team", title: "How big is your team?", required: true) do |item| %>
+      <% item.with_choice(value: "solo", label: "Just me") %>
+      <% item.with_choice(value: "small", label: "2 to 10 people") %>
+      <% item.with_choice(value: "large", label: "More than 10 people") %>
+    <% end %>
+    <% q.with_item(name: "usage", title: "Where will you use it?", required: true) do |item| %>
+      <% item.with_choice(value: "side", label: "Side projects") %>
+      <% item.with_choice(value: "work", label: "At work") %>
+      <% item.with_choice(value: "both", label: "Both") %>
+    <% end %>
+  <% end %>
+
+  <%# Single step: number keys, an answer chosen on load and a disabled answer. %>
+  <%= poetry_questionnaire(url: "#", http_method: :get, id: "neobrutalism-single-step", shortcuts: :numbers,
+                           submit_label: "Vote", class: "w-full") do |q| %>
+    <% q.with_item(name: "indentation", title: "Tabs or spaces?",
+                   description: "Use the number keys to pick an answer, then press Enter.", required: true) do |item| %>
+      <% item.with_choice(value: "tabs", label: "Tabs", checked: true) %>
+      <% item.with_choice(value: "spaces", label: "Spaces") %>
+      <% item.with_choice(value: "both", label: "Both", description: "Not available in this poll.", disabled: true) %>
+    <% end %>
+  <% end %>
+</div>
