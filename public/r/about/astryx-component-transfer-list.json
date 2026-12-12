@@ -1,0 +1,180 @@
+{
+  "name": "astryx-component-transfer-list",
+  "type": "registry:component",
+  "title": "Transfer List",
+  "description": "Two lists for choosing and ordering values, Selected then Available, with a shared search, Add all and Clear, transfer-disabled options that say why, groups, live announcements and a seat in a custom complex selector.",
+  "registryDependencies": [
+    "astryx-component-list",
+    "astryx-component-item",
+    "astryx-component-text",
+    "astryx-component-text-input",
+    "astryx-component-link",
+    "astryx-component-visually-hidden",
+    "astryx-component-button",
+    "astryx-component-icon",
+    "astryx-component-tooltip",
+    "astryx-component-complex-selector",
+    "button",
+    "icon",
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "92752df8197c",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-transfer-list",
+      "url": "https://astryx.atmeta.com/shadcn/component-transfer-list.json",
+      "sha256": "e29905768a73ee55b5179cf7203c543cb97f85331c9a9f4c63f1e7cd968dcb86",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-transfer-list.webp",
+      "width": 1344,
+      "height": 1816
+    },
+    "demo": "<%# The original's TransferList at v0.7.22, which has no live preview: table columns in a form that posts them, with search, Add all, Clear, groups and two options that cannot move; the doc's \"Saved views in a custom ComplexSelector\" example, its saved views two command buttons that set the draft and its Apply committing it, in a 41rem panel with no padding of its own, as the selector's surface is; then a disabled list in a narrow container, where the panels stack, its rows drawn by a block. %>\n<%\n  columns = [\n    { value: \"name\", label: \"Name\", group: \"Details\", transfer_disabled: true, disabled_message: \"Name is always shown\" },\n    { value: \"status\", label: \"Status\", group: \"Details\" },\n    { value: \"priority\", label: \"Priority\", group: \"Details\" },\n    { value: \"owner\", label: \"Owner\", group: \"People\", description: \"Person responsible for delivery\" },\n    { value: \"team\", label: \"Team\", group: \"People\" },\n    { value: \"reviewer\", label: \"Reviewer\", group: \"People\" },\n    { value: \"created\", label: \"Created\", group: \"Dates\" },\n    { value: \"updated\", label: \"Last updated\", group: \"Dates\" },\n    { value: \"due\", label: \"Due date\", group: \"Dates\" },\n    { value: \"notes\", label: \"Notes\" },\n    { value: \"tags\", label: \"Tags\" },\n    { value: \"archived\", label: \"Archived\", transfer_disabled: true, disabled_message: \"Only an admin can show archived projects\" }\n  ]\n  fields = [\n    { value: \"name\", label: \"Name\" }, { value: \"status\", label: \"Status\" }, { value: \"owner\", label: \"Owner\" },\n    { value: \"team\", label: \"Team\" }, { value: \"priority\", label: \"Priority\" }, { value: \"due\", label: \"Due date\" }\n  ]\n  saved_views = { \"Standard\" => %w[name status owner], \"Ownership\" => %w[name owner team] }\n  channels = [\n    { value: \"email\", label: \"Email\", description: \"Weekly digest\" },\n    { value: \"sms\", label: \"SMS\", description: \"Urgent alerts only\" },\n    { value: \"push\", label: \"Push\", description: \"On this device\" },\n    { value: \"slack\", label: \"Slack\", description: \"In #releases\" }\n  ]\n%>\n<div class=\"flex w-full min-w-0 max-w-3xl flex-col gap-10\" id=\"astryx-transfer-list-demo\">\n  <%# The panels stack under 40rem, as the original's; the form reaches 12px into the frame's padding so they sit side by side. %>\n  <%= form_with url: \"#\", id: \"astryx-transfer-list-demo-form\", class: \"min-w-0 sm:-mx-3\" do %>\n    <%= astryx_component_transfer_list(id: \"astryx-transfer-list-demo-columns\", name: \"columns\", label: \"Table columns\",\n                                       description: \"Choose the columns the report shows, in their order.\",\n                                       search: true, select_all: true, clear: true, options: columns, value: %w[name status owner]) %>\n  <% end %>\n\n  <div class=\"flex min-w-0 flex-col gap-2\">\n    <%= astryx_component_complex_selector(id: \"astryx-transfer-list-demo-view\", label: \"View options\", label_hidden: true,\n                                          trigger_label: \"View options\", value: saved_views[\"Standard\"].join(\",\"), control_class: \"w-48\",\n                                          content_class: \"astryx-component-popover-padding-0 [--astryx-component-popover-width:min(41rem,calc(100vw_-_4rem))]\") do |selector| %>\n      <div class=\"flex min-w-0 flex-col gap-3 py-3\">\n        <div class=\"flex flex-col gap-1 px-3\" role=\"group\" aria-labelledby=\"astryx-transfer-list-demo-view-saved\">\n          <%= astryx_component_text(type: :label, id: \"astryx-transfer-list-demo-view-saved\") { \"Saved view\" } %>\n          <div class=\"flex flex-wrap gap-2\">\n            <% saved_views.each do |view, visible| %>\n              <%= poetry_button(variant: :secondary, size: :sm, command: \"--value\", commandfor: \"astryx-transfer-list-demo-view-fields\",\n                                value: visible.to_json) { view } %>\n            <% end %>\n          </div>\n        </div>\n        <%= astryx_component_transfer_list(id: \"astryx-transfer-list-demo-view-fields\", label: \"Visible fields\", label_hidden: true,\n                                           options: fields, value: saved_views[\"Standard\"], selected_label: \"Visible fields\",\n                                           available_label: \"Available fields\", select_all: true, clear: true) %>\n        <div class=\"flex justify-end gap-2 px-3\">\n          <%= poetry_button(variant: :ghost, **selector.close_attributes) { \"Cancel\" } %>\n          <%= poetry_button(**selector.apply_attributes) { \"Apply\" } %>\n        </div>\n      </div>\n    <% end %>\n  </div>\n\n  <div class=\"w-full min-w-0 max-w-sm\">\n    <%= astryx_component_transfer_list(id: \"astryx-transfer-list-demo-channels\", name: \"channels\", label: \"Notification channels\",\n                                       description: \"Managed by your workspace admin\", disabled: true, options: channels,\n                                       value: %w[email push]) do |option| %>\n      <span class=\"flex min-w-0 items-baseline gap-2\">\n        <span class=\"truncate\"><%= option[:label] %></span>\n        <span class=\"truncate text-xs text-muted-foreground\"><%= option[:description] %></span>\n      </span>\n    <% end %>\n  </div>\n</div>",
+    "component": {
+      "helper": "astryx_component_transfer_list",
+      "options": [
+        {
+          "name": "available_empty_text",
+          "type": "string",
+          "description": "Shown in an empty Available panel (\"No available options\")."
+        },
+        {
+          "name": "available_label",
+          "type": "string",
+          "description": "The Available panel's heading and name (\"Available\")."
+        },
+        {
+          "name": "clear",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows Clear, which removes every selected option that can move."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Supporting text under the label, which also describes the control."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "description": "Moves nothing: every button, Clear, Add all and the search hold, and keep their tab stops."
+        },
+        {
+          "name": "empty_search_text",
+          "type": null,
+          "description": "Shown in a panel the search empties (\"No results\"); markup the host marks safe renders as it is."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "The root's DOM id (a command button's commandfor); every other id starts with it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the whole control; always rendered for assistive technology."
+        },
+        {
+          "name": "label_hidden",
+          "type": "boolean",
+          "default": false,
+          "description": "Keeps the label for assistive technology only."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The form name: the value posts as name[], after a blank name[], in its order."
+        },
+        {
+          "name": "options",
+          "type": null,
+          "description": "The catalog: hashes of value:, label:, description: (searched, not shown), group:, transfer_disabled: and disabled_message:."
+        },
+        {
+          "name": "row_attributes",
+          "type": null,
+          "description": "A proc given (option, side) whose hash of attributes lands on that row's <li>."
+        },
+        {
+          "name": "search",
+          "type": "boolean",
+          "default": false,
+          "description": "One search field that filters both panels by label, description and group."
+        },
+        {
+          "name": "search_label",
+          "type": "string",
+          "description": "The search field's name (\"Search <label>\")."
+        },
+        {
+          "name": "search_placeholder",
+          "type": "string",
+          "description": "The search field's placeholder (\"Search…\")."
+        },
+        {
+          "name": "select_all",
+          "type": "boolean",
+          "default": false,
+          "description": "Shows Add all, which adds every option that can move."
+        },
+        {
+          "name": "selected_empty_text",
+          "type": "string",
+          "description": "Shown in an empty Selected panel (\"No selected options\")."
+        },
+        {
+          "name": "selected_label",
+          "type": "string",
+          "description": "The Selected panel's heading and name (\"Selected\")."
+        },
+        {
+          "name": "trigger_label",
+          "type": "string",
+          "description": "Inside a complex selector: what its trigger shows after Apply, %{count} the number selected; without it the trigger keeps its label."
+        },
+        {
+          "name": "value",
+          "type": null,
+          "description": "The selected values, in their order (an array)."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "options: is the whole catalog, hashes of value:, label:, description:, group:, transfer_disabled:, disabled_message:; value: is the selected values in order, and values are unique.",
+        "Listen for community--astryx-component-transfer-list:change (detail { value }) to act on a move; set the value with a button's command \"--value\" (value: the JSON array) or the value attribute.",
+        "Give it name: to post the value as name[], in its order; a blank name[] comes first.",
+        "Inside astryx_component_complex_selector, a footer control with **selector.apply_attributes commits the value; never wire your own Apply."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_transfer_list/component.rb",
+      "target": "app/components/community/astryx_component_transfer_list/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_transfer_list/preview.rb",
+      "target": "app/components/community/astryx_component_transfer_list/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_transfer_list/style.rb",
+      "target": "app/components/community/astryx_component_transfer_list/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_transfer_list_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_transfer_list_controller.js"
+    }
+  ],
+  "docs": "astryx_component_transfer_list(id: \"columns\", name: \"columns\", label: \"Table columns\", options: [{ value: \"name\", label: \"Name\", group: \"Details\", transfer_disabled: true, disabled_message: \"Name is always shown\" }, { value: \"status\", label: \"Status\" }], value: %w[name status]) renders a role=\"group\" named by label: (label_hidden: keeps it for assistive technology only) and described by description:, holding two panels side by side with one divider between them: Selected first, then Available. Under 40rem of width they stack, each panel grows to its rows and the page scrolls; side by side each panel's body sits between --transfer-list-panel-min-block-size (12rem) and --transfer-list-panel-max-block-size (20rem) and scrolls past it (set either on the list itself, with a class). Each panel is a role=\"group\" named by its heading (selected_label:, \"Selected\"; available_label:, \"Available\") on a header ruled under it, and its rows are astryx_component_list's compact rows, each ending in a 28px ghost square button: a plus named \"Add <label>\" moves the option to the end of Selected, an X named \"Remove <label>\" moves it back to its place in the catalog. options: is the whole catalog: value:, label:, description: (searched, not shown), group:, transfer_disabled: and disabled_message:; value: is the selected values in their order. Available rows sit under their group's heading, ungrouped ones first under \"Other\" when there is another group. A transfer_disabled: option stays where it is: its button is aria-disabled, keeps its tab stop and shows disabled_message: (\"<label> cannot be moved\" without one) in poetry_tooltip on hover and keyboard focus. search: true adds one field (the text input item, its clear button and a search icon) above both panels that filters them by label, description and group, says politely how many options match (\"3 items found.\") and shows empty_search_text: (\"No results\", markup the host marks safe renders as it is) in a panel it empties; search_label: and search_placeholder: name it. select_all: true puts Add all over Available and clear: true puts Clear over Selected, text buttons (astryx_component_link) that skip transfer-disabled options and are aria-disabled while they have nothing to move. selected_empty_text: and available_empty_text: fill an empty panel. Every move is said politely (\"Status added. 2 items selected.\") and dispatches community--astryx-component-transfer-list:change with { value }. When the focused button's row leaves its panel, focus goes to the button now at its place in that panel, the last one when it was last, else the search field, else the panel. A host sets the value with poetry_button(command: \"--value\", commandfor: \"<id>\", value: %w[name owner].to_json), or by writing the data-community--astryx-component-transfer-list-value-value attribute, with no change event. With name: the value posts as name[], after a blank name[] (so an empty choice posts), in its order. disabled: true moves nothing: every button says \"<label> cannot be moved\", the selected rows dim, the search is read only, and nothing posts. A block draws a row's content in place of its label and takes the option hash (the original's renderOption); row_attributes: ->(option, side) { { data: { ... } } } adds attributes to each row's <li>, which already carries data-astryx-component-transfer-list-row (the value) and data-astryx-component-transfer-list-side. Inside astryx_component_complex_selector's panel the value is a draft: a control with **selector.apply_attributes commits it through the selector's choose event (value: the values joined by commas; trigger_label: \"%{count} selected\" relabels the trigger, which otherwise keeps its label), and the panel closing any other way puts the list back on the committed value and clears its search. The words are looked up under community.astryx_component_transfer_list with the original's English as the default; the announcements are one key per count (added_one, added_other, removed_*, bulk_added_*, bulk_removed_*, found_*). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_transfer_list_controller.js. From the original's packages/core/src/TransferList/TransferList.tsx, moveValue.ts and tokens.stylex.ts at v0.7.22; its reorderable rows (the handle, the reorder hint and their announcements, which need createReorderable) and the busy state its selector provides are not ported."
+}

@@ -1,0 +1,387 @@
+<%# poetry:block title="AI Chat Conversation" description="A chat transcript of alternating turns carrying markdown, code blocks and collapsible tool calls, the composer docked at the bottom, beside a resizable panel holding the document the assistant wrote. Below 768px of its own width the panel goes and the document opens full screen." keywords="chat, ai, assistant, agent, conversation, artifact, document, transcript, composer, tool calls, resizable, split pane" %>
+<%# Adapted from Astryx's template-ai-chat (MIT, Copyright (c) 2026 Meta
+    Platforms, Inc.), https://github.com/meta/astryx: the template's
+    page.tsx as @astryxdesign/cli 0.7.23 ships it, over the components of
+    packages/core/src at v0.7.22.
+
+    A block is a template to adapt in place: replace the sample
+    conversation and the document below with your own, point send_url at
+    the route the composer posts to, and give each demo control its own
+    action. It fills its container's height: render it in a box that has
+    one. The page's toaster shows its toasts.
+
+    Locals: id (unique on the page; "ai-chat" by default). %>
+<%
+  id = local_assigns.fetch(:id, "ai-chat")
+
+  # Where the composer posts message (Poetry's composer form). While it is
+  # nil, Send shows the demo toast instead of posting.
+  send_url = nil
+
+  # The document the assistant wrote, shown in the panel and the dialog.
+  # Copy copies the markdown.
+  document_title = "JWT Token Refresh: Design & Rollout"
+  document_subtitle = "Document · Updated just now"
+  document = <<~MARKDOWN.strip
+    ## Overview
+
+    Our API gateway authenticates every request with a short-lived JWT access token. Until now, an expired token meant an immediate `401` — even when the user still held a valid refresh token. This document describes the silent-refresh flow we just shipped and how we're rolling it out.
+
+    ## The Problem
+
+    Token validation ran **before** any refresh logic, so the middleware rejected expired tokens outright:
+
+    1. A request arrives with an expired access token
+    2. `validateToken()` throws `TokenExpiredError`
+    3. The catch block returns `401` — `refreshToken()` is never reached
+
+    The result was users getting logged out whenever an access token lapsed mid-session.
+
+    ## The Fix
+
+    The middleware now catches `TokenExpiredError` specifically and attempts a silent refresh before rejecting. On success it reissues an access token and continues the request; on failure it falls back to `401`.
+
+    - **Transparent** — valid sessions never see an interruption
+    - **Safe** — a missing or invalid refresh token still returns `401`
+    - **Cheap** — refresh only runs on the expiry path, not on every request
+
+    ## Testing
+
+    The refresh path is covered end to end:
+
+    | Scenario | Expected |
+    |----------|----------|
+    | Valid token passes through | `200` |
+    | Expired token, valid refresh | `200` + new access token |
+    | Expired token, invalid refresh | `401` |
+    | Malformed token | `401` |
+
+    ## Rollout & Monitoring
+
+    1. Ship behind the `silent_refresh` flag at 5% of traffic
+    2. Watch the `auth.refresh.success` and `auth.refresh.failure` counters
+    3. Alert if the failure rate exceeds **2%** over any 5-minute window
+    4. Ramp to 100% once metrics hold steady for 24 hours
+  MARKDOWN
+
+  # The composer's two modes: the menu's word and the field's hint.
+  modes = {
+    ask: { label: "Ask", placeholder: "Ask anything..." },
+    edit: { label: "Edit", placeholder: "Describe your edit..." }
+  }
+
+  # What each toast says. The demo ones stand for an action you wire.
+  toasts = {
+    send: "Demo: your message would send here",
+    mention: "Demo: a list of people to mention would open here",
+    attach: "Demo: a file picker would open here",
+    share: "Demo: sharing would start here",
+    v2: "Demo: version 2 is already shown",
+    v1: "Demo: version 1 would open here",
+    copied: "Copied",
+    copy_failed: "Could not copy the document"
+  }
+
+  mention_tokens = [ { value: "@agent", label: "@Agent", variant: :blue } ]
+
+  # The conversation. A row is a system line ({ system:, variant: }) or a
+  # turn ({ sender:, files:, parts:, time:, footer: }). A part is a bubble
+  # holding text:, markdown:, code: or the artifact card, or tool_calls:;
+  # a part's time: and status: ride its bubble, a turn's time: and footer:
+  # close the turn. Times are in the app's zone.
+  conversation = [
+    { system: "Today", variant: :divider },
+    { sender: :user, files: [ "auth-service.ts", "middleware.ts" ], parts: [
+      { text: "@agent Can you review these auth files? The JWT refresh logic seems broken — tokens expire but the middleware doesn't catch it.",
+        tokens: mention_tokens, time: "2026-04-29T10:15:00" }
+    ] },
+    { sender: :assistant, time: "2026-04-29T10:15:30", footer: "Agent", parts: [
+      { text: "Looking into the auth files now. Let me read through the code and trace the token refresh flow." },
+      { tool_calls: [
+        { name: "read", target: "auth-service.ts", status: :complete, duration: "45ms" },
+        { name: "read", target: "middleware.ts", status: :complete, duration: "38ms" },
+        { name: "bash", target: 'grep -rn "refreshToken" src/', status: :complete, duration: "120ms", node: "cli:remote-server" }
+      ], expanded: true },
+      { markdown: <<~MARKDOWN.strip },
+        Found the issue. In `middleware.ts`, the token validation runs **before** the refresh check. When a token expires, the middleware rejects the request immediately instead of attempting a refresh.
+
+        Here's the problematic sequence:
+
+        1. Request arrives with an expired access token
+        2. `validateToken()` throws `TokenExpiredError`
+        3. The catch block returns `401` — never reaching `refreshToken()`
+
+        The fix is to catch `TokenExpiredError` specifically and attempt a refresh before rejecting:
+      MARKDOWN
+      { title: "middleware.ts", language: "typescript", code: <<~CODE.chomp },
+        async function authMiddleware(req: Request) {
+          try {
+            const decoded = validateToken(req.headers.authorization);
+            req.user = decoded;
+          } catch (err) {
+            if (err instanceof TokenExpiredError) {
+              // Attempt silent refresh before rejecting
+              const refreshed = await refreshToken(req.cookies.refreshToken);
+              if (refreshed) {
+                req.user = refreshed.user;
+                req.newAccessToken = refreshed.accessToken;
+                return next(req);
+              }
+            }
+            return new Response('Unauthorized', { status: 401 });
+          }
+          return next(req);
+        }
+      CODE
+      { tool_calls: [
+        { name: "edit", target: "middleware.ts", status: :complete, duration: "85ms", additions: 8, deletions: 2 }
+      ] }
+    ] },
+    { sender: :user, parts: [
+      { text: "Nice catch, that makes sense" },
+      { text: "Can you also add a test for the refresh path?", time: "2026-04-29T10:16:00", status: :delivered }
+    ] },
+    { sender: :assistant, time: "2026-04-29T10:16:45", parts: [
+      { tool_calls: [
+        { name: "read", target: "middleware.test.ts", status: :complete, duration: "32ms" },
+        { name: "edit", target: "middleware.test.ts", status: :complete, duration: "110ms", additions: 24, deletions: 0 },
+        { name: "bash", target: "yarn test middleware", status: :complete, duration: "3.2s", node: "cli:remote-server" }
+      ], expanded: true },
+      { markdown: <<~MARKDOWN.strip },
+        Added a test for the refresh flow. All **4 tests** pass:
+
+        | Test | Status |
+        |------|--------|
+        | Valid token passes through | ✅ |
+        | Expired token triggers refresh | ✅ |
+        | Expired token with invalid refresh returns 401 | ✅ |
+        | Malformed token returns 401 immediately | ✅ |
+      MARKDOWN
+      { title: "middleware.test.ts", language: "typescript", code: <<~CODE.chomp }
+        describe('authMiddleware', () => {
+          it('refreshes an expired token silently', async () => {
+            const expiredToken = createExpiredJWT(mockUser);
+            const validRefresh = createRefreshToken(mockUser);
+
+            const req = mockRequest({
+              authorization: `Bearer ${expiredToken}`,
+              cookies: { refreshToken: validRefresh },
+            });
+
+            const res = await authMiddleware(req);
+
+            expect(res.status).toBe(200);
+            expect(req.user.id).toBe(mockUser.id);
+            expect(req.newAccessToken).toBeDefined();
+          });
+        });
+      CODE
+    ] },
+    { system: "Changes saved to workspace" },
+    { sender: :user, parts: [
+      { text: "Looks solid. Before I open the PR, can you write up a short design doc explaining the token-refresh flow for the team?",
+        time: "2026-04-29T10:18:00" }
+    ] },
+    { sender: :assistant, parts: [
+      { markdown: "I've drafted a design doc covering the problem, the fix, and the test matrix — pulling straight from the changes we just made.\n\nOpen the document below to review it. Want me to expand any section?" },
+      { artifact: true, time: "2026-04-29T10:18:40" }
+    ] },
+    { sender: :user, parts: [
+      { text: "This is great. Can you add a section on rollout and monitoring at the end?", time: "2026-04-29T10:20:00", status: :delivered }
+    ] },
+    { sender: :assistant, time: "2026-04-29T10:20:30", parts: [
+      { markdown: "On it — adding a **Rollout & Monitoring** section with a staged flag ramp and the alert thresholds. Updating the document now." },
+      { tool_calls: [ { name: "edit", target: "docs/token-refresh.md", status: :running, node: "cli:remote-server" } ] }
+    ] }
+  ]
+
+  # --- the pieces the turns share -----------------------------------------
+
+  controller = "community--astryx-template-ai-chat"
+  panel_id = "#{id}-artifact-panel"
+  icon = ->(name, css = "astryx-component-icon-sm") { poetry_icon(name: name, class: css) }
+  time = ->(value) { astryx_component_timestamp(value: Time.zone.parse(value), time_format: :time) }
+  demo = ->(key) { { action: "#{controller}#toast", astryx_template_ai_chat_toast: key } }
+
+  metadata = lambda do |part|
+    next nil unless part[:time] || part[:status] || part[:footer]
+    astryx_component_chat_message_metadata(timestamp: (time.(part[:time]) if part[:time]), status: part[:status]) do
+      astryx_component_text(type: :supporting, color: :secondary) { part[:footer] } if part[:footer]
+    end
+  end
+
+  # The in-message card: opens the panel, or the dialog when the block is
+  # narrow.
+  artifact_card = lambda do
+    astryx_component_clickable_card(label: "Open #{document_title}", variant: :muted, padding: 3, class: "w-full max-w-90",
+                                    cover_attributes: { data: { action: "#{controller}#openArtifact", "#{controller}-target": "card" } }) do
+      astryx_component_h_stack(gap: 3, v_align: :center, class: "w-full") do
+        safe_join([
+          icon.(:"file-text", "astryx-component-icon-md astryx-component-icon-secondary"),
+          astryx_component_stack_item(size: :fill) do
+            astryx_component_v_stack(gap: 0) do
+              safe_join([
+                astryx_component_text(type: :label, weight: :semibold) { document_title },
+                astryx_component_text(type: :supporting, color: :secondary) { "Document" }
+              ])
+            end
+          end,
+          icon.(:"chevron-right", "astryx-component-icon-sm astryx-component-icon-secondary rtl:-scale-x-100")
+        ])
+      end
+    end
+  end
+
+  bubble_body = lambda do |part|
+    if part[:artifact] then artifact_card.()
+    elsif part[:markdown] then astryx_component_markdown(text: part[:markdown], density: :compact)
+    elsif part[:code]
+      poetry_code_block(code: part[:code], language: part[:language], class: "astryx-component-code-block-fit") do |block|
+        block.with_title { [ part[:title], part[:language] ].compact.join(" — ") }
+      end
+    elsif part[:tokens] then astryx_component_chat_tokenized_text(text: part[:text], tokens: part[:tokens])
+    else part[:text]
+    end
+  end
+
+  turn_body = lambda do |turn|
+    bubbles = turn[:parts].reject { _1[:tool_calls] }
+    filled = turn[:sender] == :user
+    safe_join([
+      (astryx_component_h_stack(gap: 1, wrap: :wrap) { safe_join(turn[:files].map { astryx_component_token(label: _1) }) } if turn[:files]),
+      *turn[:parts].map do |part|
+        next astryx_component_chat_tool_calls(calls: part[:tool_calls], expanded: part[:expanded] || false) if part[:tool_calls]
+
+        # A user's run of bubbles groups its corners.
+        group = (filled && bubbles.size > 1 ? (part.equal?(bubbles.first) ? :first : part.equal?(bubbles.last) ? :last : :middle) : nil)
+        astryx_component_chat_message_bubble(variant: filled ? :filled : :ghost, group: group, width: ("100%" if part[:artifact])) do |bubble|
+          bubble.with_metadata { metadata.(part) } if part[:time] || part[:status]
+          bubble_body.(part)
+        end
+      end,
+      metadata.(turn.slice(:time, :footer))
+    ].compact)
+  end
+
+  # The document: a heading and the markdown, held to 720px in a region
+  # that scrolls.
+  artifact_body = lambda do
+    astryx_component_stack_item(size: :fill, scrollable: true, label: document_title, class: "astryx-template-ai-chat-document") do
+      astryx_component_section(variant: :transparent, class: "astryx-template-ai-chat-article") do
+        astryx_component_v_stack(gap: 2, class: "mx-auto w-full max-w-180") do
+          safe_join([
+            astryx_component_heading(level: 1, accessibility_level: 2) { document_title },
+            astryx_component_markdown(text: document)
+          ])
+        end
+      end
+    end
+  end
+
+  # The version menu's rows, in the panel's header and the dialog's menu.
+  versions = lambda do |menu|
+    menu.with_item(data: { astryx_template_ai_chat_toast: "v2" }) { "v2 (current)" }
+    menu.with_item(data: { astryx_template_ai_chat_toast: "v1" }) { "v1" }
+  end
+
+  # The dialog's one menu: the versions in a section, then Copy and Share.
+  document_actions = lambda do |menu|
+    menu.with_group do |group|
+      group.with_label { "Version" }
+      versions.(group)
+    end
+    menu.with_separator
+    menu.with_item(data: { astryx_template_ai_chat_copy: "" }) { safe_join([ poetry_icon(name: :copy), "Copy" ]) }
+    menu.with_item(data: { astryx_template_ai_chat_toast: "share" }) { safe_join([ poetry_icon(name: :"share-2"), "Share" ]) }
+  end
+%>
+<%= tag.div(class: "astryx-template-ai-chat astryx-component-button astryx-component-icon astryx-component-card astryx-component-dialog astryx-component-code-block flex h-full w-full min-w-0 flex-col",
+            data: { slot: "astryx-template-ai-chat", artifact: "open", mode: "ask", controller: controller,
+                    action: "poetry:menu:select->#{controller}#choose submit->#{controller}#send",
+                    "#{controller}-id-value": id, "#{controller}-document-value": document,
+                    "#{controller}-modes-value": modes.to_json, "#{controller}-demo-send-value": send_url.nil? }) do %>
+  <%= astryx_component_layout(height: :fill) do %>
+    <%= astryx_component_layout_content(padding: 0) do %>
+      <%= astryx_component_visually_hidden(as: :h2) { "Chat" } %>
+      <%= astryx_component_h_stack(class: "h-full") do %>
+        <%= astryx_component_v_stack(class: "astryx-template-ai-chat-column h-full w-full min-w-0 flex-1") do %>
+          <%= astryx_component_chat_layout(id: "#{id}-chat", density: :spacious, class: "min-h-0 flex-1") do |layout| %>
+            <% layout.with_composer do %>
+              <%= astryx_component_chat_composer(id: "#{id}-composer", url: send_url || "#", placeholder: modes[:ask][:placeholder]) do |composer| %>
+                <% composer.with_header_actions do %>
+                  <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Mention", data: demo.("mention")) { icon.(:"at-sign") } %>
+                  <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Attach", data: demo.("attach")) { icon.(:paperclip) } %>
+                <% end %>
+                <% composer.with_footer_actions do %>
+                  <%= poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu") do |menu| %>
+                    <% menu.with_trigger(variant: :ghost, size: :sm) do %><%= tag.span(modes[:ask][:label], data: { "#{controller}-target": "modeLabel" }) %><%= poetry_icon(name: :"chevron-down") %><% end %>
+                    <% modes.each do |key, mode| %>
+                      <% menu.with_item(data: { astryx_template_ai_chat_mode: key }) { mode[:label] } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <% conversation.each_with_index do |row, index| %>
+              <%= poetry_message_scroller_item(id: "#{id}-row-#{index + 1}") do %>
+                <% if row[:system] %>
+                  <%= astryx_component_chat_system_message(variant: row[:variant] || :default) { row[:system] } %>
+                <% else %>
+                  <%= astryx_component_chat_message(sender: row[:sender]) do |message| %>
+                    <% message.with_avatar { astryx_component_avatar(name: "Agent", size: :md) } if row[:sender] == :assistant %>
+                    <%= turn_body.(row) %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%= astryx_component_resize_handle(controls: panel_id, id: "#{id}-artifact-handle", default_size: 640, min_size: 480, max_size: 960,
+                                           reversed: true, pill_placement: :start, divider: true, label: "Resize artifact panel",
+                                           auto_save_id: "#{id}-artifact-panel", class: "astryx-template-ai-chat-handle") %>
+        <%= poetry_card(id: panel_id, class: "astryx-component-card-transparent astryx-component-card-padding-0 astryx-template-ai-chat-panel h-full",
+                        content_class: "flex min-h-0 flex-1 flex-col", data: { "#{controller}-target": "panel" }) do %>
+          <%= astryx_component_toolbar(label: "Artifact actions", dividers: [ :bottom ], id: "#{id}-artifact-toolbar") do |toolbar| %>
+            <% toolbar.with_start_content do %>
+              <%= astryx_component_h_stack(gap: 3, v_align: :center, class: "min-w-0") do %>
+                <%= icon.(:"file-text", "astryx-component-icon-sm astryx-component-icon-secondary") %>
+                <%= astryx_component_v_stack(gap: 0, class: "min-w-0") do %>
+                  <%= astryx_component_text(type: :label, weight: :semibold) { document_title } %>
+                  <%= astryx_component_text(type: :supporting, color: :secondary) { document_subtitle } %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <% toolbar.with_end_content do %>
+              <%= poetry_dropdown_menu(align: :start, content_class: "astryx-component-dropdown-menu") do |menu| %>
+                <% menu.with_trigger(variant: :ghost, size: :sm) do %>v2<%= poetry_icon(name: :"chevron-down") %><% end %>
+                <% versions.(menu) %>
+              <% end %>
+              <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Copy", data: { action: "#{controller}#copy" }) { icon.(:copy) } %>
+              <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Share", data: demo.("share")) { icon.(:"share-2") } %>
+              <%= poetry_button(variant: :ghost, size: :"icon-sm", label: "Close document", data: { action: "#{controller}#closeArtifact" }) { icon.(:x) } %>
+            <% end %>
+          <% end %>
+          <%= artifact_body.() %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# The narrow form: the document full screen, its actions in one menu. %>
+  <%= poetry_dialog(id: "#{id}-artifact-dialog", content_class: "astryx-component-dialog-fullscreen astryx-component-dialog-header-divider astryx-template-ai-chat-dialog",
+                    data: { "#{controller}-target": "dialog" }) do |dialog| %>
+    <% dialog.with_title { document_title } %>
+    <% dialog.with_description { document_subtitle } %>
+    <div class="astryx-template-ai-chat-dialog-actions" data-slot="astryx-template-ai-chat-dialog-actions">
+      <%= astryx_component_more_menu(label: "Document actions", size: :sm) { |menu| document_actions.(menu) } %>
+    </div>
+    <%= artifact_body.() %>
+  <% end %>
+
+  <% toasts.each do |key, words| %>
+    <%= tag.template(id: "#{id}-toast-#{key}") do %>
+      <%= poetry_toast(data: { astryx_template_ai_chat_toast_key: "#{id}-#{key}" }) { |toast| toast.with_title { words } } %>
+    <% end %>
+  <% end %>
+<% end %>

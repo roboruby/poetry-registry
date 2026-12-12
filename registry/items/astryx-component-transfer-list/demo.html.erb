@@ -1,0 +1,72 @@
+<%# The original's TransferList at v0.7.22, which has no live preview: table columns in a form that posts them, with search, Add all, Clear, groups and two options that cannot move; the doc's "Saved views in a custom ComplexSelector" example, its saved views two command buttons that set the draft and its Apply committing it, in a 41rem panel with no padding of its own, as the selector's surface is; then a disabled list in a narrow container, where the panels stack, its rows drawn by a block. %>
+<%
+  columns = [
+    { value: "name", label: "Name", group: "Details", transfer_disabled: true, disabled_message: "Name is always shown" },
+    { value: "status", label: "Status", group: "Details" },
+    { value: "priority", label: "Priority", group: "Details" },
+    { value: "owner", label: "Owner", group: "People", description: "Person responsible for delivery" },
+    { value: "team", label: "Team", group: "People" },
+    { value: "reviewer", label: "Reviewer", group: "People" },
+    { value: "created", label: "Created", group: "Dates" },
+    { value: "updated", label: "Last updated", group: "Dates" },
+    { value: "due", label: "Due date", group: "Dates" },
+    { value: "notes", label: "Notes" },
+    { value: "tags", label: "Tags" },
+    { value: "archived", label: "Archived", transfer_disabled: true, disabled_message: "Only an admin can show archived projects" }
+  ]
+  fields = [
+    { value: "name", label: "Name" }, { value: "status", label: "Status" }, { value: "owner", label: "Owner" },
+    { value: "team", label: "Team" }, { value: "priority", label: "Priority" }, { value: "due", label: "Due date" }
+  ]
+  saved_views = { "Standard" => %w[name status owner], "Ownership" => %w[name owner team] }
+  channels = [
+    { value: "email", label: "Email", description: "Weekly digest" },
+    { value: "sms", label: "SMS", description: "Urgent alerts only" },
+    { value: "push", label: "Push", description: "On this device" },
+    { value: "slack", label: "Slack", description: "In #releases" }
+  ]
+%>
+<div class="flex w-full min-w-0 max-w-3xl flex-col gap-10" id="astryx-transfer-list-demo">
+  <%# The panels stack under 40rem, as the original's; the form reaches 12px into the frame's padding so they sit side by side. %>
+  <%= form_with url: "#", id: "astryx-transfer-list-demo-form", class: "min-w-0 sm:-mx-3" do %>
+    <%= astryx_component_transfer_list(id: "astryx-transfer-list-demo-columns", name: "columns", label: "Table columns",
+                                       description: "Choose the columns the report shows, in their order.",
+                                       search: true, select_all: true, clear: true, options: columns, value: %w[name status owner]) %>
+  <% end %>
+
+  <div class="flex min-w-0 flex-col gap-2">
+    <%= astryx_component_complex_selector(id: "astryx-transfer-list-demo-view", label: "View options", label_hidden: true,
+                                          trigger_label: "View options", value: saved_views["Standard"].join(","), control_class: "w-48",
+                                          content_class: "astryx-component-popover-padding-0 [--astryx-component-popover-width:min(41rem,calc(100vw_-_4rem))]") do |selector| %>
+      <div class="flex min-w-0 flex-col gap-3 py-3">
+        <div class="flex flex-col gap-1 px-3" role="group" aria-labelledby="astryx-transfer-list-demo-view-saved">
+          <%= astryx_component_text(type: :label, id: "astryx-transfer-list-demo-view-saved") { "Saved view" } %>
+          <div class="flex flex-wrap gap-2">
+            <% saved_views.each do |view, visible| %>
+              <%= poetry_button(variant: :secondary, size: :sm, command: "--value", commandfor: "astryx-transfer-list-demo-view-fields",
+                                value: visible.to_json) { view } %>
+            <% end %>
+          </div>
+        </div>
+        <%= astryx_component_transfer_list(id: "astryx-transfer-list-demo-view-fields", label: "Visible fields", label_hidden: true,
+                                           options: fields, value: saved_views["Standard"], selected_label: "Visible fields",
+                                           available_label: "Available fields", select_all: true, clear: true) %>
+        <div class="flex justify-end gap-2 px-3">
+          <%= poetry_button(variant: :ghost, **selector.close_attributes) { "Cancel" } %>
+          <%= poetry_button(**selector.apply_attributes) { "Apply" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="w-full min-w-0 max-w-sm">
+    <%= astryx_component_transfer_list(id: "astryx-transfer-list-demo-channels", name: "channels", label: "Notification channels",
+                                       description: "Managed by your workspace admin", disabled: true, options: channels,
+                                       value: %w[email push]) do |option| %>
+      <span class="flex min-w-0 items-baseline gap-2">
+        <span class="truncate"><%= option[:label] %></span>
+        <span class="truncate text-xs text-muted-foreground"><%= option[:description] %></span>
+      </span>
+    <% end %>
+  </div>
+</div>

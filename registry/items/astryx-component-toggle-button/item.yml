@@ -1,0 +1,215 @@
+name: astryx-component-toggle-button
+type: registry:style
+title: Astryx toggle button
+description: "A restyle of Poetry's toggle after Astryx's, a ghost button at 28, 32 and 36px that fills with a 10% overlay when pressed, swaps its icon, turns its label semibold without changing its width, and takes the 2px focus ring set 3px off."
+traits:
+restyles: toggle
+demoDependencies:
+  - astryx-component-text
+docs: >-
+  A restyle of poetry_toggle, applied inside any element carrying the
+  astryx-component-toggle-button class (on body for the whole app). Adapted
+  from Astryx's ToggleButton (MIT, Copyright (c) 2026 Meta Platforms, Inc.),
+  meta/astryx, packages/core/src/ToggleButton/ToggleButton.tsx at v0.7.22,
+  drawn as that library's ghost button: a transparent fill, the foreground as
+  ink, a 5% hover and a 10% press overlay, a press scale and a 2px focus ring
+  set 3px off. Poetry's toggle :sm, :default and :lg are the original's sm, md
+  and lg (28, 32 and 36px). Pressed (aria-pressed true, which the toggle's
+  controller flips on click) fills the toggle with the 10% overlay, and with
+  Highlight in forced colours. The look sits in the base layer, so a caller's
+  own classes still win: elevation is a shadow class (shadow-sm, shadow-md,
+  shadow-lg). A tooltip is poetry_tooltip with the toggle composed as its
+  trigger (with_trigger(compose: true) { |wiring| poetry_toggle(**wiring, ...) }),
+  which keeps the look under this scope and under astryx-component-button
+  too. Poetry's toggle has no loading state, so isLoading is not carried.
+  Put the toggle's words in a span with the class
+  astryx-component-toggle-button-label and a data-text attribute that repeats
+  them: the label turns semibold when pressed, and the span's hidden
+  semibold copy (the attribute, drawn by CSS) keeps the toggle's width. A
+  toggle with no such span is icon-only and square (pass label: for its name,
+  the same text in both states). For the icon swap put both icons in the
+  block: the outline one with the class astryx-component-toggle-button-icon
+  and the pressed one with astryx-component-toggle-button-pressed-icon; the
+  one for the current aria-pressed shows. A toggle with a single icon keeps it
+  in both states. A coloured pressed icon wears an icon restyle colour class
+  (astryx-component-icon-accent, -yellow, -red, -blue; the icon restyle's
+  scope class must be on an ancestor). The original's solid icons become the
+  Lucide outline shape filled with the icon's colour: add the class
+  astryx-component-toggle-button-filled to the pressed star, bookmark or
+  heart. Poetry's :outline variant keeps Poetry's look.
+css: |
+  /* Adapted from Astryx's ToggleButton (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/ToggleButton/ToggleButton.tsx
+     at v0.7.22, drawn as the ghost look of Button/Button.tsx, with its hover
+     and press from utils/interactionOverlay.stylex.ts and its ring from
+     utils/focusOutline.stylex.ts. A restyle of poetry_toggle through its
+     data-slot seam, scoped to .astryx-component-toggle-button. A toggle that is
+     a tooltip's trigger keeps data-variant and data-size but its data-slot
+     becomes tooltip-trigger, so every selector matches it by aria-pressed too;
+     each rule outranks the button restyle's, so the toggle keeps its ghost look
+     under both scopes. Colours are Poetry tokens: text-primary -> foreground,
+     overlays are the foreground at 5% and 10%, so they darken in light and
+     lighten in dark. */
+
+  @layer base {
+    /* The ghost look: no fill and no border at rest, the foreground as ink.
+       The base layer outranks Poetry's cn-toggle rules, and a caller's own
+       utilities (a shadow, a width) still win. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] {
+      --astryx-component-toggle-button-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+      --astryx-component-toggle-button-press: color-mix(in oklab, var(--foreground) 10%, transparent);
+      position: relative;
+      gap: calc(var(--spacing) * 2);
+      border-width: 0;
+      border-radius: var(--radius-md);
+      box-shadow: none;
+      background-color: transparent;
+      color: var(--foreground);
+      cursor: pointer;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    /* Pressed: the 10% overlay as the fill; Highlight and HighlightText in
+       forced colours, where the browser drops painted fills. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][aria-pressed="true"] {
+      background-color: var(--astryx-component-toggle-button-press);
+      color: var(--foreground);
+    }
+    @media (forced-colors: active) {
+      .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][aria-pressed="true"] {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    /* Hover and press paint a tint over the fill as a background layer.
+       Hover only where the pointer can hover, never on a disabled toggle;
+       the press scales the toggle unless motion is reduced. */
+    @media (hover: hover) {
+      .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:hover:not(:disabled, [aria-disabled="true"]) {
+        background-image: linear-gradient(var(--astryx-component-toggle-button-hover), var(--astryx-component-toggle-button-hover));
+      }
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:active:not(:disabled, [aria-disabled="true"]) {
+      background-image: linear-gradient(var(--astryx-component-toggle-button-press), var(--astryx-component-toggle-button-press));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:active:not(:disabled, [aria-disabled="true"]) {
+        transform: scale(0.98);
+      }
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:is(:disabled, [aria-disabled="true"]) {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    /* The size axis: 28, 32 and 36px, 8px by 12px of padding. A larger text
+       size grows the toggle with its line. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] {
+      min-width: 0;
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="sm"] {
+      height: max(calc(var(--spacing) * 7), 1lh);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="default"] {
+      height: max(calc(var(--spacing) * 8), 1lh);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="lg"] {
+      height: max(calc(var(--spacing) * 9), 1lh);
+    }
+
+    /* Icon only (no label span in the block): square at the same heights. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:not(:has(.astryx-component-toggle-button-label)) {
+      padding: 0;
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="sm"]:not(:has(.astryx-component-toggle-button-label)) {
+      width: calc(var(--spacing) * 7);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="default"]:not(:has(.astryx-component-toggle-button-label)) {
+      width: calc(var(--spacing) * 8);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="lg"]:not(:has(.astryx-component-toggle-button-label)) {
+      width: calc(var(--spacing) * 9);
+    }
+
+    /* The icon box is 16px at sm and md, 20px at lg, drawn at stroke 1.5. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+      flex-shrink: 0;
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][data-size="lg"] > svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+    }
+
+    /* The icon swap: the block holds both icons, the one for the pressed
+       state shows when aria-pressed is true. A toggle with one icon keeps it. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][aria-pressed="false"] > .astryx-component-toggle-button-pressed-icon {
+      display: none;
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][aria-pressed="true"]:has(> .astryx-component-toggle-button-pressed-icon) > .astryx-component-toggle-button-icon {
+      display: none;
+    }
+    /* A solid glyph is the outline shape filled with the icon's colour. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] > svg.astryx-component-toggle-button-filled {
+      fill: currentColor;
+    }
+
+    /* The label turns semibold when pressed. Its hidden semibold copy
+       (data-text) reserves the wider width, so the toggle never resizes. */
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] .astryx-component-toggle-button-label {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] .astryx-component-toggle-button-label::after {
+      content: attr(data-text);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+      font-weight: var(--font-weight-semibold);
+    }
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"][aria-pressed="true"] .astryx-component-toggle-button-label {
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  /* Outside the layers: what Poetry's toggle sets with its own utility
+     classes (outline-none, the focus ring) is answered here, where it is
+     outranked. */
+  .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] {
+    transition-property: background-color, background-image, color, opacity, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"]:focus-visible {
+    --tw-ring-shadow: 0 0 #0000;
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-toggle-button :is([data-slot="toggle"], [data-slot="tooltip-trigger"][aria-pressed])[data-variant="default"] {
+      transition-duration: 0s;
+    }
+  }
+
+source:
+  registry: "@astryx"
+  item: component-toggle-button
+  url: https://astryx.atmeta.com/shadcn/component-toggle-button.json
+  sha256: e00b96d33415851f39472b78301566ea0ddc5f012323fb6870a9352c2aa7213a
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

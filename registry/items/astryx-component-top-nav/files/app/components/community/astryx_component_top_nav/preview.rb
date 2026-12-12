@@ -35,6 +35,40 @@ module Community
           nil
         end
       end
+
+      def menu
+        render_component(label: "Menu navigation") do |nav|
+          nav.with_heading(heading: "Platform", end_content: nav.helpers.poetry_badge(variant: :secondary) { "Beta" })
+          nav.with_start_content do
+            safe_join([ nav.item(label: "Home", href: "#", selected: true),
+                        nav.menu(label: "Tools", items: [
+                                   { title: "Analytics", description: "View traffic and engagement metrics",
+                                     icon: :"chart-column", href: "#analytics" },
+                                   { title: "Settings", description: "Configure your workspace", icon: :settings,
+                                     href: "#settings" }
+                                 ]) ])
+          end
+          nil
+        end
+      end
+
+      def mega_menu
+        render_component(label: "Mega menu navigation") do |nav|
+          nav.with_heading(heading: "DevTools")
+          nav.with_start_content do
+            nav.mega_menu(label: "Products") do |menu|
+              menu.with_featured do
+                menu.featured_card(title: "What's New", description: "The latest features and improvements.",
+                                   link_label: "Read the changelog", link_href: "#changelog")
+              end
+              safe_join([ menu.item(title: "Deploy", description: "Ship to production in seconds", icon: :rocket, href: "#deploy"),
+                          menu.item(title: "Documentation", description: "Guides, references, and tutorials",
+                                    icon: :"book-open", href: "#docs") ])
+            end
+          end
+          nil
+        end
+      end
     end
   end
 end

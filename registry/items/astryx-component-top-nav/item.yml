@@ -1,7 +1,7 @@
 name: astryx-component-top-nav
 type: registry:component
 title: Top Nav
-description: A navigation bar for an application's header, with the product's heading and logo at its start (its chevron opening a menu when it has one), page links after it or held at its middle, and end content such as icon buttons, wrapping to a second line when it does not fit one row.
+description: A navigation bar for an application's header, with the product's heading and logo at its start (its chevron opening a menu when it has one), page links, menus and mega menus that open on hover after it or held at its middle, and end content such as icon buttons, wrapping to a second line when it does not fit one row.
 registryDependencies:
   - astryx-component-link
   - astryx-component-dropdown-menu
@@ -19,6 +19,10 @@ docs: >-
   superheading or subheading is a 10px muted link, a linked heading a 14px
   semibold one; logo_label: names the logo's link, the heading by
   default), and a logo with no heading: is a link named by logo_label:.
+  end_content: is markup at the heading row's trailing edge, the original's
+  headerEndContent (poetry_badge(variant: :secondary) { "Beta" }, a small
+  ghost button); in a heading that is one link it sits inside the link, so
+  keep it a badge or a status there.
   nav.with_start_content holds what follows the heading (the block's own
   output is the start content when the slot is not given);
   nav.with_center_content keeps its content at the bar's middle while the
@@ -30,46 +34,107 @@ docs: >-
   hovers and 10% on press; selected: draws the current page in the
   foreground, semibold, on the secondary fill, with aria-current="page".
   Its block is an icon before the label (poetry_icon(name: :house, class:
-  "astryx-component-icon-sm")); icon_only: true hides the label, which
-  then names it; without href: it is a <button type="button"> for the
-  host's data: { action: } or command; disabled: true keeps the tab stop
-  with aria-disabled, drops the address and the host's wiring, and greys
-  the text. nav.with_heading_menu(size: :lg) { |menu|
+  "astryx-component-icon-sm")), so the original's children is the option
+  body:, the visible content shown in place of the label (with icon_only:
+  true neither shows and the label names the item); without href: it is a
+  <button type="button"> for the host's data: { action: } or command;
+  disabled: true keeps the tab stop with aria-disabled, drops the address
+  and the host's wiring, and greys the text.
+  nav.menu(label: "Tools", items: [{ title: "Analytics", description:
+  "View traffic", icon: :"chart-column", href: analytics_path }]) is the
+  original's TopNavMenu, used in any region beside nav.item: a <button> in
+  the item's look with a 14px chevron after its label, in the foreground on
+  the 5% tint with its chevron turned up while open, and under it, 4px
+  below, Poetry's dropdown menu in the dropdown restyle's look, at least
+  280px wide and named by the label. Each row is a 40px icon tile on the
+  secondary fill (icon: a Lucide name, drawn to fill the tile as the
+  original's unsized icons are, or markup; the tile is drawn without an
+  icon too), a 14px semibold title and a 12px muted description; a row with
+  href: is a link, one without it a role=menuitem the host wires with data:
+  { action: }. It opens on a click, on Enter, Space or ArrowDown (focus on
+  the first row), and delay: (150) ms after the pointer comes to rest on
+  the trigger, with focus left where it is; it closes hide_delay: (200) ms
+  after the pointer leaves both the trigger and the panel. A click within
+  half a second of a hover's opening keeps it open and a later one closes
+  it. The arrows wrap, Home and End jump, a typed first letter moves to its
+  row, Escape closes it and returns focus to the trigger, and a pick made
+  with the keyboard, a finger or a pen closes it and returns focus to the
+  trigger, while a mouse pick leaves it open, as the original's
+  (close_on_select: false on a row keeps it open for any pick).
+  nav.mega_menu(label: "Products") do |menu| ... end is the original's
+  TopNavMegaMenu: the same trigger opens Poetry's popover flush under the
+  whole bar, holding a role=group named by the label. The block's output is
+  its two-column grid (8px gap) of menu.item(title:, description:, icon:,
+  href:, close_on_select:), each a link (a <button> without href:) with a
+  40px tile holding the icon at 20px in the muted colour, a semibold title
+  and a muted description that wraps; menu.with_featured {
+  menu.featured_card(title:, description:, image:, image_alt:, link_label:,
+  link_href:) { more } } fills the muted featured column at its end, the
+  original's TopNavMegaMenuFeaturedCard: a 140px image (decorative without
+  image_alt:), the title, the description and a semibold link with a
+  trailing arrow that turns over right to left. The panel is the popover
+  fill with a 1px top border, the container radius and the low shadow, at
+  most min(960px, the window less 32px, the room from where it starts to
+  the window's edge less 16px) wide; its content wraps with a 24px gap and
+  12px of padding, and scrolls inside when it is taller than the room below
+  the bar. It fades in from 4px above over 310ms on the standard ease, at
+  once with motion reduced. It opens and closes as nav.menu does (delay:
+  150, hide_delay: 250); opened from the keyboard it moves focus to its
+  first link, the arrows, Home and End move between its links and wrap, and
+  a pick with the keyboard, a finger or a pen closes it. Both panels line
+  up with the region their trigger sits in (start, center or end), as the
+  original's slot sets their alignment, and each menu dispatches
+  community--astryx-component-top-nav:open-change with { open } as it
+  opens and closes, the original's onOpenChange.
+  nav.with_heading_menu(size: :lg) { |menu|
   menu.with_item(href: dashboard_path) { "Dashboard" } } gives the heading
   the original's NavHeadingMenu: a 28px chevron in the muted colour after
   the name is the button of poetry_dropdown_menu, named "<heading>, Open
   menu", and its hit area covers the heading, so a click anywhere on the
-  heading, or Enter on the chevron, opens the menu; with heading_href:,
-  superheading_href: or subheading_href: the logo, the name (in its 17px
-  semibold type) and those lines stay links above that area. The panel
-  opens under the heading at its start in the dropdown restyle's look:
-  rows are with_item (href: makes a link; disabled: true dims it, drops
-  its address and does nothing), with_separator and with_label; a row's
-  icon is a poetry_icon before its words, and a row with a description
-  wraps its words in a span with the class
-  astryx-component-dropdown-menu-text holding the label and a span with
-  astryx-component-dropdown-menu-description. The arrows move between rows
-  and wrap, Escape closes it and returns focus to the chevron, and the
+  heading, or Enter on the chevron, opens the menu, and so does the pointer
+  coming onto the heading (at once, as the original's); it closes 200ms
+  after the pointer leaves, and a click that follows a hover's opening
+  keeps it open. With heading_href:, superheading_href: or subheading_href:
+  the logo, the name (in its 17px semibold type), those lines and
+  end_content: stay above that area. The panel opens under the heading at
+  its start in the dropdown restyle's look: rows are with_item (href: makes
+  a link; disabled: true dims it, drops its address and does nothing),
+  with_separator and with_label; a row's icon is a poetry_icon before its
+  words, and a row with a description wraps its words in a span with the
+  class astryx-component-dropdown-menu-text holding the label and a span
+  with astryx-component-dropdown-menu-description. The arrows move between
+  rows and wrap, Escape closes it and returns focus to the chevron, and the
   chevron turns up while it is open. size: :sm, :md (the default) or :lg
   sets the panel's minimum width (160, 200 or 240px, never narrower than
   the heading) and each row's padding (4 by 8, 8 by 8 or 12 by 12px). The
-  heading's menu needs the astryx-component-dropdown-menu restyle, which
-  installs with it. No JavaScript of its own. From the original's
-  packages/core/src/TopNav/TopNav.tsx, TopNavItem.tsx and TopNavHeading.tsx,
-  and NavMenu/NavHeadingMenu.tsx and NavHeadingMenuItem.tsx at v0.7.22; the
-  heading's end content, the menu's panel laid over the heading with a
-  copy of it at its top, its opening on hover, and the mobile bar and
-  drawer the original draws only inside its app shell, are not ported.
+  menus need the astryx-component-dropdown-menu restyle, which installs
+  with it, and their own small controller. From the original's
+  packages/core/src/TopNav/ (TopNav.tsx, TopNavItem.tsx, TopNavHeading.tsx,
+  TopNavMenu.tsx, TopNavMegaMenu.tsx, TopNavMegaMenuItem.tsx,
+  TopNavMegaMenuFeaturedCard.tsx and TopNavContext.ts), hooks/useMenuHover.ts,
+  and NavMenu/NavHeadingMenu.tsx and NavHeadingMenuItem.tsx at v0.7.22. Not
+  ported: the heading menu's panel laid over the heading with a copy of it
+  at its top; the safe triangle that keeps a menu open while the pointer
+  crosses diagonally toward it (the hide delay covers the 4px gap); the mega
+  menu's fade on closing; as:, the original's router seam; and the mobile
+  bar and drawer the original draws only inside its app shell, where its
+  menus become sections (in the app shell port's drawer they stay a
+  dropdown and a popover, whose panels open inside the drawer, the mega
+  menu's under its own trigger, and an Escape there closes the menu and
+  leaves the drawer open).
 css: |
-  /* Adapted from Astryx's TopNav, TopNavItem and TopNavHeading (MIT,
+  /* Adapted from Astryx's TopNav, TopNavItem, TopNavHeading, TopNavMenu,
+     TopNavMegaMenu, TopNavMegaMenuItem and TopNavMegaMenuFeaturedCard (MIT,
      Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx:
-     packages/core/src/TopNav/TopNav.tsx, TopNavItem.tsx and
-     TopNavHeading.tsx, and NavMenu/NavHeadingMenu.tsx and
-     NavHeadingMenuItem.tsx at v0.7.22, the item's hover and press from
-     utils/interactionOverlay.stylex.ts, its ring from
-     utils/focusOutline.stylex.ts and its disabled text from
-     NavItem/navItemStyles.stylex.ts. Every rule reads the bar's class and
-     the data-slot names inside it. Colours are Poetry tokens:
+     packages/core/src/TopNav/ (TopNav.tsx, TopNavItem.tsx,
+     TopNavHeading.tsx, TopNavMenu.tsx, TopNavMegaMenu.tsx,
+     TopNavMegaMenuItem.tsx and TopNavMegaMenuFeaturedCard.tsx), and
+     NavMenu/NavHeadingMenu.tsx and NavHeadingMenuItem.tsx at v0.7.22, the
+     item's hover and press from utils/interactionOverlay.stylex.ts, its
+     ring from utils/focusOutline.stylex.ts, its disabled text from
+     NavItem/navItemStyles.stylex.ts and the shadow from
+     theme/tokens.stylex.ts. The bar's rules read its class and the
+     data-slot names inside it. Colours are Poetry tokens:
      text-primary -> foreground, text-secondary -> muted-foreground,
      neutral -> secondary, the hover and press overlays -> the foreground at
      5% and 10%, text-disabled -> the muted foreground at half strength. */
@@ -385,6 +450,324 @@ css: |
   }
   .astryx-component-dropdown-menu.astryx-component-top-nav-menu [data-slot="dropdown-menu-item"] {
     padding: var(--astryx-component-top-nav-menu-row-block, calc(var(--spacing) * 2)) var(--astryx-component-top-nav-menu-row-inline, calc(var(--spacing) * 2));
+  }
+
+  /* The bar's menus (TopNavMenu and TopNavMegaMenu), from TopNavMenu.tsx,
+     TopNavMegaMenu.tsx, TopNavMegaMenuItem.tsx and
+     TopNavMegaMenuFeaturedCard.tsx. Their parts are read by class or
+     data-slot alone: the panels move to body while open, and a shell may
+     move the triggers out of the bar. Colours: neutral -> secondary,
+     background-popover -> popover, background-muted -> muted, text-accent
+     -> primary, icon-secondary -> muted-foreground, the overlays -> the
+     foreground at 5% and 10%. */
+  @layer base {
+    /* A menu's wrapper lays out as its trigger, among the items. */
+    :is([data-slot="astryx-component-top-nav-dropdown"], [data-slot="astryx-component-top-nav-mega-menu"]) {
+      display: contents;
+    }
+
+    /* The trigger: the item's look, its label then a 14px chevron 8px
+       after it; while open, the foreground on the 5% tint. */
+    .astryx-component-top-nav-trigger {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      box-sizing: border-box;
+      margin: 0;
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--muted-foreground);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      letter-spacing: normal;
+      text-transform: none;
+      cursor: pointer;
+      transition-property: background-color, color;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-top-nav-trigger:hover {
+        background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      }
+    }
+    .astryx-component-top-nav-trigger[aria-expanded="true"] {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      color: var(--foreground);
+    }
+    .astryx-component-top-nav-trigger:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    .astryx-component-top-nav-trigger > .astryx-component-top-nav-trigger-chevron {
+      flex-shrink: 0;
+      width: 1em;
+      height: 1em;
+      stroke-width: 1.5px;
+      transition: rotate 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-top-nav-trigger[aria-expanded="true"] > .astryx-component-top-nav-trigger-chevron {
+      rotate: 180deg;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-top-nav-trigger,
+      .astryx-component-top-nav-trigger > .astryx-component-top-nav-trigger-chevron {
+        transition-duration: 0s;
+      }
+    }
+
+    /* The heading's end content, at the heading row's trailing edge; above
+       a menu's hit area, so it keeps its own clicks. */
+    .astryx-component-top-nav [data-slot="astryx-component-top-nav-heading-end"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      margin-inline-start: auto;
+    }
+    .astryx-component-top-nav [data-menu] [data-slot="astryx-component-top-nav-heading-end"] {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* A mega menu's item: a 40px tile, then a semibold title over a muted
+       description, 12px of padding, the element's corner, the overlay tints
+       on hover and press. */
+    [data-slot="astryx-component-top-nav-mega-item"] {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(var(--spacing) * 3);
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: calc(var(--spacing) * 3);
+      border: 0;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      [data-slot="astryx-component-top-nav-mega-item"]:hover {
+        background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+      }
+    }
+    [data-slot="astryx-component-top-nav-mega-item"]:active {
+      background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+    [data-slot="astryx-component-top-nav-mega-item"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-slot="astryx-component-top-nav-mega-item"] {
+        transition-duration: 0s;
+      }
+    }
+    [data-slot="astryx-component-top-nav-mega-tile"] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: calc(var(--spacing) * 10);
+      height: calc(var(--spacing) * 10);
+      border-radius: var(--radius-md);
+      background-color: var(--secondary);
+      color: var(--muted-foreground);
+    }
+    :is([data-slot="astryx-component-top-nav-mega-text"], [data-slot="astryx-component-top-nav-dropdown-text"]) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing);
+      min-width: 0;
+    }
+
+    /* The featured card: a 140px image over its body, 16px in, 8px apart:
+       the title, the description and the link with its arrow. */
+    [data-slot="astryx-component-top-nav-featured-card"] {
+      display: flex;
+      flex-direction: column;
+    }
+    [data-slot="astryx-component-top-nav-featured-image"] {
+      display: block;
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+    }
+    [data-slot="astryx-component-top-nav-featured-body"] {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 4);
+    }
+    [data-slot="astryx-component-top-nav-featured-link"] {
+      align-self: flex-start;
+      border-radius: var(--radius-sm);
+      color: var(--primary);
+      font-size: var(--text-xs);
+      line-height: calc(var(--spacing) * 5);
+      font-weight: var(--font-weight-semibold);
+      text-decoration: none;
+    }
+    [data-slot="astryx-component-top-nav-featured-link"]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 3px;
+    }
+    [data-slot="astryx-component-top-nav-featured-arrow"] {
+      display: inline-block;
+    }
+    [data-slot="astryx-component-top-nav-featured-arrow"]:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+
+  /* The type of the rows' and the card's words, outside the layer: the
+     theme paints every word of a focused menu row in its accent. A title is
+     14/20 semibold in the foreground, a description 12/20 in the muted
+     colour. */
+  :is([data-slot="astryx-component-top-nav-dropdown-title"], [data-slot="astryx-component-top-nav-mega-title"], [data-slot="astryx-component-top-nav-featured-title"]) {
+    color: var(--popover-foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+  :is([data-slot="astryx-component-top-nav-dropdown-description"], [data-slot="astryx-component-top-nav-mega-description"], [data-slot="astryx-component-top-nav-featured-description"]) {
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    font-weight: var(--font-weight-normal);
+  }
+
+  /* The bar menu's panel over the dropdown restyle's: 4px of padding and
+     4px between rows, at least 280px wide, as tall as the room below. Each
+     row is 12px in with its parts 12px apart, its words centred on the
+     tile. The tile is 40px on the secondary fill, an icon named by the host
+     filling it, as the original's unsized icons fill theirs. */
+  .astryx-component-dropdown-menu.astryx-component-top-nav-dropdown-panel[data-slot="dropdown-menu-content"] {
+    --astryx-component-dropdown-menu-width: 280px;
+    --astryx-component-dropdown-menu-max-height: calc(100dvh - calc(var(--spacing) * 8));
+    gap: var(--spacing);
+  }
+  .astryx-component-dropdown-menu.astryx-component-top-nav-dropdown-panel [data-slot="dropdown-menu-item"] {
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 3);
+    border-radius: var(--radius-md);
+  }
+  .astryx-component-top-nav-dropdown-panel [data-slot="astryx-component-top-nav-dropdown-tile"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    border-radius: var(--radius-md);
+    background-color: var(--secondary);
+    color: var(--popover-foreground);
+  }
+  .astryx-component-top-nav-dropdown-panel [data-slot="astryx-component-top-nav-dropdown-tile"] > svg.astryx-component-top-nav-dropdown-icon {
+    width: 100%;
+    height: 100%;
+    color: var(--popover-foreground);
+    stroke-width: 1.5px;
+  }
+  .astryx-component-top-nav-mega-panel [data-slot="astryx-component-top-nav-mega-tile"] > svg.astryx-component-top-nav-mega-icon,
+  [data-slot="astryx-component-top-nav-mega-tile"] > svg.astryx-component-top-nav-mega-icon {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    color: var(--muted-foreground);
+    stroke-width: 1.5px;
+  }
+
+  /* The mega menu's panel, over Poetry's popover and its theme: the popover
+     fill with a 1px top border, the container radius and the low shadow,
+     placed flush under the bar. It is at most 960px wide, never past the
+     window less its 16px gutters, and never taller than the room below the
+     bar; its content scrolls inside. */
+  .astryx-component-top-nav-mega-panel[data-slot="popover-content"] {
+    --astryx-component-top-nav-mega-ink: rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: max-content;
+    max-width: min(960px, calc(100dvw - calc(var(--spacing) * 8)), calc(var(--available-width, 100dvw) - calc(var(--spacing) * 4)));
+    max-height: calc(var(--available-height, 100dvh) - calc(var(--spacing) * 4));
+    padding: 0;
+    border: 0 solid var(--border);
+    border-top-width: 1px;
+    border-radius: var(--radius-xl);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 1px 1px var(--astryx-component-top-nav-mega-ink), 0 2px 8px var(--astryx-component-top-nav-mega-ink);
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    text-align: start;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition-property: none;
+    animation: none;
+  }
+  .astryx-component-top-nav-mega-panel[data-slot="popover-content"]:where(.dark *) {
+    --astryx-component-top-nav-mega-ink: rgb(0 0 0 / 0.2);
+  }
+  .astryx-component-top-nav-mega-panel[data-slot="popover-content"][hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .astryx-component-top-nav-mega-panel[data-slot="popover-content"][data-open] {
+      animation: community-astryx-component-top-nav-mega-enter 310ms cubic-bezier(0.24, 1, 0.4, 1) backwards;
+    }
+  }
+  .astryx-component-top-nav-mega-panel [data-slot="astryx-component-top-nav-mega-content"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 6);
+    box-sizing: border-box;
+    min-height: 0;
+    padding: calc(var(--spacing) * 3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .astryx-component-top-nav-mega-panel [data-slot="astryx-component-top-nav-mega-items"] {
+    display: grid;
+    flex: 2 1 300px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  /* On a phone's window two columns of the grid's tracks are wider than
+     the panel can be, and would scroll sideways: the grid takes one. */
+  @media (width < 480px) {
+    .astryx-component-top-nav-mega-panel [data-slot="astryx-component-top-nav-mega-items"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .astryx-component-top-nav-mega-panel [data-slot="astryx-component-top-nav-mega-featured"] {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--muted);
+  }
+
+  @keyframes community-astryx-component-top-nav-mega-enter {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
   }
 source:
   registry: "@astryx"

@@ -1,0 +1,140 @@
+<%# The toggle's look is the restyle; the icon restyle's scope class colours the pressed icons. %>
+<% base = "astryx-component-toggle-button-icon astryx-component-icon-secondary" %>
+<% on = "astryx-component-toggle-button-pressed-icon" %>
+<% filled = "astryx-component-toggle-button-filled" %>
+<div class="astryx-component-toggle-button astryx-component-icon w-full min-w-0 flex flex-col gap-4 items-start">
+  <%# The showcase: a favorite star, a pressed bookmark and a labelled toggle. %>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= poetry_toggle(label: "Favorite", id: "astryx-component-toggle-button-favorite") do %>
+      <%= poetry_icon(name: :star, class: "astryx-component-toggle-button-icon") %>
+      <%= poetry_icon(name: :star, class: "#{on} #{filled}") %>
+    <% end %>
+    <%= poetry_toggle(label: "Bookmark", pressed: true, id: "astryx-component-toggle-button-bookmark") do %>
+      <%= poetry_icon(name: :bookmark, class: "astryx-component-toggle-button-icon") %>
+      <%= poetry_icon(name: :bookmark, class: "#{on} #{filled}") %>
+    <% end %>
+    <%= poetry_toggle(label: "Notifications", id: "astryx-component-toggle-button-notifications") do %>
+      <%= poetry_icon(name: :bell, class: "astryx-component-toggle-button-icon") %>
+      <%= poetry_icon(name: :"bell-off", class: on) %>
+      <%= tag.span("Notifications", class: "astryx-component-toggle-button-label", data: { text: "Notifications" }) %>
+    <% end %>
+  </div>
+
+  <%# Default, pressed and disabled, with the words and without. %>
+  <% [["Default", false, false, "default"], ["Pressed", true, false, "pressed"], ["Disabled", false, true, "disabled"]].each do |caption, pressed, disabled, key| %>
+    <div class="flex flex-col gap-1">
+      <%= astryx_component_text(type: :supporting, color: :secondary) { caption } %>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= poetry_toggle(label: "Favorite", pressed: pressed, disabled: disabled, id: "astryx-component-toggle-button-#{key}-text") do %>
+          <%= poetry_icon(name: :star, class: "astryx-component-toggle-button-icon") %>
+          <% unless disabled %><%= poetry_icon(name: :star, class: "#{on} #{filled}") %><% end %>
+          <%= tag.span("Favorite", class: "astryx-component-toggle-button-label", data: { text: "Favorite" }) %>
+        <% end %>
+        <%= poetry_toggle(label: "Favorite", pressed: pressed, disabled: disabled, id: "astryx-component-toggle-button-#{key}-icon") do %>
+          <%= poetry_icon(name: :star, class: "astryx-component-toggle-button-icon") %>
+          <% unless disabled %><%= poetry_icon(name: :star, class: "#{on} #{filled}") %><% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <%# sm, md and lg are Poetry's :sm, :default and :lg. %>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "Sizes" } %>
+    <div class="flex flex-wrap items-center gap-3">
+      <% [[:sm, "Small"], [:default, "Medium"], [:lg, "Large"]].each do |size, words| %>
+        <%= poetry_toggle(label: words, size: size, id: "astryx-component-toggle-button-size-#{size}") do %>
+          <%= poetry_icon(name: :bell, class: "astryx-component-toggle-button-icon") %>
+          <%= poetry_icon(name: :"bell-off", class: on) %>
+          <%= tag.span(words, class: "astryx-component-toggle-button-label", data: { text: words }) %>
+        <% end %>
+        <%= poetry_toggle(label: "#{words} notifications", size: size, id: "astryx-component-toggle-button-size-#{size}-icon") do %>
+          <%= poetry_icon(name: :bell, class: "astryx-component-toggle-button-icon") %>
+          <%= poetry_icon(name: :"bell-off", class: on) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# The icon swap: outline to solid on press. %>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "Outline → solid icon swap on press" } %>
+    <div class="flex flex-wrap items-center gap-3">
+      <%= poetry_toggle(label: "Favorite") do %>
+        <%= poetry_icon(name: :star, class: "astryx-component-toggle-button-icon") %>
+        <%= poetry_icon(name: :star, class: "#{on} #{filled}") %>
+      <% end %>
+      <%= poetry_toggle(label: "Bookmark", pressed: true) do %>
+        <%= poetry_icon(name: :bookmark, class: "astryx-component-toggle-button-icon") %>
+        <%= poetry_icon(name: :bookmark, class: "#{on} #{filled}") %>
+      <% end %>
+      <%= poetry_toggle(label: "Mute notifications") do %>
+        <%= poetry_icon(name: :bell, class: "astryx-component-toggle-button-icon") %>
+        <%= poetry_icon(name: :"bell-off", class: on) %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# A pressed icon in a colour of its own. %>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "Toolbar" } %>
+    <div class="flex flex-wrap items-center gap-1">
+      <% [["Bold", :bold, true], ["Italic", :italic, false], ["Underline", :underline, true], ["Strikethrough", :strikethrough, false], ["Link", :link, false]].each do |label, icon, pressed| %>
+        <%= poetry_toggle(label: label, pressed: pressed) do %>
+          <%= poetry_icon(name: icon, class: base) %>
+          <%= poetry_icon(name: icon, class: "#{on} astryx-component-icon-accent") %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "Reactions" } %>
+    <div class="flex flex-wrap items-center gap-2">
+      <% [["Star", :star, "yellow", false, true], ["Like", :heart, "red", false, true], ["Save", :bookmark, "blue", true, true], ["Follow", :bell, "accent", false, false]].each do |label, icon, color, pressed, solid| %>
+        <%= poetry_toggle(label: label, pressed: pressed, id: "astryx-component-toggle-button-react-#{label.downcase}") do %>
+          <%= poetry_icon(name: icon, class: base) %>
+          <%= poetry_icon(name: icon, class: "#{on} astryx-component-icon-#{color} #{filled if solid}") %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# A shadow class is the original's elevation. %>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "Elevated" } %>
+    <div class="flex flex-wrap items-center gap-3">
+      <%= poetry_toggle(label: "Pin", class: "shadow-md", id: "astryx-component-toggle-button-elevated") do %>
+        <%= poetry_icon(name: :pin, class: "astryx-component-toggle-button-icon") %>
+        <%= poetry_icon(name: :pin, class: "#{on} #{filled}") %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# A toggle that is a tooltip's trigger keeps the ghost look, here and under the button restyle. %>
+  <div class="flex flex-col gap-1">
+    <%= astryx_component_text(type: :supporting, color: :secondary) { "With a tooltip" } %>
+    <div class="flex flex-wrap items-center gap-3">
+      <%= poetry_tooltip do |tooltip| %>
+        <% tooltip.with_trigger(compose: true) do |wiring| %>
+          <%= poetry_toggle(label: "Favorite", id: "astryx-component-toggle-button-tip", **wiring) do %>
+            <%= poetry_icon(name: :star, class: "astryx-component-toggle-button-icon") %>
+            <%= poetry_icon(name: :star, class: "#{on} #{filled}") %>
+          <% end %>
+        <% end %>
+        Mark as a favorite
+      <% end %>
+      <div class="astryx-component-button flex items-center gap-3">
+        <%= poetry_tooltip do |tooltip| %>
+          <% tooltip.with_trigger(compose: true) do |wiring| %>
+            <%= poetry_toggle(label: "Notifications", id: "astryx-component-toggle-button-tip-button-scope", **wiring) do %>
+              <%= poetry_icon(name: :bell, class: "astryx-component-toggle-button-icon") %>
+              <%= poetry_icon(name: :"bell-off", class: on) %>
+              <%= tag.span("Notifications", class: "astryx-component-toggle-button-label", data: { text: "Notifications" }) %>
+            <% end %>
+          <% end %>
+          Turn notifications off
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

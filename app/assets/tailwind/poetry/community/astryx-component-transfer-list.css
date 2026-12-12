@@ -1,0 +1,158 @@
+/* astryx-component-transfer-list - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's TransferList (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx:
+   packages/core/src/TransferList/TransferList.tsx and tokens.stylex.ts at
+   v0.7.22, the panel's ring from utils/focusOutline.stylex.ts. Every
+   rule reads the astryx-component-transfer-list class and its parts'
+   slots. Colours are Poetry tokens: border -> border, the body
+   background -> background, the accent ring -> ring. Public variables:
+   --transfer-list-panel-min-block-size (12rem) and
+   --transfer-list-panel-max-block-size (20rem), declared on the list. */
+
+/* The look sits in the base layer with Poetry's theme rules, which it
+   outranks on specificity; a host's utilities on the list still win. */
+@layer base {
+  .astryx-component-transfer-list[data-slot="astryx-component-transfer-list"] {
+    --transfer-list-panel-min-block-size: 12rem;
+    --transfer-list-panel-max-block-size: 20rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    container: astryx-component-transfer-list / inline-size;
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-heading"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  /* The search row: a uniform 12px inset round the field. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] {
+    display: flex;
+    align-items: flex-end;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] > * {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  /* Two columns beside one divider. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panels"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    outline-offset: 0;
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"][data-side="available"] {
+    border-inline-start: 1px solid var(--border);
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-bottom: 1px solid var(--border);
+    background-color: transparent;
+  }
+  /* Clear and Add all keep a 28px target on the heading's line. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] > [data-astryx-component-transfer-list-bulk] {
+    min-block-size: calc(var(--spacing) * 7);
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-body"] {
+    min-block-size: var(--transfer-list-panel-min-block-size);
+    max-block-size: var(--transfer-list-panel-max-block-size);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 0;
+  }
+
+  /* The rows: 12px in, as the panel's heading. */
+  .astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row] {
+    --astryx-item-inset-inline: calc(var(--spacing) * 3);
+    min-width: 0;
+  }
+
+  /* A group heading: 4px over the rows above it, none at the top. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-group"] {
+    padding: var(--spacing) calc(var(--spacing) * 3);
+    margin-block-start: 0;
+  }
+  .astryx-component-transfer-list :not([hidden]) ~ [data-slot="astryx-component-transfer-list-group"] {
+    margin-block-start: var(--spacing);
+  }
+
+  /* An empty panel's words, centred in the body. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-empty"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--transfer-list-panel-min-block-size);
+    padding: calc(var(--spacing) * 4);
+    text-align: center;
+  }
+
+  /* The phone layout: one column, the panels grow to their rows and the
+     page scrolls; the headers sit on the body background. */
+  @container astryx-component-transfer-list (max-width: 40rem) {
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panels"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"] {
+      overflow: visible;
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"][data-side="available"] {
+      border-inline-start-width: 0;
+      border-top: 1px solid var(--border);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] {
+      background-color: var(--background);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-body"] {
+      min-block-size: 0;
+      max-block-size: none;
+      overflow-y: visible;
+      overscroll-behavior: auto;
+      scrollbar-gutter: auto;
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-empty"] {
+      min-block-size: 0;
+    }
+  }
+}
+
+/* Outside the layer, over the item's and the button's own rules. A
+   panel focused from the keyboard rings inside its own edge, which is
+   the component's. A disabled list's selected rows still take the
+   pointer, so their buttons show why on hover, and the row's own dim is
+   the Remove button's only one. The search field draws no cancel of its
+   own beside its clear button. */
+.astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row][aria-disabled="true"] {
+  pointer-events: auto;
+}
+.astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row][aria-disabled="true"] [data-astryx-component-transfer-list-action] {
+  opacity: 1;
+}
+.astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] input[type="search"]::-webkit-search-cancel-button,
+.astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+

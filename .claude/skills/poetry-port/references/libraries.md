@@ -853,6 +853,46 @@ docs pages default to dark under a sticky header).
 - **Table header cell.** Its keyboard-focus cut-heading tooltip (`useCutTextOnKeyboardFocus`) opens only on focus inside the cell, which only a sortable header's control gives, so the sortable hook port carries it.
 - **Table selection toolbar.** Hold it until `hook-use-table-selection-state` lands. It is `astryx_component_toolbar(size: :sm, variant: :muted, label: "Bulk actions")` with end content: the "{count} selected" count, announced politely, and a ghost "Unselect All" button. It renders nothing while nothing is selected.
 - **Selectable card.** Replace the group's `form=""` extension: the card takes `detached: true` (it renders `form=""`), and `group.card` sets it and refuses it from the host.
+- **Templates are blocks.** Copy `astryx-template-ai-chat`.
+  - **Files.** `type: registry:block`: one partial, `app/views/blocks/_astryx_template_<name>.html.erb`, with no component, examples or showcases. It opens with its `poetry:block` comment, then the "Adapted from" comment naming the template's page.tsx. Then comes one `<% %>` block of sample data the host edits in place: the words, the documents, the rows as plain hashes, the toast words and the URLs.
+  - **Locals** are only what a page needs to render the block twice: `id:`, which prefixes every DOM id and saved key.
+  - **Composition.** Compose the landed ports through their helpers, and never redraw one.
+    - A restyle goes on by its scope class on the block's root, or by `content_class:` where Poetry moves a panel to body.
+    - `registryDependencies` names every helper called and every restyle class worn.
+    - Repeated markup is a lambda in the data block.
+    - A builder a port yields (the more menu's) is filled inside a lambda, because `poetry:check` reads `menu.with_group` written in the template as a slot of the port.
+  - **The page's CSS** goes in `css:`, scoped to the block's class. Its container query keeps the original's breakpoint, measured on the block itself (`container-type: inline-size`, the container name prefixed by the item name).
+  - **Height.** The page's `100dvh` root is `h-full`. The demo frames the block at a fixed height (`h-[640px] overflow-hidden rounded-xl border`), and renders once what a page owns, such as `poetry_toaster`.
+  - **Landmarks** are a section's: no `role="main"`, and a visually hidden h1 becomes an h2. The docs say to put the block inside the page's main.
+  - **The controller** handles only what changes in the browser, and reads its words from server-written values.
+  - **Demo actions** keep the original's toasts and words:
+    - a form posts to a URL local at the top, and while it is nil the controller shows the demo toast;
+    - a button carries a `data-action` the host replaces;
+    - a menu row carries a plain data attribute read from `poetry:menu:select`, never a `data-action`, which replaces the row's wiring;
+    - toasts are `<template>`s in the block, stamped with `poetry:toaster:stamp`, and a repeat of one kind replaces it (`uniqueID`).
+  - **Fixed values stay fixed**, e.g. `Time.zone.parse` with `time_format: :time`.
+- **A popper in a modal dialog.** A dropdown menu, tooltip or popover inside a modal `poetry_dialog` portals behind it, so its root names the dialog with `data-poetry-portal-container`. A controller also holds back the dialog's `cancel` for the Escape that just closed the menu. The template and the top nav both do this.
+- **Top nav menus.** Replace the "Navigation set" line "`component-top-nav-item` and `component-top-nav-heading` are twins", and drop "its opening on hover" from the heading menu's left-outs.
+  - The calls:
+    - `nav.menu(label:, items: [{ title:, description:, icon:, href:, close_on_select: }], delay: 150, hide_delay: 200)` is Poetry's dropdown in the dropdown restyle, non-modal;
+    - `nav.mega_menu(label:, delay: 150, hide_delay: 250) { |menu| menu.item(title:, description:, icon:, href:); menu.with_featured { menu.featured_card(title:, description:, image:, image_alt:, link_label:, link_href:) { } } }` is Poetry's popover anchored to the whole nav, a `role="group"` inside;
+    - `with_heading(..., end_content:)`, whose menu now opens on hover and is non-modal;
+    - `nav.item(..., body:)`, the original's `children`.
+  - The six TopNav parts are twins of these calls.
+  - The top nav's controller carries useMenuHover: the show and hide delays, no reopen within 300ms, a click within 500ms confirming a hover-open, pickCloses by pointer type, focus back to the trigger, and `:open-change` with `{ open }`. Another hover-opened menu copies it.
+- **Transfer list.**
+  - `astryx_component_transfer_list(id:, name:, label:, options: [{ value:, label:, description:, group:, transfer_disabled:, disabled_message: }], value:, search:, select_all:, clear:, disabled:, row_attributes:, ...) { |option| row content }`.
+  - Both panels draw every row on the server, and a move flips `hidden`.
+  - `:change` carries `{ value }`, and a `--value` command sets the value.
+  - Inside the complex selector, a control with `selector.apply_attributes` commits through the selector's choose event, as comma-joined values (`trigger_label: "%{count} selected"`).
+  - Reorder waits for hook-create-reorderable. `row_attributes:` and each row's `data-astryx-component-transfer-list-row` and `-side` are its seat. TransferListSelector composes this with the complex selector.
+- **Toggle button.**
+  - `restyles: toggle`, scoped `.astryx-component-toggle-button`: the button restyle's ghost, with pressed as the 10% foreground.
+  - The label is `span.astryx-component-toggle-button-label` with `data-text`, which keeps the semibold width.
+  - The icons wear `-icon` and `-pressed-icon`. Icon-only is a toggle with no label span.
+  - Its selectors also match `[data-slot="tooltip-trigger"][aria-pressed]`, above the button restyle's specificity.
+- **A demo import that imports the item.** An example that uses a later item which itself imports this one (ToggleButtonGroup in toggle-button's label example) is left out of the demo. It does not hold the item, because that would be a cycle.
+- **No preview on the page.** TransferList and TransferListSelector have none, so their look comes from the source.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

@@ -1,5 +1,5 @@
-<%# The original's TopNav examples at v0.7.22: its showcase (My App, Home selected, three icon buttons), the heading as one link, the pages held at the bar's middle, items with icons beside a primary button, a text heading, a heading alone, a suite heading whose lines link on their own beside an icon-only and a disabled item, and two headings with a menu (NavHeadingMenu's showcase rows at size lg under a heading that is all trigger, and a linked heading whose chevron opens a workspace menu with a description, a rule and a disabled row). Each bar sits in a card-coloured frame as a page header; buttons wear astryx-component-button and icons astryx-component-icon. The logo is a plain icon where the original draws its nav icon's circle. %>
-<div class="astryx-component-button astryx-component-icon w-full min-w-0 max-w-3xl flex flex-col gap-6">
+<%# The original's TopNav examples at v0.7.22: its showcase (My App, Home selected, three icon buttons), the heading as one link, the pages held at the bar's middle, items with icons beside a primary button, a text heading, a heading alone, a suite heading whose lines link on their own beside an icon-only and a disabled item, two headings with a menu (NavHeadingMenu's showcase rows at size lg under a heading that is all trigger, and a linked heading whose chevron opens a workspace menu with a description, a rule and a disabled row), then TopNavMenu's showcase (Platform, Tools) and its hover and multiple-dropdown examples (Products and Resources beside Pricing), TopNavMegaMenu's showcase (DevTools, Products with four items and the What's New card) and its marketing example (five items and an image card, Sign in and Get started), and a heading with end content beside an item whose own content shows in place of its label. Each bar sits in a card-coloured frame as a page header; buttons wear astryx-component-button, icons astryx-component-icon and badges astryx-component-badge. The logo is a plain icon where the original draws its nav icon's circle. %>
+<div class="astryx-component-button astryx-component-icon astryx-component-badge w-full min-w-0 max-w-3xl flex flex-col gap-6">
   <section class="flex min-w-0 flex-col gap-2">
     <p class="text-xs text-muted-foreground">Default</p>
     <div class="w-full max-w-[600px] rounded-xl border bg-card">
@@ -138,6 +138,120 @@
         <% end %>
         <%= nav.item(label: "Reports", href: "#reports", selected: true) %>
         <%= nav.item(label: "Alerts", href: "#alerts") %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Menu</p>
+    <div class="w-full max-w-[600px] rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Menu demo", id: "astryx-component-top-nav-tools") do |nav| %>
+        <% nav.with_heading(heading: "Platform") %>
+        <% nav.with_start_content do %>
+          <%= nav.item(label: "Home", href: "#", selected: true) %>
+          <%= nav.menu(label: "Tools", items: [
+                { title: "Analytics", description: "View traffic and engagement metrics", icon: :"chart-column", href: "#analytics" },
+                { title: "Team Members", description: "Manage your team and permissions", icon: :users, href: "#team" },
+                { title: "Settings", description: "Configure your workspace", icon: :settings, href: "#settings" }
+              ]) %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= poetry_button(variant: :ghost, size: :icon, label: "Search") { poetry_icon(name: :search) } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Menus beside an item</p>
+    <div class="w-full rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Product navigation", id: "astryx-component-top-nav-dropdowns") do |nav| %>
+        <% nav.with_heading(heading: "My App", heading_href: "#") { poetry_icon(name: :package) } %>
+        <% nav.with_start_content do %>
+          <%= nav.menu(label: "Products", items: [
+                { title: "Analytics", description: "Track and analyze user behavior", icon: :"chart-column", href: "#analytics" },
+                { title: "Security", description: "Enterprise-grade protection", icon: :"shield-check", href: "#security" },
+                { title: "Automation", description: "Streamline your workflows", icon: :zap, href: "#automation" },
+                { title: "Developer Tools", description: "APIs, SDKs, and CLI tools", icon: :"code-xml", href: "#dev-tools" }
+              ]) %>
+          <%= nav.menu(label: "Resources", items: [
+                { title: "Documentation", href: "#documentation" },
+                { title: "API Reference", href: "#api-reference" },
+                { title: "Community Forum", href: "#community" }
+              ]) %>
+          <%= nav.item(label: "Pricing", href: "#pricing") %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= poetry_button(variant: :ghost, size: :icon, label: "Profile") { poetry_icon(name: :"circle-user") } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Mega menu</p>
+    <div class="w-full max-w-[600px] rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Mega menu demo", id: "astryx-component-top-nav-mega") do |nav| %>
+        <% nav.with_heading(heading: "DevTools") %>
+        <% nav.with_start_content do %>
+          <%= nav.item(label: "Overview", href: "#", selected: true) %>
+          <%= nav.mega_menu(label: "Products") do |menu| %>
+            <%= menu.item(title: "Deploy", description: "Ship to production in seconds", icon: :rocket, href: "#deploy") %>
+            <%= menu.item(title: "Documentation", description: "Guides, references, and tutorials", icon: :"book-open", href: "#docs") %>
+            <%= menu.item(title: "API", description: "Programmatic access to all features", icon: :"code-xml", href: "#api") %>
+            <%= menu.item(title: "Security", description: "Enterprise-grade protection", icon: :"shield-check", href: "#security") %>
+            <% menu.with_featured do %>
+              <%= menu.featured_card(title: "What's New", description: "Check out our latest features and improvements in the Q2 release.",
+                                     link_label: "Read the changelog", link_href: "#changelog") %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= poetry_icon(name: :search, class: "astryx-component-icon-md") %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Mega menu with an image card</p>
+    <div class="w-full rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Marketing navigation", id: "astryx-component-top-nav-marketing") do |nav| %>
+        <% nav.with_heading(heading: "My App", heading_href: "#") { poetry_icon(name: :package) } %>
+        <% nav.with_start_content do %>
+          <%= nav.mega_menu(label: "Products") do |menu| %>
+            <%= menu.item(title: "Analytics", description: "Track and analyze user behavior across your apps", icon: :"chart-column", href: "#analytics") %>
+            <%= menu.item(title: "Security", description: "Enterprise-grade protection for your data", icon: :"shield-check", href: "#security") %>
+            <%= menu.item(title: "Automation", description: "Streamline workflows with intelligent tools", icon: :zap, href: "#automation") %>
+            <%= menu.item(title: "Developer Tools", description: "APIs, SDKs, and CLI for integration", icon: :"code-xml", href: "#dev-tools") %>
+            <%= menu.item(title: "Global Network", description: "Low-latency edge infra in 40+ regions", icon: :globe, href: "#network") %>
+            <% menu.with_featured do %>
+              <%= menu.featured_card(title: "What's new in v4.0", description: "AI-powered analytics and real-time collaboration.",
+                                     image: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.12%22%2F%3E%3Cg%20transform%3D%22translate%28200%20150%29%22%20fill%3D%22none%22%20stroke%3D%22%23808080%22%20stroke-opacity%3D%220.55%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%22-44%22%20y%3D%22-44%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2216%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-18%22%20r%3D%222.5%22%20fill%3D%22%23808080%22%20fill-opacity%3D%220.55%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M-34%2030%20L-8%200%20L10%2018%20L20%208%20L34%2024%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+                                     image_alt: "Team collaboration", link_label: "Read the announcement", link_href: "#announcement") %>
+            <% end %>
+          <% end %>
+          <%= nav.item(label: "Pricing", href: "#pricing") %>
+          <%= nav.item(label: "Docs", href: "#docs") %>
+        <% end %>
+        <% nav.with_end_content do %>
+          <%= poetry_button(href: "#sign-in", variant: :ghost) { "Sign in" } %>
+          <%= poetry_button(href: "#get-started") { "Get started" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="flex min-w-0 flex-col gap-2">
+    <p class="text-xs text-muted-foreground">Heading end content, an item's own content</p>
+    <div class="w-full rounded-xl border bg-card">
+      <%= astryx_component_top_nav(label: "Mail navigation", id: "astryx-component-top-nav-end-content") do |nav| %>
+        <% nav.with_heading(superheading: "Acme Suite", heading: "Mail", end_content: poetry_badge(variant: :secondary) { "Beta" }) { poetry_icon(name: :mail) } %>
+        <% nav.with_start_content do %>
+          <%= nav.item(label: "Inbox", href: "#inbox", id: "astryx-component-top-nav-inbox",
+                       body: safe_join([ "Inbox", poetry_badge(variant: :secondary) { "3" } ], " ")) %>
+          <%= nav.item(label: "Sent", href: "#sent") %>
+        <% end %>
       <% end %>
     </div>
   </section>

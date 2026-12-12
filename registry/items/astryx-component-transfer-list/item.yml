@@ -1,0 +1,248 @@
+name: astryx-component-transfer-list
+type: registry:component
+title: Transfer List
+description: Two lists for choosing and ordering values, Selected then Available, with a shared search, Add all and Clear, transfer-disabled options that say why, groups, live announcements and a seat in a custom complex selector.
+registryDependencies:
+  - astryx-component-list
+  - astryx-component-item
+  - astryx-component-text
+  - astryx-component-text-input
+  - astryx-component-link
+  - astryx-component-visually-hidden
+  - astryx-component-button
+  - astryx-component-icon
+  - astryx-component-tooltip
+  - astryx-component-complex-selector
+docs: >-
+  astryx_component_transfer_list(id: "columns", name: "columns", label:
+  "Table columns", options: [{ value: "name", label: "Name", group:
+  "Details", transfer_disabled: true, disabled_message: "Name is always
+  shown" }, { value: "status", label: "Status" }], value: %w[name status])
+  renders a role="group" named by label: (label_hidden: keeps it for
+  assistive technology only) and described by description:, holding two
+  panels side by side with one divider between them: Selected first, then
+  Available. Under 40rem of width they stack, each panel grows to its rows
+  and the page scrolls; side by side each panel's body sits between
+  --transfer-list-panel-min-block-size (12rem) and
+  --transfer-list-panel-max-block-size (20rem) and scrolls past it (set
+  either on the list itself, with a class). Each panel is a role="group"
+  named by its heading (selected_label:, "Selected"; available_label:,
+  "Available") on a header ruled under it, and its rows are
+  astryx_component_list's compact rows, each ending in a 28px ghost square
+  button: a plus named "Add <label>" moves the option to the end of
+  Selected, an X named "Remove <label>" moves it back to its place in the
+  catalog. options: is the whole catalog: value:, label:, description:
+  (searched, not shown), group:, transfer_disabled: and disabled_message:;
+  value: is the selected values in their order. Available rows sit under
+  their group's heading, ungrouped ones first under "Other" when there is
+  another group. A transfer_disabled: option stays where it is: its button
+  is aria-disabled, keeps its tab stop and shows disabled_message: ("<label>
+  cannot be moved" without one) in poetry_tooltip on hover and keyboard
+  focus. search: true adds one field (the text input item, its clear
+  button and a search icon) above both panels that filters them by label,
+  description and group, says politely how many options match ("3 items
+  found.") and shows empty_search_text: ("No results", markup the host
+  marks safe renders as it is) in a panel it empties; search_label: and
+  search_placeholder: name it. select_all: true puts Add all over
+  Available and clear: true puts Clear over Selected, text buttons
+  (astryx_component_link) that skip transfer-disabled options and are
+  aria-disabled while they have nothing to move. selected_empty_text: and
+  available_empty_text: fill an empty panel. Every move is said politely
+  ("Status added. 2 items selected.") and dispatches
+  community--astryx-component-transfer-list:change with { value }. When
+  the focused button's row leaves its panel, focus goes to the button now
+  at its place in that panel, the last one when it was last, else the
+  search field, else the panel. A host sets the value with
+  poetry_button(command: "--value", commandfor: "<id>", value: %w[name
+  owner].to_json), or by writing the
+  data-community--astryx-component-transfer-list-value-value attribute,
+  with no change event. With name: the value posts as name[], after a
+  blank name[] (so an empty choice posts), in its order. disabled: true
+  moves nothing: every button says "<label> cannot be moved", the selected
+  rows dim, the search is read only, and nothing posts. A block draws a
+  row's content in place of its label and takes the option hash (the
+  original's renderOption); row_attributes: ->(option, side) { { data: {
+  ... } } } adds attributes to each row's <li>, which already carries
+  data-astryx-component-transfer-list-row (the value) and
+  data-astryx-component-transfer-list-side. Inside
+  astryx_component_complex_selector's panel the value is a draft: a
+  control with **selector.apply_attributes commits it through the
+  selector's choose event (value: the values joined by commas;
+  trigger_label: "%{count} selected" relabels the trigger, which otherwise
+  keeps its label), and the panel closing any other way puts the list back
+  on the committed value and clears its search. The words are looked up
+  under community.astryx_component_transfer_list with the original's
+  English as the default; the announcements are one key per count
+  (added_one, added_other, removed_*, bulk_added_*, bulk_removed_*,
+  found_*). Includes a Stimulus controller at
+  app/javascript/controllers/community/astryx_component_transfer_list_controller.js.
+  From the original's packages/core/src/TransferList/TransferList.tsx,
+  moveValue.ts and tokens.stylex.ts at v0.7.22; its reorderable rows (the
+  handle, the reorder hint and their announcements, which need
+  createReorderable) and the busy state its selector provides are not
+  ported.
+css: |
+  /* Adapted from Astryx's TransferList (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx:
+     packages/core/src/TransferList/TransferList.tsx and tokens.stylex.ts at
+     v0.7.22, the panel's ring from utils/focusOutline.stylex.ts. Every
+     rule reads the astryx-component-transfer-list class and its parts'
+     slots. Colours are Poetry tokens: border -> border, the body
+     background -> background, the accent ring -> ring. Public variables:
+     --transfer-list-panel-min-block-size (12rem) and
+     --transfer-list-panel-max-block-size (20rem), declared on the list. */
+
+  /* The look sits in the base layer with Poetry's theme rules, which it
+     outranks on specificity; a host's utilities on the list still win. */
+  @layer base {
+    .astryx-component-transfer-list[data-slot="astryx-component-transfer-list"] {
+      --transfer-list-panel-min-block-size: 12rem;
+      --transfer-list-panel-max-block-size: 20rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+      container: astryx-component-transfer-list / inline-size;
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-heading"] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing);
+      padding-inline: calc(var(--spacing) * 3);
+    }
+
+    /* The search row: a uniform 12px inset round the field. */
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] {
+      display: flex;
+      align-items: flex-end;
+      gap: calc(var(--spacing) * 2);
+      min-width: 0;
+      padding: calc(var(--spacing) * 3);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] > * {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+
+    /* Two columns beside one divider. */
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panels"] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0;
+      min-width: 0;
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"] {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      outline-offset: 0;
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"][data-side="available"] {
+      border-inline-start: 1px solid var(--border);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-bottom: 1px solid var(--border);
+      background-color: transparent;
+    }
+    /* Clear and Add all keep a 28px target on the heading's line. */
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] > [data-astryx-component-transfer-list-bulk] {
+      min-block-size: calc(var(--spacing) * 7);
+    }
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-body"] {
+      min-block-size: var(--transfer-list-panel-min-block-size);
+      max-block-size: var(--transfer-list-panel-max-block-size);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      padding: 0;
+    }
+
+    /* The rows: 12px in, as the panel's heading. */
+    .astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row] {
+      --astryx-item-inset-inline: calc(var(--spacing) * 3);
+      min-width: 0;
+    }
+
+    /* A group heading: 4px over the rows above it, none at the top. */
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-group"] {
+      padding: var(--spacing) calc(var(--spacing) * 3);
+      margin-block-start: 0;
+    }
+    .astryx-component-transfer-list :not([hidden]) ~ [data-slot="astryx-component-transfer-list-group"] {
+      margin-block-start: var(--spacing);
+    }
+
+    /* An empty panel's words, centred in the body. */
+    .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-empty"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--transfer-list-panel-min-block-size);
+      padding: calc(var(--spacing) * 4);
+      text-align: center;
+    }
+
+    /* The phone layout: one column, the panels grow to their rows and the
+       page scrolls; the headers sit on the body background. */
+    @container astryx-component-transfer-list (max-width: 40rem) {
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panels"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"] {
+        overflow: visible;
+      }
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"][data-side="available"] {
+        border-inline-start-width: 0;
+        border-top: 1px solid var(--border);
+      }
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-header"] {
+        background-color: var(--background);
+      }
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel-body"] {
+        min-block-size: 0;
+        max-block-size: none;
+        overflow-y: visible;
+        overscroll-behavior: auto;
+        scrollbar-gutter: auto;
+      }
+      .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-empty"] {
+        min-block-size: 0;
+      }
+    }
+  }
+
+  /* Outside the layer, over the item's and the button's own rules. A
+     panel focused from the keyboard rings inside its own edge, which is
+     the component's. A disabled list's selected rows still take the
+     pointer, so their buttons show why on hover, and the row's own dim is
+     the Remove button's only one. The search field draws no cancel of its
+     own beside its clear button. */
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-panel"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row][aria-disabled="true"] {
+    pointer-events: auto;
+  }
+  .astryx-component-transfer-list .astryx-component-item[data-astryx-component-transfer-list-row][aria-disabled="true"] [data-astryx-component-transfer-list-action] {
+    opacity: 1;
+  }
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] input[type="search"]::-webkit-search-cancel-button,
+  .astryx-component-transfer-list [data-slot="astryx-component-transfer-list-controls"] input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+source:
+  registry: "@astryx"
+  item: component-transfer-list
+  url: https://astryx.atmeta.com/shadcn/component-transfer-list.json
+  sha256: e29905768a73ee55b5179cf7203c543cb97f85331c9a9f4c63f1e7cd968dcb86
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
