@@ -1,0 +1,47 @@
+<div class="astryx-component-toast astryx-component-button flex w-full min-w-0 flex-col items-start gap-6 p-2">
+  <%# Toasts at rest, as the original's previews draw them (the toaster is fixed, so they sit in a plain list here). %>
+  <%# A toast is a status, not a list item, so the list holds them without a list's role. %>
+  <ol role="presentation" class="m-0 flex w-full list-none flex-col gap-3 p-0">
+    <%= poetry_toast(duration: 0) do |toast| %>
+      <% toast.with_title { "Changes saved." } %>
+    <% end %>
+    <%= poetry_toast(duration: 0) do |toast| %>
+      <% toast.with_title { "Item deleted" } %>
+      <% toast.with_action(variant: :secondary) { "Undo" } %>
+    <% end %>
+    <%= poetry_toast(variant: :destructive, duration: 0) do |toast| %>
+      <% toast.with_title { "Failed to upload file." } %>
+    <% end %>
+  </ol>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= poetry_toast_trigger(template: "astryx-component-toast-saved", variant: :secondary, size: :sm) { "Show toast" } %>
+    <%= poetry_toast_trigger(template: "astryx-component-toast-failed", variant: :secondary, size: :sm) { "Show error" } %>
+    <%= poetry_toast_trigger(template: "astryx-component-toast-deleted", variant: :secondary, size: :sm) { "Delete item" } %>
+    <%= poetry_toast_trigger(template: "astryx-component-toast-settings", variant: :secondary, size: :sm) { "Save settings" } %>
+  </div>
+
+  <template id="astryx-component-toast-saved">
+    <%= poetry_toast do |toast| %>
+      <% toast.with_title { "Document saved successfully" } %>
+    <% end %>
+  </template>
+  <template id="astryx-component-toast-failed">
+    <%= poetry_toast(variant: :destructive, duration: 0) do |toast| %>
+      <% toast.with_title { "Failed to save changes." } %>
+    <% end %>
+  </template>
+  <template id="astryx-component-toast-deleted">
+    <%= poetry_toast do |toast| %>
+      <% toast.with_title { "Item deleted" } %>
+      <% toast.with_action(variant: :secondary) { "Undo" } %>
+    <% end %>
+  </template>
+  <template id="astryx-component-toast-settings">
+    <%= poetry_toast(duration: 5000) do |toast| %>
+      <% toast.with_title { "Settings saved" } %>
+      <% toast.with_action(variant: :ghost) { "Undo" } %>
+    <% end %>
+  </template>
+  <%= poetry_toaster(class: "astryx-component-toast astryx-component-button", position: :"bottom-right", limit: 5, hotkey: "F6") %>
+</div>

@@ -1,0 +1,147 @@
+{
+  "name": "astryx-component-timer",
+  "type": "registry:component",
+  "title": "Timer",
+  "description": "An elapsed duration for active work as a semantic time element: compact units or a stopwatch clock, written by the server and kept moving by one timeout to the next change.",
+  "registryDependencies": [
+    "astryx-component-text"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "84a14185e68f",
+    "javascript": "stimulus",
+    "source": {
+      "registry": "@astryx",
+      "item": "component-timer",
+      "url": "https://astryx.atmeta.com/shadcn/component-timer.json",
+      "sha256": "6f4df61808790160461495dbe6c2b48fef08e7b44dc9d8928982057e7a01c6f6",
+      "repository": "https://github.com/meta/astryx",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Meta Platforms, Inc."
+    },
+    "screenshot": {
+      "path": "screenshots/astryx-component-timer.webp",
+      "width": 1344,
+      "height": 874
+    },
+    "demo": "<%# The original's Timer examples at v0.7.22: its page's showcase, the two formats, the typography, and a timer inside a sentence. Every timer here is fixed (now: and start_time:, live: false) so the text is the same on every load. %>\n<% now = 3_753_000 %>\n<% label = ->(words) { astryx_component_text(type: :supporting, color: :secondary, display: :block) { words } } %>\n<div class=\"flex w-full min-w-0 flex-col gap-8\">\n  <div class=\"flex flex-col gap-4\">\n    <%= astryx_component_text(type: :large, weight: :semibold, display: :block) { \"Processing\" } %>\n    <div class=\"flex flex-wrap gap-x-6 gap-y-4\">\n      <div class=\"flex flex-col gap-1\">\n        <%= label.(\"Elapsed\") %>\n        <%= astryx_component_timer(start_time: 0, now:, live: false, type: :body, size: :xl, color: :primary, weight: :semibold) %>\n      </div>\n      <div class=\"flex flex-col gap-1\">\n        <%= label.(\"Clock\") %>\n        <%= astryx_component_timer(start_time: 0, now:, live: false, time_format: :clock, type: :body, size: :xl, color: :primary, weight: :semibold) %>\n      </div>\n    </div>\n  </div>\n\n  <div id=\"astryx-component-timer-formats\" class=\"flex flex-col gap-3\">\n    <div class=\"flex items-center gap-3\">\n      <%= astryx_component_text(type: :supporting, color: :secondary) { \"Elapsed\" } %>\n      <%= astryx_component_timer(start_time: 0, now:, live: false, type: :body, color: :primary) %>\n    </div>\n    <div class=\"flex items-center gap-3\">\n      <%= astryx_component_text(type: :supporting, color: :secondary) { \"Clock\" } %>\n      <%= astryx_component_timer(start_time: 0, now:, live: false, time_format: :clock, type: :body, color: :primary) %>\n    </div>\n  </div>\n\n  <div id=\"astryx-component-timer-typography\" class=\"flex flex-col items-start gap-3\">\n    <%= label.(\"Default\") %>\n    <%= astryx_component_timer(start_time: 0, now: 128_000, live: false) %>\n    <%= label.(\"Emphasized\") %>\n    <%= astryx_component_timer(start_time: 0, now: 128_000, live: false, type: :body, size: :xl, color: :primary, weight: :semibold) %>\n  </div>\n\n  <div id=\"astryx-component-timer-inline\">\n    <%= astryx_component_text(type: :body, color: :primary) { safe_join([ \"Processing for \", astryx_component_timer(start_time: 0, now: 0, live: false, type: :inherit, color: :inherit) ]) } %>\n  </div>\n</div>\n<%# Never shown, read by the probe: live timers cloned into the page. %>\n<template id=\"astryx-component-timer-live\">\n  <div id=\"astryx-component-timer-live-copy\" class=\"flex flex-col gap-1\">\n    <%= astryx_component_timer(start_time: now - 30_000, now:, color: :primary, time_format: :elapsed) %>\n    <%= astryx_component_timer(start_time: now - 30_000, now:, color: :primary, time_format: :clock) %>\n    <%= astryx_component_timer(start_time: now + 3_600_000, now:, color: :primary) %>\n  </div>\n</template>",
+    "component": {
+      "helper": "astryx_component_timer",
+      "options": [
+        {
+          "name": "color",
+          "type": "symbol",
+          "variants": [
+            "primary",
+            "secondary",
+            "disabled",
+            "placeholder",
+            "accent",
+            "inherit"
+          ],
+          "default": "secondary",
+          "description": "The colour role: primary, secondary, disabled, placeholder, accent or inherit."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "default": true,
+          "description": "Keeps the text moving from the browser's clock."
+        },
+        {
+          "name": "now",
+          "type": null,
+          "description": "The instant the server's text is reckoned against (a Time or epoch milliseconds); the time of the render when blank."
+        },
+        {
+          "name": "size",
+          "type": "symbol",
+          "variants": [
+            "4xs",
+            "3xs",
+            "2xs",
+            "xsm",
+            "sm",
+            "base",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "4xl"
+          ],
+          "description": "A size of the Text scale over the type's."
+        },
+        {
+          "name": "start_time",
+          "type": null,
+          "description": "When the work began: a Time or epoch milliseconds. Blank counts from the moment the page connects."
+        },
+        {
+          "name": "time_format",
+          "type": "symbol",
+          "variants": [
+            "elapsed",
+            "clock"
+          ],
+          "default": "elapsed",
+          "description": "elapsed (\"2m 08s\") or clock (\"2:08\")."
+        },
+        {
+          "name": "type",
+          "type": "symbol",
+          "variants": [
+            "body",
+            "large",
+            "label",
+            "supporting",
+            "code",
+            "display_1",
+            "display_2",
+            "display_3",
+            "inherit"
+          ],
+          "default": "supporting",
+          "description": "The Text type: body, large, label, supporting, code, display_1-3 or inherit."
+        },
+        {
+          "name": "weight",
+          "type": "symbol",
+          "variants": [
+            "normal",
+            "medium",
+            "semibold",
+            "bold"
+          ],
+          "description": "A weight over the type's: normal, medium, semibold, bold."
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "agent_rules": [
+        "time_format: (never format:) is :elapsed (the default) or :clock.",
+        "Pass now: in a demo or a test so the server's text is the same on every render; live: false stops the browser's clock.",
+        "Inside running text pass type: :inherit and color: :inherit."
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "app/components/community/astryx_component_timer/component.rb",
+      "target": "app/components/community/astryx_component_timer/component.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_timer/preview.rb",
+      "target": "app/components/community/astryx_component_timer/preview.rb"
+    },
+    {
+      "path": "app/components/community/astryx_component_timer/style.rb",
+      "target": "app/components/community/astryx_component_timer/style.rb"
+    },
+    {
+      "path": "app/javascript/controllers/community/astryx_component_timer_controller.js",
+      "target": "app/javascript/controllers/community/astryx_component_timer_controller.js"
+    }
+  ],
+  "docs": "astryx_component_timer(start_time: job.started_at) renders a <time> in the Text item's look (supporting, secondary, tabular figures, as the original defaults; type:, size:, color: and weight: are the Text item's, and type: :inherit with color: :inherit sits inside running text). start_time: is a Time or epoch milliseconds; blank counts from the moment the controller connects. time_format: (the original's format, renamed because format would shadow Kernel#format) is :elapsed (\"34s\", \"2m 08s\", \"1h 02m\": seconds below an hour, then by the minute) or :clock (\"2:08\", \"1:02:36\"). The datetime is PT<seconds>S, floored to the minute from an hour on in elapsed. The server writes the finished English text from start_time: and now: (the time of the render when blank); live: true (the default) adds a Stimulus controller that rewrites the text from the browser's clock with one timeout to the next change, never an interval, in the page's language through Intl, and clears it when the element leaves or its start changes. live: false with a fixed now: reads the same on every load. Adapted from the package source at v0.7.22: packages/core/src/Timer/Timer.tsx and utils/timeFormat.ts."
+}

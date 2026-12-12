@@ -1,0 +1,208 @@
+/* astryx-component-thumbnail - installed by bin/rails g poetry:add */
+/* Adapted from Astryx's Thumbnail (MIT, Copyright (c) 2026 Meta
+   Platforms, Inc.), meta/astryx: packages/core/src/Thumbnail/Thumbnail.tsx
+   at v0.7.22, with the reveal from hooks/containerReveal.stylex.ts, the
+   hover and press tint from utils/interactionOverlay.stylex.ts and the
+   ring from utils/focusOutline.stylex.ts. Colours are Poetry tokens:
+   neutral -> secondary, border -> border, icon-secondary ->
+   muted-foreground, accent -> ring, the hover and press overlays the
+   foreground at 5% and 10%. The scrim under the close button and the
+   spinner, and the white on it, are the original's own fixed colours
+   (--color-overlay and --color-on-dark): they sit on pictures, whatever
+   the theme. Radius element -> radius-md. */
+@layer base {
+  .astryx-component-thumbnail {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 16);
+    isolation: isolate;
+  }
+  .astryx-component-thumbnail[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  [data-slot="astryx-component-thumbnail-box"] {
+    --astryx-component-thumbnail-scrim: rgb(1 18 40 / 0.4);
+    --astryx-component-thumbnail-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --astryx-component-thumbnail-pressed: color-mix(in oklab, var(--foreground) 10%, transparent);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--secondary);
+    outline: 0 none;
+  }
+  [data-slot="astryx-component-thumbnail-box"]:where(.dark *) {
+    --astryx-component-thumbnail-scrim: rgb(17 17 18 / 0.6);
+  }
+  /* The square draws the ring for whichever of its controls has
+     keyboard focus. */
+  [data-slot="astryx-component-thumbnail-box"]:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  [data-slot="astryx-component-thumbnail-open"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    outline: 0 none;
+  }
+  [data-slot="astryx-component-thumbnail-open"][aria-disabled="true"] {
+    cursor: default;
+  }
+  [data-slot="astryx-component-thumbnail-image"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-slot="astryx-component-thumbnail-placeholder"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--muted-foreground);
+  }
+  /* The silhouette behind a picture shows once the picture failed and
+     the controller hid it; the edge goes with the picture. */
+  [data-slot="astryx-component-thumbnail-placeholder"][data-fallback] {
+    display: none;
+  }
+  [data-slot="astryx-component-thumbnail-box"]:has([data-slot="astryx-component-thumbnail-image"][hidden]) [data-slot="astryx-component-thumbnail-placeholder"][data-fallback] {
+    display: flex;
+  }
+  [data-slot="astryx-component-thumbnail-box"]:has([data-slot="astryx-component-thumbnail-image"][hidden]) [data-slot="astryx-component-thumbnail-border"] {
+    display: none;
+  }
+  [data-slot="astryx-component-thumbnail-border"] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--border);
+    pointer-events: none;
+  }
+  [data-slot="astryx-component-thumbnail-overlay"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+    background-color: var(--astryx-component-thumbnail-scrim);
+    line-height: 0;
+  }
+  [data-slot="astryx-component-thumbnail-remove"] {
+    position: absolute;
+    top: calc(var(--spacing) * 1);
+    inset-inline-end: calc(var(--spacing) * 1);
+    z-index: 1;
+    line-height: 0;
+  }
+
+  /* The hover and press tint over a picture that opens: a layer over the
+     picture and its edge, under the close button. Hover paints only where
+     the pointer hovers. */
+  .astryx-component-thumbnail[data-interactive] [data-slot="astryx-component-thumbnail-box"] {
+    cursor: pointer;
+  }
+  .astryx-component-thumbnail[data-interactive] [data-slot="astryx-component-thumbnail-box"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    pointer-events: none;
+    transition: background-color 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-thumbnail[data-interactive] [data-slot="astryx-component-thumbnail-box"]:hover::after {
+      background-color: var(--astryx-component-thumbnail-hover);
+    }
+  }
+  .astryx-component-thumbnail[data-interactive] [data-slot="astryx-component-thumbnail-box"]:active::after {
+    background-color: var(--astryx-component-thumbnail-pressed);
+  }
+
+  /* The hover reveal: the close button fades in while the square is
+     hovered (where the pointer hovers) or holds focus, and stays on a
+     touch screen. Hidden, it keeps its place and its tab stop. */
+  .astryx-component-thumbnail[data-remove-on="hover"] [data-slot="astryx-component-thumbnail-remove"] {
+    opacity: 0;
+    transition: opacity 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-thumbnail[data-remove-on="hover"] [data-slot="astryx-component-thumbnail-box"]:hover [data-slot="astryx-component-thumbnail-remove"] {
+      opacity: 1;
+    }
+  }
+  .astryx-component-thumbnail[data-remove-on="hover"] [data-slot="astryx-component-thumbnail-box"]:focus-within [data-slot="astryx-component-thumbnail-remove"] {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .astryx-component-thumbnail[data-remove-on="hover"] [data-slot="astryx-component-thumbnail-remove"] {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-thumbnail[data-interactive] [data-slot="astryx-component-thumbnail-box"]::after,
+    .astryx-component-thumbnail[data-remove-on="hover"] [data-slot="astryx-component-thumbnail-remove"] {
+      transition-duration: 0s;
+    }
+  }
+
+  /* The announcement, for assistive technology only. */
+  [data-slot="astryx-component-thumbnail-announcement"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Outside the layers, so it beats the button restyle and Poetry's own
+   button classes: the close button is 20px square with the element
+   corner less its 4px inset, the fixed scrim and a white glyph. It is not
+   dimmed again inside a disabled thumbnail, which is already at half.
+   Its invisible hit area grows to 24px on a touch screen. */
+.astryx-component-thumbnail .astryx-component-thumbnail-remove-button {
+  --astryx-component-thumbnail-hit: 0px;
+  position: relative;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: calc(var(--radius-md) - var(--spacing) * 1);
+  background-color: var(--astryx-component-thumbnail-scrim);
+  color: white;
+  opacity: 1;
+}
+.astryx-component-thumbnail .astryx-component-thumbnail-remove-button::after {
+  content: "";
+  position: absolute;
+  inset: var(--astryx-component-thumbnail-hit);
+}
+@media (pointer: coarse) {
+  .astryx-component-thumbnail .astryx-component-thumbnail-remove-button {
+    --astryx-component-thumbnail-hit: -2px;
+  }
+}
+

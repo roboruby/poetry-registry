@@ -1,0 +1,393 @@
+name: astryx-component-toast
+type: registry:style
+title: Astryx toast
+description: A restyle of Poetry's toast and toaster after Astryx's, an inverted 400px card with a 12px corner and a soft shadow, a red one for errors, a ghost end button and close square on the first line, stacked 8px apart with the newest at the edge.
+restyles: toast
+docs: >-
+  A restyle of poetry_toast and poetry_toaster after Astryx's Toast (MIT,
+  Copyright (c) 2026 Meta Platforms, Inc.), meta/astryx,
+  packages/core/src/Toast/Toast.tsx and ToastViewport.tsx at v0.7.22. Toasts
+  are stamped or streamed into the toaster, so the scope class goes on the
+  toaster: poetry_toaster(class: "astryx-component-toast astryx-component-button",
+  position: :"bottom-right", limit: 5, hotkey: "F6") gives the original's
+  corner, its five visible toasts and its key (Poetry's limit is 3 and its
+  key F8). A toast rendered at rest in the page needs the class on a
+  wrapper, and so does a poetry_toast_trigger, which this restyle draws in the
+  Astryx button look at :default, :secondary, :ghost and :destructive. The card
+  is inverted: the theme's foreground is its fill and the page's background
+  its text, near-black on a light page and near-white on a dark one. The
+  original's two types are Poetry's variants: info is :default (and :info, the
+  same card with no icon), error is :destructive, a red card (the destructive
+  token at 80% of its lightness in the light scheme, as the original's error
+  card is darker than its error red, and the token itself in the dark scheme,
+  with the page's dark text on it). Poetry's :success, :warning and :loading,
+  which the original does not have, take the inverted card and keep Poetry's
+  icon in the card's text colour. with_title is the message, at the regular
+  weight of the original's body; with_description is a second line in the
+  card's text at 72%. with_action(variant: :ghost) or (variant: :secondary) {
+  "Undo" } is the original's 28px end button, on the first line before the
+  28px close square (Poetry's own :outline action draws with a thin edge).
+  The original keeps an error until it is dismissed and lets an action toast
+  leave after 5 seconds, so pass duration: 0 to an error toast and duration:
+  5000 to an action toast that should leave by itself (Poetry keeps action
+  toasts by default). Toasts stack 8px apart with the newest at the edge, at
+  the bottom for the bottom corners and at the top for the top ones, and
+  enter and leave toward that edge in 175ms while their row opens and closes
+  (at once under reduced motion). The toaster keeps 16px from the window's
+  edges, more where a safe area asks for it. Options, slots and behaviour stay
+  Poetry's.
+css: |
+  /* Adapted from Astryx's Toast (MIT, Copyright (c) 2026 Meta Platforms,
+     Inc.), meta/astryx: packages/core/src/Toast/Toast.tsx (the card, its end
+     content and close button) and ToastViewport.tsx (the stack, its gutters
+     and its motion) at v0.7.22, the button look from
+     packages/core/src/Button/Button.tsx. A restyle of poetry_toast,
+     poetry_toaster and poetry_toast_trigger through their data-slot seams,
+     scoped to .astryx-component-toast. Colours are Poetry tokens: the
+     inverted surface is the foreground with the background as its text, the
+     error-inverted surface is the destructive token (deepened in the light
+     scheme), and the hover and press overlays are the text colour at 5% and
+     10%. The card's own buttons carry the toast-action and toast-close slots
+     and the trigger the toast-trigger slot, so this restyle draws them. */
+
+  @layer base {
+    /* The card: 16px of padding, the container corner, the medium shadow and
+       the body type, 14px on a 20px line. Its width is capped at 400px; in
+       the toaster every card takes the full 400px, as the original's do. */
+    .astryx-component-toast [data-slot="toast"] {
+      --astryx-component-toast-fill: var(--foreground);
+      --astryx-component-toast-ink: var(--background);
+      --astryx-component-toast-shade: rgb(0 0 0 / 0.1);
+      --astryx-component-toast-drift: calc(var(--spacing) * 2);
+      max-width: 400px;
+      min-height: 0;
+      gap: calc(var(--spacing) * 3);
+      padding: calc(var(--spacing) * 4);
+      border: 0;
+      border-radius: var(--radius-xl);
+      background-color: var(--astryx-component-toast-fill);
+      color: var(--astryx-component-toast-ink);
+      box-shadow: 0 1px 2px var(--astryx-component-toast-shade), 0 2px 12px var(--astryx-component-toast-shade);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      overflow-wrap: anywhere;
+      interpolate-size: allow-keywords;
+    }
+    .astryx-component-toast [data-slot="toast"]:where(.dark, .dark *) {
+      --astryx-component-toast-shade: rgb(0 0 0 / 0.2);
+    }
+    /* The error card: darker than the error red in the light scheme, with
+       white on it; the dark scheme's light red, with the page's dark on it. */
+    .astryx-component-toast [data-slot="toast"][data-variant="destructive"] {
+      --astryx-component-toast-fill: oklch(from var(--destructive) calc(l * 0.8) c h);
+    }
+    .astryx-component-toast [data-slot="toast"][data-variant="destructive"]:where(.dark, .dark *) {
+      --astryx-component-toast-fill: var(--destructive);
+    }
+    /* A top corner's toasts drift up as they come and go, a bottom one's down. */
+    :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast)[data-position^="top"] [data-slot="toast"] {
+      --astryx-component-toast-drift: calc(var(--spacing) * -2);
+    }
+
+    /* Poetry's icon, kept for the variants the original lacks, sits on the
+       first 20px line in the card's text colour. */
+    .astryx-component-toast [data-slot="toast"] > [data-slot="toast-icon"] {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 5);
+      margin-top: 0;
+      color: var(--astryx-component-toast-ink);
+    }
+    .astryx-component-toast [data-slot="toast"] > [data-slot="toast-icon"] svg {
+      stroke-width: 1.5px;
+    }
+    /* The message and its second line, with no gap between them. */
+    .astryx-component-toast [data-slot="toast"] > :has(> [data-slot="toast-title"]) {
+      gap: 0;
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-title"] {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-description"] {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    /* The end content: each control is centred on the first 20px line, so a
+       28px button reaches 4px into the padding, 8px from the next one, and the
+       close square ends 4px into the end padding. */
+    .astryx-component-toast [data-slot="toast"] > span:has(> [data-slot="toast-action"]) {
+      display: flex;
+      align-items: center;
+      height: calc(var(--spacing) * 5);
+    }
+    .astryx-component-toast [data-slot="toast"] > span:has(> [data-slot="toast-action"]) + [data-slot="toast-close"] {
+      margin-inline-start: calc(var(--spacing) * -1);
+    }
+
+    /* The card's buttons: 28px, borderless, in the card's text colour. */
+    .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]) {
+      --astryx-component-toast-button-fill: transparent;
+      --astryx-component-toast-button-ink: var(--astryx-component-toast-ink);
+      --tw-ring-shadow: 0 0 #0000;
+      position: relative;
+      height: calc(var(--spacing) * 7);
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-width: 0;
+      border-radius: var(--radius-md);
+      box-shadow: none;
+      background-color: var(--astryx-component-toast-button-fill);
+      color: var(--astryx-component-toast-button-ink);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+    }
+    /* The original's secondary is its neutral tint, 20% of the text colour on
+       the inverted side. */
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-action"][data-variant="secondary"] {
+      --astryx-component-toast-button-fill: color-mix(in oklab, var(--astryx-component-toast-ink) 20%, transparent);
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-action"][data-variant="default"] {
+      --astryx-component-toast-button-fill: var(--astryx-component-toast-ink);
+      --astryx-component-toast-button-ink: var(--astryx-component-toast-fill);
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-action"][data-variant="destructive"] {
+      --astryx-component-toast-button-fill: var(--destructive);
+      --astryx-component-toast-button-ink: var(--background);
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-action"][data-variant="outline"] {
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--astryx-component-toast-ink) 30%, transparent);
+    }
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-action"][data-variant="link"] {
+      padding-inline: 0;
+      text-decoration-line: underline;
+      text-underline-offset: 4px;
+    }
+    /* The close button is the original's small ghost square with a 16px x. */
+    .astryx-component-toast [data-slot="toast"] [data-slot="toast-close"] {
+      width: calc(var(--spacing) * 7);
+      padding: 0;
+      margin-block: calc(var(--spacing) * -1);
+      margin-inline-end: calc(var(--spacing) * -1);
+    }
+    .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]) svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+    /* Hover and press tint the button with its own text colour, hover only
+       where the pointer can hover; the press scales it unless motion is
+       reduced. */
+    @media (hover: hover) {
+      .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):hover:not(:disabled) {
+        background-image: linear-gradient(color-mix(in oklab, currentColor 5%, transparent), color-mix(in oklab, currentColor 5%, transparent));
+      }
+    }
+    .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):active:not(:disabled) {
+      background-image: linear-gradient(color-mix(in oklab, currentColor 10%, transparent), color-mix(in oklab, currentColor 10%, transparent));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):active:not(:disabled) {
+        transform: scale(0.98);
+      }
+    }
+
+    /* The trigger in the page: the Astryx button at its four variants and its
+       28, 32 and 36px sizes, with the page's overlays. */
+    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+      --astryx-component-toast-trigger-ring: var(--ring);
+      --tw-ring-shadow: 0 0 #0000;
+      position: relative;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+      border-width: 0;
+      border-radius: var(--radius-md);
+      box-shadow: none;
+      background-color: var(--astryx-component-toast-trigger-fill);
+      color: var(--astryx-component-toast-trigger-ink);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+    }
+    .astryx-component-toast [data-slot="toast-trigger"][data-variant="default"] {
+      --astryx-component-toast-trigger-fill: var(--primary);
+      --astryx-component-toast-trigger-ink: var(--primary-foreground);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"][data-variant="secondary"] {
+      --astryx-component-toast-trigger-fill: var(--secondary);
+      --astryx-component-toast-trigger-ink: var(--secondary-foreground);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"][data-variant="ghost"] {
+      --astryx-component-toast-trigger-fill: transparent;
+      --astryx-component-toast-trigger-ink: var(--foreground);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"][data-variant="destructive"] {
+      --astryx-component-toast-trigger-fill: var(--destructive);
+      --astryx-component-toast-trigger-ink: var(--background);
+      --astryx-component-toast-trigger-ring: var(--destructive);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="sm"] {
+      height: calc(var(--spacing) * 7);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="default"] {
+      height: calc(var(--spacing) * 8);
+    }
+    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"])[data-size="lg"] {
+      height: calc(var(--spacing) * 9);
+    }
+    @media (hover: hover) {
+      .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):hover:not(:disabled) {
+        background-image: linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+      }
+    }
+    .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
+      background-image: linear-gradient(color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 10%, transparent));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):active:not(:disabled) {
+        transform: scale(0.98);
+      }
+    }
+
+    /* The toaster spans the window's width and lines its toasts up against
+       its corner's side, 16px from every edge or the safe area's inset, 8px
+       apart. On iOS the bottom gutter clears the home indicator. */
+    :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast) {
+      max-width: none;
+      align-items: flex-end;
+      gap: calc(var(--spacing) * 2);
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    @supports (-webkit-touch-callout: none) {
+      :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast) {
+        padding-bottom: calc(1rem + max(env(safe-area-inset-bottom), 34px));
+      }
+    }
+    :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast)[data-position$="left"] {
+      align-items: flex-start;
+    }
+    :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast)[data-position$="center"] {
+      align-items: center;
+    }
+  }
+
+  /* Outside the layers: what Poetry sets with its own utility classes (the
+     title's weight, the description's colour, the icon well's display, the
+     toaster's column, the buttons' transition-all and outline-none, the
+     card's outline-hidden) is answered here, where it is outranked. */
+  .astryx-component-toast [data-slot="toast"] [data-slot="toast-title"] {
+    font-weight: var(--font-weight-normal);
+  }
+  .astryx-component-toast [data-slot="toast"] [data-slot="toast-description"] {
+    color: color-mix(in oklab, var(--astryx-component-toast-ink) 72%, var(--astryx-component-toast-fill));
+  }
+  /* The original's info and error cards draw no icon. */
+  .astryx-component-toast [data-slot="toast"]:is([data-variant="default"], [data-variant="info"], [data-variant="destructive"]) > [data-slot="toast-icon"] {
+    display: none;
+  }
+  /* The newest toast sits at the toaster's edge: a top corner's stack runs
+     downward from it. */
+  :is(.astryx-component-toast [data-slot="toaster"], [data-slot="toaster"].astryx-component-toast)[data-position^="top"] {
+    flex-direction: column-reverse;
+  }
+  /* A clear outline the forced-colours mode can paint, and a 2px ring set
+     3px off when Poetry's toaster key puts focus on the card. */
+  .astryx-component-toast [data-slot="toast"] {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  .astryx-component-toast [data-slot="toast"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]),
+  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]) {
+    transition-property: background-color, background-image, color, transform;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]):focus-visible {
+    outline: 2px solid var(--astryx-component-toast-ink);
+    outline-offset: 3px;
+  }
+  .astryx-component-toast [data-slot="toast-trigger"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="ghost"], [data-variant="destructive"]):focus-visible {
+    outline: 2px solid var(--astryx-component-toast-trigger-ring);
+    outline-offset: 3px;
+  }
+
+  /* A toast comes in from its edge, 8px off and transparent, and leaves the
+     same way, in 175ms on the original's standard ease, while its row in the
+     stack opens from nothing and folds shut where the browser can animate a
+     height to and from auto. Poetry's toast holds its node until the exit
+     ends. */
+  @keyframes community-astryx-component-toast-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--astryx-component-toast-drift);
+    }
+  }
+  @keyframes community-astryx-component-toast-exit {
+    to {
+      opacity: 0;
+      translate: 0 var(--astryx-component-toast-drift);
+    }
+  }
+  @keyframes community-astryx-component-toast-open {
+    from {
+      height: 0;
+      padding-block: 0;
+      margin-block-end: calc(var(--spacing) * -2);
+      overflow: clip;
+    }
+    to {
+      overflow: clip;
+    }
+  }
+  @keyframes community-astryx-component-toast-fold {
+    from {
+      overflow: clip;
+    }
+    to {
+      height: 0;
+      padding-block: 0;
+      margin-block-end: calc(var(--spacing) * -2);
+      overflow: clip;
+    }
+  }
+  .astryx-component-toast [data-slot="toast"][data-open] {
+    animation: community-astryx-component-toast-enter 175ms cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  .astryx-component-toast [data-slot="toast"][data-closed] {
+    animation: community-astryx-component-toast-exit 175ms cubic-bezier(0.24, 1, 0.4, 1) forwards;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .astryx-component-toast [data-slot="toast"][data-open] {
+      animation: community-astryx-component-toast-enter 175ms cubic-bezier(0.24, 1, 0.4, 1), community-astryx-component-toast-open 175ms cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    .astryx-component-toast [data-slot="toast"][data-closed] {
+      animation: community-astryx-component-toast-exit 175ms cubic-bezier(0.24, 1, 0.4, 1) forwards, community-astryx-component-toast-fold 175ms cubic-bezier(0.24, 1, 0.4, 1) forwards;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-toast [data-slot="toast"]:is([data-open], [data-closed]) {
+      animation: none;
+    }
+    .astryx-component-toast [data-slot="toast"] :is([data-slot="toast-action"], [data-slot="toast-close"]),
+    .astryx-component-toast [data-slot="toast-trigger"] {
+      transition-duration: 0s;
+    }
+  }
+  :root[data-motion="reduce"] .astryx-component-toast [data-slot="toast"]:is([data-open], [data-closed]) {
+    animation: none;
+  }
+source:
+  registry: "@astryx"
+  item: component-toast
+  url: https://astryx.atmeta.com/shadcn/component-toast.json
+  sha256: 03ec1e2fe7f072106506ae4d7ac5f20d8b56a99c20bd904b810b0c8c70937b20
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."

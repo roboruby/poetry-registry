@@ -23,6 +23,8 @@ module Community
     # (cards sharing name: "addons[]" post one entry for each selected card,
     # a radio its value under its name); selected: and disabled:. A disabled
     # checkbox card is detached from the form (form=""), so it posts nothing.
+    # detached: true takes the input out of the host's form, so it posts
+    # nothing; a card group sets it on a radio that must not post.
     #
     # The original hides its input and forwards clicks on the card to it.
     # Here the input itself covers the card, so text inside the card cannot
@@ -89,6 +91,9 @@ module Community
       option :value, :string, doc: "The input's value, posted under name: and carried by the change event."
       option :disabled, :boolean, default: false,
                                   doc: "Keeps the tab stop, marks the input aria-disabled, ignores clicks, Space and Enter."
+      option :detached, :boolean, default: false,
+                                  doc: "true takes the input out of the host's form (form=\"\"), so it posts nothing; " \
+                                       "a card group sets it on a radio that must not post."
       option :padding, ActiveModel::Type::Value.new, default: 4,
                                                      doc: "The padding step of the spacing scale: 0, 0.5, 1, 1.5, 2, 3, 4 (16px), 5, 6, 8 or 10."
       option :variant, :symbol, default: :default,
@@ -147,8 +152,8 @@ module Community
         classes.join(" ")
       end
 
-      # The one real control. Disabled it stays a tab stop; a disabled
-      # checkbox leaves the form so it posts nothing.
+      # The one real control. Disabled it stays a tab stop; a detached input
+      # and a disabled named checkbox leave the form, so they post nothing.
       def input
         attrs = {
           "type" => type.to_s,
@@ -158,7 +163,7 @@ module Community
           "checked" => (true if selected),
           "aria-disabled" => ("true" if disabled)
         }.compact
-        attrs["form"] = "" if disabled && type == :checkbox && name.present?
+        attrs["form"] = "" if detached || (disabled && type == :checkbox && name.present?)
         element_tag(:input, **element_attributes(:input, attrs))
       end
 

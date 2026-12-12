@@ -831,6 +831,28 @@ docs pages default to dark under a sticky header).
 - **Table cell.** TableCell's `contextMenuActions` is filled by the table plugins (sortable, row expansion). The hook ports bring it, not the cell twin.
 - **Side nav.** An outside collapse button (`collapse_button_options(controls:)`) is hidden while its nav is not collapsible, and in an app shell's phone form (CSS per breakpoint, plus the nav's controller for a button outside the shell).
 - **Selector.** An option hash takes `value_icon: false`: the row keeps its icon and the trigger shows none, for the renderOption-only icons of SelectorOption examples.
+- **Toast.**
+  - `restyles: toast`, scoped on the toaster: `poetry_toaster(class: "astryx-component-toast astryx-component-button", position: :"bottom-right", limit: 5, hotkey: "F6")`, or on a wrapper for toasts at rest.
+  - info is `:default` and `:info`: the inverted card, `--foreground` with `--background` text, no icon.
+  - error is `:destructive`. In light it is deepened to `oklch(from var(--destructive) calc(l * 0.8) c h)` for the original's error-inverted; in dark it is the plain token with the page's dark text.
+  - success, warning and loading keep the inverted card with Poetry's icon.
+  - The restyle draws the `toast-action`, `toast-close` and `toast-trigger` buttons itself.
+  - Errors pass `duration: 0`.
+- **Thumbnail.**
+  - `astryx_component_thumbnail(src:, alt:, label:, loading:, disabled:, show_remove_on:, button:, href:, open_attributes:, removable:)`.
+  - `open_attributes: lightbox.trigger_attributes(i)` opens a lightbox with no script.
+  - `removable:` dispatches a cancelable `:remove` and, uncancelled, takes the thumbnail away (the token's pattern).
+  - A label's tooltip also opens on keyboard focus inside it.
+- **Text area.**
+  - `astryx_component_text_area(..., rows:, max_length:, html_max_length:)` is text-input's field and box with its own `<textarea>`, because `poetry_textarea` cannot carry readonly, aria-disabled, maxlength or the field's aria, and grows with its content.
+  - The counter sits inside the box at its bottom end. 80% only times the polite "N characters remaining". Past the limit the counter turns the error colour with the warning mark, and the textarea is `aria-invalid` with no error edge.
+- **Timer.**
+  - `astryx_component_timer(start_time:, time_format: :elapsed | :clock, type:, size:, color:, weight:, now:, live:)` is a `<time>` wearing the text port's class.
+  - A demo's timers pass `now:`, `start_time:` and `live: false`. The probe clones a live `<template>`.
+- **Clock values in demos.** An example that starts from `Date.now() - N` takes N as written. A picture of the running page shows N plus the seconds since load.
+- **Table header cell.** Its keyboard-focus cut-heading tooltip (`useCutTextOnKeyboardFocus`) opens only on focus inside the cell, which only a sortable header's control gives, so the sortable hook port carries it.
+- **Table selection toolbar.** Hold it until `hook-use-table-selection-state` lands. It is `astryx_component_toolbar(size: :sm, variant: :muted, label: "Bulk actions")` with end content: the "{count} selected" count, announced politely, and a ghost "Unselect All" button. It renders nothing while nothing is selected.
+- **Selectable card.** Replace the group's `form=""` extension: the card takes `detached: true` (it renders `form=""`), and `group.card` sets it and refuses it from the host.
 - **Copy:**
   - A restyle of a control: `astryx-component-button`.
   - A restyle whose trigger is a composed Button: `astryx-component-collapsible`.

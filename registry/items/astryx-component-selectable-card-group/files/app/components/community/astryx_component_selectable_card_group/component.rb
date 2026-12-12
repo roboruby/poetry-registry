@@ -22,9 +22,11 @@ module Community
     # disabled: dims every card; the cards stay focusable through
     # aria-disabled, refuse every change and post nothing (a card's own
     # disabled: does the same for that card). A disabled radio that is
-    # chosen would still post, so it leaves the form (form=""): every radio
-    # of a disabled group, so they stay one native group, and a disabled
-    # card's chosen radio in an enabled one. Each choice dispatches
+    # chosen would still post, so the group renders its card detached: true,
+    # which takes the input out of the form (form=""): every radio of a
+    # disabled group, so they stay one native group, and a disabled card's
+    # chosen radio in an enabled one. The group sets type:, name:,
+    # selected: and detached: on its cards itself. Each choice dispatches
     # community--astryx-component-selectable-card-group:change with
     # { value }: the chosen value, or for several the values that are on,
     # the newest choice last.
@@ -57,7 +59,7 @@ module Community
       TYPES = %i[single multiple].freeze
       ORIENTATIONS = %i[horizontal vertical].freeze
       # What the group sets on each card; a card call may not.
-      OWNED = %i[type name selected].freeze
+      OWNED = %i[type name selected detached].freeze
 
       AGENT_RULES = [
         "Render the cards in the block with group.card(value:, label:, ...) { content }; every card needs value: and a label: naming its option.",
@@ -102,16 +104,6 @@ module Community
            }
       part "astryx-component-selectable-card-group-blank", "Several with name:, the blank name[] posted before the chosen values"
 
-      # Puts form="" on a card's input, so a chosen radio that must not post
-      # leaves the form. The card builds its input as its :input part.
-      # @api private
-      module DetachedInput
-        def element_attributes(part = nil, attrs = {}, **)
-          attrs = attrs.merge("form" => "") if part == :input
-          super
-        end
-      end
-
       # The field round the group.
       # @api private
       def call
@@ -136,10 +128,12 @@ module Community
 
         selected = chosen?(card_value)
         held = disabled || self.disabled
+        # A radio that must not post leaves the form: every radio of a
+        # disabled group, and a held card's chosen radio.
+        detached = !multiple? && (self.disabled || (held && selected))
         component = Community::AstryxComponentSelectableCard::Component.new(
-          label:, type: multiple? ? :checkbox : :radio, name: input_name, value: card_value, selected:, disabled: held, **options
+          label:, type: multiple? ? :checkbox : :radio, name: input_name, value: card_value, selected:, disabled: held, detached:, **options
         )
-        component.extend(DetachedInput) if !multiple? && (self.disabled || (held && selected))
         render(component, &block)
       end
 

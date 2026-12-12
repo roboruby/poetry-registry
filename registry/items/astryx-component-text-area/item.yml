@@ -1,0 +1,291 @@
+name: astryx-component-text-area
+type: registry:component
+title: Text Area
+description: "TextArea is a multi-line text input for collecting longer-form content like comments, descriptions, or messages. Use it when the expected input spans multiple lines. For shorter, single-line values, use TextInput."
+registryDependencies:
+- astryx-component-field
+- astryx-component-spinner
+- astryx-component-tooltip
+docs: 'astryx_component_text_area(id: "update", name: "update", label: "Status update", placeholder: "What''s on your mind?", max_length: 280) renders a field for longer text: a label above a bordered textarea of rows: lines (default 3; the height comes from rows:, never from size:) with an 8px corner, the control edge and the surface fill, and the native resize grip at its bottom end. size: (:sm, :md, :lg) sets only the inner padding (lg adds block padding). value: is the text at load; name: posts it from the textarea itself, absent while disabled. start_icon: puts a Lucide icon at the box''s top start, in line with the first row. max_length: is a soft limit in user-perceived characters: a counter reading "12/280" sits at the box''s bottom end, text past the limit is allowed, and past it the counter takes the error colour with a warning mark and the textarea is marked invalid. Screen readers hear "N characters remaining" politely when the count crosses into the last fifth of the limit and "N characters over the limit" at once when it crosses the limit, only on a change of zone. html_max_length: is the native maxlength. loading: true shows a small spinner at the box''s top end, marks the textarea aria-busy and announces "Loading" once, politely. disabled: dims the field to half, which keeps its tab stop (aria-disabled, read only) and takes no key; disabled_message: adds a tooltip above the field on hover and focus and describes the textarea with it. readonly: shows the text at full strength and posts it. status: (:error, :warning, :success) colours the edge, with status_message: shown as astryx_component_field''s status; status_variant: :attached tucks it under the field with the status glyph inside the box, :detached floats it below with no glyph in the box, and :tooltip shows only the glyph as a button that shows the message. An error with no message sets aria-invalid and is described by hidden text. label_hidden:, description:, required:, optional: and label_tooltip: are the field''s; autofocus:, autocomplete: and spellcheck: reach the textarea. Every keystroke dispatches community--astryx-component-text-area:change with { value }; Enter inserts a new line and dispatches nothing. labelled_by: "<id>" renders the box alone, named by that element, with no label, description or status of its own, and described_by: adds ids to its description: the seam for a control that composes this one. Width is a class on a wrapper (w-100). The words are looked up under community.astryx_component_text_area (counter, remaining_one, remaining_other, over_one, over_other with {count} and {limit}; loading, error_fallback, error, warning, success). Includes a Stimulus controller at app/javascript/controllers/community/astryx_component_text_area_controller.js. From the original''s packages/core/src/TextArea/TextArea.tsx and TextArea.doc.mjs at v0.7.22; changeAction, the touch keyboard hints and refs are left out.'
+css: |
+  /* Adapted from Astryx's TextArea (MIT, Copyright (c) 2026 Meta
+     Platforms, Inc.), meta/astryx: packages/core/src/TextArea/TextArea.tsx
+     at v0.7.22, the field surface from Field/inputStyles.stylex.ts, the
+     status glyph from hooks/useInputStatusIcon.tsx, the tokens from
+     theme/tokens.stylex.ts.
+     Colours: the control edge -> the foreground at 45% over the
+     background, the accent -> ring, its muted tint -> ring at 20%, the
+     surface -> background, the secondary text and icon ->
+     muted-foreground, the error text -> destructive, the status borders
+     -> destructive, warning and success. The look sits in the base
+     layer, scoped to the control's class and its parts' slots; the
+     status button is answered outside it, over Poetry's button
+     utilities. */
+  @layer base {
+    /* The control: its edge and focus colours by status. */
+    .astryx-component-text-area[data-slot="astryx-component-text-area"] {
+      --astryx-component-text-area-edge: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      --astryx-component-text-area-hover: color-mix(in oklab, var(--astryx-component-text-area-edge) 30%, transparent);
+      --astryx-component-text-area-focus: var(--ring);
+      --astryx-component-text-area-inline: calc(var(--spacing) * 2);
+      position: relative;
+      min-width: 0;
+    }
+    .astryx-component-text-area[data-slot="astryx-component-text-area"][data-status="error"] {
+      --astryx-component-text-area-edge: var(--destructive);
+      --astryx-component-text-area-focus: var(--destructive);
+      --astryx-component-text-area-hover: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+    .astryx-component-text-area[data-slot="astryx-component-text-area"][data-status="warning"] {
+      --astryx-component-text-area-edge: var(--warning);
+      --astryx-component-text-area-focus: var(--warning);
+      --astryx-component-text-area-hover: color-mix(in oklab, var(--warning) 30%, transparent);
+    }
+    .astryx-component-text-area[data-slot="astryx-component-text-area"][data-status="success"] {
+      --astryx-component-text-area-edge: var(--success);
+      --astryx-component-text-area-focus: var(--success);
+      --astryx-component-text-area-hover: color-mix(in oklab, var(--success) 30%, transparent);
+    }
+
+    /* The box: a positioning context the textarea fills, so the resize
+       grip sits in its true corner; the icon, the end slot and the
+       counter are laid over it. */
+    .astryx-component-text-area .astryx-component-text-area-box {
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      display: block;
+      border: 1px solid var(--astryx-component-text-area-edge);
+      border-radius: var(--radius-md);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: text;
+      transition-property: border-color, box-shadow;
+      transition-duration: 175ms;
+      transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+    }
+    @media (hover: hover) {
+      .astryx-component-text-area:not([data-disabled]) .astryx-component-text-area-box:hover:not(:focus-within) {
+        box-shadow: inset 0 0 0 2px var(--astryx-component-text-area-hover);
+      }
+    }
+    .astryx-component-text-area:not([data-disabled]) .astryx-component-text-area-box:focus-within {
+      border-color: var(--astryx-component-text-area-focus);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+    @media (pointer: coarse) {
+      .astryx-component-text-area .astryx-component-text-area-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astryx-component-text-area .astryx-component-text-area-box {
+        transition-duration: 0s;
+      }
+    }
+    @media (forced-colors: active) {
+      .astryx-component-text-area:not([data-disabled]) .astryx-component-text-area-box:focus-within {
+        border-color: Highlight;
+      }
+    }
+
+    /* Disabled: half strength, the default cursor, the resting edge; the
+       focus look comes back while the textarea has keyboard focus. */
+    .astryx-component-text-area[data-disabled] .astryx-component-text-area-box {
+      opacity: 0.5;
+      cursor: default;
+      border-color: color-mix(in oklab, var(--foreground) 45%, var(--background));
+      box-shadow: none;
+    }
+    .astryx-component-text-area[data-disabled] .astryx-component-text-area-box:has(> textarea[aria-disabled="true"]:focus-visible) {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 20%, transparent);
+    }
+
+    /* The textarea: the whole box, 14/20 in the foreground, 4px above
+       and below (8px at lg), the inline inset at each side, room for
+       what is laid over it, a vertical resize grip. */
+    textarea[data-slot="astryx-component-text-area-input"] {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding-block: calc(var(--spacing) * 1);
+      padding-inline: var(--astryx-component-text-area-inline);
+      border: 0;
+      background-color: transparent;
+      color: var(--foreground);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      field-sizing: fixed;
+      resize: vertical;
+      outline: none;
+      box-shadow: none;
+    }
+    .astryx-component-text-area[data-size="lg"] textarea[data-slot="astryx-component-text-area-input"] {
+      padding-block: calc(var(--spacing) * 2);
+    }
+    textarea[data-slot="astryx-component-text-area-input"]::placeholder {
+      color: var(--muted-foreground);
+      opacity: 1;
+    }
+    .astryx-component-text-area[data-disabled] textarea[data-slot="astryx-component-text-area-input"] {
+      cursor: default;
+    }
+    .astryx-component-text-area-box[data-start-icon] > textarea[data-slot="astryx-component-text-area-input"] {
+      padding-inline-start: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 6));
+    }
+    .astryx-component-text-area-box[data-end="status"] > textarea[data-slot="astryx-component-text-area-input"],
+    .astryx-component-text-area-box[data-end="busy"] > textarea[data-slot="astryx-component-text-area-input"] {
+      padding-inline-end: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 6));
+    }
+    .astryx-component-text-area-box[data-end="both"] > textarea[data-slot="astryx-component-text-area-input"] {
+      padding-inline-end: calc(var(--astryx-component-text-area-inline) + calc(var(--spacing) * 12));
+    }
+    .astryx-component-text-area-box[data-counter] > textarea[data-slot="astryx-component-text-area-input"] {
+      padding-bottom: calc(var(--spacing) * 7);
+    }
+    @supports (-webkit-touch-callout: none) {
+      @media (pointer: coarse) {
+        textarea[data-slot="astryx-component-text-area-input"] {
+          font-size: max(1rem, 0.875rem);
+        }
+      }
+    }
+
+    /* The start icon: 16px, muted, at the 1.5 stroke, on the first row. */
+    [data-slot="astryx-component-text-area-icon"] {
+      position: absolute;
+      top: calc(var(--spacing) * 2);
+      inset-inline-start: var(--astryx-component-text-area-inline);
+      display: flex;
+      pointer-events: none;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-text-area-icon"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The spinner and the status glyph over the box's top end. */
+    [data-slot="astryx-component-text-area-end-slot"] {
+      position: absolute;
+      top: calc(var(--spacing) * 2);
+      inset-inline-end: var(--astryx-component-text-area-inline);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+      pointer-events: none;
+    }
+    [data-slot="astryx-component-text-area-spinner"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-text-area-status"] {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    [data-slot="astryx-component-text-area-status"] svg {
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      stroke-width: 1.5px;
+    }
+    [data-slot="astryx-component-text-area-status"][data-status="error"] { color: var(--destructive); }
+    [data-slot="astryx-component-text-area-status"][data-status="warning"] { color: var(--warning-strong, var(--warning)); }
+    [data-slot="astryx-component-text-area-status"][data-status="success"] { color: var(--success-strong, var(--success)); }
+
+    /* The counter: 12/16 muted text over the box's bottom end, in the
+       error colour with a warning mark past the limit. */
+    [data-slot="astryx-component-text-area-counter"] {
+      position: absolute;
+      bottom: calc(var(--spacing) * 1);
+      inset-inline-end: var(--astryx-component-text-area-inline);
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 1);
+      pointer-events: none;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: var(--muted-foreground);
+    }
+    [data-slot="astryx-component-text-area-counter"][data-over] {
+      color: var(--destructive);
+    }
+    [data-slot="astryx-component-text-area-counter-icon"] {
+      display: none;
+    }
+    [data-slot="astryx-component-text-area-counter"][data-over] > [data-slot="astryx-component-text-area-counter-icon"] {
+      display: inline-flex;
+    }
+    [data-slot="astryx-component-text-area-counter-icon"] > svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      stroke-width: 1.5px;
+    }
+
+    /* The error's words and the live regions, for assistive technology
+       only. */
+    [data-slot="astryx-component-text-area-announcement"],
+    [data-slot="astryx-component-text-area-alert"],
+    [data-slot="astryx-component-text-area-error-message"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  /* The tooltip variant's status button: 20px, round the glyph, a ghost's
+     hover and press, the ring 2px out; outside the layer, over Poetry's
+     button utilities and theme. */
+  .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: inherit;
+    box-shadow: none;
+    pointer-events: auto;
+    transition-property: background-color;
+    transition-duration: 175ms;
+    transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+  }
+  @media (hover: hover) {
+    .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button:hover {
+      background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+    }
+  }
+  .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button:active {
+    background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .astryx-component-text-area [data-slot="astryx-component-text-area-status"] button {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@astryx"
+  item: component-text-area
+  url: https://astryx.atmeta.com/shadcn/component-text-area.json
+  sha256: c838ed77b0c61bd66aa336e50a58c507df6dcd3e52beacf00fb19af9b31acb1c
+  repository: meta/astryx
+  license: MIT
+  copyright: "Copyright (c) 2026 Meta Platforms, Inc."
