@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "neobrutalism-s10",
+  "type": "registry:component",
+  "title": "Neobrutalism star 10",
+  "description": "Star 10 of Neobrutalism components' forty stars, one shape on a 200 by 200 inline SVG, filled with the text colour or any colour passed in, with an optional outline.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/neobrutalism_s10/component.html.erb",
+      "target": "app/components/community/neobrutalism_s10/component.html.erb",
+      "content": "<%= element_tag(:svg, **root_attributes) do %>\n  <%= element_tag(:path, \"\", **path_attributes, d: \"m100 5 4.75 86.773L182.272 52.5 109.5 100l72.772 47.5-77.522-39.273L100 195l-4.75-86.773L17.728 147.5 90.5 100 17.728 52.5 95.25 91.773z\") %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_s10/component.rb",
+      "target": "app/components/community/neobrutalism_s10/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismS10\n    # Star 10 of Neobrutalism components' forty stars: one shape, drawn as a\n    # single path on a 200 by 200 inline SVG. It fills with the text colour\n    # unless color: names another, and takes an outline from stroke: and\n    # stroke_width:. size: (or width: and height:) gives the svg its box;\n    # with none of them the svg has no width or height and takes its box from\n    # its classes. It is decoration, hidden from assistive technology, until\n    # label: names it.\n    #\n    # Adapted from Neobrutalism components' s10 (MIT, Copyright (c) 2023\n    # Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.\n    #\n    # @example In the library's main colour with a 3px ink outline\n    #   <%= neobrutalism_s10(size: 200, color: \"var(--neobrutalism-main, hsl(217 100% 66%))\",\n    #                       stroke: \"var(--neobrutalism-border, var(--foreground))\", stroke_width: 3) %>\n    # @example Sized and painted by its classes, and named\n    #   <%= neobrutalism_s10(class: \"size-12 text-primary\", label: \"Featured\") %>\n    class Component < Poetry::Core::Component\n      helper :neobrutalism_s10\n\n      AGENT_RULES = [\n        \"color: and stroke: are written into the path's fill and stroke attributes, so any CSS colour or var() works; \" \\\n        \"leave color: unset to paint the star in the text colour (a text-* class).\",\n        \"size: sets width and height in px and wins over width: and height:; with none of the three, size the svg \" \\\n        \"with classes (size-12, or w-full h-full inside a sized box).\",\n        \"It is hidden from assistive technology; pass label: when the star says something on its own.\"\n      ].freeze\n\n      option :color, :string, default: \"currentColor\", doc: \"The shape's fill: any CSS colour or var().\"\n      option :size, ActiveModel::Type::Value.new, doc: \"The svg's width and height in px; wins over width: and height:.\"\n      option :width, ActiveModel::Type::Value.new, doc: \"The svg's width attribute when size: is not given.\"\n      option :height, ActiveModel::Type::Value.new, doc: \"The svg's height attribute when size: is not given.\"\n      option :stroke, :string, doc: \"The outline's colour: any CSS colour or var(). No outline when unset.\"\n      option :stroke_width, ActiveModel::Type::Value.new,\n             doc: \"The outline's width in viewBox units: 2 is 2px when the star is 200px.\"\n      option :path_class, :string, doc: \"Classes on the path (stroke-3, stroke-foreground, ...).\"\n      option :label, :string, doc: \"The accessible name. Given, the star is an image with this name; else it is hidden.\"\n\n      part \"neobrutalism-s10\", \"The svg, which takes class: and any other html attribute\"\n      part \"neobrutalism-s10-path\", \"The shape, which takes color:, stroke:, stroke_width: and path_class:\"\n\n      private\n\n      def root_attributes\n        super({ \"viewBox\" => \"0 0 200 200\", \"fill\" => \"none\", \"width\" => size || width, \"height\" => size || height,\n                **accessibility })\n      end\n\n      # Hidden by default; an image named by label: when given.\n      def accessibility\n        return { \"aria-hidden\" => \"true\", \"focusable\" => \"false\" } if label.blank?\n\n        { \"role\" => \"img\", \"aria-label\" => label }\n      end\n\n      # The path's own attributes; its d is written in the template.\n      def path_attributes\n        { \"data-slot\" => \"#{root_slot}-path\", \"class\" => path_class.presence, \"fill\" => color.presence || \"currentColor\",\n          \"stroke\" => stroke.presence, \"stroke-width\" => stroke_width }.compact\n      end\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_s10/preview.rb",
+      "target": "app/components/community/neobrutalism_s10/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismS10\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(size: 200)\n      def with_stroke = render_component(size: 200, stroke: \"var(--foreground)\", stroke_width: 2)\n      def custom_width_and_height = render_component(width: 180, height: 210, stroke: \"var(--foreground)\", stroke_width: 2)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_s10/style.rb",
+      "target": "app/components/community/neobrutalism_s10/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismS10\n    # No classes of its own, as in the original: the svg's box is size:,\n    # width: and height:, or the classes a host passes.\n    class Style < Poetry::Core::Style\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "neobrutalism_s10 draws Star 10 of Neobrutalism components' forty stars: one path on a 200 by 200 viewBox. color: fills it, currentColor by default, so a text-* class paints it. stroke: and stroke_width: outline it (no outline by default); the width is in viewBox units, so 2 is 2px on a 200px star. size: sets the width and height in px and wins over width: and height:. With none of the three the svg has no width or height and takes its box from class: (size-12, or w-full h-full inside a sized box). path_class: puts classes on the path (stroke-3). Colours are written into the path's fill and stroke attributes, never a style attribute, so any CSS colour or var() works there. To paint it in the library's colours, pass the properties the other neobrutalism items read, with their fallbacks, as the demo does: --neobrutalism-main for the fill and --neobrutalism-border for the ink, which is the page's text colour and turns light in the dark scheme. The star is decoration, hidden from assistive technology; label: names it as an image. class: and any other html attribute go on the svg. Adapted from Neobrutalism components' s10 (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/stars/s10.tsx.",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "s10",
+      "url": "https://www.neobrutalism.dev/r/s10.json",
+      "sha256": "5db3d5ea5f2b113fe84e7ba9c8564942ce879845b193343c4d87c21d62dfa7e1",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak",
+      "notice": "MIT License\n\nCopyright (c) 2023 Samuel Breznjak\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "9778546c0404"
+  }
+}
