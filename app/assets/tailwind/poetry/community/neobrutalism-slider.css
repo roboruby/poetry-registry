@@ -1,0 +1,88 @@
+/* neobrutalism-slider - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Slider (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/slider.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_slider through its data-slot seam, scoped to
+   .neobrutalism-slider.
+
+   The look reads the --neobrutalism-* properties a host sets on :root to
+   repaint every neobrutalism item at once, each resolved on the root into
+   a private property with the original's value as its fallback. The range
+   and the thumb's white are the same in both schemes; the ink (borders,
+   focus ring) and the text are the foreground. */
+
+@layer base {
+  .neobrutalism-slider [data-slot="slider"] {
+    --neobrutalism-slider-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-slider-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-slider-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-slider-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-slider-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-slider-thumb: oklch(100% 0 0);
+  }
+}
+
+/* Outside the layers: the track, the range and the thumb answer the
+   theme's own cn-slider rules, which set sizes, fills, rings and shadows
+   of their own. The thumb's position is never transitioned. */
+.neobrutalism-slider [data-slot="slider"][data-orientation="vertical"] {
+  min-height: 11rem;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-track"] {
+  border: var(--neobrutalism-slider-border-width) solid var(--neobrutalism-slider-border);
+  border-radius: var(--neobrutalism-slider-border-radius);
+  background-color: var(--neobrutalism-slider-secondary-background);
+  box-shadow: none;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-track"][data-orientation="horizontal"] {
+  height: 0.75rem;
+  width: 100%;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-track"][data-orientation="vertical"] {
+  height: 100%;
+  width: 0.75rem;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-range"] {
+  background-color: var(--neobrutalism-slider-main);
+  border-radius: 0;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-thumb"] {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: var(--neobrutalism-slider-border-width) solid var(--neobrutalism-slider-border);
+  border-radius: 9999px;
+  background-color: var(--neobrutalism-slider-thumb);
+  box-shadow: none;
+  outline: none;
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-thumb"]:hover,
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-thumb"]:active {
+  box-shadow: none;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-thumb"]:focus-visible {
+  outline: var(--neobrutalism-slider-border-width) solid var(--neobrutalism-slider-border);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-value"] {
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: normal;
+}
+.neobrutalism-slider [data-slot="slider"] [data-slot="slider-value"][data-orientation="horizontal"] {
+  margin-bottom: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-slider [data-slot="slider"] [data-slot="slider-thumb"] {
+    transition-duration: 0s;
+  }
+}
+

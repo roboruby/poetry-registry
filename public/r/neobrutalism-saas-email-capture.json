@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "neobrutalism-saas-email-capture",
+  "type": "registry:component",
+  "title": "SaaS - Email capture",
+  "description": "An email field and a submit button in a stack that turns into a row, or, once the address is taken, a green line with a check and a thank-you, in a 2px ink border with a hard 4px shadow.",
+  "registryDependencies": [
+    "neobrutalism-input",
+    "neobrutalism-button",
+    "button",
+    "icon",
+    "input",
+    "label"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/neobrutalism_saas_email_capture/component.html.erb",
+      "target": "app/components/community/neobrutalism_saas_email_capture/component.html.erb",
+      "content": "<% if submitted %>\n  <%= element_tag(:p, **root_attributes(role: \"status\")) do %>\n    <%= render Poetry::Ui::Icon::Component.new(name: :check, class: \"size-4\") %>\n    You're on the list. Check your inbox.\n  <% end %>\n<% else %>\n  <%= form_with(url: url, method: :post, **form_attributes) do %>\n    <%= render(Poetry::Ui::Label::Component.new(for_id: input_id, class: \"sr-only\")) do %>Work email<% end %>\n    <%= render Poetry::Ui::Input::Component.new(id: input_id, type: \"email\", name: name, required: true, placeholder: \"Work email\", class: css(:input)) %>\n    <%= render(Poetry::Ui::Button::Component.new(type: :submit, size: :lg, variant: button_variant, class: css(:button))) do %><%= cta %><% end %>\n  <% end %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_saas_email_capture/component.rb",
+      "target": "app/components/community/neobrutalism_saas_email_capture/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismSaasEmailCapture\n    # An email field and a submit button in the Neobrutalism look, or, once the\n    # address is taken, a green line thanking the visitor. The form posts the\n    # address to url:; the host renders submitted: true on the page it returns.\n    #\n    # Adapted from Neobrutalism components' saas-email-capture (MIT, Copyright\n    # (c) 2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.\n    #\n    # @example A form that posts to a signup route\n    #   <%= neobrutalism_saas_email_capture(url: signups_path, cta: \"Join the list\") %>\n    # @example The line a host draws after the post\n    #   <%= neobrutalism_saas_email_capture(url: signups_path, submitted: true) %>\n    class Component < Poetry::Core::Component\n      helper :neobrutalism_saas_email_capture\n\n      AGENT_RULES = [\n        \"url: is required: the form posts the email field there, with the authenticity token. Render submitted: true on the page the host returns after the post.\",\n        \"variant: :neutral draws the button on the white surface; :default draws it in the main blue.\"\n      ].freeze\n\n      option :url, :string, required: true, doc: \"The address the form posts to.\"\n      option :cta, :string, default: \"Get started\", doc: \"The button's words.\"\n      option :variant, :symbol, default: :default, doc: \"The button's fill: default (the main blue) or neutral (the white surface).\"\n      option :name, :string, default: \"email\", doc: \"The email field's name, so a host can nest it (subscriber[email]).\"\n      option :submitted, :boolean, default: false, doc: \"Draws the thank-you line in place of the form.\"\n\n      style :layout, default: -> { submitted ? :line : :form }, variants: %i[form line]\n\n      part \"neobrutalism-saas-email-capture\", \"The form, or the thank-you line\"\n\n      private\n\n      def input_id = @input_id ||= \"#{poetry_instance_id(\"neobrutalism-saas-email-capture\")}-field\"\n\n      # The root's attributes as form_with takes them: data-* under data:,\n      # the rest as they are.\n      def form_attributes\n        attrs = root_attributes.symbolize_keys\n        data = attrs.select { |key, _| key.start_with?(\"data-\") }.transform_keys { _1.to_s.delete_prefix(\"data-\").tr(\"-\", \"_\").to_sym }\n        attrs.reject { |key, _| key.start_with?(\"data-\") }.merge(data: data)\n      end\n\n      def button_variant = variant.to_sym == :neutral ? :outline : :default\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_saas_email_capture/preview.rb",
+      "target": "app/components/community/neobrutalism_saas_email_capture/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismSaasEmailCapture\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(url: \"#\")\n      def submitted = render_component(url: \"#\", submitted: true)\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_saas_email_capture/style.rb",
+      "target": "app/components/community/neobrutalism_saas_email_capture/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismSaasEmailCapture\n    # The look is the item's stylesheet (the Neobrutalism tokens resolve\n    # there); the classes here are the layout of the form and of the line.\n    class Style < Poetry::Core::Style\n      base \"neobrutalism-saas-email-capture neobrutalism-input neobrutalism-button\"\n\n      variant :layout,\n              form: \"flex w-full max-w-md flex-col gap-3 sm:flex-row\",\n              line: \"neobrutalism-saas-email-capture-line neobrutalism-saas-email-capture-box neobrutalism-saas-email-capture-shadow \" \\\n                    \"neobrutalism-saas-email-capture-fill-chart-4 flex h-11 w-fit items-center gap-2 px-4 text-sm\"\n\n      element :input, \"h-11\"\n      element :button, \"shrink-0\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "neobrutalism_saas_email_capture(url: signups_path) draws a form for an email address: a visually hidden \"Work email\" label, a 44px field and a 44px submit button, stacked below the small breakpoint and in a row from it, at most 28rem wide. The field posts as email (name: \"subscriber[email]\" nests it) to url:, with the authenticity token. cta: changes the button's words (\"Get started\"), and variant: :neutral draws the button on the white surface in place of the main blue. Once the host has the address it renders the page again with submitted: true, which draws the original's line in place of the form: a green box with a check and \"You're on the list. Check your inbox.\", black in both schemes. The original's submit only swaps that line in and sends nothing; the port leaves that client-side swap out and posts the address instead. class: passes through to the form or the line. The ink and the white surfaces follow the scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-main-foreground, --neobrutalism-border, --neobrutalism-border-width, --neobrutalism-border-radius, --neobrutalism-box-shadow-x, --neobrutalism-box-shadow-y and --neobrutalism-chart-4 on :root.",
+  "css": "/* Adapted from Neobrutalism components' saas-email-capture (MIT,\n   Copyright (c) 2023 Samuel Breznjak),\n   ekmas/neobrutalism-components: src/components/templates/saas/email-capture.tsx,\n   its tokens from the site's globals.css. The field and the button wear\n   neobrutalism-input and neobrutalism-button; the thank-you line's look is\n   here, each value read from a host-settable --neobrutalism-* property into\n   a private one on the line, falling back to the original's own. The ink is\n   the theme's foreground, so it follows the scheme; the green fill and the\n   black text on it are the same in both. */\n@layer base {\n  .neobrutalism-saas-email-capture-line {\n    --neobrutalism-saas-email-capture-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));\n    --neobrutalism-saas-email-capture-border: var(--neobrutalism-border, var(--foreground));\n    --neobrutalism-saas-email-capture-border-width: var(--neobrutalism-border-width, 2px);\n    --neobrutalism-saas-email-capture-border-radius: var(--neobrutalism-border-radius, 5px);\n    --neobrutalism-saas-email-capture-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);\n    --neobrutalism-saas-email-capture-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);\n    --neobrutalism-saas-email-capture-shadow: var(--neobrutalism-saas-email-capture-box-shadow-x) var(--neobrutalism-saas-email-capture-box-shadow-y) 0 0 var(--neobrutalism-saas-email-capture-border);\n    --neobrutalism-saas-email-capture-chart-4: var(--neobrutalism-chart-4, #05e17a);\n    font-weight: 700;\n    line-height: 1.25rem;\n  }\n\n  /* The original's border-2 border-border rounded-base, and its shadow-shadow. */\n  .neobrutalism-saas-email-capture-box {\n    border: var(--neobrutalism-saas-email-capture-border-width) solid var(--neobrutalism-saas-email-capture-border);\n    border-radius: var(--neobrutalism-saas-email-capture-border-radius);\n  }\n  .neobrutalism-saas-email-capture-shadow {\n    box-shadow: var(--neobrutalism-saas-email-capture-shadow);\n  }\n\n  /* A bright fill always carries the black main-foreground. */\n  .neobrutalism-saas-email-capture-fill-chart-4 {\n    background-color: var(--neobrutalism-saas-email-capture-chart-4);\n    color: var(--neobrutalism-saas-email-capture-main-foreground);\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "saas-email-capture",
+      "url": "https://www.neobrutalism.dev/r/saas-email-capture.json",
+      "sha256": "5af651b500066dfbd98f7ac4e74a0da74cfb206d11e138835346b639e79b3309",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak",
+      "notice": "MIT License\n\nCopyright (c) 2023 Samuel Breznjak\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "1941d0207309"
+  }
+}

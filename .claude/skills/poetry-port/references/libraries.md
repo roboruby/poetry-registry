@@ -1069,6 +1069,35 @@ the originals on neobrutalism.dev.
   - a navigation bar with panels: `neobrutalism-navigation-menu`;
   - a stepped composite whose buttons Poetry re-slots: `neobrutalism-questionnaire`;
   - a star (an svg component with options): `neobrutalism-s1`.
+- **saas-shared (settled):** skip it, with no worker. Its parts are carried by each block that imports them, as neobrutalism-saas-features carries them:
+  - SectionHeading and Eyebrow are markup plus the block's own `-eyebrow` class (paint-order stroke under fill, a 2.5px ink stroke, chart-3 fill);
+  - DecorStar, SectionStars and StarSticker are the landed `neobrutalism_sN(...)` helpers with the block's classes and its 2px non-scaling ink stroke;
+  - GRID_BACKGROUND is a class of the block.
+- **A SaaS part a section renders with props** (email-capture) is a component with options (`registry:component`), not a block.
+  - Its form posts to a required `url:` through `form_with`.
+  - The original's client-only success state is a `submitted:` option the host renders after the post. Leave the client-side swap out and say so in the docs.
+  - The scope classes of the restyles it composes sit on its own root (in `style.rb`), so a block that renders it needs none.
+  - Copy `neobrutalism-saas-email-capture`.
+- **Generated decoration** (the CTA's waves):
+  - Port the original's generator to Ruby at the partial's top, with its exact 32-bit arithmetic, so a host can change the constants. Never write literal rows.
+  - Dump the running original's elements before the brief (`orch/n10-neobrutalism-11/bin/cta_dump.rb`), and have the worker diff every row against the dump.
+  - Colours are classes, never style attributes. Landed stars go inside `<symbol>`s.
+  - Copy `neobrutalism-saas-cta`.
+- **A block with a menu below a breakpoint** (navbar) uses a small controller of the item, not poetry_collapsible (see the gaps).
+  - The controller flips `hidden`, `aria-expanded` and the button's name, closes on a panel link, and reapplies its state after a Turbo morph. The icon follows `aria-expanded` in css.
+  - The probe branches on the menu button's visibility, and is run three times at 390 and three at desktop.
+  - Copy `neobrutalism-saas-navbar`.
+- **The "P" mark** of the navbar and the footer is each block's own classes (`-box`, `-fill-main`), the same values in both.
+- **Restyles (add):**
+  - **poetry_sheet:** its `<dialog>` stays in the root like the drawer's. Its close is Poetry's ghost Button re-slotted to `sheet-close`, drawn by the restyle as a bare 16px x. Copy `neobrutalism-sheet`.
+  - **poetry_slider:** every demo slider takes `thumb_alignment: :edge` for the 20px thumb. Copy `neobrutalism-slider`.
+  - **poetry_tabs:** the trigger rules sit outside the layer. A `neobrutalism-tabs-equal` modifier gives a set equal triggers. Copy `neobrutalism-tabs`.
+  - **poetry_scroll_area:** inside `@supports selector(::-webkit-scrollbar)`, reset `scrollbar-width` and `scrollbar-color` to auto and draw the parts. The example's frame is the modifier `neobrutalism-scroll-area-frame`. Copy `neobrutalism-scroll-area`.
+  - **poetry_skeleton:** the corner applies only where the use has no `rounded-*` class. Copy `neobrutalism-skeleton`.
+- **Shooting SaaS sections:**
+  - Use `orch/n10-neobrutalism-11/bin/shoot.rb` on `https://www.neobrutalism.dev/templates/saas` with selectors such as `header`, `section.bg-chart-3`, `section@9` (cta) and `footer`. It hides sticky bars except inside the selector, so the sticky navbar shows.
+  - It adds `type:TEXT` and `enter` steps, which shoot the email capture's submitted line.
+  - `bin/saas_ids.rb` lists the page's sections.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;

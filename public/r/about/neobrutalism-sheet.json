@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-sheet",
+  "type": "registry:style",
+  "title": "Neobrutalism sheet",
+  "description": "A restyle of Poetry's sheet after the neobrutalism sheet, a flat edge panel on the page tint with a 2px ink rule on every side, square corners, a bold heading, a foreground description and a bare corner X over a black 80% backdrop.",
+  "registryDependencies": [
+    "sheet"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "37f4c70b3c20",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "sheet",
+      "url": "https://www.neobrutalism.dev/r/sheet.json",
+      "sha256": "98ca23b58c28a39c7acb92db16eefefa51c2fab663ee08ad24127b055121892c",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "sheet",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-sheet.webp",
+      "width": 2304,
+      "height": 464
+    },
+    "demo": "<%# The original's docs examples in page order: the profile sheet, a sheet from each side, and a sheet with no close button. %>\n<% lorem = \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\" %>\n<% close = { action: \"poetry--core--sheet#close\" } %>\n<div class=\"neobrutalism-sheet neobrutalism-button neobrutalism-input neobrutalism-label mx-auto flex w-full min-w-0 flex-col items-center gap-8\">\n  <%# Index: a profile form between the header and the footer. %>\n  <%= poetry_sheet(id: \"neobrutalism-sheet-index\") do |sheet| %>\n    <% sheet.with_trigger(id: \"neobrutalism-sheet-index-trigger\", variant: :default) { \"Open\" } %>\n    <% sheet.with_title { \"Edit profile\" } %>\n    <% sheet.with_description { \"Make changes to your profile here. Click save when you're done.\" } %>\n    <div class=\"grid flex-1 auto-rows-min gap-6 px-4\">\n      <div class=\"grid gap-3\">\n        <%= poetry_label(for_id: \"neobrutalism-sheet-index-name\") { \"Name\" } %>\n        <%= poetry_input(id: \"neobrutalism-sheet-index-name\", value: \"Pedro Duarte\") %>\n      </div>\n      <div class=\"grid gap-3\">\n        <%= poetry_label(for_id: \"neobrutalism-sheet-index-username\") { \"Username\" } %>\n        <%= poetry_input(id: \"neobrutalism-sheet-index-username\", value: \"@peduarte\") %>\n      </div>\n    </div>\n    <% sheet.with_footer do %>\n      <%= poetry_button(type: :submit, variant: :default) { \"Save changes\" } %>\n      <%= poetry_button(id: \"neobrutalism-sheet-index-close\", variant: :outline, data: close) { \"Close\" } %>\n    <% end %>\n  <% end %>\n\n  <%# Side: one sheet from each edge, its lorem body scrolling between the header and the footer. %>\n  <div class=\"flex gap-2\">\n    <% %i[top right bottom left].each do |side| %>\n      <%= poetry_sheet(id: \"neobrutalism-sheet-#{side}\", side: side) do |sheet| %>\n        <% sheet.with_trigger(id: \"neobrutalism-sheet-#{side}-trigger\", variant: :default, class: \"neobrutalism-button-no-shadow capitalize\") { side.to_s } %>\n        <% sheet.with_title { \"Edit profile\" } %>\n        <% sheet.with_description { \"Make changes to your profile here. Click save when you're done.\" } %>\n        <div class=\"min-h-0 overflow-y-auto px-4 text-sm\" tabindex=\"0\" role=\"region\" aria-label=\"Lorem Ipsum\">\n          <h4 class=\"mb-4 text-lg leading-none font-medium\">Lorem Ipsum</h4>\n          <% 10.times do %>\n            <p class=\"mb-4 leading-normal\"><%= lorem %></p>\n          <% end %>\n        </div>\n        <% sheet.with_footer do %>\n          <%= poetry_button(type: :submit, variant: :default) { \"Save changes\" } %>\n          <%= poetry_button(id: \"neobrutalism-sheet-#{side}-close\", variant: :outline, data: close) { \"Cancel\" } %>\n        <% end %>\n      <% end %>\n    <% end %>\n  </div>\n\n  <%# No close button: dismissed by a click outside or Escape. %>\n  <%= poetry_sheet(id: \"neobrutalism-sheet-bare\", show_close_button: false) do |sheet| %>\n    <% sheet.with_trigger(id: \"neobrutalism-sheet-bare-trigger\", variant: :outline) { \"Open Sheet\" } %>\n    <% sheet.with_title { \"No Close Button\" } %>\n    <% sheet.with_description { \"This sheet doesn't have a close button in the top-right corner. Click outside to close.\" } %>\n  <% end %>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_sheet, applied inside any element carrying the neobrutalism-sheet class (on body for the whole app), or pass class: \"neobrutalism-sheet\" to one sheet. Poetry's panel is a native <dialog> that stays inside the sheet's root, so the class on the root or any ancestor reaches the panel and its backdrop; there is no content_class: to pass. The panel is the page tint with no shadow, a 2px ink rule on every side, square corners and text at 16px weight 500, with 16px between its header, body and footer. A left or right panel runs the full height, 75 percent of the window wide and 24rem from 640px up; a top or bottom panel runs the full width at the height of its content. The header and footer pad 16px; the header keeps 6px between a bold 16px title and a 14px description in the page's text colour, and the footer stays at the foot with its actions stacked 12px apart. The close button is a bare 16px X, 16px from the top and right, with no fill or border and a 2px ink ring on keyboard focus; show_close_button: false removes it. The body adds no padding of its own: pad what goes in it (px-4, and a scrolling region also takes min-h-0 overflow-y-auto with tabindex=\"0\", role=\"region\" and an aria-label). Put a poetry_button in with_footer for each action; under a neobrutalism-button scope a default button is the original's default and variant: :outline its neutral, and with data: { action: \"poetry--core--sheet#close\" } it closes the sheet. The trigger is a plain poetry_button, so neobrutalism-button already dresses it. Sides, the slide and its timing, focus, Escape and backdrop dismissal stay Poetry's; with motion reduced the panel and its backdrop arrive and leave at once. A host repaints every neobrutalism item at once by setting --neobrutalism-background, --neobrutalism-border, --neobrutalism-border-width and --neobrutalism-border-radius on :root. Unset, the panel is the original's light blue tint (navy in the dark scheme) with the theme's foreground text, and the ink (rule, focus ring) is the theme's foreground, so it turns light in the dark scheme. The backdrop is black at 80% in both."
+}

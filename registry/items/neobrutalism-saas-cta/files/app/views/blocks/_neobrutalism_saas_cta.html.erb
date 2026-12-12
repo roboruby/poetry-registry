@@ -1,0 +1,129 @@
+<%# poetry:block title="Star call to action" description="A product's closing call to action in a bold neobrutalist look: a headline, a line of copy, an email capture and three perks on a huge main-colour star, over hundreds of small outlined stars in concentric waves." keywords="cta, call to action, signup, email, newsletter, saas, marketing, landing, neobrutalism, brutalist, stars, waves" %>
+<%# Adapted from neobrutalism components' saas-cta (MIT, Copyright (c)
+    2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.
+    Change the words and the perks below, and point the email capture's url:
+    at the host's signup route. Its look (the page tint, the ink rule, the
+    star fills and outlines) is in this item's stylesheet under the class
+    neobrutalism-saas-cta, and a host repaints it by setting the
+    --neobrutalism-* properties on :root. %>
+<%
+  perks = ["14-day free trial", "No credit card required", "Cancel anytime"]
+
+  # The waves behind the big star, drawn by the original's generator.
+  # Units are percent of the big star's width, so the waves scale with it.
+  # The first wave tucks behind the big star's rays; each next one sits
+  # further out, with slightly smaller stars, half a step round from the one
+  # inside it, until the waves pass the edges of a 4K screen. A wave's star
+  # count follows its circumference, so neighbours always overlap.
+  first_wave = { radius: 46, size: 24 }
+  shrink = 0.965 # each wave's stars relative to the previous wave's
+  step = 0.45 # radial spacing, as a share of the two waves' average size
+  overlap = 0.85 # arc between neighbours, as a share of star size
+  extra_per_wave = 2 # stars added to each wave on top of the computed count
+  max_radius = 255
+  # The section is lower than the big star, so only a band about 34% of the
+  # star's width above and below its centre ever shows. Stars wholly outside
+  # it are skipped; the margin covers rotated corners.
+  visible_half_height = 38
+  seed = 7
+  # The four wave shapes are the symbols below, in this order: s15, s22,
+  # s26, s30. The main blue is left out of the colours so the big star stays
+  # the only one in it.
+  shape_count = 4
+  colors = %w[neobrutalism-saas-cta-wave-chart-2 neobrutalism-saas-cta-wave-chart-3
+              neobrutalism-saas-cta-wave-chart-4 neobrutalism-saas-cta-wave-chart-5]
+
+  # A seeded shuffle in 32-bit integer arithmetic, so the same seed draws
+  # the same waves on every render.
+  int32 = ->(n) { (n & 0xffffffff) >= 0x80000000 ? (n & 0xffffffff) - 0x100000000 : n & 0xffffffff }
+  uint32 = ->(n) { n & 0xffffffff }
+  random = lambda do
+    seed = int32.(seed + 0x6d2b79f5)
+    t = int32.((seed ^ (uint32.(seed) >> 15)) * (1 | seed))
+    t = int32.(t + int32.((t ^ (uint32.(t) >> 7)) * (61 | t))) ^ t
+    uint32.(t ^ (uint32.(t) >> 14)) / 4_294_967_296.0
+  end
+  # An index below length that differs from avoid.
+  pick_other = lambda do |length, avoid|
+    n = (random.() * (length - 1)).floor
+    n >= avoid ? n + 1 : n
+  end
+  count_for = ->(radius, size) { ((2 * Math::PI * radius) / (size * overlap)).round + extra_per_wave }
+  # Two decimals, halves rounded up; whole numbers print without a point.
+  round2 = lambda do |n|
+    hundredths = n.negative? ? (n * 100).round(half: :down) : (n * 100).round(half: :up)
+    value = hundredths / 100.0
+    value == value.floor ? value.to_i.to_s : value.to_s
+  end
+
+  waves = []
+  wave = { count: count_for.(first_wave[:radius], first_wave[:size]), **first_wave }
+  while wave[:radius] < max_radius
+    waves << wave
+    size = wave[:size] * shrink
+    radius = wave[:radius] + ((wave[:size] + size) / 2) * step
+    wave = { count: count_for.(radius, size), radius: radius, size: size }
+  end
+
+  # Outer waves first, so the inner ones overlap them towards the centre.
+  # Positions follow the circles; only each star's shape and colour are
+  # shuffled, never repeating the previous star's in the same wave.
+  stars = waves.each_with_index.flat_map do |ring, index|
+    shape = -1
+    color = -1
+    (0...ring[:count]).filter_map do |i|
+      shape = pick_other.(shape_count, shape)
+      color = pick_other.(colors.size, color)
+      angle = ((i + (index % 2) / 2.0) / ring[:count]) * 2 * Math::PI - Math::PI / 2
+      x = 50 + ring[:radius] * Math.cos(angle)
+      y = 50 + ring[:radius] * Math.sin(angle)
+      # Half the diagonal, so a star turned 45 degrees still counts at full reach.
+      next if (y - 50).abs - ring[:size] * 0.71 > visible_half_height
+
+      { shape: shape, color: colors[color], x: round2.(x - ring[:size] / 2.0), y: round2.(y - ring[:size] / 2.0),
+        size: round2.(ring[:size]), transform: "rotate(#{(i * 37 + index * 19) % 90} #{round2.(x)} #{round2.(y)})" }
+    end
+  end.reverse
+%>
+<section class="neobrutalism-saas-cta overflow-hidden border-b-4 px-5 font-medium">
+  <%# The section is lower than the big star, so the star and the waves are
+      clipped top and bottom; the content sits in the star's solid centre,
+      clear of the clipped edges. %>
+  <div class="relative mx-auto flex min-h-105 w-full max-w-6xl items-center justify-center sm:min-h-145 md:min-h-100 lg:min-h-145">
+    <div class="absolute top-1/2 left-1/2 size-155 -translate-x-1/2 -translate-y-1/2 sm:size-195">
+      <%# Hundreds of stars, so each shape is defined once and drawn with use. %>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible">
+        <defs>
+          <symbol id="neobrutalism-saas-cta-star-0" viewBox="0 0 200 200"><%= neobrutalism_s15(class: "neobrutalism-saas-cta-star overflow-visible") %></symbol>
+          <symbol id="neobrutalism-saas-cta-star-1" viewBox="0 0 200 200"><%= neobrutalism_s22(class: "neobrutalism-saas-cta-star overflow-visible") %></symbol>
+          <symbol id="neobrutalism-saas-cta-star-2" viewBox="0 0 200 200"><%= neobrutalism_s26(class: "neobrutalism-saas-cta-star overflow-visible") %></symbol>
+          <symbol id="neobrutalism-saas-cta-star-3" viewBox="0 0 200 200"><%= neobrutalism_s30(class: "neobrutalism-saas-cta-star overflow-visible") %></symbol>
+        </defs>
+        <% stars.each do |star| %>
+          <use href="#neobrutalism-saas-cta-star-<%= star[:shape] %>" x="<%= star[:x] %>" y="<%= star[:y] %>" width="<%= star[:size] %>" height="<%= star[:size] %>" transform="<%= star[:transform] %>" class="<%= star[:color] %>"></use>
+        <% end %>
+      </svg>
+      <%= neobrutalism_s30(class: "neobrutalism-saas-cta-star neobrutalism-saas-cta-star-main pointer-events-none relative size-full overflow-visible") %>
+    </div>
+
+    <div class="neobrutalism-saas-cta-text-main-foreground relative flex w-full max-w-75 flex-col items-center text-center sm:max-w-105">
+      <h2 class="text-3xl leading-tight font-bold sm:text-4xl">
+        Your backlog won't triage itself.
+        <br>
+        Well, now it will.
+      </h2>
+      <p class="mt-3 text-sm font-medium sm:mt-4 sm:max-w-xs sm:text-base">
+        Join 2,000+ teams who plan less and ship more with Planly.
+      </p>
+
+      <div class="mt-5 flex w-full flex-col items-center gap-3 sm:mt-6">
+        <%= neobrutalism_saas_email_capture(url: "#", cta: "Get started", variant: :neutral, class: "mx-auto flex-row") %>
+        <ul class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs font-medium">
+          <% perks.each do |perk| %>
+            <li class="flex items-center gap-1"><%= poetry_icon(name: :check, class: "size-3.5") %> <%= perk %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

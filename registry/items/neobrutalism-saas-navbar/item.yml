@@ -1,0 +1,99 @@
+name: neobrutalism-saas-navbar
+type: registry:block
+title: SaaS navbar
+description: A SaaS landing page's sticky header in a bold neobrutalist look, a logo mark, four section links and two buttons on a white bar over a 4px rule, folding below md into a menu button that opens the links and the buttons in a panel under the bar.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-button
+docs: >-
+  A block is a template to adapt in place: change the brand (the mark's
+  letter and the name), the links and their anchors, the two buttons' words
+  and the menu button's two names in the values at the top of the partial.
+  The links point at the SaaS sections' ids (#features, #product, #pricing,
+  #faq). The header is sticky at the top of the page (z-40). From md up the
+  bar shows the links, underlined on hover, and Sign in and Start free trial
+  as small poetry_button in neobrutalism-button's look (the header carries
+  its class). Below md they fold into an outline icon-sm button with
+  aria-expanded and aria-controls, named Open menu or Close menu, and a small
+  controller, community--neobrutalism-saas-navbar, opens a panel under the
+  bar with the links and both buttons; a click on a panel link closes it.
+  The server renders the panel closed. The look is this item's stylesheet,
+  scoped to the neobrutalism-saas-navbar class: the bar on the theme's card
+  with a 4px ink rule at its foot and another over the open panel, the mark
+  a 32px square in the main blue with a black letter, a 2px ink border and a
+  5px corner, and the panel's links taking the light blue page tint on
+  hover. The ink is the theme's foreground and the surface its card, so in
+  the dark scheme the bar turns dark with a light rule and the tint turns
+  navy; the main fill and the black on it stay. To repaint every
+  neobrutalism item at once, set --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-background,
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root.
+css: |
+  /* Adapted from neobrutalism components' saas-navbar (MIT, Copyright (c)
+     2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components;
+     the buttons' look is neobrutalism-button's. The look comes from the
+     original site's globals.css: each value is read from a host-settable
+     --neobrutalism-* property into a private one, falling back to the
+     original's own. The ink is the theme's foreground and the white surface
+     its card, so both follow the scheme; the page tint falls back to the
+     original's light blue and its last dark navy. The main fill, and the
+     black letter on it, are the same in both. */
+  @layer base {
+    .neobrutalism-saas-navbar {
+      --neobrutalism-saas-navbar-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-saas-navbar-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-saas-navbar-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-saas-navbar-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-saas-navbar-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-navbar-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-navbar-border-radius: var(--neobrutalism-border-radius, 5px);
+      background-color: var(--neobrutalism-saas-navbar-secondary-background);
+      border-color: var(--neobrutalism-saas-navbar-border);
+      color: var(--foreground);
+    }
+
+    /* The open panel's 4px top rule, in the ink. */
+    .neobrutalism-saas-navbar-rule {
+      border-color: var(--neobrutalism-saas-navbar-border);
+    }
+
+    /* The mark: the original's border-2 border-border rounded-base on the
+       main fill, with the black main-foreground letter on it. */
+    .neobrutalism-saas-navbar-box {
+      border: var(--neobrutalism-saas-navbar-border-width) solid var(--neobrutalism-saas-navbar-border);
+      border-radius: var(--neobrutalism-saas-navbar-border-radius);
+    }
+    .neobrutalism-saas-navbar-fill-main {
+      background-color: var(--neobrutalism-saas-navbar-main);
+      color: var(--neobrutalism-saas-navbar-main-foreground);
+    }
+
+    /* The panel's links: rounded-base, and the page tint under the pointer
+       where the pointer can hover. */
+    .neobrutalism-saas-navbar-menu-link {
+      border-radius: var(--neobrutalism-saas-navbar-border-radius);
+    }
+    @media (hover: hover) {
+      .neobrutalism-saas-navbar-menu-link:hover {
+        background-color: var(--neobrutalism-saas-navbar-background);
+      }
+    }
+  }
+
+  /* The menu button draws the menu icon while the panel is closed and the x
+     while it is open, from its aria-expanded. Outside the layer, so no
+     utility on the icon can draw both. */
+  .neobrutalism-saas-navbar-toggle[aria-expanded="true"] .neobrutalism-saas-navbar-icon-open,
+  .neobrutalism-saas-navbar-toggle:not([aria-expanded="true"]) .neobrutalism-saas-navbar-icon-close {
+    display: none;
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-navbar
+  url: https://www.neobrutalism.dev/r/saas-navbar.json
+  sha256: b7b679a24379886dc4a3f8b12b9f0c5a63b7089230d423c422f41b11f3f5a756
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

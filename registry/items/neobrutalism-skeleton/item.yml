@@ -1,0 +1,60 @@
+name: neobrutalism-skeleton
+type: registry:style
+title: Neobrutalism skeleton
+description: A restyle of Poetry's skeleton after Neobrutalism components', a placeholder box in the card's surface with a 2px ink border and a 5px corner, no shadow, still pulsing.
+traits:
+  - own-colors
+restyles: skeleton
+docs: >-
+  A restyle of poetry_skeleton, applied inside any element carrying the
+  neobrutalism-skeleton class (on body for the whole app). Adapted from
+  Neobrutalism components' Skeleton (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components, src/components/ui/skeleton.tsx.
+  The box takes the card's surface, a 2px ink border and a 5px corner, with
+  no shadow, and keeps Poetry's pulse (it holds still under reduced
+  motion). Its size is still given by classes (h-4 w-[250px], size-12). A
+  use's own rounded-* class (rounded-full on a round avatar placeholder)
+  wins over the 5px corner, under every theme. The border is the page's text
+  colour, so it turns light in the dark scheme, where the surface turns to
+  the dark card. A host repaints every neobrutalism item at once by setting
+  --neobrutalism-secondary-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root.
+css: |
+  /* Adapted from Neobrutalism components' Skeleton (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/skeleton.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_skeleton through its data-slot seam, scoped to
+     .neobrutalism-skeleton.
+
+     The look reads the --neobrutalism-* properties a host sets on :root to
+     repaint every neobrutalism item at once, each resolved into a private
+     property with the original's value as its fallback. */
+
+  @layer base {
+    .neobrutalism-skeleton [data-slot="skeleton"] {
+      --neobrutalism-skeleton-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-skeleton-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-skeleton-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-skeleton-border-radius: var(--neobrutalism-border-radius, 5px);
+    }
+  }
+
+  /* Outside the layers: the fill and the corner answer the theme's own
+     cn-skeleton rules. The corner is left to a use's own rounded-* class,
+     which stays in the utilities layer and so is not overridden here. */
+  .neobrutalism-skeleton [data-slot="skeleton"] {
+    background-color: var(--neobrutalism-skeleton-secondary-background);
+    border: var(--neobrutalism-skeleton-border-width) solid var(--neobrutalism-skeleton-border);
+    box-shadow: none;
+  }
+  .neobrutalism-skeleton [data-slot="skeleton"]:not([class*="rounded"]) {
+    border-radius: var(--neobrutalism-skeleton-border-radius);
+  }
+source:
+  registry: "@neobrutalism"
+  item: skeleton
+  url: https://www.neobrutalism.dev/r/skeleton.json
+  sha256: e375ae72e52e5906b7cae99b6e87fa591353d1eeb50080d61a0def5640f1a574
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

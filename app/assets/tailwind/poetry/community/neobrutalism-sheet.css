@@ -1,0 +1,141 @@
+/* neobrutalism-sheet - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism sheet (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/sheet.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_sheet through its data-slot seam, scoped to
+   .neobrutalism-sheet. The host properties (--neobrutalism-*) resolve
+   into this item's own on the panel, which its parts and its backdrop
+   inherit. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so the sheet looks the same under
+   any Poetry theme (they set the panel's fill, shadow, text size, the
+   header's and footer's padding and gap, the title's size, weight and
+   capitals, a muted description and the backdrop's tint and blur). */
+@layer base {
+  .neobrutalism-sheet [data-slot="sheet-content"] {
+    --neobrutalism-sheet-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-sheet-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-sheet-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-sheet-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-sheet-overlay: oklch(0% 0 0 / 0.8);
+    gap: 1rem;
+    border-style: solid;
+    border-color: var(--neobrutalism-sheet-border);
+    border-width: var(--neobrutalism-sheet-border-width);
+    border-radius: 0;
+    background-color: var(--neobrutalism-sheet-background);
+    background-clip: border-box;
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  /* The sides: a left or right panel is 75% of the window, 24rem from
+     640px up, the full height; a top or bottom one is full width. */
+  .neobrutalism-sheet [data-slot="sheet-content"][data-side="left"],
+  .neobrutalism-sheet [data-slot="sheet-content"][data-side="right"] {
+    width: 75%;
+    height: 100%;
+    max-height: none;
+  }
+  @media (min-width: 640px) {
+    .neobrutalism-sheet [data-slot="sheet-content"][data-side="left"],
+    .neobrutalism-sheet [data-slot="sheet-content"][data-side="right"] {
+      max-width: 24rem;
+    }
+  }
+  .neobrutalism-sheet [data-slot="sheet-content"][data-side="top"],
+  .neobrutalism-sheet [data-slot="sheet-content"][data-side="bottom"] {
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+  /* The backdrop is black at 80% in both schemes, with no blur. */
+  .neobrutalism-sheet [data-slot="sheet-content"]::backdrop {
+    background-color: var(--neobrutalism-sheet-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The header pads 16px, with 6px between its rows, left aligned. */
+  .neobrutalism-sheet [data-slot="sheet-header"] {
+    gap: 0.375rem;
+    padding: 1rem;
+    text-align: left;
+  }
+  .neobrutalism-sheet [data-slot="sheet-footer"] {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  /* The title is 16px on 24px and bold. */
+  .neobrutalism-sheet [data-slot="sheet-title"] {
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  /* The description is 14px on 20px in the foreground, not muted. */
+  .neobrutalism-sheet [data-slot="sheet-description"] {
+    margin-top: 0;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* Outside the layers: what Poetry's close button sets with its own
+   utility classes (the ghost fill, its size and its hover) is answered
+   here, where it is outranked. The corner button is a bare 16px X: no
+   fill, no border, full opacity, the foreground colour, 5px corners,
+   16px from the top and right edges. */
+.neobrutalism-sheet [data-slot="sheet-content"] [data-slot="sheet-close"] {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 1rem;
+  height: 1rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--neobrutalism-sheet-border-radius, var(--neobrutalism-border-radius, 5px));
+  background-color: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+  opacity: 1;
+}
+.neobrutalism-sheet [data-slot="sheet-content"] [data-slot="sheet-close"]:is(:hover, :active) {
+  background-color: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+  translate: none;
+}
+.neobrutalism-sheet [data-slot="sheet-content"] [data-slot="sheet-close"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* Keyboard focus is a 2px ring of ink, 2px off the button. */
+.neobrutalism-sheet [data-slot="sheet-content"] [data-slot="sheet-close"]:focus-visible {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: var(--neobrutalism-sheet-border);
+  box-shadow: none;
+}
+/* With motion reduced the panel and its backdrop arrive and leave at
+   once; the slide and its timing are otherwise Poetry's. */
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-sheet [data-slot="sheet-content"],
+  .neobrutalism-sheet [data-slot="sheet-content"]::backdrop {
+    transition-duration: 0s;
+  }
+}
+

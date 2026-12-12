@@ -1,0 +1,125 @@
+name: neobrutalism-scroll-area
+type: registry:style
+title: Neobrutalism scroll area
+description: A restyle of Poetry's scroll area after Neobrutalism components', a 10px scrollbar with a fully rounded ink thumb, plus a framed variant with the page tint, a 2px ink border and the 4px ink shadow.
+traits:
+  - own-colors
+restyles: scroll-area
+docs: >-
+  A restyle of poetry_scroll_area, applied inside any element carrying the
+  neobrutalism-scroll-area class (on body for the whole app). Adapted from
+  Neobrutalism components' Scroll Area (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/scroll-area.tsx. The viewport stays Poetry's native,
+  focusable, labelled scroller (label: is still required); its text is
+  weight 500 and keyboard focus draws an inset 2px ink outline. Its
+  scrollbar is 10px across with a transparent track and a fully rounded ink
+  thumb inset by 1px, seven pixels across, vertical on the right and
+  horizontal at the foot. Chrome and Safari draw those parts; a browser
+  without them keeps its thin native bar, coloured ink on a transparent
+  track. Its own example frames the area, so three classes carry that:
+  neobrutalism-scroll-area-frame on poetry_scroll_area(class:) draws the
+  page tint, a 2px ink border, a 5px corner, the clipping and the 4px ink
+  shadow with the page's text colour; neobrutalism-scroll-area-padded on
+  the same element pads the scrolling content by 16px inside the bar; and
+  neobrutalism-scroll-area-photo on a wrapper draws a photo's 2px ink
+  border and 5px corner. Scrolling, the keyboard and the size classes stay
+  Poetry's. The ink is the page's text colour, so the thumb, the border and
+  the shadow turn light in the dark scheme and the page tint turns navy. A
+  host repaints every neobrutalism item at once by setting
+  --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-radius, --neobrutalism-border-width,
+  --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root.
+css: |
+  /* Adapted from Neobrutalism components' Scroll Area (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/scroll-area.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_scroll_area through its data-slot seam, scoped to
+     .neobrutalism-scroll-area.
+
+     Each --neobrutalism-* property a host sets on :root is resolved into a
+     private property on the area, with the original's value as its fallback.
+     The ink (thumb, border, shadow, focus outline) is the foreground. */
+
+  @layer base {
+    .neobrutalism-scroll-area [data-slot="scroll-area"] {
+      --neobrutalism-scroll-area-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-scroll-area-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-scroll-area-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-scroll-area-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-scroll-area-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-scroll-area-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-scroll-area-shadow: var(--neobrutalism-scroll-area-box-shadow-x) var(--neobrutalism-scroll-area-box-shadow-y) 0 0 var(--neobrutalism-scroll-area-border);
+    }
+  }
+
+  /* The viewport: weight 500, and an inset ink outline for keyboard focus
+     (the frame clips an outer ring). Outside the layer so it beats Poetry's
+     ring utilities. The fallback bar is thin, in the ink on a clear track. */
+  .neobrutalism-scroll-area [data-slot="scroll-area-viewport"] {
+    font-weight: 500;
+    scrollbar-width: thin;
+    scrollbar-color: var(--neobrutalism-scroll-area-border) transparent;
+  }
+  .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--neobrutalism-scroll-area-border);
+    outline-offset: -2px;
+  }
+
+  /* Where the platform draws scrollbar parts, draw the original's bar: 10px
+     across, a clear track and a fully rounded thumb, seven pixels across
+     (1px of padding and a 1px transparent edge on the content side). */
+  @supports selector(::-webkit-scrollbar) {
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"] {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+      background: transparent;
+    }
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar-track,
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar-thumb {
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      background-color: var(--neobrutalism-scroll-area-border);
+      background-clip: padding-box;
+    }
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar-thumb:vertical {
+      border-left-width: 2px;
+    }
+    .neobrutalism-scroll-area [data-slot="scroll-area-viewport"]::-webkit-scrollbar-thumb:horizontal {
+      border-top-width: 2px;
+    }
+  }
+
+  /* The example's own frame, padding and photo, as three classes. */
+  .neobrutalism-scroll-area .neobrutalism-scroll-area-frame {
+    overflow: hidden;
+    border: var(--neobrutalism-scroll-area-border-width) solid var(--neobrutalism-scroll-area-border);
+    border-radius: var(--neobrutalism-scroll-area-border-radius);
+    background-color: var(--neobrutalism-scroll-area-background);
+    color: var(--foreground);
+    box-shadow: var(--neobrutalism-scroll-area-shadow);
+  }
+  .neobrutalism-scroll-area .neobrutalism-scroll-area-padded [data-slot="scroll-area-viewport"] {
+    padding: calc(var(--spacing) * 4);
+  }
+  .neobrutalism-scroll-area .neobrutalism-scroll-area-photo {
+    overflow: hidden;
+    border: var(--neobrutalism-scroll-area-border-width) solid var(--neobrutalism-scroll-area-border);
+    border-radius: var(--neobrutalism-scroll-area-border-radius);
+  }
+source:
+  registry: "@neobrutalism"
+  item: scroll-area
+  url: https://www.neobrutalism.dev/r/scroll-area.json
+  sha256: 903182074001c3cbc1fe2e792a2ac0792cc2d758eeed7ffc64314985af46ec9a
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

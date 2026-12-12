@@ -1,0 +1,74 @@
+name: neobrutalism-saas-email-capture
+type: registry:component
+title: SaaS - Email capture
+description: An email field and a submit button in a stack that turns into a row, or, once the address is taken, a green line with a check and a thank-you, in a 2px ink border with a hard 4px shadow.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-input
+  - neobrutalism-button
+docs: >-
+  neobrutalism_saas_email_capture(url: signups_path) draws a form for an
+  email address: a visually hidden "Work email" label, a 44px field and a
+  44px submit button, stacked below the small breakpoint and in a row from
+  it, at most 28rem wide. The field posts as email (name: "subscriber[email]"
+  nests it) to url:, with the authenticity token. cta: changes the button's
+  words ("Get started"), and variant: :neutral draws the button on the white
+  surface in place of the main blue. Once the host has the address it renders
+  the page again with submitted: true, which draws the original's line in
+  place of the form: a green box with a check and "You're on the list.
+  Check your inbox.", black in both schemes. The original's submit only swaps
+  that line in and sends nothing; the port leaves that client-side swap out
+  and posts the address instead. class: passes through to the form or the
+  line. The ink and the white surfaces follow the scheme. A host repaints
+  every neobrutalism item at once by setting --neobrutalism-main-foreground,
+  --neobrutalism-border, --neobrutalism-border-width,
+  --neobrutalism-border-radius, --neobrutalism-box-shadow-x,
+  --neobrutalism-box-shadow-y and --neobrutalism-chart-4 on :root.
+css: |
+  /* Adapted from Neobrutalism components' saas-email-capture (MIT,
+     Copyright (c) 2023 Samuel Breznjak),
+     ekmas/neobrutalism-components: src/components/templates/saas/email-capture.tsx,
+     its tokens from the site's globals.css. The field and the button wear
+     neobrutalism-input and neobrutalism-button; the thank-you line's look is
+     here, each value read from a host-settable --neobrutalism-* property into
+     a private one on the line, falling back to the original's own. The ink is
+     the theme's foreground, so it follows the scheme; the green fill and the
+     black text on it are the same in both. */
+  @layer base {
+    .neobrutalism-saas-email-capture-line {
+      --neobrutalism-saas-email-capture-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-saas-email-capture-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-saas-email-capture-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-saas-email-capture-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-saas-email-capture-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-saas-email-capture-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      --neobrutalism-saas-email-capture-shadow: var(--neobrutalism-saas-email-capture-box-shadow-x) var(--neobrutalism-saas-email-capture-box-shadow-y) 0 0 var(--neobrutalism-saas-email-capture-border);
+      --neobrutalism-saas-email-capture-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      font-weight: 700;
+      line-height: 1.25rem;
+    }
+
+    /* The original's border-2 border-border rounded-base, and its shadow-shadow. */
+    .neobrutalism-saas-email-capture-box {
+      border: var(--neobrutalism-saas-email-capture-border-width) solid var(--neobrutalism-saas-email-capture-border);
+      border-radius: var(--neobrutalism-saas-email-capture-border-radius);
+    }
+    .neobrutalism-saas-email-capture-shadow {
+      box-shadow: var(--neobrutalism-saas-email-capture-shadow);
+    }
+
+    /* A bright fill always carries the black main-foreground. */
+    .neobrutalism-saas-email-capture-fill-chart-4 {
+      background-color: var(--neobrutalism-saas-email-capture-chart-4);
+      color: var(--neobrutalism-saas-email-capture-main-foreground);
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: saas-email-capture
+  url: https://www.neobrutalism.dev/r/saas-email-capture.json
+  sha256: 5af651b500066dfbd98f7ac4e74a0da74cfb206d11e138835346b639e79b3309
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak
