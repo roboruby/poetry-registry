@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-form",
+  "type": "registry:style",
+  "title": "Neobrutalism form",
+  "description": "A restyle of the fields Poetry's form builder renders after Neobrutalism components' Form, a bold ink label, an ink description and a red error line in an 8px grid, with the label staying in the ink when the field is invalid.",
+  "registryDependencies": [
+    "field"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "61934f3bfe1f",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "form",
+      "url": "https://www.neobrutalism.dev/r/form.json",
+      "sha256": "87e1c58b51536263041997657026cfac9738b969739bd510edb21973c7168f8b",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "field",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-form.webp",
+      "width": 2304,
+      "height": 1616
+    },
+    "demo": "<%\n  profile_class = Class.new do\n    include ActiveModel::Model\n    attr_accessor :username\n    def self.name = \"Profile\"\n  end\n  short = profile_class.new(username: \"a\")\n  short.errors.add(:username, \"must be at least 2 characters.\")\n%>\n<div class=\"neobrutalism-label neobrutalism-input neobrutalism-button neobrutalism-card flex w-full min-w-0 flex-col items-center gap-12 pr-1\">\n  <%# Default: one field and a submit, 32px apart as the original's space-y-8. %>\n  <div class=\"w-full max-w-xs\">\n    <%= form_with(model: profile_class.new(username: \"\"), as: :profile, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"neobrutalism-form space-y-8\", id: \"neobrutalism-form-default\") do |f| %>\n      <%= f.input :username, label: \"Username\", hint: \"This is your public display name.\", placeholder: \"ekmas\" %>\n      <%= f.submit \"Submit\" %>\n    <% end %>\n  </div>\n\n  <%# The same form after a submit the record refused: the label and hint stay in the ink, the message is red. %>\n  <div class=\"w-full max-w-xs\">\n    <%= form_with(model: short, as: :invalid_profile, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"neobrutalism-form space-y-8\", id: \"neobrutalism-form-invalid\") do |f| %>\n      <%= f.input :username, label: \"Username\", hint: \"This is your public display name.\", placeholder: \"ekmas\" %>\n      <%= f.submit \"Submit\" %>\n    <% end %>\n  </div>\n\n  <%# The Input example: the field in a card, with Reset and Save in its footer. %>\n  <%= poetry_card(class: \"w-full max-w-md\", id: \"neobrutalism-form-card\") do |card| %>\n    <% card.with_title { \"Profile Settings\" } %>\n    <% card.with_description { \"Update your profile information below.\" } %>\n    <%= form_with(model: profile_class.new(username: \"\"), as: :card_profile, url: \"#\", method: :post, builder: Poetry::Ui::FormBuilder, class: \"neobrutalism-form grid gap-6\", id: \"neobrutalism-form-card-form\") do |f| %>\n      <%= f.input :username, label: \"Username\", hint: \"This is your public display name. Must be between 3 and 10 characters. Must only contain letters, numbers, and underscores.\", placeholder: \"shadcn\", autocomplete: \"username\" %>\n    <% end %>\n    <% card.with_footer(class: \"gap-2\") do %>\n      <%= poetry_button(variant: :outline, type: :reset, form: \"neobrutalism-form-card-form\") { \"Reset\" } %>\n      <%= poetry_button(type: :submit, form: \"neobrutalism-form-card-form\") { \"Save\" } %>\n    <% end %>\n  <% end %>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of the fields a form_with (builder: Poetry::Ui::FormBuilder) renders through f.input and f.field, applied inside any element carrying the neobrutalism-form class, best on the form itself: form_with(model: record, builder: Poetry::Ui::FormBuilder, class: \"neobrutalism-form space-y-8\"). Adapted from Neobrutalism components' Form (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/form.tsx. The original's wiring (ids, aria-describedby, aria-invalid) is what the builder already does, so this is its look. A field is a column with an 8px gap at weight 500; its label is 14px bold on a 14px line in the page's text colour; its description (the hint: option) is 14px on a 20px line at weight 500 in the same colour, not muted; its error line (a record's error on the attribute) is 14px at weight 500 in the original's red-500. Unlike the library's field, an invalid field keeps its label and description in the ink: only the error line is red. Put neobrutalism-label, neobrutalism-input and neobrutalism-button on the same root to restyle the label, the control and the submit button (f.submit) the way the original does; the spacing between the fields and the button is the form's own (space-y-8 in the original). The text colour is the page's, so it turns light in the dark scheme while the red stays. A host repaints every neobrutalism item at once by setting --neobrutalism-main, --neobrutalism-main-foreground, --neobrutalism-secondary-background, --neobrutalism-border, --neobrutalism-border-width, --neobrutalism-border-radius, --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root; the form's own look reads none of them, the label, control and button restyles read theirs. Options and markup stay Poetry's."
+}

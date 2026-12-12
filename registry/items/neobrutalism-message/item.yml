@@ -1,0 +1,108 @@
+---
+name: neobrutalism-message
+type: registry:style
+title: Neobrutalism message
+description: A restyle of Poetry's chat message after the neobrutalism message, a row with a round avatar in a 2px ink border on the page tint, a content column with header and footer in the page's text, and a group that stacks rows 8px apart.
+traits:
+- own-colors
+restyles: message
+docs: 'A restyle of poetry_message and poetry_message_group, applied inside any element carrying the neobrutalism-message class (on body for the whole app), or pass class: "neobrutalism-message" to one message. Adapted from Neobrutalism components'' Message (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/message.tsx. The options, slots and markup are Poetry''s: align: :end mirrors the row, and the avatar, header and footer slots hold what the original''s parts hold. The row sits 8px apart in 14px words at weight 500, the content column 10px apart. The avatar slot is a 40px circle in a 2px ink border on the page tint, top aligned, and the avatar inside fills it with no outline of its own and its initials on the tint. The header and footer are 12px words at weight 500 in the page''s text colour, 12px either side (none when the message holds a ghost bubble), the footer at the end of an end-aligned message. A message group stacks its messages 8px apart. The bubbles and avatars inside are the looks of neobrutalism-bubble and neobrutalism-avatar, and a quick action under a bubble is a poetry_button with variant: :outline, size: :icon-sm and class: "neobrutalism-button-no-shadow": put those scope classes beside this one on the root. The ink and the tint turn light and navy in the dark scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-background, --neobrutalism-border and --neobrutalism-border-width on :root.'
+css: |
+  /* Adapted from Neobrutalism components' Message (MIT, Copyright (c) 2023
+     Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/message.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_message through its data-slot seam, scoped to
+     .neobrutalism-message. The host properties (--neobrutalism-*) resolve into
+     this item's own on each avatar box; the bubbles and avatars inside keep
+     their own restyles (neobrutalism-bubble, neobrutalism-avatar), which the
+     scope class of the same name switches on. */
+
+  @layer base {
+    /* The row: 8px between the avatar and the column, 14px words at weight 500
+       on a 20px line, whatever size a theme sets. */
+    :is(.neobrutalism-message[data-slot="message"], .neobrutalism-message [data-slot="message"]) {
+      gap: calc(var(--spacing) * 2);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* The avatar box: a 40px circle in a 2px ink border on the page tint. */
+    :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) {
+      --neobrutalism-message-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-message-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-message-border-width: var(--neobrutalism-border-width, 2px);
+      box-sizing: border-box;
+      border: var(--neobrutalism-message-border-width) solid var(--neobrutalism-message-border);
+      border-radius: 9999px;
+      background-color: var(--neobrutalism-message-background);
+      padding: 0;
+      box-shadow: none;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+    }
+    /* The avatar inside fills the box with no outline of its own, its initials
+       on the tint. */
+    :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) [data-slot="avatar"] {
+      outline: 0;
+      box-shadow: none;
+    }
+    :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) [data-slot="avatar-fallback"] {
+      background-color: var(--neobrutalism-message-background);
+      color: var(--foreground);
+    }
+    /* The column: 10px between its parts. */
+    :is(.neobrutalism-message[data-slot="message-content"], .neobrutalism-message [data-slot="message-content"]) {
+      gap: calc(var(--spacing) * 2.5);
+    }
+    /* Header and footer: 12px words at weight 500 in the page's text colour,
+       12px either side. */
+    :is(.neobrutalism-message[data-slot="message-header"], .neobrutalism-message [data-slot="message-header"], .neobrutalism-message[data-slot="message-footer"], .neobrutalism-message [data-slot="message-footer"]) {
+      padding-inline: calc(var(--spacing) * 3);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      font-weight: 500;
+      color: var(--foreground);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* A group stacks its messages 8px apart. */
+    :is(.neobrutalism-message[data-slot="message-group"], .neobrutalism-message [data-slot="message-group"]) {
+      gap: calc(var(--spacing) * 2);
+    }
+  }
+
+  /* Outside the layers: what Poetry's own utility classes set on the avatar box
+     (its width, its end alignment, its muted fill, its lift above a footer) and
+     a theme's rules on the avatar inside and on the header and footer. */
+  :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    align-self: flex-start;
+    translate: none;
+  }
+  :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) [data-slot="avatar"][data-size] {
+    width: 100%;
+    height: 100%;
+    outline: 0;
+  }
+  :is(.neobrutalism-message[data-slot="message-avatar"], .neobrutalism-message [data-slot="message-avatar"]) [data-slot="avatar"][data-size] [data-slot="avatar-fallback"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+  /* A ghost bubble in the row takes the header and footer's side padding. */
+  :is(.neobrutalism-message[data-slot="message"], .neobrutalism-message [data-slot="message"]):has([data-variant="ghost"]) :is([data-slot="message-header"], [data-slot="message-footer"]) {
+    padding-inline: 0;
+  }
+source:
+  registry: "@neobrutalism"
+  item: message
+  url: https://www.neobrutalism.dev/r/message.json
+  sha256: 53563908338d63b56779c881172104b72e56cf02ab6f42f91163c5a3412df01b
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

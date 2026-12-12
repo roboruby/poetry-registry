@@ -1,0 +1,188 @@
+/* neobrutalism-dashboard - installed by bin/rails g poetry:add */
+/* Adapted from neobrutalism components' dashboard template (MIT,
+   Copyright (c) 2023 Samuel Breznjak),
+   https://github.com/ekmas/neobrutalism-components: the Overview page of
+   src/components/templates/dashboard, its tokens from the site's
+   globals.css. Each value is read from a host-settable --neobrutalism-*
+   property into a private one on the block's root, falling back to the
+   original's own. The ink is the theme's foreground and the white
+   surfaces its card, so both follow the scheme; the page tint falls back
+   to the original's light blue and its last dark navy. The bright fills,
+   and the black text on them, are the same in both. The sidebar, cards,
+   badges, charts, select, buttons, table, menu and avatar take their
+   look from their own restyles; what is here is the block's own. */
+@layer base {
+  .neobrutalism-dashboard {
+    --neobrutalism-dashboard-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-dashboard-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-dashboard-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-dashboard-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-dashboard-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-dashboard-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-dashboard-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-dashboard-chart-1: var(--neobrutalism-chart-1, #5294ff);
+    --neobrutalism-dashboard-chart-2: var(--neobrutalism-chart-2, #ff4d50);
+    --neobrutalism-dashboard-chart-3: var(--neobrutalism-chart-3, #facc00);
+    --neobrutalism-dashboard-chart-4: var(--neobrutalism-chart-4, #05e17a);
+    --neobrutalism-dashboard-chart-5: var(--neobrutalism-chart-5, #7a83ff);
+    color: var(--foreground);
+  }
+
+  /* Folded, the column is as wide as the header is tall: a 64px rail. */
+  .neobrutalism-dashboard [data-slot="sidebar"] {
+    --sidebar-width-icon: 4rem;
+  }
+
+  /* The original's border-2 border-border rounded-base, the same border
+     without the corners (the swatches and the bars round themselves),
+     and the header's rule below. */
+  .neobrutalism-dashboard-box {
+    border: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+    border-radius: var(--neobrutalism-dashboard-border-radius);
+  }
+  .neobrutalism-dashboard-edge {
+    border: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+  }
+  .neobrutalism-dashboard-rule {
+    border-bottom: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+  }
+
+  /* The user's initials on the yellow, in black. */
+  .neobrutalism-dashboard .neobrutalism-dashboard-avatar [data-slot="avatar-fallback"] {
+    background-color: var(--neobrutalism-dashboard-chart-3);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+
+  /* A sparkline is a filled area in its chart colour, outlined in the
+     ink all round, as the original's small area chart is. The line
+     through the points is the area's own top edge. */
+  .neobrutalism-dashboard-spark [data-slot="sparkline-area"] {
+    fill-opacity: 1;
+    stroke: var(--neobrutalism-dashboard-border);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+  .neobrutalism-dashboard-spark [data-slot="sparkline-line"] {
+    display: none;
+  }
+  .neobrutalism-dashboard-spark-chart-1 [data-slot="sparkline-area"] {
+    fill: var(--neobrutalism-dashboard-chart-1);
+  }
+  .neobrutalism-dashboard-spark-chart-3 [data-slot="sparkline-area"] {
+    fill: var(--neobrutalism-dashboard-chart-3);
+  }
+  .neobrutalism-dashboard-spark-chart-4 [data-slot="sparkline-area"] {
+    fill: var(--neobrutalism-dashboard-chart-4);
+  }
+  .neobrutalism-dashboard-spark-chart-5 [data-slot="sparkline-area"] {
+    fill: var(--neobrutalism-dashboard-chart-5);
+  }
+
+  /* The charts' tick labels are in the page's text, as the original
+     sets them, not muted. */
+  .neobrutalism-dashboard [data-slot="chart"] :is([data-slot="chart-x-axis"], [data-slot="chart-y-axis"]) text {
+    fill: var(--foreground);
+  }
+
+  /* The period before is a dashed ink line through a dot a day: its
+     area draws no fill and no outline, its top edge is dashed 6 on 4,
+     and its dots (the chart's own hover markers) stay shown, 4px in its
+     yellow with a 1px ink ring. */
+  .neobrutalism-dashboard-trend [data-slot="chart-area"][data-key="previous"] {
+    fill-opacity: 0;
+    stroke: none;
+  }
+  .neobrutalism-dashboard-trend [data-slot="chart-area-stroke"][data-key="previous"] {
+    stroke-dasharray: 6 4;
+  }
+  .neobrutalism-dashboard-trend [data-slot="chart-areas"] ~ [data-slot="chart-active-dots"] [data-slot="chart-active-dot"][data-key="previous"] {
+    display: inline;
+    fill: var(--color-previous);
+    stroke: var(--neobrutalism-dashboard-border);
+    stroke-width: 1px;
+  }
+
+  /* A day label for every so many days, counted back from the last, as
+     the page widens: every ninth on a phone, sixth, third beside the
+     full-width card, fourth when the card shares its row. */
+  .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text {
+    display: none;
+  }
+  @container neobrutalism-dashboard (width < 32rem) {
+    .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(9n + 1) {
+      display: inline;
+    }
+  }
+  @container neobrutalism-dashboard (32rem <= width < 48rem) {
+    .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(6n + 1) {
+      display: inline;
+    }
+  }
+  @container neobrutalism-dashboard (48rem <= width < 64rem) {
+    .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(3n + 1) {
+      display: inline;
+    }
+  }
+  @container neobrutalism-dashboard (width >= 64rem) {
+    .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(4n + 1) {
+      display: inline;
+    }
+  }
+
+  /* The donut's hole: the total in bold 20px over the caption at 12px,
+     the pair centred, both in the page's text. */
+  .neobrutalism-dashboard-donut [data-slot="chart-center-label"] {
+    transform: translateY(-8px);
+  }
+  .neobrutalism-dashboard-donut [data-slot="chart-center-label"] tspan:first-child {
+    fill: var(--foreground);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .neobrutalism-dashboard-donut [data-slot="chart-center-label"] tspan:last-child {
+    fill: var(--foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+/* The fills sit outside the layer: they have to beat the restyles of the
+   composed card, badge and select trigger, which set a fill of their own
+   in the base layer. The page tint and the white surface carry the
+   theme's text; a bright fill always carries the black main-foreground.
+   The table's rows take their tint outside the layer too, so the white
+   rows name the table body as well. */
+.neobrutalism-dashboard-fill-main {
+  background-color: var(--neobrutalism-dashboard-main);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+.neobrutalism-dashboard-fill-background {
+  background-color: var(--neobrutalism-dashboard-background);
+  color: var(--foreground);
+}
+.neobrutalism-dashboard-fill-secondary-background,
+.neobrutalism-dashboard [data-slot="table-body"] [data-slot="table-row"].neobrutalism-dashboard-fill-secondary-background {
+  background-color: var(--neobrutalism-dashboard-secondary-background);
+  color: var(--foreground);
+}
+.neobrutalism-dashboard-fill-chart-1 {
+  background-color: var(--neobrutalism-dashboard-chart-1);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+.neobrutalism-dashboard-fill-chart-2 {
+  background-color: var(--neobrutalism-dashboard-chart-2);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+.neobrutalism-dashboard-fill-chart-3 {
+  background-color: var(--neobrutalism-dashboard-chart-3);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+.neobrutalism-dashboard-fill-chart-4 {
+  background-color: var(--neobrutalism-dashboard-chart-4);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+.neobrutalism-dashboard-fill-chart-5 {
+  background-color: var(--neobrutalism-dashboard-chart-5);
+  color: var(--neobrutalism-dashboard-main-foreground);
+}
+

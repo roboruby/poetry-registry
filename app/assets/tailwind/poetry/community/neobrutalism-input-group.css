@@ -1,0 +1,296 @@
+/* neobrutalism-input-group - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Input Group (MIT, Copyright (c)
+   2023 Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/input-group.tsx, its tokens from the site's
+   globals.css. A restyle of poetry_input_group through its data-slot
+   seams, scoped to .neobrutalism-input-group (on the group or an
+   ancestor).
+
+   The host properties (--neobrutalism-*) resolve into this item's own on
+   the group, which its addons, text, buttons and field inherit. The
+   border's red when a field is invalid is the original's red-500, a raw
+   colour with no public name. */
+
+/* Layout and type sit in the base layer with Poetry's theme rules; the
+   [role="group"] attribute lifts each selector over a theme's corner and
+   height chains, and a caller's own utilities still win. What the
+   original forces with ! is forced here too: no shadow and no slide on
+   any button. */
+@layer base {
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] {
+    --neobrutalism-input-group-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-input-group-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-input-group-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-input-group-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-input-group-invalid: oklch(63.7% 0.237 25.331);
+    height: calc(var(--spacing) * 10);
+    border-radius: var(--neobrutalism-input-group-border-radius);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  /* A textarea or a block addon makes the group as tall as its content
+     and lays it out as a column. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:is(:has(> textarea), :has(> [data-align="block-start"]), :has(> [data-align="block-end"])) {
+    height: auto;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:is(:has(> [data-align="block-start"]), :has(> [data-align="block-end"])) {
+    flex-direction: column;
+  }
+
+  /* The field: no border, fill, ring, shadow or corner of its own, the
+     group draws them. It fills the row. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-control"] {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: calc(var(--spacing) * 10);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-radius: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--foreground);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] textarea[data-slot="input-group-control"] {
+    height: auto;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has(> [data-align="inline-start"]) > input[data-slot="input-group-control"] {
+    padding-left: calc(var(--spacing) * 1.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has(> [data-align="inline-end"]) > input[data-slot="input-group-control"] {
+    padding-right: calc(var(--spacing) * 1.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has(> [data-align="block-end"]) > input[data-slot="input-group-control"] {
+    padding-top: calc(var(--spacing) * 3);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has(> [data-align="block-start"]) > input[data-slot="input-group-control"] {
+    padding-bottom: calc(var(--spacing) * 3);
+  }
+
+  /* A field above or below a block addon takes the height the original's
+     column gives it, 38px. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:is(:has(> [data-align="block-start"]), :has(> [data-align="block-end"])) > input[data-slot="input-group-control"] {
+    min-height: calc(var(--spacing) * 9.5);
+  }
+
+  /* An addon: 14px at weight 500 in the page's text colour (never the
+     theme's muted one), an 8px gap, 6px above and below, 16px icons. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"] {
+    height: auto;
+    gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 1.5);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"] svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  /* Inline: 8px on the outer side, a button or a key pulling in a little. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-start"] {
+    padding-left: calc(var(--spacing) * 2);
+    padding-right: 0;
+    margin-left: 0;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-end"] {
+    padding-right: calc(var(--spacing) * 2);
+    padding-left: 0;
+    margin-right: 0;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-start"]:has(> [data-slot="button"]) {
+    margin-left: -0.3rem;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-end"]:has(> [data-slot="button"]) {
+    margin-right: -0.3rem;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-start"]:has(> kbd) {
+    margin-left: -0.15rem;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="inline-end"]:has(> kbd) {
+    margin-right: -0.15rem;
+  }
+  /* A solid button fills the addon, and the addon fills the group's
+     height with no margin or padding of its own. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align^="inline"]:has(> [data-slot="button"]:not([data-variant="ghost"])) {
+    margin: 0;
+    padding: 0;
+    align-self: stretch;
+  }
+  /* Block: the full width, 10px sides, 8px at the open edge. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"]:is([data-align="block-start"], [data-align="block-end"]) {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="block-start"] {
+    padding-top: calc(var(--spacing) * 2);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="block-end"] {
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+  /* A rule between a block addon and the field: border-b-2 or border-t-2
+     on the addon, drawn in the ink with 8px on its side. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"]:is(.border-t-2, .border-b-2) {
+    border-style: solid;
+    border-color: var(--neobrutalism-input-group-border);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="block-start"].border-b-2 {
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] > [data-slot="input-group-addon"][data-align="block-end"].border-t-2 {
+    padding-top: calc(var(--spacing) * 2);
+  }
+
+  /* The text: the same type as the addon, in the page's text colour. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] .cn-input-group-text {
+    gap: calc(var(--spacing) * 2);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] .cn-input-group-text svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+
+  /* Every button is flat and stays put, hovered or pressed: the
+     original's shadow-none! and hover:translate-*-0!. Its size, gap,
+     corner and type are set for every theme. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-size] {
+    box-shadow: none !important;
+    translate: 0 0 !important;
+    gap: calc(var(--spacing) * 2);
+    border-radius: var(--neobrutalism-input-group-border-radius);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-size="xs"] {
+    height: calc(var(--spacing) * 6);
+    gap: calc(var(--spacing) * 1);
+    padding: 0 calc(var(--spacing) * 1.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-size="sm"] {
+    height: calc(var(--spacing) * 8);
+    padding: 0 calc(var(--spacing) * 2.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-size="icon-xs"] {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    padding: 0;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-size="icon-sm"] {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    padding: 0;
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"]:is([data-size="xs"], [data-size="icon-xs"]) svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"]:is([data-size="sm"], [data-size="icon-sm"]) svg:not([class*="size-"]) {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  /* A flat button: no border, no fill, the page's text colour. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-variant="ghost"] {
+    border-width: 0;
+    background-color: transparent;
+    color: var(--foreground);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-variant="ghost"]:is(:hover, :focus-visible, :active, [aria-expanded="true"]) {
+    background-color: transparent;
+    color: var(--foreground);
+  }
+  /* A solid button in an inline addon: as tall as the group's inside,
+     square on its inner side behind a 2px ink rule, rounded on its outer
+     side, 12px across. */
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"][data-align^="inline"] > [data-slot="button"][data-size]:not([data-variant="ghost"]) {
+    height: 100%;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--neobrutalism-input-group-border);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"][data-align^="inline"] > [data-slot="button"]:is([data-size="xs"], [data-size="sm"]):not([data-variant="ghost"]) {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"][data-align="inline-end"] > [data-slot="button"][data-size]:not([data-variant="ghost"]) {
+    border-radius: 0 var(--neobrutalism-input-group-border-radius) var(--neobrutalism-input-group-border-radius) 0;
+    border-left-width: var(--neobrutalism-input-group-border-width);
+  }
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"][data-align="inline-start"] > [data-slot="button"][data-size]:not([data-variant="ghost"]) {
+    border-radius: var(--neobrutalism-input-group-border-radius) 0 0 var(--neobrutalism-input-group-border-radius);
+    border-right-width: var(--neobrutalism-input-group-border-width);
+  }
+}
+
+/* Outside the layers: the border, the fill, the ring, the placeholder and
+   the transition answer what the theme's cn-input-group utilities and
+   Poetry's own set (a tinted or transparent fill, a shadow ring, a muted
+   border, a ring-coloured border on focus, a destructive one when
+   invalid, a bottom-only border in one theme). The border stays the ink
+   and the ring is an outline 2px off the group, whatever the state; only
+   an invalid field turns the border red. */
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] {
+  border: var(--neobrutalism-input-group-border-width) solid var(--neobrutalism-input-group-border);
+  background-color: var(--neobrutalism-input-group-secondary-background);
+  box-shadow: none;
+  outline: 0 solid var(--neobrutalism-input-group-border);
+  outline-offset: 0;
+  transition-property: outline-color, outline-offset, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:is(:has([data-slot="input-group-control"]:focus-visible), :has([data-slot][aria-invalid="true"]), :has(:disabled)) {
+  border-color: var(--neobrutalism-input-group-border);
+  background-color: var(--neobrutalism-input-group-secondary-background);
+  box-shadow: none;
+}
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has([data-slot="input-group-control"]:focus-visible) {
+  outline: 2px solid var(--neobrutalism-input-group-border);
+  outline-offset: 2px;
+}
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has([data-slot][aria-invalid="true"]) {
+  border-color: var(--neobrutalism-input-group-invalid);
+}
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"]:has(:disabled) {
+  opacity: 0.5;
+}
+/* The field draws nothing of its own in any state. */
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-control"],
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-control"]:is(:hover, :focus, :focus-visible, :disabled, [aria-invalid="true"]) {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-control"]::placeholder {
+  color: color-mix(in oklab, var(--foreground) 50%, transparent);
+}
+/* The textarea is 80px at least and never resizes; Poetry's textarea sets
+   its own minimum height with a utility class. */
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] textarea[data-slot="input-group-control"] {
+  min-height: calc(var(--spacing) * 20);
+  resize: none;
+}
+/* A flat button's keyboard focus is a 2px ink outline 2px off it, as the
+   solid ones draw. */
+:is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] [data-slot="input-group-addon"] [data-slot="button"][data-variant="ghost"]:focus-visible {
+  outline: 2px solid var(--neobrutalism-input-group-border);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.neobrutalism-input-group[data-slot="input-group"], .neobrutalism-input-group [data-slot="input-group"])[role="group"] {
+    transition-duration: 0s;
+  }
+}
+

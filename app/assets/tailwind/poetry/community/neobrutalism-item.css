@@ -1,0 +1,165 @@
+/* neobrutalism-item - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism item (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/item.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_item and poetry_item_group through their data-slot
+   seam, scoped to .neobrutalism-item. The host properties
+   (--neobrutalism-*) resolve into this item's own on each row, which its
+   parts inherit: the page tint, the main fill and the ink. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity. Every property it depends on is set, so a row looks
+   the same under any Poetry theme (they change the corner, the text size,
+   the title's case and weight, the padding and the media's size). All
+   three variants take the one look. */
+@layer base {
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) {
+    --neobrutalism-item-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-item-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-item-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-item-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-item-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-item-border-radius: var(--neobrutalism-border-radius, 5px);
+    gap: 0.875rem;
+    padding: 0.875rem 1rem;
+    border: var(--neobrutalism-item-border-width) solid var(--neobrutalism-item-border);
+    border-radius: var(--neobrutalism-item-border-radius);
+    background-color: var(--neobrutalism-item-background);
+    box-shadow: none;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="sm"] {
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="xs"] {
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+
+  /* The media: a bare 20px icon, or a 40px picture (32 and 24 in the
+     smaller rows) with its own 2px ink border and 5px corner. With a
+     description beside it, it sits 2px down and top-aligned. */
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-media"] {
+    gap: 0.5rem;
+    translate: 0 0;
+    align-self: auto;
+    background-color: transparent;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):has(> [data-slot="item-content"] > [data-slot="item-description"]) > [data-slot="item-media"] {
+    translate: 0 0.125rem;
+    align-self: flex-start;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-media"][data-variant="icon"] svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-media"][data-variant="image"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border: var(--neobrutalism-item-border-width) solid var(--neobrutalism-item-border);
+    border-radius: var(--neobrutalism-item-border-radius);
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="sm"] > [data-slot="item-media"][data-variant="image"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="xs"] > [data-slot="item-media"][data-variant="image"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-media"][data-variant="image"] :is(img, svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The content column: 4px between title and description, none at xs. */
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-content"] {
+    gap: 0.25rem;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="xs"] > [data-slot="item-content"] {
+    gap: 0;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) [data-slot="item-title"] {
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: 1.375;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    text-underline-offset: 4px;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) [data-slot="item-description"] {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-align: left;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"])[data-size="xs"] [data-slot="item-description"] {
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-actions"],
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-header"],
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) > [data-slot="item-footer"] {
+    gap: 0.5rem;
+  }
+
+  /* The group: a column 16px apart, 10px when its rows are sm and 8px at xs. */
+  :is(.neobrutalism-item[data-slot="item-group"], .neobrutalism-item [data-slot="item-group"]) {
+    gap: 1rem;
+  }
+  :is(.neobrutalism-item[data-slot="item-group"], .neobrutalism-item [data-slot="item-group"]):has(> [data-size="sm"]) {
+    gap: 0.625rem;
+  }
+  :is(.neobrutalism-item[data-slot="item-group"], .neobrutalism-item [data-slot="item-group"]):has(> [data-size="xs"]) {
+    gap: 0.5rem;
+  }
+}
+
+/* What must beat Poetry's own utilities sits outside the layer: the
+   description's weight and muted colour, its link's hover, the outline
+   Poetry removes, the transition and the hover of a row that is a link or
+   a button. */
+:is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) [data-slot="item-description"] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+:is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) [data-slot="item-description"] > a,
+:is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]) [data-slot="item-description"] > a:hover {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+:is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):is(a, button) {
+  transition: background-color 100ms cubic-bezier(0.4, 0, 0.2, 1), color 100ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):is(a, button) {
+    transition: none;
+  }
+}
+:is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):focus-visible {
+  border-color: var(--neobrutalism-item-border);
+  box-shadow: none;
+  outline: 2px solid var(--neobrutalism-item-border);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):is(a, button):hover {
+    background-color: var(--neobrutalism-item-main);
+    color: var(--neobrutalism-item-main-foreground);
+  }
+  :is(.neobrutalism-item[data-slot="item"], .neobrutalism-item [data-slot="item"]):is(a, button):hover :is([data-slot="item-description"], [data-slot="item-description"] > a) {
+    color: var(--neobrutalism-item-main-foreground);
+  }
+}
+

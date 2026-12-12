@@ -1,0 +1,172 @@
+<%# The docs page's five examples, each its own bar under its title: Default, Checkbox, Radio, Submenu and With Icons. Every menu's panel, and every submenu's, takes the restyle's class through content_class:, since Poetry moves an open panel to the end of body; the bars and their triggers stay in the root. The Radio example's chosen values are server state. %>
+<% panel = "neobrutalism-menubar" %>
+<% caption = "text-xs text-muted-foreground" %>
+<div class="neobrutalism-menubar flex w-full min-w-0 flex-col items-center gap-10">
+  <%# Default: four menus with shortcuts, a disabled row, submenus, checkbox rows, inset rows and a radio group. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Default</p>
+    <%= poetry_menubar(label: "Default", id: "neobrutalism-menubar-default") do |bar| %>
+      <% bar.with_menu(value: "file", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "File" } %>
+        <% menu.with_item(shortcut: "⌘T") { "New Tab" } %>
+        <% menu.with_item(shortcut: "⌘N") { "New Window" } %>
+        <% menu.with_item(disabled: true) { "New Incognito Window" } %>
+        <% menu.with_separator %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger { "Share" } %>
+          <% sub.with_item { "Email link" } %>
+          <% sub.with_item { "Messages" } %>
+          <% sub.with_item { "Notes" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(shortcut: "⌘P") { "Print..." } %>
+      <% end %>
+      <% bar.with_menu(value: "edit", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Edit" } %>
+        <% menu.with_item(shortcut: "⌘Z") { "Undo" } %>
+        <% menu.with_item(shortcut: "⇧⌘Z") { "Redo" } %>
+        <% menu.with_separator %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger { "Find" } %>
+          <% sub.with_item { "Search the web" } %>
+          <% sub.with_separator %>
+          <% sub.with_item { "Find..." } %>
+          <% sub.with_item { "Find Next" } %>
+          <% sub.with_item { "Find Previous" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item { "Cut" } %>
+        <% menu.with_item { "Copy" } %>
+        <% menu.with_item { "Paste" } %>
+      <% end %>
+      <% bar.with_menu(value: "view", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "View" } %>
+        <% menu.with_checkbox_item(close_on_select: false) { "Always Show Bookmarks Bar" } %>
+        <% menu.with_checkbox_item(checked: true, close_on_select: false) { "Always Show Full URLs" } %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true, shortcut: "⌘R") { "Reload" } %>
+        <% menu.with_item(inset: true, disabled: true, shortcut: "⇧⌘R") { "Force Reload" } %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true) { "Toggle Fullscreen" } %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true) { "Hide Sidebar" } %>
+      <% end %>
+      <% bar.with_menu(value: "profiles", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Profiles" } %>
+        <% menu.with_radio_group(value: "benoit", aria: { label: "Profile" }) do |radios| %>
+          <% radios.with_radio_item(value: "andy", close_on_select: false) { "Andy" } %>
+          <% radios.with_radio_item(value: "benoit", close_on_select: false) { "Benoit" } %>
+          <% radios.with_radio_item(value: "luis", close_on_select: false) { "Luis" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true) { "Edit..." } %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true) { "Add Profile..." } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Checkbox: View's rows keep the menu open, one checked, an inset row and a disabled one; Format holds three. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Checkbox</p>
+    <%= poetry_menubar(label: "Checkbox", id: "neobrutalism-menubar-checkbox", class: "w-72") do |bar| %>
+      <% bar.with_menu(value: "view", content_class: "#{panel} w-64") do |menu| %>
+        <% menu.with_trigger { "View" } %>
+        <% menu.with_checkbox_item(close_on_select: false) { "Always Show Bookmarks Bar" } %>
+        <% menu.with_checkbox_item(checked: true, close_on_select: false) { "Always Show Full URLs" } %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true, shortcut: "⌘R") { "Reload" } %>
+        <% menu.with_item(inset: true, disabled: true, shortcut: "⇧⌘R") { "Force Reload" } %>
+      <% end %>
+      <% bar.with_menu(value: "format", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Format" } %>
+        <% menu.with_checkbox_item(checked: true, close_on_select: false) { "Strikethrough" } %>
+        <% menu.with_checkbox_item(close_on_select: false) { "Code" } %>
+        <% menu.with_checkbox_item(close_on_select: false) { "Superscript" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Radio: two radio groups, Benoit and System chosen. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Radio</p>
+    <%= poetry_menubar(label: "Radio", id: "neobrutalism-menubar-radio", class: "w-72") do |bar| %>
+      <% bar.with_menu(value: "profiles", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Profiles" } %>
+        <% menu.with_radio_group(value: "benoit", aria: { label: "Profile" }) do |radios| %>
+          <% radios.with_radio_item(value: "andy", close_on_select: false) { "Andy" } %>
+          <% radios.with_radio_item(value: "benoit", close_on_select: false) { "Benoit" } %>
+          <% radios.with_radio_item(value: "luis", close_on_select: false) { "Luis" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(inset: true) { "Edit..." } %>
+        <% menu.with_item(inset: true) { "Add Profile..." } %>
+      <% end %>
+      <% bar.with_menu(value: "theme", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Theme" } %>
+        <% menu.with_radio_group(value: "system", aria: { label: "Theme" }) do |radios| %>
+          <% radios.with_radio_item(value: "light", close_on_select: false) { "Light" } %>
+          <% radios.with_radio_item(value: "dark", close_on_select: false) { "Dark" } %>
+          <% radios.with_radio_item(value: "system", close_on_select: false) { "System" } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Submenu: Share under File and Find under Edit. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">Submenu</p>
+    <%= poetry_menubar(label: "Submenu", id: "neobrutalism-menubar-submenu", class: "w-72") do |bar| %>
+      <% bar.with_menu(value: "file", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "File" } %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger { "Share" } %>
+          <% sub.with_item { "Email link" } %>
+          <% sub.with_item { "Messages" } %>
+          <% sub.with_item { "Notes" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(shortcut: "⌘P") { "Print..." } %>
+      <% end %>
+      <% bar.with_menu(value: "edit", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "Edit" } %>
+        <% menu.with_item(shortcut: "⌘Z") { "Undo" } %>
+        <% menu.with_item(shortcut: "⇧⌘Z") { "Redo" } %>
+        <% menu.with_separator %>
+        <% menu.with_sub(content_class: panel) do |sub| %>
+          <% sub.with_trigger { "Find" } %>
+          <% sub.with_item { "Find..." } %>
+          <% sub.with_item { "Find Next" } %>
+          <% sub.with_item { "Find Previous" } %>
+        <% end %>
+        <% menu.with_separator %>
+        <% menu.with_item { "Cut" } %>
+        <% menu.with_item { "Copy" } %>
+        <% menu.with_item { "Paste" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# With Icons: a 16px icon before each row's words. %>
+  <div class="flex flex-col items-center gap-3">
+    <p class="<%= caption %>">With Icons</p>
+    <%= poetry_menubar(label: "With Icons", id: "neobrutalism-menubar-icons", class: "w-72") do |bar| %>
+      <% bar.with_menu(value: "file", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "File" } %>
+        <% menu.with_item(shortcut: "⌘N") do %><%= poetry_icon(name: :file) %>New File<% end %>
+        <% menu.with_item do %><%= poetry_icon(name: :folder) %>Open Folder<% end %>
+        <% menu.with_separator %>
+        <% menu.with_item(shortcut: "⌘S") do %><%= poetry_icon(name: :save) %>Save<% end %>
+      <% end %>
+      <% bar.with_menu(value: "more", content_class: panel) do |menu| %>
+        <% menu.with_trigger { "More" } %>
+        <% menu.with_group do |group| %>
+          <% group.with_item do %><%= poetry_icon(name: :settings) %>Settings<% end %>
+          <% group.with_item do %><%= poetry_icon(name: :"circle-help") %>Help<% end %>
+          <% group.with_separator %>
+          <% group.with_item do %><%= poetry_icon(name: :"trash-2") %>Delete<% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

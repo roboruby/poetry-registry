@@ -1,0 +1,291 @@
+name: neobrutalism-menubar
+type: registry:style
+title: Neobrutalism menubar
+description: A restyle of Poetry's menubar after the neobrutalism menubar, a bar and flat panels on the page tint with 2px ink frames and 5px corners whose triggers and rows light up in the bright main fill inside an ink border, with bold labels, 2px ink separators and its shortcuts and icons in the text colour.
+traits:
+  - own-colors
+restyles: menubar
+docs: >-
+  A restyle of poetry_menubar. Poetry moves each open menu's panel, and
+  every submenu's panel, to the end of body, so pass content_class:
+  "neobrutalism-menubar" to every bar.with_menu and every with_sub; with
+  the class on body (the whole app) neither is needed. The bar and its
+  triggers stay in the demo's root, which carries the class. The bar is
+  44px high, the page tint with the page's text, a 2px ink frame, 5px
+  corners, 4px of padding and 4px between triggers, with no shadow. A
+  trigger is 14px at weight 700 inside a transparent 2px border; under the
+  pointer, with keyboard focus and while its menu is open it takes the
+  main fill with black words and an ink border. A panel is the page tint
+  with a 2px ink frame, 5px corners, 4px of padding and no shadow, at
+  least 12rem wide (8rem for a submenu): the original's examples widen it
+  with content_class: "neobrutalism-menubar w-64". Rows (with_item,
+  with_checkbox_item, a with_radio_group's with_radio_item and a with_sub's
+  with_trigger) are 14px at weight 500, 36px high inside a transparent 2px
+  border, so nothing moves when one lights up: under the pointer or the
+  keyboard, and a submenu's row while its submenu is open, a row takes the
+  main fill with black words and its border turns to ink. A click that
+  opens a menu lights no row; ArrowDown on a trigger opens it with the
+  first row lit. A poetry_icon before a row's words is 16px in the row's
+  own colour; shortcut: is the 12px hint at the row's end with wide
+  tracking, in the text colour. with_checkbox_item and with_radio_item
+  draw the original's check and 8px dot at the left, the row's words 32px
+  in; pass close_on_select: false to keep the menu open as the original
+  does. with_label is a bold heading, inset: true lines a label or a row
+  up with the checkbox and radio words, with_separator is a 2px rule of
+  ink running to the frame, and disabled: true dims a row to half.
+  variant: :destructive keeps Poetry's red row and its own highlight (the
+  original has none). Keyboard, focus, dismissal and placement are
+  Poetry's menubar as it ships. Adapted from the neobrutalism menubar
+  (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/menubar.tsx. The frames, separators and a lit row's
+  border are the page's text colour, so they turn light in the dark
+  scheme, where the tint turns navy; the fill and its black words stay. A
+  host repaints every neobrutalism item at once by setting
+  --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-width and --neobrutalism-border-radius on :root,
+  which this menubar reads.
+css: |
+  /* Adapted from the neobrutalism menubar (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/menubar.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_menubar through its data-slot seam, scoped to
+     .neobrutalism-menubar: on the bar and its triggers (above them, in the
+     demo's root) and on each open panel (Poetry moves it to body, so it
+     takes the class through content_class:) or on an element above it. The
+     host properties (--neobrutalism-*) resolve into this item's own on the
+     bar and on each panel: the page tint, main and its black words, and
+     the ink of the frames, the separators and a lit row's border. One rule
+     per slot, so a sibling bar's slots take the same rules. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity or follows them at equal specificity, and a host's
+     utilities still win over it. Every property the look depends on is
+     set, so the menubar looks the same under any Poetry theme (several
+     round the bar and panels, ring and shadow them, frost them, shrink or
+     capitalise the rows, mute the labels, icons and shortcuts, or put the
+     check at the right). */
+  @layer base {
+    /* The bar: 44px high, the page tint with the page's text, a 2px ink
+       frame, 5px corners, 4px of padding and of space between triggers. */
+    .neobrutalism-menubar [data-slot="menubar"] {
+      --neobrutalism-menubar-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-menubar-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-menubar-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-menubar-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-menubar-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-menubar-border-radius: var(--neobrutalism-border-radius, 5px);
+      height: calc(var(--spacing) * 11);
+      gap: var(--spacing);
+      padding: var(--spacing);
+      border: var(--neobrutalism-menubar-border-width) solid var(--neobrutalism-menubar-border);
+      border-radius: var(--neobrutalism-menubar-border-radius);
+      background-color: var(--neobrutalism-menubar-background);
+      color: var(--foreground);
+      box-shadow: none;
+      font-weight: 500;
+    }
+
+    /* A trigger: 14px on 20px at weight 700, 6px by 12px inside a
+       transparent border the frame's width, 5px corners. */
+    .neobrutalism-menubar [data-slot="menubar-trigger"] {
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+      border: var(--neobrutalism-menubar-border-width) solid transparent;
+      border-radius: var(--neobrutalism-menubar-border-radius);
+      background-color: transparent;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 700;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* Under the pointer, with focus, and while its menu is open: the main
+       fill, its black words and the border in ink. */
+    .neobrutalism-menubar [data-slot="menubar-trigger"]:focus,
+    .neobrutalism-menubar [data-slot="menubar-trigger"]:is([data-popup-open], [aria-expanded="true"]) {
+      border-color: var(--neobrutalism-menubar-border);
+      background-color: var(--neobrutalism-menubar-main);
+      color: var(--neobrutalism-menubar-main-foreground);
+    }
+    @media (hover: hover) {
+      .neobrutalism-menubar [data-slot="menubar-trigger"]:not(:disabled):hover {
+        border-color: var(--neobrutalism-menubar-border);
+        background-color: var(--neobrutalism-menubar-main);
+        color: var(--neobrutalism-menubar-main-foreground);
+      }
+    }
+
+    /* The panel, a menu's and a submenu's: the page tint with the page's
+       text, a 2px ink frame, 5px corners, 4px of padding, never under 12rem
+       (a submenu's 8rem), and no shadow or ring. */
+    :is(.neobrutalism-menubar :is([data-slot="menubar-content"], [data-slot="menubar-sub-content"]), :is([data-slot="menubar-content"], [data-slot="menubar-sub-content"]).neobrutalism-menubar) {
+      --neobrutalism-menubar-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-menubar-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-menubar-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-menubar-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-menubar-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-menubar-border-radius: var(--neobrutalism-border-radius, 5px);
+      min-width: 12rem;
+      padding: var(--spacing);
+      border: var(--neobrutalism-menubar-border-width) solid var(--neobrutalism-menubar-border);
+      border-radius: var(--neobrutalism-menubar-border-radius);
+      background-color: var(--neobrutalism-menubar-background);
+      color: var(--foreground);
+      box-shadow: none;
+      font-weight: 500;
+    }
+    :is(.neobrutalism-menubar [data-slot="menubar-sub-content"], [data-slot="menubar-sub-content"].neobrutalism-menubar) {
+      min-width: 8rem;
+    }
+    /* The theme frosts a layer under the panel; the original's is solid. */
+    :is(.neobrutalism-menubar :is([data-slot="menubar-content"], [data-slot="menubar-sub-content"]), :is([data-slot="menubar-content"], [data-slot="menubar-sub-content"]).neobrutalism-menubar)::before {
+      display: none;
+    }
+
+    /* The rows: an action row, a checkbox or radio row and a submenu's row.
+       14px on a 20px line at weight 500, 6px by 8px inside a transparent
+       border the frame's width, 8px between icon and words, 5px corners:
+       36px high, and nothing moves when the border turns to ink. */
+    .neobrutalism-menubar [data-slot="menubar-item"],
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"],
+    .neobrutalism-menubar [data-slot="menubar-radio-item"],
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"] {
+      min-height: 0;
+      gap: calc(var(--spacing) * 2);
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      border: var(--neobrutalism-menubar-border-width) solid transparent;
+      border-radius: var(--neobrutalism-menubar-border-radius);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* A submenu's row has 12px at its sides. */
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"] {
+      padding-inline: calc(var(--spacing) * 3);
+    }
+    /* A checkbox or radio row keeps 32px on the left for its mark. */
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"],
+    .neobrutalism-menubar [data-slot="menubar-radio-item"] {
+      padding-left: calc(var(--spacing) * 8);
+    }
+    /* inset: lines a row or a label up with the checkbox and radio words. */
+    .neobrutalism-menubar [data-slot="menubar-item"][data-inset],
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"][data-inset],
+    .neobrutalism-menubar [data-slot="menubar-label"][data-inset] {
+      padding-left: calc(var(--spacing) * 8);
+    }
+    /* A lit row: the pointer moves Poetry's focus, so focus is the one
+       highlight, under the pointer and the keyboard alike. The main fill,
+       its black words, and the border in ink. A destructive row keeps
+       Poetry's own. */
+    .neobrutalism-menubar [data-slot="menubar-item"]:not([data-variant="destructive"]):focus,
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"]:focus,
+    .neobrutalism-menubar [data-slot="menubar-radio-item"]:focus,
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"]:focus {
+      border-color: var(--neobrutalism-menubar-border);
+      background-color: var(--neobrutalism-menubar-main);
+      color: var(--neobrutalism-menubar-main-foreground);
+    }
+    /* A submenu's row stays lit while its submenu is open. The theme and
+       the row's own utilities paint it with an important rule here and a
+       utility, so the answer is important too. */
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"]:is([data-popup-open], [aria-expanded="true"]) {
+      border-color: var(--neobrutalism-menubar-border);
+      background-color: var(--neobrutalism-menubar-main) !important;
+      color: var(--neobrutalism-menubar-main-foreground) !important;
+    }
+    /* Everything in a row takes the row's colour: icons, the shortcut and
+       the marks, at rest and lit (themes mute the icons and shortcut, and
+       paint a lit row's contents the accent's colour). */
+    .neobrutalism-menubar [data-slot="menubar-item"] :is(svg:not([class*="text-"]), [data-slot="menubar-shortcut"]),
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"] :is(svg:not([class*="text-"]), [data-slot="menubar-shortcut"]),
+    .neobrutalism-menubar [data-slot="menubar-radio-item"] :is(svg:not([class*="text-"]), [data-slot="menubar-shortcut"]),
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"] :is(svg:not([class*="text-"]), [data-slot="menubar-shortcut"]),
+    .neobrutalism-menubar [data-slot="menubar-item"]:not([data-variant="destructive"]):focus *,
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"]:focus *,
+    .neobrutalism-menubar [data-slot="menubar-radio-item"]:focus *,
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"]:focus * {
+      color: inherit;
+    }
+    /* A row's icons are 16px. */
+    .neobrutalism-menubar [data-slot="menubar-item"] svg:not([class*="size-"]),
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"] svg:not([class*="size-"]),
+    .neobrutalism-menubar [data-slot="menubar-radio-item"] svg:not([class*="size-"]),
+    .neobrutalism-menubar [data-slot="menubar-sub-trigger"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    /* The check and the dot sit in a 14px box 8px in from the row's left
+       edge, where several themes put them elsewhere. */
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item-indicator"],
+    .neobrutalism-menubar [data-slot="menubar-radio-item-indicator"] {
+      left: calc(var(--spacing) * 2);
+      right: auto;
+      width: calc(var(--spacing) * 3.5);
+      height: calc(var(--spacing) * 3.5);
+    }
+
+    /* The label: a heading in bold 14px on a 20px line, 6px by 8px, in the
+       page's text. */
+    .neobrutalism-menubar [data-slot="menubar-label"] {
+      padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+      color: inherit;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 700;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    /* The shortcut: 12px on a 16px line at weight 500 with wide tracking,
+       pushed to the row's end. */
+    .neobrutalism-menubar [data-slot="menubar-shortcut"] {
+      margin-left: auto;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: none;
+    }
+
+    /* A trigger, an action, checkbox or radio row changes colour over
+       150ms; a submenu's row lights at once, as the original's does. */
+    .neobrutalism-menubar [data-slot="menubar-trigger"],
+    .neobrutalism-menubar [data-slot="menubar-item"],
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"],
+    .neobrutalism-menubar [data-slot="menubar-radio-item"] {
+      transition-property: color, background-color, border-color;
+      transition-duration: 150ms;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  /* The separator: a rule of ink the frame's width, 4px above and below,
+     running out through the panel's padding to its frame. Poetry's own
+     utilities (h-px, -mx-1, my-1) sit on the element, so the rule stays out
+     of the layer to answer them. */
+  .neobrutalism-menubar [data-slot="menubar-separator"] {
+    height: var(--neobrutalism-menubar-border-width);
+    margin: var(--spacing) calc(var(--spacing) * -1);
+    background-color: var(--neobrutalism-menubar-border);
+  }
+
+  /* With motion reduced a trigger or a row still lights, at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-menubar [data-slot="menubar-trigger"],
+    .neobrutalism-menubar [data-slot="menubar-item"],
+    .neobrutalism-menubar [data-slot="menubar-checkbox-item"],
+    .neobrutalism-menubar [data-slot="menubar-radio-item"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: menubar
+  url: https://www.neobrutalism.dev/r/menubar.json
+  sha256: a671257ed1639e087eb88cde34d9f449b94d80382a3b5345106f93306402c9d9
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

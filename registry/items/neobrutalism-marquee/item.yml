@@ -1,0 +1,105 @@
+name: neobrutalism-marquee
+type: registry:component
+title: Neobrutalism marquee
+description: A full-width band of 36px text looping sideways between two 2px ink rules on the card's surface, with a pause control.
+traits:
+  - animated
+  - own-colors
+docs: >-
+  neobrutalism_marquee(items: ["Item 1", "Item 2"]) draws a band as wide as
+  its parent, ruled top and bottom in 2px of ink, on the card's surface,
+  with 48px above and below a row of 36px items 16px in from each side. items:
+  is required, an array of strings. label: names the region (Marquee),
+  duration: is the seconds per loop (5, as the original) and repeat: the
+  copies that make it (4, from 2 to 6). It composes poetry_marquee
+  (poetry-motion): the loop is CSS and travels left, the copies after the
+  first are aria-hidden and inert, focus inside and the pause control hold
+  it still, and reduced motion stops it with the first copy showing, so the
+  loop's motion is Poetry's, not a transition this look drops. Hovering does
+  not pause it, as the original does not; the pause control, which the
+  original lacks and a loop over five seconds needs, sits under the band as
+  a plain neutral button. The rules and the pause button are the page's
+  text colour, so they turn light in the dark scheme. A host repaints every
+  neobrutalism item at once by setting --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root.
+css: |
+  /* Adapted from Neobrutalism components' marquee (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/marquee.tsx, its tokens from the site's globals.css.
+     The host properties (--neobrutalism-*) resolve into this item's own on
+     the root: the white surface and the ink that draws the rules. */
+  @layer base {
+    .neobrutalism-marquee[data-slot="neobrutalism-marquee"] {
+      --neobrutalism-marquee-surface: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-marquee-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-marquee-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-marquee-border-radius: var(--neobrutalism-border-radius, 5px);
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .neobrutalism-marquee [data-slot="marquee"] {
+      gap: 0.5rem;
+    }
+    /* The band: the clipped window, ruled top and bottom. */
+    .neobrutalism-marquee [data-slot="marquee-viewport"] {
+      --marquee-gap: 0px;
+      gap: 0;
+      border-style: solid;
+      border-color: var(--neobrutalism-marquee-border);
+      border-width: var(--neobrutalism-marquee-border-width) 0;
+      border-radius: 0;
+      background-color: var(--neobrutalism-marquee-surface);
+      color: var(--foreground);
+    }
+    /* Each copy is as long as its items, which sit 32px apart. */
+    .neobrutalism-marquee [data-slot="marquee"] > [data-slot="marquee-viewport"] > [data-slot="marquee-track"] {
+      min-width: 0;
+      min-height: 0;
+      justify-content: flex-start;
+      gap: 0;
+      padding-block: 3rem;
+    }
+    .neobrutalism-marquee [data-slot="neobrutalism-marquee-item"] {
+      margin-inline: 1rem;
+      font-size: 2.25rem;
+      line-height: 2.5rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+  /* The pause control is poetry-motion's button: its utilities (border, text
+     colour, padding) sit outside the base layer, so these rules do too. */
+  .neobrutalism-marquee [data-slot="marquee-pause"] {
+    border: var(--neobrutalism-marquee-border-width) solid var(--neobrutalism-marquee-border);
+    border-radius: var(--neobrutalism-marquee-border-radius);
+    background-color: var(--neobrutalism-marquee-surface);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    padding: 0.25rem 0.75rem;
+    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-marquee [data-slot="marquee-pause"][aria-pressed="true"] {
+    background-color: var(--neobrutalism-marquee-border);
+    color: var(--neobrutalism-marquee-surface);
+  }
+  /* The original does not pause on hover; focus inside and the pause
+     control still hold the loop. */
+  .neobrutalism-marquee [data-slot="marquee"]:not([data-paused]):not(:focus-within):hover [data-slot="marquee-track"] {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-marquee [data-slot="marquee-pause"] {
+      transition: none;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: marquee
+  url: https://www.neobrutalism.dev/r/marquee.json
+  sha256: 4c924abd2a512812b1ded4cf1b2d3da278c50b1097574786506cfc7bc9b240b9
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

@@ -1,0 +1,260 @@
+name: neobrutalism-dashboard
+type: registry:block
+title: Store dashboard
+description: A neobrutalist store dashboard's Overview page, with a collapsible sidebar and user menu, a sticky header with a date range and an export button, four stat cards with change badges and sparklines, a revenue trend against the previous period, a sales-channel donut, ranked top products and a table of recent orders.
+traits:
+  - own-colors
+registryDependencies:
+  - neobrutalism-sidebar
+  - neobrutalism-card
+  - neobrutalism-badge
+  - neobrutalism-chart
+  - neobrutalism-select
+  - neobrutalism-button
+  - neobrutalism-table
+  - neobrutalism-dropdown-menu
+  - neobrutalism-avatar
+docs: >-
+  A block is a template to adapt in place: change the words, the links and
+  the sample arrays at the top of the partial (the user, the sidebar's
+  groups with their icons and badges, the ranges, the four stats with their
+  change and their day-by-day sparkline, the trend's days this period and
+  the one before, the channels, the products with their bar widths as
+  Tailwind width classes, and the orders with their status). It is the
+  original's Overview page, the page the template opens on; its other seven
+  pages (Revenue, Marketing, Orders, Customers, Inventory, Profile, Billing)
+  and the hash router between them are not part of it. The sidebar's rows,
+  the account menu's Profile and Billing and the header's Export are
+  anchors (#revenue, #profile, #export and the rest) for a host to point at
+  its own routes, and the range select names its three choices for a host
+  to read as a param: the figures are a fixed four weeks ending Nov 22 and
+  do not change with it. The shell is poetry_sidebar(collapsible: :icon)
+  in neobrutalism-sidebar's look, folding to a 64px rail with each row
+  named in a tooltip beside it, and a sheet on a phone. The user row opens
+  a poetry_dropdown_menu upward (My account, Profile, Billing, Log out)
+  whose panel takes neobrutalism-dropdown-menu through content_class:, as
+  the select's takes neobrutalism-select. The stats are poetry_card in
+  neobrutalism-card's small size with a poetry_badge filled green for a
+  rise (red for a fall, with the down arrow) and a poetry_sparkline drawn
+  as a filled area outlined in the ink. The trend is a poetry_area_chart
+  (fit: true, so its text stays 12px at any width) in neobrutalism-chart's
+  look: this period a filled area, the period before a dashed line through
+  dots, with fewer day labels as the page narrows. The channels are a
+  poetry_pie_chart donut with the total in its hole and a legend listing
+  each value and share; the products are ranked bars with the revenue past
+  each one's end; the orders are a poetry_table in neobrutalism-table's
+  look with white rows and status badges (Delivered green, Processing
+  yellow, Cancelled red, Shipped violet), its Product column shown from the
+  md breakpoint and its Date from sm; where it is still too wide it scrolls
+  sideways in a region named Recent orders that the keyboard can reach.
+  The page lays out by its own
+  width, not the window's: the stats sit two to a row from the sm
+  breakpoint and four to a row, with the trend and the orders beside the
+  donut and the products, once the page is 64rem wide. Its root carries
+  the class of every neobrutalism restyle it shows. The fills (the main
+  blue, the five chart colours) and the black text on them are the same in
+  both schemes; the ink of every border is the theme's foreground and the
+  white surfaces its card, so in the dark scheme they turn light and dark,
+  and the page tint turns navy. Adapted from neobrutalism components'
+  dashboard template (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components. A host repaints every neobrutalism item at
+  once by setting --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width,
+  --neobrutalism-border-radius and --neobrutalism-chart-1 to -5 on :root,
+  which this block reads.
+css: |
+  /* Adapted from neobrutalism components' dashboard template (MIT,
+     Copyright (c) 2023 Samuel Breznjak),
+     https://github.com/ekmas/neobrutalism-components: the Overview page of
+     src/components/templates/dashboard, its tokens from the site's
+     globals.css. Each value is read from a host-settable --neobrutalism-*
+     property into a private one on the block's root, falling back to the
+     original's own. The ink is the theme's foreground and the white
+     surfaces its card, so both follow the scheme; the page tint falls back
+     to the original's light blue and its last dark navy. The bright fills,
+     and the black text on them, are the same in both. The sidebar, cards,
+     badges, charts, select, buttons, table, menu and avatar take their
+     look from their own restyles; what is here is the block's own. */
+  @layer base {
+    .neobrutalism-dashboard {
+      --neobrutalism-dashboard-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-dashboard-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-dashboard-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-dashboard-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-dashboard-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-dashboard-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-dashboard-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-dashboard-chart-1: var(--neobrutalism-chart-1, #5294ff);
+      --neobrutalism-dashboard-chart-2: var(--neobrutalism-chart-2, #ff4d50);
+      --neobrutalism-dashboard-chart-3: var(--neobrutalism-chart-3, #facc00);
+      --neobrutalism-dashboard-chart-4: var(--neobrutalism-chart-4, #05e17a);
+      --neobrutalism-dashboard-chart-5: var(--neobrutalism-chart-5, #7a83ff);
+      color: var(--foreground);
+    }
+
+    /* Folded, the column is as wide as the header is tall: a 64px rail. */
+    .neobrutalism-dashboard [data-slot="sidebar"] {
+      --sidebar-width-icon: 4rem;
+    }
+
+    /* The original's border-2 border-border rounded-base, the same border
+       without the corners (the swatches and the bars round themselves),
+       and the header's rule below. */
+    .neobrutalism-dashboard-box {
+      border: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+      border-radius: var(--neobrutalism-dashboard-border-radius);
+    }
+    .neobrutalism-dashboard-edge {
+      border: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+    }
+    .neobrutalism-dashboard-rule {
+      border-bottom: var(--neobrutalism-dashboard-border-width) solid var(--neobrutalism-dashboard-border);
+    }
+
+    /* The user's initials on the yellow, in black. */
+    .neobrutalism-dashboard .neobrutalism-dashboard-avatar [data-slot="avatar-fallback"] {
+      background-color: var(--neobrutalism-dashboard-chart-3);
+      color: var(--neobrutalism-dashboard-main-foreground);
+    }
+
+    /* A sparkline is a filled area in its chart colour, outlined in the
+       ink all round, as the original's small area chart is. The line
+       through the points is the area's own top edge. */
+    .neobrutalism-dashboard-spark [data-slot="sparkline-area"] {
+      fill-opacity: 1;
+      stroke: var(--neobrutalism-dashboard-border);
+      stroke-width: 2px;
+      vector-effect: non-scaling-stroke;
+    }
+    .neobrutalism-dashboard-spark [data-slot="sparkline-line"] {
+      display: none;
+    }
+    .neobrutalism-dashboard-spark-chart-1 [data-slot="sparkline-area"] {
+      fill: var(--neobrutalism-dashboard-chart-1);
+    }
+    .neobrutalism-dashboard-spark-chart-3 [data-slot="sparkline-area"] {
+      fill: var(--neobrutalism-dashboard-chart-3);
+    }
+    .neobrutalism-dashboard-spark-chart-4 [data-slot="sparkline-area"] {
+      fill: var(--neobrutalism-dashboard-chart-4);
+    }
+    .neobrutalism-dashboard-spark-chart-5 [data-slot="sparkline-area"] {
+      fill: var(--neobrutalism-dashboard-chart-5);
+    }
+
+    /* The charts' tick labels are in the page's text, as the original
+       sets them, not muted. */
+    .neobrutalism-dashboard [data-slot="chart"] :is([data-slot="chart-x-axis"], [data-slot="chart-y-axis"]) text {
+      fill: var(--foreground);
+    }
+
+    /* The period before is a dashed ink line through a dot a day: its
+       area draws no fill and no outline, its top edge is dashed 6 on 4,
+       and its dots (the chart's own hover markers) stay shown, 4px in its
+       yellow with a 1px ink ring. */
+    .neobrutalism-dashboard-trend [data-slot="chart-area"][data-key="previous"] {
+      fill-opacity: 0;
+      stroke: none;
+    }
+    .neobrutalism-dashboard-trend [data-slot="chart-area-stroke"][data-key="previous"] {
+      stroke-dasharray: 6 4;
+    }
+    .neobrutalism-dashboard-trend [data-slot="chart-areas"] ~ [data-slot="chart-active-dots"] [data-slot="chart-active-dot"][data-key="previous"] {
+      display: inline;
+      fill: var(--color-previous);
+      stroke: var(--neobrutalism-dashboard-border);
+      stroke-width: 1px;
+    }
+
+    /* A day label for every so many days, counted back from the last, as
+       the page widens: every ninth on a phone, sixth, third beside the
+       full-width card, fourth when the card shares its row. */
+    .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text {
+      display: none;
+    }
+    @container neobrutalism-dashboard (width < 32rem) {
+      .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(9n + 1) {
+        display: inline;
+      }
+    }
+    @container neobrutalism-dashboard (32rem <= width < 48rem) {
+      .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(6n + 1) {
+        display: inline;
+      }
+    }
+    @container neobrutalism-dashboard (48rem <= width < 64rem) {
+      .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(3n + 1) {
+        display: inline;
+      }
+    }
+    @container neobrutalism-dashboard (width >= 64rem) {
+      .neobrutalism-dashboard-trend [data-slot="chart-x-axis"] text:nth-last-child(4n + 1) {
+        display: inline;
+      }
+    }
+
+    /* The donut's hole: the total in bold 20px over the caption at 12px,
+       the pair centred, both in the page's text. */
+    .neobrutalism-dashboard-donut [data-slot="chart-center-label"] {
+      transform: translateY(-8px);
+    }
+    .neobrutalism-dashboard-donut [data-slot="chart-center-label"] tspan:first-child {
+      fill: var(--foreground);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .neobrutalism-dashboard-donut [data-slot="chart-center-label"] tspan:last-child {
+      fill: var(--foreground);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+  }
+
+  /* The fills sit outside the layer: they have to beat the restyles of the
+     composed card, badge and select trigger, which set a fill of their own
+     in the base layer. The page tint and the white surface carry the
+     theme's text; a bright fill always carries the black main-foreground.
+     The table's rows take their tint outside the layer too, so the white
+     rows name the table body as well. */
+  .neobrutalism-dashboard-fill-main {
+    background-color: var(--neobrutalism-dashboard-main);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+  .neobrutalism-dashboard-fill-background {
+    background-color: var(--neobrutalism-dashboard-background);
+    color: var(--foreground);
+  }
+  .neobrutalism-dashboard-fill-secondary-background,
+  .neobrutalism-dashboard [data-slot="table-body"] [data-slot="table-row"].neobrutalism-dashboard-fill-secondary-background {
+    background-color: var(--neobrutalism-dashboard-secondary-background);
+    color: var(--foreground);
+  }
+  .neobrutalism-dashboard-fill-chart-1 {
+    background-color: var(--neobrutalism-dashboard-chart-1);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+  .neobrutalism-dashboard-fill-chart-2 {
+    background-color: var(--neobrutalism-dashboard-chart-2);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+  .neobrutalism-dashboard-fill-chart-3 {
+    background-color: var(--neobrutalism-dashboard-chart-3);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+  .neobrutalism-dashboard-fill-chart-4 {
+    background-color: var(--neobrutalism-dashboard-chart-4);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+  .neobrutalism-dashboard-fill-chart-5 {
+    background-color: var(--neobrutalism-dashboard-chart-5);
+    color: var(--neobrutalism-dashboard-main-foreground);
+  }
+source:
+  registry: "@neobrutalism"
+  item: dashboard
+  url: https://www.neobrutalism.dev/r/dashboard.json
+  sha256: 1981b6b733473a7f354f11177d7e98e79863cd429b7c71c36252009329b96649
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

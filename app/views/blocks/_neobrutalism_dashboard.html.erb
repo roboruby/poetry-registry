@@ -1,0 +1,315 @@
+<%# poetry:block title="Store dashboard" description="A neobrutalist store dashboard's Overview page: a collapsible sidebar with a user menu, a sticky header with a date range and an export button, four stat cards with change badges and sparklines, a revenue trend against the previous period, a sales-channel donut, top products as ranked bars and a table of recent orders." keywords="dashboard, analytics, admin, store, ecommerce, sales, revenue, orders, stats, kpi, chart, sparkline, donut, table, sidebar, app shell, neobrutalism, brutalist" %>
+<%# Adapted from neobrutalism components' dashboard template (MIT, Copyright
+    (c) 2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components:
+    its Overview page, the page the template opens on. Change the words, the
+    links and the sample figures below (a store's last four weeks, ending
+    Nov 22). The links are anchors a host points at its own routes; the
+    range select names its choices for a host to read as a param. The look
+    is this item's stylesheet under the class neobrutalism-dashboard, with
+    the composed sidebar, cards, badges, charts, select, buttons, table, menu
+    and avatar in their neobrutalism restyles; a host repaints it by setting
+    the --neobrutalism-* properties on :root. %>
+<%
+  user = { name: "Ella Novak", initials: "EN", email: "ella@tally.example" }
+  groups = [
+    { label: "Analytics", items: [
+      { title: "Overview", href: "#overview", icon: :"layout-dashboard", active: true },
+      { title: "Revenue", href: "#revenue", icon: :"chart-no-axes-column" },
+      { title: "Marketing", href: "#marketing", icon: :megaphone }
+    ] },
+    { label: "Store", items: [
+      { title: "Orders", href: "#orders", icon: :"shopping-cart", badge: "10" },
+      { title: "Customers", href: "#customers", icon: :users },
+      { title: "Inventory", href: "#inventory", icon: :package, badge: "3" }
+    ] }
+  ]
+  account = [{ title: "Profile", href: "#profile" }, { title: "Billing", href: "#billing" }]
+  ranges = [["7", "Last 7 days"], ["28", "Last 4 weeks"], ["84", "Last 12 weeks"]]
+  range = "28"
+
+  # Each stat's change is against the four weeks before; its sparkline is
+  # the figure day by day, in one of the chart fills.
+  stats = [
+    { label: "Revenue", value: "$298,411", change: "+6.9%", up: true, fill: "chart-1",
+      trend: [9615, 9672, 9875, 10823, 11190, 11349, 9082, 9673, 9924, 10786, 10325, 12341, 12188, 9427, 9772, 9828, 9872, 11326, 12041, 10225, 9789, 10795, 11796, 11334, 11737, 12412, 11289, 9925] },
+    { label: "Orders", value: "4,754", change: "+6.7%", up: true, fill: "chart-3",
+      trend: [152, 152, 163, 176, 182, 176, 145, 153, 161, 169, 166, 196, 190, 150, 157, 154, 160, 190, 189, 166, 157, 166, 184, 174, 186, 201, 181, 158] },
+    { label: "Average order", value: "$62.77", change: "+0.3%", up: true, fill: "chart-4",
+      trend: [63.26, 63.63, 60.58, 61.49, 61.48, 64.48, 62.63, 63.22, 61.64, 63.82, 62.2, 62.96, 64.15, 62.85, 62.24, 63.82, 61.7, 59.61, 63.71, 61.6, 62.35, 65.03, 64.11, 65.14, 63.1, 61.75, 62.37, 62.82] },
+    { label: "Online conversion", value: "3.2%", change: "+4.0%", up: true, fill: "chart-5",
+      trend: [3.079, 3.192, 3.318, 3.076, 3.556, 3.049, 3.444, 3.427, 3.113, 2.969, 3.22, 3.108, 3.142, 3.19, 3.274, 3.705, 3.315, 3.187, 3.163, 3.361, 3.239, 3.23, 3.121, 3.317, 3.123, 3.065, 3.424, 3.333] }
+  ]
+
+  # Revenue per day, this period and the one before it, day for day.
+  trend = [
+    { day: "Oct 26", current: 9615, previous: 8840 }, { day: "Oct 27", current: 9672, previous: 9177 },
+    { day: "Oct 28", current: 9875, previous: 10141 }, { day: "Oct 29", current: 10823, previous: 10688 },
+    { day: "Oct 30", current: 11190, previous: 10996 }, { day: "Oct 31", current: 11349, previous: 11224 },
+    { day: "Nov 1", current: 9082, previous: 7958 }, { day: "Nov 2", current: 9673, previous: 8430 },
+    { day: "Nov 3", current: 9924, previous: 9392 }, { day: "Nov 4", current: 10786, previous: 9988 },
+    { day: "Nov 5", current: 10325, previous: 9840 }, { day: "Nov 6", current: 12341, previous: 11768 },
+    { day: "Nov 7", current: 12188, previous: 9716 }, { day: "Nov 8", current: 9427, previous: 8170 },
+    { day: "Nov 9", current: 9772, previous: 10168 }, { day: "Nov 10", current: 9828, previous: 10191 },
+    { day: "Nov 11", current: 9872, previous: 10530 }, { day: "Nov 12", current: 11326, previous: 10286 },
+    { day: "Nov 13", current: 12041, previous: 11191 }, { day: "Nov 14", current: 10225, previous: 10885 },
+    { day: "Nov 15", current: 9789, previous: 8520 }, { day: "Nov 16", current: 10795, previous: 9583 },
+    { day: "Nov 17", current: 11796, previous: 9811 }, { day: "Nov 18", current: 11334, previous: 10694 },
+    { day: "Nov 19", current: 11737, previous: 10932 }, { day: "Nov 20", current: 12412, previous: 11097 },
+    { day: "Nov 21", current: 11289, previous: 10055 }, { day: "Nov 22", current: 9925, previous: 8770 }
+  ]
+  trend_config = {
+    current: { label: "This period", color: "var(--chart-1)" },
+    previous: { label: "Previous period", color: "var(--chart-3)" }
+  }
+  # The value axis in thousands: $3.5k.
+  compact_money = ->(value) { value >= 1000 ? "$#{(value / 1000.0).round(1).to_s.delete_suffix(".0")}k" : "$#{value.round}" }
+
+  channels = [
+    { key: "online", label: "Online store", value: 170_281, amount: "$170,281", share: "57%", fill: "chart-1" },
+    { key: "marketplace", label: "Marketplace", value: 65_085, amount: "$65,085", share: "22%", fill: "chart-3" },
+    { key: "retail", label: "Retail", value: 63_045, amount: "$63,045", share: "21%", fill: "chart-2" }
+  ]
+  channel_config = {
+    value: { label: "Revenue" },
+    online: { label: "Online store", color: "var(--chart-1)" },
+    marketplace: { label: "Marketplace", color: "var(--chart-3)" },
+    retail: { label: "Retail", color: "var(--chart-2)" }
+  }
+
+  # The bar widths are each product's revenue against the first one's.
+  products = [
+    { name: "Canvas Tote", amount: "$56,698", width: "w-[100%]" },
+    { name: "Block Hoodie", amount: "$50,730", width: "w-[89.47%]" },
+    { name: "Notebook", amount: "$41,778", width: "w-[73.68%]" },
+    { name: "Enamel Mug", amount: "$35,809", width: "w-[63.16%]" },
+    { name: "Desk Lamp", amount: "$32,825", width: "w-[57.89%]" },
+    { name: "Graphic Tee", amount: "$29,841", width: "w-[52.63%]" }
+  ]
+
+  orders = [
+    { id: "#5248", customer: "Liam Porter", product: "Canvas Tote × 2", date: "Nov 22", status: "Processing", total: "$76" },
+    { id: "#5247", customer: "Tom Walsh", product: "Canvas Tote × 2", date: "Nov 22", status: "Processing", total: "$76" },
+    { id: "#5246", customer: "Omar Haddad", product: "Brush Pens × 2", date: "Nov 22", status: "Processing", total: "$58" },
+    { id: "#5245", customer: "Lucas Martin", product: "Weekender × 3", date: "Nov 22", status: "Processing", total: "$384" },
+    { id: "#5244", customer: "Ivy Chen", product: "Graphic Tee × 2", date: "Nov 22", status: "Processing", total: "$68" }
+  ]
+  status_fills = { "Delivered" => "chart-4", "Processing" => "chart-3", "Cancelled" => "chart-2", "Shipped" => "chart-5" }
+
+  surface = "neobrutalism-dashboard-fill-secondary-background"
+  wide = "@5xl/neobrutalism-dashboard:col-span-2"
+%>
+<div class="neobrutalism-dashboard neobrutalism-sidebar neobrutalism-card neobrutalism-badge neobrutalism-chart neobrutalism-select neobrutalism-button neobrutalism-table neobrutalism-dropdown-menu neobrutalism-avatar w-full min-w-0 font-medium">
+  <%= poetry_sidebar(collapsible: :icon) do |shell| %>
+    <% shell.with_nav do %>
+      <%# The store's mark. The 15px sides centre the 32px squares in the 64px rail, so nothing moves as the column folds. %>
+      <%= poetry_sidebar_header(class: "h-16 justify-center px-3.75") do %>
+        <a href="#overview" class="flex items-center gap-3 overflow-hidden text-xl font-bold">
+          <span class="neobrutalism-dashboard-box neobrutalism-dashboard-fill-main flex size-8 shrink-0 items-center justify-center"><%= poetry_icon(name: :store, class: "size-4") %></span>
+          <span>Tally</span>
+        </a>
+      <% end %>
+
+      <%# Each row names itself beside the icon rail. %>
+      <%= poetry_sidebar_content(class: "overflow-x-hidden") do %>
+        <% groups.each do |group| %>
+          <%= poetry_sidebar_group(class: "px-3.75") do %>
+            <%= poetry_sidebar_group_label { group[:label] } %>
+            <%= poetry_sidebar_group_content do %>
+              <%= poetry_sidebar_menu(class: "gap-1.5") do %>
+                <% group[:items].each do |item| %>
+                  <%= poetry_sidebar_menu_item do %>
+                    <%= poetry_tooltip(key: "neobrutalism-dashboard-#{item[:title].downcase}", side: :right, side_offset: 4,
+                                       content_class: "neobrutalism-sidebar-tooltip") do |tip| %>
+                      <% tip.with_trigger(compose: true) do |hint| %>
+                        <%= poetry_sidebar_menu_button(href: item[:href], active: item[:active] || false, **hint) do %>
+                          <%= poetry_icon(name: item[:icon]) %><span><%= item[:title] %></span>
+                        <% end %>
+                      <% end %>
+                      <%= item[:title] %>
+                    <% end %>
+                    <% if item[:badge] %>
+                      <%= poetry_sidebar_menu_badge(class: "top-1.5") { item[:badge] } %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# The user, opening the account menu upward. %>
+      <%= poetry_sidebar_footer(class: "px-3.75") do %>
+        <%= poetry_sidebar_menu do %>
+          <%= poetry_sidebar_menu_item do %>
+            <%= poetry_dropdown_menu(id: "neobrutalism-dashboard-account", side: :top, align: :start,
+                                     content_class: "neobrutalism-dropdown-menu w-52") do |menu| %>
+              <% menu.with_trigger(compose: true) do |wiring| %>
+                <%= poetry_sidebar_menu_button(size: :lg, **wiring) do %>
+                  <%= poetry_avatar(size: :sm, class: "neobrutalism-dashboard-avatar shrink-0 -outline-offset-2") { user[:initials] } %>
+                  <span class="grid min-w-0 flex-1 leading-tight">
+                    <span class="truncate font-bold"><%= user[:name] %></span>
+                    <span class="truncate text-xs"><%= user[:email] %></span>
+                  </span>
+                  <%= poetry_icon(name: :"chevrons-up-down", class: "ml-auto") %>
+                <% end %>
+              <% end %>
+              <% menu.with_group do |group| %>
+                <% group.with_label { "My account" } %>
+                <% group.with_separator %>
+                <% account.each do |link| %>
+                  <% group.with_item(href: link[:href]) { link[:title] } %>
+                <% end %>
+                <% group.with_item { "Log out" } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% shell.with_inset do %>
+      <%# The page lays out by its own width: four stats in a row and the cards side by side from 64rem. %>
+      <div class="neobrutalism-dashboard-fill-background @container/neobrutalism-dashboard flex min-w-0 flex-1 flex-col">
+        <header class="<%= surface %> neobrutalism-dashboard-rule sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+          <%= poetry_sidebar_trigger(class: "size-9 shrink-0") %>
+          <h1 class="truncate text-lg font-bold sm:text-xl">Overview</h1>
+          <div class="ml-auto flex items-center gap-2 sm:gap-3">
+            <%= poetry_select(id: "neobrutalism-dashboard-range", value: range, size: :sm, "aria-label": "Date range",
+                              trigger_class: "#{surface} w-37", content_class: "neobrutalism-select") do |select| %>
+              <% ranges.each do |value, label| %>
+                <% select.with_item(value: value) { label } %>
+              <% end %>
+            <% end %>
+            <%= poetry_button(size: :sm, href: "#export", label: "Export CSV", class: "neobrutalism-button-no-shadow") do |button| %>
+              <% button.with_trailing { poetry_icon(name: :download) } %>
+              <span class="hidden sm:inline">Export</span>
+            <% end %>
+          </div>
+        </header>
+
+        <div class="flex flex-col gap-5 p-4 pb-28 sm:p-6 sm:pb-28">
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 @5xl/neobrutalism-dashboard:grid-cols-4">
+            <% stats.each do |stat| %>
+              <%= poetry_card(class: "neobrutalism-card-sm #{surface} min-w-0", content_class: "flex flex-col gap-2") do %>
+                <div class="flex min-h-6 items-center justify-between gap-2">
+                  <p class="text-sm"><%= stat[:label] %></p>
+                  <%= poetry_badge(class: "neobrutalism-dashboard-fill-#{stat[:up] ? "chart-4" : "chart-2"}") do %>
+                    <%= poetry_icon(name: stat[:up] ? :"arrow-up-right" : :"arrow-down-right") %><%= stat[:change] %>
+                  <% end %>
+                </div>
+                <div class="flex items-end justify-between gap-4">
+                  <p class="text-3xl font-bold tabular-nums"><%= stat[:value] %></p>
+                  <%= poetry_sparkline(values: stat[:trend], area: true, class: "neobrutalism-dashboard-spark neobrutalism-dashboard-spark-#{stat[:fill]} h-10 w-20 shrink-0") %>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+
+          <div class="grid gap-5 @5xl/neobrutalism-dashboard:grid-cols-3">
+            <%# The days this period as a filled area, the same days of the period before as dots on a dashed line. %>
+            <%= poetry_card(title_tag: :h2, class: "#{surface} #{wide} min-w-0", content_class: "flex min-w-0 flex-1 flex-col justify-center") do |card| %>
+              <% card.with_title { "Revenue trend" } %>
+              <% card.with_description { "Per day, against the previous period" } %>
+              <%= poetry_area_chart(data: trend, config: trend_config, id: "neobrutalism-dashboard-trend", fit: true, animate: false,
+                                    margin: { top: 8 }, class: "neobrutalism-dashboard-trend aspect-auto h-80 w-full") do |chart| %>
+                <% chart.with_grid %>
+                <% chart.with_x_axis(data_key: :day) %>
+                <% chart.with_y_axis(tick_count: 5, tick_formatter: compact_money) %>
+                <% chart.with_area(data_key: :current, curve: :linear, fill_opacity: 1) %>
+                <% chart.with_area(data_key: :previous, curve: :linear, fill_opacity: 0) %>
+                <% chart.with_tooltip %>
+                <% chart.with_legend %>
+              <% end %>
+            <% end %>
+
+            <%= poetry_card(title_tag: :h2, class: "#{surface} min-w-0", content_class: "flex min-w-0 flex-1 flex-col justify-center") do |card| %>
+              <% card.with_title { "Sales channels" } %>
+              <% card.with_description { "Share of revenue" } %>
+              <div>
+                <div class="neobrutalism-dashboard-donut relative mx-auto h-52 max-w-52 [&_[data-slot=chart]]:size-full [&_[data-slot=chart]]:aspect-auto">
+                  <%= poetry_pie_chart(config: channel_config, id: "neobrutalism-dashboard-channels", width: 208, height: 208, animate: false) do |chart| %>
+                    <% chart.with_pie(data: channels.map { |channel| { key: channel[:key], value: channel[:value], fill: "var(--color-#{channel[:key]})" } },
+                                      data_key: :value, name_key: :key, inner_radius: 62, outer_radius: 98) %>
+                    <% chart.with_center_label(title: "$298,411", subtitle: "revenue") %>
+                    <% chart.with_tooltip %>
+                  <% end %>
+                </div>
+                <ul class="mt-5 space-y-2 text-sm">
+                  <% channels.each do |channel| %>
+                    <li class="flex items-center gap-2">
+                      <span class="neobrutalism-dashboard-edge neobrutalism-dashboard-fill-<%= channel[:fill] %> size-3.5 shrink-0 rounded-[2px]"></span>
+                      <%= channel[:label] %>
+                      <span class="ml-auto tabular-nums"><%= channel[:amount] %></span>
+                      <span class="w-10 text-right font-bold tabular-nums"><%= channel[:share] %></span>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="grid gap-5 @5xl/neobrutalism-dashboard:grid-cols-3">
+            <%# Ranked bars, each with its revenue past its end. %>
+            <%= poetry_card(title_tag: :h2, class: "#{surface} min-w-0", content_class: "flex min-w-0 flex-1 flex-col justify-center") do |card| %>
+              <% card.with_title { "Top products" } %>
+              <% card.with_description { "By revenue" } %>
+              <ol class="flex h-72 flex-col text-xs" aria-label="Revenue by product">
+                <% products.each do |product| %>
+                  <li class="flex min-h-0 flex-1 items-center">
+                    <span class="w-[100px] shrink-0 truncate pr-2 text-right"><%= product[:name] %></span>
+                    <span class="flex min-w-0 flex-1 items-center pr-16">
+                      <span class="neobrutalism-dashboard-edge neobrutalism-dashboard-fill-chart-3 relative h-7 <%= product[:width] %> rounded-r-[4px]">
+                        <span class="absolute top-1/2 left-full ml-2 -translate-y-1/2 font-bold whitespace-nowrap tabular-nums"><%= product[:amount] %></span>
+                      </span>
+                    </span>
+                  </li>
+                <% end %>
+              </ol>
+            <% end %>
+
+            <%= poetry_card(title_tag: :h2, class: "#{surface} #{wide} min-w-0", content_class: "flex min-w-0 flex-1 flex-col justify-center") do |card| %>
+              <% card.with_title { "Recent orders" } %>
+              <% card.with_action do %>
+                <%= poetry_button(size: :sm, variant: :outline, href: "#orders") { "View all" } %>
+              <% end %>
+              <%# On a phone the table scrolls sideways in a region the keyboard can reach. %>
+              <div class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground" tabindex="0" role="region" aria-label="Recent orders">
+                <%= poetry_table(container_class: "overflow-visible") do %>
+                  <%= safe_join([
+                    poetry_table_header do
+                      poetry_table_row do
+                        safe_join([
+                          poetry_table_head { "Order" },
+                          poetry_table_head { "Customer" },
+                          poetry_table_head(class: "hidden md:table-cell") { "Product" },
+                          poetry_table_head(class: "hidden sm:table-cell") { "Date" },
+                          poetry_table_head { "Status" },
+                          poetry_table_head(class: "text-right") { "Total" }
+                        ])
+                      end
+                    end,
+                    poetry_table_body do
+                      safe_join(orders.map do |order|
+                        poetry_table_row(class: surface) do
+                          safe_join([
+                            poetry_table_cell(class: "py-3 font-bold") { order[:id] },
+                            poetry_table_cell(class: "py-3 whitespace-nowrap") { order[:customer] },
+                            poetry_table_cell(class: "hidden py-3 whitespace-nowrap md:table-cell") { order[:product] },
+                            poetry_table_cell(class: "hidden py-3 whitespace-nowrap sm:table-cell") { order[:date] },
+                            poetry_table_cell(class: "py-3") { poetry_badge(class: "neobrutalism-dashboard-fill-#{status_fills[order[:status]]}") { order[:status] } },
+                            poetry_table_cell(class: "py-3 text-right font-bold tabular-nums") { order[:total] }
+                          ])
+                        end
+                      end)
+                    end
+                  ]) %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

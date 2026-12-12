@@ -1,0 +1,109 @@
+name: neobrutalism-marker
+type: registry:style
+title: Neobrutalism marker
+description: A restyle of Poetry's marker after Neobrutalism components', a 14px status line in the ink with 2px ink rules for its separator and border variants.
+traits:
+  - own-colors
+restyles: marker
+docs: >-
+  A restyle of poetry_marker, applied inside any element carrying the
+  neobrutalism-marker class (on body for the whole app). Adapted from
+  Neobrutalism components' Marker (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/marker.tsx. The marker is
+  a row with an 8px gap, at least 16px high, its words 14px at weight 500
+  in the ink (the page's text colour, not a muted grey), left-aligned, with
+  16px icons. Links inside it are underlined 3px off and keep the ink under
+  the pointer. variant: :separator draws a 2px ink line on each side of the
+  centred words with no margin beside them, and variant: :border draws a 2px
+  ink rule under the marker with 8px of padding above it. The lines and text
+  are the page's text colour, so they turn light in the dark scheme. A host
+  repaints every neobrutalism item at once by setting --neobrutalism-border
+  and --neobrutalism-border-width on :root. Options and markup stay
+  Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Marker (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/marker.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_marker through its data-slot seam, scoped to
+     .neobrutalism-marker.
+
+     The look reads the --neobrutalism-* properties a host sets on :root,
+     each resolved on the marker into a private property with the original's
+     value as its fallback. The ink (words and lines) is the foreground,
+     near-black in light and near-white in dark. Every property the look
+     depends on is set, so it holds under every Poetry theme. */
+
+  @layer base {
+    .neobrutalism-marker [data-slot="marker"] {
+      --neobrutalism-marker-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-marker-border-width: var(--neobrutalism-border-width, 2px);
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: calc(var(--spacing) * 4);
+      gap: calc(var(--spacing) * 2);
+      text-align: left;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--foreground);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 500;
+    }
+    .neobrutalism-marker [data-slot="marker"] [data-slot="marker-icon"] {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      flex-shrink: 0;
+    }
+    .neobrutalism-marker [data-slot="marker"] [data-slot="marker-icon"] svg:not([class*="size-"]) {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    .neobrutalism-marker [data-slot="marker"] [data-slot="marker-content"] {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .neobrutalism-marker [data-slot="marker"] a {
+      color: inherit;
+      text-decoration-line: underline;
+      text-underline-offset: 3px;
+    }
+    .neobrutalism-marker [data-slot="marker"][data-variant="separator"] [data-slot="marker-content"] {
+      flex: none;
+      text-align: center;
+    }
+    .neobrutalism-marker [data-slot="marker"][data-variant="separator"]::before,
+    .neobrutalism-marker [data-slot="marker"][data-variant="separator"]::after {
+      content: "";
+      flex: 1 1 0%;
+      min-width: 0;
+      height: var(--neobrutalism-marker-border-width);
+      margin: 0;
+      background-color: var(--neobrutalism-marker-border);
+    }
+    .neobrutalism-marker [data-slot="marker"][data-variant="border"] {
+      border-style: solid;
+      border-width: 0 0 var(--neobrutalism-marker-border-width) 0;
+      border-color: var(--neobrutalism-marker-border);
+      padding: 0 0 calc(var(--spacing) * 2) 0;
+    }
+    .neobrutalism-marker [data-slot="marker"]:not([data-variant="border"]) {
+      border-width: 0;
+      padding: 0;
+    }
+  }
+
+  /* Outside the layers, where a theme's own hover utilities are outranked:
+     a link keeps the ink under the pointer. */
+  .neobrutalism-marker [data-slot="marker"] a:hover,
+  .neobrutalism-marker [data-slot="marker"] [data-slot="marker-content"] > a:hover {
+    color: var(--foreground);
+  }
+source:
+  registry: "@neobrutalism"
+  item: marker
+  url: https://www.neobrutalism.dev/r/marker.json
+  sha256: 45efd95164ead6b99a68c03d58d26dc620eaf0219bdf0bcb5f2e8e70fe1f33a9
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

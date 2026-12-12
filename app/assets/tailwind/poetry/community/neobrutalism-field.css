@@ -1,0 +1,149 @@
+/* neobrutalism-field - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Field (MIT, Copyright (c) 2023
+   Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/field.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_field, poetry_field_group, poetry_fieldset and
+   poetry_field_separator through their data-slot seams, scoped to
+   .neobrutalism-field.
+
+   The page tint behind the separator caption is read from
+   --neobrutalism-background, resolved on the separator into a private
+   property with the original's value as its fallback. The ink is the
+   foreground, near-black in light and near-white in dark. The red of an
+   invalid field is the original's red-500, held in a private property. */
+
+@layer base {
+  .neobrutalism-field [data-slot="field-separator"] {
+    --neobrutalism-field-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-field-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-field-border-width: var(--neobrutalism-border-width, 2px);
+  }
+  .neobrutalism-field [data-slot="field"] {
+    --neobrutalism-field-invalid: oklch(63.7% 0.237 25.331);
+  }
+  .neobrutalism-field [data-slot="field-error"] {
+    --neobrutalism-field-invalid: oklch(63.7% 0.237 25.331);
+  }
+}
+
+/* Outside the layers: the gaps, type and colours answer what the theme's
+   cn-field-* rules and Poetry's own utilities (font-normal, leading-normal)
+   set, whichever theme the app wears. */
+.neobrutalism-field [data-slot="field"] {
+  gap: 0.5rem;
+  font-weight: 500;
+}
+.neobrutalism-field [data-slot="field"]:is([data-orientation="horizontal"], [data-orientation="setting"]) {
+  column-gap: 0.5rem;
+  row-gap: 0.125rem;
+}
+.neobrutalism-field [data-slot="field"][data-invalid="true"] {
+  color: var(--neobrutalism-field-invalid);
+}
+.neobrutalism-field [data-slot="field"][data-invalid="true"] [data-slot="input"] {
+  border-color: var(--neobrutalism-field-invalid);
+}
+.neobrutalism-field [data-slot="field"] > [data-slot="field-label"] {
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.375;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+  opacity: 1;
+  transition-property: opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.neobrutalism-field [data-slot="field"]:not([data-invalid="true"]) > [data-slot="field-label"] {
+  color: var(--foreground);
+}
+.neobrutalism-field [data-slot="field"][data-disabled="true"] > [data-slot="field-label"] {
+  opacity: 0.5;
+}
+.neobrutalism-field :is([data-slot="field-description"], [data-slot="field-set-hint"]) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 500;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--foreground);
+}
+.neobrutalism-field [data-slot="field-description"] > a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+.neobrutalism-field [data-slot="field-error"] {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--neobrutalism-field-invalid);
+}
+
+.neobrutalism-field [data-slot="field-group"] {
+  gap: 1.25rem;
+}
+.neobrutalism-field [data-slot="field-group"] > [data-slot="field-group"] {
+  gap: 1rem;
+}
+.neobrutalism-field [data-slot="field-group"].cn-field-group-choices {
+  gap: 0.75rem;
+}
+
+.neobrutalism-field [data-slot="field-set"] {
+  gap: 1rem;
+}
+.neobrutalism-field [data-slot="field-set"]:is(:has(> .cn-field-group-choices), :has(> [data-slot="radio-group"])) {
+  gap: 0.75rem;
+}
+.neobrutalism-field [data-slot="field-legend"] {
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--foreground);
+}
+.neobrutalism-field [data-slot="field-legend"][data-variant="legend"] {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.neobrutalism-field [data-slot="field-legend"][data-variant="label"] {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.neobrutalism-field [data-slot="field-separator"] {
+  height: 1.25rem;
+  margin-block: -0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+.neobrutalism-field [data-slot="field-separator"] > [data-slot="separator"] {
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  height: var(--neobrutalism-field-border-width);
+  background-color: var(--neobrutalism-field-border);
+}
+.neobrutalism-field [data-slot="field-separator-content"] {
+  padding-inline: 0.5rem;
+  background-color: var(--neobrutalism-field-background);
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-field [data-slot="field"] > [data-slot="field-label"] {
+    transition-duration: 0s;
+  }
+}
+

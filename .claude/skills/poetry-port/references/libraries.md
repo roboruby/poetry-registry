@@ -961,7 +961,7 @@ the originals on neobrutalism.dev.
   - poetry_select's open panel moves to body like the menus, so the scope reaches it only through `content_class:` on each select. Copy `neobrutalism-select`.
   - poetry_command_dialog keeps its `<dialog>` inside its `command-dialog` root like poetry_dialog. Its rules sit under `[data-slot="command-dialog"]`, so neobrutalism-dialog never wins on that panel. Copy `neobrutalism-command`.
 - **Listbox focus on open:** Poetry focuses the first (or the chosen) option whenever a select's panel opens, while the original lights no row on a click open and lights the chosen row when it reopens. Reset the plain `:focus` light, and light a row on `:focus-visible`, `[data-selected]:focus` and hover under `(hover: hover)`, as `neobrutalism-select` does.
-- **Label and field stand-ins:** neobrutalism-label has landed. A demo that labels a control puts `neobrutalism-label` on its root and uses `poetry_label(for_id:)`, as `neobrutalism-label` does. Only the field (and its field-only looks) is still a plain stand-in, named in the notes.
+- **Label and field stand-ins:** neobrutalism-label and neobrutalism-field have landed.
 - **Popup demos at rest:** a popup restyle's demo is closed at rest; the probe and the dark and phone pictures show it open. Where the original exports an inline form of the component (Command), the demo shows it inline as well, so the catalog screenshot shows the look.
 - **Themes that force a corner:** six themes write `rounded-*!` on `cn-command-dialog`, so a square panel needs `!important`. Read each theme's rules for `!` before trusting the layer.
 - **Popups, by component (add):**
@@ -979,6 +979,37 @@ the originals on neobrutalism.dev.
   - an app shell: `neobrutalism-sidebar`;
   - a table: `neobrutalism-table`;
   - a component with options: `neobrutalism-image-card`.
+  - A demo that labels a control puts `neobrutalism-label` on its root and uses `poetry_label(for_id:)`.
+  - A demo that uses Field parts puts `neobrutalism-field` on its root and composes Poetry's field family (`poetry_field`, `poetry_field_group`, `poetry_fieldset`, `poetry_field_separator`).
+  - No stand-in is left. The original's choice card (a label wrapping a field) has no Poetry seam and stays out until one exists.
+- **Forms (new):** the library's Form is a form-library adapter whose wiring is Poetry's form builder.
+  - `neobrutalism-form` restyles the field as the builder renders it, put on the `form_with` itself.
+  - It is self-contained: the form's label keeps the ink when invalid, where the field's turns red.
+  - Its demo shows the invalid state server-side from an `ActiveModel::Model` record carrying an error, as `react-aria-css-form` does.
+- **Motion in loops (new):** the 150ms transition rule is for state changes.
+  - A loop (marquee) composes poetry-motion's component (`poetry_marquee`) and keeps its data-slots.
+  - It runs at the original's pace through `duration:`.
+  - Reduced motion and the pause control are poetry-motion's. The look is the item's css over its parts.
+- **Popups, by component (add):**
+  - poetry_menubar's panels, every menu's and every submenu's, move to body like the dropdown menu's. Pass `content_class:` on every `with_menu` and `with_sub`.
+  - Poetry focuses the panel on a click open and lights no row, as the original does, so the dropdown menu's `:focus` light holds.
+  - The menubar's separator is utilities (`h-px -mx-1 my-1`), so its rule sits outside the layer.
+  - An open tooltip's panel moves to body too: a key inside it needs `content_class: "neobrutalism-kbd"`.
+- **Keys (new):** `neobrutalism-kbd` is the library's key. An item or block that shows `poetry_kbd` puts `neobrutalism-kbd` on its root and names it under `registryDependencies:`, not a kbd look of its own.
+- **App templates (new):** a template of hash-routed pages (dashboard) is a block of its landing page only, inside the landed shell. The other pages are left out, and their links stay anchors for a host's routes.
+  - Figures are literals, printed once from the original's seeded data by a scratch script.
+  - Where the catalog frame is narrower than the window the original was designed for, the page's column breakpoints key on the block's own width (a container query). The catalog picture then lays out as the original does at the same content width.
+- **Charts in the original's pictures:** a headless picture catches mount-animated charts before their marks draw. Read the chart source for the marks, and draw the finished state with `animate: false`.
+- **Demo roots:** a capped demo column (`max-w-*`) also takes `mx-auto`, since the catalog frame is wider than the original's preview.
+- **Review check:** before a verdict, compare the docs' repaint sentence with the public names the css reads (`grep -o 'var(--neobrutalism-[a-z0-9-]*'`).
+- **Copy (add):**
+  - a form: `neobrutalism-form`;
+  - a menu bar: `neobrutalism-menubar`;
+  - a group restyle over form parts: `neobrutalism-input-group`;
+  - the field family: `neobrutalism-field`;
+  - an app template: `neobrutalism-dashboard`;
+  - a loop: `neobrutalism-marquee`;
+  - a key: `neobrutalism-kbd`.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;

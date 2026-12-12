@@ -1,0 +1,39 @@
+<%
+  profile_class = Class.new do
+    include ActiveModel::Model
+    attr_accessor :username
+    def self.name = "Profile"
+  end
+  short = profile_class.new(username: "a")
+  short.errors.add(:username, "must be at least 2 characters.")
+%>
+<div class="neobrutalism-label neobrutalism-input neobrutalism-button neobrutalism-card flex w-full min-w-0 flex-col items-center gap-12 pr-1">
+  <%# Default: one field and a submit, 32px apart as the original's space-y-8. %>
+  <div class="w-full max-w-xs">
+    <%= form_with(model: profile_class.new(username: ""), as: :profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "neobrutalism-form space-y-8", id: "neobrutalism-form-default") do |f| %>
+      <%= f.input :username, label: "Username", hint: "This is your public display name.", placeholder: "ekmas" %>
+      <%= f.submit "Submit" %>
+    <% end %>
+  </div>
+
+  <%# The same form after a submit the record refused: the label and hint stay in the ink, the message is red. %>
+  <div class="w-full max-w-xs">
+    <%= form_with(model: short, as: :invalid_profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "neobrutalism-form space-y-8", id: "neobrutalism-form-invalid") do |f| %>
+      <%= f.input :username, label: "Username", hint: "This is your public display name.", placeholder: "ekmas" %>
+      <%= f.submit "Submit" %>
+    <% end %>
+  </div>
+
+  <%# The Input example: the field in a card, with Reset and Save in its footer. %>
+  <%= poetry_card(class: "w-full max-w-md", id: "neobrutalism-form-card") do |card| %>
+    <% card.with_title { "Profile Settings" } %>
+    <% card.with_description { "Update your profile information below." } %>
+    <%= form_with(model: profile_class.new(username: ""), as: :card_profile, url: "#", method: :post, builder: Poetry::Ui::FormBuilder, class: "neobrutalism-form grid gap-6", id: "neobrutalism-form-card-form") do |f| %>
+      <%= f.input :username, label: "Username", hint: "This is your public display name. Must be between 3 and 10 characters. Must only contain letters, numbers, and underscores.", placeholder: "shadcn", autocomplete: "username" %>
+    <% end %>
+    <% card.with_footer(class: "gap-2") do %>
+      <%= poetry_button(variant: :outline, type: :reset, form: "neobrutalism-form-card-form") { "Reset" } %>
+      <%= poetry_button(type: :submit, form: "neobrutalism-form-card-form") { "Save" } %>
+    <% end %>
+  <% end %>
+</div>

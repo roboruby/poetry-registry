@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-message",
+  "type": "registry:style",
+  "title": "Neobrutalism message",
+  "description": "A restyle of Poetry's chat message after the neobrutalism message, a row with a round avatar in a 2px ink border on the page tint, a content column with header and footer in the page's text, and a group that stacks rows 8px apart.",
+  "registryDependencies": [
+    "message"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "4af30989ed77",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "message",
+      "url": "https://www.neobrutalism.dev/r/message.json",
+      "sha256": "53563908338d63b56779c881172104b72e56cf02ab6f42f91163c5a3412df01b",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "message",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-message.webp",
+      "width": 2304,
+      "height": 2044
+    },
+    "demo": "<div class=\"neobrutalism-message neobrutalism-bubble neobrutalism-avatar neobrutalism-button mx-auto flex w-full min-w-0 max-w-md flex-col gap-8\">\n  <%# Default: a received message on the page tint, and the reply sent on the main fill. The initials stand in for the original's remote picture. %>\n  <div class=\"flex flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Default</p>\n    <div class=\"flex flex-col gap-4\">\n      <%= poetry_message(id: \"neobrutalism-message-received\") do |message| %>\n        <% message.with_avatar { poetry_avatar(label: \"Ekmas\") { \"EK\" } } %>\n        <%= poetry_bubble(variant: :muted) { \"I checked the latest deployment and the build failed while installing dependencies. Can you share the error from the logs?\" } %>\n      <% end %>\n      <%= poetry_message(align: :end, id: \"neobrutalism-message-sent\") do |message| %>\n        <% message.with_avatar { poetry_avatar(label: \"Me\") { \"ME\" } } %>\n        <%= poetry_bubble { \"Sure, sending it over now. It looks like a peer dependency issue.\" } %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Group: one sender's messages stacked 8px apart. %>\n  <div class=\"flex flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Group</p>\n    <div class=\"flex flex-col gap-6\">\n      <%= poetry_message_group(id: \"neobrutalism-message-group-received\") do %>\n        <%= poetry_message do |message| %>\n          <% message.with_avatar { poetry_avatar(label: \"Bruno F\") { \"BF\" } } %>\n          <%= poetry_bubble(variant: :muted) { \"I checked the registry addresses.\" } %>\n        <% end %>\n        <%= poetry_message do |message| %>\n          <% message.with_avatar { poetry_avatar(label: \"Ekmas\") { \"EK\" } } %>\n          <%= poetry_bubble(variant: :muted) { \"The component and example JSON now live under the UI registry.\" } %>\n        <% end %>\n      <% end %>\n      <%= poetry_message_group(id: \"neobrutalism-message-group-sent\") do %>\n        <%= poetry_message(align: :end) { poetry_bubble { \"Nice, that is what we wanted.\" } } %>\n        <%= poetry_message(align: :end) { poetry_bubble { \"Ship it.\" } } %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# Header and footer: who sent it above, when below. %>\n  <div class=\"flex flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">Header and Footer</p>\n    <div class=\"flex flex-col gap-6\">\n      <%= poetry_message(id: \"neobrutalism-message-hf-received\") do |message| %>\n        <% message.with_avatar { poetry_avatar(label: \"Ekmas\") { \"EK\" } } %>\n        <% message.with_header { \"Ekmas\" } %>\n        <% message.with_footer { \"10:24 AM\" } %>\n        <%= poetry_bubble(variant: :muted) { \"The header shows who sent the message and the footer shows when.\" } %>\n      <% end %>\n      <%= poetry_message(align: :end, id: \"neobrutalism-message-hf-sent\") do |message| %>\n        <% message.with_avatar { poetry_avatar(label: \"Me\") { \"ME\" } } %>\n        <% message.with_header { \"You\" } %>\n        <% message.with_footer { \"10:26 AM\" } %>\n        <%= poetry_bubble { \"Got it, thanks for the explanation.\" } %>\n      <% end %>\n    </div>\n  </div>\n\n  <%# With actions: flat icon buttons under the bubble. %>\n  <div class=\"flex flex-col gap-3\">\n    <p class=\"text-xs text-muted-foreground\">With Actions</p>\n    <%= poetry_message(id: \"neobrutalism-message-actions\") do |message| %>\n      <% message.with_avatar { poetry_avatar(label: \"Assistant\") { \"AI\" } } %>\n      <%= poetry_bubble(variant: :muted) { \"Here is a summary of the changes: the registry was rebuilt, two stale routes were removed and the docs were updated.\" } %>\n      <div class=\"flex items-center gap-1\">\n        <%= poetry_button(variant: :outline, size: :\"icon-sm\", label: \"Copy\", class: \"neobrutalism-button-no-shadow\") { poetry_icon(name: :copy) } %>\n        <%= poetry_button(variant: :outline, size: :\"icon-sm\", label: \"Regenerate\", class: \"neobrutalism-button-no-shadow\") { poetry_icon(name: :\"refresh-cw\") } %>\n        <%= poetry_button(variant: :outline, size: :\"icon-sm\", label: \"Like\", class: \"neobrutalism-button-no-shadow\") { poetry_icon(name: :\"thumbs-up\") } %>\n      </div>\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_message and poetry_message_group, applied inside any element carrying the neobrutalism-message class (on body for the whole app), or pass class: \"neobrutalism-message\" to one message. Adapted from Neobrutalism components' Message (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/message.tsx. The options, slots and markup are Poetry's: align: :end mirrors the row, and the avatar, header and footer slots hold what the original's parts hold. The row sits 8px apart in 14px words at weight 500, the content column 10px apart. The avatar slot is a 40px circle in a 2px ink border on the page tint, top aligned, and the avatar inside fills it with no outline of its own and its initials on the tint. The header and footer are 12px words at weight 500 in the page's text colour, 12px either side (none when the message holds a ghost bubble), the footer at the end of an end-aligned message. A message group stacks its messages 8px apart. The bubbles and avatars inside are the looks of neobrutalism-bubble and neobrutalism-avatar, and a quick action under a bubble is a poetry_button with variant: :outline, size: :icon-sm and class: \"neobrutalism-button-no-shadow\": put those scope classes beside this one on the root. The ink and the tint turn light and navy in the dark scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-background, --neobrutalism-border and --neobrutalism-border-width on :root."
+}
