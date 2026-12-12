@@ -1,0 +1,139 @@
+name: neobrutalism-toggle
+type: registry:style
+title: Neobrutalism toggle
+description: A restyle of Poetry's toggle after Neobrutalism components', a 2px ink-bordered button that fills with the main blue and black text when pressed.
+traits:
+  - own-colors
+restyles: toggle
+docs: >-
+  A restyle of poetry_toggle, applied inside any element carrying the
+  neobrutalism-toggle class (on body for the whole app). Adapted from
+  Neobrutalism components' Toggle (MIT, Copyright (c) 2023 Samuel Breznjak),
+  ekmas/neobrutalism-components, src/components/ui/toggle.tsx. Every rule
+  matches both data-slot="toggle" and data-slot="toggle-group-item", since
+  a toggle group's items wear the toggle's look. Both variants look the
+  same: a 2px ink border, 5px corners, no shadow, bold 14px type, a 4px gap
+  and 16px icons, on the card's fill with the page's text when off. Pressed
+  takes the main blue with black text in both schemes. The sizes are 36,
+  40 and 44px high (small, default, large) and keep their padding with an
+  icon first or last. Hovering changes nothing. Keyboard focus draws a
+  2px outline in the ink, 2px off the button. disabled: true dims it to
+  half strength. The ink follows the page's text, so it turns light in the
+  dark scheme; the fill and its black text stay. A host repaints every
+  neobrutalism item at once by setting --neobrutalism-main,
+  --neobrutalism-main-foreground, --neobrutalism-secondary-background,
+  --neobrutalism-border, --neobrutalism-border-width and
+  --neobrutalism-border-radius on :root. Options and markup stay Poetry's.
+css: |
+  /* Adapted from Neobrutalism components' Toggle (MIT, Copyright (c) 2023
+     Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/toggle.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_toggle through its data-slot seam, scoped to
+     .neobrutalism-toggle. Poetry's toggle group items wear the toggle's own
+     classes under data-slot="toggle-group-item", so every rule matches both
+     slots. The look reads the --neobrutalism-* properties a host sets on
+     :root, each resolved on the button into a private property with the
+     original's value as its fallback. The main fill and the black on it are
+     the same in both schemes; the ink is the foreground. */
+
+  @layer base {
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]) {
+      --neobrutalism-toggle-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-toggle-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-toggle-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-toggle-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-toggle-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-toggle-border-radius: var(--neobrutalism-border-radius, 5px);
+      box-sizing: border-box;
+      gap: calc(var(--spacing) * 1);
+      border-style: solid;
+      border-width: var(--neobrutalism-toggle-border-width);
+      border-color: var(--neobrutalism-toggle-border);
+      border-radius: var(--neobrutalism-toggle-border-radius);
+      box-shadow: none;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: 700;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      height: calc(var(--spacing) * 10);
+      min-width: calc(var(--spacing) * 10);
+      padding: 0 calc(var(--spacing) * 3);
+    }
+    /* Seven themes pad a toggle whose icon comes first or last through
+       :has(> svg:first-child) and :has(> svg:last-child), which outrank the
+       rule above; keyed on the size, the default keeps its 12px. */
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-size="default"] {
+      padding: 0 calc(var(--spacing) * 3);
+    }
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-size="sm"] {
+      height: calc(var(--spacing) * 9);
+      min-width: calc(var(--spacing) * 9);
+      padding: 0 calc(var(--spacing) * 2.5);
+      font-size: 0.8rem;
+      line-height: 1.625;
+    }
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-size="lg"] {
+      height: calc(var(--spacing) * 11);
+      min-width: calc(var(--spacing) * 11);
+      padding: 0 calc(var(--spacing) * 4);
+    }
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]) svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-size="sm"] svg {
+      width: calc(var(--spacing) * 3.5);
+      height: calc(var(--spacing) * 3.5);
+    }
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]):disabled, .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-disabled] {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  /* Outside the layers: the fills, hover answers, focus outline and
+     transition answer what the themes set (hover and pressed fills, the
+     focus ring and shadow, the outline variant's border). A hover changes
+     nothing; a pressed toggle takes the main fill and its black text. */
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]),
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]):hover,
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-variant="default"],
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-variant="outline"],
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-variant="outline"]:hover {
+    background-color: var(--neobrutalism-toggle-secondary-background);
+    color: var(--foreground);
+    border-color: var(--neobrutalism-toggle-border);
+    box-shadow: none;
+  }
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]):is([data-pressed], [aria-pressed="true"]),
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]):is([data-pressed], [aria-pressed="true"]):hover,
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-variant="outline"]:is([data-pressed], [aria-pressed="true"]),
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"])[data-variant="outline"]:is([data-pressed], [aria-pressed="true"]):hover {
+    background-color: var(--neobrutalism-toggle-main);
+    color: var(--neobrutalism-toggle-main-foreground);
+  }
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    transition-property: background-color, color, outline-color, outline-offset, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]):focus-visible {
+    outline: 2px solid var(--neobrutalism-toggle-border);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-toggle :is([data-slot="toggle"], [data-slot="toggle-group-item"]) {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: toggle
+  url: https://www.neobrutalism.dev/r/toggle.json
+  sha256: b08026973e0b5ec1285db024b9b0b3529abb42c1cd53f9475f8084ef25db3cac
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

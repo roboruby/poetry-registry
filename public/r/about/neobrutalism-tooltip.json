@@ -1,0 +1,36 @@
+{
+  "name": "neobrutalism-tooltip",
+  "type": "registry:style",
+  "title": "Neobrutalism tooltip",
+  "description": "A restyle of Poetry's tooltip after the neobrutalism tooltip, a white panel inside a 2px ink border with 5px corners, no shadow and no arrow.",
+  "registryDependencies": [
+    "tooltip"
+  ],
+  "dependencies": [],
+  "meta": {
+    "community": true,
+    "version": "d9892a54275f",
+    "javascript": "none",
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "tooltip",
+      "url": "https://www.neobrutalism.dev/r/tooltip.json",
+      "sha256": "1645e6389cb4d357a1d2fc74922a2351ba7cf204438320abffd2fdaaa06dff27",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak"
+    },
+    "traits": [
+      "own-colors"
+    ],
+    "restyles": "tooltip",
+    "screenshot": {
+      "path": "screenshots/neobrutalism-tooltip.webp",
+      "width": 2304,
+      "height": 912
+    },
+    "demo": "<%# The original's four examples. Every tooltip passes the restyle's class through content_class:, since Poetry moves an open panel to the end of body, and side_offset: 4, the original's gap. Every trigger is a no-shadow button. %>\n<% panel = \"neobrutalism-tooltip\" %>\n<div class=\"neobrutalism-tooltip neobrutalism-button neobrutalism-kbd mx-auto flex w-full min-w-0 flex-col items-center gap-10 py-4\">\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Default</p>\n    <%= poetry_tooltip(side_offset: 4, content_class: panel) do |tooltip| %>\n      <% tooltip.with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow\") { \"Hover\" } %>\n      Add to library\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Side</p>\n    <div class=\"flex flex-wrap justify-center gap-2\">\n      <% %i[left top bottom right].each do |side| %>\n        <%= poetry_tooltip(side: side, side_offset: 4, content_class: panel) do |tooltip| %>\n          <% tooltip.with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow w-fit capitalize\") { side.to_s } %>\n          Add to library\n        <% end %>\n      <% end %>\n    </div>\n  </div>\n\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-xs text-muted-foreground\">With Keyboard Shortcut</p>\n    <%= poetry_tooltip(side_offset: 4, content_class: \"#{panel} neobrutalism-kbd\") do |tooltip| %>\n      <% tooltip.with_trigger(variant: :default, size: :icon, label: \"Save\", class: \"neobrutalism-button-no-shadow\") { poetry_icon(name: :save) } %>\n      Save Changes <%= poetry_kbd { \"S\" } %>\n    <% end %>\n  </div>\n\n  <div class=\"flex flex-col items-center gap-2\">\n    <p class=\"text-xs text-muted-foreground\">Disabled Button</p>\n    <%= poetry_tooltip(side_offset: 4, content_class: panel) do |tooltip| %>\n      <% tooltip.with_trigger(compose: true) do |wiring| %>\n        <%= tag.span(**wiring, class: \"inline-block w-fit\") do %>\n          <%= poetry_button(disabled: true, class: \"neobrutalism-button-no-shadow\") { \"Disabled\" } %>\n        <% end %>\n      <% end %>\n      This feature is currently unavailable\n    <% end %>\n  </div>\n</div>"
+  },
+  "files": [],
+  "docs": "A restyle of poetry_tooltip, applied inside any element carrying the neobrutalism-tooltip class. Poetry moves the open panel to the end of body, out of that element, so pass content_class: \"neobrutalism-tooltip\" to each tooltip as well; with the class on body it is not needed. Pass side_offset: 4 too: the original sits 4px from its trigger on every side, where Poetry's default is 0 because its arrow fills the gap, and this restyle hides the arrow. The panel is the card surface with the page's text, a 2px ink border, 5px corners, no shadow, 6px by 12px of padding, 14px on a 20px line at weight 500, no maximum width and no balanced wrapping; Poetry's own entrance and exit animation stays. The trigger is Poetry's: with_trigger(variant: :default, class: \"neobrutalism-button-no-shadow\") is the original's noShadow button (wear neobrutalism-button too, as the demo's root does). A key inside the panel takes neobrutalism-kbd's in-tooltip look: pass content_class: \"neobrutalism-tooltip neobrutalism-kbd\" and put poetry_kbd in the content. A disabled control cannot take focus or hover, so compose a span as the trigger with with_trigger(compose: true) { |wiring| tag.span(**wiring) { ... } } around it, as the demo does. Adapted from the neobrutalism tooltip (MIT, Copyright (c) 2023 Samuel Breznjak), ekmas/neobrutalism-components, src/components/ui/tooltip.tsx. The border is the page's text colour, so it turns light in the dark scheme, where the surface turns the dark card. A host repaints every neobrutalism item at once by setting --neobrutalism-secondary-background, --neobrutalism-border, --neobrutalism-border-width and --neobrutalism-border-radius on :root, which this tooltip reads."
+}

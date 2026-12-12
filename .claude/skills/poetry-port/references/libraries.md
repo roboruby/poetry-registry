@@ -1135,6 +1135,25 @@ the originals on neobrutalism.dev.
 - **Shooting SaaS sections (add):**
   - The sections are `section@0` (hero), `section@1` (logos), `section#features`, `section#product`, `section@4` (how-it-works), `section.bg-chart-3` (stats), `section#pricing`, `section@7` (testimonials), `section#faq` and `section@9` (cta).
   - `orch/n10-neobrutalism-12/bin/shoot_all.rb` shoots them with their states: pricing monthly, an FAQ item open, the product tabs' views and autoplay, the hero after moves and a new issue, and toasts open, three collapsed and hovered.
+- **A page of sections** (saas-landing) is a block of one partial. It renders each landed section block by its partial path, `render "blocks/neobrutalism_saas_<section>"`, in the original's order, and a component part by its helper. It never copies a section's markup, arrays or css.
+  - It names each section block under `registryDependencies:`. A component a section renders, such as email-capture, comes in through that section's own list.
+  - It passes a local only where a partial reads `local_assigns`.
+  - Its own css is only the page root: the tint, the text and weight 500. `min-h-screen` is dropped.
+  - Copy `neobrutalism-saas-landing`.
+- **Demos taller than the catalog's ceiling:** the saved step refuses a demo over 6000px. A whole page runs 8600px at desktop and 12800px on the phone, so its demo frames the partial in a scroller of a window's height: `h-[800px] overflow-y-auto`, `tabindex="0"`, `role="region"` and a name. The sticky bar then sticks to the frame, and anchors scroll it. The partial itself has no frame.
+- **In-page anchors and Turbo:** under Turbo 8.0.23 a same-page `#link` can become a visit that fetches the page again and resets client state. A page of stateful blocks takes `data-turbo="false"` on its root until its navbar's links carry it (see the fix above).
+- **One look for a control and its group's items:** Poetry's toggle-group items carry the Toggle style under `data-slot="toggle-group-item"`.
+  - The toggle restyle matches both slots in one `:is()` list.
+  - The group restyle draws no item look. It adds the gap and orientation layout and the `spacing: 0` chain (8px padding, square inner corners, dropped left or top borders, the focused item raised). That chain sits outside the layer, because the themes key their chains on the group.
+  - It names `neobrutalism-toggle` under `registryDependencies:` because the original lists ntoggle, toggle's twin. Its items are direct children, so it has no wrapper to reach through.
+  - Copy `neobrutalism-toggle` and `neobrutalism-toggle-group`.
+- **Themes that pad by icon position:** seven themes pad a sized control through `:has(> svg:first-child)` and `:has(> svg:last-child)`, at specificity (0,2,1). That beats a restyle rule of class plus slot, (0,2,0), in the same base layer. Key every size's padding on `[data-size="..."]`. The pilot runs only the default theme, which has no such rule, so no prove shows it: read the theme rules.
+- **poetry_tooltip:**
+  - Every tooltip passes `content_class: "neobrutalism-tooltip"`, adding `neobrutalism-kbd` when it holds a key, and `side_offset: 4`. Poetry's default is 0, because its arrow fills the gap.
+  - The restyle hides `[data-slot="tooltip-arrow"]`.
+  - The panel's fill, text and `max-width: none` sit outside the layer, since Poetry's own utilities on the panel (`bg-foreground text-background max-w-xs`) beat it.
+  - A trigger round a disabled control is a composed span: `with_trigger(compose: true) { |wiring| tag.span(**wiring) { ... } }`.
+  - Copy `neobrutalism-tooltip`.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;

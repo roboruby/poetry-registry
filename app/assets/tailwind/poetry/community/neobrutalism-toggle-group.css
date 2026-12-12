@@ -1,0 +1,81 @@
+/* neobrutalism-toggle-group - installed by bin/rails g poetry:add */
+/* Adapted from Neobrutalism components' Toggle Group (MIT, Copyright (c)
+   2023 Samuel Breznjak), ekmas/neobrutalism-components:
+   src/components/ui/toggle-group.tsx, its tokens from the site's
+   globals.css. A restyle of poetry_toggle_group through its data-slot
+   seam, scoped to .neobrutalism-toggle-group (on the group or an
+   ancestor). It adds only what the group adds to its members: the flat
+   row and the joined chain at spacing 0. Each item's own look (border,
+   fill, type, size, focus) is neobrutalism-toggle's, which matches
+   Poetry's toggle-group-item slot. The host properties resolve into this
+   item's own on the group. */
+
+@layer base {
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) {
+    --neobrutalism-toggle-group-border-radius: var(--neobrutalism-border-radius, 5px);
+  }
+  .neobrutalism-toggle-group-code {
+    --neobrutalism-toggle-group-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-toggle-group-border-radius: var(--neobrutalism-border-radius, 5px);
+    border-radius: var(--neobrutalism-toggle-group-border-radius);
+    background-color: var(--neobrutalism-toggle-group-secondary-background);
+    padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+}
+
+/* Outside the layers: the themes round the group, shadow an outline group
+   and write the joined chain with group-keyed selectors that outrank a
+   layered rule. Every corner, border and padding of the chain is set
+   here so the look holds under each of them. */
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) {
+  border-radius: var(--neobrutalism-toggle-group-border-radius);
+  box-shadow: none;
+  background: none;
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) > [data-slot="toggle-group-item"]:focus-visible {
+  position: relative;
+  z-index: 10;
+}
+
+/* spacing: 0. Items sit edge to edge, 8px across, square. */
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"] {
+  border-radius: 0;
+  padding-inline: calc(var(--spacing) * 2);
+  min-width: calc(var(--spacing) * 10);
+  box-shadow: none;
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"][data-size="sm"] {
+  min-width: calc(var(--spacing) * 9);
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"][data-size="lg"] {
+  min-width: calc(var(--spacing) * 11);
+}
+
+/* Horizontal: the first keeps its left corners, the last its right ones,
+   and every item after the first drops its left border. */
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"] ~ [data-slot="toggle-group-item"] {
+  border-left-width: 0;
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"]:first-child {
+  border-top-left-radius: var(--neobrutalism-toggle-group-border-radius);
+  border-bottom-left-radius: var(--neobrutalism-toggle-group-border-radius);
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"]:last-child {
+  border-top-right-radius: var(--neobrutalism-toggle-group-border-radius);
+  border-bottom-right-radius: var(--neobrutalism-toggle-group-border-radius);
+}
+
+/* Vertical: the same from top to bottom. */
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"] ~ [data-slot="toggle-group-item"] {
+  border-top-width: 0;
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"]:first-child {
+  border-top-left-radius: var(--neobrutalism-toggle-group-border-radius);
+  border-top-right-radius: var(--neobrutalism-toggle-group-border-radius);
+}
+:is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"]:last-child {
+  border-bottom-left-radius: var(--neobrutalism-toggle-group-border-radius);
+  border-bottom-right-radius: var(--neobrutalism-toggle-group-border-radius);
+}
+

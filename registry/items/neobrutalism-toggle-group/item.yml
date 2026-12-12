@@ -1,0 +1,124 @@
+name: neobrutalism-toggle-group
+type: registry:style
+title: Neobrutalism toggle group
+description: A restyle of Poetry's toggle group after Neobrutalism components', a row or column of toggles eight pixels apart, or at spacing 0 joined into one run with a single 2px ink line at each join and 5px corners only at the ends.
+traits:
+  - own-colors
+restyles: toggle-group
+registryDependencies:
+  - neobrutalism-toggle
+docs: >-
+  A restyle of poetry_toggle_group, applied inside any element carrying the
+  neobrutalism-toggle-group class (on body for the whole app). Adapted from
+  Neobrutalism components' Toggle Group (MIT, Copyright (c) 2023 Samuel
+  Breznjak), ekmas/neobrutalism-components,
+  src/components/ui/toggle-group.tsx. The items are drawn by
+  neobrutalism-toggle (the original builds them from the same toggle
+  variants), so a page carries both classes ("neobrutalism-toggle-group
+  neobrutalism-toggle"); the 2px border, the main fill when pressed, the
+  sizes and the focus outline are that item's. Poetry's group renders its
+  items as direct children with no wrapper, so there is nothing to reach
+  through, as there is in a button group. The group itself is a flat row
+  with no fill, shadow or theme corner; spacing: 2 (the default) keeps
+  Poetry's eight-pixel gap and orientation: :vertical stacks the items
+  stretched to the widest. spacing: 0 joins the items: the first keeps its
+  left corners (top corners when vertical) at 5px, the last its right
+  (bottom) ones, every corner between is square, and every item after the
+  first loses its left (top) border in both variants, so each join is one
+  2px line. Items take 8px across and a 40, 36 or 44px minimum width in the
+  joined run, whatever the theme pads. A focused item rises over its
+  neighbours. disabled: true on the group dims every item to half strength.
+  neobrutalism-toggle-group-code is a modifier for a code chip in a
+  description: the card's fill, a 5px corner, monospace type and 4px by 2px
+  of padding. The ink follows the page's text, so it turns light in the dark
+  scheme. A host repaints every neobrutalism item at once by setting
+  --neobrutalism-border-radius and --neobrutalism-secondary-background on
+  :root, which this group reads.
+css: |
+  /* Adapted from Neobrutalism components' Toggle Group (MIT, Copyright (c)
+     2023 Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/toggle-group.tsx, its tokens from the site's
+     globals.css. A restyle of poetry_toggle_group through its data-slot
+     seam, scoped to .neobrutalism-toggle-group (on the group or an
+     ancestor). It adds only what the group adds to its members: the flat
+     row and the joined chain at spacing 0. Each item's own look (border,
+     fill, type, size, focus) is neobrutalism-toggle's, which matches
+     Poetry's toggle-group-item slot. The host properties resolve into this
+     item's own on the group. */
+
+  @layer base {
+    :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) {
+      --neobrutalism-toggle-group-border-radius: var(--neobrutalism-border-radius, 5px);
+    }
+    .neobrutalism-toggle-group-code {
+      --neobrutalism-toggle-group-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+      --neobrutalism-toggle-group-border-radius: var(--neobrutalism-border-radius, 5px);
+      border-radius: var(--neobrutalism-toggle-group-border-radius);
+      background-color: var(--neobrutalism-toggle-group-secondary-background);
+      padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1);
+      font-family: var(--font-mono, ui-monospace, monospace);
+    }
+  }
+
+  /* Outside the layers: the themes round the group, shadow an outline group
+     and write the joined chain with group-keyed selectors that outrank a
+     layered rule. Every corner, border and padding of the chain is set
+     here so the look holds under each of them. */
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) {
+    border-radius: var(--neobrutalism-toggle-group-border-radius);
+    box-shadow: none;
+    background: none;
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"]) > [data-slot="toggle-group-item"]:focus-visible {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* spacing: 0. Items sit edge to edge, 8px across, square. */
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"] {
+    border-radius: 0;
+    padding-inline: calc(var(--spacing) * 2);
+    min-width: calc(var(--spacing) * 10);
+    box-shadow: none;
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"][data-size="sm"] {
+    min-width: calc(var(--spacing) * 9);
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"] > [data-slot="toggle-group-item"][data-size="lg"] {
+    min-width: calc(var(--spacing) * 11);
+  }
+
+  /* Horizontal: the first keeps its left corners, the last its right ones,
+     and every item after the first drops its left border. */
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"] ~ [data-slot="toggle-group-item"] {
+    border-left-width: 0;
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"]:first-child {
+    border-top-left-radius: var(--neobrutalism-toggle-group-border-radius);
+    border-bottom-left-radius: var(--neobrutalism-toggle-group-border-radius);
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"]:not([data-orientation="vertical"]) > [data-slot="toggle-group-item"]:last-child {
+    border-top-right-radius: var(--neobrutalism-toggle-group-border-radius);
+    border-bottom-right-radius: var(--neobrutalism-toggle-group-border-radius);
+  }
+
+  /* Vertical: the same from top to bottom. */
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"] ~ [data-slot="toggle-group-item"] {
+    border-top-width: 0;
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"]:first-child {
+    border-top-left-radius: var(--neobrutalism-toggle-group-border-radius);
+    border-top-right-radius: var(--neobrutalism-toggle-group-border-radius);
+  }
+  :is(.neobrutalism-toggle-group[data-slot="toggle-group"], .neobrutalism-toggle-group [data-slot="toggle-group"])[data-spacing="0"][data-orientation="vertical"] > [data-slot="toggle-group-item"]:last-child {
+    border-bottom-left-radius: var(--neobrutalism-toggle-group-border-radius);
+    border-bottom-right-radius: var(--neobrutalism-toggle-group-border-radius);
+  }
+source:
+  registry: "@neobrutalism"
+  item: toggle-group
+  url: https://www.neobrutalism.dev/r/toggle-group.json
+  sha256: b85a9fb45b6e3161635ef685c78e72555c6d0b32196c46f0de07cb7383c981c8
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

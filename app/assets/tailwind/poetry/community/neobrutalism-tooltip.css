@@ -1,0 +1,51 @@
+/* neobrutalism-tooltip - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism tooltip (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/tooltip.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_tooltip through its data-slot seam, scoped to
+   .neobrutalism-tooltip: the open panel either carries the class itself
+   (Poetry moves it to body, so it takes the class through
+   content_class:) or sits under an element that does. The host
+   properties (--neobrutalism-*) resolve into this item's own on the
+   panel: the white surface and the ink of the border. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity or follows them at equal specificity, and a host's
+   utilities still win over it. Every property the look depends on is
+   set, so the panel looks the same under any Poetry theme (they round,
+   pad, shrink and lay it out differently). */
+@layer base {
+  :is(.neobrutalism-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].neobrutalism-tooltip) {
+    --neobrutalism-tooltip-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-tooltip-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-tooltip-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-tooltip-border-radius: var(--neobrutalism-border-radius, 5px);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+    border: var(--neobrutalism-tooltip-border-width) solid var(--neobrutalism-tooltip-border);
+    border-radius: var(--neobrutalism-tooltip-border-radius);
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: wrap;
+  }
+}
+
+/* Outside the layer, where Poetry's own utilities on the panel (its inverse
+   fill and words, its maximum width) and on the arrow (its display) are
+   outranked. */
+:is(.neobrutalism-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].neobrutalism-tooltip) {
+  max-width: none;
+  background-color: var(--neobrutalism-tooltip-secondary-background);
+  color: var(--foreground);
+}
+:is(.neobrutalism-tooltip [data-slot="tooltip-content"], [data-slot="tooltip-content"].neobrutalism-tooltip) [data-slot="tooltip-arrow"] {
+  display: none;
+}
+

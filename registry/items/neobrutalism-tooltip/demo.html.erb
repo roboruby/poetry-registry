@@ -1,0 +1,43 @@
+<%# The original's four examples. Every tooltip passes the restyle's class through content_class:, since Poetry moves an open panel to the end of body, and side_offset: 4, the original's gap. Every trigger is a no-shadow button. %>
+<% panel = "neobrutalism-tooltip" %>
+<div class="neobrutalism-tooltip neobrutalism-button neobrutalism-kbd mx-auto flex w-full min-w-0 flex-col items-center gap-10 py-4">
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-xs text-muted-foreground">Default</p>
+    <%= poetry_tooltip(side_offset: 4, content_class: panel) do |tooltip| %>
+      <% tooltip.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow") { "Hover" } %>
+      Add to library
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-xs text-muted-foreground">Side</p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <% %i[left top bottom right].each do |side| %>
+        <%= poetry_tooltip(side: side, side_offset: 4, content_class: panel) do |tooltip| %>
+          <% tooltip.with_trigger(variant: :default, class: "neobrutalism-button-no-shadow w-fit capitalize") { side.to_s } %>
+          Add to library
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-xs text-muted-foreground">With Keyboard Shortcut</p>
+    <%= poetry_tooltip(side_offset: 4, content_class: "#{panel} neobrutalism-kbd") do |tooltip| %>
+      <% tooltip.with_trigger(variant: :default, size: :icon, label: "Save", class: "neobrutalism-button-no-shadow") { poetry_icon(name: :save) } %>
+      Save Changes <%= poetry_kbd { "S" } %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <p class="text-xs text-muted-foreground">Disabled Button</p>
+    <%= poetry_tooltip(side_offset: 4, content_class: panel) do |tooltip| %>
+      <% tooltip.with_trigger(compose: true) do |wiring| %>
+        <%= tag.span(**wiring, class: "inline-block w-fit") do %>
+          <%= poetry_button(disabled: true, class: "neobrutalism-button-no-shadow") { "Disabled" } %>
+        <% end %>
+      <% end %>
+      This feature is currently unavailable
+    <% end %>
+  </div>
+</div>
