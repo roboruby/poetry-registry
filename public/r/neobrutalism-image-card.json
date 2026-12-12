@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "neobrutalism-image-card",
+  "type": "registry:component",
+  "title": "Neobrutalism image card",
+  "description": "A picture at a 4:3 ratio over a ruled caption, in a 2px ink border with a 5px corner, the page tint behind the caption and a hard 4px shadow.",
+  "registryDependencies": [],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "app/components/community/neobrutalism_image_card/component.html.erb",
+      "target": "app/components/community/neobrutalism_image_card/component.html.erb",
+      "content": "<%= element_tag(:figure, **root_attributes) do %>\n  <%= image_tag src, alt: image_alt, data: { slot: \"neobrutalism-image-card-image\" }, class: css(:image) %>\n  <%= element_tag(:figcaption, caption, data: { slot: \"neobrutalism-image-card-caption\" }, class: css(:caption)) %>\n<% end %>\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_image_card/component.rb",
+      "target": "app/components/community/neobrutalism_image_card/component.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismImageCard\n    # A figure holding a picture at a 4:3 ratio over a ruled caption, in the\n    # Neobrutalism look: a 2px ink border, a 5px corner, the page tint behind\n    # the caption and a hard 4px shadow. The picture is stretched to its box,\n    # as the original does, never cropped.\n    #\n    # Adapted from Neobrutalism components' image-card (MIT, Copyright (c)\n    # 2023 Samuel Breznjak), https://github.com/ekmas/neobrutalism-components.\n    #\n    # @example A picture with its caption\n    #   <%= neobrutalism_image_card(src: image_path(\"spring.jpg\"), caption: \"Spring\") %>\n    class Component < Poetry::Core::Component\n      helper :neobrutalism_image_card\n\n      AGENT_RULES = [\n        \"src: and caption: are both required. alt: defaults to the caption, so pass it only when the picture needs a different description.\",\n        \"The card is 250px wide; pass class: \\\"w-80\\\" or similar to change it.\"\n      ].freeze\n\n      option :src, :string, required: true, doc: \"The picture's address.\"\n      option :caption, :string, required: true, doc: \"The text under the picture.\"\n      option :alt, :string, doc: \"The picture's description. Defaults to the caption.\"\n\n      part \"neobrutalism-image-card\", \"The figure\"\n      part \"neobrutalism-image-card-image\", \"The picture\"\n      part \"neobrutalism-image-card-caption\", \"The caption under a 2px rule\"\n\n      private\n\n      def image_alt = alt.presence || caption\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_image_card/preview.rb",
+      "target": "app/components/community/neobrutalism_image_card/preview.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismImageCard\n    class Preview < Poetry::Core::Preview::Base\n      def default = render_component(src: \"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600\", caption: \"Image\")\n    end\n  end\nend\n"
+    },
+    {
+      "path": "app/components/community/neobrutalism_image_card/style.rb",
+      "target": "app/components/community/neobrutalism_image_card/style.rb",
+      "content": "# frozen_string_literal: true\n\nmodule Community\n  module NeobrutalismImageCard\n    # The look itself is the item's stylesheet (the Neobrutalism tokens\n    # resolve there); the classes here are the layout.\n    class Style < Poetry::Core::Style\n      base \"neobrutalism-image-card block w-[250px] overflow-hidden\"\n\n      element :image, \"block aspect-4/3 w-full\"\n      element :caption, \"block\"\n    end\n  end\nend\n"
+    }
+  ],
+  "docs": "neobrutalism_image_card(src: url, caption: \"Text\") draws a figure 250px wide (pass class: \"w-80\" to change it). alt: describes the picture and defaults to the caption. The picture fills the width at a 4:3 ratio and is stretched to that box, never cropped. The caption sits under a 2px ink rule, 16px in from every side, on the page tint (light blue, navy in the dark scheme). The border, rule and shadow are the page's text colour, so they turn light in the dark scheme. A host repaints every neobrutalism item at once by setting --neobrutalism-background, --neobrutalism-border, --neobrutalism-border-width, --neobrutalism-border-radius, --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root.",
+  "css": "/* Adapted from Neobrutalism components' image-card (MIT, Copyright (c)\n   2023 Samuel Breznjak), ekmas/neobrutalism-components:\n   src/components/ui/image-card.tsx, its tokens from the site's globals.css.\n   The host properties (--neobrutalism-*) resolve into this item's own on\n   the figure: the page tint and the ink that draws the border, the rule\n   and the shadow. */\n@layer base {\n  .neobrutalism-image-card[data-slot=\"neobrutalism-image-card\"] {\n    --neobrutalism-image-card-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));\n    --neobrutalism-image-card-border: var(--neobrutalism-border, var(--foreground));\n    --neobrutalism-image-card-border-width: var(--neobrutalism-border-width, 2px);\n    --neobrutalism-image-card-border-radius: var(--neobrutalism-border-radius, 5px);\n    --neobrutalism-image-card-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);\n    --neobrutalism-image-card-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);\n    margin: 0;\n    overflow: hidden;\n    border-style: solid;\n    border-color: var(--neobrutalism-image-card-border);\n    border-width: var(--neobrutalism-image-card-border-width);\n    border-radius: var(--neobrutalism-image-card-border-radius);\n    background-color: var(--neobrutalism-image-card-background);\n    color: var(--foreground);\n    box-shadow: var(--neobrutalism-image-card-box-shadow-x) var(--neobrutalism-image-card-box-shadow-y) 0 0 var(--neobrutalism-image-card-border);\n    font-size: 1rem;\n    line-height: 1.625;\n    font-weight: 500;\n  }\n  /* The picture is stretched to its 4:3 box, as the original does. */\n  .neobrutalism-image-card [data-slot=\"neobrutalism-image-card-image\"] {\n    display: block;\n    width: 100%;\n    aspect-ratio: 4 / 3;\n    object-fit: fill;\n    border-radius: 0;\n  }\n  .neobrutalism-image-card [data-slot=\"neobrutalism-image-card-caption\"] {\n    border-top: var(--neobrutalism-image-card-border-width) solid var(--neobrutalism-image-card-border);\n    padding: 1rem;\n    color: var(--foreground);\n  }\n}\n",
+  "meta": {
+    "community": true,
+    "source": {
+      "registry": "@neobrutalism",
+      "item": "image-card",
+      "url": "https://www.neobrutalism.dev/r/image-card.json",
+      "sha256": "e5dd9608edf943050ffdf7bc8e2eb7a2fa8daa1eb7cdfba56bcbbc5e49b076aa",
+      "repository": "https://github.com/ekmas/neobrutalism-components",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2023 Samuel Breznjak",
+      "notice": "MIT License\n\nCopyright (c) 2023 Samuel Breznjak\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "version": "3f39948d8946"
+  }
+}

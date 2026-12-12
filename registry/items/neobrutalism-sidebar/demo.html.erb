@@ -1,0 +1,187 @@
+<%# The docs page's preview: the original's sidebar-07 shell, icon-collapsible, inside a bounded frame. The classes on the frame hold the column inside it (absolute, the frame's height) where a host page lets it pin to the window. Every landed neobrutalism scope the shell shows is on the frame, and each dropdown menu's panel, which Poetry moves to body, takes its restyle through content_class:. %>
+<% teams = [
+  { name: "Acme Inc", plan: "Enterprise", icon: :"gallery-vertical-end" },
+  { name: "Acme Corp.", plan: "Startup", icon: :"audio-waveform" },
+  { name: "Evil Corp.", plan: "Free", icon: :command }
+] %>
+<% platform = [
+  { title: "Playground", icon: :"square-terminal", open: true, items: %w[History Starred Settings] },
+  { title: "Models", icon: :bot, open: false, items: %w[Genesis Explorer Quantum] },
+  { title: "Documentation", icon: :"book-open", open: false, items: ["Introduction", "Get Started", "Tutorials", "Changelog"] },
+  { title: "Settings", icon: :"settings-2", open: false, items: %w[General Team Billing Limits] }
+] %>
+<% projects = [
+  { name: "Design Engineering", icon: :frame },
+  { name: "Sales & Marketing", icon: :"chart-pie" },
+  { name: "Travel", icon: :map }
+] %>
+<%# A row that opens a collapsible and shows a rail tooltip wears both wirings: the data-action tokens joined, the tooltip's id and slot kept. %>
+<% join = lambda do |outer, inner|
+  outer.merge(inner) do |key, mine, theirs|
+    next theirs unless key == :data
+
+    mine.merge(theirs) { |name, first, second| name == :action ? "#{first} #{second}" : second }
+  end
+end %>
+<% box = "rounded-[5px] border-2 border-foreground bg-(--neobrutalism-sidebar-background)/50" %>
+<div class="neobrutalism-sidebar neobrutalism-dropdown-menu neobrutalism-avatar neobrutalism-breadcrumb neobrutalism-button relative h-[40rem] w-full min-w-0 overflow-hidden border-2 border-foreground [&_[data-slot=sidebar-wrapper]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0 [&_[data-slot=sidebar-container]]:absolute [&_[data-slot=sidebar-container]]:h-full">
+  <%= poetry_sidebar(collapsible: :icon) do |shell| %>
+    <% shell.with_nav do %>
+      <%# The team switcher: a 48px row opening the teams menu to its right. %>
+      <%= poetry_sidebar_header do %>
+        <%= poetry_sidebar_menu do %>
+          <%= poetry_sidebar_menu_item do %>
+            <%= poetry_dropdown_menu(id: "neobrutalism-sidebar-teams", side: :right, align: :start, side_offset: 4,
+                                     content_class: "neobrutalism-dropdown-menu min-w-56") do |menu| %>
+              <% menu.with_trigger(compose: true) do |wiring| %>
+                <%= poetry_sidebar_menu_button(size: :lg, **wiring) do %>
+                  <span class="flex aspect-square size-8 items-center justify-center rounded-[5px]"><%= poetry_icon(name: teams.first[:icon], class: "size-4") %></span>
+                  <span class="grid flex-1 text-left text-sm leading-tight">
+                    <span class="truncate font-bold"><%= teams.first[:name] %></span>
+                    <span class="truncate text-xs font-medium"><%= teams.first[:plan] %></span>
+                  </span>
+                  <%= poetry_icon(name: :"chevrons-up-down", class: "ml-auto") %>
+                <% end %>
+              <% end %>
+              <% menu.with_label { "Teams" } %>
+              <% teams.each_with_index do |team, index| %>
+                <% menu.with_item(shortcut: "⌘#{index + 1}", class: "gap-2 p-1.5") do %>
+                  <span class="flex size-6 items-center justify-center"><%= poetry_icon(name: team[:icon], class: "size-4 shrink-0") %></span><%= team[:name] %>
+                <% end %>
+              <% end %>
+              <% menu.with_separator %>
+              <% menu.with_item(class: "gap-2 p-1.5") do %>
+                <span class="flex size-6 items-center justify-center"><%= poetry_icon(name: :plus, class: "size-4") %></span><span>Add team</span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= poetry_sidebar_content do %>
+        <%# Platform: each row opens its links and names itself beside the icon rail. %>
+        <%= poetry_sidebar_group do %>
+          <%= poetry_sidebar_group_label { "Platform" } %>
+          <%= poetry_sidebar_menu do %>
+            <% platform.each do |item| %>
+              <% label_id = "neobrutalism-sidebar-#{item[:title].parameterize}-label" %>
+              <%= poetry_sidebar_menu_item do %>
+                <%= poetry_collapsible(open: item[:open], class: "group/collapsible") do |collapsible| %>
+                  <% collapsible.with_trigger(id: label_id, compose: true) do |disclosure| %>
+                    <%= poetry_tooltip(side: :right, side_offset: 4, content_class: "neobrutalism-sidebar-tooltip") do |tip| %>
+                      <% tip.with_trigger(compose: true) do |hint| %>
+                        <%= poetry_sidebar_menu_button(**join.call(disclosure, hint)) do %>
+                          <%= poetry_icon(name: item[:icon]) %>
+                          <span id="<%= label_id %>"><%= item[:title] %></span>
+                          <%= poetry_icon(name: :"chevron-right", class: "ml-auto transition-transform duration-200 motion-reduce:transition-none group-data-[open]/collapsible:rotate-90") %>
+                        <% end %>
+                      <% end %>
+                      <%= item[:title] %>
+                    <% end %>
+                  <% end %>
+                  <%= poetry_sidebar_menu_sub do %>
+                    <% item[:items].each do |title| %>
+                      <%= poetry_sidebar_menu_sub_item do %>
+                        <%= poetry_sidebar_menu_sub_button(href: "#") do %><span><%= title %></span><% end %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+
+        <%# Projects: links with a corner action opening each project's menu; the group leaves the icon rail. %>
+        <%= poetry_sidebar_group(class: "group-data-[collapsible=icon]:hidden") do %>
+          <%= poetry_sidebar_group_label { "Projects" } %>
+          <%= poetry_sidebar_menu do %>
+            <% projects.each do |project| %>
+              <%= poetry_sidebar_menu_item do %>
+                <%= poetry_sidebar_menu_button(href: "#") do %>
+                  <%= poetry_icon(name: project[:icon]) %><span><%= project[:name] %></span>
+                <% end %>
+                <%= poetry_dropdown_menu(side: :right, align: :start, content_class: "neobrutalism-dropdown-menu w-48") do |menu| %>
+                  <% menu.with_trigger(compose: true) do |wiring| %>
+                    <%= poetry_sidebar_menu_action(label: "More for #{project[:name]}", **wiring) do %>
+                      <%= poetry_icon(name: :ellipsis) %>
+                    <% end %>
+                  <% end %>
+                  <% menu.with_item do %><%= poetry_icon(name: :folder) %><span>View Project</span><% end %>
+                  <% menu.with_item do %><%= poetry_icon(name: :forward) %><span>Share Project</span><% end %>
+                  <% menu.with_separator %>
+                  <% menu.with_item do %><%= poetry_icon(name: :trash) %><span>Delete Project</span><% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= poetry_sidebar_menu_item do %>
+              <%= poetry_sidebar_menu_button do %>
+                <%= poetry_icon(name: :ellipsis) %><span>More</span>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# The user: a 48px row with the avatar, opening the account menu. It lets the avatar's ring show past its edge, and in the rail it does not light under the pointer and its chevron stays out of sight, as in the original. %>
+      <%= poetry_sidebar_footer do %>
+        <%= poetry_sidebar_menu do %>
+          <%= poetry_sidebar_menu_item do %>
+            <%= poetry_dropdown_menu(id: "neobrutalism-sidebar-user", side: :right, align: :end, side_offset: 4,
+                                     content_class: "neobrutalism-dropdown-menu min-w-56") do |menu| %>
+              <% menu.with_trigger(compose: true) do |wiring| %>
+                <%= poetry_sidebar_menu_button(size: :lg, class: "overflow-visible group-data-[state=collapsed]:hover:bg-transparent group-data-[state=collapsed]:hover:outline-0", **wiring) do %>
+                  <%= poetry_avatar(src: "https://github.com/shadcn.png", label: "shadcn", size: :sm) { "CN" } %>
+                  <span class="grid flex-1 text-left text-sm leading-tight">
+                    <span class="truncate font-bold">shadcn</span>
+                    <span class="truncate text-xs">m@example.com</span>
+                  </span>
+                  <%= poetry_icon(name: :"chevrons-up-down", class: "ml-auto size-4 group-data-[collapsible=icon]:hidden") %>
+                <% end %>
+              <% end %>
+              <% menu.with_label(class: "p-0 font-medium") do %>
+                <span class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                  <%= poetry_avatar(src: "https://github.com/shadcn.png", label: "shadcn", size: :sm) { "CN" } %>
+                  <span class="grid flex-1 text-left text-sm leading-tight">
+                    <span class="truncate font-bold">shadcn</span>
+                    <span class="truncate text-xs">m@example.com</span>
+                  </span>
+                </span>
+              <% end %>
+              <% menu.with_separator %>
+              <% menu.with_item do %><%= poetry_icon(name: :sparkles) %>Upgrade to Pro<% end %>
+              <% menu.with_separator %>
+              <% menu.with_item do %><%= poetry_icon(name: :"badge-check") %>Account<% end %>
+              <% menu.with_item do %><%= poetry_icon(name: :"credit-card") %>Billing<% end %>
+              <% menu.with_item do %><%= poetry_icon(name: :bell) %>Notifications<% end %>
+              <% menu.with_separator %>
+              <% menu.with_item do %><%= poetry_icon(name: :"log-out") %>Log out<% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <%= poetry_sidebar_rail %>
+    <% end %>
+
+    <%# The inset: the trigger and the trail, then the original's placeholder boxes on the page tint at half. %>
+    <% shell.with_inset do %>
+      <header class="flex h-16 shrink-0 items-center gap-2 transition-[height] ease-linear motion-reduce:transition-none group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <div class="flex items-center gap-2 px-4">
+          <%= poetry_sidebar_trigger(class: "-ml-1") %>
+          <%= poetry_breadcrumb(class: "max-md:[&_li:not(:last-child)]:hidden") do |crumb| %>
+            <% crumb.with_item("Building Your Application", href: "#") %>
+            <% crumb.with_item("Data Fetching") %>
+          <% end %>
+        </div>
+      </header>
+      <div class="flex flex-1 flex-col gap-4 p-4 pt-0">
+        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+          <div class="aspect-video <%= box %>"></div>
+          <div class="aspect-video <%= box %>"></div>
+          <div class="aspect-video <%= box %>"></div>
+        </div>
+        <div class="min-h-[100vh] flex-1 md:min-h-min <%= box %>"></div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

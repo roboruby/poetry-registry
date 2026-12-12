@@ -1,0 +1,67 @@
+name: neobrutalism-image-card
+type: registry:component
+title: Neobrutalism image card
+description: A picture at a 4:3 ratio over a ruled caption, in a 2px ink border with a 5px corner, the page tint behind the caption and a hard 4px shadow.
+traits:
+  - own-colors
+docs: >-
+  neobrutalism_image_card(src: url, caption: "Text") draws a figure 250px
+  wide (pass class: "w-80" to change it). alt: describes the picture and
+  defaults to the caption. The picture fills the width at a 4:3 ratio and is
+  stretched to that box, never cropped. The caption sits under a 2px ink
+  rule, 16px in from every side, on the page tint (light blue, navy in the
+  dark scheme). The border, rule and shadow are the page's text colour, so
+  they turn light in the dark scheme. A host repaints every neobrutalism item
+  at once by setting --neobrutalism-background, --neobrutalism-border,
+  --neobrutalism-border-width, --neobrutalism-border-radius,
+  --neobrutalism-box-shadow-x and --neobrutalism-box-shadow-y on :root.
+css: |
+  /* Adapted from Neobrutalism components' image-card (MIT, Copyright (c)
+     2023 Samuel Breznjak), ekmas/neobrutalism-components:
+     src/components/ui/image-card.tsx, its tokens from the site's globals.css.
+     The host properties (--neobrutalism-*) resolve into this item's own on
+     the figure: the page tint and the ink that draws the border, the rule
+     and the shadow. */
+  @layer base {
+    .neobrutalism-image-card[data-slot="neobrutalism-image-card"] {
+      --neobrutalism-image-card-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-image-card-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-image-card-border-width: var(--neobrutalism-border-width, 2px);
+      --neobrutalism-image-card-border-radius: var(--neobrutalism-border-radius, 5px);
+      --neobrutalism-image-card-box-shadow-x: var(--neobrutalism-box-shadow-x, 4px);
+      --neobrutalism-image-card-box-shadow-y: var(--neobrutalism-box-shadow-y, 4px);
+      margin: 0;
+      overflow: hidden;
+      border-style: solid;
+      border-color: var(--neobrutalism-image-card-border);
+      border-width: var(--neobrutalism-image-card-border-width);
+      border-radius: var(--neobrutalism-image-card-border-radius);
+      background-color: var(--neobrutalism-image-card-background);
+      color: var(--foreground);
+      box-shadow: var(--neobrutalism-image-card-box-shadow-x) var(--neobrutalism-image-card-box-shadow-y) 0 0 var(--neobrutalism-image-card-border);
+      font-size: 1rem;
+      line-height: 1.625;
+      font-weight: 500;
+    }
+    /* The picture is stretched to its 4:3 box, as the original does. */
+    .neobrutalism-image-card [data-slot="neobrutalism-image-card-image"] {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: fill;
+      border-radius: 0;
+    }
+    .neobrutalism-image-card [data-slot="neobrutalism-image-card-caption"] {
+      border-top: var(--neobrutalism-image-card-border-width) solid var(--neobrutalism-image-card-border);
+      padding: 1rem;
+      color: var(--foreground);
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: image-card
+  url: https://www.neobrutalism.dev/r/image-card.json
+  sha256: e5dd9608edf943050ffdf7bc8e2eb7a2fa8daa1eb7cdfba56bcbbc5e49b076aa
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

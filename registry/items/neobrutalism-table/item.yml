@@ -1,0 +1,178 @@
+name: neobrutalism-table
+type: registry:style
+title: Neobrutalism table
+description: A restyle of Poetry's table after the neobrutalism table, a 2px ink frame round rows on the page tint with 2px ink rules between them, bold column heads, a ruled footer and a main-filled selected row.
+traits:
+  - own-colors
+restyles: table
+docs: >-
+  A restyle of poetry_table, applied inside any element carrying the
+  neobrutalism-table class (on body for the whole app), or pass class:
+  "neobrutalism-table" to one table. The parts, options and markup are
+  Poetry's: poetry_table_header, _body, _footer, _row, _head, _cell and
+  _caption. The table has a 2px ink frame with square corners and no
+  shadow; every row (header, body, footer) is the page tint with the page's
+  text and a 2px ink rule below it, and the last body row drops its rule so
+  the footer's own 2px rule closes the body. A row does nothing on hover. A
+  row marked selected (data-selected on poetry_table_row, or the original's
+  data-state="selected") takes the main fill with black words. A column head
+  is 48px high at weight 700, 16px across; a cell is 16px all round, and a
+  cell holding a checkbox drops its right padding. The caption sits below
+  the table in the text colour. Heads and cells wrap their words as the
+  original's do, and a table still wider than a narrow screen scrolls
+  sideways inside its container: give a table that scrolls on a phone
+  container_class: "max-w-full" if its parent does not already bound it,
+  and pass scroll_label: with sticky_header:. Right-align
+  a column with class: "text-right" on its head and cells, and give the
+  original's bold first column class: "font-bold". A button in a cell is a
+  plain poetry_button under neobrutalism-button; a menu from a cell takes
+  content_class: "neobrutalism-dropdown-menu". Unset, the rows are the
+  original's light blue tint (the last dark navy in the dark scheme), the
+  selected fill is its blue with black words in both schemes, and the ink
+  (frame and rules) is the theme's foreground, so it turns light in the
+  dark scheme. A host repaints every neobrutalism item at once by setting
+  --neobrutalism-main, --neobrutalism-main-foreground,
+  --neobrutalism-background, --neobrutalism-border and
+  --neobrutalism-border-width on :root, which this table reads.
+css: |
+  /* Adapted from the neobrutalism table (MIT, Copyright (c) 2023 Samuel
+     Breznjak), https://github.com/ekmas/neobrutalism-components:
+     src/components/ui/table.tsx, its tokens from the site's globals.css.
+     A restyle of poetry_table through its table-* data-slot seam, scoped to
+     .neobrutalism-table. The host properties (--neobrutalism-*) resolve into
+     this item's own on the table, which every part inherits: the page tint,
+     main and its black words, and the ink of the frame and the rules. */
+
+  /* The look sits in the base layer with Poetry's theme rules: it outranks
+     them by specificity, and a host's utilities still win over it. Every
+     property the look depends on is set, so the table looks the same under
+     any Poetry theme (several shrink the text, tighten the cells, mute and
+     capitalise the heads or the caption, and tint the footer). */
+  @layer base {
+    /* The scroll container paints nothing: no frame, corner or fill. */
+    .neobrutalism-table [data-slot="table-container"] {
+      border-width: 0;
+      border-radius: 0;
+      background-color: transparent;
+    }
+    /* The table: a 2px ink frame, square, flat, collapsed so the row rules
+       meet the frame, 14px on 20px at weight 500 in the page's text. */
+    .neobrutalism-table [data-slot="table"] {
+      --neobrutalism-table-main: var(--neobrutalism-main, hsl(217 100% 66%));
+      --neobrutalism-table-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+      --neobrutalism-table-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+      --neobrutalism-table-border: var(--neobrutalism-border, var(--foreground));
+      --neobrutalism-table-border-width: var(--neobrutalism-border-width, 2px);
+      width: 100%;
+      border-collapse: collapse;
+      caption-side: bottom;
+      border: var(--neobrutalism-table-border-width) solid var(--neobrutalism-table-border);
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* The sections draw nothing of their own: the rows carry the rules. */
+    .neobrutalism-table :is([data-slot="table-header"], [data-slot="table-body"]) {
+      border-width: 0;
+      background-color: transparent;
+    }
+    /* The footer: a rule of ink above it at weight 500, in the text colour. */
+    .neobrutalism-table [data-slot="table-footer"] {
+      border-style: solid;
+      border-color: var(--neobrutalism-table-border);
+      border-width: var(--neobrutalism-table-border-width) 0 0;
+      background-color: var(--neobrutalism-table-background);
+      color: var(--foreground);
+      font-weight: 500;
+    }
+    /* A column head: 48px high, 16px across, left, middle, bold, in the
+       row's colour at the table's size (not muted, small or capitalised). */
+    .neobrutalism-table [data-slot="table-head"] {
+      height: 3rem;
+      padding: 0 1rem;
+      text-align: left;
+      vertical-align: middle;
+      white-space: normal;
+      color: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    /* A cell: 16px all round, middle, in the row's colour at the table's
+       size. Heads and cells wrap their words, as the original's do; the
+       themes hold them to one line. */
+    .neobrutalism-table [data-slot="table-cell"] {
+      padding: 1rem;
+      vertical-align: middle;
+      white-space: normal;
+      color: inherit;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+    }
+    .neobrutalism-table :is([data-slot="table-head"], [data-slot="table-cell"]):has([role="checkbox"]) {
+      padding-right: 0;
+    }
+    /* The caption: 16px below the table, in the text colour, at weight 500. */
+    .neobrutalism-table [data-slot="table-caption"] {
+      margin-top: 1rem;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+  }
+
+  /* Outside the layers: the row's fill and rule answer what Poetry's row
+     sets with its own utility classes (a hover tint, a tint while a control
+     inside it is expanded, the selected tint) and the theme's hover rule.
+     Every row is the page tint with a 2px ink rule below; the last body row
+     and the footer's last row have none; a selected row is main. A hover
+     changes nothing. */
+  .neobrutalism-table [data-slot="table-row"] {
+    border-style: solid;
+    border-color: var(--neobrutalism-table-border);
+    border-width: 0 0 var(--neobrutalism-table-border-width);
+    background-color: var(--neobrutalism-table-background);
+    color: var(--foreground);
+    font-weight: 500;
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .neobrutalism-table [data-slot="table-row"]:is(:hover, :has([aria-expanded="true"])) {
+    background-color: var(--neobrutalism-table-background);
+  }
+  .neobrutalism-table [data-slot="table-body"] [data-slot="table-row"]:last-child,
+  .neobrutalism-table [data-slot="table-footer"] [data-slot="table-row"]:last-child {
+    border-bottom-width: 0;
+  }
+  .neobrutalism-table [data-slot="table-row"]:is([data-selected], [data-state="selected"]),
+  .neobrutalism-table [data-slot="table-row"]:is([data-selected], [data-state="selected"]):is(:hover, :has([aria-expanded="true"])) {
+    background-color: var(--neobrutalism-table-main);
+    color: var(--neobrutalism-table-main-foreground);
+  }
+  /* With motion reduced a row still changes colour, at once. */
+  @media (prefers-reduced-motion: reduce) {
+    .neobrutalism-table [data-slot="table-row"] {
+      transition-duration: 0s;
+    }
+  }
+source:
+  registry: "@neobrutalism"
+  item: table
+  url: https://www.neobrutalism.dev/r/table.json
+  sha256: 3497c6ac5916862c52478314b17025460a4f331b26c4a040afc141886f32d7d4
+  repository: ekmas/neobrutalism-components
+  license: MIT
+  copyright: Copyright (c) 2023 Samuel Breznjak

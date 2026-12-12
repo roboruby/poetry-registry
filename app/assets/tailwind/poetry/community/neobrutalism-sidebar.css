@@ -1,0 +1,456 @@
+/* neobrutalism-sidebar - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism sidebar (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/sidebar.tsx with its sheet, tooltip, skeleton and
+   input, its tokens from the site's globals.css. A restyle of
+   poetry_sidebar through its data-slot seam, scoped to
+   .neobrutalism-sidebar. The host properties (--neobrutalism-*) resolve
+   into this item's own on the shell's wrapper, which every part inherits,
+   the phone sheet and its backdrop included: main and its black words,
+   the page tint, the card surface, and the ink of every rule, frame and
+   lit outline. The rail tooltip, which Poetry moves to body, resolves its
+   own.
+
+   A menu row is found by its size and variant, under any of the slots it
+   can wear: its own, or the trigger slot of a collapsible, tooltip,
+   dropdown menu, popover or hover card it was composed into. The row's
+   selector outweighs neobrutalism-button's on a composed trigger, so a
+   row stays flat and still under both restyles. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so the sidebar looks the same
+   under any Poetry theme (several mute or capitalise the labels, tighten
+   the gaps, pad the rows wider, round or square them, frost the sheet's
+   backdrop or float the column in a ring). */
+@layer base {
+  :is(.neobrutalism-sidebar[data-slot="sidebar-wrapper"], .neobrutalism-sidebar [data-slot="sidebar-wrapper"]) {
+    --neobrutalism-sidebar-main: var(--neobrutalism-main, hsl(217 100% 66%));
+    --neobrutalism-sidebar-main-foreground: var(--neobrutalism-main-foreground, oklch(0% 0 0));
+    --neobrutalism-sidebar-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-sidebar-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-sidebar-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-sidebar-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-sidebar-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-sidebar-overlay: oklch(0% 0 0 / 0.8);
+  }
+
+  /* The column and the inset: the card surface in the page's text, square,
+     with no ring or shadow in any variant. */
+  .neobrutalism-sidebar [data-slot="sidebar"] [data-slot="sidebar-inner"],
+  .neobrutalism-sidebar [data-slot="sidebar-wrapper"] [data-slot="sidebar-inset"],
+  .neobrutalism-sidebar[data-slot="sidebar-wrapper"] [data-slot="sidebar-inset"] {
+    border-radius: 0;
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar"][data-variant="inset"] ~ [data-slot="sidebar-inset"] {
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+  }
+
+  /* The phone sheet: the card surface in a frame of ink, 1px on its inner
+     edge, square and flat, over black at 80% with no blur. Poetry's slide
+     in and out stays. */
+  .neobrutalism-sidebar [data-slot="sidebar-mobile"] {
+    padding: 0;
+    border: var(--neobrutalism-sidebar-border-width) solid var(--neobrutalism-sidebar-border);
+    border-radius: 0;
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-mobile"][data-side="left"] {
+    border-right-width: 1px;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-mobile"][data-side="right"] {
+    border-left-width: 1px;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-mobile"]::backdrop {
+    background-color: var(--neobrutalism-sidebar-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Header and footer: 8px of padding and gap, a rule of ink below the
+     header and above the footer. The content between them has no gap: the
+     groups' rules meet. Each group is 8px in, with a rule below all but
+     the last. */
+  .neobrutalism-sidebar [data-slot="sidebar-header"],
+  .neobrutalism-sidebar [data-slot="sidebar-footer"] {
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2);
+    border: 0 solid var(--neobrutalism-sidebar-border);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-header"] {
+    border-bottom-width: var(--neobrutalism-sidebar-border-width);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-footer"] {
+    border-top-width: var(--neobrutalism-sidebar-border-width);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-content"] {
+    gap: 0;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-group"] {
+    padding: calc(var(--spacing) * 2);
+    border: 0 solid var(--neobrutalism-sidebar-border);
+    border-bottom-width: var(--neobrutalism-sidebar-border-width);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-group"]:last-child {
+    border-bottom-width: 0;
+  }
+  /* The group label: 32px high, 8px in, bold 14px on a 20px line in the
+     page's text, 5px corners. */
+  .neobrutalism-sidebar [data-slot="sidebar-group-label"] {
+    height: calc(var(--spacing) * 8);
+    padding: 0 calc(var(--spacing) * 2);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-group-label"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  /* The group's corner action: a 20px square in the page's text that does
+     not tint. */
+  .neobrutalism-sidebar [data-slot="sidebar-group"] [data-slot="sidebar-group-action"] {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    padding: 0;
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-group"] [data-slot="sidebar-group-action"]:focus-visible {
+    outline: 2px solid var(--neobrutalism-sidebar-border);
+    outline-offset: 0;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-group"] [data-slot="sidebar-group-action"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu"] {
+    gap: var(--spacing);
+  }
+
+  /* A menu row at rest: 32px, 8px of padding and gap, 14px on a 20px line
+     at weight 500 in the page's text, 5px corners, a transparent outline
+     the frame's width, no border, fill, shadow or slide. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant] {
+    height: calc(var(--spacing) * 8);
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2);
+    border: 0;
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    outline-width: var(--neobrutalism-sidebar-border-width);
+    outline-color: transparent;
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+    translate: 0 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size="sm"][data-variant] {
+    height: calc(var(--spacing) * 7);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size="lg"][data-variant] {
+    height: calc(var(--spacing) * 12);
+  }
+  /* A row with a corner action keeps 32px clear on the right for it. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"]:has([data-sidebar="menu-action"]) :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant] {
+    padding-right: calc(var(--spacing) * 8);
+  }
+  /* variant: :outline, which the original lacks, keeps its edge: the ink
+     outline at rest on the card surface. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant="outline"] {
+    outline-color: var(--neobrutalism-sidebar-border);
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+  }
+  /* A lit row: keyboard focus, active: true, or the collapsible or menu it
+     opens standing open. The main fill, its black words and an ink
+     outline; nothing moves. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant]:is([data-active], [aria-expanded="true"], :focus-visible) {
+    outline-color: var(--neobrutalism-sidebar-border);
+    background-color: var(--neobrutalism-sidebar-main);
+    color: var(--neobrutalism-sidebar-main-foreground);
+  }
+
+  /* The sub-menu hangs 14px in from a 2px rule in the page's text at half,
+     10px by 2px inside it, its rows 4px apart. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] {
+    gap: var(--spacing);
+    padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2.5);
+    border: 0 solid color-mix(in oklab, var(--foreground) 50%, transparent);
+    border-left-width: var(--neobrutalism-sidebar-border-width);
+  }
+  /* A sub row: 28px, 8px across, 14px at weight 500 in the page's text,
+     5px corners inside a transparent outline; its icons take its colour. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"] {
+    height: calc(var(--spacing) * 7);
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 2);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    outline-width: var(--neobrutalism-sidebar-border-width);
+    outline-color: transparent;
+    background-color: transparent;
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"][data-size="sm"] {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: inherit;
+  }
+  /* Keyboard focus draws the ink outline; active: true and a press light
+     the row. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"]:focus-visible {
+    outline-color: var(--neobrutalism-sidebar-border);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"]:is([data-active], :active) {
+    outline-color: var(--neobrutalism-sidebar-border);
+    background-color: var(--neobrutalism-sidebar-main);
+    color: var(--neobrutalism-sidebar-main-foreground);
+  }
+
+  /* The corner action: a 20px square, 6px down and 4px in from the row's
+     corner, 5px corners inside a transparent outline, its 16px icon in the
+     page's text. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-action"] {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    padding: 0;
+    border: 0;
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    outline-width: var(--neobrutalism-sidebar-border-width);
+    outline-color: transparent;
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-action"] > svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: inherit;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-action"]:focus-visible {
+    outline-color: var(--neobrutalism-sidebar-border);
+  }
+  /* The badge: 20px high and at least as wide, 4px across, 12px at weight
+     500 in the page's text, 5px corners. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-badge"] {
+    height: calc(var(--spacing) * 5);
+    min-width: calc(var(--spacing) * 5);
+    padding: 0 var(--spacing);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    color: var(--foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+  /* While its row is lit the action's icon and the badge turn black on
+     the fill. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"]:has(:is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant]:is([data-active], [aria-expanded="true"], :focus-visible)) :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]) {
+    color: var(--neobrutalism-sidebar-main-foreground);
+  }
+
+  /* Hover, only where the pointer can hover: a row, a sub row and the
+     action light up, and the action's icon and the badge on a hovered row
+     turn black. A disabled row takes no pointer. */
+  @media (hover: hover) {
+    .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant]:hover {
+      outline-color: var(--neobrutalism-sidebar-border);
+      background-color: var(--neobrutalism-sidebar-main);
+      color: var(--neobrutalism-sidebar-main-foreground);
+      box-shadow: none;
+      translate: 0 0;
+    }
+    .neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"]:hover,
+    .neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-action"]:hover {
+      outline-color: var(--neobrutalism-sidebar-border);
+      background-color: var(--neobrutalism-sidebar-main);
+      color: var(--neobrutalism-sidebar-main-foreground);
+    }
+    .neobrutalism-sidebar [data-slot="sidebar-menu-item"]:hover :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]) {
+      color: var(--neobrutalism-sidebar-main-foreground);
+    }
+  }
+
+  /* The trigger: a 28px square of the main fill with its black icon at
+     16px, a 2px ink frame and 5px corners, flat and still. */
+  .neobrutalism-sidebar [data-slot="sidebar-trigger"][data-variant] {
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+    padding: 0;
+    border: var(--neobrutalism-sidebar-border-width) solid var(--neobrutalism-sidebar-border);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    background-color: var(--neobrutalism-sidebar-main);
+    color: var(--neobrutalism-sidebar-main-foreground);
+    box-shadow: none;
+    translate: 0 0;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-trigger"][data-variant]:is(:hover, :active, [aria-expanded="true"]) {
+    background-color: var(--neobrutalism-sidebar-main);
+    color: var(--neobrutalism-sidebar-main-foreground);
+    translate: 0 0;
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-trigger"][data-variant] svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+
+  /* The rail draws no line of its own on hover. */
+  .neobrutalism-sidebar [data-slot="sidebar-rail"]:hover::after {
+    background-color: transparent;
+  }
+
+  /* The skeleton row: 32px, 8px across, 8px between its bars; each bar is
+     the card surface in a 2px ink frame with 5px corners, the icon 16px
+     and the text bar 16px high. Poetry's pulse stays. */
+  .neobrutalism-sidebar [data-slot="sidebar-menu-skeleton"] {
+    height: calc(var(--spacing) * 8);
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 2);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-skeleton"] :is([data-slot="sidebar-menu-skeleton-icon"], [data-slot="sidebar-menu-skeleton-text"]) {
+    border: var(--neobrutalism-sidebar-border-width) solid var(--neobrutalism-sidebar-border);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-skeleton"] [data-slot="sidebar-menu-skeleton-icon"] {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .neobrutalism-sidebar [data-slot="sidebar-menu-skeleton"] [data-slot="sidebar-menu-skeleton-text"] {
+    height: calc(var(--spacing) * 4);
+  }
+
+  /* The input: 32px, the card surface in a 2px ink frame with 5px corners,
+     14px at weight 500 in the page's text, no shadow. */
+  .neobrutalism-sidebar input[data-slot="sidebar-input"] {
+    height: calc(var(--spacing) * 8);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border: var(--neobrutalism-sidebar-border-width) solid var(--neobrutalism-sidebar-border);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .neobrutalism-sidebar input[data-slot="sidebar-input"]:is(:hover, :focus, [aria-invalid="true"]) {
+    border-color: var(--neobrutalism-sidebar-border);
+    background-color: var(--neobrutalism-sidebar-secondary-background);
+    box-shadow: none;
+  }
+  .neobrutalism-sidebar input[data-slot="sidebar-input"]::placeholder {
+    color: color-mix(in oklab, var(--foreground) 50%, transparent);
+  }
+
+  /* The rail tooltip, on the panel through content_class: the card
+     surface in a 2px ink frame with 5px corners and no shadow, 14px on a
+     20px line at weight 500, 6px by 12px. */
+  [data-slot="tooltip-content"].neobrutalism-sidebar-tooltip {
+    --neobrutalism-sidebar-secondary-background: var(--neobrutalism-secondary-background, var(--card));
+    --neobrutalism-sidebar-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-sidebar-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-sidebar-border-radius: var(--neobrutalism-border-radius, 5px);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+    border: var(--neobrutalism-sidebar-border-width) solid var(--neobrutalism-sidebar-border);
+    border-radius: var(--neobrutalism-sidebar-border-radius);
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* Outside the layers: what Poetry's parts and neobrutalism-button set
+   with rules a layer cannot outrank. The column's inner edge is Poetry's
+   1px border utility, drawn here 2px in ink (no edge on a floating or
+   inset column, as in the original). The rows' outlines are Poetry's
+   outline-hidden utility, so their style is solid here and their width
+   and colour stay in the layer, where a host's utility still wins; a
+   composed row keeps the original's transition of its size alone, never
+   the button's. The trigger's focus outline answers Poetry's
+   outline-none. The rail tooltip's fill and text answer its inverse
+   utilities, its arrow is hidden, and it shows only while a sidebar on the
+   page is an icon rail, never on a phone. */
+.neobrutalism-sidebar [data-slot="sidebar"][data-variant="sidebar"] > [data-slot="sidebar-container"] {
+  border-color: var(--neobrutalism-sidebar-border);
+}
+.neobrutalism-sidebar [data-slot="sidebar"][data-variant="sidebar"] > [data-slot="sidebar-container"][data-side="left"] {
+  border-right-width: var(--neobrutalism-sidebar-border-width);
+}
+.neobrutalism-sidebar [data-slot="sidebar"][data-variant="sidebar"] > [data-slot="sidebar-container"][data-side="right"] {
+  border-left-width: var(--neobrutalism-sidebar-border-width);
+}
+.neobrutalism-sidebar [data-slot="sidebar"]:not([data-variant="sidebar"]) > [data-slot="sidebar-container"] {
+  border-width: 0;
+}
+.neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant] {
+  outline-style: solid;
+  outline-offset: 0;
+  transition-property: width, height, padding;
+}
+.neobrutalism-sidebar [data-slot="sidebar-menu-sub"] [data-slot="sidebar-menu-sub-button"],
+.neobrutalism-sidebar [data-slot="sidebar-menu-item"] [data-sidebar="menu-action"] {
+  outline-style: solid;
+  outline-offset: 0;
+}
+.neobrutalism-sidebar [data-slot="sidebar-trigger"][data-variant]:focus-visible {
+  outline: 2px solid var(--neobrutalism-sidebar-border);
+  outline-offset: 2px;
+}
+.neobrutalism-sidebar input[data-slot="sidebar-input"]:focus-visible {
+  outline: 2px solid var(--neobrutalism-sidebar-border);
+  outline-offset: 2px;
+}
+[data-slot="tooltip-content"].neobrutalism-sidebar-tooltip {
+  background-color: var(--neobrutalism-sidebar-secondary-background);
+  color: var(--foreground);
+}
+[data-slot="tooltip-content"].neobrutalism-sidebar-tooltip [data-slot="tooltip-arrow"] {
+  display: none;
+}
+:root:not(:has(.neobrutalism-sidebar [data-slot="sidebar"][data-collapsible="icon"])) [data-slot="tooltip-content"].neobrutalism-sidebar-tooltip {
+  display: none;
+}
+@media (width < 48rem) {
+  [data-slot="tooltip-content"].neobrutalism-sidebar-tooltip {
+    display: none;
+  }
+}
+/* With motion reduced a row still changes size, at once. */
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-sidebar [data-slot="sidebar-menu-item"] :is([data-slot="sidebar-menu-button"], [data-slot="collapsible-trigger"], [data-slot="tooltip-trigger"], [data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"], [data-slot="hover-card-trigger"])[data-size][data-variant] {
+    transition-duration: 0s;
+  }
+}
+

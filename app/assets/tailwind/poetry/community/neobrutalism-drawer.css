@@ -1,0 +1,157 @@
+/* neobrutalism-drawer - installed by bin/rails g poetry:add */
+/* Adapted from the neobrutalism drawer (MIT, Copyright (c) 2023 Samuel
+   Breznjak), https://github.com/ekmas/neobrutalism-components:
+   src/components/ui/drawer.tsx, its tokens from the site's globals.css.
+   A restyle of poetry_drawer through its data-slot seam, scoped to
+   .neobrutalism-drawer. The host properties (--neobrutalism-*) resolve
+   into this item's own on the panel, which its parts and its backdrop
+   inherit. */
+
+/* The look sits in the base layer with Poetry's theme rules: it outranks
+   them by specificity, and a host's utilities still win over it. Every
+   property the look depends on is set, so the drawer looks the same under
+   any Poetry theme (they set the panel's fill, border, corners, shadow,
+   text size, the inset that floats it off the window's edges, the
+   backdrop's tint and blur, the handle's pill, the header's and footer's
+   padding and gap, the title's size, weight and capitals, a muted
+   description and the body's padding). */
+@layer base {
+  .neobrutalism-drawer [data-slot="drawer-content"] {
+    --neobrutalism-drawer-background: var(--neobrutalism-background, light-dark(hsl(214 95% 93%), oklch(29.12% 0.0633 270.86)));
+    --neobrutalism-drawer-border: var(--neobrutalism-border, var(--foreground));
+    --neobrutalism-drawer-border-width: var(--neobrutalism-border-width, 2px);
+    --neobrutalism-drawer-border-radius: var(--neobrutalism-border-radius, 5px);
+    --neobrutalism-drawer-overlay: oklch(0% 0 0 / 0.8);
+    --drawer-inset: 0px;
+    border-style: solid;
+    border-width: 0;
+    border-color: var(--neobrutalism-drawer-border);
+    background-color: var(--neobrutalism-drawer-background);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  /* The open edge: a 2px ink rule and the two corners on it. */
+  .neobrutalism-drawer [data-slot="drawer-content"][data-swipe-direction="down"] {
+    border-top-width: var(--neobrutalism-drawer-border-width);
+    border-radius: var(--neobrutalism-drawer-border-radius) var(--neobrutalism-drawer-border-radius) 0 0;
+  }
+  .neobrutalism-drawer [data-slot="drawer-content"][data-swipe-direction="up"] {
+    border-bottom-width: var(--neobrutalism-drawer-border-width);
+    border-radius: 0 0 var(--neobrutalism-drawer-border-radius) var(--neobrutalism-drawer-border-radius);
+  }
+  .neobrutalism-drawer [data-slot="drawer-content"][data-swipe-direction="left"] {
+    border-right-width: var(--neobrutalism-drawer-border-width);
+    border-radius: 0 var(--neobrutalism-drawer-border-radius) var(--neobrutalism-drawer-border-radius) 0;
+  }
+  .neobrutalism-drawer [data-slot="drawer-content"][data-swipe-direction="right"] {
+    border-left-width: var(--neobrutalism-drawer-border-width);
+    border-radius: var(--neobrutalism-drawer-border-radius) 0 0 var(--neobrutalism-drawer-border-radius);
+  }
+  /* The backdrop is black at 80% in both schemes, with no blur. */
+  .neobrutalism-drawer [data-slot="drawer-content"]::backdrop {
+    background-color: var(--neobrutalism-drawer-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The grab bar: a 100 by 8px pill in the text colour at the foot of a
+     16px strip. A bottom panel draws it when the drawer renders no handle
+     of its own, as the original shows one on every bottom panel. */
+  .neobrutalism-drawer [data-slot="drawer-swipe-handle"]::after {
+    width: 100px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+  .neobrutalism-drawer [data-slot="drawer-content"][data-swipe-direction="down"]:not(:has(> [data-slot="drawer-swipe-handle"]))::before {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    width: 100px;
+    height: 8px;
+    margin: 8px auto 0;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+  /* The header and footer pad 16px all round. The header keeps 6px
+     between its rows, centred on a phone and left from 640px up; the
+     footer stacks its actions 12px apart. */
+  .neobrutalism-drawer [data-slot="drawer-header"] {
+    gap: 0.375rem;
+    padding: 1rem;
+    text-align: center;
+  }
+  @media (min-width: 640px) {
+    .neobrutalism-drawer [data-slot="drawer-header"] {
+      text-align: left;
+    }
+  }
+  .neobrutalism-drawer [data-slot="drawer-footer"] {
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  /* The body adds no padding: what goes in it pads itself, as in the
+     original, where the content sits straight in the panel. */
+  .neobrutalism-drawer [data-slot="drawer-body"] {
+    padding: 0;
+  }
+  /* The title is 18px on 18px, bold and slightly tight. */
+  .neobrutalism-drawer [data-slot="drawer-title"] {
+    color: var(--foreground);
+    font-size: 1.125rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-transform: none;
+  }
+  /* The description is 14px on 20px in the foreground, not muted. */
+  .neobrutalism-drawer [data-slot="drawer-description"] {
+    margin-top: 0;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
+/* Outside the layers: what Poetry's drawer sets with its own utility
+   classes is answered here, where it is outranked. The handle's strip is
+   16px high with the pill at its foot. */
+.neobrutalism-drawer [data-slot="drawer-swipe-handle"] {
+  height: 1rem;
+  align-items: flex-end;
+}
+/* The handle of a sheet with snap points is a button: keyboard focus
+   draws a 2px ink ring 2px off the pill, not Poetry's ring round the
+   strip. */
+.neobrutalism-drawer [data-slot="drawer-swipe-handle"]:focus-visible {
+  box-shadow: none;
+}
+.neobrutalism-drawer [data-slot="drawer-swipe-handle"]:focus-visible::after {
+  outline: 2px solid var(--neobrutalism-drawer-border);
+  outline-offset: 2px;
+}
+/* The description wraps as written, not balanced. */
+.neobrutalism-drawer [data-slot="drawer-description"] {
+  text-wrap: wrap;
+}
+/* At the first of its snap points a sheet's backdrop rests at half
+   strength, and still fades as the sheet is swiped away. */
+.neobrutalism-drawer [data-slot="drawer-content"][data-snap-points][data-snap-index="0"]::backdrop {
+  opacity: calc(0.5 * (1 - var(--drawer-swipe-progress, 0)));
+}
+/* With motion reduced the panel and its backdrop arrive and leave at
+   once; the slide and its timing are otherwise Poetry's. */
+@media (prefers-reduced-motion: reduce) {
+  .neobrutalism-drawer [data-slot="drawer-content"],
+  .neobrutalism-drawer [data-slot="drawer-content"]::backdrop {
+    transition-duration: 0s;
+  }
+}
+

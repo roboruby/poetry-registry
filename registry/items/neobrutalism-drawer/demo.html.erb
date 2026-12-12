@@ -1,0 +1,138 @@
+<%# The original's docs examples in page order, one trigger each. The library's Label has not landed: plain labels stand in for it in the profile form. %>
+<% lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." %>
+<% close = { action: "poetry--core--drawer#close" } %>
+<div class="neobrutalism-drawer neobrutalism-button neobrutalism-dialog neobrutalism-input w-full min-w-0 flex flex-wrap items-center justify-center gap-4">
+  <%# Default: a bottom sheet whose header and footer sit in a 300px column, the two actions side by side. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-default", class: "[&_[data-slot=drawer-header]]:mx-auto [&_[data-slot=drawer-header]]:w-[300px] [&_[data-slot=drawer-footer]]:mx-auto [&_[data-slot=drawer-footer]]:grid [&_[data-slot=drawer-footer]]:w-[300px] [&_[data-slot=drawer-footer]]:grid-cols-2") do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-default-trigger", variant: :default) { "Open" } %>
+    <% drawer.with_title { "Are you absolutely sure?" } %>
+    <% drawer.with_description { "This action cannot be undone." } %>
+    <% drawer.with_footer do %>
+      <%= poetry_button(id: "neobrutalism-drawer-default-submit", variant: :default, class: "neobrutalism-button-no-shadow") { "Submit" } %>
+      <%= poetry_button(id: "neobrutalism-drawer-default-cancel", variant: :outline, class: "neobrutalism-button-no-shadow", data: close) { "Cancel" } %>
+    <% end %>
+  <% end %>
+
+  <%# With scrollable content: a panel from the right whose text scrolls between the header and the footer. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-scroll", direction: :right) do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-scroll-trigger", variant: :default) { "Scrollable Content" } %>
+    <% drawer.with_title { "Move Goal" } %>
+    <% drawer.with_description { "Set your daily activity goal." } %>
+    <div id="neobrutalism-drawer-scroll-region" class="min-h-0 overflow-y-auto px-4 text-sm" tabindex="0" role="region" aria-label="Lorem Ipsum">
+      <h4 class="mb-4 text-lg leading-none font-bold">Lorem Ipsum</h4>
+      <% 10.times do %>
+        <p class="mb-4 leading-normal"><%= lorem %></p>
+      <% end %>
+    </div>
+    <% drawer.with_footer do %>
+      <%= poetry_button(variant: :default) { "Submit" } %>
+      <%= poetry_button(variant: :outline, data: close) { "Cancel" } %>
+    <% end %>
+  <% end %>
+
+  <%# Position: the same panel from the left. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-left", direction: :left) do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-left-trigger", variant: :outline) { "Open Left Drawer" } %>
+    <% drawer.with_title { "Move Goal" } %>
+    <% drawer.with_description { "Set your daily activity goal." } %>
+    <div class="flex-1 p-4">
+      <div class="size-full rounded-[5px] bg-card"></div>
+    </div>
+    <% drawer.with_footer do %>
+      <%= poetry_button(variant: :default, data: close) { "Close" } %>
+    <% end %>
+  <% end %>
+
+  <%# Swipe handle: Poetry's own handle, in the original's bar. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-handle", show_swipe_handle: true) do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-handle-trigger", variant: :outline) { "Open Drawer" } %>
+    <% drawer.with_title { "Drawer" } %>
+    <% drawer.with_description { "Drawer with a swipe handle." } %>
+    <div class="flex-1 p-4">
+      <div class="h-80 w-full rounded-[5px] bg-card"></div>
+    </div>
+    <% drawer.with_footer do %>
+      <%= poetry_button(variant: :default, data: close) { "Close" } %>
+    <% end %>
+  <% end %>
+
+  <%# Nested: a drawer opened from another drawer's footer, four deep. %>
+  <% nested = [
+    ["Drawer", "Open another drawer from the same direction.", "Open Drawer"],
+    ["Nested Drawer", "The parent drawer stays mounted behind this one.", "Open Nested Drawer"],
+    ["Third Drawer", "Two drawers are stacked behind this one.", "Open Third Drawer"],
+    ["Fourth Drawer", "This is the frontmost drawer in the stack.", "Open Fourth Drawer"]
+  ] %>
+  <% nest = lambda do |depth| %>
+    <% title, description, opener = nested[depth] %>
+    <%= poetry_drawer(id: "neobrutalism-drawer-nested-#{depth}", direction: :right, **(depth.zero? ? {} : { class: "flex flex-col" })) do |drawer| %>
+      <% drawer.with_trigger(id: "neobrutalism-drawer-nested-#{depth}-trigger", variant: :outline) { opener } %>
+      <% drawer.with_title { title } %>
+      <% drawer.with_description { description } %>
+      <div class="flex-1 p-4">
+        <div class="size-full bg-card"></div>
+      </div>
+      <% drawer.with_footer do %>
+        <% nest.call(depth + 1) if depth + 1 < nested.size %>
+        <%= poetry_button(id: "neobrutalism-drawer-nested-#{depth}-close", variant: :outline, data: close) { "Close" } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% nest.call(0) %>
+
+  <%# Non modal: the page behind stays live, with no backdrop. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-nonmodal", direction: :right, modal: false) do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-nonmodal-trigger", variant: :outline) { "Non Modal" } %>
+    <% drawer.with_title { "Non Modal Drawer" } %>
+    <div class="flex-1 p-4">
+      <div class="size-full rounded-[5px] bg-card"></div>
+    </div>
+    <% drawer.with_footer do %>
+      <%= poetry_button(variant: :default, data: close) { "Close" } %>
+    <% end %>
+  <% end %>
+
+  <%# Snap points: a compact peek of 31rem and the full height. %>
+  <%= poetry_drawer(id: "neobrutalism-drawer-snap", snap_points: ["31rem", 1]) do |drawer| %>
+    <% drawer.with_trigger(id: "neobrutalism-drawer-snap-trigger", variant: :outline) { "Open Snap Drawer" } %>
+    <% drawer.with_title { "Snap points" } %>
+    <% drawer.with_description { "Drag the drawer to snap between a compact peek and a near full-height view." } %>
+    <div class="flex-1 p-4">
+      <div class="h-80 w-full rounded-[5px] bg-card"></div>
+    </div>
+    <% drawer.with_footer do %>
+      <%= poetry_button(variant: :default, data: close) { "Close" } %>
+    <% end %>
+  <% end %>
+
+  <%# Responsive: a dialog from 768px up and a drawer below, each with the same profile form. %>
+  <% profile_form = lambda do |prefix, form_class| %>
+    <%= form_with(url: "#", local: true, class: "grid items-start gap-6 #{form_class}") do %>
+      <div class="grid gap-3">
+        <label for="<%= prefix %>-email" class="text-sm leading-none font-bold">Email</label>
+        <%= poetry_input(type: "email", id: "#{prefix}-email", value: "shadcn@example.com") %>
+      </div>
+      <div class="grid gap-3">
+        <label for="<%= prefix %>-username" class="text-sm leading-none font-bold">Username</label>
+        <%= poetry_input(id: "#{prefix}-username", value: "@shadcn") %>
+      </div>
+      <%= poetry_button(type: :submit, variant: :default) { "Save changes" } %>
+    <% end %>
+  <% end %>
+  <div class="hidden md:block">
+    <%= poetry_dialog(id: "neobrutalism-drawer-responsive-dialog", content_class: "sm:max-w-[425px]") do |dialog| %>
+      <% dialog.with_trigger(id: "neobrutalism-drawer-responsive-dialog-trigger", variant: :outline) { "Edit Profile" } %>
+      <% dialog.with_title { "Edit profile" } %>
+      <% dialog.with_description { "Make changes to your profile here. Click save when you're done." } %>
+      <% profile_form.call("neobrutalism-drawer-responsive-dialog", "") %>
+    <% end %>
+  </div>
+  <div class="md:hidden">
+    <%= poetry_drawer(id: "neobrutalism-drawer-responsive", class: "[&_[data-slot=drawer-header]]:text-left") do |drawer| %>
+      <% drawer.with_trigger(id: "neobrutalism-drawer-responsive-trigger", variant: :outline) { "Edit Profile" } %>
+      <% drawer.with_title { "Edit profile" } %>
+      <% drawer.with_description { "Make changes to your profile here. Click save when you're done." } %>
+      <% profile_form.call("neobrutalism-drawer-responsive", "p-4") %>
+    <% end %>
+  </div>
+</div>

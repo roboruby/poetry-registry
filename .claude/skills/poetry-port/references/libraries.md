@@ -939,9 +939,24 @@ the originals on neobrutalism.dev.
   - poetry_select's open panel moves to body like the menus, so the scope reaches it only through `content_class:` on each select. Copy `neobrutalism-select`.
   - poetry_command_dialog keeps its `<dialog>` inside its `command-dialog` root like poetry_dialog. Its rules sit under `[data-slot="command-dialog"]`, so neobrutalism-dialog never wins on that panel. Copy `neobrutalism-command`.
 - **Listbox focus on open:** Poetry focuses the first (or the chosen) option whenever a select's panel opens, while the original lights no row on a click open and lights the chosen row when it reopens. Reset the plain `:focus` light, and light a row on `:focus-visible`, `[data-selected]:focus` and hover under `(hover: hover)`, as `neobrutalism-select` does.
-- **Label and field stand-ins:** while the library's label and field have not landed, an example that needs only those keeps its place in the demo, with plain `<label>` and text at the original's size and weight, as in `neobrutalism-checkbox` and `neobrutalism-switch`. A field-only look (the switch's choice card fill) is drawn plain and named in the notes.
+- **Label and field stand-ins:** neobrutalism-label has landed. A demo that labels a control puts `neobrutalism-label` on its root and uses `poetry_label(for_id:)`, as `neobrutalism-label` does. Only the field (and its field-only looks) is still a plain stand-in, named in the notes.
 - **Popup demos at rest:** a popup restyle's demo is closed at rest; the probe and the dark and phone pictures show it open. Where the original exports an inline form of the component (Command), the demo shows it inline as well, so the catalog screenshot shows the look.
 - **Themes that force a corner:** six themes write `rounded-*!` on `cn-command-dialog`, so a square panel needs `!important`. Read each theme's rules for `!` before trusting the layer.
+- **Popups, by component (add):**
+  - poetry_hover_card's open panel moves to body, so it takes `content_class:` (copy `neobrutalism-hover-card`). Never give its trigger an `id:`: Poetry finds the panel from the generated trigger id.
+  - poetry_drawer's `<dialog>` stays inside its root, so the root's class reaches the panel and its backdrop. Its header and footer take no class, so per-drawer layout goes on the root as arbitrary variants. The original shows a grab bar on every bottom panel, which the restyle draws as `::before` where Poetry renders no handle. Copy `neobrutalism-drawer`.
+- **App shells (new):** a sidebar item composes `poetry_sidebar` inside a bounded demo frame, with the container held `absolute` at the frame's height in place of the original's `static`. A row that is a collapsible's, menu's or tooltip's trigger is matched by size and variant under any of those slots, so it beats neobrutalism-button. The rail tooltip is a composed `poetry_tooltip(content_class: "neobrutalism-sidebar-tooltip")`. Copy `neobrutalism-sidebar`.
+- **Themes that hold text to one line:** every theme writes `whitespace-nowrap` on `cn-table-head` and `cn-table-cell`, and the original's cells wrap. Set `white-space: normal`, as `neobrutalism-table` does. Read each theme's `@apply` lines for wrapping before trusting a desktop picture.
+- **A `ui` item with props and no Poetry twin** (image-card) is a component with options. Its look is in the item's `css:` with the same private tokens and `own-colors`, and its required props are declared `required: true`. Copy `neobrutalism-image-card`.
+- **Provider re-exports** (direction) draw nothing and are skipped with no worker.
+- **A restyle that reads no public property** (label) says so in its docs, in place of the repaint sentence.
+- **Survey for popups (path):** `orch/n10-neobrutalism-04/bin/open_shot.rb` adds a `type:TEXT` step. Its dump ends with `__focus` (the active element and whether it matches `:focus-visible`) and `__lit` (highlighted, selected and focus-visible elements).
+- **Copy (add):**
+  - a popup on body: `neobrutalism-hover-card`;
+  - an edge panel: `neobrutalism-drawer`;
+  - an app shell: `neobrutalism-sidebar`;
+  - a table: `neobrutalism-table`;
+  - a component with options: `neobrutalism-image-card`.
 - **Copy:** add "a restyle of one form control: `neobrutalism-checkbox` (switch, input and progress followed it)".
 - **Copy:**
   - a restyle of a control: `neobrutalism-button`;
